@@ -83,6 +83,8 @@ fn normalized(doc: &FlowDocument) -> FlowDocument {
         // copy of the old one is stale, like the paragraphs' `id`s above (nothing else reads it: replies point by `Comment::id`).
         c.para_id = None;
     }
+    // The separators' paragraphs are the file's: the notes the first edit adds name them in the settings (`name_separators`).
+    d.note_separator_blocks = Default::default();
     d.id_floor = 0;
     d.file_name = None;
     d.file_size = None;
@@ -5551,6 +5553,7 @@ fn test_picture_content_control_roundtrip() {
         title: "ProfilePicture".to_string(),
         tag: "TAG_PIC_01".to_string(),
         lock: ibis_doc_model::ControlLock::None,
+        ..Default::default()
     };
     document.execute(vec![Command::Flow(FlowCommand::SetControlInfo { at, info: Some(Box::new(info)) })]).unwrap();
 
@@ -5631,6 +5634,7 @@ fn test_building_block_gallery_content_control_roundtrip() {
         title: "MyGallery".to_string(),
         tag: "TAG_BBG_01".to_string(),
         lock: ibis_doc_model::ControlLock::None,
+        ..Default::default()
     };
     document.execute(vec![Command::Flow(FlowCommand::SetControlInfo { at, info: Some(Box::new(info)) })]).unwrap();
 
@@ -5722,6 +5726,7 @@ fn test_repeating_section_content_control_roundtrip() {
         title: "InvoiceItems".to_string(),
         tag: "TAG_REP_01".to_string(),
         lock: ibis_doc_model::ControlLock::None,
+        ..Default::default()
     };
     document.execute(vec![Command::Flow(FlowCommand::SetControlInfo { at, info: Some(Box::new(info)) })]).unwrap();
 
@@ -5812,6 +5817,7 @@ fn test_group_content_control_roundtrip() {
         title: "SectionGroup".to_string(),
         tag: "TAG_GRP_01".to_string(),
         lock: ibis_doc_model::ControlLock::None,
+        ..Default::default()
     };
     document.execute(vec![Command::Flow(FlowCommand::SetControlInfo { at, info: Some(Box::new(info)) })]).unwrap();
 
@@ -6227,9 +6233,12 @@ fn test_complex_script_size_and_roundtrip() {
     // 文字種別ごとのサイズ判定 (size_for) 検証
     assert_eq!(r0.style.size_for('A'), 1050);
     assert_eq!(r0.style.size_for('あ'), 1050);
-    assert_eq!(r0.style.size_for('\u{0627}'), 1400); // Arabic alef
-    assert_eq!(r0.style.size_for('\u{05D0}'), 1400); // Hebrew alef
-    assert_eq!(r0.style.size_for('\u{0E01}'), 1400); // Thai ko kai
+    // The size of a run goes by its `w:rtl` and `w:cs`, whatever its characters are (Word 365's PDF of `test/editing/k0129-cs-runs.docx`, K0129 4).
+    for c in ['A', 'あ', '1', '\u{0627}', '\u{05D0}', '\u{0E01}'] {
+        assert_eq!(r0.style.size_for(c), 1050, "{c:?} in a run that is neither");
+        let marked = [ibis_doc_model::FlowRunStyle { rtl: true, ..r0.style.clone() }, ibis_doc_model::FlowRunStyle { complex_script: true, ..r0.style.clone() }];
+        assert!(marked.iter().all(|s| s.size_for(c) == 1400), "{c:?} in a w:rtl and a w:cs run");
+    }
 
     // 2. OOXML 保存・XML 検証 (w:sz="21" かつ w:szCs="28")
     let saved = opened.source.save(document.presentation(), SaveOptions::default()).unwrap();
@@ -6248,7 +6257,6 @@ fn test_complex_script_size_and_roundtrip() {
     assert_eq!(qr0.style.size, 1050);
     assert_eq!(qr0.style.cs_size, Some(1400));
     assert_eq!(qr0.style.size_for('A'), 1050);
-    assert_eq!(qr0.style.size_for('\u{0627}'), 1400);
 
     // 4. Undo/Redo 検証
     assert!(document.undo());
@@ -6257,7 +6265,7 @@ fn test_complex_script_size_and_roundtrip() {
     assert!(document.redo());
     let p_redone = paragraphs(flow(document.presentation())).into_iter().find(|q| q.id == p.id).unwrap();
     assert_eq!(p_redone.runs[0].format.cs_size, Some(1400));
-    assert_eq!(p_redone.runs[0].style.size_for('\u{0627}'), 1400);
+    assert_eq!(p_redone.runs[0].style.cs_size, Some(1400));
 }
 
 #[test]
@@ -7275,6 +7283,7 @@ fn test_legacy_form_fields_roundtrip_and_commands() {
             value: "InitialVal".into(),
             default: "DefVal".into(),
             max_length: 50,
+            empty_result: false,
         },
     };
     let check_field = FormFieldData {
@@ -7285,6 +7294,7 @@ fn test_legacy_form_fields_roundtrip_and_commands() {
             checked: false,
             default: false,
             size_auto: true,
+            size: None,
         },
     };
     let drop_field = FormFieldData {
@@ -7367,7 +7377,7 @@ fn test_legacy_form_fields_roundtrip_and_commands() {
     let r_text = p_reread.runs.iter().filter_map(|r| r.form_field()).find(|f| f.name == "Txt1").expect("reread Txt1");
     assert_eq!(r_text.enabled, true);
     assert_eq!(r_text.calc_on_exit, false);
-    if let FormFieldKind::TextInput { value, default, max_length } = &r_text.kind {
+    if let FormFieldKind::TextInput { value, default, max_length, .. } = &r_text.kind {
         assert_eq!(value, "UpdatedVal");
         assert_eq!(default, "DefVal");
         assert_eq!(*max_length, 50);
@@ -7378,7 +7388,7 @@ fn test_legacy_form_fields_roundtrip_and_commands() {
     let r_check = p_reread.runs.iter().filter_map(|r| r.form_field()).find(|f| f.name == "Chk1").expect("reread Chk1");
     assert_eq!(r_check.enabled, true);
     assert_eq!(r_check.calc_on_exit, true);
-    if let FormFieldKind::CheckBox { checked, default, size_auto } = &r_check.kind {
+    if let FormFieldKind::CheckBox { checked, default, size_auto, .. } = &r_check.kind {
         assert!(*checked, "reread checkbox must be checked");
         assert_eq!(*default, false);
         assert!(*size_auto);
@@ -8179,10 +8189,7 @@ fn test_docx_math_skewed_linear_frac_roundtrip() {
     document
         .execute(vec![Command::Flow(FlowCommand::InsertField {
             at,
-            kind: ibis_doc_model::FlowRunKind::Math {
-                math: parsed.clone(),
-                display: true,
-            },
+            kind: ibis_doc_model::FlowRunKind::math(parsed.clone(), true),
         })])
         .unwrap();
 
@@ -8197,7 +8204,7 @@ fn test_docx_math_skewed_linear_frac_roundtrip() {
         .runs
         .iter()
         .find_map(|r| match &r.kind {
-            ibis_doc_model::FlowRunKind::Math { math, display } => Some((math, *display)),
+            ibis_doc_model::FlowRunKind::Math { math, display, .. } => Some((math, *display)),
             _ => None,
         })
         .expect("reopened math run");
@@ -8840,7 +8847,7 @@ fn a_built_in_style_the_document_lacks_is_saved_and_read_back() {
     let heading = styles.styles.get("Heading5").expect("Heading5 is saved");
     assert_eq!(heading.name, "heading 5");
     assert_eq!(heading.based_on.as_deref(), Some("Normal"));
-    let word = ibis_formats::builtin_styles::find("heading 5").unwrap();
+    let word = ibis_formats::builtin_styles::find_for(styles, "heading 5").unwrap();
     assert_eq!((heading.run.size, heading.run.color, heading.para.keep_next), (word.style.run.size, word.style.run.color, word.style.para.keep_next), "Word's values, saved and read back");
     assert!(styles.styles.contains_key("Heading5Char") && styles.styles.contains_key("Strong"));
     let paragraph = body_paragraphs(flow(&reread))[0];
@@ -8867,7 +8874,107 @@ fn word_writes_always_open_read_only_as_write_protection_recommended() {
     assert!(!flow(&plain.presentation).read_only_recommended);
 }
 
+/// #326 T05: saved `.docx` `word/header1.xml` for マス目付き 原稿用紙 (horizontal & vertical 20x20)
+/// keeps the 20 character strips and outer 1pt frame transparent (`alpha="0"`) while filling the 21
+/// inter-line gap strips with opaque white (`FFFFFF` without `a:alpha`), matching Word 365.
+#[test]
+fn genko_saved_docx_xml_fills_gap_strips_opaque() {
+    use ibis_doc_model::{CellDirection, EmuSize, GenkoPaper, GenkoStyle};
+    let blank = ibis_formats::blank_file(ibis_formats::Kind::Document).expect("blank docx");
+    for (label, vertical) in [("horizontal", false), ("vertical", true)] {
+        let opened = ibis_formats::open(blank.clone()).expect("open blank");
+        let mut document = Document::new(opened.presentation.clone());
+        let mut page = flow(document.presentation()).page;
+        page.size = if vertical { EmuSize::new(10_692_000, 7_560_000) } else { EmuSize::new(7_560_000, 10_692_000) };
+        page.direction = if vertical { CellDirection::TbRl } else { CellDirection::LrTb };
+        document
+            .execute(vec![
+                Command::Flow(FlowCommand::AddHeader { footer: false }),
+                Command::Flow(FlowCommand::SetPage { page }),
+                Command::Flow(FlowCommand::SetGenko {
+                    genko: Some(GenkoPaper { style: GenkoStyle::Grid, chars: 20, lines: 20, color: GenkoPaper::DEFAULT_COLOR, paper: "A4".into() }),
+                }),
+            ])
+            .expect("apply genko");
+        let saved = opened.source.save(document.presentation(), SaveOptions::default()).expect("save genko docx");
+        let header = part_xml(&saved, "word/header1.xml");
+        let parsed = ibis_ooxml::xml::Document::parse(header.as_bytes()).expect("parse header1.xml");
+        let root = parsed.root_element().expect("root");
+        let shapes: Vec<_> = parsed
+            .descendants(root)
+            .into_iter()
+            .filter(|&n| parsed.is_element(n) && parsed.local_name(n) == "wsp")
+            .collect();
+        assert_eq!(shapes.len(), 42, "{label}: 20x20 Grid must emit 42 wps:wsp shapes");
+        for (i, &wsp) in shapes.iter().enumerate() {
+            let sp_pr = parsed.descendants(wsp).into_iter().find(|&n| parsed.is_element(n) && parsed.local_name(n) == "spPr").expect("spPr");
+            let fill = parsed.children(sp_pr).iter().copied().find(|&n| parsed.is_element(n) && parsed.local_name(n) == "solidFill").expect("solidFill");
+            let srgb = parsed.children(fill).iter().copied().find(|&n| parsed.is_element(n) && parsed.local_name(n) == "srgbClr").expect("srgbClr");
+            assert_eq!(parsed.attr(srgb, "val"), Some("FFFFFF"), "{label} shape {i} fill rgb");
+            let alpha = parsed.children(srgb).iter().copied().find(|&n| parsed.is_element(n) && parsed.local_name(n) == "alpha").and_then(|a| parsed.attr(a, "val"));
+            let ln = parsed.children(sp_pr).iter().copied().find(|&n| parsed.is_element(n) && parsed.local_name(n) == "ln").expect("ln");
+            let ln_w = parsed.attr(ln, "w");
+            if i < 20 {
+                assert_eq!(alpha, Some("0"), "{label} char strip {i} must be transparent");
+                assert_eq!(ln_w, Some("6350"), "{label} char strip {i} must be 0.5pt");
+            } else if i < 41 {
+                assert_eq!(alpha, None, "{label} gap strip {i} must be opaque white (no alpha=0)");
+                assert_eq!(ln_w, Some("6350"), "{label} gap strip {i} must be 0.5pt");
+            } else {
+                assert_eq!(alpha, Some("0"), "{label} outer frame must be transparent");
+                assert_eq!(ln_w, Some("12700"), "{label} outer frame must be 1.0pt");
+            }
+        }
+    }
+}
+
+/// #326 T10: Underline and Frame 原稿用紙 styles never gain opaque white fills in `genko_xml`.
+#[test]
+fn genko_underline_and_frame_stay_transparent() {
+    use ibis_doc_model::{GenkoPaper, GenkoStyle, PageSetup};
+    let page = PageSetup::default();
+
+    let ul = GenkoPaper { style: GenkoStyle::Underline, chars: 20, lines: 10, color: GenkoPaper::DEFAULT_COLOR, paper: "A4".into() };
+    let ul_xml = ibis_formats::save::docx::genko_xml(&ul, &page, 100);
+    assert!(ul_xml.contains("<wpg:wgp>"), "Underline uses group");
+    assert_eq!(ul_xml.matches(r#"<a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr>"#).count(), 1, "only outer frame rect has transparent fill");
+    assert!(!ul_xml.contains(r#"<a:srgbClr val="FFFFFF"/>"#), "Underline must not emit opaque white fill");
+    assert_eq!(ul_xml.matches(r#"prst="line""#).count(), 10, "10 straight lines");
+
+    let fr = GenkoPaper { style: GenkoStyle::Frame, chars: 20, lines: 20, color: GenkoPaper::DEFAULT_COLOR, paper: "A4".into() };
+    let fr_xml = ibis_formats::save::docx::genko_xml(&fr, &page, 200);
+    assert!(fr_xml.contains(r#"Requires="wps""#) && !fr_xml.contains("<wpg:wgp>"), "Frame stays single wps");
+    assert_eq!(fr_xml.matches(r#"<a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr>"#).count(), 1);
+    assert!(!fr_xml.contains(r#"<a:srgbClr val="FFFFFF"/>"#), "Frame must not emit opaque white fill");
+}
+
 /// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
 fn fixtures_present() -> bool {
     ["editing", "k0063"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
+}
+
+/// The line above the notes set in a file whose settings do not name the separators (K0192 Phase H7 H7-3): Word draws its own line for those, so setting it names it
+/// (`w:footnotePr/w:footnote`), and the file read again has it.
+#[test]
+fn a_note_separator_that_is_set_is_named_in_the_settings() {
+    if !fixtures_present() { return; }
+    use ibis_doc_model::{NoteSeparator, flow_command::insert_note};
+    // A file with a footnote, its settings' `w:footnotePr` taken out as another writer's file has it.
+    let seed = scenario(REPORT, &["*"], |doc| insert_note(doc, FlowPos::new(text_paragraph(doc, 8).id, 2), false).unwrap().0).saved;
+    let mut package = ibis_ooxml::Package::open(seed).unwrap();
+    let settings = String::from_utf8(package.read("word/settings.xml").unwrap()).unwrap();
+    let (from, to) = (settings.find("<w:footnotePr").expect("the new notes' separators are named"), settings.find("</w:footnotePr>").unwrap() + "</w:footnotePr>".len());
+    package.set_bytes("word/settings.xml", format!("{}{}", &settings[..from], &settings[to..]).into_bytes());
+    let data = package.save(Default::default()).unwrap();
+    assert!(flow(&ibis_formats::read(&data).unwrap()).note_separator_blocks[0].first.is_none(), "not named: Word's own line");
+    for (kind, mark) in [(NoteSeparator::Full, "<w:continuationSeparator/>"), (NoteSeparator::Hidden, "")] {
+        let out = scenario_data("separator", data.clone(), &["*"], |_| vec![FlowCommand::SetNoteSeparator { endnote: false, kind, blocks: None }]);
+        assert!(part_xml(&out.saved, "word/settings.xml").contains("<w:footnotePr><w:footnote w:id="), "named: {kind:?}");
+        let notes = part_xml(&out.saved, "word/footnotes.xml");
+        let first = &notes[notes.find(r#"w:type="separator""#).unwrap()..];
+        assert_eq!(first[..first.find("</w:footnote>").unwrap()].contains("eparator/>"), !mark.is_empty(), "{kind:?}: {first}");
+        let read = ibis_formats::read(&out.saved).unwrap();
+        assert_eq!(flow(&read).note_separators[0], kind);
+        assert!(flow(&read).note_separator_blocks[0].first.is_some());
+    }
 }

@@ -69,7 +69,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "xlsx_insert_chart",
-            description: "Insert a chart of a range of cells (the first row and column are taken as the names when they are text, and the series run along the columns unless the range is wider than tall, as Excel takes them). kind: column, stacked_column, percent_stacked_column, bar, stacked_bar, percent_stacked_bar, line, stacked_line, area, stacked_area, pie, doughnut, scatter, scatter_smooth, scatter_lines, radar, radar_filled. The chart follows its cells. Returns its shape id; xlsx_list_charts reads it.",
+            description: "Insert a chart of a range of cells (the first row and column are taken as the names when they are text, and the series run along the columns unless the range is wider than tall, as Excel takes them). kind: column, stacked_column, percent_stacked_column, bar, stacked_bar, percent_stacked_bar, line, stacked_line, area, stacked_area, pie, doughnut, scatter, scatter_smooth, scatter_lines, radar, radar_filled. Unlike the spreadsheet window (which inserts a blank chart for empty cells), this tool requires an explicit data_range containing numeric cells. The chart follows its cells. Returns its shape id; xlsx_list_charts reads it.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
@@ -144,7 +144,7 @@ fn frame_over(base: EmuRect, frame: &Value) -> Result<EmuRect, ToolError> {
     Ok(out)
 }
 
-pub(crate) fn legend_of(chart: &mut ibis_doc_model::Chart, value: &Value) -> Result<(), ToolError> {
+pub(crate) fn legend_of(chart: &mut ibis_doc_model::Chart, value: &Value, theme_fonts: Option<&ibis_doc_model::ThemeFonts>) -> Result<(), ToolError> {
     let (position, side) = match value.as_str() {
         Some("none") => {
             chart.legend = None;
@@ -156,24 +156,26 @@ pub(crate) fn legend_of(chart: &mut ibis_doc_model::Chart, value: &Value) -> Res
         Some("bottom") => (LegendPosition::Bottom, Side::Bottom),
         _ => return Err(ToolError::invalid("legend is right, left, top, bottom or none")),
     };
+    let default_text = chart.default_text_style(ChartText::default().size, theme_fonts);
     match chart.legend.as_mut() {
         Some(l) => {
             l.source_position = Some(position);
             l.side = side;
             l.layout = None;
         }
-        None => chart.legend = Some(Legend { source_position: Some(position), side, overlay: Some(false), layout: None, text: ChartText::default(), hidden: Vec::new() }),
+        None => chart.legend = Some(Legend { source_position: Some(position), side, overlay: Some(false), layout: None, text: default_text, hidden: Vec::new() }),
     }
     Ok(())
 }
 
-pub(crate) fn title_of(chart: &mut ibis_doc_model::Chart, value: &Value) -> Result<(), ToolError> {
+pub(crate) fn title_of(chart: &mut ibis_doc_model::Chart, value: &Value, theme_fonts: Option<&ibis_doc_model::ThemeFonts>) -> Result<(), ToolError> {
     match value {
         Value::Null => chart.title = None,
         Value::String(text) if !text.is_empty() => {
+            let default_style = chart.default_text_style(1400, theme_fonts);
             match chart.title.as_mut() {
                 Some(t) => t.text = text.clone(),
-                None => chart.title = Some(ChartTitle { text: text.clone(), style: ChartText { size: 1400, ..Default::default() }, at: None }),
+                None => chart.title = Some(ChartTitle { text: text.clone(), style: default_style, at: None }),
             }
         }
         _ => return Err(ToolError::invalid("title is text, or null")),
@@ -250,27 +252,13 @@ fn insert_chart(service: &mut Service, args: &Value) -> Result<Value, ToolError>
     let mut shape = open.source.new_sheet_chart(&current, slide, shape_id, frame, kind, refs).map_err(|e| ToolError::new("edit_rejected", e.to_string()))?;
     if let ShapeKind::Chart(chart) = &mut shape.kind {
         if let Some(t) = args.get("title") {
-            title_of(chart, t)?;
+            title_of(chart, t, current.effective_theme_fonts())?;
         }
         if let Some(l) = args.get("legend") {
-            legend_of(chart, l)?;
+            legend_of(chart, l, current.effective_theme_fonts())?;
         }
-        // The theme's accent colours, one for each series, as the window colours a new chart.
-        let accents: Vec<ibis_doc_model::Rgb> = (1..=6).filter_map(|n| current.theme_colors.iter().find(|(key, _)| *key == format!("accent{n}")).map(|(_, c)| *c)).collect();
-        if accents.len() == 6 {
-            for (i, series) in chart.groups.iter_mut().flat_map(|g| &mut g.series).enumerate() {
-                let color = ibis_doc_model::Color::opaque(accents[i % accents.len()]);
-                if !matches!(series.fill, ibis_doc_model::Fill::None) {
-                    series.fill = ibis_doc_model::Fill::Solid(color);
-                }
-                if let Some(stroke) = series.stroke.as_mut() {
-                    stroke.color = color;
-                }
-                if let Some(marker) = series.marker.as_mut() {
-                    marker.fill = ibis_doc_model::Fill::Solid(color);
-                }
-            }
-        }
+        // The theme's accent colours, one for each series (skipping varyColors=1 pie/doughnut groups, K0160 R1/R4).
+        chart.apply_default_series_colors(&current.theme_colors, None);
     }
     let index = current.slide(slide).map_or(0, |s| s.shapes.len());
     execute(open, vec![Command::InsertShape { slide, shapes: vec![(index, shape)] }])?;
@@ -301,11 +289,12 @@ fn set_chart(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     if args.get("title").is_some() || args.get("legend").is_some() {
         let ShapeKind::Chart(chart) = &shape.kind else { unreachable!("chart_of finds charts") };
         let mut chart = (**chart).clone();
+        let theme_fonts = open.document.presentation().effective_theme_fonts();
         if let Some(t) = args.get("title") {
-            title_of(&mut chart, t)?;
+            title_of(&mut chart, t, theme_fonts)?;
         }
         if let Some(l) = args.get("legend") {
-            legend_of(&mut chart, l)?;
+            legend_of(&mut chart, l, theme_fonts)?;
         }
         commands.push(Command::SetShapeKind { slide, shape: shape_id, kind: Box::new(ShapeKind::Chart(Box::new(chart))) });
     }

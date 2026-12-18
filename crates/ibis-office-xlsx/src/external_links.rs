@@ -170,7 +170,7 @@ impl BaseEditor {
         {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
-                directories: false, extensions: Vec::new(),
+                directories: false, filters: crate::shell::open_filters::subset_filters("file.open-filter.subset.external-links", ibis_formats::document_types::PickerSubset::ExternalLinkWorkbooks),
                 multiple: false,
                 prompt: Some(crate::shell::i18n::text("_xlsx.update").to_string().into()),
             });
@@ -224,7 +224,7 @@ impl BaseEditor {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
                 directories: false,
-                extensions: vec!["xlsx".into(), "xlsm".into(), "xlsb".into()],
+                filters: crate::shell::open_filters::subset_filters("file.open-filter.subset.external-links", ibis_formats::document_types::PickerSubset::ExternalLinkWorkbooks),
                 multiple: false,
                 prompt: Some(crate::shell::i18n::text("xlsx.external.change-source").to_string().into()),
             });
@@ -265,7 +265,7 @@ impl BaseEditor {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
                 directories: false,
-                extensions: vec!["xlsx".into(), "xlsm".into(), "xlsb".into()],
+                filters: crate::shell::open_filters::subset_filters("file.open-filter.subset.external-links", ibis_formats::document_types::PickerSubset::ExternalLinkWorkbooks),
                 multiple: false,
                 prompt: Some(crate::shell::i18n::text("xlsx.external.add-link").to_string().into()),
             });
@@ -385,6 +385,8 @@ impl BaseEditor {
                 .relative()
                 .child(child)
                 .child(canvas(|_, _, _| {}, move |bounds, _, _, _| {
+                    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+                    crate::shell::scenario::button_probe::record_bounds(&format!("external-links:{id}"), bounds);
                     ui.borrow_mut().insert(id.clone(), bounds);
                 }).absolute().top_0().left_0().size_full())
                 .into_any_element()

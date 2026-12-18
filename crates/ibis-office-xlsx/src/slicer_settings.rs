@@ -6,6 +6,7 @@
 //! slicer) the pivot tables it is connected to (レポートの接続: those that
 //! share its data cache).
 
+use crate::shell::chrome::TypedNumber as _;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -55,7 +56,7 @@ const SLICER_STYLES: &[(&str, &str)] = &[
 ];
 
 fn points(emu: i64) -> String {
-    ibis_calc::number_to_xml((emu as f64 / ibis_doc_model::EMU_PER_POINT as f64 * 100.0).round() / 100.0)
+    crate::shell::chrome::number_text(ibis_calc::number_to_xml((emu as f64 / ibis_doc_model::EMU_PER_POINT as f64 * 100.0).round() / 100.0))
 }
 
 #[ibis_office_macros::editor_ext(SlicerSettings)]
@@ -146,8 +147,8 @@ impl BaseEditor {
         let name = p.name.read(cx).value().trim().to_string();
         let caption = p.caption.read(cx).value().to_string();
         let style = p.style.clone();
-        let columns = p.columns.read(cx).value().trim().parse::<u32>().ok().filter(|c| (1..=20).contains(c));
-        let height = p.height.read(cx).value().trim().parse::<f64>().ok().filter(|h| (5.0..=200.0).contains(h));
+        let columns = p.columns.read(cx).value().parse_typed::<u32>().ok().filter(|c| (1..=20).contains(c));
+        let height = p.height.read(cx).value().parse_typed::<f64>().ok().filter(|h| (5.0..=200.0).contains(h));
         let (Some(columns), Some(height)) = (columns, height) else {
             if let Some(p) = self.wb_mut().panels.slicer_settings.as_mut() {
                 p.message = text("xlsx.slicer-settings.bad-number").to_string();

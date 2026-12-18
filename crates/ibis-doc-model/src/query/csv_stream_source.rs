@@ -107,7 +107,7 @@ pub(super) fn stream_delimited(path: &Path, on_event: &mut dyn FnMut(RowEvent) -
         return Err("Select a local CSV or TSV file".into());
     }
     let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
-    let delimiter = if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("tsv")) { b'\t' } else { b',' };
+    let delimiter = if path.extension().and_then(|e| e.to_str()).is_some_and(crate::document_types::is_tsv) { b'\t' } else { b',' };
     let file = File::open(path).map_err(|error| format!("{name}: {error}"))?;
     stream_records(BufReader::new(file), delimiter, on_event).map_err(|error| format!("{name}: {error}"))
 }

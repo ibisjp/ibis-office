@@ -20,6 +20,15 @@ pub(crate) use crate::shell::shape_editing::*;
 pub(crate) use crate::shell::shape_state::Tool;
 use crate::ext::*;
 
+/// Whether `shapes` can be copied or cut on a presentation slide: either every shape is directly insertable
+/// (`check_shape_insertion`), or the selection consists solely of charts (carried via `copy_office_shapes` / `KEPT`, K0252 / #367).
+/// Mixed selections containing unsupported shapes remain refused atomically (`unsupported_shape_copy_is_atomic`).
+pub(crate) fn can_copy_or_cut_shapes(shapes: &[&Shape]) -> bool {
+    !shapes.is_empty()
+        && (shapes.iter().all(|s| ibis_formats::save::check_shape_insertion(s).is_ok())
+            || shapes.iter().all(|s| matches!(s.kind, ShapeKind::Chart(_))))
+}
+
 /// A table's style option (タイトル行・集計行・縞模様など).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum TableOption {
@@ -339,14 +348,21 @@ impl BaseEditor {
 
     pub(crate) fn cut_selected(&mut self, cx: &mut Context<Self>) {
         let shapes: Vec<Shape> = self.selected_shapes().into_iter().cloned().collect();
-        if !Self::can_copy_shapes(&shapes) { return; }
-        self.copy_selected();
-        self.write_shapes_to_system_clipboard(cx);
-        self.stamp_shape_clipboard(cx);
-        if self.is_presentation() {
-            self.shape_edit.clipboard_slide = None;
+        if Self::can_copy_shapes(&shapes) {
+            self.copy_selected();
+            self.write_shapes_to_system_clipboard(cx);
+            self.stamp_shape_clipboard(cx);
+            if self.is_presentation() {
+                self.shape_edit.clipboard_slide = None;
+            }
+            self.delete_selected(cx);
+            return;
         }
-        self.delete_selected(cx);
+        // Charts alone go through `copy_office_shapes` (`KEPT`, K0252 / #367) without relaxing mixed unsupported selections.
+        let refs: Vec<&Shape> = shapes.iter().collect();
+        if can_copy_or_cut_shapes(&refs) && self.copy_office_shapes(&shapes, cx) {
+            self.delete_selected(cx);
+        }
     }
 
     /// 均等に配置: equal gaps between three or more shapes.
@@ -1290,7 +1306,7 @@ impl BaseEditor {
                 match entry {
                     ClipboardEntry::ExternalPaths(paths) => {
                         for path in paths.paths() {
-                            let ok = path.extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "png" | "jpg" | "jpeg" | "gif" | "bmp" | "svg" | "emf" | "wmf"));
+                            let ok = ibis_formats::document_types::is_picture_path(path);
                             if let (true, Ok(data)) = (ok, std::fs::read(path)) {
                                 let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Screenshot.png".into());
                                 return self.insert_picture(&name, data, cx);

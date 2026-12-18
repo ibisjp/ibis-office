@@ -78,6 +78,10 @@ impl BaseEditor {
             "stop" => self.ai_stop(cx),
             "apply" => self.ai_apply_proposal(cx),
             "reject" => self.ai_reject_proposal(cx),
+            "apply_mode" => {
+                let mode = if arg == "auto" { super::connection::ApplyMode::Auto } else { super::connection::ApplyMode::Ask };
+                super::connection::set_apply_mode(mode);
+            }
             _ => {}
         }
         let messages: Vec<serde_json::Value> = self.ai_chat.messages.iter().map(|m| serde_json::json!({"role": format!("{:?}", m.role).to_lowercase(), "text": m.text, "calls": m.calls.iter().map(|c| c.name.clone()).collect::<Vec<_>>()})).collect();
@@ -88,12 +92,13 @@ impl BaseEditor {
             "messages": messages,
             "error": self.ai_chat.error().map(|e| e.summary),
             "proposal": self.ai_chat.proposal().map(|p| p.lines()),
+            "hostNotice": self.ai_chat.host_notice,
         })
         .to_string()
     }
 
     /// Ask the host whether the AIアシスタント is for this user (when a document is loaded, and the panel's entries follow the answer). A host without the functions is not asked.
-    pub(crate) fn host_refresh_ai(&mut self, cx: &mut Context<Self>) {
+    pub fn host_refresh_ai(&mut self, cx: &mut Context<Self>) {
         let caps = host::capabilities();
         if !host::is_connected() || !(caps.ai_get_status && caps.ai_stream_chat) {
             return;

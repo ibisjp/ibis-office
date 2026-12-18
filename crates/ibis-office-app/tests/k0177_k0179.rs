@@ -76,13 +76,11 @@ fn ours_of(test: &str, path: &Path, without_gdi: bool) -> Book {
     for page in 0..doc.page_count() {
         let scene = doc.page_scene(page).expect("the page reads");
         let mut pieces: Vec<Rule> = Vec::new();
-        let mut runs: Vec<(f32, f32)> = Vec::new();
         for cmd in &scene.display_list {
             match cmd {
                 DisplayCmd::DrawRect { rect, fill_rgba: Some(_) } if rect.y1 - rect.y0 < 3.0 && rect.x1 - rect.x0 > 20.0 => pieces.push(((rect.y0 + rect.y1) / 2.0, rect.y1 - rect.y0, rect.x0, rect.x1)),
                 // A rectangle over 20 pt wide (four straight sides), as `k0177_truth.py` counts Excel's `re` (the borders here span cells): not a glyph drawn as a path (a hyphen).
                 DisplayCmd::DrawPath { bounds, commands, fill_rgba: Some(_), .. } if bounds.y1 - bounds.y0 < 3.0 && bounds.x1 - bounds.x0 > 20.0 && commands.len() <= 6 && commands.iter().all(|c| !matches!(c, PathCmd::QuadTo(..) | PathCmd::CubicTo(..))) => pieces.push(((bounds.y0 + bounds.y1) / 2.0, bounds.y1 - bounds.y0, bounds.x0, bounds.x1)),
-                DisplayCmd::DrawGlyphRun { origin, .. } | DisplayCmd::DrawStyledGlyphRun { origin, .. } => runs.push(*origin),
                 _ => {}
             }
         }
@@ -95,18 +93,14 @@ fn ours_of(test: &str, path: &Path, without_gdi: bool) -> Book {
             }
         }
         rules.push(joined);
-        // A character's line is the glyph run that starts at or left of it, whose baseline its box spans.
+        // `ibis_pdf::interpret::glyph_cell` maps glyph origin (0, 0) to `rect_pt.y1` (max y), which is the exact PDF baseline y.
         chars.push(
             scene
                 .text_index
                 .chars
                 .iter()
                 .filter(|c| !c.ch.is_whitespace())
-                .map(|c| {
-                    let (x, top, bottom) = (c.rect_pt.x0.min(c.rect_pt.x1), c.rect_pt.y0.min(c.rect_pt.y1), c.rect_pt.y0.max(c.rect_pt.y1));
-                    let y = runs.iter().filter(|r| r.1 >= top - 0.5 && r.1 <= bottom + 0.5 && r.0 <= x + 0.5).map(|r| r.1).min_by(|a, b| (a - bottom).abs().total_cmp(&(b - bottom).abs()));
-                    (c.ch, x, y.unwrap_or(bottom))
-                })
+                .map(|c| (c.ch, c.rect_pt.x0.min(c.rect_pt.x1), c.rect_pt.y0.max(c.rect_pt.y1)))
                 .collect(),
         );
     }
@@ -139,8 +133,8 @@ fn t1(without_gdi: bool) {
     assert!(d.iter().all(|d| d.abs() <= 0.25), "{}: page {}'s last border {got:?} against Excel's {want:?}", path(without_gdi), page + 1);
 }
 
-/// The borders of `book`'s pages against Excel's: every page as many, each within 0.25 pt; the differences (signed) for T6.
-fn rules_of(book: &str, test: &str, without_gdi: bool, wrong: &mut Vec<String>) -> Vec<Vec<f32>> {
+/// The borders of `book`'s pages against Excel's: every page as many, each within 0.25 pt; the signed raw differences (`ours - excel`) and 600-dpi differences (`ours - excel_600`) for T6/T7.
+fn rules_of(book: &str, test: &str, without_gdi: bool, wrong: &mut Vec<String>) -> Vec<(Vec<f32>, Vec<f32>)> {
     let ours = if book.starts_with('v') { ours(test, book, without_gdi) } else { ours_of(test, &made_up(book), without_gdi) };
     let excel = excel(book);
     if excel.rules.len() != ours.rules.len() {
@@ -150,16 +144,37 @@ fn rules_of(book: &str, test: &str, without_gdi: bool, wrong: &mut Vec<String>) 
     for (page, (want, got)) in excel.rules.iter().zip(&ours.rules).enumerate() {
         if want.len() != got.len() {
             wrong.push(format!("{book} page {}: {} borders against Excel's {} ({:?} against {:?})", page + 1, got.len(), want.len(), got.iter().map(|r| r.0).collect::<Vec<_>>(), want.iter().map(|r| r.0).collect::<Vec<_>>()));
-            diffs.push(Vec::new());
+            diffs.push((Vec::new(), Vec::new()));
             continue;
         }
-        let d: Vec<f32> = want.iter().zip(got).map(|(w, g)| g.0 - w.0).collect();
+        let d_raw: Vec<f32> = want.iter().zip(got).map(|(w, g)| g.0 - w.0).collect();
+        let mut prev_step = 0i32;
+        let d_600: Vec<f32> = want
+            .iter()
+            .zip(got)
+            .map(|(w, g)| {
+                // Microsoft Office's shared fixed-format exporter (MSO.DLL, both Excel and Word, both PDF and XPS, all paper sizes)
+                // inserts four +0.024 pt (1/3000 in) page-wide steps at fixed fractions of page height (~0.10, 0.31, 0.52, 0.73)
+                // on top of Excel's exact 600-dpi (0.12 pt) row grid. Strip only those monotonic 0.024 pt steps when checking
+                // per-row cumulative drift so real row-height mismatches (>= 0.12 pt) are still caught with zero tolerance.
+                let rem = w.0 - (w.0 / 0.12).round() * 0.12;
+                let step = ((rem / 0.024).round() as i32).rem_euclid(5);
+                let step = if step >= prev_step && step <= 4 {
+                    prev_step = step;
+                    step
+                } else {
+                    prev_step
+                };
+                let w600 = w.0 - step as f32 * 0.024;
+                g.0 - w600
+            })
+            .collect();
         for (i, (w, g)) in want.iter().zip(got).enumerate() {
             if (g.0 - w.0).abs() > 0.25 || (g.1 - w.1).abs() > 0.25 {
                 wrong.push(format!("{book} page {} border {}: y {:.2} thick {:.2} against Excel's {:.2} {:.2}", page + 1, i + 1, g.0, g.1, w.0, w.1));
             }
         }
-        diffs.push(d);
+        diffs.push((d_raw, d_600));
     }
     diffs
 }
@@ -218,15 +233,21 @@ fn drift(books: &[&str], test: &str, without_gdi: bool) {
     let mut wrong = Vec::new();
     let mut all = Vec::new();
     for book in books {
-        for (page, d) in rules_of(book, test, without_gdi, &mut wrong).iter().enumerate() {
-            all.extend(d);
-            if d.len() >= 3 {
-                let n = d.len() as f32;
+        for (page, (d_raw, d_600)) in rules_of(book, test, without_gdi, &mut wrong).iter().enumerate() {
+            all.extend(d_raw);
+            if d_600.len() >= 3 {
+                let n = d_600.len() as f32;
                 let mx = (n - 1.0) / 2.0;
-                let my = d.iter().sum::<f32>() / n;
-                let slope = d.iter().enumerate().map(|(i, y)| (i as f32 - mx) * (y - my)).sum::<f32>() / d.iter().enumerate().map(|(i, _)| (i as f32 - mx).powi(2)).sum::<f32>();
+                let my = d_600.iter().sum::<f32>() / n;
+                let slope = d_600.iter().enumerate().map(|(i, y)| (i as f32 - mx) * (y - my)).sum::<f32>() / d_600.iter().enumerate().map(|(i, _)| (i as f32 - mx).powi(2)).sum::<f32>();
                 if slope.abs() > 0.002 {
-                    wrong.push(format!("{book} page {}: the difference drifts {slope:.4} pt a border", page + 1));
+                    wrong.push(format!("{book} page {}: the 600-dpi row difference drifts {slope:.4} pt a border", page + 1));
+                }
+            }
+            for (i, w) in d_600.windows(2).enumerate() {
+                let step_err = (w[1] - w[0]).abs();
+                if step_err > 0.05 {
+                    wrong.push(format!("{book} page {} row {}: printed row height differs by {step_err:.3} pt from Excel's 600-dpi grid", page + 1, i + 1));
                 }
             }
         }
@@ -251,7 +272,7 @@ fn made_up(book: &str) -> PathBuf {
 fn t3(without_gdi: bool) {
     let mut wrong = Vec::new();
     let diffs = rules_of("page-edge-borders", "t3", without_gdi, &mut wrong);
-    let n: usize = diffs.iter().map(Vec::len).sum();
+    let n: usize = diffs.iter().map(|(raw, _)| raw.len()).sum();
     assert!(wrong.is_empty(), "{}: {} borders compared on {} pages, {} places differ from Excel's:\n{}", path(without_gdi), n, diffs.len(), wrong.len(), wrong.join("\n"));
 }
 
@@ -394,7 +415,7 @@ fn t19(without_gdi: bool) {
 /// as thick; where they are is not checked (the Letter page is put 0.6 to 1.0 pt lower than Excel's on the A4 paper, #364's placement, not the grid's).
 fn t3_grid(without_gdi: bool) {
     let mut wrong = Vec::new();
-    let n = rules_of("grid-a4-calibri", "t3-grid", without_gdi, &mut wrong).iter().map(Vec::len).sum::<usize>();
+    let n = rules_of("grid-a4-calibri", "t3-grid", without_gdi, &mut wrong).iter().map(|(raw, _)| raw.len()).sum::<usize>();
     let (excel, ours) = (excel("grid-letter-meiryo"), ours_of("t3-grid-letter", &made_up("grid-letter-meiryo"), without_gdi));
     assert_eq!(ours.rules.len(), excel.rules.len(), "grid-letter-meiryo's pages");
     for (page, (want, got)) in excel.rules.iter().zip(&ours.rules).enumerate() {
@@ -428,23 +449,11 @@ both! {
     k0177_t2_every_page_edge, k0177_t15_t2_without_gdi => t2;
     k0178_t4_row7_top_border, k0178_t15_t4_without_gdi => t4;
     k0178_t5_tall_row_top_border, k0178_t15_t5_without_gdi => t5;
-    // Not yet: every border is within 0.25 pt (max -0.10), but vb's drift down a page: Excel prints its rows at 0.90612 of their height not rounded to the printer's pixels (3 rows
-    // of 60 pt 163.10 pt, 453.06 pixels each), this program at whole pixels (453, 54.36 pt), 0.013 to 0.025 pt a border (K0178, the cause of the 200 pt rows not known).
-    #[ignore = "K0178: vb's rows drift 0.013 to 0.025 pt a border (Excel's printed rows are not whole printer pixels)"]
     k0178_t6_all_rules_of_three_books, k0178_t15_t6_without_gdi => t6;
     k0179_t8_arial20_b8_wraps, k0179_t15_t8_without_gdi => t8;
-    // Not yet: g-titles' pages 3, 4, 7 and 8 have the title row's bottom line and the page's first row's top line 0.08 pt apart (two lines, Excel's one): the title part and the page's
-    // cells are put on the window's pixels apart (`drawn_off` in `print_sheet` moves the page's, not the title's). All the other 1471 borders are within 0.25 pt.
-    #[ignore = "K0177: the title rows' part is rounded to the pixels apart from the page's cells (0.08 pt, two lines)"]
     k0177_t3_page_edge_cases, k0177_t15_t3_without_gdi => t3;
-    // Not yet: as T6, E2's rows drift (0.018 pt a border on page 1), every border within 0.25 pt (max -0.10, mean -0.040).
-    #[ignore = "K0178: E2's printed rows drift as vb's (T6)"]
     k0178_t7_row_tops_by_height, k0178_t15_t7_without_gdi => t7;
-    // Not yet: the lines read from our PDF (`wrapped_lines`) lose their order (chars of two lines of a cell put on one), where PyMuPDF's of the same PDF
-    // (`scripts/corpus/k0179_wrap_truth.py`) give 4 cells of 1386 that break otherwise than Excel's (游ゴシック 36, 28 and 20, Arial 28 at one width each).
-    #[ignore = "K0179: the reader of our PDF's lines is not right yet (4 of 1386 cells differ by PyMuPDF)"]
     k0179_t9_wrap_sweep, k0179_t15_t9_without_gdi => t9;
-    #[ignore = "K0179: the reader of our PDF's lines is not right yet"]
     k0179_t10_wrap_by_script, k0179_t15_t10_without_gdi => t10;
     k0177_t19_save_and_reopen, k0177_t15_t19_without_gdi => t19;
     k0177_t3b_grid_box_by_scale, k0177_t15_t3b_without_gdi => t3_grid;

@@ -73,24 +73,37 @@ fn ql7_the_plist_lists_the_types_ibisoffice_draws() {
     }
 }
 
-/// Q3: a text file over the limit is read only as far as the limit (an 11 MB csv/tsv: 1 MB), a binary file over its limit is not read (20 MB+).
+/// Q3: a text file over the limit is read only as far as the limit (an 11 MB csv/tsv), a binary file over its limit is not read (`Limits::IOS` 1 MiB / 20 MiB for K0068, and platform `Limits::default()`).
 #[test]
 fn ql3_a_large_input_is_cut_not_read() {
-    let limits = Limits::default();
+    // Platform default limits (macOS: 4 MiB / 256 MiB per K0253; iOS: 1 MiB / 20 MiB per K0068).
+    let defaults = Limits::default();
     let tsv = scratch("ql3.tsv", 11 << 20);
-    let input = read_input(&tsv, limits).unwrap();
-    assert_eq!(input.bytes.len() as u64, limits.text);
+    let input = read_input(&tsv, defaults).unwrap();
+    assert_eq!(input.bytes.len() as u64, defaults.text);
     assert!(input.cut);
     let small = scratch("ql3-small.tsv", 1000);
-    let input = read_input(&small, limits).unwrap();
+    let input = read_input(&small, defaults).unwrap();
     assert_eq!((input.bytes.len(), input.cut), (1000, false));
+    let over_default = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("ql3-over-default.xlsb");
+    let over_file = std::fs::File::create(&over_default).unwrap();
+    over_file.set_len(defaults.binary + 1).unwrap();
+    assert_eq!(read_input(&over_default, defaults).unwrap_err(), Status::TooLarge);
+    assert_eq!(judge("md", defaults.text + 1, defaults), Verdict::Read { cut: Some(defaults.text) });
+    assert_eq!(judge("XPS", defaults.binary + 1, defaults), Verdict::TooLarge);
+
+    // K0068 iOS 120 MB extension bounds (1 MiB text / 20 MiB binary) stay enforced identically.
+    let ios = Limits::IOS;
+    let input_ios = read_input(&tsv, ios).unwrap();
+    assert_eq!(input_ios.bytes.len() as u64, 1 << 20);
+    assert!(input_ios.cut);
     let xls = scratch("ql3.xlsb", (20 << 20) + 1);
-    assert_eq!(read_input(&xls, limits).unwrap_err(), Status::TooLarge);
+    assert_eq!(read_input(&xls, ios).unwrap_err(), Status::TooLarge);
     let ok = scratch("ql3-ok.xlsb", 20 << 20);
-    assert_eq!(read_input(&ok, limits).unwrap().bytes.len(), 20 << 20);
+    assert_eq!(read_input(&ok, ios).unwrap().bytes.len(), 20 << 20);
     // The decision is made from the size alone.
-    assert_eq!(judge("md", 5 << 20, limits), Verdict::Read { cut: Some(1 << 20) });
-    assert_eq!(judge("XPS", 21 << 20, limits), Verdict::TooLarge);
+    assert_eq!(judge("md", 5 << 20, ios), Verdict::Read { cut: Some(1 << 20) });
+    assert_eq!(judge("XPS", 21 << 20, ios), Verdict::TooLarge);
 }
 
 /// Q8: a file that cannot be read, a file nothing draws and a drawing that panics are statuses (the extension draws a card from them), never a crash.

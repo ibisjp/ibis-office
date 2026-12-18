@@ -1,0 +1,1281 @@
+grid	typeface	bold	size	line	drawn	use_typo	pitch	first	win_pitch	win_first	typo_pitch	typo_first
+0	Aptos	0	10.0	240	Aptos	1	12.21	81.48	12.85	82.10	12.21	81.39
+0	Aptos	0	10.0	259	Aptos	1	13.18	81.48	13.86	82.10	13.17	81.39
+0	Aptos	0	10.0	276	Aptos	1	14.04	81.48	14.77	82.10	14.04	81.39
+0	Aptos	0	10.0	480	Aptos	1	24.43	81.36	25.69	82.10	24.41	81.39
+0	Aptos	0	11.0	240	Aptos	1	13.41	82.32	14.13	83.11	13.43	82.33
+0	Aptos	0	11.0	259	Aptos	1	14.50	82.32	15.25	83.11	14.49	82.33
+0	Aptos	0	11.0	276	Aptos	1	15.45	82.32	16.25	83.11	15.44	82.33
+0	Aptos	0	11.0	480	Aptos	1	26.86	82.32	28.26	83.11	26.86	82.33
+0	Aptos	0	16.0	240	Aptos	1	19.53	87.02	20.55	88.16	19.53	87.02
+0	Aptos	0	16.0	259	Aptos	1	21.09	87.02	22.18	88.16	21.08	87.02
+0	Aptos	0	16.0	276	Aptos	1	22.47	87.02	23.64	88.16	22.46	87.02
+0	Aptos	0	16.0	480	Aptos	1	39.06	87.02	41.11	88.16	39.06	87.02
+0	Aptos	0	24.0	240	Aptos	1	29.31	94.58	30.83	96.23	29.30	94.54
+0	Aptos	0	24.0	259	Aptos	1	31.62	94.58	33.27	96.23	31.62	94.54
+0	Aptos	0	24.0	276	Aptos	1	33.69	94.58	35.46	96.23	33.69	94.54
+0	Aptos	0	24.0	480	Aptos	1	58.60	94.58	61.66	96.23	58.59	94.54
+0	Aptos	1	10.0	240	Aptos,Bold	1	12.21	81.48	12.85	82.10	12.21	81.39
+0	Aptos	1	10.0	259	Aptos,Bold	1	13.18	81.48	13.86	82.10	13.17	81.39
+0	Aptos	1	10.0	276	Aptos,Bold	1	14.04	81.48	14.77	82.10	14.04	81.39
+0	Aptos	1	10.0	480	Aptos,Bold	1	24.43	81.36	25.69	82.10	24.41	81.39
+0	Aptos	1	11.0	240	Aptos,Bold	1	13.41	82.32	14.13	83.11	13.43	82.33
+0	Aptos	1	11.0	259	Aptos,Bold	1	14.50	82.32	15.25	83.11	14.49	82.33
+0	Aptos	1	11.0	276	Aptos,Bold	1	15.45	82.32	16.25	83.11	15.44	82.33
+0	Aptos	1	11.0	480	Aptos,Bold	1	26.86	82.32	28.26	83.11	26.86	82.33
+0	Aptos	1	16.0	240	Aptos,Bold	1	19.53	87.02	20.55	88.16	19.53	87.02
+0	Aptos	1	16.0	259	Aptos,Bold	1	21.09	87.02	22.18	88.16	21.08	87.02
+0	Aptos	1	16.0	276	Aptos,Bold	1	22.47	87.02	23.64	88.16	22.46	87.02
+0	Aptos	1	16.0	480	Aptos,Bold	1	39.06	87.02	41.11	88.16	39.06	87.02
+0	Aptos	1	24.0	240	Aptos,Bold	1	29.31	94.58	30.83	96.23	29.30	94.54
+0	Aptos	1	24.0	259	Aptos,Bold	1	31.62	94.58	33.27	96.23	31.62	94.54
+0	Aptos	1	24.0	276	Aptos,Bold	1	33.69	94.58	35.46	96.23	33.69	94.54
+0	Aptos	1	24.0	480	Aptos,Bold	1	58.60	94.58	61.66	96.23	58.59	94.54
+0	Aptos Narrow	0	10.0	240	Aptos Narrow	1	12.21	81.48	12.85	82.10	12.21	81.39
+0	Aptos Narrow	0	10.0	259	Aptos Narrow	1	13.18	81.48	13.86	82.10	13.17	81.39
+0	Aptos Narrow	0	10.0	276	Aptos Narrow	1	14.04	81.48	14.77	82.10	14.04	81.39
+0	Aptos Narrow	0	10.0	480	Aptos Narrow	1	24.43	81.36	25.69	82.10	24.41	81.39
+0	Aptos Narrow	0	11.0	240	Aptos Narrow	1	13.41	82.32	14.13	83.11	13.43	82.33
+0	Aptos Narrow	0	11.0	259	Aptos Narrow	1	14.50	82.32	15.25	83.11	14.49	82.33
+0	Aptos Narrow	0	11.0	276	Aptos Narrow	1	15.45	82.32	16.25	83.11	15.44	82.33
+0	Aptos Narrow	0	11.0	480	Aptos Narrow	1	26.86	82.32	28.26	83.11	26.86	82.33
+0	Aptos Narrow	0	16.0	240	Aptos Narrow	1	19.53	87.02	20.55	88.16	19.53	87.02
+0	Aptos Narrow	0	16.0	259	Aptos Narrow	1	21.09	87.02	22.18	88.16	21.08	87.02
+0	Aptos Narrow	0	16.0	276	Aptos Narrow	1	22.47	87.02	23.64	88.16	22.46	87.02
+0	Aptos Narrow	0	16.0	480	Aptos Narrow	1	39.06	87.02	41.11	88.16	39.06	87.02
+0	Aptos Narrow	0	24.0	240	Aptos Narrow	1	29.31	94.58	30.83	96.23	29.30	94.54
+0	Aptos Narrow	0	24.0	259	Aptos Narrow	1	31.62	94.58	33.27	96.23	31.62	94.54
+0	Aptos Narrow	0	24.0	276	Aptos Narrow	1	33.69	94.58	35.46	96.23	33.69	94.54
+0	Aptos Narrow	0	24.0	480	Aptos Narrow	1	58.60	94.58	61.66	96.23	58.59	94.54
+0	Aptos Narrow	1	10.0	240	Aptos Narrow,Bold	1	12.21	81.48	12.85	82.10	12.21	81.39
+0	Aptos Narrow	1	10.0	259	Aptos Narrow,Bold	1	13.18	81.48	13.86	82.10	13.17	81.39
+0	Aptos Narrow	1	10.0	276	Aptos Narrow,Bold	1	14.04	81.48	14.77	82.10	14.04	81.39
+0	Aptos Narrow	1	10.0	480	Aptos Narrow,Bold	1	24.43	81.36	25.69	82.10	24.41	81.39
+0	Aptos Narrow	1	11.0	240	Aptos Narrow,Bold	1	13.41	82.32	14.13	83.11	13.43	82.33
+0	Aptos Narrow	1	11.0	259	Aptos Narrow,Bold	1	14.50	82.32	15.25	83.11	14.49	82.33
+0	Aptos Narrow	1	11.0	276	Aptos Narrow,Bold	1	15.45	82.32	16.25	83.11	15.44	82.33
+0	Aptos Narrow	1	11.0	480	Aptos Narrow,Bold	1	26.86	82.32	28.26	83.11	26.86	82.33
+0	Aptos Narrow	1	16.0	240	Aptos Narrow,Bold	1	19.53	87.02	20.55	88.16	19.53	87.02
+0	Aptos Narrow	1	16.0	259	Aptos Narrow,Bold	1	21.09	87.02	22.18	88.16	21.08	87.02
+0	Aptos Narrow	1	16.0	276	Aptos Narrow,Bold	1	22.47	87.02	23.64	88.16	22.46	87.02
+0	Aptos Narrow	1	16.0	480	Aptos Narrow,Bold	1	39.06	87.02	41.11	88.16	39.06	87.02
+0	Aptos Narrow	1	24.0	240	Aptos Narrow,Bold	1	29.31	94.58	30.83	96.23	29.30	94.54
+0	Aptos Narrow	1	24.0	259	Aptos Narrow,Bold	1	31.62	94.58	33.27	96.23	31.62	94.54
+0	Aptos Narrow	1	24.0	276	Aptos Narrow,Bold	1	33.69	94.58	35.46	96.23	33.69	94.54
+0	Aptos Narrow	1	24.0	480	Aptos Narrow,Bold	1	58.60	94.58	61.66	96.23	58.59	94.54
+0	Aptos Display	0	10.0	240	Aptos Display	1	12.21	81.48	12.85	82.10	12.21	81.39
+0	Aptos Display	0	10.0	259	Aptos Display	1	13.18	81.48	13.86	82.10	13.17	81.39
+0	Aptos Display	0	10.0	276	Aptos Display	1	14.04	81.48	14.77	82.10	14.04	81.39
+0	Aptos Display	0	10.0	480	Aptos Display	1	24.43	81.36	25.69	82.10	24.41	81.39
+0	Aptos Display	0	11.0	240	Aptos Display	1	13.41	82.32	14.13	83.11	13.43	82.33
+0	Aptos Display	0	11.0	259	Aptos Display	1	14.50	82.32	15.25	83.11	14.49	82.33
+0	Aptos Display	0	11.0	276	Aptos Display	1	15.45	82.32	16.25	83.11	15.44	82.33
+0	Aptos Display	0	11.0	480	Aptos Display	1	26.86	82.32	28.26	83.11	26.86	82.33
+0	Aptos Display	0	16.0	240	Aptos Display	1	19.53	87.02	20.55	88.16	19.53	87.02
+0	Aptos Display	0	16.0	259	Aptos Display	1	21.09	87.02	22.18	88.16	21.08	87.02
+0	Aptos Display	0	16.0	276	Aptos Display	1	22.47	87.02	23.64	88.16	22.46	87.02
+0	Aptos Display	0	16.0	480	Aptos Display	1	39.06	87.02	41.11	88.16	39.06	87.02
+0	Aptos Display	0	24.0	240	Aptos Display	1	29.31	94.58	30.83	96.23	29.30	94.54
+0	Aptos Display	0	24.0	259	Aptos Display	1	31.62	94.58	33.27	96.23	31.62	94.54
+0	Aptos Display	0	24.0	276	Aptos Display	1	33.69	94.58	35.46	96.23	33.69	94.54
+0	Aptos Display	0	24.0	480	Aptos Display	1	58.60	94.58	61.66	96.23	58.59	94.54
+0	Aptos Display	1	10.0	240	Aptos Display,Bold	1	12.21	81.48	12.85	82.10	12.21	81.39
+0	Aptos Display	1	10.0	259	Aptos Display,Bold	1	13.18	81.48	13.86	82.10	13.17	81.39
+0	Aptos Display	1	10.0	276	Aptos Display,Bold	1	14.04	81.48	14.77	82.10	14.04	81.39
+0	Aptos Display	1	10.0	480	Aptos Display,Bold	1	24.43	81.36	25.69	82.10	24.41	81.39
+0	Aptos Display	1	11.0	240	Aptos Display,Bold	1	13.41	82.32	14.13	83.11	13.43	82.33
+0	Aptos Display	1	11.0	259	Aptos Display,Bold	1	14.50	82.32	15.25	83.11	14.49	82.33
+0	Aptos Display	1	11.0	276	Aptos Display,Bold	1	15.45	82.32	16.25	83.11	15.44	82.33
+0	Aptos Display	1	11.0	480	Aptos Display,Bold	1	26.86	82.32	28.26	83.11	26.86	82.33
+0	Aptos Display	1	16.0	240	Aptos Display,Bold	1	19.53	87.02	20.55	88.16	19.53	87.02
+0	Aptos Display	1	16.0	259	Aptos Display,Bold	1	21.09	87.02	22.18	88.16	21.08	87.02
+0	Aptos Display	1	16.0	276	Aptos Display,Bold	1	22.47	87.02	23.64	88.16	22.46	87.02
+0	Aptos Display	1	16.0	480	Aptos Display,Bold	1	39.06	87.02	41.11	88.16	39.06	87.02
+0	Aptos Display	1	24.0	240	Aptos Display,Bold	1	29.31	94.58	30.83	96.23	29.30	94.54
+0	Aptos Display	1	24.0	259	Aptos Display,Bold	1	31.62	94.58	33.27	96.23	31.62	94.54
+0	Aptos Display	1	24.0	276	Aptos Display,Bold	1	33.69	94.58	35.46	96.23	33.69	94.54
+0	Aptos Display	1	24.0	480	Aptos Display,Bold	1	58.60	94.58	61.66	96.23	58.59	94.54
+0	Cambria Math	0	10.0	240	CambriaMath	1	11.71	81.48	55.80	103.17	11.72	81.50
+0	Cambria Math	0	10.0	259	CambriaMath	1	12.66	81.48	60.22	103.17	12.65	81.50
+0	Cambria Math	0	10.0	276	CambriaMath	1	13.47	81.48	64.17	103.17	13.48	81.50
+0	Cambria Math	0	10.0	480	CambriaMath	1	23.46	81.48	111.60	103.17	23.45	81.50
+0	Cambria Math	0	11.0	240	CambriaMath	1	12.91	82.44	61.38	106.28	12.90	82.45
+0	Cambria Math	0	11.0	259	CambriaMath	1	13.92	82.44	66.24	106.28	13.92	82.45
+0	Cambria Math	0	11.0	276	CambriaMath	1	14.83	82.56	70.59	106.28	14.83	82.45
+0	Cambria Math	0	11.0	480	CambriaMath	1	25.80	82.56	122.76	106.28	25.79	82.45
+0	Cambria Math	0	16.0	240	CambriaMath	1	18.75	87.26	89.28	121.87	18.76	87.20
+0	Cambria Math	0	16.0	259	CambriaMath	1	20.25	87.26	96.35	121.87	20.24	87.20
+0	Cambria Math	0	16.0	276	CambriaMath	1	21.57	87.26	102.67	121.87	21.57	87.20
+0	Cambria Math	0	16.0	480	CambriaMath	1	37.53	87.26	178.56	121.87	37.52	87.20
+0	Cambria Math	0	24.0	240	CambriaMath	1	28.14	94.82	133.92	146.80	28.14	94.80
+0	Cambria Math	0	24.0	259	CambriaMath	1	30.36	94.82	144.52	146.80	30.36	94.80
+0	Cambria Math	0	24.0	276	CambriaMath	1	32.37	94.94	154.01	146.80	32.36	94.80
+0	Cambria Math	0	24.0	480	CambriaMath	1	56.29	94.94	267.84	146.80	56.27	94.80
+0	Cambria Math	1	10.0	240	CambriaMath	1	11.71	81.48	55.80	103.17	11.72	81.50
+0	Cambria Math	1	10.0	259	CambriaMath	1	12.66	81.48	60.22	103.17	12.65	81.50
+0	Cambria Math	1	10.0	276	CambriaMath	1	13.47	81.48	64.17	103.17	13.48	81.50
+0	Cambria Math	1	10.0	480	CambriaMath	1	23.46	81.48	111.60	103.17	23.45	81.50
+0	Cambria Math	1	11.0	240	CambriaMath	1	12.91	82.44	61.38	106.28	12.90	82.45
+0	Cambria Math	1	11.0	259	CambriaMath	1	13.92	82.44	66.24	106.28	13.92	82.45
+0	Cambria Math	1	11.0	276	CambriaMath	1	14.83	82.56	70.59	106.28	14.83	82.45
+0	Cambria Math	1	11.0	480	CambriaMath	1	25.80	82.56	122.76	106.28	25.79	82.45
+0	Cambria Math	1	16.0	240	CambriaMath	1	18.75	87.26	89.28	121.87	18.76	87.20
+0	Cambria Math	1	16.0	259	CambriaMath	1	20.25	87.26	96.35	121.87	20.24	87.20
+0	Cambria Math	1	16.0	276	CambriaMath	1	21.57	87.26	102.67	121.87	21.57	87.20
+0	Cambria Math	1	16.0	480	CambriaMath	1	37.53	87.26	178.56	121.87	37.52	87.20
+0	Cambria Math	1	24.0	240	CambriaMath	1	28.14	94.82	133.92	146.80	28.14	94.80
+0	Cambria Math	1	24.0	259	CambriaMath	1	30.36	94.82	144.52	146.80	30.36	94.80
+0	Cambria Math	1	24.0	276	CambriaMath	1	32.37	94.94	154.01	146.80	32.36	94.80
+0	Cambria Math	1	24.0	480	CambriaMath	1	56.29	94.94	267.84	146.80	56.27	94.80
+0	Sitka Text	0	10.0	240	Calibri	1	12.51	82.08	14.44	83.47	12.50	82.07
+0	Sitka Text	0	10.0	259	Calibri	1	13.50	82.08	15.59	83.47	13.49	82.07
+0	Sitka Text	0	10.0	276	Calibri	1	14.38	82.08	16.61	83.47	14.38	82.07
+0	Sitka Text	0	10.0	480	Calibri	1	25.00	82.08	28.89	83.47	25.00	82.07
+0	Sitka Text	0	11.0	240	Calibri	1	13.74	83.16	15.89	84.61	13.75	83.08
+0	Sitka Text	0	11.0	259	Calibri	1	14.86	83.16	17.15	84.61	14.84	83.08
+0	Sitka Text	0	11.0	276	Calibri	1	15.81	83.16	18.27	84.61	15.82	83.08
+0	Sitka Text	0	11.0	480	Calibri	1	27.51	83.04	31.78	84.61	27.50	83.08
+0	Sitka Text	0	16.0	240	Calibri	1	19.98	88.22	23.11	90.35	20.00	88.11
+0	Sitka Text	0	16.0	259	Calibri	1	21.60	88.22	24.94	90.35	21.59	88.11
+0	Sitka Text	0	16.0	276	Calibri	1	23.01	88.22	26.58	90.35	23.00	88.11
+0	Sitka Text	0	16.0	480	Calibri	1	40.02	88.10	46.22	90.35	40.01	88.11
+0	Sitka Text	0	24.0	240	Calibri	1	30.00	96.14	34.67	99.52	30.01	96.17
+0	Sitka Text	0	24.0	259	Calibri	1	32.37	96.14	37.41	99.52	32.38	96.17
+0	Sitka Text	0	24.0	276	Calibri	1	34.50	96.14	39.87	99.52	34.51	96.17
+0	Sitka Text	0	24.0	480	Calibri	1	60.01	96.14	69.33	99.52	60.01	96.17
+0	Sitka Text	1	10.0	240	Calibri-Bold	1	12.51	82.08	14.44	83.47	12.50	82.07
+0	Sitka Text	1	10.0	259	Calibri-Bold	1	13.50	82.08	15.59	83.47	13.49	82.07
+0	Sitka Text	1	10.0	276	Calibri-Bold	1	14.38	82.08	16.61	83.47	14.38	82.07
+0	Sitka Text	1	10.0	480	Calibri-Bold	1	25.00	82.08	28.89	83.47	25.00	82.07
+0	Sitka Text	1	11.0	240	Calibri-Bold	1	13.74	83.16	15.89	84.61	13.75	83.08
+0	Sitka Text	1	11.0	259	Calibri-Bold	1	14.86	83.16	17.15	84.61	14.84	83.08
+0	Sitka Text	1	11.0	276	Calibri-Bold	1	15.81	83.16	18.27	84.61	15.82	83.08
+0	Sitka Text	1	11.0	480	Calibri-Bold	1	27.51	83.04	31.78	84.61	27.50	83.08
+0	Sitka Text	1	16.0	240	Calibri-Bold	1	19.98	88.22	23.11	90.35	20.00	88.11
+0	Sitka Text	1	16.0	259	Calibri-Bold	1	21.60	88.22	24.94	90.35	21.59	88.11
+0	Sitka Text	1	16.0	276	Calibri-Bold	1	23.01	88.22	26.58	90.35	23.00	88.11
+0	Sitka Text	1	16.0	480	Calibri-Bold	1	40.02	88.10	46.22	90.35	40.01	88.11
+0	Sitka Text	1	24.0	240	Calibri-Bold	1	30.00	96.14	34.67	99.52	30.01	96.17
+0	Sitka Text	1	24.0	259	Calibri-Bold	1	32.37	96.14	37.41	99.52	32.38	96.17
+0	Sitka Text	1	24.0	276	Calibri-Bold	1	34.50	96.14	39.87	99.52	34.51	96.17
+0	Sitka Text	1	24.0	480	Calibri-Bold	1	60.01	96.14	69.33	99.52	60.01	96.17
+0	Poppins	0	10.0	240	Poppins-Regular	1	15.00	83.54	17.62	83.35	15.00	83.50
+0	Poppins	0	10.0	259	Poppins-Regular	1	16.20	83.54	19.01	83.35	16.19	83.50
+0	Poppins	0	10.0	276	Poppins-Regular	1	17.25	83.54	20.26	83.35	17.25	83.50
+0	Poppins	0	10.0	480	Poppins-Regular	1	30.00	83.54	35.24	83.35	30.00	83.50
+0	Poppins	0	11.0	240	Poppins-Regular	1	16.50	84.74	19.38	84.48	16.50	84.65
+0	Poppins	0	11.0	259	Poppins-Regular	1	17.82	84.62	20.92	84.48	17.81	84.65
+0	Poppins	0	11.0	276	Poppins-Regular	1	18.99	84.62	22.29	84.48	18.97	84.65
+0	Poppins	0	11.0	480	Poppins-Regular	1	33.00	84.62	38.76	84.48	33.00	84.65
+0	Poppins	0	16.0	240	Poppins-Regular	1	24.00	90.38	28.19	90.16	24.00	90.40
+0	Poppins	0	16.0	259	Poppins-Regular	1	25.89	90.38	30.42	90.16	25.90	90.40
+0	Poppins	0	16.0	276	Poppins-Regular	1	27.60	90.38	32.42	90.16	27.60	90.40
+0	Poppins	0	16.0	480	Poppins-Regular	1	48.01	90.38	56.38	90.16	48.00	90.40
+0	Poppins	0	24.0	240	Poppins-Regular	1	36.00	99.62	42.29	99.24	36.00	99.60
+0	Poppins	0	24.0	259	Poppins-Regular	1	38.85	99.62	45.64	99.24	38.85	99.60
+0	Poppins	0	24.0	276	Poppins-Regular	1	41.41	99.62	48.63	99.24	41.40	99.60
+0	Poppins	0	24.0	480	Poppins-Regular	1	72.01	99.62	84.58	99.24	72.00	99.60
+0	Poppins	1	10.0	240	Poppins-Bold	1	15.00	83.54	17.62	83.35	15.00	83.50
+0	Poppins	1	10.0	259	Poppins-Bold	1	16.20	83.54	19.01	83.35	16.19	83.50
+0	Poppins	1	10.0	276	Poppins-Bold	1	17.25	83.54	20.26	83.35	17.25	83.50
+0	Poppins	1	10.0	480	Poppins-Bold	1	30.00	83.54	35.24	83.35	30.00	83.50
+0	Poppins	1	11.0	240	Poppins-Bold	1	16.50	84.74	19.38	84.48	16.50	84.65
+0	Poppins	1	11.0	259	Poppins-Bold	1	17.82	84.62	20.92	84.48	17.81	84.65
+0	Poppins	1	11.0	276	Poppins-Bold	1	18.99	84.62	22.29	84.48	18.97	84.65
+0	Poppins	1	11.0	480	Poppins-Bold	1	33.00	84.62	38.76	84.48	33.00	84.65
+0	Poppins	1	16.0	240	Poppins-Bold	1	24.00	90.38	28.19	90.16	24.00	90.40
+0	Poppins	1	16.0	259	Poppins-Bold	1	25.89	90.38	30.42	90.16	25.90	90.40
+0	Poppins	1	16.0	276	Poppins-Bold	1	27.60	90.38	32.42	90.16	27.60	90.40
+0	Poppins	1	16.0	480	Poppins-Bold	1	48.01	90.38	56.38	90.16	48.00	90.40
+0	Poppins	1	24.0	240	Poppins-Bold	1	36.00	99.62	42.29	99.24	36.00	99.60
+0	Poppins	1	24.0	259	Poppins-Bold	1	38.85	99.62	45.64	99.24	38.85	99.60
+0	Poppins	1	24.0	276	Poppins-Bold	1	41.41	99.62	48.63	99.24	41.40	99.60
+0	Poppins	1	24.0	480	Poppins-Bold	1	72.01	99.62	84.58	99.24	72.00	99.60
+0	Open Sans	0	10.0	240	OpenSans-Regular	1	13.62	82.68	14.42	83.24	13.62	82.69
+0	Open Sans	0	10.0	259	OpenSans-Regular	1	14.70	82.68	15.56	83.24	14.70	82.69
+0	Open Sans	0	10.0	276	OpenSans-Regular	1	15.67	82.80	16.58	83.24	15.66	82.69
+0	Open Sans	0	10.0	480	OpenSans-Regular	1	27.25	82.80	28.84	83.24	27.24	82.69
+0	Open Sans	0	11.0	240	OpenSans-Regular	1	14.97	83.78	15.86	84.36	14.98	83.76
+0	Open Sans	0	11.0	259	OpenSans-Regular	1	16.17	83.78	17.12	84.36	16.17	83.76
+0	Open Sans	0	11.0	276	OpenSans-Regular	1	17.22	83.78	18.24	84.36	17.23	83.76
+0	Open Sans	0	11.0	480	OpenSans-Regular	1	29.97	83.78	31.72	84.36	29.96	83.76
+0	Open Sans	0	16.0	240	OpenSans-Regular	1	21.78	89.18	23.07	89.98	21.79	89.10
+0	Open Sans	0	16.0	259	OpenSans-Regular	1	23.52	89.18	24.90	89.98	23.51	89.10
+0	Open Sans	0	16.0	276	OpenSans-Regular	1	25.05	89.18	26.53	89.98	25.06	89.10
+0	Open Sans	0	16.0	480	OpenSans-Regular	1	43.60	89.18	46.14	89.98	43.58	89.10
+0	Open Sans	0	24.0	240	OpenSans-Regular	1	32.67	97.70	34.61	98.98	32.68	97.65
+0	Open Sans	0	24.0	259	OpenSans-Regular	1	35.28	97.70	37.35	98.98	35.27	97.65
+0	Open Sans	0	24.0	276	OpenSans-Regular	1	37.59	97.70	39.80	98.98	37.59	97.65
+0	Open Sans	0	24.0	480	OpenSans-Regular	1	65.38	97.70	69.21	98.98	65.37	97.65
+0	Open Sans	1	10.0	240	OpenSans-Bold	1	13.62	82.68	14.42	83.24	13.62	82.69
+0	Open Sans	1	10.0	259	OpenSans-Bold	1	14.70	82.68	15.56	83.24	14.70	82.69
+0	Open Sans	1	10.0	276	OpenSans-Bold	1	15.67	82.80	16.58	83.24	15.66	82.69
+0	Open Sans	1	10.0	480	OpenSans-Bold	1	27.25	82.80	28.84	83.24	27.24	82.69
+0	Open Sans	1	11.0	240	OpenSans-Bold	1	14.97	83.78	15.86	84.36	14.98	83.76
+0	Open Sans	1	11.0	259	OpenSans-Bold	1	16.17	83.78	17.12	84.36	16.17	83.76
+0	Open Sans	1	11.0	276	OpenSans-Bold	1	17.22	83.78	18.24	84.36	17.23	83.76
+0	Open Sans	1	11.0	480	OpenSans-Bold	1	29.97	83.78	31.72	84.36	29.96	83.76
+0	Open Sans	1	16.0	240	OpenSans-Bold	1	21.78	89.18	23.07	89.98	21.79	89.10
+0	Open Sans	1	16.0	259	OpenSans-Bold	1	23.52	89.18	24.90	89.98	23.51	89.10
+0	Open Sans	1	16.0	276	OpenSans-Bold	1	25.05	89.18	26.53	89.98	25.06	89.10
+0	Open Sans	1	16.0	480	OpenSans-Bold	1	43.60	89.18	46.14	89.98	43.58	89.10
+0	Open Sans	1	24.0	240	OpenSans-Bold	1	32.67	97.70	34.61	98.98	32.68	97.65
+0	Open Sans	1	24.0	259	OpenSans-Bold	1	35.28	97.70	37.35	98.98	35.27	97.65
+0	Open Sans	1	24.0	276	OpenSans-Bold	1	37.59	97.70	39.80	98.98	37.59	97.65
+0	Open Sans	1	24.0	480	OpenSans-Bold	1	65.38	97.70	69.21	98.98	65.37	97.65
+0	Gabriola	0	10.0	240	Gabriola	1	16.98	85.94	18.41	83.91	17.00	85.84
+0	Gabriola	0	10.0	259	Gabriola	1	18.36	85.94	19.87	83.91	18.35	85.84
+0	Gabriola	0	10.0	276	Gabriola	1	19.56	85.94	21.17	83.91	19.55	85.84
+0	Gabriola	0	10.0	480	Gabriola	1	33.99	85.82	36.82	83.91	34.00	85.84
+0	Gabriola	0	11.0	240	Gabriola	1	18.69	87.26	20.25	85.11	18.70	87.22
+0	Gabriola	0	11.0	259	Gabriola	1	20.19	87.26	21.85	85.11	20.18	87.22
+0	Gabriola	0	11.0	276	Gabriola	1	21.51	87.26	23.29	85.11	21.50	87.22
+0	Gabriola	0	11.0	480	Gabriola	1	37.41	87.26	40.50	85.11	37.40	87.22
+0	Gabriola	0	16.0	240	Gabriola	1	27.18	94.22	29.45	91.06	27.20	94.14
+0	Gabriola	0	16.0	259	Gabriola	1	29.34	94.22	31.78	91.06	29.35	94.14
+0	Gabriola	0	16.0	276	Gabriola	1	31.29	94.22	33.87	91.06	31.28	94.14
+0	Gabriola	0	16.0	480	Gabriola	1	54.40	94.10	58.91	91.06	54.40	94.14
+0	Gabriola	0	24.0	240	Gabriola	1	40.81	105.26	44.18	100.59	40.80	105.21
+0	Gabriola	0	24.0	259	Gabriola	1	44.05	105.26	47.68	100.59	44.03	105.21
+0	Gabriola	0	24.0	276	Gabriola	1	46.93	105.26	50.81	100.59	46.92	105.21
+0	Gabriola	0	24.0	480	Gabriola	1	81.61	105.26	88.36	100.59	81.60	105.21
+0	Gabriola	1	10.0	240	Gabriola	1	16.98	85.94	18.41	83.91	17.00	85.84
+0	Gabriola	1	10.0	259	Gabriola	1	18.36	85.94	19.87	83.91	18.35	85.84
+0	Gabriola	1	10.0	276	Gabriola	1	19.56	85.94	21.17	83.91	19.55	85.84
+0	Gabriola	1	10.0	480	Gabriola	1	33.99	85.82	36.82	83.91	34.00	85.84
+0	Gabriola	1	11.0	240	Gabriola	1	18.69	87.26	20.25	85.11	18.70	87.22
+0	Gabriola	1	11.0	259	Gabriola	1	20.19	87.26	21.85	85.11	20.18	87.22
+0	Gabriola	1	11.0	276	Gabriola	1	21.51	87.26	23.29	85.11	21.50	87.22
+0	Gabriola	1	11.0	480	Gabriola	1	37.41	87.26	40.50	85.11	37.40	87.22
+0	Gabriola	1	16.0	240	Gabriola	1	27.18	94.22	29.45	91.06	27.20	94.14
+0	Gabriola	1	16.0	259	Gabriola	1	29.34	94.22	31.78	91.06	29.35	94.14
+0	Gabriola	1	16.0	276	Gabriola	1	31.29	94.22	33.87	91.06	31.28	94.14
+0	Gabriola	1	16.0	480	Gabriola	1	54.40	94.10	58.91	91.06	54.40	94.14
+0	Gabriola	1	24.0	240	Gabriola	1	40.81	105.26	44.18	100.59	40.80	105.21
+0	Gabriola	1	24.0	259	Gabriola	1	44.05	105.26	47.68	100.59	44.03	105.21
+0	Gabriola	1	24.0	276	Gabriola	1	46.93	105.26	50.81	100.59	46.92	105.21
+0	Gabriola	1	24.0	480	Gabriola	1	81.61	105.26	88.36	100.59	81.60	105.21
+0	Cascadia Code	0	10.0	240	Calibri	1	11.62	81.24	13.21	82.87	11.62	81.28
+0	Cascadia Code	0	10.0	259	Calibri	1	12.54	81.24	14.26	82.87	12.54	81.28
+0	Cascadia Code	0	10.0	276	Calibri	1	13.36	81.24	15.19	82.87	13.36	81.28
+0	Cascadia Code	0	10.0	480	Calibri	1	23.25	81.24	26.43	82.87	23.24	81.28
+0	Cascadia Code	0	11.0	240	Calibri	1	12.79	82.32	14.53	83.96	12.78	82.21
+0	Cascadia Code	0	11.0	259	Calibri	1	13.80	82.32	15.68	83.96	13.80	82.21
+0	Cascadia Code	0	11.0	276	Calibri	1	14.70	82.32	16.71	83.96	14.70	82.21
+0	Cascadia Code	0	11.0	480	Calibri	1	25.57	82.20	29.07	83.96	25.57	82.21
+0	Cascadia Code	0	16.0	240	Calibri	1	18.60	86.90	21.14	89.39	18.59	86.84
+0	Cascadia Code	0	16.0	259	Calibri	1	20.07	86.90	22.81	89.39	20.07	86.84
+0	Cascadia Code	0	16.0	276	Calibri	1	21.39	86.90	24.31	89.39	21.38	86.84
+0	Cascadia Code	0	16.0	480	Calibri	1	37.20	86.90	42.28	89.39	37.19	86.84
+0	Cascadia Code	0	24.0	240	Calibri	1	27.90	94.22	31.71	98.09	27.89	94.27
+0	Cascadia Code	0	24.0	259	Calibri	1	30.09	94.34	34.22	98.09	30.10	94.27
+0	Cascadia Code	0	24.0	276	Calibri	1	32.07	94.34	36.47	98.09	32.07	94.27
+0	Cascadia Code	0	24.0	480	Calibri	1	55.78	94.34	63.42	98.09	55.78	94.27
+0	Cascadia Code	1	10.0	240	Calibri-Bold	1	11.62	81.24	13.21	82.87	11.62	81.28
+0	Cascadia Code	1	10.0	259	Calibri-Bold	1	12.54	81.24	14.26	82.87	12.54	81.28
+0	Cascadia Code	1	10.0	276	Calibri-Bold	1	13.36	81.24	15.19	82.87	13.36	81.28
+0	Cascadia Code	1	10.0	480	Calibri-Bold	1	23.25	81.24	26.43	82.87	23.24	81.28
+0	Cascadia Code	1	11.0	240	Calibri-Bold	1	12.79	82.32	14.53	83.96	12.78	82.21
+0	Cascadia Code	1	11.0	259	Calibri-Bold	1	13.80	82.32	15.68	83.96	13.80	82.21
+0	Cascadia Code	1	11.0	276	Calibri-Bold	1	14.70	82.32	16.71	83.96	14.70	82.21
+0	Cascadia Code	1	11.0	480	Calibri-Bold	1	25.57	82.20	29.07	83.96	25.57	82.21
+0	Cascadia Code	1	16.0	240	Calibri-Bold	1	18.60	86.90	21.14	89.39	18.59	86.84
+0	Cascadia Code	1	16.0	259	Calibri-Bold	1	20.07	86.90	22.81	89.39	20.07	86.84
+0	Cascadia Code	1	16.0	276	Calibri-Bold	1	21.39	86.90	24.31	89.39	21.38	86.84
+0	Cascadia Code	1	16.0	480	Calibri-Bold	1	37.20	86.90	42.28	89.39	37.19	86.84
+0	Cascadia Code	1	24.0	240	Calibri-Bold	1	27.90	94.22	31.71	98.09	27.89	94.27
+0	Cascadia Code	1	24.0	259	Calibri-Bold	1	30.09	94.34	34.22	98.09	30.10	94.27
+0	Cascadia Code	1	24.0	276	Calibri-Bold	1	32.07	94.34	36.47	98.09	32.07	94.27
+0	Cascadia Code	1	24.0	480	Calibri-Bold	1	55.78	94.34	63.42	98.09	55.78	94.27
+0	Montserrat	0	10.0	240	Montserrat	1	12.19	81.72	13.79	83.09	12.19	81.68
+0	Montserrat	0	10.0	259	Montserrat	1	13.17	81.72	14.88	83.09	13.16	81.68
+0	Montserrat	0	10.0	276	Montserrat	1	14.02	81.72	15.86	83.09	14.02	81.68
+0	Montserrat	0	10.0	480	Montserrat	1	24.40	81.72	27.58	83.09	24.38	81.68
+0	Montserrat	0	11.0	240	Montserrat	1	13.41	82.68	15.17	84.20	13.41	82.65
+0	Montserrat	0	11.0	259	Montserrat	1	14.46	82.68	16.37	84.20	14.47	82.65
+0	Montserrat	0	11.0	276	Montserrat	1	15.42	82.68	17.44	84.20	15.42	82.65
+0	Montserrat	0	11.0	480	Montserrat	1	26.82	82.68	30.34	84.20	26.82	82.65
+0	Montserrat	0	16.0	240	Montserrat	1	19.50	87.62	22.06	89.74	19.50	87.49
+0	Montserrat	0	16.0	259	Montserrat	1	21.06	87.50	23.81	89.74	21.05	87.49
+0	Montserrat	0	16.0	276	Montserrat	1	22.44	87.62	25.37	89.74	22.43	87.49
+0	Montserrat	0	16.0	480	Montserrat	1	39.00	87.50	44.13	89.74	39.01	87.49
+0	Montserrat	0	24.0	240	Montserrat	1	29.25	95.30	33.10	98.62	29.26	95.23
+0	Montserrat	0	24.0	259	Montserrat	1	31.56	95.30	35.72	98.62	31.57	95.23
+0	Montserrat	0	24.0	276	Montserrat	1	33.63	95.30	38.06	98.62	33.64	95.23
+0	Montserrat	0	24.0	480	Montserrat	1	58.51	95.30	66.19	98.62	58.51	95.23
+0	Montserrat	1	10.0	240	Montserrat,Bold	1	12.19	81.72	13.79	83.09	12.19	81.68
+0	Montserrat	1	10.0	259	Montserrat,Bold	1	13.17	81.72	14.88	83.09	13.16	81.68
+0	Montserrat	1	10.0	276	Montserrat,Bold	1	14.02	81.72	15.86	83.09	14.02	81.68
+0	Montserrat	1	10.0	480	Montserrat,Bold	1	24.40	81.72	27.58	83.09	24.38	81.68
+0	Montserrat	1	11.0	240	Montserrat,Bold	1	13.41	82.68	15.17	84.20	13.41	82.65
+0	Montserrat	1	11.0	259	Montserrat,Bold	1	14.46	82.68	16.37	84.20	14.47	82.65
+0	Montserrat	1	11.0	276	Montserrat,Bold	1	15.42	82.68	17.44	84.20	15.42	82.65
+0	Montserrat	1	11.0	480	Montserrat,Bold	1	26.82	82.68	30.34	84.20	26.82	82.65
+0	Montserrat	1	16.0	240	Montserrat,Bold	1	19.50	87.62	22.06	89.74	19.50	87.49
+0	Montserrat	1	16.0	259	Montserrat,Bold	1	21.06	87.50	23.81	89.74	21.05	87.49
+0	Montserrat	1	16.0	276	Montserrat,Bold	1	22.44	87.62	25.37	89.74	22.43	87.49
+0	Montserrat	1	16.0	480	Montserrat,Bold	1	39.00	87.50	44.13	89.74	39.01	87.49
+0	Montserrat	1	24.0	240	Montserrat,Bold	1	29.25	95.30	33.10	98.62	29.26	95.23
+0	Montserrat	1	24.0	259	Montserrat,Bold	1	31.56	95.30	35.72	98.62	31.57	95.23
+0	Montserrat	1	24.0	276	Montserrat,Bold	1	33.63	95.30	38.06	98.62	33.64	95.23
+0	Montserrat	1	24.0	480	Montserrat,Bold	1	58.51	95.30	66.19	98.62	58.51	95.23
+0	Merriweather	0	10.0	240	Merriweather	1	12.57	81.84	13.38	82.65	12.57	81.84
+0	Merriweather	0	10.0	259	Merriweather	1	13.56	81.84	14.44	82.65	13.57	81.84
+0	Merriweather	0	10.0	276	Merriweather	1	14.46	81.84	15.39	82.65	14.46	81.84
+0	Merriweather	0	10.0	480	Merriweather	1	25.14	81.84	26.76	82.65	25.14	81.84
+0	Merriweather	0	11.0	240	Merriweather	1	13.83	82.80	14.72	83.72	13.83	82.82
+0	Merriweather	0	11.0	259	Merriweather	1	14.92	82.80	15.88	83.72	14.92	82.82
+0	Merriweather	0	11.0	276	Merriweather	1	15.90	82.92	16.93	83.72	15.90	82.82
+0	Merriweather	0	11.0	480	Merriweather	1	27.67	82.80	29.44	83.72	27.65	82.82
+0	Merriweather	0	16.0	240	Merriweather	1	20.10	87.86	21.41	89.04	20.11	87.74
+0	Merriweather	0	16.0	259	Merriweather	1	21.69	87.86	23.10	89.04	21.70	87.74
+0	Merriweather	0	16.0	276	Merriweather	1	23.13	87.86	24.62	89.04	23.13	87.74
+0	Merriweather	0	16.0	480	Merriweather	1	40.23	87.74	42.82	89.04	40.22	87.74
+0	Merriweather	0	24.0	240	Merriweather	1	30.18	95.66	32.11	97.56	30.17	95.62
+0	Merriweather	0	24.0	259	Merriweather	1	32.55	95.66	34.65	97.56	32.56	95.62
+0	Merriweather	0	24.0	276	Merriweather	1	34.68	95.66	36.93	97.56	34.69	95.62
+0	Merriweather	0	24.0	480	Merriweather	1	60.34	95.66	64.22	97.56	60.34	95.62
+0	Merriweather	1	10.0	240	Merriweather,Bold	1	12.57	81.84	13.38	82.65	12.57	81.84
+0	Merriweather	1	10.0	259	Merriweather,Bold	1	13.56	81.84	14.44	82.65	13.57	81.84
+0	Merriweather	1	10.0	276	Merriweather,Bold	1	14.46	81.84	15.39	82.65	14.46	81.84
+0	Merriweather	1	10.0	480	Merriweather,Bold	1	25.14	81.84	26.76	82.65	25.14	81.84
+0	Merriweather	1	11.0	240	Merriweather,Bold	1	13.83	82.80	14.72	83.72	13.83	82.82
+0	Merriweather	1	11.0	259	Merriweather,Bold	1	14.92	82.80	15.88	83.72	14.92	82.82
+0	Merriweather	1	11.0	276	Merriweather,Bold	1	15.90	82.92	16.93	83.72	15.90	82.82
+0	Merriweather	1	11.0	480	Merriweather,Bold	1	27.67	82.80	29.44	83.72	27.65	82.82
+0	Merriweather	1	16.0	240	Merriweather,Bold	1	20.10	87.86	21.41	89.04	20.11	87.74
+0	Merriweather	1	16.0	259	Merriweather,Bold	1	21.69	87.86	23.10	89.04	21.70	87.74
+0	Merriweather	1	16.0	276	Merriweather,Bold	1	23.13	87.86	24.62	89.04	23.13	87.74
+0	Merriweather	1	16.0	480	Merriweather,Bold	1	40.23	87.74	42.82	89.04	40.22	87.74
+0	Merriweather	1	24.0	240	Merriweather,Bold	1	30.18	95.66	32.11	97.56	30.17	95.62
+0	Merriweather	1	24.0	259	Merriweather,Bold	1	32.55	95.66	34.65	97.56	32.56	95.62
+0	Merriweather	1	24.0	276	Merriweather,Bold	1	34.68	95.66	36.93	97.56	34.69	95.62
+0	Merriweather	1	24.0	480	Merriweather,Bold	1	60.34	95.66	64.22	97.56	60.34	95.62
+0	Bahnschrift	0	10.0	240	Calibri	1	12.00	81.96	12.00	81.94	12.00	81.94
+0	Bahnschrift	0	10.0	259	Calibri	1	12.96	81.96	12.95	81.94	12.95	81.94
+0	Bahnschrift	0	10.0	276	Calibri	1	13.81	81.96	13.80	81.94	13.80	81.94
+0	Bahnschrift	0	10.0	480	Calibri	1	24.00	81.96	24.00	81.94	24.00	81.94
+0	Bahnschrift	0	11.0	240	Calibri	1	13.21	82.92	13.20	82.94	13.20	82.94
+0	Bahnschrift	0	11.0	259	Calibri	1	14.25	82.92	14.25	82.94	14.25	82.94
+0	Bahnschrift	0	11.0	276	Calibri	1	15.18	82.92	15.18	82.94	15.18	82.94
+0	Bahnschrift	0	11.0	480	Calibri	1	26.40	82.92	26.40	82.94	26.40	82.94
+0	Bahnschrift	0	16.0	240	Calibri	1	19.20	87.98	19.20	87.91	19.20	87.91
+0	Bahnschrift	0	16.0	259	Calibri	1	20.73	87.98	20.72	87.91	20.72	87.91
+0	Bahnschrift	0	16.0	276	Calibri	1	22.08	87.98	22.08	87.91	22.08	87.91
+0	Bahnschrift	0	16.0	480	Calibri	1	38.40	87.98	38.41	87.91	38.41	87.91
+0	Bahnschrift	0	24.0	240	Calibri	1	28.80	95.90	28.80	95.86	28.80	95.86
+0	Bahnschrift	0	24.0	259	Calibri	1	31.08	95.90	31.09	95.86	31.09	95.86
+0	Bahnschrift	0	24.0	276	Calibri	1	33.12	95.90	33.13	95.86	33.13	95.86
+0	Bahnschrift	0	24.0	480	Calibri	1	57.61	95.90	57.61	95.86	57.61	95.86
+0	Bahnschrift	1	10.0	240	Calibri-Bold	1	12.00	81.96	12.00	81.94	12.00	81.94
+0	Bahnschrift	1	10.0	259	Calibri-Bold	1	12.96	81.96	12.95	81.94	12.95	81.94
+0	Bahnschrift	1	10.0	276	Calibri-Bold	1	13.81	81.96	13.80	81.94	13.80	81.94
+0	Bahnschrift	1	10.0	480	Calibri-Bold	1	24.00	81.96	24.00	81.94	24.00	81.94
+0	Bahnschrift	1	11.0	240	Calibri-Bold	1	13.21	82.92	13.20	82.94	13.20	82.94
+0	Bahnschrift	1	11.0	259	Calibri-Bold	1	14.25	82.92	14.25	82.94	14.25	82.94
+0	Bahnschrift	1	11.0	276	Calibri-Bold	1	15.18	82.92	15.18	82.94	15.18	82.94
+0	Bahnschrift	1	11.0	480	Calibri-Bold	1	26.40	82.92	26.40	82.94	26.40	82.94
+0	Bahnschrift	1	16.0	240	Calibri-Bold	1	19.20	87.98	19.20	87.91	19.20	87.91
+0	Bahnschrift	1	16.0	259	Calibri-Bold	1	20.73	87.98	20.72	87.91	20.72	87.91
+0	Bahnschrift	1	16.0	276	Calibri-Bold	1	22.08	87.98	22.08	87.91	22.08	87.91
+0	Bahnschrift	1	16.0	480	Calibri-Bold	1	38.40	87.98	38.41	87.91	38.41	87.91
+0	Bahnschrift	1	24.0	240	Calibri-Bold	1	28.80	95.90	28.80	95.86	28.80	95.86
+0	Bahnschrift	1	24.0	259	Calibri-Bold	1	31.08	95.90	31.09	95.86	31.09	95.86
+0	Bahnschrift	1	24.0	276	Calibri-Bold	1	33.12	95.90	33.13	95.86	33.13	95.86
+0	Bahnschrift	1	24.0	480	Calibri-Bold	1	57.61	95.90	57.61	95.86	57.61	95.86
+0	Nirmala Text	0	10.0	240	NirmalaText	1	18.63	88.34	18.62	86.24	18.62	88.38
+0	Nirmala Text	0	10.0	259	NirmalaText	1	20.10	88.46	20.10	86.24	20.10	88.38
+0	Nirmala Text	0	10.0	276	NirmalaText	1	21.42	88.46	21.42	86.24	21.42	88.38
+0	Nirmala Text	0	10.0	480	NirmalaText	1	37.26	88.46	37.25	86.24	37.25	88.38
+0	Nirmala Text	0	11.0	240	NirmalaText	1	20.49	90.02	20.49	87.66	20.49	90.02
+0	Nirmala Text	0	11.0	259	NirmalaText	1	22.11	90.02	22.11	87.66	22.11	90.02
+0	Nirmala Text	0	11.0	276	NirmalaText	1	23.55	90.02	23.56	87.66	23.56	90.02
+0	Nirmala Text	0	11.0	480	NirmalaText	1	40.98	90.02	40.97	87.66	40.97	90.02
+0	Nirmala Text	0	16.0	240	NirmalaText	1	29.79	98.18	29.80	94.78	29.80	98.21
+0	Nirmala Text	0	16.0	259	NirmalaText	1	32.16	98.18	32.16	94.78	32.16	98.21
+0	Nirmala Text	0	16.0	276	NirmalaText	1	34.26	98.30	34.27	94.78	34.27	98.21
+0	Nirmala Text	0	16.0	480	NirmalaText	1	59.59	98.30	59.59	94.78	59.59	98.21
+0	Nirmala Text	0	24.0	240	NirmalaText	1	44.71	111.26	44.70	106.17	44.70	111.32
+0	Nirmala Text	0	24.0	259	NirmalaText	1	48.25	111.38	48.23	106.17	48.23	111.32
+0	Nirmala Text	0	24.0	276	NirmalaText	1	51.40	111.38	51.40	106.17	51.40	111.32
+0	Nirmala Text	0	24.0	480	NirmalaText	1	89.41	111.38	89.39	106.17	89.39	111.32
+0	Nirmala Text	1	10.0	240	NirmalaText-Bold	1	18.63	88.34	18.62	86.24	18.62	88.38
+0	Nirmala Text	1	10.0	259	NirmalaText-Bold	1	20.10	88.46	20.10	86.24	20.10	88.38
+0	Nirmala Text	1	10.0	276	NirmalaText-Bold	1	21.42	88.46	21.42	86.24	21.42	88.38
+0	Nirmala Text	1	10.0	480	NirmalaText-Bold	1	37.26	88.46	37.25	86.24	37.25	88.38
+0	Nirmala Text	1	11.0	240	NirmalaText-Bold	1	20.49	90.02	20.49	87.66	20.49	90.02
+0	Nirmala Text	1	11.0	259	NirmalaText-Bold	1	22.11	90.02	22.11	87.66	22.11	90.02
+0	Nirmala Text	1	11.0	276	NirmalaText-Bold	1	23.55	90.02	23.56	87.66	23.56	90.02
+0	Nirmala Text	1	11.0	480	NirmalaText-Bold	1	40.98	90.02	40.97	87.66	40.97	90.02
+0	Nirmala Text	1	16.0	240	NirmalaText-Bold	1	29.79	98.18	29.80	94.78	29.80	98.21
+0	Nirmala Text	1	16.0	259	NirmalaText-Bold	1	32.16	98.18	32.16	94.78	32.16	98.21
+0	Nirmala Text	1	16.0	276	NirmalaText-Bold	1	34.26	98.30	34.27	94.78	34.27	98.21
+0	Nirmala Text	1	16.0	480	NirmalaText-Bold	1	59.59	98.30	59.59	94.78	59.59	98.21
+0	Nirmala Text	1	24.0	240	NirmalaText-Bold	1	44.71	111.26	44.70	106.17	44.70	111.32
+0	Nirmala Text	1	24.0	259	NirmalaText-Bold	1	48.25	111.38	48.23	106.17	48.23	111.32
+0	Nirmala Text	1	24.0	276	NirmalaText-Bold	1	51.40	111.38	51.40	106.17	51.40	111.32
+0	Nirmala Text	1	24.0	480	NirmalaText-Bold	1	89.41	111.38	89.39	106.17	89.39	111.32
+0	Calibri	0	10.0	240	Calibri	0	12.22	81.60	12.21	81.52	12.21	81.71
+0	Calibri	0	10.0	259	Calibri	0	13.18	81.60	13.17	81.52	13.17	81.71
+0	Calibri	0	10.0	276	Calibri	0	14.05	81.60	14.04	81.52	14.04	81.71
+0	Calibri	0	10.0	480	Calibri	0	24.43	81.48	24.41	81.52	24.41	81.71
+0	Calibri	0	11.0	240	Calibri	0	13.41	82.44	13.43	82.47	13.43	82.68
+0	Calibri	0	11.0	259	Calibri	0	14.49	82.44	14.49	82.47	14.49	82.68
+0	Calibri	0	11.0	276	Calibri	0	15.45	82.44	15.44	82.47	15.44	82.68
+0	Calibri	0	11.0	480	Calibri	0	26.86	82.44	26.86	82.47	26.86	82.68
+0	Calibri	0	16.0	240	Calibri	0	19.53	87.26	19.53	87.23	19.53	87.53
+0	Calibri	0	16.0	259	Calibri	0	21.09	87.26	21.08	87.23	21.08	87.53
+0	Calibri	0	16.0	276	Calibri	0	22.47	87.26	22.46	87.23	22.46	87.53
+0	Calibri	0	16.0	480	Calibri	0	39.06	87.26	39.06	87.23	39.06	87.53
+0	Calibri	0	24.0	240	Calibri	0	29.31	94.82	29.30	94.85	29.30	95.30
+0	Calibri	0	24.0	259	Calibri	0	31.62	94.82	31.62	94.85	31.62	95.30
+0	Calibri	0	24.0	276	Calibri	0	33.69	94.82	33.69	94.85	33.69	95.30
+0	Calibri	0	24.0	480	Calibri	0	58.60	94.82	58.59	94.85	58.59	95.30
+0	Calibri	1	10.0	240	Calibri-Bold	0	12.22	81.60	12.21	81.52	12.21	81.71
+0	Calibri	1	10.0	259	Calibri-Bold	0	13.18	81.60	13.17	81.52	13.17	81.71
+0	Calibri	1	10.0	276	Calibri-Bold	0	14.05	81.60	14.04	81.52	14.04	81.71
+0	Calibri	1	10.0	480	Calibri-Bold	0	24.43	81.48	24.41	81.52	24.41	81.71
+0	Calibri	1	11.0	240	Calibri-Bold	0	13.41	82.44	13.43	82.47	13.43	82.68
+0	Calibri	1	11.0	259	Calibri-Bold	0	14.49	82.44	14.49	82.47	14.49	82.68
+0	Calibri	1	11.0	276	Calibri-Bold	0	15.45	82.44	15.44	82.47	15.44	82.68
+0	Calibri	1	11.0	480	Calibri-Bold	0	26.86	82.44	26.86	82.47	26.86	82.68
+0	Calibri	1	16.0	240	Calibri-Bold	0	19.53	87.26	19.53	87.23	19.53	87.53
+0	Calibri	1	16.0	259	Calibri-Bold	0	21.09	87.26	21.08	87.23	21.08	87.53
+0	Calibri	1	16.0	276	Calibri-Bold	0	22.47	87.26	22.46	87.23	22.46	87.53
+0	Calibri	1	16.0	480	Calibri-Bold	0	39.06	87.26	39.06	87.23	39.06	87.53
+0	Calibri	1	24.0	240	Calibri-Bold	0	29.31	94.82	29.30	94.85	29.30	95.30
+0	Calibri	1	24.0	259	Calibri-Bold	0	31.62	94.82	31.62	94.85	31.62	95.30
+0	Calibri	1	24.0	276	Calibri-Bold	0	33.69	94.82	33.69	94.85	33.69	95.30
+0	Calibri	1	24.0	480	Calibri-Bold	0	58.60	94.82	58.59	94.85	58.59	95.30
+0	Segoe UI	0	10.0	240	SegoeUI	0	13.29	82.80	13.30	82.79	10.70	80.59
+0	Segoe UI	0	10.0	259	SegoeUI	0	14.35	82.80	14.35	82.79	11.55	80.59
+0	Segoe UI	0	10.0	276	SegoeUI	0	15.31	82.80	15.30	82.79	12.30	80.59
+0	Segoe UI	0	10.0	480	SegoeUI	0	26.61	82.80	26.60	82.79	21.40	80.59
+0	Segoe UI	0	11.0	240	SegoeUI	0	14.64	83.90	14.63	83.87	11.77	81.45
+0	Segoe UI	0	11.0	259	SegoeUI	0	15.78	83.90	15.79	83.87	12.70	81.45
+0	Segoe UI	0	11.0	276	SegoeUI	0	16.83	83.90	16.83	83.87	13.53	81.45
+0	Segoe UI	0	11.0	480	SegoeUI	0	29.25	83.90	29.26	83.87	23.54	81.45
+0	Segoe UI	0	16.0	240	SegoeUI	0	21.27	89.30	21.28	89.27	17.12	85.75
+0	Segoe UI	0	16.0	259	SegoeUI	0	22.98	89.30	22.97	89.27	18.47	85.75
+0	Segoe UI	0	16.0	276	SegoeUI	0	24.48	89.30	24.47	89.27	19.68	85.75
+0	Segoe UI	0	16.0	480	SegoeUI	0	42.57	89.42	42.56	89.27	34.23	85.75
+0	Segoe UI	0	24.0	240	SegoeUI	0	31.92	97.94	31.92	97.90	25.68	92.62
+0	Segoe UI	0	24.0	259	SegoeUI	0	34.44	97.94	34.45	97.90	27.71	92.62
+0	Segoe UI	0	24.0	276	SegoeUI	0	36.72	97.94	36.71	97.90	29.53	92.62
+0	Segoe UI	0	24.0	480	SegoeUI	0	63.85	97.94	63.84	97.90	51.35	92.62
+0	Segoe UI	1	10.0	240	SegoeUI-Bold	0	13.29	82.80	13.30	82.79	10.70	80.59
+0	Segoe UI	1	10.0	259	SegoeUI-Bold	0	14.35	82.80	14.35	82.79	11.55	80.59
+0	Segoe UI	1	10.0	276	SegoeUI-Bold	0	15.31	82.80	15.30	82.79	12.30	80.59
+0	Segoe UI	1	10.0	480	SegoeUI-Bold	0	26.61	82.80	26.60	82.79	21.40	80.59
+0	Segoe UI	1	11.0	240	SegoeUI-Bold	0	14.64	83.90	14.63	83.87	11.77	81.45
+0	Segoe UI	1	11.0	259	SegoeUI-Bold	0	15.78	83.90	15.79	83.87	12.70	81.45
+0	Segoe UI	1	11.0	276	SegoeUI-Bold	0	16.83	83.90	16.83	83.87	13.53	81.45
+0	Segoe UI	1	11.0	480	SegoeUI-Bold	0	29.25	83.90	29.26	83.87	23.54	81.45
+0	Segoe UI	1	16.0	240	SegoeUI-Bold	0	21.27	89.30	21.28	89.27	17.12	85.75
+0	Segoe UI	1	16.0	259	SegoeUI-Bold	0	22.98	89.30	22.97	89.27	18.47	85.75
+0	Segoe UI	1	16.0	276	SegoeUI-Bold	0	24.48	89.30	24.47	89.27	19.68	85.75
+0	Segoe UI	1	16.0	480	SegoeUI-Bold	0	42.57	89.42	42.56	89.27	34.23	85.75
+0	Segoe UI	1	24.0	240	SegoeUI-Bold	0	31.92	97.94	31.92	97.90	25.68	92.62
+0	Segoe UI	1	24.0	259	SegoeUI-Bold	0	34.44	97.94	34.45	97.90	27.71	92.62
+0	Segoe UI	1	24.0	276	SegoeUI-Bold	0	36.72	97.94	36.71	97.90	29.53	92.62
+0	Segoe UI	1	24.0	480	SegoeUI-Bold	0	63.85	97.94	63.84	97.90	51.35	92.62
+0	Arial	0	10.0	240	ArialMT	0	11.50	81.36	11.50	81.38	10.88	80.78
+0	Arial	0	10.0	259	ArialMT	0	12.43	81.36	12.41	81.38	11.75	80.78
+0	Arial	0	10.0	276	ArialMT	0	13.24	81.36	13.22	81.38	12.52	80.78
+0	Arial	0	10.0	480	ArialMT	0	23.01	81.36	23.00	81.38	21.77	80.78
+0	Arial	0	11.0	240	ArialMT	0	12.66	82.32	12.65	82.32	11.97	81.66
+0	Arial	0	11.0	259	ArialMT	0	13.66	82.44	13.65	82.32	12.92	81.66
+0	Arial	0	11.0	276	ArialMT	0	14.55	82.32	14.55	82.32	13.77	81.66
+0	Arial	0	11.0	480	ArialMT	0	25.30	82.44	25.30	82.32	23.94	81.66
+0	Arial	0	16.0	240	ArialMT	0	18.39	87.02	18.40	87.01	17.41	86.05
+0	Arial	0	16.0	259	ArialMT	0	19.86	87.02	19.85	87.01	18.79	86.05
+0	Arial	0	16.0	276	ArialMT	0	21.15	87.02	21.16	87.01	20.03	86.05
+0	Arial	0	16.0	480	ArialMT	0	36.81	87.14	36.80	87.01	34.83	86.05
+0	Arial	0	24.0	240	ArialMT	0	27.60	94.58	27.60	94.51	26.12	93.07
+0	Arial	0	24.0	259	ArialMT	0	29.79	94.58	29.78	94.51	28.19	93.07
+0	Arial	0	24.0	276	ArialMT	0	31.74	94.58	31.74	94.51	30.04	93.07
+0	Arial	0	24.0	480	ArialMT	0	55.21	94.58	55.20	94.51	52.24	93.07
+0	Arial	1	10.0	240	Arial-BoldMT	0	11.50	81.36	11.50	81.38	10.88	80.78
+0	Arial	1	10.0	259	Arial-BoldMT	0	12.43	81.36	12.41	81.38	11.75	80.78
+0	Arial	1	10.0	276	Arial-BoldMT	0	13.24	81.36	13.22	81.38	12.52	80.78
+0	Arial	1	10.0	480	Arial-BoldMT	0	23.01	81.36	23.00	81.38	21.77	80.78
+0	Arial	1	11.0	240	Arial-BoldMT	0	12.66	82.32	12.65	82.32	11.97	81.66
+0	Arial	1	11.0	259	Arial-BoldMT	0	13.66	82.44	13.65	82.32	12.92	81.66
+0	Arial	1	11.0	276	Arial-BoldMT	0	14.55	82.32	14.55	82.32	13.77	81.66
+0	Arial	1	11.0	480	Arial-BoldMT	0	25.30	82.44	25.30	82.32	23.94	81.66
+0	Arial	1	16.0	240	Arial-BoldMT	0	18.39	87.02	18.40	87.01	17.41	86.05
+0	Arial	1	16.0	259	Arial-BoldMT	0	19.86	87.02	19.85	87.01	18.79	86.05
+0	Arial	1	16.0	276	Arial-BoldMT	0	21.15	87.02	21.16	87.01	20.03	86.05
+0	Arial	1	16.0	480	Arial-BoldMT	0	36.81	87.14	36.80	87.01	34.83	86.05
+0	Arial	1	24.0	240	Arial-BoldMT	0	27.60	94.58	27.60	94.51	26.12	93.07
+0	Arial	1	24.0	259	Arial-BoldMT	0	29.79	94.58	29.78	94.51	28.19	93.07
+0	Arial	1	24.0	276	Arial-BoldMT	0	31.74	94.58	31.74	94.51	30.04	93.07
+0	Arial	1	24.0	480	Arial-BoldMT	0	55.21	94.58	55.20	94.51	52.24	93.07
+0	Times New Roman	0	10.0	240	TimesNewRomanPSMT	0	11.50	81.36	11.50	81.34	10.59	80.43
+0	Times New Roman	0	10.0	259	TimesNewRomanPSMT	0	12.43	81.36	12.41	81.34	11.43	80.43
+0	Times New Roman	0	10.0	276	TimesNewRomanPSMT	0	13.24	81.36	13.22	81.34	12.18	80.43
+0	Times New Roman	0	10.0	480	TimesNewRomanPSMT	0	23.01	81.36	23.00	81.34	21.18	80.43
+0	Times New Roman	0	11.0	240	TimesNewRomanPSMT	0	12.67	82.20	12.65	82.27	11.65	81.28
+0	Times New Roman	0	11.0	259	TimesNewRomanPSMT	0	13.66	82.32	13.65	82.27	12.57	81.28
+0	Times New Roman	0	11.0	276	TimesNewRomanPSMT	0	14.55	82.32	14.55	82.27	13.40	81.28
+0	Times New Roman	0	11.0	480	TimesNewRomanPSMT	0	25.30	82.32	25.30	82.27	23.30	81.28
+0	Times New Roman	0	16.0	240	TimesNewRomanPSMT	0	18.39	86.90	18.40	86.94	16.95	85.49
+0	Times New Roman	0	16.0	259	TimesNewRomanPSMT	0	19.86	86.90	19.85	86.94	18.29	85.49
+0	Times New Roman	0	16.0	276	TimesNewRomanPSMT	0	21.15	86.90	21.16	86.94	19.49	85.49
+0	Times New Roman	0	16.0	480	TimesNewRomanPSMT	0	36.81	87.02	36.80	86.94	33.89	85.49
+0	Times New Roman	0	24.0	240	TimesNewRomanPSMT	0	27.60	94.46	27.60	94.41	25.42	92.24
+0	Times New Roman	0	24.0	259	TimesNewRomanPSMT	0	29.79	94.46	29.78	94.41	27.43	92.24
+0	Times New Roman	0	24.0	276	TimesNewRomanPSMT	0	31.74	94.46	31.74	94.41	29.23	92.24
+0	Times New Roman	0	24.0	480	TimesNewRomanPSMT	0	55.21	94.46	55.20	94.41	50.84	92.24
+0	Times New Roman	1	10.0	240	TimesNewRomanPS-BoldMT	0	11.50	81.36	11.50	81.34	10.43	80.27
+0	Times New Roman	1	10.0	259	TimesNewRomanPS-BoldMT	0	12.43	81.36	12.41	81.34	11.26	80.27
+0	Times New Roman	1	10.0	276	TimesNewRomanPS-BoldMT	0	13.24	81.36	13.22	81.34	11.99	80.27
+0	Times New Roman	1	10.0	480	TimesNewRomanPS-BoldMT	0	23.01	81.36	23.00	81.34	20.86	80.27
+0	Times New Roman	1	11.0	240	TimesNewRomanPS-BoldMT	0	12.67	82.20	12.65	82.27	11.47	81.10
+0	Times New Roman	1	11.0	259	TimesNewRomanPS-BoldMT	0	13.66	82.32	13.65	82.27	12.38	81.10
+0	Times New Roman	1	11.0	276	TimesNewRomanPS-BoldMT	0	14.55	82.32	14.55	82.27	13.19	81.10
+0	Times New Roman	1	11.0	480	TimesNewRomanPS-BoldMT	0	25.30	82.32	25.30	82.27	22.95	81.10
+0	Times New Roman	1	16.0	240	TimesNewRomanPS-BoldMT	0	18.39	86.90	18.40	86.94	16.69	85.23
+0	Times New Roman	1	16.0	259	TimesNewRomanPS-BoldMT	0	19.86	86.90	19.85	86.94	18.01	85.23
+0	Times New Roman	1	16.0	276	TimesNewRomanPS-BoldMT	0	21.15	86.90	21.16	86.94	19.19	85.23
+0	Times New Roman	1	16.0	480	TimesNewRomanPS-BoldMT	0	36.81	87.02	36.80	86.94	33.38	85.23
+0	Times New Roman	1	24.0	240	TimesNewRomanPS-BoldMT	0	27.60	94.46	27.60	94.41	25.03	91.85
+0	Times New Roman	1	24.0	259	TimesNewRomanPS-BoldMT	0	29.79	94.46	29.78	94.41	27.01	91.85
+0	Times New Roman	1	24.0	276	TimesNewRomanPS-BoldMT	0	31.74	94.46	31.74	94.41	28.79	91.85
+0	Times New Roman	1	24.0	480	TimesNewRomanPS-BoldMT	0	55.21	94.46	55.20	94.41	50.06	91.85
+0	Century Gothic	0	10.0	240	CenturyGothic	0	12.28	82.08	12.26	82.06	10.70	80.62
+0	Century Gothic	0	10.0	259	CenturyGothic	0	13.24	82.08	13.23	82.06	11.55	80.62
+0	Century Gothic	0	10.0	276	CenturyGothic	0	14.11	82.08	14.10	82.06	12.30	80.62
+0	Century Gothic	0	10.0	480	CenturyGothic	0	24.51	82.08	24.52	82.06	21.40	80.62
+0	Century Gothic	0	11.0	240	CenturyGothic	0	13.50	83.04	13.49	83.06	11.77	81.48
+0	Century Gothic	0	11.0	259	CenturyGothic	0	14.55	83.04	14.55	83.06	12.70	81.48
+0	Century Gothic	0	11.0	276	CenturyGothic	0	15.51	83.04	15.51	83.06	13.53	81.48
+0	Century Gothic	0	11.0	480	CenturyGothic	0	26.98	83.16	26.97	83.06	23.54	81.48
+0	Century Gothic	0	16.0	240	CenturyGothic	0	19.62	88.10	19.62	88.09	17.12	85.79
+0	Century Gothic	0	16.0	259	CenturyGothic	0	21.18	88.10	21.17	88.09	18.47	85.79
+0	Century Gothic	0	16.0	276	CenturyGothic	0	22.56	88.10	22.56	88.09	19.68	85.79
+0	Century Gothic	0	16.0	480	CenturyGothic	0	39.24	88.22	39.23	88.09	34.23	85.79
+0	Century Gothic	0	24.0	240	CenturyGothic	0	29.43	96.14	29.43	96.14	25.68	92.68
+0	Century Gothic	0	24.0	259	CenturyGothic	0	31.77	96.26	31.76	96.14	27.71	92.68
+0	Century Gothic	0	24.0	276	CenturyGothic	0	33.84	96.14	33.84	96.14	29.53	92.68
+0	Century Gothic	0	24.0	480	CenturyGothic	0	58.87	96.14	58.85	96.14	51.35	92.68
+0	Century Gothic	1	10.0	240	CenturyGothic-Bold	0	12.28	82.08	12.26	82.06	10.70	80.62
+0	Century Gothic	1	10.0	259	CenturyGothic-Bold	0	13.24	82.08	13.23	82.06	11.55	80.62
+0	Century Gothic	1	10.0	276	CenturyGothic-Bold	0	14.11	82.08	14.10	82.06	12.30	80.62
+0	Century Gothic	1	10.0	480	CenturyGothic-Bold	0	24.51	82.08	24.52	82.06	21.40	80.62
+0	Century Gothic	1	11.0	240	CenturyGothic-Bold	0	13.50	83.04	13.49	83.06	11.77	81.48
+0	Century Gothic	1	11.0	259	CenturyGothic-Bold	0	14.55	83.04	14.55	83.06	12.70	81.48
+0	Century Gothic	1	11.0	276	CenturyGothic-Bold	0	15.51	83.04	15.51	83.06	13.53	81.48
+0	Century Gothic	1	11.0	480	CenturyGothic-Bold	0	26.98	83.16	26.97	83.06	23.54	81.48
+0	Century Gothic	1	16.0	240	CenturyGothic-Bold	0	19.62	88.10	19.62	88.09	17.12	85.79
+0	Century Gothic	1	16.0	259	CenturyGothic-Bold	0	21.18	88.10	21.17	88.09	18.47	85.79
+0	Century Gothic	1	16.0	276	CenturyGothic-Bold	0	22.56	88.10	22.56	88.09	19.68	85.79
+0	Century Gothic	1	16.0	480	CenturyGothic-Bold	0	39.24	88.22	39.23	88.09	34.23	85.79
+0	Century Gothic	1	24.0	240	CenturyGothic-Bold	0	29.43	96.14	29.43	96.14	25.68	92.68
+0	Century Gothic	1	24.0	259	CenturyGothic-Bold	0	31.77	96.26	31.76	96.14	27.71	92.68
+0	Century Gothic	1	24.0	276	CenturyGothic-Bold	0	33.84	96.14	33.84	96.14	29.53	92.68
+0	Century Gothic	1	24.0	480	CenturyGothic-Bold	0	58.87	96.14	58.85	96.14	51.35	92.68
+0	游明朝	0	10.0	240	YuMincho-Regular	0	16.74	83.90	16.02	85.10	15.00	85.80
+0	游明朝	0	10.0	259	YuMincho-Regular	0	18.06	83.90	17.29	85.10	16.19	85.80
+0	游明朝	0	10.0	276	YuMincho-Regular	0	19.23	83.90	18.42	85.10	17.25	85.80
+0	游明朝	0	10.0	480	YuMincho-Regular	0	33.45	84.02	32.04	85.10	30.00	85.80
+0	游明朝	0	11.0	240	YuMincho-Regular	0	18.39	85.10	17.62	86.41	16.50	87.18
+0	游明朝	0	11.0	259	YuMincho-Regular	0	19.86	85.10	19.02	86.41	17.81	87.18
+0	游明朝	0	11.0	276	YuMincho-Regular	0	21.15	85.10	20.27	86.41	18.97	87.18
+0	游明朝	0	11.0	480	YuMincho-Regular	0	36.81	85.22	35.25	86.41	33.00	87.18
+0	游明朝	0	16.0	240	YuMincho-Regular	0	26.76	90.98	25.63	92.96	24.00	94.08
+0	游明朝	0	16.0	259	YuMincho-Regular	0	28.89	90.98	27.66	92.96	25.90	94.08
+0	游明朝	0	16.0	276	YuMincho-Regular	0	30.78	91.10	29.48	92.96	27.60	94.08
+0	游明朝	0	16.0	480	YuMincho-Regular	0	53.53	90.98	51.27	92.96	48.00	94.08
+0	游明朝	0	24.0	240	YuMincho-Regular	0	40.14	100.58	38.45	103.44	36.00	105.12
+0	游明朝	0	24.0	259	YuMincho-Regular	0	43.33	100.58	41.49	103.44	38.85	105.12
+0	游明朝	0	24.0	276	YuMincho-Regular	0	46.18	100.58	44.22	103.44	41.40	105.12
+0	游明朝	0	24.0	480	YuMincho-Regular	0	80.32	100.58	76.90	103.44	72.00	105.12
+0	游明朝	1	10.0	240	YuMincho-Regular	0	16.74	83.90	16.02	85.10	15.00	85.80
+0	游明朝	1	10.0	259	YuMincho-Regular	0	18.06	83.90	17.29	85.10	16.19	85.80
+0	游明朝	1	10.0	276	YuMincho-Regular	0	19.23	83.90	18.42	85.10	17.25	85.80
+0	游明朝	1	10.0	480	YuMincho-Regular	0	33.45	84.02	32.04	85.10	30.00	85.80
+0	游明朝	1	11.0	240	YuMincho-Regular	0	18.39	85.10	17.62	86.41	16.50	87.18
+0	游明朝	1	11.0	259	YuMincho-Regular	0	19.86	85.10	19.02	86.41	17.81	87.18
+0	游明朝	1	11.0	276	YuMincho-Regular	0	21.15	85.10	20.27	86.41	18.97	87.18
+0	游明朝	1	11.0	480	YuMincho-Regular	0	36.81	85.22	35.25	86.41	33.00	87.18
+0	游明朝	1	16.0	240	YuMincho-Regular	0	26.76	90.98	25.63	92.96	24.00	94.08
+0	游明朝	1	16.0	259	YuMincho-Regular	0	28.89	90.98	27.66	92.96	25.90	94.08
+0	游明朝	1	16.0	276	YuMincho-Regular	0	30.78	91.10	29.48	92.96	27.60	94.08
+0	游明朝	1	16.0	480	YuMincho-Regular	0	53.53	90.98	51.27	92.96	48.00	94.08
+0	游明朝	1	24.0	240	YuMincho-Regular	0	40.14	100.58	38.45	103.44	36.00	105.12
+0	游明朝	1	24.0	259	YuMincho-Regular	0	43.33	100.58	41.49	103.44	38.85	105.12
+0	游明朝	1	24.0	276	YuMincho-Regular	0	46.18	100.58	44.22	103.44	41.40	105.12
+0	游明朝	1	24.0	480	YuMincho-Regular	0	80.32	100.58	76.90	103.44	72.00	105.12
+0	ＭＳ 明朝	0	10.0	240	MS-Mincho	0	12.96	82.08	10.00	80.59	10.00	80.59
+0	ＭＳ 明朝	0	10.0	259	MS-Mincho	0	14.01	82.08	10.79	80.59	10.79	80.59
+0	ＭＳ 明朝	0	10.0	276	MS-Mincho	0	14.92	82.08	11.50	80.59	11.50	80.59
+0	ＭＳ 明朝	0	10.0	480	MS-Mincho	0	25.96	82.08	20.00	80.59	20.00	80.59
+0	ＭＳ 明朝	0	11.0	240	MS-Mincho	0	14.26	83.16	11.00	81.45	11.00	81.45
+0	ＭＳ 明朝	0	11.0	259	MS-Mincho	0	15.40	83.16	11.87	81.45	11.87	81.45
+0	ＭＳ 明朝	0	11.0	276	MS-Mincho	0	16.41	83.16	12.65	81.45	12.65	81.45
+0	ＭＳ 明朝	0	11.0	480	MS-Mincho	0	28.54	83.16	22.00	81.45	22.00	81.45
+0	ＭＳ 明朝	0	16.0	240	MS-Mincho	0	20.76	88.10	16.00	85.75	16.00	85.75
+0	ＭＳ 明朝	0	16.0	259	MS-Mincho	0	22.38	88.10	17.27	85.75	17.27	85.75
+0	ＭＳ 明朝	0	16.0	276	MS-Mincho	0	23.85	88.10	18.40	85.75	18.40	85.75
+0	ＭＳ 明朝	0	16.0	480	MS-Mincho	0	41.49	88.10	32.00	85.75	32.00	85.75
+0	ＭＳ 明朝	0	24.0	240	MS-Mincho	0	31.14	96.14	24.00	92.62	24.00	92.62
+0	ＭＳ 明朝	0	24.0	259	MS-Mincho	0	33.60	96.26	25.90	92.62	25.90	92.62
+0	ＭＳ 明朝	0	24.0	276	MS-Mincho	0	35.79	96.26	27.60	92.62	27.60	92.62
+0	ＭＳ 明朝	0	24.0	480	MS-Mincho	0	62.26	96.26	48.00	92.62	48.00	92.62
+0	ＭＳ 明朝	1	10.0	240	MS-Mincho	0	12.96	82.08	10.00	80.59	10.00	80.59
+0	ＭＳ 明朝	1	10.0	259	MS-Mincho	0	14.01	82.08	10.79	80.59	10.79	80.59
+0	ＭＳ 明朝	1	10.0	276	MS-Mincho	0	14.92	82.08	11.50	80.59	11.50	80.59
+0	ＭＳ 明朝	1	10.0	480	MS-Mincho	0	25.96	82.08	20.00	80.59	20.00	80.59
+0	ＭＳ 明朝	1	11.0	240	MS-Mincho	0	14.26	83.16	11.00	81.45	11.00	81.45
+0	ＭＳ 明朝	1	11.0	259	MS-Mincho	0	15.40	83.16	11.87	81.45	11.87	81.45
+0	ＭＳ 明朝	1	11.0	276	MS-Mincho	0	16.41	83.16	12.65	81.45	12.65	81.45
+0	ＭＳ 明朝	1	11.0	480	MS-Mincho	0	28.54	83.16	22.00	81.45	22.00	81.45
+0	ＭＳ 明朝	1	16.0	240	MS-Mincho	0	20.76	88.10	16.00	85.75	16.00	85.75
+0	ＭＳ 明朝	1	16.0	259	MS-Mincho	0	22.38	88.10	17.27	85.75	17.27	85.75
+0	ＭＳ 明朝	1	16.0	276	MS-Mincho	0	23.85	88.10	18.40	85.75	18.40	85.75
+0	ＭＳ 明朝	1	16.0	480	MS-Mincho	0	41.49	88.10	32.00	85.75	32.00	85.75
+0	ＭＳ 明朝	1	24.0	240	MS-Mincho	0	31.14	96.14	24.00	92.62	24.00	92.62
+0	ＭＳ 明朝	1	24.0	259	MS-Mincho	0	33.60	96.26	25.90	92.62	25.90	92.62
+0	ＭＳ 明朝	1	24.0	276	MS-Mincho	0	35.79	96.26	27.60	92.62	27.60	92.62
+0	ＭＳ 明朝	1	24.0	480	MS-Mincho	0	62.26	96.26	48.00	92.62	48.00	92.62
+1	Aptos	0	10.0	240	Aptos	1	18.00	84.38	12.85	82.10	12.21	81.39
+1	Aptos	0	10.0	259	Aptos	1	19.41	85.10	13.86	82.10	13.17	81.39
+1	Aptos	0	10.0	276	Aptos	1	20.70	85.70	14.77	82.10	14.04	81.39
+1	Aptos	0	10.0	480	Aptos	1	36.00	93.38	25.69	82.10	24.41	81.39
+1	Aptos	0	11.0	240	Aptos	1	18.00	84.62	14.13	83.11	13.43	82.33
+1	Aptos	0	11.0	259	Aptos	1	19.41	85.34	15.25	83.11	14.49	82.33
+1	Aptos	0	11.0	276	Aptos	1	20.70	85.94	16.25	83.11	15.44	82.33
+1	Aptos	0	11.0	480	Aptos	1	36.00	93.62	28.26	83.11	26.86	82.33
+1	Aptos	0	16.0	240	Aptos	1	36.00	95.30	20.55	88.16	19.53	87.02
+1	Aptos	0	16.0	259	Aptos	1	36.00	95.30	22.18	88.16	21.08	87.02
+1	Aptos	0	16.0	276	Aptos	1	36.00	95.30	23.64	88.16	22.46	87.02
+1	Aptos	0	16.0	480	Aptos	1	36.00	95.30	41.11	88.16	39.06	87.02
+1	Aptos	0	24.0	240	Aptos	1	36.00	97.94	30.83	96.23	29.30	94.54
+1	Aptos	0	24.0	259	Aptos	1	36.00	97.94	33.27	96.23	31.62	94.54
+1	Aptos	0	24.0	276	Aptos	1	36.00	97.94	35.46	96.23	33.69	94.54
+1	Aptos	0	24.0	480	Aptos	1	36.00	97.94	61.66	96.23	58.59	94.54
+1	Aptos	1	10.0	240	Aptos,Bold	1	18.00	84.38	12.85	82.10	12.21	81.39
+1	Aptos	1	10.0	259	Aptos,Bold	1	19.41	85.10	13.86	82.10	13.17	81.39
+1	Aptos	1	10.0	276	Aptos,Bold	1	20.70	85.70	14.77	82.10	14.04	81.39
+1	Aptos	1	10.0	480	Aptos,Bold	1	36.00	93.38	25.69	82.10	24.41	81.39
+1	Aptos	1	11.0	240	Aptos,Bold	1	18.00	84.62	14.13	83.11	13.43	82.33
+1	Aptos	1	11.0	259	Aptos,Bold	1	19.41	85.34	15.25	83.11	14.49	82.33
+1	Aptos	1	11.0	276	Aptos,Bold	1	20.70	85.94	16.25	83.11	15.44	82.33
+1	Aptos	1	11.0	480	Aptos,Bold	1	36.00	93.62	28.26	83.11	26.86	82.33
+1	Aptos	1	16.0	240	Aptos,Bold	1	36.00	95.30	20.55	88.16	19.53	87.02
+1	Aptos	1	16.0	259	Aptos,Bold	1	36.00	95.30	22.18	88.16	21.08	87.02
+1	Aptos	1	16.0	276	Aptos,Bold	1	36.00	95.30	23.64	88.16	22.46	87.02
+1	Aptos	1	16.0	480	Aptos,Bold	1	36.00	95.30	41.11	88.16	39.06	87.02
+1	Aptos	1	24.0	240	Aptos,Bold	1	36.00	97.94	30.83	96.23	29.30	94.54
+1	Aptos	1	24.0	259	Aptos,Bold	1	36.00	97.94	33.27	96.23	31.62	94.54
+1	Aptos	1	24.0	276	Aptos,Bold	1	36.00	97.94	35.46	96.23	33.69	94.54
+1	Aptos	1	24.0	480	Aptos,Bold	1	36.00	97.94	61.66	96.23	58.59	94.54
+1	Aptos Narrow	0	10.0	240	Aptos Narrow	1	18.00	84.38	12.85	82.10	12.21	81.39
+1	Aptos Narrow	0	10.0	259	Aptos Narrow	1	19.41	85.10	13.86	82.10	13.17	81.39
+1	Aptos Narrow	0	10.0	276	Aptos Narrow	1	20.70	85.70	14.77	82.10	14.04	81.39
+1	Aptos Narrow	0	10.0	480	Aptos Narrow	1	36.00	93.38	25.69	82.10	24.41	81.39
+1	Aptos Narrow	0	11.0	240	Aptos Narrow	1	18.00	84.62	14.13	83.11	13.43	82.33
+1	Aptos Narrow	0	11.0	259	Aptos Narrow	1	19.41	85.34	15.25	83.11	14.49	82.33
+1	Aptos Narrow	0	11.0	276	Aptos Narrow	1	20.70	85.94	16.25	83.11	15.44	82.33
+1	Aptos Narrow	0	11.0	480	Aptos Narrow	1	36.00	93.62	28.26	83.11	26.86	82.33
+1	Aptos Narrow	0	16.0	240	Aptos Narrow	1	36.00	95.30	20.55	88.16	19.53	87.02
+1	Aptos Narrow	0	16.0	259	Aptos Narrow	1	36.00	95.30	22.18	88.16	21.08	87.02
+1	Aptos Narrow	0	16.0	276	Aptos Narrow	1	36.00	95.30	23.64	88.16	22.46	87.02
+1	Aptos Narrow	0	16.0	480	Aptos Narrow	1	36.00	95.30	41.11	88.16	39.06	87.02
+1	Aptos Narrow	0	24.0	240	Aptos Narrow	1	36.00	97.94	30.83	96.23	29.30	94.54
+1	Aptos Narrow	0	24.0	259	Aptos Narrow	1	36.00	97.94	33.27	96.23	31.62	94.54
+1	Aptos Narrow	0	24.0	276	Aptos Narrow	1	36.00	97.94	35.46	96.23	33.69	94.54
+1	Aptos Narrow	0	24.0	480	Aptos Narrow	1	36.00	97.94	61.66	96.23	58.59	94.54
+1	Aptos Narrow	1	10.0	240	Aptos Narrow,Bold	1	18.00	84.38	12.85	82.10	12.21	81.39
+1	Aptos Narrow	1	10.0	259	Aptos Narrow,Bold	1	19.41	85.10	13.86	82.10	13.17	81.39
+1	Aptos Narrow	1	10.0	276	Aptos Narrow,Bold	1	20.70	85.70	14.77	82.10	14.04	81.39
+1	Aptos Narrow	1	10.0	480	Aptos Narrow,Bold	1	36.00	93.38	25.69	82.10	24.41	81.39
+1	Aptos Narrow	1	11.0	240	Aptos Narrow,Bold	1	18.00	84.62	14.13	83.11	13.43	82.33
+1	Aptos Narrow	1	11.0	259	Aptos Narrow,Bold	1	19.41	85.34	15.25	83.11	14.49	82.33
+1	Aptos Narrow	1	11.0	276	Aptos Narrow,Bold	1	20.70	85.94	16.25	83.11	15.44	82.33
+1	Aptos Narrow	1	11.0	480	Aptos Narrow,Bold	1	36.00	93.62	28.26	83.11	26.86	82.33
+1	Aptos Narrow	1	16.0	240	Aptos Narrow,Bold	1	36.00	95.30	20.55	88.16	19.53	87.02
+1	Aptos Narrow	1	16.0	259	Aptos Narrow,Bold	1	36.00	95.30	22.18	88.16	21.08	87.02
+1	Aptos Narrow	1	16.0	276	Aptos Narrow,Bold	1	36.00	95.30	23.64	88.16	22.46	87.02
+1	Aptos Narrow	1	16.0	480	Aptos Narrow,Bold	1	36.00	95.30	41.11	88.16	39.06	87.02
+1	Aptos Narrow	1	24.0	240	Aptos Narrow,Bold	1	36.00	97.94	30.83	96.23	29.30	94.54
+1	Aptos Narrow	1	24.0	259	Aptos Narrow,Bold	1	36.00	97.94	33.27	96.23	31.62	94.54
+1	Aptos Narrow	1	24.0	276	Aptos Narrow,Bold	1	36.00	97.94	35.46	96.23	33.69	94.54
+1	Aptos Narrow	1	24.0	480	Aptos Narrow,Bold	1	36.00	97.94	61.66	96.23	58.59	94.54
+1	Aptos Display	0	10.0	240	Aptos Display	1	18.00	84.38	12.85	82.10	12.21	81.39
+1	Aptos Display	0	10.0	259	Aptos Display	1	19.41	85.10	13.86	82.10	13.17	81.39
+1	Aptos Display	0	10.0	276	Aptos Display	1	20.70	85.70	14.77	82.10	14.04	81.39
+1	Aptos Display	0	10.0	480	Aptos Display	1	36.00	93.38	25.69	82.10	24.41	81.39
+1	Aptos Display	0	11.0	240	Aptos Display	1	18.00	84.62	14.13	83.11	13.43	82.33
+1	Aptos Display	0	11.0	259	Aptos Display	1	19.41	85.34	15.25	83.11	14.49	82.33
+1	Aptos Display	0	11.0	276	Aptos Display	1	20.70	85.94	16.25	83.11	15.44	82.33
+1	Aptos Display	0	11.0	480	Aptos Display	1	36.00	93.62	28.26	83.11	26.86	82.33
+1	Aptos Display	0	16.0	240	Aptos Display	1	36.00	95.30	20.55	88.16	19.53	87.02
+1	Aptos Display	0	16.0	259	Aptos Display	1	36.00	95.30	22.18	88.16	21.08	87.02
+1	Aptos Display	0	16.0	276	Aptos Display	1	36.00	95.30	23.64	88.16	22.46	87.02
+1	Aptos Display	0	16.0	480	Aptos Display	1	36.00	95.30	41.11	88.16	39.06	87.02
+1	Aptos Display	0	24.0	240	Aptos Display	1	36.00	97.94	30.83	96.23	29.30	94.54
+1	Aptos Display	0	24.0	259	Aptos Display	1	36.00	97.94	33.27	96.23	31.62	94.54
+1	Aptos Display	0	24.0	276	Aptos Display	1	36.00	97.94	35.46	96.23	33.69	94.54
+1	Aptos Display	0	24.0	480	Aptos Display	1	36.00	97.94	61.66	96.23	58.59	94.54
+1	Aptos Display	1	10.0	240	Aptos Display,Bold	1	18.00	84.38	12.85	82.10	12.21	81.39
+1	Aptos Display	1	10.0	259	Aptos Display,Bold	1	19.41	85.10	13.86	82.10	13.17	81.39
+1	Aptos Display	1	10.0	276	Aptos Display,Bold	1	20.70	85.70	14.77	82.10	14.04	81.39
+1	Aptos Display	1	10.0	480	Aptos Display,Bold	1	36.00	93.38	25.69	82.10	24.41	81.39
+1	Aptos Display	1	11.0	240	Aptos Display,Bold	1	18.00	84.62	14.13	83.11	13.43	82.33
+1	Aptos Display	1	11.0	259	Aptos Display,Bold	1	19.41	85.34	15.25	83.11	14.49	82.33
+1	Aptos Display	1	11.0	276	Aptos Display,Bold	1	20.70	85.94	16.25	83.11	15.44	82.33
+1	Aptos Display	1	11.0	480	Aptos Display,Bold	1	36.00	93.62	28.26	83.11	26.86	82.33
+1	Aptos Display	1	16.0	240	Aptos Display,Bold	1	36.00	95.30	20.55	88.16	19.53	87.02
+1	Aptos Display	1	16.0	259	Aptos Display,Bold	1	36.00	95.30	22.18	88.16	21.08	87.02
+1	Aptos Display	1	16.0	276	Aptos Display,Bold	1	36.00	95.30	23.64	88.16	22.46	87.02
+1	Aptos Display	1	16.0	480	Aptos Display,Bold	1	36.00	95.30	41.11	88.16	39.06	87.02
+1	Aptos Display	1	24.0	240	Aptos Display,Bold	1	36.00	97.94	30.83	96.23	29.30	94.54
+1	Aptos Display	1	24.0	259	Aptos Display,Bold	1	36.00	97.94	33.27	96.23	31.62	94.54
+1	Aptos Display	1	24.0	276	Aptos Display,Bold	1	36.00	97.94	35.46	96.23	33.69	94.54
+1	Aptos Display	1	24.0	480	Aptos Display,Bold	1	36.00	97.94	61.66	96.23	58.59	94.54
+1	Cambria Math	0	10.0	240	CambriaMath	1	18.00	84.62	55.80	103.17	11.72	81.50
+1	Cambria Math	0	10.0	259	CambriaMath	1	19.41	85.34	60.22	103.17	12.65	81.50
+1	Cambria Math	0	10.0	276	CambriaMath	1	20.70	85.94	64.17	103.17	13.48	81.50
+1	Cambria Math	0	10.0	480	CambriaMath	1	36.00	93.62	111.60	103.17	23.45	81.50
+1	Cambria Math	0	11.0	240	CambriaMath	1	18.00	85.10	61.38	106.28	12.90	82.45
+1	Cambria Math	0	11.0	259	CambriaMath	1	19.41	85.82	66.24	106.28	13.92	82.45
+1	Cambria Math	0	11.0	276	CambriaMath	1	20.70	86.42	70.59	106.28	14.83	82.45
+1	Cambria Math	0	11.0	480	CambriaMath	1	36.00	94.10	122.76	106.28	25.79	82.45
+1	Cambria Math	0	16.0	240	CambriaMath	1	36.00	95.90	89.28	121.87	18.76	87.20
+1	Cambria Math	0	16.0	259	CambriaMath	1	36.00	95.90	96.35	121.87	20.24	87.20
+1	Cambria Math	0	16.0	276	CambriaMath	1	36.00	95.90	102.67	121.87	21.57	87.20
+1	Cambria Math	0	16.0	480	CambriaMath	1	36.00	95.90	178.56	121.87	37.52	87.20
+1	Cambria Math	0	24.0	240	CambriaMath	1	36.00	98.78	133.92	146.80	28.14	94.80
+1	Cambria Math	0	24.0	259	CambriaMath	1	36.00	98.78	144.52	146.80	30.36	94.80
+1	Cambria Math	0	24.0	276	CambriaMath	1	36.00	98.78	154.01	146.80	32.36	94.80
+1	Cambria Math	0	24.0	480	CambriaMath	1	36.00	98.78	267.84	146.80	56.27	94.80
+1	Cambria Math	1	10.0	240	CambriaMath	1	18.00	84.62	55.80	103.17	11.72	81.50
+1	Cambria Math	1	10.0	259	CambriaMath	1	19.41	85.34	60.22	103.17	12.65	81.50
+1	Cambria Math	1	10.0	276	CambriaMath	1	20.70	85.94	64.17	103.17	13.48	81.50
+1	Cambria Math	1	10.0	480	CambriaMath	1	36.00	93.62	111.60	103.17	23.45	81.50
+1	Cambria Math	1	11.0	240	CambriaMath	1	18.00	85.10	61.38	106.28	12.90	82.45
+1	Cambria Math	1	11.0	259	CambriaMath	1	19.41	85.82	66.24	106.28	13.92	82.45
+1	Cambria Math	1	11.0	276	CambriaMath	1	20.70	86.42	70.59	106.28	14.83	82.45
+1	Cambria Math	1	11.0	480	CambriaMath	1	36.00	94.10	122.76	106.28	25.79	82.45
+1	Cambria Math	1	16.0	240	CambriaMath	1	36.00	95.90	89.28	121.87	18.76	87.20
+1	Cambria Math	1	16.0	259	CambriaMath	1	36.00	95.90	96.35	121.87	20.24	87.20
+1	Cambria Math	1	16.0	276	CambriaMath	1	36.00	95.90	102.67	121.87	21.57	87.20
+1	Cambria Math	1	16.0	480	CambriaMath	1	36.00	95.90	178.56	121.87	37.52	87.20
+1	Cambria Math	1	24.0	240	CambriaMath	1	36.00	98.78	133.92	146.80	28.14	94.80
+1	Cambria Math	1	24.0	259	CambriaMath	1	36.00	98.78	144.52	146.80	30.36	94.80
+1	Cambria Math	1	24.0	276	CambriaMath	1	36.00	98.78	154.01	146.80	32.36	94.80
+1	Cambria Math	1	24.0	480	CambriaMath	1	36.00	98.78	267.84	146.80	56.27	94.80
+1	Sitka Text	0	10.0	240	Calibri	1	18.00	84.86	14.44	83.47	12.50	82.07
+1	Sitka Text	0	10.0	259	Calibri	1	19.41	85.58	15.59	83.47	13.49	82.07
+1	Sitka Text	0	10.0	276	Calibri	1	20.70	86.18	16.61	83.47	14.38	82.07
+1	Sitka Text	0	10.0	480	Calibri	1	36.00	93.86	28.89	83.47	25.00	82.07
+1	Sitka Text	0	11.0	240	Calibri	1	18.00	85.22	15.89	84.61	13.75	83.08
+1	Sitka Text	0	11.0	259	Calibri	1	19.41	85.94	17.15	84.61	14.84	83.08
+1	Sitka Text	0	11.0	276	Calibri	1	20.70	86.54	18.27	84.61	15.82	83.08
+1	Sitka Text	0	11.0	480	Calibri	1	36.00	94.22	31.78	84.61	27.50	83.08
+1	Sitka Text	0	16.0	240	Calibri	1	36.00	96.14	23.11	90.35	20.00	88.11
+1	Sitka Text	0	16.0	259	Calibri	1	36.00	96.14	24.94	90.35	21.59	88.11
+1	Sitka Text	0	16.0	276	Calibri	1	36.00	96.14	26.58	90.35	23.00	88.11
+1	Sitka Text	0	16.0	480	Calibri	1	36.00	96.14	46.22	90.35	40.01	88.11
+1	Sitka Text	0	24.0	240	Calibri	1	36.00	99.14	34.67	99.52	30.01	96.17
+1	Sitka Text	0	24.0	259	Calibri	1	36.00	99.14	37.41	99.52	32.38	96.17
+1	Sitka Text	0	24.0	276	Calibri	1	36.00	99.14	39.87	99.52	34.51	96.17
+1	Sitka Text	0	24.0	480	Calibri	1	36.00	99.14	69.33	99.52	60.01	96.17
+1	Sitka Text	1	10.0	240	Calibri-Bold	1	18.00	84.86	14.44	83.47	12.50	82.07
+1	Sitka Text	1	10.0	259	Calibri-Bold	1	19.41	85.58	15.59	83.47	13.49	82.07
+1	Sitka Text	1	10.0	276	Calibri-Bold	1	20.70	86.18	16.61	83.47	14.38	82.07
+1	Sitka Text	1	10.0	480	Calibri-Bold	1	36.00	93.86	28.89	83.47	25.00	82.07
+1	Sitka Text	1	11.0	240	Calibri-Bold	1	18.00	85.22	15.89	84.61	13.75	83.08
+1	Sitka Text	1	11.0	259	Calibri-Bold	1	19.41	85.94	17.15	84.61	14.84	83.08
+1	Sitka Text	1	11.0	276	Calibri-Bold	1	20.70	86.54	18.27	84.61	15.82	83.08
+1	Sitka Text	1	11.0	480	Calibri-Bold	1	36.00	94.22	31.78	84.61	27.50	83.08
+1	Sitka Text	1	16.0	240	Calibri-Bold	1	36.00	96.14	23.11	90.35	20.00	88.11
+1	Sitka Text	1	16.0	259	Calibri-Bold	1	36.00	96.14	24.94	90.35	21.59	88.11
+1	Sitka Text	1	16.0	276	Calibri-Bold	1	36.00	96.14	26.58	90.35	23.00	88.11
+1	Sitka Text	1	16.0	480	Calibri-Bold	1	36.00	96.14	46.22	90.35	40.01	88.11
+1	Sitka Text	1	24.0	240	Calibri-Bold	1	36.00	99.14	34.67	99.52	30.01	96.17
+1	Sitka Text	1	24.0	259	Calibri-Bold	1	36.00	99.14	37.41	99.52	32.38	96.17
+1	Sitka Text	1	24.0	276	Calibri-Bold	1	36.00	99.14	39.87	99.52	34.51	96.17
+1	Sitka Text	1	24.0	480	Calibri-Bold	1	36.00	99.14	69.33	99.52	60.01	96.17
+1	Poppins	0	10.0	240	Poppins-Regular	1	18.00	85.10	17.62	83.35	15.00	83.50
+1	Poppins	0	10.0	259	Poppins-Regular	1	19.41	85.82	19.01	83.35	16.19	83.50
+1	Poppins	0	10.0	276	Poppins-Regular	1	20.70	86.42	20.26	83.35	17.25	83.50
+1	Poppins	0	10.0	480	Poppins-Regular	1	36.00	94.10	35.24	83.35	30.00	83.50
+1	Poppins	0	11.0	240	Poppins-Regular	1	18.00	85.46	19.38	84.48	16.50	84.65
+1	Poppins	0	11.0	259	Poppins-Regular	1	19.41	86.18	20.92	84.48	17.81	84.65
+1	Poppins	0	11.0	276	Poppins-Regular	1	20.70	86.78	22.29	84.48	18.97	84.65
+1	Poppins	0	11.0	480	Poppins-Regular	1	36.00	94.46	38.76	84.48	33.00	84.65
+1	Poppins	0	16.0	240	Poppins-Regular	1	36.00	96.38	28.19	90.16	24.00	90.40
+1	Poppins	0	16.0	259	Poppins-Regular	1	36.00	96.38	30.42	90.16	25.90	90.40
+1	Poppins	0	16.0	276	Poppins-Regular	1	36.00	96.38	32.42	90.16	27.60	90.40
+1	Poppins	0	16.0	480	Poppins-Regular	1	36.00	96.38	56.38	90.16	48.00	90.40
+1	Poppins	0	24.0	240	Poppins-Regular	1	36.00	99.62	42.29	99.24	36.00	99.60
+1	Poppins	0	24.0	259	Poppins-Regular	1	36.00	99.62	45.64	99.24	38.85	99.60
+1	Poppins	0	24.0	276	Poppins-Regular	1	36.00	99.62	48.63	99.24	41.40	99.60
+1	Poppins	0	24.0	480	Poppins-Regular	1	36.00	99.62	84.58	99.24	72.00	99.60
+1	Poppins	1	10.0	240	Poppins-Bold	1	18.00	85.10	17.62	83.35	15.00	83.50
+1	Poppins	1	10.0	259	Poppins-Bold	1	19.41	85.82	19.01	83.35	16.19	83.50
+1	Poppins	1	10.0	276	Poppins-Bold	1	20.70	86.42	20.26	83.35	17.25	83.50
+1	Poppins	1	10.0	480	Poppins-Bold	1	36.00	94.10	35.24	83.35	30.00	83.50
+1	Poppins	1	11.0	240	Poppins-Bold	1	18.00	85.46	19.38	84.48	16.50	84.65
+1	Poppins	1	11.0	259	Poppins-Bold	1	19.41	86.18	20.92	84.48	17.81	84.65
+1	Poppins	1	11.0	276	Poppins-Bold	1	20.70	86.78	22.29	84.48	18.97	84.65
+1	Poppins	1	11.0	480	Poppins-Bold	1	36.00	94.46	38.76	84.48	33.00	84.65
+1	Poppins	1	16.0	240	Poppins-Bold	1	36.00	96.38	28.19	90.16	24.00	90.40
+1	Poppins	1	16.0	259	Poppins-Bold	1	36.00	96.38	30.42	90.16	25.90	90.40
+1	Poppins	1	16.0	276	Poppins-Bold	1	36.00	96.38	32.42	90.16	27.60	90.40
+1	Poppins	1	16.0	480	Poppins-Bold	1	36.00	96.38	56.38	90.16	48.00	90.40
+1	Poppins	1	24.0	240	Poppins-Bold	1	36.00	99.62	42.29	99.24	36.00	99.60
+1	Poppins	1	24.0	259	Poppins-Bold	1	36.00	99.62	45.64	99.24	38.85	99.60
+1	Poppins	1	24.0	276	Poppins-Bold	1	36.00	99.62	48.63	99.24	41.40	99.60
+1	Poppins	1	24.0	480	Poppins-Bold	1	36.00	99.62	84.58	99.24	72.00	99.60
+1	Open Sans	0	10.0	240	OpenSans-Regular	1	18.00	84.98	14.42	83.24	13.62	82.69
+1	Open Sans	0	10.0	259	OpenSans-Regular	1	19.41	85.70	15.56	83.24	14.70	82.69
+1	Open Sans	0	10.0	276	OpenSans-Regular	1	20.70	86.30	16.58	83.24	15.66	82.69
+1	Open Sans	0	10.0	480	OpenSans-Regular	1	36.00	93.98	28.84	83.24	27.24	82.69
+1	Open Sans	0	11.0	240	OpenSans-Regular	1	18.00	85.34	15.86	84.36	14.98	83.76
+1	Open Sans	0	11.0	259	OpenSans-Regular	1	19.41	86.06	17.12	84.36	16.17	83.76
+1	Open Sans	0	11.0	276	OpenSans-Regular	1	20.70	86.66	18.24	84.36	17.23	83.76
+1	Open Sans	0	11.0	480	OpenSans-Regular	1	36.00	94.34	31.72	84.36	29.96	83.76
+1	Open Sans	0	16.0	240	OpenSans-Regular	1	36.00	96.26	23.07	89.98	21.79	89.10
+1	Open Sans	0	16.0	259	OpenSans-Regular	1	36.00	96.26	24.90	89.98	23.51	89.10
+1	Open Sans	0	16.0	276	OpenSans-Regular	1	36.00	96.26	26.53	89.98	25.06	89.10
+1	Open Sans	0	16.0	480	OpenSans-Regular	1	36.00	96.26	46.14	89.98	43.58	89.10
+1	Open Sans	0	24.0	240	OpenSans-Regular	1	36.00	99.38	34.61	98.98	32.68	97.65
+1	Open Sans	0	24.0	259	OpenSans-Regular	1	36.00	99.38	37.35	98.98	35.27	97.65
+1	Open Sans	0	24.0	276	OpenSans-Regular	1	36.00	99.38	39.80	98.98	37.59	97.65
+1	Open Sans	0	24.0	480	OpenSans-Regular	1	36.00	99.38	69.21	98.98	65.37	97.65
+1	Open Sans	1	10.0	240	OpenSans-Bold	1	18.00	84.98	14.42	83.24	13.62	82.69
+1	Open Sans	1	10.0	259	OpenSans-Bold	1	19.41	85.70	15.56	83.24	14.70	82.69
+1	Open Sans	1	10.0	276	OpenSans-Bold	1	20.70	86.30	16.58	83.24	15.66	82.69
+1	Open Sans	1	10.0	480	OpenSans-Bold	1	36.00	93.98	28.84	83.24	27.24	82.69
+1	Open Sans	1	11.0	240	OpenSans-Bold	1	18.00	85.34	15.86	84.36	14.98	83.76
+1	Open Sans	1	11.0	259	OpenSans-Bold	1	19.41	86.06	17.12	84.36	16.17	83.76
+1	Open Sans	1	11.0	276	OpenSans-Bold	1	20.70	86.66	18.24	84.36	17.23	83.76
+1	Open Sans	1	11.0	480	OpenSans-Bold	1	36.00	94.34	31.72	84.36	29.96	83.76
+1	Open Sans	1	16.0	240	OpenSans-Bold	1	36.00	96.26	23.07	89.98	21.79	89.10
+1	Open Sans	1	16.0	259	OpenSans-Bold	1	36.00	96.26	24.90	89.98	23.51	89.10
+1	Open Sans	1	16.0	276	OpenSans-Bold	1	36.00	96.26	26.53	89.98	25.06	89.10
+1	Open Sans	1	16.0	480	OpenSans-Bold	1	36.00	96.26	46.14	89.98	43.58	89.10
+1	Open Sans	1	24.0	240	OpenSans-Bold	1	36.00	99.38	34.61	98.98	32.68	97.65
+1	Open Sans	1	24.0	259	OpenSans-Bold	1	36.00	99.38	37.35	98.98	35.27	97.65
+1	Open Sans	1	24.0	276	OpenSans-Bold	1	36.00	99.38	39.80	98.98	37.59	97.65
+1	Open Sans	1	24.0	480	OpenSans-Bold	1	36.00	99.38	69.21	98.98	65.37	97.65
+1	Gabriola	0	10.0	240	Gabriola	1	18.00	86.42	18.41	83.91	17.00	85.84
+1	Gabriola	0	10.0	259	Gabriola	1	19.41	87.14	19.87	83.91	18.35	85.84
+1	Gabriola	0	10.0	276	Gabriola	1	20.70	87.74	21.17	83.91	19.55	85.84
+1	Gabriola	0	10.0	480	Gabriola	1	36.00	95.42	36.82	83.91	34.00	85.84
+1	Gabriola	0	11.0	240	Gabriola	1	36.00	95.90	20.25	85.11	18.70	87.22
+1	Gabriola	0	11.0	259	Gabriola	1	36.00	95.90	21.85	85.11	20.18	87.22
+1	Gabriola	0	11.0	276	Gabriola	1	36.00	95.90	23.29	85.11	21.50	87.22
+1	Gabriola	0	11.0	480	Gabriola	1	36.00	95.90	40.50	85.11	37.40	87.22
+1	Gabriola	0	16.0	240	Gabriola	1	36.00	98.54	29.45	91.06	27.20	94.14
+1	Gabriola	0	16.0	259	Gabriola	1	36.00	98.54	31.78	91.06	29.35	94.14
+1	Gabriola	0	16.0	276	Gabriola	1	36.00	98.54	33.87	91.06	31.28	94.14
+1	Gabriola	0	16.0	480	Gabriola	1	36.00	98.54	58.91	91.06	54.40	94.14
+1	Gabriola	0	24.0	240	Gabriola	1	54.01	111.86	44.18	100.59	40.80	105.21
+1	Gabriola	0	24.0	259	Gabriola	1	54.01	111.86	47.68	100.59	44.03	105.21
+1	Gabriola	0	24.0	276	Gabriola	1	54.01	111.86	50.81	100.59	46.92	105.21
+1	Gabriola	0	24.0	480	Gabriola	1	54.01	111.86	88.36	100.59	81.60	105.21
+1	Gabriola	1	10.0	240	Gabriola	1	18.00	86.42	18.41	83.91	17.00	85.84
+1	Gabriola	1	10.0	259	Gabriola	1	19.41	87.14	19.87	83.91	18.35	85.84
+1	Gabriola	1	10.0	276	Gabriola	1	20.70	87.74	21.17	83.91	19.55	85.84
+1	Gabriola	1	10.0	480	Gabriola	1	36.00	95.42	36.82	83.91	34.00	85.84
+1	Gabriola	1	11.0	240	Gabriola	1	36.00	95.90	20.25	85.11	18.70	87.22
+1	Gabriola	1	11.0	259	Gabriola	1	36.00	95.90	21.85	85.11	20.18	87.22
+1	Gabriola	1	11.0	276	Gabriola	1	36.00	95.90	23.29	85.11	21.50	87.22
+1	Gabriola	1	11.0	480	Gabriola	1	36.00	95.90	40.50	85.11	37.40	87.22
+1	Gabriola	1	16.0	240	Gabriola	1	36.00	98.54	29.45	91.06	27.20	94.14
+1	Gabriola	1	16.0	259	Gabriola	1	36.00	98.54	31.78	91.06	29.35	94.14
+1	Gabriola	1	16.0	276	Gabriola	1	36.00	98.54	33.87	91.06	31.28	94.14
+1	Gabriola	1	16.0	480	Gabriola	1	36.00	98.54	58.91	91.06	54.40	94.14
+1	Gabriola	1	24.0	240	Gabriola	1	54.01	111.86	44.18	100.59	40.80	105.21
+1	Gabriola	1	24.0	259	Gabriola	1	54.01	111.86	47.68	100.59	44.03	105.21
+1	Gabriola	1	24.0	276	Gabriola	1	54.01	111.86	50.81	100.59	46.92	105.21
+1	Gabriola	1	24.0	480	Gabriola	1	54.01	111.86	88.36	100.59	81.60	105.21
+1	Cascadia Code	0	10.0	240	Calibri	1	18.00	84.50	13.21	82.87	11.62	81.28
+1	Cascadia Code	0	10.0	259	Calibri	1	19.41	85.22	14.26	82.87	12.54	81.28
+1	Cascadia Code	0	10.0	276	Calibri	1	20.70	85.82	15.19	82.87	13.36	81.28
+1	Cascadia Code	0	10.0	480	Calibri	1	36.00	93.50	26.43	82.87	23.24	81.28
+1	Cascadia Code	0	11.0	240	Calibri	1	18.00	84.86	14.53	83.96	12.78	82.21
+1	Cascadia Code	0	11.0	259	Calibri	1	19.41	85.58	15.68	83.96	13.80	82.21
+1	Cascadia Code	0	11.0	276	Calibri	1	20.70	86.18	16.71	83.96	14.70	82.21
+1	Cascadia Code	0	11.0	480	Calibri	1	36.00	93.86	29.07	83.96	25.57	82.21
+1	Cascadia Code	0	16.0	240	Calibri	1	36.00	95.66	21.14	89.39	18.59	86.84
+1	Cascadia Code	0	16.0	259	Calibri	1	36.00	95.66	22.81	89.39	20.07	86.84
+1	Cascadia Code	0	16.0	276	Calibri	1	36.00	95.66	24.31	89.39	21.38	86.84
+1	Cascadia Code	0	16.0	480	Calibri	1	36.00	95.66	42.28	89.39	37.19	86.84
+1	Cascadia Code	0	24.0	240	Calibri	1	36.00	98.42	31.71	98.09	27.89	94.27
+1	Cascadia Code	0	24.0	259	Calibri	1	36.00	98.42	34.22	98.09	30.10	94.27
+1	Cascadia Code	0	24.0	276	Calibri	1	36.00	98.42	36.47	98.09	32.07	94.27
+1	Cascadia Code	0	24.0	480	Calibri	1	36.00	98.42	63.42	98.09	55.78	94.27
+1	Cascadia Code	1	10.0	240	Calibri-Bold	1	18.00	84.50	13.21	82.87	11.62	81.28
+1	Cascadia Code	1	10.0	259	Calibri-Bold	1	19.41	85.22	14.26	82.87	12.54	81.28
+1	Cascadia Code	1	10.0	276	Calibri-Bold	1	20.70	85.82	15.19	82.87	13.36	81.28
+1	Cascadia Code	1	10.0	480	Calibri-Bold	1	36.00	93.50	26.43	82.87	23.24	81.28
+1	Cascadia Code	1	11.0	240	Calibri-Bold	1	18.00	84.86	14.53	83.96	12.78	82.21
+1	Cascadia Code	1	11.0	259	Calibri-Bold	1	19.41	85.58	15.68	83.96	13.80	82.21
+1	Cascadia Code	1	11.0	276	Calibri-Bold	1	20.70	86.18	16.71	83.96	14.70	82.21
+1	Cascadia Code	1	11.0	480	Calibri-Bold	1	36.00	93.86	29.07	83.96	25.57	82.21
+1	Cascadia Code	1	16.0	240	Calibri-Bold	1	36.00	95.66	21.14	89.39	18.59	86.84
+1	Cascadia Code	1	16.0	259	Calibri-Bold	1	36.00	95.66	22.81	89.39	20.07	86.84
+1	Cascadia Code	1	16.0	276	Calibri-Bold	1	36.00	95.66	24.31	89.39	21.38	86.84
+1	Cascadia Code	1	16.0	480	Calibri-Bold	1	36.00	95.66	42.28	89.39	37.19	86.84
+1	Cascadia Code	1	24.0	240	Calibri-Bold	1	36.00	98.42	31.71	98.09	27.89	94.27
+1	Cascadia Code	1	24.0	259	Calibri-Bold	1	36.00	98.42	34.22	98.09	30.10	94.27
+1	Cascadia Code	1	24.0	276	Calibri-Bold	1	36.00	98.42	36.47	98.09	32.07	94.27
+1	Cascadia Code	1	24.0	480	Calibri-Bold	1	36.00	98.42	63.42	98.09	55.78	94.27
+1	Montserrat	0	10.0	240	Montserrat	1	18.00	84.62	13.79	83.09	12.19	81.68
+1	Montserrat	0	10.0	259	Montserrat	1	19.41	85.34	14.88	83.09	13.16	81.68
+1	Montserrat	0	10.0	276	Montserrat	1	20.70	85.94	15.86	83.09	14.02	81.68
+1	Montserrat	0	10.0	480	Montserrat	1	36.00	93.62	27.58	83.09	24.38	81.68
+1	Montserrat	0	11.0	240	Montserrat	1	18.00	84.98	15.17	84.20	13.41	82.65
+1	Montserrat	0	11.0	259	Montserrat	1	19.41	85.70	16.37	84.20	14.47	82.65
+1	Montserrat	0	11.0	276	Montserrat	1	20.70	86.30	17.44	84.20	15.42	82.65
+1	Montserrat	0	11.0	480	Montserrat	1	36.00	93.98	30.34	84.20	26.82	82.65
+1	Montserrat	0	16.0	240	Montserrat	1	36.00	95.78	22.06	89.74	19.50	87.49
+1	Montserrat	0	16.0	259	Montserrat	1	36.00	95.78	23.81	89.74	21.05	87.49
+1	Montserrat	0	16.0	276	Montserrat	1	36.00	95.78	25.37	89.74	22.43	87.49
+1	Montserrat	0	16.0	480	Montserrat	1	36.00	95.78	44.13	89.74	39.01	87.49
+1	Montserrat	0	24.0	240	Montserrat	1	36.00	98.66	33.10	98.62	29.26	95.23
+1	Montserrat	0	24.0	259	Montserrat	1	36.00	98.66	35.72	98.62	31.57	95.23
+1	Montserrat	0	24.0	276	Montserrat	1	36.00	98.66	38.06	98.62	33.64	95.23
+1	Montserrat	0	24.0	480	Montserrat	1	36.00	98.66	66.19	98.62	58.51	95.23
+1	Montserrat	1	10.0	240	Montserrat,Bold	1	18.00	84.62	13.79	83.09	12.19	81.68
+1	Montserrat	1	10.0	259	Montserrat,Bold	1	19.41	85.34	14.88	83.09	13.16	81.68
+1	Montserrat	1	10.0	276	Montserrat,Bold	1	20.70	85.94	15.86	83.09	14.02	81.68
+1	Montserrat	1	10.0	480	Montserrat,Bold	1	36.00	93.62	27.58	83.09	24.38	81.68
+1	Montserrat	1	11.0	240	Montserrat,Bold	1	18.00	84.98	15.17	84.20	13.41	82.65
+1	Montserrat	1	11.0	259	Montserrat,Bold	1	19.41	85.70	16.37	84.20	14.47	82.65
+1	Montserrat	1	11.0	276	Montserrat,Bold	1	20.70	86.30	17.44	84.20	15.42	82.65
+1	Montserrat	1	11.0	480	Montserrat,Bold	1	36.00	93.98	30.34	84.20	26.82	82.65
+1	Montserrat	1	16.0	240	Montserrat,Bold	1	36.00	95.78	22.06	89.74	19.50	87.49
+1	Montserrat	1	16.0	259	Montserrat,Bold	1	36.00	95.78	23.81	89.74	21.05	87.49
+1	Montserrat	1	16.0	276	Montserrat,Bold	1	36.00	95.78	25.37	89.74	22.43	87.49
+1	Montserrat	1	16.0	480	Montserrat,Bold	1	36.00	95.78	44.13	89.74	39.01	87.49
+1	Montserrat	1	24.0	240	Montserrat,Bold	1	36.00	98.66	33.10	98.62	29.26	95.23
+1	Montserrat	1	24.0	259	Montserrat,Bold	1	36.00	98.66	35.72	98.62	31.57	95.23
+1	Montserrat	1	24.0	276	Montserrat,Bold	1	36.00	98.66	38.06	98.62	33.64	95.23
+1	Montserrat	1	24.0	480	Montserrat,Bold	1	36.00	98.66	66.19	98.62	58.51	95.23
+1	Merriweather	0	10.0	240	Merriweather	1	18.00	84.62	13.38	82.65	12.57	81.84
+1	Merriweather	0	10.0	259	Merriweather	1	19.41	85.34	14.44	82.65	13.57	81.84
+1	Merriweather	0	10.0	276	Merriweather	1	20.70	85.94	15.39	82.65	14.46	81.84
+1	Merriweather	0	10.0	480	Merriweather	1	36.00	93.62	26.76	82.65	25.14	81.84
+1	Merriweather	0	11.0	240	Merriweather	1	18.00	84.98	14.72	83.72	13.83	82.82
+1	Merriweather	0	11.0	259	Merriweather	1	19.41	85.70	15.88	83.72	14.92	82.82
+1	Merriweather	0	11.0	276	Merriweather	1	20.70	86.30	16.93	83.72	15.90	82.82
+1	Merriweather	0	11.0	480	Merriweather	1	36.00	93.98	29.44	83.72	27.65	82.82
+1	Merriweather	0	16.0	240	Merriweather	1	36.00	95.78	21.41	89.04	20.11	87.74
+1	Merriweather	0	16.0	259	Merriweather	1	36.00	95.78	23.10	89.04	21.70	87.74
+1	Merriweather	0	16.0	276	Merriweather	1	36.00	95.78	24.62	89.04	23.13	87.74
+1	Merriweather	0	16.0	480	Merriweather	1	36.00	95.78	42.82	89.04	40.22	87.74
+1	Merriweather	0	24.0	240	Merriweather	1	36.00	98.54	32.11	97.56	30.17	95.62
+1	Merriweather	0	24.0	259	Merriweather	1	36.00	98.54	34.65	97.56	32.56	95.62
+1	Merriweather	0	24.0	276	Merriweather	1	36.00	98.54	36.93	97.56	34.69	95.62
+1	Merriweather	0	24.0	480	Merriweather	1	36.00	98.54	64.22	97.56	60.34	95.62
+1	Merriweather	1	10.0	240	Merriweather,Bold	1	18.00	84.62	13.38	82.65	12.57	81.84
+1	Merriweather	1	10.0	259	Merriweather,Bold	1	19.41	85.34	14.44	82.65	13.57	81.84
+1	Merriweather	1	10.0	276	Merriweather,Bold	1	20.70	85.94	15.39	82.65	14.46	81.84
+1	Merriweather	1	10.0	480	Merriweather,Bold	1	36.00	93.62	26.76	82.65	25.14	81.84
+1	Merriweather	1	11.0	240	Merriweather,Bold	1	18.00	84.98	14.72	83.72	13.83	82.82
+1	Merriweather	1	11.0	259	Merriweather,Bold	1	19.41	85.70	15.88	83.72	14.92	82.82
+1	Merriweather	1	11.0	276	Merriweather,Bold	1	20.70	86.30	16.93	83.72	15.90	82.82
+1	Merriweather	1	11.0	480	Merriweather,Bold	1	36.00	93.98	29.44	83.72	27.65	82.82
+1	Merriweather	1	16.0	240	Merriweather,Bold	1	36.00	95.78	21.41	89.04	20.11	87.74
+1	Merriweather	1	16.0	259	Merriweather,Bold	1	36.00	95.78	23.10	89.04	21.70	87.74
+1	Merriweather	1	16.0	276	Merriweather,Bold	1	36.00	95.78	24.62	89.04	23.13	87.74
+1	Merriweather	1	16.0	480	Merriweather,Bold	1	36.00	95.78	42.82	89.04	40.22	87.74
+1	Merriweather	1	24.0	240	Merriweather,Bold	1	36.00	98.54	32.11	97.56	30.17	95.62
+1	Merriweather	1	24.0	259	Merriweather,Bold	1	36.00	98.54	34.65	97.56	32.56	95.62
+1	Merriweather	1	24.0	276	Merriweather,Bold	1	36.00	98.54	36.93	97.56	34.69	95.62
+1	Merriweather	1	24.0	480	Merriweather,Bold	1	36.00	98.54	64.22	97.56	60.34	95.62
+1	Bahnschrift	0	10.0	240	Calibri	1	18.00	84.98	12.00	81.94	12.00	81.94
+1	Bahnschrift	0	10.0	259	Calibri	1	19.41	85.70	12.95	81.94	12.95	81.94
+1	Bahnschrift	0	10.0	276	Calibri	1	20.70	86.30	13.80	81.94	13.80	81.94
+1	Bahnschrift	0	10.0	480	Calibri	1	36.00	93.98	24.00	81.94	24.00	81.94
+1	Bahnschrift	0	11.0	240	Calibri	1	18.00	85.34	13.20	82.94	13.20	82.94
+1	Bahnschrift	0	11.0	259	Calibri	1	19.41	86.06	14.25	82.94	14.25	82.94
+1	Bahnschrift	0	11.0	276	Calibri	1	20.70	86.66	15.18	82.94	15.18	82.94
+1	Bahnschrift	0	11.0	480	Calibri	1	36.00	94.34	26.40	82.94	26.40	82.94
+1	Bahnschrift	0	16.0	240	Calibri	1	36.00	96.38	19.20	87.91	19.20	87.91
+1	Bahnschrift	0	16.0	259	Calibri	1	36.00	96.38	20.72	87.91	20.72	87.91
+1	Bahnschrift	0	16.0	276	Calibri	1	36.00	96.38	22.08	87.91	22.08	87.91
+1	Bahnschrift	0	16.0	480	Calibri	1	36.00	96.38	38.41	87.91	38.41	87.91
+1	Bahnschrift	0	24.0	240	Calibri	1	36.00	99.50	28.80	95.86	28.80	95.86
+1	Bahnschrift	0	24.0	259	Calibri	1	36.00	99.50	31.09	95.86	31.09	95.86
+1	Bahnschrift	0	24.0	276	Calibri	1	36.00	99.50	33.13	95.86	33.13	95.86
+1	Bahnschrift	0	24.0	480	Calibri	1	36.00	99.50	57.61	95.86	57.61	95.86
+1	Bahnschrift	1	10.0	240	Calibri-Bold	1	18.00	84.98	12.00	81.94	12.00	81.94
+1	Bahnschrift	1	10.0	259	Calibri-Bold	1	19.41	85.70	12.95	81.94	12.95	81.94
+1	Bahnschrift	1	10.0	276	Calibri-Bold	1	20.70	86.30	13.80	81.94	13.80	81.94
+1	Bahnschrift	1	10.0	480	Calibri-Bold	1	36.00	93.98	24.00	81.94	24.00	81.94
+1	Bahnschrift	1	11.0	240	Calibri-Bold	1	18.00	85.34	13.20	82.94	13.20	82.94
+1	Bahnschrift	1	11.0	259	Calibri-Bold	1	19.41	86.06	14.25	82.94	14.25	82.94
+1	Bahnschrift	1	11.0	276	Calibri-Bold	1	20.70	86.66	15.18	82.94	15.18	82.94
+1	Bahnschrift	1	11.0	480	Calibri-Bold	1	36.00	94.34	26.40	82.94	26.40	82.94
+1	Bahnschrift	1	16.0	240	Calibri-Bold	1	36.00	96.38	19.20	87.91	19.20	87.91
+1	Bahnschrift	1	16.0	259	Calibri-Bold	1	36.00	96.38	20.72	87.91	20.72	87.91
+1	Bahnschrift	1	16.0	276	Calibri-Bold	1	36.00	96.38	22.08	87.91	22.08	87.91
+1	Bahnschrift	1	16.0	480	Calibri-Bold	1	36.00	96.38	38.41	87.91	38.41	87.91
+1	Bahnschrift	1	24.0	240	Calibri-Bold	1	36.00	99.50	28.80	95.86	28.80	95.86
+1	Bahnschrift	1	24.0	259	Calibri-Bold	1	36.00	99.50	31.09	95.86	31.09	95.86
+1	Bahnschrift	1	24.0	276	Calibri-Bold	1	36.00	99.50	33.13	95.86	33.13	95.86
+1	Bahnschrift	1	24.0	480	Calibri-Bold	1	36.00	99.50	57.61	95.86	57.61	95.86
+1	Nirmala Text	0	10.0	240	NirmalaText	1	36.00	97.10	18.62	86.24	18.62	88.38
+1	Nirmala Text	0	10.0	259	NirmalaText	1	36.00	97.10	20.10	86.24	20.10	88.38
+1	Nirmala Text	0	10.0	276	NirmalaText	1	36.00	97.10	21.42	86.24	21.42	88.38
+1	Nirmala Text	0	10.0	480	NirmalaText	1	36.00	97.10	37.25	86.24	37.25	88.38
+1	Nirmala Text	0	11.0	240	NirmalaText	1	36.00	97.82	20.49	87.66	20.49	90.02
+1	Nirmala Text	0	11.0	259	NirmalaText	1	36.00	97.82	22.11	87.66	22.11	90.02
+1	Nirmala Text	0	11.0	276	NirmalaText	1	36.00	97.82	23.56	87.66	23.56	90.02
+1	Nirmala Text	0	11.0	480	NirmalaText	1	36.00	97.82	40.97	87.66	40.97	90.02
+1	Nirmala Text	0	16.0	240	NirmalaText	1	36.00	101.30	29.80	94.78	29.80	98.21
+1	Nirmala Text	0	16.0	259	NirmalaText	1	36.00	101.30	32.16	94.78	32.16	98.21
+1	Nirmala Text	0	16.0	276	NirmalaText	1	36.00	101.30	34.27	94.78	34.27	98.21
+1	Nirmala Text	0	16.0	480	NirmalaText	1	36.00	101.30	59.59	94.78	59.59	98.21
+1	Nirmala Text	0	24.0	240	NirmalaText	1	54.01	116.06	44.70	106.17	44.70	111.32
+1	Nirmala Text	0	24.0	259	NirmalaText	1	54.01	116.06	48.23	106.17	48.23	111.32
+1	Nirmala Text	0	24.0	276	NirmalaText	1	54.01	116.06	51.40	106.17	51.40	111.32
+1	Nirmala Text	0	24.0	480	NirmalaText	1	54.01	116.06	89.39	106.17	89.39	111.32
+1	Nirmala Text	1	10.0	240	NirmalaText-Bold	1	36.00	97.10	18.62	86.24	18.62	88.38
+1	Nirmala Text	1	10.0	259	NirmalaText-Bold	1	36.00	97.10	20.10	86.24	20.10	88.38
+1	Nirmala Text	1	10.0	276	NirmalaText-Bold	1	36.00	97.10	21.42	86.24	21.42	88.38
+1	Nirmala Text	1	10.0	480	NirmalaText-Bold	1	36.00	97.10	37.25	86.24	37.25	88.38
+1	Nirmala Text	1	11.0	240	NirmalaText-Bold	1	36.00	97.82	20.49	87.66	20.49	90.02
+1	Nirmala Text	1	11.0	259	NirmalaText-Bold	1	36.00	97.82	22.11	87.66	22.11	90.02
+1	Nirmala Text	1	11.0	276	NirmalaText-Bold	1	36.00	97.82	23.56	87.66	23.56	90.02
+1	Nirmala Text	1	11.0	480	NirmalaText-Bold	1	36.00	97.82	40.97	87.66	40.97	90.02
+1	Nirmala Text	1	16.0	240	NirmalaText-Bold	1	36.00	101.30	29.80	94.78	29.80	98.21
+1	Nirmala Text	1	16.0	259	NirmalaText-Bold	1	36.00	101.30	32.16	94.78	32.16	98.21
+1	Nirmala Text	1	16.0	276	NirmalaText-Bold	1	36.00	101.30	34.27	94.78	34.27	98.21
+1	Nirmala Text	1	16.0	480	NirmalaText-Bold	1	36.00	101.30	59.59	94.78	59.59	98.21
+1	Nirmala Text	1	24.0	240	NirmalaText-Bold	1	54.01	116.06	44.70	106.17	44.70	111.32
+1	Nirmala Text	1	24.0	259	NirmalaText-Bold	1	54.01	116.06	48.23	106.17	48.23	111.32
+1	Nirmala Text	1	24.0	276	NirmalaText-Bold	1	54.01	116.06	51.40	106.17	51.40	111.32
+1	Nirmala Text	1	24.0	480	NirmalaText-Bold	1	54.01	116.06	89.39	106.17	89.39	111.32
+1	Calibri	0	10.0	240	Calibri	0	18.00	84.50	12.21	81.52	12.21	81.71
+1	Calibri	0	10.0	259	Calibri	0	19.41	85.22	13.17	81.52	13.17	81.71
+1	Calibri	0	10.0	276	Calibri	0	20.70	85.82	14.04	81.52	14.04	81.71
+1	Calibri	0	10.0	480	Calibri	0	36.00	93.50	24.41	81.52	24.41	81.71
+1	Calibri	0	11.0	240	Calibri	0	18.00	84.74	13.43	82.47	13.43	82.68
+1	Calibri	0	11.0	259	Calibri	0	19.41	85.46	14.49	82.47	14.49	82.68
+1	Calibri	0	11.0	276	Calibri	0	20.70	86.06	15.44	82.47	15.44	82.68
+1	Calibri	0	11.0	480	Calibri	0	36.00	93.74	26.86	82.47	26.86	82.68
+1	Calibri	0	16.0	240	Calibri	0	36.00	95.54	19.53	87.23	19.53	87.53
+1	Calibri	0	16.0	259	Calibri	0	36.00	95.54	21.08	87.23	21.08	87.53
+1	Calibri	0	16.0	276	Calibri	0	36.00	95.54	22.46	87.23	22.46	87.53
+1	Calibri	0	16.0	480	Calibri	0	36.00	95.54	39.06	87.23	39.06	87.53
+1	Calibri	0	24.0	240	Calibri	0	36.00	98.18	29.30	94.85	29.30	95.30
+1	Calibri	0	24.0	259	Calibri	0	36.00	98.18	31.62	94.85	31.62	95.30
+1	Calibri	0	24.0	276	Calibri	0	36.00	98.18	33.69	94.85	33.69	95.30
+1	Calibri	0	24.0	480	Calibri	0	36.00	98.18	58.59	94.85	58.59	95.30
+1	Calibri	1	10.0	240	Calibri-Bold	0	18.00	84.50	12.21	81.52	12.21	81.71
+1	Calibri	1	10.0	259	Calibri-Bold	0	19.41	85.22	13.17	81.52	13.17	81.71
+1	Calibri	1	10.0	276	Calibri-Bold	0	20.70	85.82	14.04	81.52	14.04	81.71
+1	Calibri	1	10.0	480	Calibri-Bold	0	36.00	93.50	24.41	81.52	24.41	81.71
+1	Calibri	1	11.0	240	Calibri-Bold	0	18.00	84.74	13.43	82.47	13.43	82.68
+1	Calibri	1	11.0	259	Calibri-Bold	0	19.41	85.46	14.49	82.47	14.49	82.68
+1	Calibri	1	11.0	276	Calibri-Bold	0	20.70	86.06	15.44	82.47	15.44	82.68
+1	Calibri	1	11.0	480	Calibri-Bold	0	36.00	93.74	26.86	82.47	26.86	82.68
+1	Calibri	1	16.0	240	Calibri-Bold	0	36.00	95.54	19.53	87.23	19.53	87.53
+1	Calibri	1	16.0	259	Calibri-Bold	0	36.00	95.54	21.08	87.23	21.08	87.53
+1	Calibri	1	16.0	276	Calibri-Bold	0	36.00	95.54	22.46	87.23	22.46	87.53
+1	Calibri	1	16.0	480	Calibri-Bold	0	36.00	95.54	39.06	87.23	39.06	87.53
+1	Calibri	1	24.0	240	Calibri-Bold	0	36.00	98.18	29.30	94.85	29.30	95.30
+1	Calibri	1	24.0	259	Calibri-Bold	0	36.00	98.18	31.62	94.85	31.62	95.30
+1	Calibri	1	24.0	276	Calibri-Bold	0	36.00	98.18	33.69	94.85	33.69	95.30
+1	Calibri	1	24.0	480	Calibri-Bold	0	36.00	98.18	58.59	94.85	58.59	95.30
+1	Segoe UI	0	10.0	240	SegoeUI	0	18.00	85.22	13.30	82.79	10.70	80.59
+1	Segoe UI	0	10.0	259	SegoeUI	0	19.41	85.94	14.35	82.79	11.55	80.59
+1	Segoe UI	0	10.0	276	SegoeUI	0	20.70	86.54	15.30	82.79	12.30	80.59
+1	Segoe UI	0	10.0	480	SegoeUI	0	36.00	94.22	26.60	82.79	21.40	80.59
+1	Segoe UI	0	11.0	240	SegoeUI	0	18.00	85.58	14.63	83.87	11.77	81.45
+1	Segoe UI	0	11.0	259	SegoeUI	0	19.41	86.30	15.79	83.87	12.70	81.45
+1	Segoe UI	0	11.0	276	SegoeUI	0	20.70	86.90	16.83	83.87	13.53	81.45
+1	Segoe UI	0	11.0	480	SegoeUI	0	36.00	94.58	29.26	83.87	23.54	81.45
+1	Segoe UI	0	16.0	240	SegoeUI	0	36.00	96.74	21.28	89.27	17.12	85.75
+1	Segoe UI	0	16.0	259	SegoeUI	0	36.00	96.74	22.97	89.27	18.47	85.75
+1	Segoe UI	0	16.0	276	SegoeUI	0	36.00	96.74	24.47	89.27	19.68	85.75
+1	Segoe UI	0	16.0	480	SegoeUI	0	36.00	96.74	42.56	89.27	34.23	85.75
+1	Segoe UI	0	24.0	240	SegoeUI	0	36.00	99.98	31.92	97.90	25.68	92.62
+1	Segoe UI	0	24.0	259	SegoeUI	0	36.00	99.98	34.45	97.90	27.71	92.62
+1	Segoe UI	0	24.0	276	SegoeUI	0	36.00	99.98	36.71	97.90	29.53	92.62
+1	Segoe UI	0	24.0	480	SegoeUI	0	36.00	99.98	63.84	97.90	51.35	92.62
+1	Segoe UI	1	10.0	240	SegoeUI-Bold	0	18.00	85.22	13.30	82.79	10.70	80.59
+1	Segoe UI	1	10.0	259	SegoeUI-Bold	0	19.41	85.94	14.35	82.79	11.55	80.59
+1	Segoe UI	1	10.0	276	SegoeUI-Bold	0	20.70	86.54	15.30	82.79	12.30	80.59
+1	Segoe UI	1	10.0	480	SegoeUI-Bold	0	36.00	94.22	26.60	82.79	21.40	80.59
+1	Segoe UI	1	11.0	240	SegoeUI-Bold	0	18.00	85.58	14.63	83.87	11.77	81.45
+1	Segoe UI	1	11.0	259	SegoeUI-Bold	0	19.41	86.30	15.79	83.87	12.70	81.45
+1	Segoe UI	1	11.0	276	SegoeUI-Bold	0	20.70	86.90	16.83	83.87	13.53	81.45
+1	Segoe UI	1	11.0	480	SegoeUI-Bold	0	36.00	94.58	29.26	83.87	23.54	81.45
+1	Segoe UI	1	16.0	240	SegoeUI-Bold	0	36.00	96.74	21.28	89.27	17.12	85.75
+1	Segoe UI	1	16.0	259	SegoeUI-Bold	0	36.00	96.74	22.97	89.27	18.47	85.75
+1	Segoe UI	1	16.0	276	SegoeUI-Bold	0	36.00	96.74	24.47	89.27	19.68	85.75
+1	Segoe UI	1	16.0	480	SegoeUI-Bold	0	36.00	96.74	42.56	89.27	34.23	85.75
+1	Segoe UI	1	24.0	240	SegoeUI-Bold	0	36.00	99.98	31.92	97.90	25.68	92.62
+1	Segoe UI	1	24.0	259	SegoeUI-Bold	0	36.00	99.98	34.45	97.90	27.71	92.62
+1	Segoe UI	1	24.0	276	SegoeUI-Bold	0	36.00	99.98	36.71	97.90	29.53	92.62
+1	Segoe UI	1	24.0	480	SegoeUI-Bold	0	36.00	99.98	63.84	97.90	51.35	92.62
+1	Arial	0	10.0	240	ArialMT	0	18.00	84.62	11.50	81.38	10.88	80.78
+1	Arial	0	10.0	259	ArialMT	0	19.41	85.34	12.41	81.38	11.75	80.78
+1	Arial	0	10.0	276	ArialMT	0	20.70	85.94	13.22	81.38	12.52	80.78
+1	Arial	0	10.0	480	ArialMT	0	36.00	93.62	23.00	81.38	21.77	80.78
+1	Arial	0	11.0	240	ArialMT	0	18.00	85.10	12.65	82.32	11.97	81.66
+1	Arial	0	11.0	259	ArialMT	0	19.41	85.82	13.65	82.32	12.92	81.66
+1	Arial	0	11.0	276	ArialMT	0	20.70	86.42	14.55	82.32	13.77	81.66
+1	Arial	0	11.0	480	ArialMT	0	36.00	94.10	25.30	82.32	23.94	81.66
+1	Arial	0	16.0	240	ArialMT	0	36.00	95.90	18.40	87.01	17.41	86.05
+1	Arial	0	16.0	259	ArialMT	0	36.00	95.90	19.85	87.01	18.79	86.05
+1	Arial	0	16.0	276	ArialMT	0	36.00	95.90	21.16	87.01	20.03	86.05
+1	Arial	0	16.0	480	ArialMT	0	36.00	95.90	36.80	87.01	34.83	86.05
+1	Arial	0	24.0	240	ArialMT	0	36.00	98.78	27.60	94.51	26.12	93.07
+1	Arial	0	24.0	259	ArialMT	0	36.00	98.78	29.78	94.51	28.19	93.07
+1	Arial	0	24.0	276	ArialMT	0	36.00	98.78	31.74	94.51	30.04	93.07
+1	Arial	0	24.0	480	ArialMT	0	36.00	98.78	55.20	94.51	52.24	93.07
+1	Arial	1	10.0	240	Arial-BoldMT	0	18.00	84.62	11.50	81.38	10.88	80.78
+1	Arial	1	10.0	259	Arial-BoldMT	0	19.41	85.34	12.41	81.38	11.75	80.78
+1	Arial	1	10.0	276	Arial-BoldMT	0	20.70	85.94	13.22	81.38	12.52	80.78
+1	Arial	1	10.0	480	Arial-BoldMT	0	36.00	93.62	23.00	81.38	21.77	80.78
+1	Arial	1	11.0	240	Arial-BoldMT	0	18.00	85.10	12.65	82.32	11.97	81.66
+1	Arial	1	11.0	259	Arial-BoldMT	0	19.41	85.82	13.65	82.32	12.92	81.66
+1	Arial	1	11.0	276	Arial-BoldMT	0	20.70	86.42	14.55	82.32	13.77	81.66
+1	Arial	1	11.0	480	Arial-BoldMT	0	36.00	94.10	25.30	82.32	23.94	81.66
+1	Arial	1	16.0	240	Arial-BoldMT	0	36.00	95.90	18.40	87.01	17.41	86.05
+1	Arial	1	16.0	259	Arial-BoldMT	0	36.00	95.90	19.85	87.01	18.79	86.05
+1	Arial	1	16.0	276	Arial-BoldMT	0	36.00	95.90	21.16	87.01	20.03	86.05
+1	Arial	1	16.0	480	Arial-BoldMT	0	36.00	95.90	36.80	87.01	34.83	86.05
+1	Arial	1	24.0	240	Arial-BoldMT	0	36.00	98.78	27.60	94.51	26.12	93.07
+1	Arial	1	24.0	259	Arial-BoldMT	0	36.00	98.78	29.78	94.51	28.19	93.07
+1	Arial	1	24.0	276	Arial-BoldMT	0	36.00	98.78	31.74	94.51	30.04	93.07
+1	Arial	1	24.0	480	Arial-BoldMT	0	36.00	98.78	55.20	94.51	52.24	93.07
+1	Times New Roman	0	10.0	240	TimesNewRomanPSMT	0	18.00	84.62	11.50	81.34	10.59	80.43
+1	Times New Roman	0	10.0	259	TimesNewRomanPSMT	0	19.41	85.34	12.41	81.34	11.43	80.43
+1	Times New Roman	0	10.0	276	TimesNewRomanPSMT	0	20.70	85.94	13.22	81.34	12.18	80.43
+1	Times New Roman	0	10.0	480	TimesNewRomanPSMT	0	36.00	93.62	23.00	81.34	21.18	80.43
+1	Times New Roman	0	11.0	240	TimesNewRomanPSMT	0	18.00	84.98	12.65	82.27	11.65	81.28
+1	Times New Roman	0	11.0	259	TimesNewRomanPSMT	0	19.41	85.70	13.65	82.27	12.57	81.28
+1	Times New Roman	0	11.0	276	TimesNewRomanPSMT	0	20.70	86.30	14.55	82.27	13.40	81.28
+1	Times New Roman	0	11.0	480	TimesNewRomanPSMT	0	36.00	93.98	25.30	82.27	23.30	81.28
+1	Times New Roman	0	16.0	240	TimesNewRomanPSMT	0	36.00	95.78	18.40	86.94	16.95	85.49
+1	Times New Roman	0	16.0	259	TimesNewRomanPSMT	0	36.00	95.78	19.85	86.94	18.29	85.49
+1	Times New Roman	0	16.0	276	TimesNewRomanPSMT	0	36.00	95.78	21.16	86.94	19.49	85.49
+1	Times New Roman	0	16.0	480	TimesNewRomanPSMT	0	36.00	95.78	36.80	86.94	33.89	85.49
+1	Times New Roman	0	24.0	240	TimesNewRomanPSMT	0	36.00	98.66	27.60	94.41	25.42	92.24
+1	Times New Roman	0	24.0	259	TimesNewRomanPSMT	0	36.00	98.66	29.78	94.41	27.43	92.24
+1	Times New Roman	0	24.0	276	TimesNewRomanPSMT	0	36.00	98.66	31.74	94.41	29.23	92.24
+1	Times New Roman	0	24.0	480	TimesNewRomanPSMT	0	36.00	98.66	55.20	94.41	50.84	92.24
+1	Times New Roman	1	10.0	240	TimesNewRomanPS-BoldMT	0	18.00	84.62	11.50	81.34	10.43	80.27
+1	Times New Roman	1	10.0	259	TimesNewRomanPS-BoldMT	0	19.41	85.34	12.41	81.34	11.26	80.27
+1	Times New Roman	1	10.0	276	TimesNewRomanPS-BoldMT	0	20.70	85.94	13.22	81.34	11.99	80.27
+1	Times New Roman	1	10.0	480	TimesNewRomanPS-BoldMT	0	36.00	93.62	23.00	81.34	20.86	80.27
+1	Times New Roman	1	11.0	240	TimesNewRomanPS-BoldMT	0	18.00	84.98	12.65	82.27	11.47	81.10
+1	Times New Roman	1	11.0	259	TimesNewRomanPS-BoldMT	0	19.41	85.70	13.65	82.27	12.38	81.10
+1	Times New Roman	1	11.0	276	TimesNewRomanPS-BoldMT	0	20.70	86.30	14.55	82.27	13.19	81.10
+1	Times New Roman	1	11.0	480	TimesNewRomanPS-BoldMT	0	36.00	93.98	25.30	82.27	22.95	81.10
+1	Times New Roman	1	16.0	240	TimesNewRomanPS-BoldMT	0	36.00	95.78	18.40	86.94	16.69	85.23
+1	Times New Roman	1	16.0	259	TimesNewRomanPS-BoldMT	0	36.00	95.78	19.85	86.94	18.01	85.23
+1	Times New Roman	1	16.0	276	TimesNewRomanPS-BoldMT	0	36.00	95.78	21.16	86.94	19.19	85.23
+1	Times New Roman	1	16.0	480	TimesNewRomanPS-BoldMT	0	36.00	95.78	36.80	86.94	33.38	85.23
+1	Times New Roman	1	24.0	240	TimesNewRomanPS-BoldMT	0	36.00	98.66	27.60	94.41	25.03	91.85
+1	Times New Roman	1	24.0	259	TimesNewRomanPS-BoldMT	0	36.00	98.66	29.78	94.41	27.01	91.85
+1	Times New Roman	1	24.0	276	TimesNewRomanPS-BoldMT	0	36.00	98.66	31.74	94.41	28.79	91.85
+1	Times New Roman	1	24.0	480	TimesNewRomanPS-BoldMT	0	36.00	98.66	55.20	94.41	50.06	91.85
+1	Century Gothic	0	10.0	240	CenturyGothic	0	18.00	84.98	12.26	82.06	10.70	80.62
+1	Century Gothic	0	10.0	259	CenturyGothic	0	19.41	85.70	13.23	82.06	11.55	80.62
+1	Century Gothic	0	10.0	276	CenturyGothic	0	20.70	86.30	14.10	82.06	12.30	80.62
+1	Century Gothic	0	10.0	480	CenturyGothic	0	36.00	93.98	24.52	82.06	21.40	80.62
+1	Century Gothic	0	11.0	240	CenturyGothic	0	18.00	85.34	13.49	83.06	11.77	81.48
+1	Century Gothic	0	11.0	259	CenturyGothic	0	19.41	86.06	14.55	83.06	12.70	81.48
+1	Century Gothic	0	11.0	276	CenturyGothic	0	20.70	86.66	15.51	83.06	13.53	81.48
+1	Century Gothic	0	11.0	480	CenturyGothic	0	36.00	94.34	26.97	83.06	23.54	81.48
+1	Century Gothic	0	16.0	240	CenturyGothic	0	36.00	96.38	19.62	88.09	17.12	85.79
+1	Century Gothic	0	16.0	259	CenturyGothic	0	36.00	96.38	21.17	88.09	18.47	85.79
+1	Century Gothic	0	16.0	276	CenturyGothic	0	36.00	96.38	22.56	88.09	19.68	85.79
+1	Century Gothic	0	16.0	480	CenturyGothic	0	36.00	96.38	39.23	88.09	34.23	85.79
+1	Century Gothic	0	24.0	240	CenturyGothic	0	36.00	99.50	29.43	96.14	25.68	92.68
+1	Century Gothic	0	24.0	259	CenturyGothic	0	36.00	99.50	31.76	96.14	27.71	92.68
+1	Century Gothic	0	24.0	276	CenturyGothic	0	36.00	99.50	33.84	96.14	29.53	92.68
+1	Century Gothic	0	24.0	480	CenturyGothic	0	36.00	99.50	58.85	96.14	51.35	92.68
+1	Century Gothic	1	10.0	240	CenturyGothic-Bold	0	18.00	84.98	12.26	82.06	10.70	80.62
+1	Century Gothic	1	10.0	259	CenturyGothic-Bold	0	19.41	85.70	13.23	82.06	11.55	80.62
+1	Century Gothic	1	10.0	276	CenturyGothic-Bold	0	20.70	86.30	14.10	82.06	12.30	80.62
+1	Century Gothic	1	10.0	480	CenturyGothic-Bold	0	36.00	93.98	24.52	82.06	21.40	80.62
+1	Century Gothic	1	11.0	240	CenturyGothic-Bold	0	18.00	85.34	13.49	83.06	11.77	81.48
+1	Century Gothic	1	11.0	259	CenturyGothic-Bold	0	19.41	86.06	14.55	83.06	12.70	81.48
+1	Century Gothic	1	11.0	276	CenturyGothic-Bold	0	20.70	86.66	15.51	83.06	13.53	81.48
+1	Century Gothic	1	11.0	480	CenturyGothic-Bold	0	36.00	94.34	26.97	83.06	23.54	81.48
+1	Century Gothic	1	16.0	240	CenturyGothic-Bold	0	36.00	96.38	19.62	88.09	17.12	85.79
+1	Century Gothic	1	16.0	259	CenturyGothic-Bold	0	36.00	96.38	21.17	88.09	18.47	85.79
+1	Century Gothic	1	16.0	276	CenturyGothic-Bold	0	36.00	96.38	22.56	88.09	19.68	85.79
+1	Century Gothic	1	16.0	480	CenturyGothic-Bold	0	36.00	96.38	39.23	88.09	34.23	85.79
+1	Century Gothic	1	24.0	240	CenturyGothic-Bold	0	36.00	99.50	29.43	96.14	25.68	92.68
+1	Century Gothic	1	24.0	259	CenturyGothic-Bold	0	36.00	99.50	31.76	96.14	27.71	92.68
+1	Century Gothic	1	24.0	276	CenturyGothic-Bold	0	36.00	99.50	33.84	96.14	29.53	92.68
+1	Century Gothic	1	24.0	480	CenturyGothic-Bold	0	36.00	99.50	58.85	96.14	51.35	92.68
+1	游明朝	0	10.0	240	YuMincho-Regular	0	18.00	84.62	16.02	85.10	15.00	85.80
+1	游明朝	0	10.0	259	YuMincho-Regular	0	19.41	85.34	17.29	85.10	16.19	85.80
+1	游明朝	0	10.0	276	YuMincho-Regular	0	20.70	85.94	18.42	85.10	17.25	85.80
+1	游明朝	0	10.0	480	YuMincho-Regular	0	36.00	93.62	32.04	85.10	30.00	85.80
+1	游明朝	0	11.0	240	YuMincho-Regular	0	36.00	93.98	17.62	86.41	16.50	87.18
+1	游明朝	0	11.0	259	YuMincho-Regular	0	36.00	93.98	19.02	86.41	17.81	87.18
+1	游明朝	0	11.0	276	YuMincho-Regular	0	36.00	93.98	20.27	86.41	18.97	87.18
+1	游明朝	0	11.0	480	YuMincho-Regular	0	36.00	93.98	35.25	86.41	33.00	87.18
+1	游明朝	0	16.0	240	YuMincho-Regular	0	36.00	95.66	25.63	92.96	24.00	94.08
+1	游明朝	0	16.0	259	YuMincho-Regular	0	36.00	95.66	27.66	92.96	25.90	94.08
+1	游明朝	0	16.0	276	YuMincho-Regular	0	36.00	95.66	29.48	92.96	27.60	94.08
+1	游明朝	0	16.0	480	YuMincho-Regular	0	36.00	95.66	51.27	92.96	48.00	94.08
+1	游明朝	0	24.0	240	YuMincho-Regular	0	54.01	107.54	38.45	103.44	36.00	105.12
+1	游明朝	0	24.0	259	YuMincho-Regular	0	54.01	107.54	41.49	103.44	38.85	105.12
+1	游明朝	0	24.0	276	YuMincho-Regular	0	54.01	107.54	44.22	103.44	41.40	105.12
+1	游明朝	0	24.0	480	YuMincho-Regular	0	54.01	107.54	76.90	103.44	72.00	105.12
+1	游明朝	1	10.0	240	YuMincho-Regular	0	18.00	84.62	16.02	85.10	15.00	85.80
+1	游明朝	1	10.0	259	YuMincho-Regular	0	19.41	85.34	17.29	85.10	16.19	85.80
+1	游明朝	1	10.0	276	YuMincho-Regular	0	20.70	85.94	18.42	85.10	17.25	85.80
+1	游明朝	1	10.0	480	YuMincho-Regular	0	36.00	93.62	32.04	85.10	30.00	85.80
+1	游明朝	1	11.0	240	YuMincho-Regular	0	36.00	93.98	17.62	86.41	16.50	87.18
+1	游明朝	1	11.0	259	YuMincho-Regular	0	36.00	93.98	19.02	86.41	17.81	87.18
+1	游明朝	1	11.0	276	YuMincho-Regular	0	36.00	93.98	20.27	86.41	18.97	87.18
+1	游明朝	1	11.0	480	YuMincho-Regular	0	36.00	93.98	35.25	86.41	33.00	87.18
+1	游明朝	1	16.0	240	YuMincho-Regular	0	36.00	95.66	25.63	92.96	24.00	94.08
+1	游明朝	1	16.0	259	YuMincho-Regular	0	36.00	95.66	27.66	92.96	25.90	94.08
+1	游明朝	1	16.0	276	YuMincho-Regular	0	36.00	95.66	29.48	92.96	27.60	94.08
+1	游明朝	1	16.0	480	YuMincho-Regular	0	36.00	95.66	51.27	92.96	48.00	94.08
+1	游明朝	1	24.0	240	YuMincho-Regular	0	54.01	107.54	38.45	103.44	36.00	105.12
+1	游明朝	1	24.0	259	YuMincho-Regular	0	54.01	107.54	41.49	103.44	38.85	105.12
+1	游明朝	1	24.0	276	YuMincho-Regular	0	54.01	107.54	44.22	103.44	41.40	105.12
+1	游明朝	1	24.0	480	YuMincho-Regular	0	54.01	107.54	76.90	103.44	72.00	105.12
+1	ＭＳ 明朝	0	10.0	240	MS-Mincho	0	18.00	84.62	10.00	80.59	10.00	80.59
+1	ＭＳ 明朝	0	10.0	259	MS-Mincho	0	19.41	85.34	10.79	80.59	10.79	80.59
+1	ＭＳ 明朝	0	10.0	276	MS-Mincho	0	20.70	85.94	11.50	80.59	11.50	80.59
+1	ＭＳ 明朝	0	10.0	480	MS-Mincho	0	36.00	93.62	20.00	80.59	20.00	80.59
+1	ＭＳ 明朝	0	11.0	240	MS-Mincho	0	18.00	84.98	11.00	81.45	11.00	81.45
+1	ＭＳ 明朝	0	11.0	259	MS-Mincho	0	19.41	85.70	11.87	81.45	11.87	81.45
+1	ＭＳ 明朝	0	11.0	276	MS-Mincho	0	20.70	86.30	12.65	81.45	12.65	81.45
+1	ＭＳ 明朝	0	11.0	480	MS-Mincho	0	36.00	93.98	22.00	81.45	22.00	81.45
+1	ＭＳ 明朝	0	16.0	240	MS-Mincho	0	36.00	95.78	16.00	85.75	16.00	85.75
+1	ＭＳ 明朝	0	16.0	259	MS-Mincho	0	36.00	95.78	17.27	85.75	17.27	85.75
+1	ＭＳ 明朝	0	16.0	276	MS-Mincho	0	36.00	95.78	18.40	85.75	18.40	85.75
+1	ＭＳ 明朝	0	16.0	480	MS-Mincho	0	36.00	95.78	32.00	85.75	32.00	85.75
+1	ＭＳ 明朝	0	24.0	240	MS-Mincho	0	36.00	98.66	24.00	92.62	24.00	92.62
+1	ＭＳ 明朝	0	24.0	259	MS-Mincho	0	36.00	98.66	25.90	92.62	25.90	92.62
+1	ＭＳ 明朝	0	24.0	276	MS-Mincho	0	36.00	98.66	27.60	92.62	27.60	92.62
+1	ＭＳ 明朝	0	24.0	480	MS-Mincho	0	36.00	98.66	48.00	92.62	48.00	92.62
+1	ＭＳ 明朝	1	10.0	240	MS-Mincho	0	18.00	84.62	10.00	80.59	10.00	80.59
+1	ＭＳ 明朝	1	10.0	259	MS-Mincho	0	19.41	85.34	10.79	80.59	10.79	80.59
+1	ＭＳ 明朝	1	10.0	276	MS-Mincho	0	20.70	85.94	11.50	80.59	11.50	80.59
+1	ＭＳ 明朝	1	10.0	480	MS-Mincho	0	36.00	93.62	20.00	80.59	20.00	80.59
+1	ＭＳ 明朝	1	11.0	240	MS-Mincho	0	18.00	84.98	11.00	81.45	11.00	81.45
+1	ＭＳ 明朝	1	11.0	259	MS-Mincho	0	19.41	85.70	11.87	81.45	11.87	81.45
+1	ＭＳ 明朝	1	11.0	276	MS-Mincho	0	20.70	86.30	12.65	81.45	12.65	81.45
+1	ＭＳ 明朝	1	11.0	480	MS-Mincho	0	36.00	93.98	22.00	81.45	22.00	81.45
+1	ＭＳ 明朝	1	16.0	240	MS-Mincho	0	36.00	95.78	16.00	85.75	16.00	85.75
+1	ＭＳ 明朝	1	16.0	259	MS-Mincho	0	36.00	95.78	17.27	85.75	17.27	85.75
+1	ＭＳ 明朝	1	16.0	276	MS-Mincho	0	36.00	95.78	18.40	85.75	18.40	85.75
+1	ＭＳ 明朝	1	16.0	480	MS-Mincho	0	36.00	95.78	32.00	85.75	32.00	85.75
+1	ＭＳ 明朝	1	24.0	240	MS-Mincho	0	36.00	98.66	24.00	92.62	24.00	92.62
+1	ＭＳ 明朝	1	24.0	259	MS-Mincho	0	36.00	98.66	25.90	92.62	25.90	92.62
+1	ＭＳ 明朝	1	24.0	276	MS-Mincho	0	36.00	98.66	27.60	92.62	27.60	92.62
+1	ＭＳ 明朝	1	24.0	480	MS-Mincho	0	36.00	98.66	48.00	92.62	48.00	92.62

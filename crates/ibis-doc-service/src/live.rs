@@ -33,6 +33,10 @@ pub struct LiveInfo {
     pub dirty: bool,
     /// Whether the tools can use it (a new document that was never saved has no file to save from: not yet).
     pub usable: bool,
+    /// Window identifier shared by tabs in the same window (K0214 D38).
+    pub window: String,
+    /// Whether this tab is the active tab of its window (K0214 D38).
+    pub active: bool,
 }
 
 /// A window's document, handed over for one call.
@@ -76,6 +80,18 @@ pub trait LiveDocuments {
     fn assistant_result(&mut self, _run_id: &str, _after: u64) -> Result<Value, ToolError> {
         Err(assistant_unavailable())
     }
+
+    /// Measure rendered text fit for shapes on slide `slide_index` (0-based) using the host's
+    /// real text layout engine (`ibis-office-render`). Returns `None` when no renderer is available (#390).
+    fn measure_slide_texts(&mut self, _presentation: &ibis_doc_model::Presentation, _slide_index: usize) -> Option<crate::SlideTextMeasurements> {
+        None
+    }
+
+    /// Render a single slide `slide_number` (1-based) to PNG bytes at `width_px` pixels wide using
+    /// the host's renderer. Returns `Ok(None)` to fall back to the external `exporter` if configured (#390).
+    fn render_slide_png(&mut self, _presentation: &ibis_doc_model::Presentation, _slide_number: usize, _width_px: u32) -> Result<Option<Vec<u8>>, ToolError> {
+        Ok(None)
+    }
 }
 
 fn assistant_unavailable() -> ToolError {
@@ -115,13 +131,7 @@ fn states_for(id: &str, document: &Document) -> Vec<String> {
 }
 
 fn kind_name(kind: Kind) -> &'static str {
-    match kind {
-        Kind::Document => "docx",
-        Kind::Workbook => "xlsx",
-        Kind::Presentation => "pptx",
-        Kind::Pdf => "pdf",
-        Kind::Diagram => "vsdx",
-    }
+    kind.own_extension()
 }
 
 impl LiveHost {
@@ -179,6 +189,8 @@ impl LiveHost {
                         "kind": kind_name(w.kind),
                         "dirty": w.dirty,
                         "usable": w.usable,
+                        "window": w.window,
+                        "active": w.active,
                     })
                 })
                 .collect();
@@ -209,15 +221,23 @@ impl LiveHost {
         if name == "app_open_document" || crate::catalog::catalog().iter().find(|t| t.name == name).is_some_and(|t| (t.schema)()["properties"].get("document_id").is_none()) {
             return self.service.call(name, args);
         }
-        // The text of a PDF that a window has open: read from its file (a PDF is not changed by a tool, so no document is taken out of the window).
-        if name == "app_get_pdf_text" {
+        // The text / redaction of a PDF that a window has open: read from its file (a PDF is not changed by a tool, so no document is taken out of the window).
+        if matches!(name, "app_get_pdf_text" | "app_get_pdf_ua_report" | "app_list_pdf_redaction_candidates" | "app_export_redacted_pdf") {
             if let Some(id) = args.get("document_id").and_then(Value::as_str) {
                 let info = docs.list().into_iter().find(|w| w.id == id).ok_or_else(|| ToolError::new("no_such_document", format!("no window has the document {id}")))?;
                 if info.kind != Kind::Pdf {
                     return Err(ToolError::invalid(format!("{id} is not a PDF")));
                 }
+                if name == "app_export_redacted_pdf" && self.service.is_read_only() {
+                    return Err(ToolError::new("read_only", "app_export_redacted_pdf writes a file and the server is read-only"));
+                }
                 let bytes = docs.pdf_bytes(id)?;
-                return crate::tools_app::pdf_text_of_bytes(&self.service, &bytes, args);
+                return match name {
+                    "app_get_pdf_text" => crate::tools_app::pdf_text_of_bytes(&self.service, &bytes, args),
+                    "app_get_pdf_ua_report" => crate::tools_accessibility::pdf_ua_report_of_bytes(&self.service, &bytes),
+                    "app_list_pdf_redaction_candidates" => crate::tools_pdf_redaction::list_candidates_of_bytes(&self.service, &bytes, args),
+                    _ => crate::tools_pdf_redaction::export_redacted_pdf_of_bytes(&self.service, info.path.as_deref(), &bytes, args),
+                };
             }
         }
         // A document this host opened itself (a file by its path, K0194) is used where it is, not through a window.
@@ -283,7 +303,65 @@ impl LiveHost {
                 self.service.documents.insert(id.clone(), open);
             }
         }
-        let result = self.service.call(name, args);
+        let result = if name == "pptx_get_slide_layout" {
+            (|| -> Result<Value, ToolError> {
+                let number = crate::tools_pptx_layout::validate_layout_args(args)?;
+                let open = self.service.open_document(&id)?;
+                let presentation = crate::tools_pptx::presentation_of(open)?;
+                let _ = crate::tools_pptx::slide_at(presentation, number)?;
+                let measured = docs.measure_slide_texts(presentation, number - 1);
+                let mut value = crate::tools_pptx_layout::slide_layout_json(presentation, number, measured.as_ref())?;
+                if let Some(map) = value.as_object_mut() {
+                    map.entry("document_id").or_insert_with(|| Value::String(id.clone()));
+                    map.entry("state").or_insert_with(|| Value::String(open.state().to_string()));
+                }
+                Ok(value)
+            })()
+        } else if name == "pptx_get_slide_image" {
+            (|| -> Result<Value, ToolError> {
+                let (number, width) = crate::tools_pptx_layout::validate_image_args(args)?;
+                let exporter = self.service.exporter.clone();
+                let limits = self.service.limits.clone();
+                let open = self.service.open_document(&id)?;
+                let presentation = crate::tools_pptx::presentation_of(open)?;
+                let _ = crate::tools_pptx::slide_at(presentation, number)?;
+                let rendered = docs.render_slide_png(presentation, number, width)?;
+                let mut value = crate::tools_pptx_layout::slide_image_json(open, &id, number, width, exporter.as_deref(), rendered, &limits)?;
+                if let Some(map) = value.as_object_mut() {
+                    map.entry("document_id").or_insert_with(|| Value::String(id.clone()));
+                    map.entry("state").or_insert_with(|| Value::String(open.state().to_string()));
+                }
+                Ok(value)
+            })()
+        } else if name == "pptx_export_handout" {
+            (|| -> Result<Value, ToolError> {
+                let allow_dirs = self.service.allow_dirs.clone();
+                let exporter = self.service.exporter.clone();
+                let open = self.service.open_document(&id)?;
+                let presentation = crate::tools_pptx::presentation_of(open)?;
+                let parsed = crate::tools_pptx_layout::validate_handout_args(args, presentation.slides.len())?;
+                let mut thumbnails = Vec::new();
+                if parsed.include_thumbnails {
+                    let slide_numbers: Vec<usize> = match &parsed.slides {
+                        Some(list) => list.clone(),
+                        None => (1..=presentation.slides.len()).collect(),
+                    };
+                    for n in slide_numbers {
+                        if let Some(png) = docs.render_slide_png(presentation, n, 640)? {
+                            thumbnails.push((n, png));
+                        }
+                    }
+                }
+                let mut value = crate::tools_pptx_layout::export_handout_with_thumbnails(&allow_dirs, exporter.as_deref(), open, &id, &parsed, thumbnails)?;
+                if let Some(map) = value.as_object_mut() {
+                    map.entry("document_id").or_insert_with(|| Value::String(id.clone()));
+                    map.entry("state").or_insert_with(|| Value::String(open.state().to_string()));
+                }
+                Ok(value)
+            })()
+        } else {
+            self.service.call(name, args)
+        };
         let (document, changed) = match self.service.documents.get_mut(&id) {
             Some(open) => {
                 let document = std::mem::take(&mut open.document);

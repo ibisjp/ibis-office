@@ -504,6 +504,312 @@ fn t41_turned_and_flipped_shapes_keep_their_turn_size_and_place() {
     assert!(seen > 0 || no_editing_fixtures(), "a fixture has floating shapes");
 }
 
+/// T41b (#249): non-rectangular shapes (`rightArrow`, `rtTriangle`) at non-90°-multiple angles (30°, 60°, 120°) across all 4 mirror combinations
+/// (`flipH`/`flipV` = false/false, true/false, false/true, true/true) round-trip through ODT keeping rotation, flips, size, and position,
+/// and match Mac Word 365's measured ODT sign convention (negating `draw:transform` rotation when `mirror-horizontal != mirror-vertical`).
+#[test]
+fn t41b_non_rect_shapes_non_90_angles_and_four_mirror_states_roundtrip() {
+    use ibis_ooxml::zip::{EntryMeta, STORED, Writer, crc32};
+
+    let cases: &[(i32, bool, bool, &str)] = &[
+        (30, false, false, "rightArrow"),
+        (30, true, false, "rightArrow"),
+        (30, false, true, "rightArrow"),
+        (30, true, true, "rightArrow"),
+        (60, false, false, "rtTriangle"),
+        (60, true, false, "rtTriangle"),
+        (60, false, true, "rtTriangle"),
+        (60, true, true, "rtTriangle"),
+        (120, false, false, "rightArrow"),
+        (120, true, false, "rightArrow"),
+        (120, false, true, "rightArrow"),
+        (120, true, true, "rightArrow"),
+    ];
+    let (w_emu, h_emu) = (914_400i64, 609_600i64);
+    let mut drawings = String::new();
+    for (idx, &(deg, fh, fv, prst)) in cases.iter().enumerate() {
+        let row = (idx / 4) as i64;
+        let col = (idx % 4) as i64;
+        let x = 914_400 + col * 1_400_000;
+        let y = 914_400 + row * 1_600_000;
+        let rot = deg * 60_000;
+        let fh_attr = if fh { r#" flipH="1""# } else { "" };
+        let fv_attr = if fv { r#" flipV="1""# } else { "" };
+        drawings.push_str(&format!(
+            r#"<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="{}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>{x}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>{y}</wp:posOffset></wp:positionV><wp:extent cx="{w_emu}" cy="{h_emu}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="{}" name="S_{idx}"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr/><wps:spPr><a:xfrm rot="{rot}"{fh_attr}{fv_attr}><a:off x="0" y="0"/><a:ext cx="{w_emu}" cy="{h_emu}"/></a:xfrm><a:prstGeom prst="{prst}"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="4472C4"/></a:solidFill></wps:spPr><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>"#,
+            251_658_240 + idx,
+            idx + 1,
+        ));
+    }
+    let doc_xml = format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><w:body><w:p>{drawings}</w:p><w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>"#
+    );
+    let ct_xml = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>"#;
+    let rels_xml = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>"#;
+    let mut z = Writer::new();
+    z.add("[Content_Types].xml", EntryMeta::new(), ct_xml.as_bytes()).unwrap();
+    z.add("_rels/.rels", EntryMeta::new(), rels_xml.as_bytes()).unwrap();
+    z.add("word/document.xml", EntryMeta::new(), doc_xml.as_bytes()).unwrap();
+    let docx = z.finish().unwrap();
+
+    // 1. DOCX -> FlowDocument -> ODT -> FlowDocument round-trip for all 12 cases.
+    let pres = ibis_formats::open(docx).expect("open docx").presentation;
+    let odt = export(&pres);
+    let content = part(&odt, "content.xml");
+    let xml = roxmltree::Document::parse(&content).expect("well-formed content.xml");
+    let odt_shapes: Vec<_> = xml.descendants().filter(|n| n.has_tag_name(( "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0", "custom-shape" ))).collect();
+    assert_eq!(odt_shapes.len(), cases.len());
+    for (idx, (sh, &(deg, fh, fv, _))) in odt_shapes.iter().zip(cases).enumerate() {
+        let tr = sh.attribute(("urn:oasis:names:tc:opendocument:xmlns:drawing:1.0", "transform")).expect("draw:transform");
+        let a_str = tr.split("rotate (").nth(1).and_then(|s| s.split(')').next()).expect("rotate angle");
+        let a_deg = a_str.parse::<f64>().expect("f64 rad").to_degrees();
+        let expected_deg = if fh != fv { f64::from(deg) } else { -f64::from(deg) };
+        let diff = (a_deg - expected_deg).rem_euclid(360.0).min((expected_deg - a_deg).rem_euclid(360.0));
+        assert!(diff < 0.05, "case {idx} ({deg} deg, fh={fh}, fv={fv}): ODT rotate={a_deg:.2} deg, expected {expected_deg:.2} deg");
+    }
+
+    let back = ibis_odf::import_odt(&odt).expect("import odt");
+    let collect = |doc: &FlowDocument| -> Vec<(i32, bool, bool, i64, i64, i64, i64)> {
+        let mut out = Vec::new();
+        for b in &doc.body {
+            if let Block::Paragraph(p) = b {
+                for r in &p.runs {
+                    if let FlowRunKind::Shape(s) = &r.kind
+                        && let Some(fl) = &s.floating
+                    {
+                        out.push((s.rotation, s.flip_h, s.flip_v, s.frame.width, s.frame.height, fl.offset_x, fl.offset_y));
+                    }
+                }
+            }
+        }
+        out
+    };
+    let before = collect(pres.flow.as_deref().unwrap());
+    let after = collect(back.presentation.flow.as_deref().unwrap());
+    assert_eq!(before.len(), cases.len());
+    assert_eq!(after.len(), cases.len());
+    for (idx, (a, b)) in before.iter().zip(&after).enumerate() {
+        let turn = (a.0 - b.0).rem_euclid(21_600_000).min((b.0 - a.0).rem_euclid(21_600_000));
+        assert!(turn <= 60_000, "case {idx}: rotation {} -> {}", a.0, b.0);
+        assert_eq!((a.1, a.2), (b.1, b.2), "case {idx}: flips {:?} -> {:?}", (a.1, a.2), (b.1, b.2));
+        assert!((a.3 - b.3).abs() <= 12_700 && (a.4 - b.4).abs() <= 12_700, "case {idx}: size {:?} -> {:?}", (a.3, a.4), (b.3, b.4));
+        assert!((a.5 - b.5).abs() <= 12_700 && (a.6 - b.6).abs() <= 12_700, "case {idx}: place {:?} -> {:?}", (a.5, a.6), (b.5, b.6));
+    }
+
+    // 2. Direct ODT import matching Mac Word 365: synthetic ODT with raw `rotate(-deg)` yields `deg` when mh==mv and `360-deg` when mh!=mv.
+    let mut synth_shapes = String::new();
+    for (idx, &(deg, fh, fv, prst)) in cases.iter().enumerate() {
+        let rad = (-f64::from(deg)).to_radians();
+        let (kind, epath) = if prst == "rtTriangle" {
+            ("right-triangle", "M 0 0 L 21600 21600 0 21600 Z N")
+        } else {
+            ("right-arrow", "M 0 5400 L 16200 5400 16200 0 21600 10800 16200 21600 16200 16200 0 16200 Z N")
+        };
+        synth_shapes.push_str(&format!(
+            r#"<draw:custom-shape draw:name="O_{idx}" draw:style-name="gr1" text:anchor-type="paragraph" svg:width="2.54cm" svg:height="1.69cm" draw:transform="rotate ({rad:.6}) translate (3cm 3cm)"><draw:enhanced-geometry svg:viewBox="0 0 21600 21600" draw:mirror-horizontal="{fh}" draw:mirror-vertical="{fv}" draw:type="{kind}" draw:enhanced-path="{epath}"/></draw:custom-shape>"#
+        ));
+    }
+    let synth_content = format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?><office:document-content office:version="1.3" xmlns:office="{OFFICE}" xmlns:style="{STYLE}" xmlns:text="{TEXT}" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"><office:automatic-styles><style:style style:name="gr1" style:family="graphic"><style:graphic-properties style:run-through="foreground" style:wrap="run-through" style:horizontal-pos="from-left" style:horizontal-rel="page" style:vertical-pos="from-top" style:vertical-rel="page"/></style:style></office:automatic-styles><office:body><office:text><text:p>{synth_shapes}</text:p></office:text></office:body></office:document-content>"#
+    );
+    let mut oz = Writer::new();
+    let mime = b"application/vnd.oasis.opendocument.text";
+    oz.add_raw("mimetype", EntryMeta::new(), STORED, crc32(mime), mime.len(), mime).unwrap();
+    oz.add("content.xml", EntryMeta::new(), synth_content.as_bytes()).unwrap();
+    let synth_odt = oz.finish().unwrap();
+    let imported = ibis_odf::import_odt(&synth_odt).expect("import synthetic odt");
+    let got = collect(imported.presentation.flow.as_deref().unwrap());
+    assert_eq!(got.len(), cases.len());
+    for (idx, (g, &(deg, fh, fv, _))) in got.iter().zip(cases).enumerate() {
+        let expected_rot = if fh != fv { (360 - deg) * 60_000 } else { deg * 60_000 };
+        let turn = (g.0 - expected_rot).rem_euclid(21_600_000).min((expected_rot - g.0).rem_euclid(21_600_000));
+        assert!(turn <= 60_000, "synth case {idx} ({deg} deg, fh={fh}, fv={fv}): got rot {}, expected {expected_rot}", g.0);
+        assert_eq!((g.1, g.2), (fh, fv), "synth case {idx}: flips");
+    }
+}
+
+/// T41c (#249 / ODP-40): pictures with `style:mirror` (`horizontal`, `vertical`, `horizontal vertical` / Word's `vertical horizontal`)
+/// and rotation (0°, 30°, 60°) round-trip through ODT without losing flips or double-flipping, for both floating (`odp_write::shape_xml`)
+/// and inline (`odt_write::picture`) pictures, matching Mac Word 365 (12/12: rotation is NOT negated for mirrored pictures).
+#[test]
+fn t41c_pictures_style_mirror_and_rotation_roundtrip() {
+    use ibis_ooxml::zip::{EntryMeta, STORED, Writer, crc32};
+
+    // Valid 1×1 opaque red RGBA PNG.
+    const PNG_1X1: &[u8] = &[
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
+        0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0xF8, 0xCF, 0xC0, 0xF0,
+        0x1F, 0x00, 0x05, 0x00, 0x01, 0xFF, 0x89, 0x99, 0x3D, 0x1D, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45,
+        0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+    ];
+
+    let cases: &[(i32, bool, bool)] = &[
+        (0, false, false),
+        (0, true, false),
+        (0, false, true),
+        (0, true, true),
+        (30, false, false),
+        (30, true, false),
+        (30, false, true),
+        (30, true, true),
+        (60, false, false),
+        (60, true, false),
+        (60, false, true),
+        (60, true, true),
+    ];
+    let (w_emu, h_emu) = (914_400i64, 609_600i64);
+
+    // 1. Floating pictures (12 cases) + inline pictures (8 cases: 0° and 30° × 4 mirror states) in one DOCX.
+    let mut floating_runs = String::new();
+    for (idx, &(deg, fh, fv)) in cases.iter().enumerate() {
+        let row = (idx / 4) as i64;
+        let col = (idx % 4) as i64;
+        let x = 914_400 + col * 1_400_000;
+        let y = 914_400 + row * 1_600_000;
+        let rot = if deg != 0 { format!(r#" rot="{}""#, deg * 60_000) } else { String::new() };
+        let fh_attr = if fh { r#" flipH="1""# } else { "" };
+        let fv_attr = if fv { r#" flipV="1""# } else { "" };
+        floating_runs.push_str(&format!(
+            r#"<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="{}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>{x}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>{y}</wp:posOffset></wp:positionV><wp:extent cx="{w_emu}" cy="{h_emu}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="{}" name="FP_{idx}"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="{}" name="FP_{idx}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm{rot}{fh_attr}{fv_attr}><a:off x="0" y="0"/><a:ext cx="{w_emu}" cy="{h_emu}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>"#,
+            251_658_240 + idx,
+            idx + 1,
+            idx + 1,
+        ));
+    }
+    let inline_cases = &cases[..8];
+    let mut inline_runs = String::new();
+    for (idx, &(deg, fh, fv)) in inline_cases.iter().enumerate() {
+        let rot = if deg != 0 { format!(r#" rot="{}""#, deg * 60_000) } else { String::new() };
+        let fh_attr = if fh { r#" flipH="1""# } else { "" };
+        let fv_attr = if fv { r#" flipV="1""# } else { "" };
+        let id = 100 + idx;
+        inline_runs.push_str(&format!(
+            r#"<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{w_emu}" cy="{h_emu}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="{id}" name="IP_{idx}"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="{id}" name="IP_{idx}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm{rot}{fh_attr}{fv_attr}><a:off x="0" y="0"/><a:ext cx="{w_emu}" cy="{h_emu}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>"#
+        ));
+    }
+    let doc_xml = format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body><w:p>{floating_runs}</w:p><w:p>{inline_runs}</w:p><w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>"#
+    );
+    let ct_xml = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>"#;
+    let rels_xml = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>"#;
+    let doc_rels = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/></Relationships>"#;
+    let mut z = Writer::new();
+    z.add("[Content_Types].xml", EntryMeta::new(), ct_xml.as_bytes()).unwrap();
+    z.add("_rels/.rels", EntryMeta::new(), rels_xml.as_bytes()).unwrap();
+    z.add("word/_rels/document.xml.rels", EntryMeta::new(), doc_rels.as_bytes()).unwrap();
+    z.add("word/document.xml", EntryMeta::new(), doc_xml.as_bytes()).unwrap();
+    z.add("word/media/image1.png", EntryMeta::new(), PNG_1X1).unwrap();
+    let docx = z.finish().unwrap();
+
+    let pres = ibis_formats::open(docx).expect("open docx").presentation;
+    let odt1 = export(&pres);
+    let content1 = part(&odt1, "content.xml");
+    assert!(content1.contains(r#"style:mirror="horizontal""#), "exported ODT must contain style:mirror=\"horizontal\"");
+    assert!(content1.contains(r#"style:mirror="vertical""#), "exported ODT must contain style:mirror=\"vertical\"");
+    assert!(content1.contains(r#"style:mirror="horizontal vertical""#), "exported ODT must contain style:mirror=\"horizontal vertical\"");
+
+    let collect_floating = |doc: &FlowDocument| -> Vec<(i32, bool, bool, i64, i64, i64, i64)> {
+        let mut out = Vec::new();
+        for b in &doc.body {
+            if let Block::Paragraph(p) = b {
+                for r in &p.runs {
+                    if let FlowRunKind::Shape(s) = &r.kind
+                        && matches!(s.kind, ShapeKind::Picture(_))
+                        && let Some(fl) = &s.floating
+                    {
+                        out.push((s.rotation, s.flip_h, s.flip_v, s.frame.width, s.frame.height, fl.offset_x, fl.offset_y));
+                    }
+                }
+            }
+        }
+        out
+    };
+    let collect_inline = |doc: &FlowDocument| -> Vec<(i32, bool, bool)> {
+        let mut out = Vec::new();
+        for b in &doc.body {
+            if let Block::Paragraph(p) = b {
+                for r in &p.runs {
+                    if let FlowRunKind::Picture { look, .. } = &r.kind {
+                        out.push((look.rotation, look.flip_h, look.flip_v));
+                    }
+                }
+            }
+        }
+        out
+    };
+
+    // Round-trip TWICE (DOCX -> ODT -> DOCX -> ODT -> DOCX) to prove zero loss and zero double-flip.
+    let rt1 = ibis_odf::import_odt(&odt1).expect("import odt1").presentation;
+    let odt2 = export(&rt1);
+    let rt2 = ibis_odf::import_odt(&odt2).expect("import odt2").presentation;
+
+    let before_f = collect_floating(pres.flow.as_deref().unwrap());
+    let before_i = collect_inline(pres.flow.as_deref().unwrap());
+    assert_eq!(before_f.len(), cases.len());
+    assert_eq!(before_i.len(), inline_cases.len());
+
+    for (pass, rt) in [(1, &rt1), (2, &rt2)] {
+        let got_f = collect_floating(rt.flow.as_deref().unwrap());
+        assert_eq!(got_f.len(), cases.len(), "pass {pass}: floating picture count");
+        for (idx, (a, b)) in before_f.iter().zip(&got_f).enumerate() {
+            let turn = (a.0 - b.0).rem_euclid(21_600_000).min((b.0 - a.0).rem_euclid(21_600_000));
+            assert!(turn <= 60_000, "pass {pass} floating {idx}: rotation {} -> {}", a.0, b.0);
+            assert_eq!((a.1, a.2), (b.1, b.2), "pass {pass} floating {idx}: flips {:?} -> {:?}", (a.1, a.2), (b.1, b.2));
+            assert!((a.3 - b.3).abs() <= 12_700 && (a.4 - b.4).abs() <= 12_700, "pass {pass} floating {idx}: size {:?} -> {:?}", (a.3, a.4), (b.3, b.4));
+            assert!((a.5 - b.5).abs() <= 12_700 && (a.6 - b.6).abs() <= 12_700, "pass {pass} floating {idx}: place {:?} -> {:?}", (a.5, a.6), (b.5, b.6));
+        }
+        let got_i = collect_inline(rt.flow.as_deref().unwrap());
+        assert_eq!(got_i.len(), inline_cases.len(), "pass {pass}: inline picture count");
+        for (idx, (a, b)) in before_i.iter().zip(&got_i).enumerate() {
+            assert_eq!(a, b, "pass {pass} inline {idx}: (rot, flipH, flipV) {a:?} -> {b:?}");
+        }
+    }
+
+    // 2. External Word-style ODT (uses `style:mirror="vertical horizontal"` and NO `ibis:look-xfrm`).
+    let mut styles = String::new();
+    let mut frames = String::new();
+    for (idx, &(deg, fh, fv)) in cases.iter().enumerate() {
+        let m_attr = match (fh, fv) {
+            (false, false) => "",
+            (true, false) => r#" style:mirror="horizontal""#,
+            (false, true) => r#" style:mirror="vertical""#,
+            (true, true) => r#" style:mirror="vertical horizontal""#,
+        };
+        styles.push_str(&format!(
+            r#"<style:style style:name="fr{idx}" style:family="graphic"><style:graphic-properties{m_attr} style:run-through="foreground" style:wrap="run-through" style:horizontal-pos="from-left" style:horizontal-rel="page" style:vertical-pos="from-top" style:vertical-rel="page"/></style:style>"#
+        ));
+        let pos = if deg != 0 {
+            let rad = (-f64::from(deg)).to_radians();
+            format!(r#"draw:transform="rotate ({rad:.6}) translate (3cm 3cm)""#)
+        } else {
+            r#"svg:x="3cm" svg:y="3cm""#.to_string()
+        };
+        frames.push_str(&format!(
+            r#"<draw:frame draw:name="WP_{idx}" draw:style-name="fr{idx}" text:anchor-type="paragraph" svg:width="2.54cm" svg:height="1.69cm" {pos}><draw:image xlink:href="Pictures/image1.png" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>"#
+        ));
+    }
+    let word_content = format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?><office:document-content office:version="1.3" xmlns:office="{OFFICE}" xmlns:style="{STYLE}" xmlns:text="{TEXT}" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink"><office:automatic-styles>{styles}</office:automatic-styles><office:body><office:text><text:p>{frames}</text:p></office:text></office:body></office:document-content>"#
+    );
+    let mut oz = Writer::new();
+    let mime = b"application/vnd.oasis.opendocument.text";
+    oz.add_raw("mimetype", EntryMeta::new(), STORED, crc32(mime), mime.len(), mime).unwrap();
+    oz.add("content.xml", EntryMeta::new(), word_content.as_bytes()).unwrap();
+    oz.add("Pictures/image1.png", EntryMeta::new(), PNG_1X1).unwrap();
+    let word_odt = oz.finish().unwrap();
+
+    let imported = ibis_odf::import_odt(&word_odt).expect("import Word-style mirrored ODT");
+    let got_w = collect_floating(imported.presentation.flow.as_deref().unwrap());
+    assert_eq!(got_w.len(), cases.len());
+    for (idx, (g, &(deg, fh, fv))) in got_w.iter().zip(cases).enumerate() {
+        let expected_rot = deg * 60_000;
+        let turn = (g.0 - expected_rot).rem_euclid(21_600_000).min((expected_rot - g.0).rem_euclid(21_600_000));
+        assert!(turn <= 60_000, "word-style pic {idx} ({deg} deg, fh={fh}, fv={fv}): got rot {}, expected {expected_rot}", g.0);
+        assert_eq!((g.1, g.2), (fh, fv), "word-style pic {idx}: flips");
+    }
+}
+
 /// T17: the columns of the page (1, 2, 3, unequal widths, the gap, the line between them) are `style:columns` of the page layout and are read back as they were (a point).
 #[test]
 fn t17_columns_of_the_page_are_kept() {
@@ -684,10 +990,10 @@ fn flow_page_clone(page: &ibis_doc_model::flow::PageSetup, columns: bool) -> ibi
 /// T48 (a floating table): kept, with where it floats; read back it floats where it did.
 #[test]
 fn t48_a_floating_table_floats_after_a_round_trip() {
-    use ibis_doc_model::{TableAlign, TableAnchor, TableFloat};
+    use ibis_doc_model::{TableAlign, TableAnchor, TableFloat, TableOverlap};
     let Some(mut p) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
     let mut flow = p.flow.as_deref().unwrap().clone();
-    let float = TableFloat { horz_anchor: TableAnchor::Page, vert_anchor: TableAnchor::Margin, x: 12_700 * 72, x_align: None, y: 12_700 * 36, y_align: Some(TableAlign::Center), distance: [12_700 * 9, 12_700 * 9, 0, 12_700 * 3] };
+    let float = TableFloat { horz_anchor: TableAnchor::Page, vert_anchor: TableAnchor::Margin, x: 12_700 * 72, x_align: None, y: 12_700 * 36, y_align: Some(TableAlign::Center), distance: [12_700 * 9, 12_700 * 9, 0, 12_700 * 3], overlap: TableOverlap::Overlap };
     let mut done = false;
     for b in flow.body.iter_mut() {
         if let Block::Table(t) = b {
@@ -947,6 +1253,7 @@ fn flow_diff(a: &ibis_doc_model::flow::FlowDocument, b: &ibis_doc_model::flow::F
         d.file_size = None;
         d.id_floor = 0;
         d.linked = [false; 6];
+        d.odt_reader_note_paragraphs = Default::default();
         if !d.title_page {
             d.header_first.clear();
             d.footer_first.clear();
@@ -1261,14 +1568,14 @@ fn t40_a_group_is_a_group_after_a_round_trip() {
 /// T1 (the last elements): a drop cap, a frame of a paragraph and a formula are kept (D1: `ibis:frame-pr` and `ibis:math`) and read back the same, and `odt_unkept` no longer lists them.
 #[test]
 fn t1_frames_drop_caps_and_formulas_are_kept() {
-    use ibis_doc_model::flow::{DropCap, DropCapLocation, FrameHeightRule, FrameWrap, TableAlign, TableAnchor, TableFloat, TextFrame};
+    use ibis_doc_model::flow::{DropCap, DropCapLocation, FrameHeightRule, FrameWrap, TableAlign, TableAnchor, TableFloat, TableOverlap, TextFrame};
     use ibis_doc_model::math::Math;
     let Some(mut p) = open_docx("test/editing/docx-report.docx").filter(|p| p.flow.is_some()) else { return };
     let mut flow = p.flow.as_deref().unwrap().clone();
     let cap = DropCap { location: DropCapLocation::Drop, lines: 3, space: 12_700 * 4 };
     let frame = TextFrame {
         width: 12_700 * 144,
-        float: TableFloat { horz_anchor: TableAnchor::Page, vert_anchor: TableAnchor::Margin, x: 12_700 * 36, x_align: None, y: 0, y_align: Some(TableAlign::Center), distance: [12_700 * 6, 12_700 * 6, 12_700 * 3, 12_700 * 3] },
+        float: TableFloat { horz_anchor: TableAnchor::Page, vert_anchor: TableAnchor::Margin, x: 12_700 * 36, x_align: None, y: 0, y_align: Some(TableAlign::Center), distance: [12_700 * 6, 12_700 * 6, 12_700 * 3, 12_700 * 3], overlap: TableOverlap::Overlap },
         wrap: FrameWrap::NotBeside,
         height: 12_700 * 60,
         height_rule: FrameHeightRule::Exact,
@@ -1291,7 +1598,7 @@ fn t1_frames_drop_caps_and_formulas_are_kept() {
                     }
                     2 => {
                         let mut r = para.runs[0].clone();
-                        r.kind = FlowRunKind::Math { math: math.clone(), display: false };
+                        r.kind = FlowRunKind::math(math.clone(), false);
                         para.runs.push(r);
                     }
                     _ => break,
@@ -1310,7 +1617,7 @@ fn t1_frames_drop_caps_and_formulas_are_kept() {
     let paras: Vec<&ibis_doc_model::flow::FlowParagraph> = back.body.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(p) } else { None }).collect();
     assert!(paras.iter().any(|p| p.drop_cap == Some(cap)), "the drop cap");
     assert!(paras.iter().any(|p| p.frame == Some(frame)), "the frame");
-    assert!(paras.iter().any(|p| p.runs.iter().any(|r| matches!(&r.kind, FlowRunKind::Math { math: m, display: false } if *m == math))), "the formula");
+    assert!(paras.iter().any(|p| p.runs.iter().any(|r| matches!(&r.kind, FlowRunKind::Math { math: m, display: false, .. } if *m == math))), "the formula");
 }
 
 /// T1 (the gate): `odt_unkept` is empty for every .docx of the repository's test documents.
@@ -1331,15 +1638,8 @@ fn t1_the_gate_unkept_is_empty_for_the_test_documents() {
         let Some(p) = open_docx(&rel).filter(|p| p.flow.is_some()) else { continue };
         seen += 1;
         let u = ibis_odf::odt_unkept(p.flow.as_deref().unwrap());
-        // A document with a recorded change of a table's (a paragraph's, a page's) formatting loses it, as it is meant to (and is asked about): ODF's
-        // change tracking (`text:changed-region` with a `text:format-change`, which holds the `office:change-info` only) marks the region whose formatting changed and has nothing of the formatting before, so the .odt has the
-        // formatting now, as if accepted. `docx-tracked-table-rows.docx` (#393 T0, Word's file with its tblPrChange, trPrChange and tcPrChange) is one; nothing else of it is lost.
-        let u: Vec<&str> = if rel.ends_with("/docx-tracked-table-rows.docx") {
-            assert_eq!(u, vec!["format-changes"], "{rel}: only the recorded formatting changes");
-            Vec::new()
-        } else {
-            u
-        };
+        // Tracked formatting changes (paragraph, table, page) are now kept via `ibis:before-para`/`-table`/`-page` (#249 ODF-T5),
+        // so every repository test document including `docx-tracked-table-rows.docx` leaves nothing out.
         // docx-report-table-style.docx was the one document meant to lose something (its table style); the .odt keeps table styles since K0135 E1, so none of them
         // loses anything now, and the scenario `k0323_odt_asks_before_it_loses_something` puts lines in a table's rows (`row-lines`, what a .docx does not keep either) to be asked.
         if !u.is_empty() {
@@ -1719,8 +2019,10 @@ fn t45_form_fields_repeating_sections_and_picture_controls_stay() {
     let mut flow = p.flow.as_deref().unwrap().clone();
     let form = |kind| FormFieldData { name: "F1".into(), enabled: true, calc_on_exit: false, kind };
     let wanted = vec![
-        FlowRunKind::FormField(form(FormFieldKind::TextInput { value: "abc".into(), default: "abc".into(), max_length: 12 })),
-        FlowRunKind::FormField(form(FormFieldKind::CheckBox { checked: true, default: false, size_auto: true })),
+        FlowRunKind::FormField(form(FormFieldKind::TextInput { value: "abc".into(), default: "abc".into(), max_length: 12, empty_result: false })),
+        FlowRunKind::FormField(form(FormFieldKind::CheckBox { checked: true, default: false, size_auto: true, size: None })),
+        FlowRunKind::FormField(form(FormFieldKind::TextInput { value: String::new(), default: String::new(), max_length: 0, empty_result: true })),
+        FlowRunKind::FormField(form(FormFieldKind::CheckBox { checked: false, default: true, size_auto: false, size: Some(28) })),
         FlowRunKind::FormField(form(FormFieldKind::DropDown { items: vec!["one".into(), "two".into()], selected: 1, default: 0 })),
         FlowRunKind::RepeatingSection { section_title: "Rows".into(), items: vec!["first".into(), "second".into()], selected: 0, do_not_allow_insert_delete: true },
     ];
@@ -1890,23 +2192,52 @@ const E1_NOT_WRITTEN: &[(&str, &str)] = &[
     ("Comment.para_id", "the .docx's id of the comment's last paragraph"),
     ("AutoFit.grid_trusted", "worked out by the reader from the grid and the content"),
     ("AutoFit.grid_given", "worked out by the reader from the grid"),
+    ("FlowParagraph.space_before", "folded from the style and the paragraph's own `ParaFormat.before`, written via `effective_space_before` (E2)"),
+    ("FlowParagraph.space_after", "folded from the style and the paragraph's own `ParaFormat.after`, written via `effective_space_after` (E2)"),
     ("FlowParagraph.space_before_lines", "folded from the style and the paragraph's own `ParaFormat.before_lines`, which is written (E2)"),
     ("FlowParagraph.space_after_lines", "folded from the style and the paragraph's own `ParaFormat.after_lines`, which is written (E2)"),
+    ("MathOle.preview", "provenance of a MathType OLE equation in the source .docx (#403); ODT writes the formula itself as MathML"),
+    ("MathOle.prog_id", "provenance of a MathType OLE equation in the source .docx (#403); ODT writes the formula itself as MathML"),
+    ("MathOle.original_math", "provenance of a MathType OLE equation in the source .docx (#403); ODT writes the formula itself as MathML"),
+    ("MathOle.source_key", "provenance of a MathType OLE equation in the source .docx (#403); ODT writes the formula itself as MathML"),
     ("FlowDocument.show_field_codes", "what the app shows, not kept in a .docx either"),
     ("FlowDocument.form_design_mode", "what the app shows, not kept in a .docx either"),
+    ("FlowDocument.view_mode_explicit", "transient import provenance flag for K0261 default Web Layout; not serialized in .docx or .odt"),
+    ("FlowDocument.odt_reader_note_paragraphs", "which notes read from an .odt end with the empty paragraph the reader adds (#249); the writer leaves that paragraph out, the list itself is not the document's"),
+    ("FlowTable.html_origin", "transient Markdown HTML table provenance for K0188 R7 lossless .md roundtrip; not serialized in .docx or .odt"),
+    ("RunFormat.no_break", "transient HTML <nobr> non-breaking layout attribute for K0188 R5-4; neither OOXML nor ODT has a native <nobr> run element"),
+    ("FlowRunStyle.no_break", "folded from RunFormat.no_break (K0188 R5-4); not serialized in .docx or .odt"),
     ("FlowDocument.paragraph_spacing_preset", "what the app offers in its gallery, not kept in a .docx either"),
     ("FlowDocument.style_set_preset", "what the app offers in its gallery, not kept in a .docx either"),
     ("FlowDocument.interaction_mode", "worked out from the view and the protection, which are written (E2)"),
     ("FlowParagraph.snap_to_grid", "folded from the style and the paragraph's own `ParaFormat.snap`, which is written (E2)"),
+    ("TextFramePatch.h_space", "style-overlay patch folded into `FlowParagraph.frame` (`TextFrame`), whose resolved frame is written (#400 G4)"),
+    ("TextFramePatch.v_space", "style-overlay patch folded into `FlowParagraph.frame` (`TextFrame`), whose resolved frame is written (#400 G4)"),
+    ("TableFloat.overlap", "OOXML `w:tblOverlap` floating-table overlap hint (#400 G4); ODT has no equivalent table-overlap attribute"),
+    ("Numbering.style_nums", "OOXML `w:numStyleLink` style-id to numId lookup map resolved at numbering time (K0192 Phase D); ODT list styles are flat"),
+    ("AbstractList.style_link", "OOXML `w:numStyleLink` abstract-list indirection (K0192 Phase D); ODT list styles are flat"),
+    ("ListInstance.level_overrides", "OOXML `w:lvlOverride/w:lvl` per-instance level override (K0192 Phase D); ODT has no per-instance list-level override element"),
+    ("ListLevel.lvl_restart", "OOXML `w:lvlRestart` custom restart-level hint (K0192 Phase D); ODT has no equivalent attribute"),
+    ("ListLevel.is_lgl", "OOXML `w:isLgl` legal-numbering flag (K0192 Phase D); ODT has no equivalent attribute"),
+    ("FlowRow.grid_before", "OOXML `w:trPr/w:gridBefore` leading skipped grid column count (K0192 Phase G, G-D2); ODT tables do not have per-row leading grid offsets"),
+    ("FlowRow.grid_after", "OOXML `w:trPr/w:gridAfter` trailing skipped grid column count (K0192 Phase G, G-D2); ODT tables do not have per-row trailing grid offsets"),
+    ("PageSetup.top_exact", "OOXML negative `w:pgMar/@w:top` fixed exact margin flag (K0192 Phase G, G-D5); ODT page-layout margins are non-negative"),
+    ("PageSetup.bottom_exact", "OOXML negative `w:pgMar/@w:bottom` fixed exact margin flag (K0192 Phase G, G-D5); ODT page-layout margins are non-negative"),
+    ("HtmlTableOrigin.raw", "Markdown HTML `<table>` verbatim roundtrip source string (K0188 R7); not part of ODF"),
+    ("HtmlTableCellOrigin.inner_start", "Markdown HTML `<table>` cell byte offset for surgical roundtrip (K0188 R7); not part of ODF"),
+    ("HtmlTableCellOrigin.inner_end", "Markdown HTML `<table>` cell byte offset for surgical roundtrip (K0188 R7); not part of ODF"),
+    ("HtmlTableCellOrigin.initial_markdown", "Markdown HTML `<table>` initial cell snapshot for surgical roundtrip (K0188 R7); not part of ODF"),
+    ("FlowDocument.no_tab_hang_ind", "OOXML `w:noTabHangInd` compat flag suppressing implicit hanging-indent tab stop (K0192 Phase H3); ODF has no equivalent compat flag"),
+    ("FlowDocument.note_separator_blocks", "the paragraphs of the notes' separators as the .docx has them (K0192 Phase H7); an .odt has the kind of line (`note_separators`), with no paragraph around it"),
+    ("NoteSeparatorBlocks.continuation", "as FlowDocument.note_separator_blocks"),
+    ("FlowDocument.decimal_symbol", "OOXML `w:decimalSymbol` document-level decimal-tab character (K0192 Phase H3); ODF specifies decimal-tab char per tab-stop rather than document-wide"),
+    ("FlowParagraph.cleared_tabs", "OOXML resolved `w:tab w:val=\"clear\"` positions folded from style+direct overlay to suppress implicit hanging tab (K0192 Phase H3); ODF does not have implicit hanging tabs"),
+    ("FlowDocument.inline_group_extents", "OOXML `<wp:inline><wpg:wgp>` outer extent layout cache keyed by first leaf shape id (K0192 Phase H5, H5-1); ODT writes `draw:g` with child frames directly"),
 ];
 /// Fields the notice before an .odt is written names (`odt_unkept`).
 /// The lines inside a table's rows (`row-lines`): only Ichitaro's .jtd and PlantUML make them, a .docx does not keep them either, and the .odt alone keeping them would lose them
 /// on the way .odt → .docx → .odt; to keep them, the .docx and the .odt take them together (one private element of both).
 const E1_UNKEPT: &[(&str, &str)] = &[
-    ("FlowParagraph.format_revision", "format-changes"),
-    ("FlowTable.format_revision", "format-changes"),
-    ("SectionSetup.page_revision", "format-changes"),
-    ("FlowDocument.page_revision", "format-changes"),
     ("FlowRow.lines", "row-lines"),
     ("FlowRowLine.border", "row-lines"),
     ("FlowRowLine.x1", "row-lines"),
@@ -2482,17 +2813,21 @@ const E2_CHANGES: &[E2Change] = &[
         c.borders[1] = None;
     })),
     ("FlowCell.margins", &["margins"], |d| e2_table(d, |t| t.rows[0].cells[0].margins = [3 * 12_700, 9 * 12_700, 5 * 12_700, 11 * 12_700])),
-    ("FlowCell.anchor, direction, no_wrap", &["anchor", "direction", "no_wrap"], |d| e2_table(d, |t| {
+    ("FlowCell.anchor, direction, no_wrap, hide_mark", &["anchor", "direction", "no_wrap", "hide_mark"], |d| e2_table(d, |t| {
         let c = &mut t.rows[0].cells[0];
         c.anchor = ibis_doc_model::CellAnchor::Bottom;
         c.direction = ibis_doc_model::CellDirection::TbRl;
         c.no_wrap = true;
+        c.hide_mark = true;
     })),
     ("FlowDocument.doc_variables", &["doc_variables"], |d| {
         d.doc_variables.insert("Client".into(), "株式会社 <A&B>".into());
         d.doc_variables.insert("Version".into(), "3".into());
     }),
-    ("FlowDocument.view_mode", &["view_mode"], |d| d.view_mode = ibis_doc_model::DocumentViewMode::Outline),
+    ("FlowDocument.view_mode", &["view_mode"], |d| {
+        d.view_mode = ibis_doc_model::DocumentViewMode::Outline;
+        d.view_mode_explicit = true;
+    }),
     ("FlowDocument.protection, formatting_protection", &["protection", "interaction_mode"], |d| {
         d.protection = ibis_doc_model::DocumentProtection::Comments;
         d.formatting_protection = true;
@@ -2502,6 +2837,7 @@ const E2_CHANGES: &[E2Change] = &[
         d.protection = ibis_doc_model::DocumentProtection::TrackedChanges;
     }),
     ("FlowDocument.link_styles", &["link_styles"], |d| d.link_styles = true),
+    ("FlowDocument.do_not_shade_form_data", &["do_not_shade_form_data"], |d| d.do_not_shade_form_data = true),
     ("FlowDocument.no_line_start, no_line_end", &["no_line_"], |d| {
         d.no_line_start = Some("!%),.:;?]}".into());
         d.no_line_end = Some("([{".into());
@@ -2565,18 +2901,26 @@ const E2_CHANGES: &[E2Change] = &[
         p.direct.drop_cap = Some(Some(cap));
     })),
     ("FlowParagraph.frame", &["frame"], |d| e2_first_text(d, |p| {
-        use ibis_doc_model::flow::{FrameHeightRule, FrameWrap, TableAnchor, TableFloat, TextFrame};
-        let frame = TextFrame {
-            width: 12_700 * 200,
-            float: TableFloat { horz_anchor: TableAnchor::Margin, vert_anchor: TableAnchor::Page, x: 12_700 * 10, x_align: None, y: 12_700 * 100, y_align: None, distance: [0, 0, 12_700 * 9, 12_700 * 9] },
-            wrap: FrameWrap::Around,
-            height: 12_700 * 40,
-            height_rule: FrameHeightRule::AtLeast,
+        use ibis_doc_model::flow::{FrameHeightRule, FrameWrap, TableAnchor, TextFramePatch};
+        let patch = TextFramePatch {
+            width: Some(12_700 * 200),
+            horz_anchor: Some(TableAnchor::Margin),
+            vert_anchor: Some(TableAnchor::Page),
+            x: Some(12_700 * 10),
+            x_align: None,
+            y: Some(12_700 * 100),
+            y_align: None,
+            h_space: Some(0),
+            v_space: Some(12_700 * 9),
+            wrap: Some(FrameWrap::Around),
+            height: Some(12_700 * 40),
+            height_rule: Some(FrameHeightRule::AtLeast),
         };
         p.framed = true;
-        p.frame = Some(frame);
+        p.frame = patch.resolve();
         p.direct.framed = Some(true);
-        p.direct.frame = Some(frame);
+        p.direct.frame = None;
+        p.direct.frame_patch = Some(patch);
     })),
     ("ParaFormat.collapsed", &["collapsed"], |d| e2_first_text(d, |p| {
         p.collapsed = true;
@@ -2637,7 +2981,7 @@ const E2_CHANGES: &[E2Change] = &[
     ("ControlInfo.lock, title, tag", &["control"], |d| e2_first_text(d, |p| {
         let mut r = p.runs.iter().find(|r| matches!(r.kind, FlowRunKind::Text(_))).unwrap().clone();
         r.kind = FlowRunKind::CheckBox { checked: true, checked_char: '\u{2612}', unchecked_char: '\u{2610}' };
-        r.control = Some(Box::new(ibis_doc_model::ControlInfo { title: "同意 & <確認>".into(), tag: "agree-1".into(), lock: ibis_doc_model::ControlLock::Both }));
+        r.control = Some(Box::new(ibis_doc_model::ControlInfo { title: "同意 & <確認>".into(), tag: "agree-1".into(), lock: ibis_doc_model::ControlLock::Both, ..Default::default() }));
         p.runs.insert(0, r);
     })),
     ("FlowParagraph.field_start, field_end, field_dirty", &["field_start", "field_end", "field_dirty"], |d| {
@@ -2916,7 +3260,7 @@ fn t46_formulas_keep_their_structure() {
             && put < formulas.len()
         {
             let mut m = r.clone();
-            m.kind = FlowRunKind::Math { math: formulas[put].clone(), display: put % 2 == 1 };
+            m.kind = FlowRunKind::math(formulas[put].clone(), put % 2 == 1);
             p.runs.push(m);
             put += 1;
         }
@@ -2938,7 +3282,7 @@ fn t46_formulas_keep_their_structure() {
     for b in &back.presentation.flow.as_deref().unwrap().body {
         if let Block::Paragraph(p) = b {
             for r in &p.runs {
-                if let FlowRunKind::Math { math, display } = &r.kind {
+                if let FlowRunKind::Math { math, display, .. } = &r.kind {
                     got.push((math.clone(), *display));
                 }
             }
@@ -3144,4 +3488,112 @@ fn write_e6_odt_for_word() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("e6-table-style.odt"), export(&p)).unwrap();
     println!("written to {}", dir.display());
+}
+
+#[test]
+fn table_bidi_visual_roundtrips_through_odt() {
+    let mut doc = FlowDocument::default();
+    let cell = |id: u32, text: &str| ibis_doc_model::FlowCell {
+        id,
+        blocks: vec![Block::Paragraph(ibis_doc_model::FlowParagraph {
+            id: id + 100,
+            runs: vec![ibis_doc_model::FlowRun::new(FlowRunKind::Text(text.to_string()), ibis_doc_model::FlowRunStyle::default())],
+            ..ibis_doc_model::FlowParagraph::default()
+        })],
+        ..ibis_doc_model::FlowCell::default()
+    };
+    let rtl = ibis_doc_model::FlowTable {
+        id: 10,
+        columns: vec![2_000_000, 2_000_000],
+        rows: vec![ibis_doc_model::FlowRow { id: 11, cells: vec![cell(12, "A"), cell(13, "B")], ..ibis_doc_model::FlowRow::default() }],
+        bidi_visual: true,
+        ..ibis_doc_model::FlowTable::default()
+    };
+    let ltr = ibis_doc_model::FlowTable {
+        id: 20,
+        columns: vec![2_000_000, 2_000_000],
+        rows: vec![ibis_doc_model::FlowRow { id: 21, cells: vec![cell(22, "C"), cell(23, "D")], ..ibis_doc_model::FlowRow::default() }],
+        bidi_visual: false,
+        ..ibis_doc_model::FlowTable::default()
+    };
+    doc.body = vec![Block::Table(rtl), Block::Table(ltr)];
+
+    let odt = ibis_odf::export_odt(&doc).expect("export odt");
+    check_odf("table-bidi-visual", &odt);
+    let content = part(&odt, "content.xml");
+    assert!(content.contains(r#"style:writing-mode="rl-tb""#), "RTL table writes writing-mode=rl-tb");
+
+    let back = ibis_odf::import_odt(&odt).expect("import odt").presentation.flow.expect("flow");
+    let tables: Vec<&ibis_doc_model::FlowTable> = back.body.iter().filter_map(|b| if let Block::Table(t) = b { Some(t) } else { None }).collect();
+    assert_eq!(tables.len(), 2);
+    assert!(tables[0].bidi_visual, "RTL table bidi_visual preserved on roundtrip");
+    assert!(!tables[1].bidi_visual, "LTR table stays bidi_visual=false");
+}
+
+/// #326 T14: ODT export of マス目付き 原稿用紙 fills the 21 inter-line gap strips with opaque white
+/// (`draw:fill="solid"`, `draw:fill-color="#ffffff"`) while keeping the 20 character strips and outer frame `draw:fill="none"`.
+#[test]
+fn odt_write_genko_gap_strips_filled() {
+    let mut doc = FlowDocument::default();
+    doc.page.size = ibis_doc_model::EmuSize::new(7_560_000, 10_692_000);
+    doc.page.direction = ibis_doc_model::CellDirection::LrTb;
+    doc.genko = Some(ibis_doc_model::GenkoPaper {
+        style: ibis_doc_model::GenkoStyle::Grid,
+        chars: 20,
+        lines: 20,
+        color: ibis_doc_model::GenkoPaper::DEFAULT_COLOR,
+        paper: "A4".into(),
+    });
+    for (page_color, want_fill_color) in [(None, "#FFFFFF"), (Some(ibis_doc_model::Rgb(0xFFF8E7)), "#FFF8E7")] {
+        doc.page_color = page_color;
+        let odt = ibis_odf::export_odt(&doc).expect("export odt");
+        check_odf("genko-gap-strips", &odt);
+        const STYLE_NS: &str = "urn:oasis:names:tc:opendocument:xmlns:style:1.0";
+        const DRAW_NS: &str = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0";
+        let styles_xml = part(&odt, "styles.xml");
+        let parsed = roxmltree::Document::parse(&styles_xml).expect("parse styles.xml");
+        // Collect graphic style properties by `style:name`.
+        let mut fill_by_style: std::collections::HashMap<String, (Option<String>, Option<String>)> = std::collections::HashMap::new();
+        for n in parsed.descendants().filter(|n| n.is_element()) {
+            if n.tag_name().name() == "style" && n.attribute((STYLE_NS, "family")) == Some("graphic")
+                && let Some(name) = n.attribute((STYLE_NS, "name"))
+                && let Some(gp) = n.children().find(|c| c.is_element() && c.tag_name().name() == "graphic-properties")
+            {
+                fill_by_style.insert(
+                    name.to_string(),
+                    (gp.attribute((DRAW_NS, "fill")).map(str::to_string), gp.attribute((DRAW_NS, "fill-color")).map(str::to_string)),
+                );
+            }
+        }
+        let group = parsed
+            .descendants()
+            .find(|n| n.is_element() && n.tag_name().name() == "g" && n.attribute((DRAW_NS, "name")).is_some_and(|s| s.starts_with("Genko:")))
+            .expect("Genko draw:g in styles.xml");
+        let rects: Vec<_> = group.children().filter(|n| n.is_element() && n.tag_name().name() == "rect").collect();
+        assert_eq!(rects.len(), 42, "20x20 genko must emit 42 draw:rect elements");
+        for (i, rect) in rects.iter().enumerate() {
+            let sname = rect.attribute((DRAW_NS, "style-name")).expect("style-name");
+            let (fill, color) = fill_by_style.get(sname).expect("style defined");
+            if (20..41).contains(&i) {
+                assert_eq!(fill.as_deref(), Some("solid"), "gap strip {i} must have draw:fill=solid");
+                assert_eq!(color.as_deref(), Some(want_fill_color), "gap strip {i} must match paper fill");
+            } else {
+                assert_eq!(fill.as_deref(), Some("none"), "non-gap rect {i} must have draw:fill=none");
+            }
+        }
+    }
+}
+
+/// K0129 (4): `k0129-cs-runs.docx` (7 scripts in a run that is neither `w:rtl` nor `w:cs`, in a `w:rtl` and in a `w:cs` one, each with two sizes and bold and italic of its own): every letter keeps the size,
+/// bold and italic it is drawn with through an .odt, where a letter of a complex script takes the complex text properties whatever its run is.
+#[test]
+fn k0129_complex_text_keeps_its_look_through_an_odt() {
+    let Some(before) = open_docx("test/editing/k0129-cs-runs.docx") else { return };
+    let looks = |p: &Presentation| -> Vec<(char, u32, bool, bool)> {
+        p.flow.as_ref().expect("a flow").body.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(p) } else { None }).flat_map(|p| &p.runs).filter_map(|r| if let FlowRunKind::Text(t) = &r.kind { Some((t, &r.style)) } else { None })
+            .flat_map(|(t, s)| t.chars().map(|c| (c, s.size_for(c), s.bold_for(c), s.italic_for(c))).collect::<Vec<_>>()).collect()
+    };
+    let after = ibis_odf::read(&export(&before)).expect("an .odt");
+    assert_eq!(looks(&before).len(), 39);
+    assert_eq!(looks(&after), looks(&before));
 }

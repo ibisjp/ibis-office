@@ -472,7 +472,7 @@ const WORDS_REVIEWED: &[&str] = &[
     "pptx.transition", "view.slideshow", "pptx.skip-slide", "review.accessibility-check", "pptx.inspect-document", "pptx.grid-view", "pptx.fill.custom",
     "pptx.shadow", "pptx.text.warp", "pptx.default-shape", "pptx.smartart.add-shape", "pptx.video.reset-effects", "pptx.video.styles",
     "pptx.clip.caption.add", "file.info", "edit.find-replace", "insert.symbol", "docx.index", "tools.spelling", "tools.dictionary", "docx.picture.ratio",
-    "docx.picture.size", "pptx.chart.data-quick", "xlsx.theme-palette", "xlsx.theme-fonts", "xlsx.theme-effects", "xlsx.sort", "xlsx.formula-bar",
+    "docx.picture.size", "pptx.chart.data", "xlsx.theme-palette", "xlsx.theme-fonts", "xlsx.theme-effects", "xlsx.sort", "xlsx.formula-bar",
     "xlsx.headings", "window.arrange-all", "xlsx.picture.remove-background", "xlsx.chart.save-template", "pptx.insert-object", "pptx.theme",
     "pptx.slide-size", "slideshow.rehearse-timings", "pptx.proofing-language", "pptx.review.compare", "pptx.normal-view", "pptx.frame.settings",
     "pptx.smartart.change-layout", "xlsx.autosum", "xlsx.autosum.average", "xlsx.autosum.count", "xlsx.autosum.max", "xlsx.autosum.min",

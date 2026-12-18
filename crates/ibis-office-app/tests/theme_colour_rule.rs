@@ -72,7 +72,7 @@ fn shape_format_swatches_come_from_the_theme() {
     }
     // The shapes the workbook and the presentation insert, and the pictures of the shape galleries.
     let items = read("ibis-office-shell/src/shape_items.rs");
-    for name in ["new_shape", "shape_thumb"] {
+    for name in ["new_shape", "thumb_shape"] {
         let body = function(&items, name);
         let old = has_old_rgb(body);
         if !old.is_empty() {
@@ -81,6 +81,10 @@ fn shape_format_swatches_come_from_the_theme() {
         if !code(body).contains("new_shape_colors(") {
             found.push(format!("shape_items.rs {name}: does not take theme_color::new_shape_colors"));
         }
+    }
+    // The gallery's picture is the shape `thumb_shape` makes of the file's theme (#452 took it out of `shape_thumb`).
+    if !code(function(&items, "shape_thumb")).contains("thumb_shape(&crate::format::theme_ten(editor)") {
+        found.push("shape_items.rs shape_thumb: does not draw thumb_shape of the file's theme".to_string());
     }
     // The tool that inserts a document's shape with no colours given.
     let tool = read("ibis-doc-service/src/tools_docx_objects.rs");

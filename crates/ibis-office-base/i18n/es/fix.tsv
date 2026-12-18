@@ -493,20 +493,38 @@ fix.update.latest.detail	Tiene la versión {current}.
 fix.update.check-failed	No se pudo buscar actualizaciones.
 fix.update.check-failed.detail	Compruebe que tiene conexión a Internet e inténtelo de nuevo.
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	a
+access.menu.edit	e
+access.menu.insert	i
+access.menu.design	s
+access.menu.layout	p
+access.menu.page-layout	p
+access.menu.references	f
+access.menu.mailings	c
+access.menu.formulas	f
+access.menu.data	t
+access.menu.transitions	t
+access.menu.animations	m
+access.menu.slide-show	p
+access.menu.review	r
+access.menu.view	v
+access.menu.window	n
+access.menu.help	y
+access.menu.tools	h
 access.file.new	n
-access.file.open	o
+access.file.open	a
 access.file.recent	r
-access.file.save	s
-access.file.save-as	a
-access.file.copy	y
+access.file.save	g
+access.file.save-as	u
+access.file.copy	o
 access.file.export	e
 access.file.print	p
-access.file.info	i
-access.tools.settings	t
+access.file.info	d
+access.tools.settings	f
 access.file.close	c
-access.file.page-setup	u
-access.edit.undo	u
+access.file.page-setup	i
+access.edit.undo	d
 access.edit.redo	r
 access.edit.cut	t
 access.edit.copy	c
@@ -515,41 +533,41 @@ access.docx.paste-special	s
 access.edit.copy-format	o
 access.edit.paste-format	m
 access.edit.select-all	a
-access.edit.delete	d
-access.edit.duplicate	i
-access.edit.find-replace	f
+access.edit.delete	e
+access.edit.duplicate	u
+access.edit.find-replace	y
 access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
+access.docx.find.previous	b
+access.edit.go-to	i
 access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
+access.insert.image	i
+access.insert.shape	f
 access.insert.chart	c
 access.insert.link	l
-access.insert.comment	m
+access.insert.comment	n
 access.review.comments	c
 access.insert.text-box	x
-access.insert.equation	q
-access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.insert.equation	e
+access.insert.symbol	s
+access.docx.bookmark	m
+access.docx.cross-reference	r
+access.docx.header-footer	y
+access.docx.page-break	d
 access.pptx.insert.wordart	w
 access.view.zoom	z
-access.view.fullscreen	f
+access.view.fullscreen	p
 access.window.new-window	n
 access.window.arrange-all	a
 access.window.cascade	c
 access.window.tile-side-by-side	s
-access.window.tile-stacked	t
-access.help.help	h
+access.window.tile-stacked	m
+access.help.help	a
 access.help.search	s
-access.help.shortcuts	k
+access.help.shortcuts	m
 access.help.check-update	u
-access.help.about	a
-access.tools.spelling	s
-access.tools.word-count	w
+access.help.about	d
+access.tools.spelling	o
+access.tools.word-count	r
 access.tools.dictionary	d
 access.tools.accessibility	a
 fix.update.user-files#one	Esta carpeta contiene {count} archivo que no forma parte de ibisOffice. La actualización no lo eliminará. Por seguridad, le recomendamos moverlo a otra carpeta.
@@ -598,7 +616,7 @@ docx.form-fill.definition-loaded#one	Se leyó la definición de {count} campo (t
 docx.form-fill.definition-loaded#other	Se leyó la definición de {count} campos (tipo, maxChars, formato).
 docx.form-fill.too-long#one	{chars} carácter; el límite es {max}.
 docx.form-fill.too-long#other	{chars} caracteres; el límite es {max}.
-docx.form-fill.not-number	Escriba un número (dígitos y un punto decimal, sin comas ni unidades).
+docx.form-fill.not-number	Escriba un número (dígitos y un separador decimal, sin separadores de miles ni unidades).
 docx.form-fill.export-refused	No se escribió: corrija antes estos campos: {fields}
 fix.update.log-none	Todavía no hay registro de actualización.
 fix.update.log-unreadable	No se pudo leer el registro de actualización: {reason}

@@ -166,6 +166,17 @@ pub(super) const PAGE_COLORS: &[(&str, &str, u32)] = &[
     ("docx.page.color.black", "_shell.black", 0x000000),
 ];
 
+/// Word's built-in character styles of the gallery (their names lower-cased) and the words they are shown by (K0285).
+const CHARACTER_STYLE_KEYS: [(&str, &str); 7] = [
+    ("strong", "docx.toolbar.style-strong"),
+    ("emphasis", "docx.toolbar.style-emphasis"),
+    ("subtle emphasis", "docx.toolbar.style-subtle-emphasis"),
+    ("intense emphasis", "docx.toolbar.style-intense-emphasis"),
+    ("subtle reference", "docx.toolbar.style-subtle-reference"),
+    ("intense reference", "docx.toolbar.style-intense-reference"),
+    ("book title", "docx.toolbar.style-book-title"),
+];
+
 /// A style's name as the menus show it (見出し 1 for `heading 1`).
 pub(crate) fn style_display_name(name: &str) -> String {
     if let Some((_, label, _)) = STYLES.iter().find(|(_, _, n)| n.eq_ignore_ascii_case(name)) {
@@ -184,9 +195,11 @@ pub(crate) fn style_display_name(name: &str) -> String {
         "caption" => crate::shell::i18n::text("docx.help-panels.caption").to_string(),
         "no spacing" => crate::shell::i18n::text("docx.toolbar.no-spacing").to_string(),
         "toc heading" => crate::shell::i18n::text("docx.toolbar.toc-heading").to_string(),
-        _ => match lower.strip_prefix("toc ") {
-            Some(n) => crate::shell::i18n::format("docx.toolbar.toc-n", &[("n", &n)]),
-            None => name.to_string(),
+        // The character styles of Word's gallery (`w:qFormat` in both built-in catalogs, K0285), by the names the Japanese Word shows (強調太字, 斜体...).
+        _ => match (CHARACTER_STYLE_KEYS.iter().find(|(n, _)| *n == lower), lower.strip_prefix("toc ")) {
+            (Some((_, key)), _) => crate::shell::i18n::text(key).to_string(),
+            (None, Some(n)) => crate::shell::i18n::format("docx.toolbar.toc-n", &[("n", &n)]),
+            (None, None) => name.to_string(),
         },
     }
 }
@@ -522,7 +535,8 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
                 let checked = current.as_ref() == label;
                 let sample = match (&id, doc.as_deref()) {
                     (Some(id), d) => style_sample(label.clone().into(), d, Some(id.as_str())),
-                    (None, _) => ibis_formats::builtin_styles::find(&name).and_then(|b| style_sample_of(label.clone().into(), &b.style.run)),
+                    (None, Some(d)) => ibis_formats::builtin_styles::find_for(&d.styles, &name).and_then(|b| style_sample_of(label.clone().into(), &b.style.run)),
+                    (None, None) => ibis_formats::builtin_styles::find(&name).and_then(|b| style_sample_of(label.clone().into(), &b.style.run)),
                 };
                 let mut item = MenuItem::new(item_id, label.clone()).checked(checked).on(move |this, _, cx| match &id {
                     Some(id) => this.apply_style(Some(id.clone()), cx),
@@ -596,7 +610,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     let align_item = |id: &'static str, icon: &'static str, label: &'static str, a: FlowAlign| -> MenuEntry {
         MenuItem::new(id, crate::shell::i18n::text(label)).icon(icon).checked(align == Some(a)).on(move |this, _, cx| this.set_alignment(a, cx)).into()
     };
-    let spacing = |id: &'static str, label: &'static str, m: f32| -> MenuEntry { MenuItem::new(id, crate::shell::i18n::text(label)).on(move |this, _, cx| this.set_line_spacing(m, cx)).into() };
+    let spacing = |id: &'static str, label: &'static str, m: f32| -> MenuEntry { MenuItem::new(id, crate::shell::chrome::number_text(label)).on(move |this, _, cx| this.set_line_spacing(m, cx)).into() };
     let _color = style.as_ref().map_or(0, |s| s.color.0);
     let current_text_align = align.map(|a| match a {
         FlowAlign::Left => ibis_doc_model::TextAlign::Left,
@@ -1220,7 +1234,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             Err(back) => template_entry = back,
         }
     }
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.chart.data-quick").icon("bar_chart").disabled(!_editor.can_edit_doc_chart()).on(|e, w, cx| e.open_doc_chart_panel(w, cx)).into());
+    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.chart.data").icon("bar_chart").disabled(!_editor.can_edit_doc_chart()).on(|e, w, cx| e.open_doc_chart_panel(w, cx)).into());
     menus.items_mut(MenuId::Format).push(_editor.doc_chart_type_entry());
     menus.fill_submenu("insert.chart", super::chart_insert::chart_items());
     menus.fill_submenu("insert.smartart", crate::insert_objects::docx_smartart_insert_items());
@@ -1860,7 +1874,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("docx.view.marks.optional-hyphens", |this, _, cx| this.toggle_show_optional_hyphens(cx));
     menus.connect("docx.view.marks.anchors", |this, _, cx| this.toggle_show_object_anchors(cx));
     menus.connect("docx.picture.border.none", |this, _, cx| this.clear_picture_border(cx));
-    for &(_label, w) in &super::picture_panel::PICTURE_BORDER_WIDTHS {
+    for &w in &super::picture_panel::PICTURE_BORDER_WIDTHS {
         let menu_id = match w {
             6_350 => "docx.picture.border.w050",
             12_700 => "docx.picture.border.w100",
@@ -2129,7 +2143,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         .disabled(!has_pic)
         .checked(has_pic && pic_stroke.is_none())
         .on(|this, _, cx| this.clear_picture_border(cx));
-    let width_items: Vec<MenuEntry> = super::picture_panel::PICTURE_BORDER_WIDTHS.iter().map(|&(_label, w)| {
+    let width_items: Vec<MenuEntry> = super::picture_panel::PICTURE_BORDER_WIDTHS.iter().map(|&w| {
         let menu_id = match w {
             6_350 => "docx.picture.border.w050",
             12_700 => "docx.picture.border.w100",
@@ -3325,6 +3339,9 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("docx.print-layout", |this, window, cx| this.set_document_view_mode(ibis_doc_model::DocumentViewMode::Print, window, cx));
     menus.connect("docx.view.read-mode", |this, window, cx| this.set_document_view_mode(ibis_doc_model::DocumentViewMode::Reading, window, cx));
     menus.connect("docx.view.web-layout", |this, window, cx| this.set_document_view_mode(ibis_doc_model::DocumentViewMode::Web, window, cx));
+    menus.connect("docx.view.web-layout-width-standard", |this, window, cx| this.set_web_layout_width_preset(crate::shell::settings::WebLayoutWidth::Standard, window, cx));
+    menus.connect("docx.view.web-layout-width-wide", |this, window, cx| this.set_web_layout_width_preset(crate::shell::settings::WebLayoutWidth::Wide, window, cx));
+    menus.connect("docx.view.web-layout-width-window", |this, window, cx| this.set_web_layout_width_preset(crate::shell::settings::WebLayoutWidth::Window, window, cx));
     menus.connect("docx.view.outline", |this, window, cx| this.set_document_view_mode(ibis_doc_model::DocumentViewMode::Outline, window, cx));
     menus.connect("docx.view.draft", |this, window, cx| this.set_document_view_mode(ibis_doc_model::DocumentViewMode::Draft, window, cx));
     menus.connect("docx.view.focus", |this, window, cx| this.toggle_focus_mode(window, cx));
@@ -3499,7 +3516,10 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("edit.find-replace", |this, window, cx| this.open_find(window, cx));
     menus.connect("edit.go-to", |this, window, cx| this.open_go_to_panel(window, cx));
     menus.connect("edit.go-to", |this, window, cx| this.open_go_to_panel(window, cx));
-    menus.connect("docx.header-footer", |this, _, cx| this.edit_part(ibis_doc_model::PartKind::Header, cx));
+    menus.connect("docx.header-footer", |this, window, cx| {
+        this.edit_part(ibis_doc_model::PartKind::Header, cx);
+        this.focus_surface(window, cx);
+    });
     menus.connect("docx.page-number", |this, _, cx| this.insert_page_number(cx));
     menus.connect("docx.page-number.bottom-left", |this, _, cx| this.insert_page_number_at(crate::editing::PageNumberPosition::FooterLeft, cx));
     menus.connect("docx.page-number.bottom-center", |this, _, cx| this.insert_page_number_at(crate::editing::PageNumberPosition::FooterCenter, cx));
@@ -4715,7 +4735,14 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         let link = |id: &'static str, label: &'static str, kind: PartKind, on: bool| -> MenuEntry {
             MenuItem::new(id, crate::shell::i18n::text(label)).checked(on).disabled(!has_previous).on(move |this, _, cx| this.toggle_linked(kind, cx)).into()
         };
-        let edit = |id: &'static str, label: &'static str, kind: PartKind| -> MenuEntry { MenuItem::new(id, crate::shell::i18n::text(label)).on(move |this, _, cx| this.edit_part(kind, cx)).into() };
+        let edit = |id: &'static str, label: &'static str, kind: PartKind| -> MenuEntry {
+            MenuItem::new(id, crate::shell::i18n::text(label))
+                .on(move |this, window, cx| {
+                    this.edit_part(kind, cx);
+                    this.focus_surface(window, cx);
+                })
+                .into()
+        };
         let fmt = |id: &'static str, label: &'static str, f: Option<&'static str>| -> MenuEntry {
             MenuItem::new(id, crate::shell::i18n::text(label)).checked(format.as_deref() == f || (f.is_none() && format.as_deref() == Some("decimal"))).on(move |this, _, cx| this.set_section(move |s| s.page_number_format = f.map(str::to_string), cx)).into()
         };

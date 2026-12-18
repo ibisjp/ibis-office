@@ -53,4 +53,14 @@ impl LiveUpdate {
     pub fn footer(on: bool, apply: ActionDefinition) -> Option<ActionBar> {
         (!on).then(|| action_bar().action(apply))
     }
+
+    /// K0221 R9 / K0223 typed panel footer: none while ON, primary 適用 (`{prefix}-apply`) alone while OFF.
+    pub fn apply_footer(
+        on: bool,
+        prefix: &str,
+        disabled: bool,
+        on_apply: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Option<ActionBar> {
+        ActionBar::panel_live_update(prefix, on, on_apply).map(|bar| bar.primary_disabled(disabled))
+    }
 }

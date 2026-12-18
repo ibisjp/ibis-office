@@ -227,7 +227,7 @@ fn saved_for_word() {
     let doc = s.document();
     let first = ibis_doc_model::flow_command::all_paragraphs(&doc)
         .into_iter()
-        .find(|p| p.runs.iter().any(|r| matches!(r.kind, FlowRunKind::Picture { .. })))
+        .find(|p| p.runs.iter().any(|r| matches!(r.kind, FlowRunKind::Picture { .. } | FlowRunKind::Math { ole: Some(_), .. })))
         .expect("an object's paragraph")
         .id;
     s.click_text(FlowPos::new(first, 0));

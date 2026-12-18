@@ -14,7 +14,7 @@
 use gpui_kit::component::input::InputState;
 use gpui_kit::*;
 
-use super::{Shown, SpinnerSpec, Typed};
+use super::{Shown, SpinnerSpec, Typed, TypedNumber as _};
 
 /// The model value (an integer in the model's unit, e.g. EMU) of the objects and the text the field was given for it.
 /// When the objects differ (`Shown::Mixed`) the text is empty and `resolve` writes nothing until something is typed.
@@ -24,6 +24,8 @@ pub struct ShownNumber {
     /// Model units in one unit of the field (12 700 EMU in a point, 360 000 in a centimetre, 60 000 in a degree).
     per_unit: f64,
     text: String,
+    /// `text` as `half_width_number` reads it: the same when another region is chosen while the field is open.
+    plain: String,
 }
 
 impl ShownNumber {
@@ -33,7 +35,8 @@ impl ShownNumber {
             Shown::One(raw) => spec.format_value((*raw as f64 / per_unit) as f32),
             Shown::Mixed | Shown::None => String::new(),
         };
-        Self { raw, per_unit, text }
+        let plain = super::half_width_number(&text);
+        Self { raw, per_unit, text, plain }
     }
 
     /// The value the objects share (`Shown::of`): blank when they differ, for a panel of another crate that edits several objects (K0180 T9).
@@ -61,14 +64,13 @@ impl ShownNumber {
     /// shown; else the typed number in the model's unit, rounded once; nothing (`Untouched`) while a field that showed
     /// "mixed" is still empty. `Invalid` when it is not a finite number.
     pub fn resolve(&self, typed: &str) -> Typed<f64> {
-        let normalized = super::number_field::half_width_number(typed);
-        let typed = normalized.as_str();
+        let typed = super::half_width_number(typed);
         match &self.raw {
-            Shown::One(raw) if typed == self.text => return Typed::Value(*raw as f64),
+            Shown::One(raw) if typed == self.plain => return Typed::Value(*raw as f64),
             Shown::Mixed | Shown::None if typed.is_empty() => return Typed::Untouched,
             _ => {}
         }
-        match typed.parse::<f64>() {
+        match typed.parse_typed::<f64>() {
             Ok(value) if value.is_finite() => Typed::Value((value * self.per_unit).round()),
             _ => Typed::Invalid,
         }
@@ -123,6 +125,38 @@ impl ShownText {
 mod tests {
     use super::*;
 
+    /// T03 (#454): in a region with the comma the exact value stays under the rounded text, and a number typed with either separator is read.
+    #[::core::prelude::v1::test]
+    fn issue454_shown_number_preserves_rounding_and_resolves_comma_region() {
+        use ibis_calc::input::DateOrder;
+        use ibis_calc::region::{with_region, Region};
+        let polish = Region::from_settings("pl-PL", ',', '\u{a0}', "3;0", ';', DateOrder::Dmy, '.', "zl");
+        for (region, shown) in [(Region::named("de-DE").unwrap(), "5,04"), (polish, "5,04"), (Region::named("en-US").unwrap(), "5.04")] {
+            with_region(region, || {
+                // 64 010 EMU is 5.0402 pt: reading the text would give 64 008.
+                for (raw, per_unit) in [(64_008, 12_700.), (64_010, 12_700.)] {
+                    let number = ShownNumber::one(raw, per_unit, SpinnerSpec::new(0.1, 6).decimals(2));
+                    assert_eq!(number.text(), shown);
+                    let comma = shown.contains(',');
+                    for same in if comma { &["5,04", "5.04"][..] } else { &["5.04"] } {
+                        assert_eq!(number.resolve(same), Typed::Value(raw as f64), "{same}: unchanged");
+                    }
+                    for typed in if comma { &["6,25", "6.25", "\u{ff16}\u{ff0c}\u{ff12}\u{ff15}"][..] } else { &["6.25", "\u{ff16}\u{ff0e}\u{ff12}\u{ff15}"] } {
+                        assert_eq!(number.resolve(typed), Typed::Value(6.25 * per_unit), "{typed}");
+                    }
+                    for bad in ["", "abc", "6,,25", "6.25.1", "6,25.1", ","] {
+                        assert_eq!(number.resolve(bad), Typed::Invalid, "{bad:?}");
+                    }
+                }
+                let mixed = ShownNumber::new(Shown::Mixed, 12_700., SpinnerSpec::new(0.1, 6).decimals(2));
+                assert_eq!((mixed.text(), mixed.resolve("")), ("", Typed::Untouched));
+                assert_eq!(mixed.resolve("4.5"), Typed::Value(4.5 * 12_700.));
+                assert_eq!(mixed.resolve("4,5"), if shown.contains(',') { Typed::Value(4.5 * 12_700.) } else { Typed::Invalid });
+                assert_eq!(mixed.resolve("4,5,"), Typed::Invalid);
+            });
+        }
+    }
+
     /// A small generator of model values (no external crate): a xorshift over a fixed seed.
     fn values(count: usize, max: i64) -> Vec<i64> {
         let mut x: u64 = 0x2545_F491_4F6C_DD1D;
@@ -160,7 +194,7 @@ mod tests {
         let (per_unit, spec, _) = cases()[0];
         let changed = values(2_000, 2_147_483_647).into_iter().filter(|&raw| {
             let text = ShownNumber::one(raw, per_unit, spec).text().to_string();
-            (text.parse::<f64>().unwrap() * per_unit).round() as i64 != raw
+            (text.parse_typed::<f64>().unwrap() * per_unit).round() as i64 != raw
         });
         assert!(changed.count() > 1_500, "most values are rounded by the display; that is why the exact value must be kept");
         // The example of the review: 64 008 EMU (5.04 pt) is shown 5.

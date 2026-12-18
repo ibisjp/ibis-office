@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Arbitrary shape glow with frozen targets and serialization preflight.
+use crate::chrome::TypedNumber as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -35,7 +36,7 @@ const DEFAULT_GLOW:(Color,i64)=(Color::BLACK,63_500);
 pub(crate) struct EffectColor {rgb:ShownText,opacity:ShownText}
 impl EffectColor {
     pub(super) fn of(colors:&[Color])->Self {
-        Self {rgb:ShownText::new(Shown::of(colors,|c|format!("{:06X}",c.rgb.0))),opacity:ShownText::new(Shown::of(colors,|c|format!("{:.8}",c.alpha.ooxml() as f64/1000.)))}
+        Self {rgb:ShownText::new(Shown::of(colors,|c|format!("{:06X}",c.rgb.0))),opacity:ShownText::new(Shown::of(colors,|c|crate::chrome::number_text(format!("{:.8}",c.alpha.ooxml() as f64/1000.))))}
     }
     /// The code field and the opacity field.
     pub(super) fn inputs(&self,window:&mut Window,cx:&mut App)->[Entity<InputState>;2] {[self.rgb.input(window,cx),self.opacity.input(window,cx)]}
@@ -49,7 +50,7 @@ impl EffectColor {
             (hex.len()==6 && hex.bytes().all(|c|c.is_ascii_hexdigit())).then(||u32::from_str_radix(hex,16).ok()).flatten().map(Rgb)
         });
         let alpha=self.opacity.resolve(opacity_field.read(cx).value().as_ref()).and_then(|text|{
-            let opacity:f64=text.parse().ok()?;
+            let opacity:f64=text.parse_typed().ok()?;
             (opacity.is_finite() && (0. ..=100.).contains(&opacity)).then(||ibis_doc_model::Alpha::from_fraction(opacity/100.))
         });
         (!rgb.is_invalid() && !alpha.is_invalid()).then_some((rgb,alpha))
@@ -136,7 +137,12 @@ impl BaseEditor {
             .child(crate::chrome::color_text_field_row(crate::i18n::text("pptx.gradient-panel.color-rgb-rrggbb"),crate::chrome::panel_color_field("pptx-glow-field-1",&fields[1],cx)))
             .child(crate::chrome::slider_row(crate::i18n::text("pptx.gradient-panel.intensity-percent"),crate::chrome::slider("pptx-glow-field-2",&alpha).shown(p.color.opacity()).value(cx).unit("%")));
         if let Some(error)=error {body=body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error));}
-        let panel_actions = crate::chrome::action_bar().action(crate::chrome::ActionDefinition::new("pptx-glow-apply", crate::i18n::text("_shell.apply"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e,_,w,cx|e.apply_glow_panel(w,cx)))).action(crate::chrome::ActionDefinition::new("pptx-glow-cancel", crate::i18n::text("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e,_,w,cx|e.close_glow_panel(w,cx))));
+        let panel_actions = crate::chrome::ActionBar::ok_cancel(
+            "pptx-glow",
+            cx.listener(|e, _, w, cx| e.apply_glow_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_glow_panel(w, cx)),
+        )
+        .ok_id("pptx-glow-apply");
         Some(SidebarPanel::with_footer(title, body.into_any_element(), panel_actions))
     }
 }

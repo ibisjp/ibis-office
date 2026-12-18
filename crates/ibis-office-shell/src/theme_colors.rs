@@ -4,14 +4,15 @@
 //! One palette-selection dialog and one custom-color editor for all three formats.
 use gpui_kit::*;
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::component::{h_flex,v_flex};
+use gpui_kit::component::h_flex;
 use crate::{chrome, editor::BaseEditor, format::with_format, i18n::text};
 use ibis_doc_model::Rgb;
 
 #[derive(Default)]
 pub struct ThemeColorsUi {
     pub editing: bool,
-    pub scroll: ScrollHandle,
+    /// The list of palettes (#456: the shared table).
+    pub table: crate::chrome::virtual_table::TableState,
 }
 /// The label column of the custom colour editor is 1.6 times the usual width (2026-11-04 user).
 const COLOR_LABEL_SCALE:f32=1.6;
@@ -36,16 +37,19 @@ impl BaseEditor {
             }
             let error=with_format!(self, theme_panel(self))?.error.clone();
             if let Some(error)=error {body=body.child(div().text_color(crate::palette::rgb(0xb3261e)).child(error));}
-            let actions=chrome::action_bar()
-                .action(chrome::ActionDefinition::new("theme-custom-apply",text("_shell.apply"),chrome::ActionButtonKind::Primary)
-                    .on_click(cx.listener(|e,_,w,cx| {
-                        with_format!(e, theme_panel_apply(e, w, cx));
-                        // Validation failures keep the draft editor open.
-                        let failed=with_format!(e, theme_panel(e)).is_some();
-                        if !failed {e.set_theme_colors_editor(false,w,cx);}
-                    })))
-                .action(chrome::ActionDefinition::new("theme-custom-cancel",text("_shell.cancel"),chrome::ActionButtonKind::Normal)
-                    .on_click(cx.listener(|e,_,w,cx|e.set_theme_colors_editor(false,w,cx))));
+            let actions = chrome::ActionBar::ok_cancel(
+                "theme-custom",
+                cx.listener(|e, _, w, cx| {
+                    with_format!(e, theme_panel_apply(e, w, cx));
+                    // Validation failures keep the draft editor open.
+                    let failed = with_format!(e, theme_panel(e)).is_some();
+                    if !failed {
+                        e.set_theme_colors_editor(false, w, cx);
+                    }
+                }),
+                cx.listener(|e, _, w, cx| e.set_theme_colors_editor(false, w, cx)),
+            )
+            .ok_id("theme-custom-apply");
             return Some(chrome::SidebarPanel::with_footer(text("theme.custom-editor"),body.into_any_element(),actions));
         }
         let have:Vec<_>=fields.iter().filter_map(|(name,_,input)|u32::from_str_radix(input.read(cx).value().trim_start_matches('#'),16).ok().map(|c|(*name,Rgb(c)))).collect();
@@ -54,22 +58,28 @@ impl BaseEditor {
         if !presets.iter().any(|(_,_,colors)|colors.iter().all(|(n,c)|have.iter().any(|(hn,hc)|hn==n&&hc==c))) {
             presets.push(("document-custom","theme.custom-scheme",have.clone()));
         }
-        let mut rows=v_flex().w_full();
-        for (id,label,colors) in presets {
-            let selected=colors.iter().all(|(n,c)|have.iter().any(|(hn,hc)|hn==n&&hc==c));
-            let preview=h_flex().gap_1().children(colors.iter().filter(|(n,_)|!matches!(*n,"hlink"|"folHlink"|"dk1"|"lt1")).take(8).map(|(_,c)|div().size(px(18.)).flex_none().bg(crate::palette::rgb(c.0)).border_1().border_color(crate::palette::rgb(chrome::BORDER))));
-            let check=div().w(px(20.)).flex_none().when(selected,|d|d.child(chrome::icon("check",16.,crate::palette::rgb(0x0b57d0).into())));
-            let content=h_flex().items_center().gap_2().child(check).child(preview).child(div().flex_1().min_w_0().child(text(label)));
-            rows=rows.child(div().id(SharedString::from(format!("theme-palette-{id}"))).cursor_pointer()
-                .child(chrome::table_row_with_actions(vec![content.into_any_element()],div().into_any_element(),selected,px(0.)))
-                .on_click(cx.listener(move|e,_,w,cx| {
-                    with_format!(e, theme_palette_apply(e, id, w, cx));
-                    e.reopen_theme_colors(w,cx);cx.notify();
-                })));
-        }
+        // The shared table (#456): the mark and the colours, then the name on one line, cut with a tooltip of all of it.
+        use crate::chrome::virtual_table::{TableCell, TableColumn, TableRow};
+        let count=presets.len();
+        let editor=cx.weak_entity();
+        let build=move|range:std::ops::Range<usize>,_:&mut Window,_:&mut App|->Vec<TableRow>{
+            range.filter_map(|i|presets.get(i).cloned()).map(|(id,label,colors)|{
+                let selected=colors.iter().all(|(n,c)|have.iter().any(|(hn,hc)|hn==n&&hc==c));
+                let preview=h_flex().gap_1().children(colors.iter().filter(|(n,_)|!matches!(*n,"hlink"|"folHlink"|"dk1"|"lt1")).take(8).map(|(_,c)|div().size(px(18.)).flex_none().bg(crate::palette::rgb(c.0)).border_1().border_color(crate::palette::rgb(chrome::BORDER))));
+                let check=div().w(px(20.)).flex_none().when(selected,|d|d.child(chrome::icon("check",16.,crate::palette::rgb(0x0b57d0).into())));
+                let apply=editor.clone();
+                TableRow::new(vec![TableCell::element(h_flex().items_center().gap_2().child(check).child(preview)),TableCell::text(text(label))])
+                    .selected(selected)
+                    .on_click(move|_,w,cx|{let _=apply.update(cx,|e,cx|{
+                        with_format!(e, theme_palette_apply(e, id, w, cx));
+                        e.reopen_theme_colors(w,cx);cx.notify();
+                    });})
+            }).collect()
+        };
+        let table=chrome::data_table::DataTable::virtualized("theme-palette-table",vec![TableColumn::fixed("colors",210.),TableColumn::flex("name")],vec![TableCell::text(text("theme.palette-list")),TableCell::text("")],self.theme_colors_ui.table.clone(),count,build,cx).fit_rows(8);
         let body=chrome::panel_form().child(h_flex().w_full().justify_end().child(chrome::action_button("theme-add").label(text("ui.add")).on_click(cx.listener(|e,_,w,cx|e.set_theme_colors_editor(true,w,cx)))))
-            .child(chrome::table("theme-palette-table",h_flex().px_2().h(px(28.)).items_center().child(text("theme.palette-list")).into_any_element(),rows.into_any_element(),self.theme_colors_ui.scroll.clone(),px(300.)));
-        let actions=chrome::action_bar().action(chrome::dialog_close_definition(cx));
+            .child(table);
+        let actions = chrome::ActionBar::close("dialog", cx.listener(|e, _, w, cx| e.close_dialog(w, cx)));
         Some(chrome::SidebarPanel::with_footer(text("theme.palette-list"),body.into_any_element(),actions))
     }
 }

@@ -50,16 +50,23 @@ pub use font_size::{font_size_control, FontSizeControl, FontSizeEdit, FontSizeTa
 pub mod length_field;
 pub use length_field::{length_field, length_text};
 pub mod number_field;
-pub use number_field::{half_width_number, number_field, same_numeric_text, sync_numeric_input, NumberField};
+/// What a number field shows and how what is typed in it is read: with the region's decimal separator (GitHub issue #454).
+pub use ibis_calc::ui_number::{half_width as half_width_number, shown as number_text, TypedNumber};
+pub use number_field::{number_field, same_numeric_text, sync_numeric_input, NumberField};
 pub(crate) const TOOLBAR_CARET_WIDTH:f32=16.;
 pub use form::FORM_PADDING;
 pub mod dropdown_list;
 pub mod dropdown;
 pub use dropdown::{Dropdown,DropdownItem,FontDropdown,ColorPaletteDropdown};
-mod scrollbar;
+pub use crate::text_field_registry::keep_field_focus;
+pub(crate) mod scrollbar;
 pub mod scroll_reveal;
 pub mod action_bar;
-pub use action_bar::{ActionBar, ActionDefinition};
+pub use action_bar::{ActionBar, ActionDefinition, DialogActionKind, PanelActionKind};
+pub mod icon_button;
+pub use icon_button::{floating_icon_button, icon_button, IconButton, IconButtonShape, IconButtonVariant};
+pub mod toast;
+pub use toast::{DEFAULT_TOAST_DURATION, TOAST_PROBE_ID};
 pub mod preview_dropdown;
 pub mod synced_field;
 pub mod binding;
@@ -90,13 +97,19 @@ pub(crate) use tab_control::{tab_control, tab_control_scrolling};
 pub use tab_control::{tab_control_with_mode, TabMode};
 pub(crate) mod panel;
 pub(crate) mod keyboard;
+pub use keyboard::{navigable_panel_list, step_list_index};
 pub use panel::{panel_close_button, PanelPlace, PANEL_CLOSE_ID};
 pub mod data_table;
+pub mod tab_strip_drag;
+pub(crate) mod tab_bar;
+pub use tab_bar::{TAB_CORNER_RADIUS, TabDragDestination, TabDragFinish, TabDragSnapshot, tab_drag_snapshot};
+#[cfg(not(target_family = "wasm"))]
+pub use tab_bar::TransferOutcome;
 pub mod virtual_table;
 pub mod row_dnd;
 mod sheet_preview;
 pub use sheet_preview::sheet_preview;
-pub use form::{section_heading, panel_note, table_list,table_fill,panel_form, panel_message, table, table_row,table_row_with_actions};
+pub use form::{section_heading, panel_note, panel_form, panel_message};
 
 use crate::editor::BaseEditor;
 use crate::format::with_format;
@@ -261,8 +274,6 @@ pub const NOT_IN_THE_BROWSER: &[&str] = &[
     "xlsx.export-ods",
     "xlsx.export-xltx",
     "xlsx.export-without-macros",
-    // K0072: the verifiable credentials' keys in the browser are to be WebCrypto's (a later stage).
-    "xlsx.show-verifiable-credentials",
 ];
 
 /// Whether the item `id` is not usable in this build: in the browser build, one of [`NOT_IN_THE_BROWSER`].
@@ -300,6 +311,8 @@ pub struct MenuItem {
     pub tile_columns: usize,
     /// The width of a tile of the grid in pixels; 0 is the default (the chart's size). The shapes use `menu_tiles::SMALL_TILE_WIDTH`.
     pub tile_width: f32,
+    /// Computed tile caption and grid geometry attached by `menu_tiles::layout_tile_rows` before sizing/painting (#452).
+    pub(crate) tile_layout: Option<crate::menu_tiles::TileCaptionLayout>,
     /// The format's own icon, filled and in the format's colour, at the left of the row (the window list's mark of the
     /// screen: the same icon as the title row's left end): the colour `0xRRGGBB` and the icon's name.
     pub format_mark: Option<(u32, &'static str)>,
@@ -320,7 +333,7 @@ pub(crate) type Thumb = Rc<dyn Fn(&BaseEditor, f32) -> AnyElement>;
 
 impl MenuItem {
     pub fn new(id: &'static str, label: impl Into<SharedString>) -> Self {
-        Self { id, icon: None, swatch: None, lead: Vec::new(), label: label.into(), shortcut: None, checked: false, disabled: not_in_the_browser(id), handler: None, dropdown_content: None, thumb: None, tile_columns: 0, tile_width: 0.0, format_mark: None, note: None, hint: None, access: None, search_alt: None }
+        Self { id, icon: None, swatch: None, lead: Vec::new(), label: label.into(), shortcut: None, checked: false, disabled: not_in_the_browser(id), handler: None, dropdown_content: None, thumb: None, tile_columns: 0, tile_width: 0.0, tile_layout: None, format_mark: None, note: None, hint: None, access: None, search_alt: None }
     }
 
     /// An item labelled in the UI's language by its id (`i18n/*.tsv`).
@@ -575,6 +588,12 @@ pub struct ToolButton {
     pub color: Option<Hsla>,
     /// A menu opened by the button (a ▼ is drawn after the icon).
     pub menu: Option<Vec<MenuEntry>>,
+    /// #392 H4: lazy menu builder evaluated only when the dropdown/popover opens (or when materialized by `toolbar_items()`).
+    pub(crate) menu_lazy: Option<Rc<dyn Fn(&BaseEditor) -> Vec<MenuEntry>>>,
+    /// True when this button's lazy menu renders a `ColorPaletteDropdown` grid.
+    pub(crate) is_palette: bool,
+    /// True when this lazy menu button uses `#241` split-button remembered-choice behavior.
+    pub(crate) remember_choice: bool,
     pub handler: Option<Handler>,
     /// A split button (as Office's): what the left half does at once (the last used choice), the ▼ on the
     /// right having the menu.
@@ -590,17 +609,17 @@ pub struct ToolButton {
 
 impl ToolButton {
     pub fn new(id: &'static str, icon: &'static str, tooltip: impl Into<SharedString>) -> Self {
-        Self { id, icon: Some(icon), text: None, tooltip: tooltip.into(), on: false, disabled: false, color: None, menu: None, handler: None, quick: None, hidden: false, segment: SegmentRounding::All, searchable: false, single_select: false }
+        Self { id, icon: Some(icon), text: None, tooltip: tooltip.into(), on: false, disabled: false, color: None, menu: None, menu_lazy: None, is_palette: false, remember_choice: false, handler: None, quick: None, hidden: false, segment: SegmentRounding::All, searchable: false, single_select: false }
     }
 
     /// A text button.
     pub fn text(id: &'static str, text: impl Into<SharedString>, tooltip: impl Into<SharedString>) -> Self {
-        Self { id, icon: None, text: Some(text.into()), tooltip: tooltip.into(), on: false, disabled: false, color: None, menu: None, handler: None, quick: None, hidden: false, segment: SegmentRounding::All, searchable: false, single_select: false }
+        Self { id, icon: None, text: Some(text.into()), tooltip: tooltip.into(), on: false, disabled: false, color: None, menu: None, menu_lazy: None, is_palette: false, remember_choice: false, handler: None, quick: None, hidden: false, segment: SegmentRounding::All, searchable: false, single_select: false }
     }
 
     /// A drop-down button that has only a ▼ arrow (no separate icon).
     pub(crate) fn dropdown(id: &'static str, tooltip: impl Into<SharedString>) -> Self {
-        Self { id, icon: None, text: None, tooltip: tooltip.into(), on: false, disabled: false, color: None, menu: None, handler: None, quick: None, hidden: false, segment: SegmentRounding::All, searchable: false, single_select: false }
+        Self { id, icon: None, text: None, tooltip: tooltip.into(), on: false, disabled: false, color: None, menu: None, menu_lazy: None, is_palette: false, remember_choice: false, handler: None, quick: None, hidden: false, segment: SegmentRounding::All, searchable: false, single_select: false }
     }
 
     /// Add a search box at the top of this button's dropdown menu (#98, #103).
@@ -630,13 +649,10 @@ impl ToolButton {
         self
     }
 
-    /// A button of a palette (`color_palette.rs`): its left half sets the colour last picked from it in this window
-    /// (else `default`) and shows it as the bar under the icon; the ▼ opens the palette. `id` names the button's
-    /// last colour.
-    pub fn palette(mut self, editor: &BaseEditor, id: &'static str, default: u32, mut items: Vec<MenuEntry>) -> Self {
-        let last = editor.last_colors.get(id).copied().unwrap_or(ibis_doc_model::Rgb(default));
+    /// Wrap palette swatches so picking a color updates `editor.last_colors[id]`.
+    fn wrap_palette_entries(id: &'static str, items: &mut [MenuEntry]) -> Option<Rc<dyn Fn(&mut BaseEditor, Option<ibis_doc_model::Rgb>, &mut Window, &mut Context<BaseEditor>)>> {
         let mut pick = None;
-        for entry in &mut items {
+        for entry in items {
             if let MenuEntry::Palette(p) = entry {
                 p.button = Some(id);
                 pick = p.pick.clone();
@@ -652,10 +668,59 @@ impl ToolButton {
                 }
             }
         }
+        pick
+    }
+
+    /// A button of a palette (`color_palette.rs`): its left half sets the colour last picked from it in this window
+    /// (else `default`) and shows it as the bar under the icon; the ▼ opens the palette. `id` names the button's
+    /// last colour.
+    pub fn palette(mut self, editor: &BaseEditor, id: &'static str, default: u32, mut items: Vec<MenuEntry>) -> Self {
+        let last = editor.last_colors.get(id).copied().unwrap_or(ibis_doc_model::Rgb(default));
+        let pick = Self::wrap_palette_entries(id, &mut items);
         self.color = Some(crate::palette::doc(last.0).into());
         self.quick = pick.map(|pick| -> Handler { Rc::new(move |e, w, cx| pick(e, Some(last), w, cx)) });
         self.menu = Some(items);
+        self.is_palette = true;
         self
+    }
+
+    /// #392 H4: lazy counterpart of [`Self::palette`]: sets the color bar and left-half quick action from
+    /// `editor.last_colors` without constructing the palette `MenuEntry` tree until the ▼ popover opens.
+    pub fn palette_lazy(
+        mut self,
+        editor: &BaseEditor,
+        id: &'static str,
+        default: u32,
+        pick: impl Fn(&mut BaseEditor, Option<ibis_doc_model::Rgb>, &mut Window, &mut Context<BaseEditor>) + 'static,
+        items: impl Fn(&BaseEditor) -> Vec<MenuEntry> + 'static,
+    ) -> Self {
+        let last = editor.last_colors.get(id).copied().unwrap_or(ibis_doc_model::Rgb(default));
+        self.color = Some(crate::palette::doc(last.0).into());
+        self.quick = Some(Rc::new(move |e, w, cx| pick(e, Some(last), w, cx)));
+        self.menu_lazy = Some(Rc::new(move |e| {
+            let mut entries = items(e);
+            Self::wrap_palette_entries(id, &mut entries);
+            entries
+        }));
+        self.is_palette = true;
+        self
+    }
+
+    /// #392 H4: attach a lazy menu builder evaluated only when the dropdown opens (or when `toolbar_items()` materializes it).
+    pub fn lazy_menu(mut self, f: impl Fn(&BaseEditor) -> Vec<MenuEntry> + 'static) -> Self {
+        self.menu_lazy = Some(Rc::new(f));
+        self
+    }
+
+    /// Opt a lazy menu button into `#241` split-button remembered-choice behavior without eagerly building its menu.
+    pub fn remember_choice(mut self) -> Self {
+        self.remember_choice = true;
+        self
+    }
+
+    /// Whether this button opens a dropdown menu (eager or lazy).
+    pub(crate) fn has_menu(&self) -> bool {
+        self.menu.is_some() || self.menu_lazy.is_some()
     }
 
     /// A split button of the kind that remembers the choice (Office's borders, bullets, numbering, underline, shading):
@@ -663,27 +728,6 @@ impl ToolButton {
     /// accepts), the ▼ opens the menu. Only the items `record` accepts are remembered; with `follow_icon` the button
     /// shows the icon of that item. Call it after `menu`.
     pub fn last_used(mut self, editor: &BaseEditor, id: &'static str, record: fn(&MenuItem) -> bool, default: fn(&MenuItem) -> bool, follow_icon: bool) -> Self {
-        fn key(item: &MenuItem) -> String {
-            format!("{}\t{}", item.id, item.label)
-        }
-        // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
-        fn wrap(entries: &mut [MenuEntry], id: &'static str, record: fn(&MenuItem) -> bool) {
-            for entry in entries {
-                match entry {
-                    MenuEntry::Item(item) if record(item) => {
-                        let (k, inner) = (key(item), item.handler.clone());
-                        item.handler = inner.map(|inner| -> Handler {
-                            Rc::new(move |e, w, cx| {
-                                e.last_choices.insert(id, k.clone());
-                                inner(e, w, cx)
-                            })
-                        });
-                    }
-                    MenuEntry::Submenu(sub) => wrap(&mut sub.items, id, record),
-                    _ => {}
-                }
-            }
-        }
         // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
         fn leaves(entries: &[MenuEntry], record: fn(&MenuItem) -> bool, out: &mut Vec<MenuItem>) {
             for entry in entries {
@@ -695,11 +739,11 @@ impl ToolButton {
             }
         }
         let Some(menu) = self.menu.as_mut() else { return self };
-        wrap(menu, id, record);
+        wrap_remembered_choice_entries(menu, id, record);
         let mut all = Vec::new();
         leaves(menu, record, &mut all);
         let last = editor.last_choices.get(id);
-        let chosen = last.and_then(|k| all.iter().find(|i| &key(i) == k)).or_else(|| all.iter().find(|i| default(i))).cloned();
+        let chosen = last.and_then(|k| all.iter().find(|i| &remembered_choice_key(i) == k)).or_else(|| all.iter().find(|i| default(i))).cloned();
         if let Some(item) = chosen {
             if follow_icon {
                 self.icon = item.icon.or(self.icon);
@@ -751,7 +795,7 @@ impl ToolButton {
 
     /// What the left half does: the last choice of a split button.
     pub fn left_action(&self) -> Option<&Handler> {
-        self.menu.as_ref().and(self.quick.as_ref())
+        self.has_menu().then_some(self.quick.as_ref()).flatten()
     }
 
     pub fn menu(mut self, items: Vec<MenuEntry>) -> Self {
@@ -765,7 +809,7 @@ impl ToolButton {
     }
 
     pub(crate) fn enabled(&self) -> bool {
-        !self.disabled && (self.searchable || self.handler.is_some() || self.menu.as_ref().is_some_and(|m| !m.is_empty()))
+        !self.disabled && (self.searchable || self.handler.is_some() || self.menu.as_ref().is_some_and(|m| !m.is_empty()) || self.menu_lazy.is_some())
     }
 
     /// The width it takes in the toolbar, in pixels (for folding into ︙).
@@ -773,9 +817,9 @@ impl ToolButton {
         let text = self.text.as_ref().map_or(0.0, |t| text_width(t, 14.0) + 12.0);
         // (the button grows with the finger's target: K0113 D)
         let icon = if self.icon.is_some() { 26.0 + (button_height() - BUTTON_HEIGHT) } else { 0.0 };
-        let caret = if self.menu.is_some() && self.id != "menu-search" { 14.0 + (toolbar_caret_width() - TOOLBAR_CARET_WIDTH) } else { 0.0 };
+        let caret = if self.has_menu() && self.id != "menu-search" { 14.0 + (toolbar_caret_width() - TOOLBAR_CARET_WIDTH) } else { 0.0 };
         // A split button is the icon's button and the ▼'s side by side.
-        let split = if self.left_action().is_some() { 4.0 } else { 0.0 };
+        let split = if self.left_action().is_some() || (self.menu_lazy.is_some() && self.remember_choice && !self.hidden) { 4.0 } else { 0.0 };
         (icon + text + caret + split).max(button_height())
     }
 }
@@ -793,6 +837,8 @@ pub enum ToolItem {
     Separator,
     /// A drop-down box with its value shown (フォント, スタイル).
     Select { id: &'static str, value: SharedString, width: f32, tooltip: SharedString, menu: Vec<MenuEntry>, disabled: bool },
+    /// #392 H4: lazy drop-down box whose entries are built only when opened (or materialized by `toolbar_items()`).
+    LazySelect { id: &'static str, value: SharedString, width: f32, tooltip: SharedString, menu: Rc<dyn Fn(&BaseEditor) -> Vec<MenuEntry>>, disabled: bool },
     /// − [size] + : the font size (`disabled`: shown greyed with its value, as Word's in a 原稿用紙, #326).
     FontSize { value: Option<SharedString>, smaller: Option<Handler>, larger: Option<Handler>, disabled: bool },
 }
@@ -802,7 +848,7 @@ impl ToolItem {
         match self {
             ToolItem::Button(b) => b.width(),
             ToolItem::Separator => 9.0,
-            ToolItem::Select { width, .. } => *width,
+            ToolItem::Select { width, .. } | ToolItem::LazySelect { width, .. } => *width,
             ToolItem::FontSize { .. } => 120.0,
         }
     }
@@ -869,24 +915,40 @@ pub(crate) fn take_panel_pinned() -> Option<AnyElement> { PANEL_PINNED.with(|h| 
 
 /// The panel header area set by the panel being built (`SidebarPanel::header`), if any; reading it empties it.
 pub(crate) fn take_panel_header() -> Option<AnyElement> { PANEL_HEADER.with(|h| h.borrow_mut().take()) }
-/// The footer and the header a panel set while it was made (they are taken from the thread's slots when the dialog is drawn, so a panel made before another one holds them).
+/// The footer, header, and title-bar actions a panel set while it was made (they are taken from the thread's slots when the dialog is drawn, so a panel made before another one holds them).
 pub struct HeldChrome {
     footer: Option<ActionBar>,
     header: Option<AnyElement>,
+    title_actions: Vec<AnyElement>,
 }
 
 impl HeldChrome {
-    /// Takes the footer and the header of the panel made last.
+    /// Takes the footer, header, and title-bar actions of the panel made last.
     pub fn take() -> Self {
-        Self { footer: take_sidebar_footer(), header: take_panel_header() }
+        Self { footer: take_sidebar_footer(), header: take_panel_header(), title_actions: take_panel_title_actions() }
     }
 }
 
 /// Puts a header back for the host that shows the panel it belongs to.
 pub(crate) fn set_panel_header(header: Option<AnyElement>) { PANEL_HEADER.with(|h| *h.borrow_mut() = header); }
 
+/// Puts title-bar action buttons back for the host that shows the panel they belong to (K0247/K0251 R12).
+pub(crate) fn set_panel_title_actions(parts: Vec<AnyElement>) { PANEL_TITLE_ACTIONS.with(|h| *h.borrow_mut() = parts); }
+
 /// Whether the panel being turned into a dialog asked for the backdrop; reading it resets it.
 pub(crate) fn take_panel_backdrop() -> bool { PANEL_BACKDROP.with(|b| b.replace(false)) }
+
+/// The dialog a scenario forces (`FORCED_SIDEBAR`) is closed: it goes, as the state of a real dialog does (`discard_current_dialog`). Whether `key` was it.
+#[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+pub(crate) fn discard_forced_dialog(key: &str) -> bool {
+    FORCED_SIDEBAR.with(|slot| {
+        let forced = slot.get().is_some_and(|(_, name, mode)| name == key && mode != super::dialog::DialogMode::Sidebar);
+        if forced {
+            slot.set(None);
+        }
+        forced
+    })
+}
 
 /// Whether the panel being turned into a dialog lets Escape close it (default ON); reading it resets it.
 pub(crate) fn take_panel_esc_closes() -> bool { PANEL_ESC_CLOSES.with(|b| b.replace(true)) }
@@ -973,9 +1035,42 @@ impl SidebarPanel {
     }
 }
 
-/// A rough width of `text` at `size` px: full-width characters are square.
-fn text_width(text: &str, size: f32) -> f32 {
-    text.chars().map(|c| if c.is_ascii() { size * 0.58 } else { size }).sum()
+/// East Asian wide / full-width / emoji characters counted as 1.0 em when no `Window` text system is available.
+fn is_wide_char(c: char) -> bool {
+    matches!(
+        c as u32,
+        0x1100..=0x115F
+            | 0x2E80..=0x303E
+            | 0x3041..=0x33FF
+            | 0x3400..=0x4DBF
+            | 0x4E00..=0xA4CF
+            | 0xAC00..=0xD7A3
+            | 0xF900..=0xFAFF
+            | 0xFE10..=0xFE6F
+            | 0xFF01..=0xFF60
+            | 0xFFE0..=0xFFE6
+            | 0x1F300..=0x1FAFF
+            | 0x20000..=0x3FFFF
+    )
+}
+
+/// Approximate width of `text` at `size` px when no `Window` text system is available (#448):
+/// East Asian wide characters are 1.0 em; proportional scripts (ASCII, extended Latin, Cyrillic, Greek,
+/// Arabic, Hebrew, Thai, Devanagari, etc.) are 0.62 em so Cyrillic/Polish labels are not inflated 2x.
+pub(crate) fn text_width(text: &str, size: f32) -> f32 {
+    text.chars().map(|c| if is_wide_char(c) { size } else { size * 0.62 }).sum()
+}
+
+/// Measure `text` at `size` px using the window's active UI font (`dropdown_list::label_width`),
+/// falling back to [`text_width`] when no `Window` is available (unit tests).
+pub(crate) fn measure_menu_text(window: Option<&Window>, text: &str, size: f32) -> f32 {
+    if text.is_empty() {
+        return 0.0;
+    }
+    match window {
+        Some(w) => dropdown_list::label_width(w, text, size),
+        None => text_width(text, size),
+    }
 }
 
 // ----- Drawing -------------------------------------------------------------
@@ -1000,12 +1095,6 @@ pub(crate) fn apply_primary_button_colors(theme: &mut gpui_kit::component::Theme
     theme.tokens.button_primary_hover = hover.into();
     theme.tokens.button_primary_active = active.into();
     theme.tokens.button_primary_foreground = text.into();
-    // The pressed colour of the other buttons and of the lines of a menu a finger is down on (K0153 item 3): the content's colour over the surface at 12 % (Material 3's pressed state layer), which on this
-    // app's surfaces (about 235 to 255) is 24 or more from them, where the colour the theme made (the input's border colour at 70 % transparent) was 13 to 18 and could hardly be told.
-    let content: Hsla = if crate::palette::is_dark() { rgb(0xffffff).into() } else { rgb(0x000000).into() };
-    let pressed = Hsla { a: 0.12, ..content };
-    theme.button_active = pressed;
-    theme.tokens.button_active = pressed.into();
 }
 
 /// The icon of a menu row: the menu draws it at its own small size, so it is scaled up about its centre.
@@ -1078,13 +1167,14 @@ pub fn listener(editor: &WeakEntity<BaseEditor>, handler: &Handler) -> impl Fn(&
 /// Whether the line's label is a document's own name (a sheet, a layout, a style, a file, a font) and not the UI's words.
 fn is_document_name_item(item: &MenuItem) -> bool {
     NAMES_AS_THEY_ARE.contains(&item.id) || item.id.starts_with("font.section.") || item.id.starts_with("menu-search.") || item.id.starts_with("window.open.")
+        || item.id.starts_with("tab.narrow.switch")
         || item.id.starts_with("docx.style.doc.") || item.id.starts_with("docx.style.char.") || item.id.starts_with("docx.track.reviewers.author:")
         || (item.id.starts_with("docx.cross-reference.") && item.id != "docx.cross-reference.dialog" && item.id != "docx.cross-reference.none")
         || (item.id.starts_with("docx.date.") && item.id != "docx.date.update")
         || dropdown::is_font_item_id(item.id)
 }
 
-const NAMES_AS_THEY_ARE: [&str; 11] = [
+const NAMES_AS_THEY_ARE: [&str; 12] = [
     "file.recent.item",
     "xlsx.unhide-sheet",
     "merge.import.sheet",
@@ -1096,6 +1186,7 @@ const NAMES_AS_THEY_ARE: [&str; 11] = [
     "pptx.clip.caption-item",
     "docx.style.update",
     "xlsx.function",
+    "tab.move-to-window",
 ];
 
 /// Give the lines of one menu level their access keys (Windows and Linux; nothing where `supported()` is false), for what `fill_menu`
@@ -1193,15 +1284,68 @@ pub(crate) fn format_shortcut_for_platform(shortcut: &str) -> String {
     format_shortcut_for_target(shortcut, cfg!(target_os = "macos"))
 }
 
-/// The shortcut of a menu line as the line shows it: `None` where no shortcut is shown (K0076: iOS and Android show none; the key itself
-/// still works, since the keys are found in the menus' `shortcut`s, `BaseEditor::run_menu_shortcut`). Every place that draws or measures
-/// a menu line's shortcut goes through this (`tests/shell/k0076_mobile_menu.rs` checks the source). iOS and Android show none.
-pub fn shown_shortcut(shortcut: &str) -> Option<String> {
-    if crate::mobile_os::is_mobile_os() {
-        None
+thread_local! {
+    static SHORTCUT_DISPLAY_CTX: std::cell::Cell<(bool, f32)> = const { std::cell::Cell::new((false, 0.0)) };
+}
+
+/// Update the thread-local hardware-keyboard and viewport-width state read by [`shown_shortcut`] (#435 D4).
+pub(crate) fn set_shortcut_display_context(hardware_keyboard: bool, viewport_width: f32) {
+    SHORTCUT_DISPLAY_CTX.with(|c| c.set((hardware_keyboard, viewport_width)));
+}
+
+/// Replace the thread-local shortcut-display context and return the previous `(hardware_keyboard, viewport_width)`.
+pub(crate) fn swap_shortcut_display_context(hardware_keyboard: bool, viewport_width: f32) -> (bool, f32) {
+    SHORTCUT_DISPLAY_CTX.with(|c| c.replace((hardware_keyboard, viewport_width)))
+}
+
+/// Pure decision for whether and how a menu line's shortcut is shown (K0076, #435 D4):
+/// - Desktop and Web (`!is_mobile_os`): always shown (`⌘C` on macOS, `Ctrl+C` elsewhere).
+/// - Android (`is_android`): shown in non-macOS notation (`Ctrl+C`, etc.) only when a physical keyboard is
+///   connected and the viewport is wide (`>= NARROW_LAYOUT_WIDTH`, i.e., `>= 720.0`).
+/// - iOS (`is_mobile_os && !is_android`): never shown (`None`, K0076).
+pub(crate) fn shown_shortcut_for(
+    shortcut: &str,
+    is_mobile_os: bool,
+    is_android: bool,
+    hardware_keyboard: bool,
+    viewport_width: f32,
+    is_macos: bool,
+) -> Option<String> {
+    if is_mobile_os {
+        if is_android
+            && hardware_keyboard
+            && viewport_width.is_finite()
+            && viewport_width >= crate::narrow_layout::NARROW_LAYOUT_WIDTH
+        {
+            Some(format_shortcut_for_target(shortcut, false))
+        } else {
+            None
+        }
     } else {
-        Some(format_shortcut_for_platform(shortcut))
+        Some(format_shortcut_for_target(shortcut, is_macos))
     }
+}
+
+/// The shortcut of a menu line as the line shows it: `None` where no shortcut is shown (K0076: iOS and phone/soft-keyboard Android show
+/// none; #435 D4: Android with a physical keyboard connected and wide viewport `>= 720px` shows `Ctrl+C` etc.; the key itself still works,
+/// since the keys are found in the menus' `shortcut`s, `BaseEditor::run_menu_shortcut`). Every place that draws or measures a menu line's
+/// shortcut goes through this (`tests/shell/k0076_mobile_menu.rs` checks the source).
+pub fn shown_shortcut(shortcut: &str) -> Option<String> {
+    let (synced_hw, viewport_width) = SHORTCUT_DISPLAY_CTX.with(std::cell::Cell::get);
+    #[cfg(target_os = "android")]
+    let hardware_keyboard = crate::keyboard_toolbar::os_keyboard().kind == crate::keyboard_toolbar::KeyboardKind::Hardware;
+    #[cfg(not(target_os = "android"))]
+    let hardware_keyboard = synced_hw;
+    #[cfg(target_os = "android")]
+    let _ = synced_hw;
+    shown_shortcut_for(
+        shortcut,
+        crate::mobile_os::is_mobile_os(),
+        crate::mobile_os::is_android_os(),
+        hardware_keyboard,
+        viewport_width,
+        cfg!(target_os = "macos"),
+    )
 }
 
 /// The navigation buttons of the find panel (the document, spreadsheet and presentation screens share them): 前へ, 次へ and (spreadsheet) 全て.
@@ -1255,8 +1399,8 @@ pub fn find_nav_button(id: impl Into<ElementId>, nav: FindNav) -> Button {
     action_button(id).small().label(nav.label()).tooltip(nav.tooltip())
 }
 
-pub(crate) fn menu_item_row(item: &MenuItem, editor: &WeakEntity<BaseEditor>) -> PopupMenuItem {menu_item_row_for_width(item,editor,MENU_ITEM_MAX_WIDTH)}
-fn menu_item_row_for_width(item:&MenuItem,editor:&WeakEntity<BaseEditor>,width:f32)->PopupMenuItem {
+pub(crate) fn menu_item_row(item: &MenuItem, editor: &WeakEntity<BaseEditor>) -> PopupMenuItem {menu_item_row_for_width(item,editor,MENU_ITEM_MAX_WIDTH,None)}
+fn menu_item_row_for_width(item:&MenuItem,editor:&WeakEntity<BaseEditor>,width:f32,window:Option<&Window>)->PopupMenuItem {
                 // Icon (or ✓) in the menu's icon column, the label, the shortcut.
                 // The code's words in the UI's language; a document's names (sheets,
                 // layouts, styles, fonts, files) as they are.
@@ -1279,9 +1423,9 @@ fn menu_item_row_for_width(item:&MenuItem,editor:&WeakEntity<BaseEditor>,width:f
                 }
 
                 let full_label=menu_item_display_label(item);
-                let shortcut_width=item.shortcut.and_then(shown_shortcut).map_or(0.,|key|text_width(&key,13.)+24.);
-                let note_width=item.note.as_ref().map_or(0.,|n|text_width(n,14.)+24.)+item.hint.as_ref().map_or(0.,|n|text_width(n,12.)+24.);
-                let label=fit_menu_label(&full_label,(width-72.-shortcut_width-note_width-if item.swatch.is_some()||item.format_mark.is_some(){24.}else{0.}-if item.lead.is_empty(){0.}else{lead_marks::width(&item.lead)+6.}).max(0.));
+                let shortcut_width=item.shortcut.and_then(shown_shortcut).map_or(0.,|key|measure_menu_text(window,&key,14.)+24.);
+                let note_width=item.note.as_ref().map_or(0.,|n|measure_menu_text(window,n,14.)+24.)+item.hint.as_ref().map_or(0.,|n|measure_menu_text(window,n,12.)+24.);
+                let label=fit_menu_label_in(window,&full_label,(width-72.-shortcut_width-note_width-if item.swatch.is_some()||item.format_mark.is_some(){24.}else{0.}-if item.lead.is_empty(){0.}else{lead_marks::width(&item.lead)+6.}).max(0.));
                 let label_underline = item.access.as_ref().and_then(|a| a.underline.clone()).filter(|_| label == full_label);
                 let (shortcut, enabled, swatch) = (item.shortcut, item.enabled(), item.swatch);
                 let (format_mark, note, hint) = (item.format_mark, item.note.clone(), item.hint.clone());
@@ -1290,7 +1434,7 @@ fn menu_item_row_for_width(item:&MenuItem,editor:&WeakEntity<BaseEditor>,width:f
                 let raw_font_name = item.label.to_string();
                 let display_label = label.clone();
                 #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
-                let probe_id = item.id;
+                let (probe_id, probe_checked) = (item.id, item.checked);
 
                 let preview=item.dropdown_content.clone();
                 let tooltip_label=item.label.clone();
@@ -1327,6 +1471,12 @@ fn menu_item_row_for_width(item:&MenuItem,editor:&WeakEntity<BaseEditor>,width:f
                     #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                     let row = {
                         let id = SharedString::from(format!("menu-item-{probe_id}"));
+                        if !enabled {
+                            super::scenario::button_probe::record_disabled(&id.clone().into());
+                        }
+                        if probe_checked {
+                            super::scenario::button_probe::record_checked(&id.clone().into());
+                        }
                         super::scenario::button_probe::observe_control(row.id(id.clone()), id.into())
                     };
                     row
@@ -1336,7 +1486,7 @@ fn menu_item_row_for_width(item:&MenuItem,editor:&WeakEntity<BaseEditor>,width:f
                 if let Some(name) = valid_icon {
                     row = row.icon(menu_icon(name));
                 }
-                if let Some(handler) = &item.handler {
+                if enabled && let Some(handler) = &item.handler {
                     row = row.on_click(listener(editor, handler));
                 }
     row
@@ -1370,40 +1520,63 @@ pub(crate) fn prune_entries(entries: Vec<MenuEntry>) -> Vec<MenuEntry> {
     out
 }
 
-/// Maximum width of a menu item, including icon and shortcut columns.
-fn fit_menu_label(label:&str,width:f32)->SharedString {
-    if text_width(label,14.)<=width{return label.to_owned().into();}
-    let ellipsis="…";
-    if text_width(ellipsis,14.)>width{return "".into();}
-    let boundaries=label.char_indices().map(|(i,_)|i).chain(std::iter::once(label.len())).collect::<Vec<_>>();
-    let (mut low,mut high)=(0,boundaries.len());
-    while low+1<high {let mid=(low+high)/2;let candidate=format!("{}{}",&label[..boundaries[mid]],ellipsis);if text_width(&candidate,14.)<=width{low=mid;}else{high=mid;}}
-    format!("{}{}",&label[..boundaries[low]],ellipsis).into()
+/// Floating-point tolerance in [`fit_menu_label_with`] so a label that determined the menu width is never truncated by 1-ulp rounding (#448).
+const FIT_LABEL_EPSILON: f32 = 0.05;
+/// Small horizontal headroom reserved in [`menu_width_for_entries_with`] for glyph overhang / subpixel rounding (#448).
+const MENU_LABEL_HEADROOM: f32 = 4.0;
+
+/// Truncate `label` with `…` only when its measured width exceeds `width + FIT_LABEL_EPSILON`.
+pub(crate) fn fit_menu_label_with(label: &str, width: f32, measure: &impl Fn(&str, f32) -> f32) -> SharedString {
+    if measure(label, 14.) <= width + FIT_LABEL_EPSILON {
+        return label.to_owned().into();
+    }
+    let ellipsis = "…";
+    if measure(ellipsis, 14.) > width + FIT_LABEL_EPSILON {
+        return "".into();
+    }
+    let boundaries = label.char_indices().map(|(i, _)| i).chain(std::iter::once(label.len())).collect::<Vec<_>>();
+    let (mut low, mut high) = (0, boundaries.len());
+    while low + 1 < high {
+        let mid = (low + high) / 2;
+        let candidate = format!("{}{}", &label[..boundaries[mid]], ellipsis);
+        if measure(&candidate, 14.) <= width + FIT_LABEL_EPSILON {
+            low = mid;
+        } else {
+            high = mid;
+        }
+    }
+    format!("{}{}", &label[..boundaries[low]], ellipsis).into()
 }
 
-pub(crate) const MENU_ITEM_MAX_WIDTH:f32=600.;
+fn fit_menu_label_in(window: Option<&Window>, label: &str, width: f32) -> SharedString {
+    fit_menu_label_with(label, width, &|s, sz| measure_menu_text(window, s, sz))
+}
 
-/// Compute the fixed width required to display all `entries` without changing width while scrolling (#108).
-pub fn menu_width_for_entries(entries: &[MenuEntry]) -> f32 {
-    let palette_only=!entries.is_empty()&&entries.iter().all(|e|matches!(e,MenuEntry::Item(item) if matches!(item.dropdown_content,Some(dropdown::ItemContent::Palette(_)))));
-    let mut max_w: f32 = if palette_only{0.}else{280.};
+pub(crate) const MENU_ITEM_MAX_WIDTH: f32 = 600.;
+
+/// Compute the fixed width required to display all `entries` without changing width while scrolling (#108, #448),
+/// measuring text with `measure`.
+pub(crate) fn menu_width_for_entries_with(entries: &[MenuEntry], measure: &impl Fn(&str, f32) -> f32) -> f32 {
+    let palette_only = !entries.is_empty() && entries.iter().all(|e| matches!(e, MenuEntry::Item(item) if matches!(item.dropdown_content, Some(dropdown::ItemContent::Palette(_)))));
+    let mut max_w: f32 = if palette_only { 0. } else { 280. };
     for entry in entries {
         match entry {
             MenuEntry::Item(item) => {
-                if let Some(dropdown::ItemContent::Palette(colors))=&item.dropdown_content {
-                    max_w=max_w.max(colors.len() as f32*16.+colors.len().saturating_sub(1) as f32*3.+48.);continue;
+                if let Some(dropdown::ItemContent::Palette(colors)) = &item.dropdown_content {
+                    max_w = max_w.max(colors.len() as f32 * 16. + colors.len().saturating_sub(1) as f32 * 3. + 48.);
+                    continue;
                 }
                 let label = menu_item_display_label(item);
-                let shortcut_w = item.shortcut.and_then(shown_shortcut).map_or(0.0, |s| text_width(&s, 13.0) + 24.0);
+                let shortcut_w = item.shortcut.and_then(shown_shortcut).map_or(0.0, |s| measure(&s, 14.0) + 24.0);
                 let swatch_w = if item.swatch.is_some() || item.format_mark.is_some() { 24.0 } else { 0.0 };
-                let note_w = item.note.as_ref().map_or(0.0, |n| text_width(n, 14.0) + 24.0) + item.hint.as_ref().map_or(0.0, |n| text_width(n, 12.0) + 24.0);
+                let note_w = item.note.as_ref().map_or(0.0, |n| measure(n, 14.0) + 24.0) + item.hint.as_ref().map_or(0.0, |n| measure(n, 12.0) + 24.0);
                 let lead_w = if item.lead.is_empty() { 0.0 } else { lead_marks::width(&item.lead) + 6.0 };
-                let w = 48.0 + swatch_w + lead_w + text_width(&label, 14.0) + shortcut_w + note_w + 24.0;
+                let w = (48.0 + swatch_w + lead_w + measure(&label, 14.0) + MENU_LABEL_HEADROOM + shortcut_w + note_w + 24.0).ceil();
                 max_w = max_w.max(w);
             }
             MenuEntry::Submenu(sub) => {
                 let label = sub.access.as_ref().map_or_else(|| crate::i18n::text(&sub.label), |a| a.text.clone().into());
-                let w = 48.0 + text_width(&label, 14.0) + 36.0;
+                let w = (48.0 + measure(&label, 14.0) + MENU_LABEL_HEADROOM + 36.0).ceil();
                 max_w = max_w.max(w);
             }
             MenuEntry::Tiles(items) => max_w = max_w.max(crate::menu_tiles::row_width_of(items)),
@@ -1413,8 +1586,18 @@ pub fn menu_width_for_entries(entries: &[MenuEntry]) -> f32 {
     max_w.min(MENU_ITEM_MAX_WIDTH)
 }
 
+/// Compute menu width using the window's active UI font (`dropdown_list::label_width`, #448).
+pub fn menu_width_for_entries_in(window: &Window, entries: &[MenuEntry]) -> f32 {
+    menu_width_for_entries_with(entries, &|s, sz| measure_menu_text(Some(window), s, sz))
+}
+
+/// Compute the fixed width required to display all `entries` without a `Window` (uses proportional script estimate).
+pub fn menu_width_for_entries(entries: &[MenuEntry]) -> f32 {
+    menu_width_for_entries_with(entries, &|s, sz| measure_menu_text(None, s, sz))
+}
+
 /// Add `entries` directly into `menu` without re-pruning or applying `PopupMenu`'s internal scroll cap (#105).
-pub(crate) fn fill_menu_entries(mut menu: PopupMenu, entries: &[MenuEntry], width:f32, editor: &WeakEntity<BaseEditor>, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+pub(crate) fn fill_menu_entries(mut menu: PopupMenu, entries: &[MenuEntry], width: f32, editor: &WeakEntity<BaseEditor>, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
     for entry in entries {
         menu = match entry {
             MenuEntry::Separator => menu.separator(),
@@ -1422,7 +1605,7 @@ pub(crate) fn fill_menu_entries(mut menu: PopupMenu, entries: &[MenuEntry], widt
                 let (items, editor) = (sub.items.clone(), editor.clone());
                 let icon = sub.icon.filter(|i| !i.is_empty() && crate::icons::icon_svg_bytes(i).is_some()).map(menu_icon);
                 let full = sub.access.as_ref().map_or_else(|| crate::i18n::text(&sub.label), |a| a.text.clone().into());
-                let caption=fit_menu_label(&full,(width-84.).max(0.));
+                let caption = fit_menu_label_in(Some(window), &full, (width - 84.).max(0.));
                 let access = sub.access.as_ref().and_then(|a| a.key.map(|k| (k, a.underline.clone().filter(|_| caption == full))));
                 let menu = menu.submenu_with_icon(icon, caption, window, cx, move |m, window, cx| fill_menu(m, &items, &editor, window, cx));
                 match access { Some((key, underline)) => menu.access_key(key, underline), None => menu }
@@ -1430,7 +1613,7 @@ pub(crate) fn fill_menu_entries(mut menu: PopupMenu, entries: &[MenuEntry], widt
             MenuEntry::Palette(palette) => crate::color_palette::fill_palette(menu, palette, editor, cx),
             MenuEntry::Tiles(items) => menu.item(crate::menu_tiles::tile_row(items, editor)),
             MenuEntry::Item(item) => {
-                let menu = menu.item(menu_item_row_for_width(item, editor,width));
+                let menu = menu.item(menu_item_row_for_width(item, editor, width, Some(window)));
                 match item.access.as_ref().and_then(|a| a.key) { Some(key) => menu.access_key(key, None), None => menu }
             }
         };
@@ -1441,8 +1624,10 @@ pub(crate) fn fill_menu_entries(mut menu: PopupMenu, entries: &[MenuEntry], widt
 /// `entries` into `menu`.
 pub fn fill_menu(menu: PopupMenu, entries: &[MenuEntry], editor: &WeakEntity<BaseEditor>, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
     let mut entries = crate::menu_tiles::group_tiles(prune_entries(entries.to_vec()));
+    let max_popup_width = crate::menu_bar::fitted_menu_width(MENU_ITEM_MAX_WIDTH, f32::from(window.viewport_size().width));
+    crate::menu_tiles::layout_tile_rows(&mut entries, Some(window), max_popup_width);
     assign_access_keys(&mut entries);
-    let width = menu_width_for_entries(&entries);
+    let width = menu_width_for_entries_in(window, &entries);
     crate::menu_bar::fill_scrollable_popup_menu(menu, entries, width, editor, window, cx)
 }
 
@@ -1518,6 +1703,9 @@ pub(crate) fn should_render_window_controls(window: &Window) -> bool {
     if SCENARIO_CLIENT_WINDOW_CONTROLS.load(std::sync::atomic::Ordering::Relaxed) {
         return true;
     }
+    if crate::mobile_os::is_mobile_os() {
+        return false;
+    }
     #[cfg(target_os = "macos")]
     {
         let _ = window;
@@ -1559,10 +1747,111 @@ pub fn scenario_client_window_controls() -> ScenarioClientWindowControls {
     ScenarioClientWindowControls(SCENARIO_CLIENT_WINDOW_CONTROLS.swap(true, std::sync::atomic::Ordering::Relaxed))
 }
 
+/// Pointer travel threshold (logical pixels) before an empty titlebar press escalates into
+/// `window.start_window_move()` (K0214 Q20). Delaying the move past a tiny threshold keeps
+/// double-clicks (`click_count == 2`) from being swallowed by X11 WM `_NET_WM_MOVERESIZE` grabs
+/// on Linux CSD and prevents accidental drags during macOS double-clicks.
+#[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "macos", test))]
+const TITLE_DRAG_THRESHOLD_PX: f32 = 4.0;
+
+#[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "macos", test))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TitleDragOutcome {
+    None,
+    DoubleClick,
+    StartMove,
+}
+
+#[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "macos", test))]
+struct TitleDragTracker<K> {
+    anchors: std::collections::HashMap<K, Point<Pixels>>,
+}
+
+#[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "macos", test))]
+impl<K> Default for TitleDragTracker<K> {
+    fn default() -> Self {
+        Self { anchors: std::collections::HashMap::new() }
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "macos", test))]
+impl<K: Eq + std::hash::Hash> TitleDragTracker<K> {
+    fn on_down(&mut self, window_id: K, position: Point<Pixels>, click_count: usize) -> TitleDragOutcome {
+        if click_count == 2 {
+            self.anchors.remove(&window_id);
+            TitleDragOutcome::DoubleClick
+        } else {
+            self.anchors.insert(window_id, position);
+            TitleDragOutcome::None
+        }
+    }
+
+    fn on_move(&mut self, window_id: K, position: Point<Pixels>, left_pressed: bool) -> TitleDragOutcome {
+        if !left_pressed {
+            self.anchors.remove(&window_id);
+            return TitleDragOutcome::None;
+        }
+        let Some(&origin) = self.anchors.get(&window_id) else {
+            return TitleDragOutcome::None;
+        };
+        let dx = f32::from(position.x) - f32::from(origin.x);
+        let dy = f32::from(position.y) - f32::from(origin.y);
+        if dx * dx + dy * dy >= TITLE_DRAG_THRESHOLD_PX * TITLE_DRAG_THRESHOLD_PX {
+            self.anchors.remove(&window_id);
+            TitleDragOutcome::StartMove
+        } else {
+            TitleDragOutcome::None
+        }
+    }
+
+    fn clear(&mut self, window_id: K) {
+        self.anchors.remove(&window_id);
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "macos"))]
+thread_local! {
+    static TITLE_DRAG_TRACKER: std::cell::RefCell<TitleDragTracker<gpui_kit::WindowId>> = std::cell::RefCell::new(TitleDragTracker::default());
+}
+
+#[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "macos"))]
+fn attach_deferred_title_drag(div: Div, on_double_click: fn(&mut Window)) -> Div {
+    div.on_mouse_down(MouseButton::Left, move |e, window, _| {
+        let wid = window.window_handle().window_id();
+        let outcome = TITLE_DRAG_TRACKER.with(|t| t.borrow_mut().on_down(wid, e.position, e.click_count));
+        if outcome == TitleDragOutcome::DoubleClick {
+            on_double_click(window);
+        }
+    })
+    .on_mouse_move(|e, window, _| {
+        let wid = window.window_handle().window_id();
+        let outcome = TITLE_DRAG_TRACKER.with(|t| {
+            t.borrow_mut()
+                .on_move(wid, e.position, e.pressed_button == Some(MouseButton::Left))
+        });
+        if outcome == TitleDragOutcome::StartMove {
+            window.start_window_move();
+        }
+    })
+    .on_mouse_up(MouseButton::Left, |_, window, _| {
+        let wid = window.window_handle().window_id();
+        TITLE_DRAG_TRACKER.with(|t| t.borrow_mut().clear(wid));
+    })
+    .on_mouse_up_out(MouseButton::Left, |_, window, _| {
+        let wid = window.window_handle().window_id();
+        TITLE_DRAG_TRACKER.with(|t| t.borrow_mut().clear(wid));
+    })
+    .on_mouse_down_out(|_, window, _| {
+        let wid = window.window_handle().window_id();
+        TITLE_DRAG_TRACKER.with(|t| t.borrow_mut().clear(wid));
+    })
+}
+
 /// Configures a div as a window titlebar drag area.
 /// On Windows, registers it as a native caption drag area.
-/// On Linux (CSD), starts window dragging on left mouse press, toggles maximized state
-/// on double click, and shows the native window menu on right click.
+/// On Linux (CSD) and macOS (with `app_owns_titlebar_drag: true`), delays `start_window_move()`
+/// until the pointer moves past `TITLE_DRAG_THRESHOLD_PX` so double-clicking empty titlebar space
+/// toggles zoom/maximize reliably while tab dragging stays isolated from window dragging.
 pub(crate) fn apply_title_drag(div: Div, window: &Window) -> Div {
     #[cfg(target_os = "windows")]
     {
@@ -1572,14 +1861,7 @@ pub(crate) fn apply_title_drag(div: Div, window: &Window) -> Div {
     #[cfg(any(target_os = "linux", target_os = "freebsd"))]
     {
         if matches!(window.window_decorations(), Decorations::Client { .. }) {
-            div.on_mouse_down(MouseButton::Left, |e, window, _| {
-                if e.click_count == 2 {
-                    window.zoom_window();
-                } else {
-                    window.start_window_move();
-                }
-            })
-            .on_mouse_down(MouseButton::Right, |e, window, _| {
+            attach_deferred_title_drag(div, |w| w.zoom_window()).on_mouse_down(MouseButton::Right, |e, window, _| {
                 window.show_window_menu(e.position);
             })
         } else {
@@ -1588,14 +1870,11 @@ pub(crate) fn apply_title_drag(div: Div, window: &Window) -> Div {
     }
     #[cfg(target_os = "macos")]
     {
-        // The title row is drawn by the app (the system's title bar is transparent): a double click does what the
-        // system's setting says (System Settings > Desktop & Dock > "Double-click a window's title bar to"), zoom by default.
+        // The title row is drawn by the app (`app_owns_titlebar_drag: true`): double-clicking empty
+        // space performs the system titlebar action (zoom by default), and dragging past the threshold
+        // starts a native window move without interfering with in-titlebar tab drag reordering.
         let _ = window;
-        div.on_mouse_down(MouseButton::Left, |e, window, _| {
-            if e.click_count == 2 {
-                window.titlebar_double_click();
-            }
-        })
+        attach_deferred_title_drag(div, |w| w.titlebar_double_click())
     }
     #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "freebsd", target_os = "macos")))]
     {
@@ -1706,6 +1985,9 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
     // Minimize button (―)
     let min_btn = div()
         .id("window-control-minimize")
+        .role(gpui_kit::Role::Button)
+        .aria_label(crate::i18n::text("_shell.minimize"))
+        .accessibility_id("window-control-minimize")
         .w(px(46.))
         .h(px(36.))
         .flex()
@@ -1727,6 +2009,9 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
     let max_tip = if is_maximized { "_shell.restore" } else { "_shell.maximize" };
     let max_btn = div()
         .id("window-control-maximize")
+        .role(gpui_kit::Role::Button)
+        .aria_label(crate::i18n::text(max_tip))
+        .accessibility_id("window-control-maximize")
         .w(px(46.))
         .h(px(36.))
         .flex()
@@ -1747,6 +2032,9 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
     let editor = editor.clone();
     let close_btn = div()
         .id("window-control-close")
+        .role(gpui_kit::Role::Button)
+        .aria_label(crate::i18n::text("_shell.close"))
+        .accessibility_id("window-control-close")
         .w(px(46.))
         .h(px(36.))
         .flex()
@@ -1761,7 +2049,7 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
             // Use the same save guard as its native close button and Alt+F4.
             let _ = editor.update(cx, |editor, cx| {
                 if editor.window_should_close(window, cx) {
-                    crate::app::close_editor_window(editor.has_document, window, cx);
+                    crate::app::close_editor_window(editor.has_document, editor.last_visible_window_state, window, cx);
                 }
             });
         })
@@ -1800,7 +2088,7 @@ impl BaseEditor {
         crate::commands::fill_home_commands(&mut menus, || {
             // The buttons as the formats make them (not as the user's order of them): the commands are the same either way.
             let mut tools = self.toolbar_items_default();
-            tools.extend(crate::format::with_format!(self, menu_buttons(self)));
+            tools.extend(self.materialize_lazy_toolbar_items(crate::format::with_format!(self, menu_buttons(self))));
             tools
         });
         // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
@@ -1838,24 +2126,50 @@ impl BaseEditor {
         menus
     }
 
-    /// The toolbar's parts, in order: the left part (the shared buttons with the format's own among them), and the
-    /// format's right half for what is selected.
-    pub fn toolbar_items(&self) -> Vec<ToolItem> {
-        let items = self.toolbar_items_default();
+    /// Materialize any `#392 H4` lazy menus on `items` for callers that inspect `menu` directly (`commands.rs`, scenarios, keyboard toolbar).
+    fn materialize_lazy_toolbar_items(&self, items: Vec<ToolItem>) -> Vec<ToolItem> {
+        items
+            .into_iter()
+            .map(|item| match item {
+                ToolItem::Button(mut b) => {
+                    if let Some(lazy) = b.menu_lazy.take() {
+                        b.menu = Some(lazy(self));
+                        if b.remember_choice && b.wants_remembered_choice() {
+                            let id = b.id;
+                            b = b.last_used(self, id, |i| i.handler.is_some(), |_| false, false);
+                        }
+                    }
+                    ToolItem::Button(b)
+                }
+                ToolItem::LazySelect { id, value, width, tooltip, menu, disabled } => {
+                    ToolItem::Select { id, value, width, tooltip, menu: menu(self), disabled }
+                }
+                other => other,
+            })
+            .collect()
+    }
+
+    /// Toolbar items for `render_toolbar` without forcing lazy menus until a button/dropdown is clicked (#392 H4).
+    fn toolbar_items_for_render(&self) -> Vec<ToolItem> {
+        let items = self.toolbar_items_default_raw();
         let scene = with_format!(self, toolbar_scene(self));
         crate::toolbar_layout::record(self.format_info().extension, scene, &items);
         if scene.is_empty() {
             return items;
         }
-        // The order the user saved for this scene (ツール > 設定… > ツールバーのカスタマイズ); none saved: the buttons as they are.
         let Some(layout) = crate::toolbar_layout::saved(self.format_info().extension, scene) else { return items };
         let menus = layout.iter().any(|k| k.contains(':')).then(|| self.menus());
         crate::toolbar_layout::apply(items, &layout, menus.as_ref())
     }
 
-    /// The toolbar's buttons as the shell and the format make them for what is selected, whatever order the user saved
-    /// (`toolbar_items` is these in that order).
-    pub fn toolbar_items_default(&self) -> Vec<ToolItem> {
+    /// The toolbar's parts, in order: the left part (the shared buttons with the format's own among them), and the
+    /// format's right half for what is selected.
+    pub fn toolbar_items(&self) -> Vec<ToolItem> {
+        let items = self.toolbar_items_for_render();
+        self.materialize_lazy_toolbar_items(items)
+    }
+
+    fn toolbar_items_default_raw(&self) -> Vec<ToolItem> {
         let mut items = crate::chrome_defaults::toolbar_left(self);
         let right = with_format!(self, toolbar_right(self));
         if !right.is_empty() {
@@ -1871,9 +2185,40 @@ impl BaseEditor {
                     let id = b.id;
                     ToolItem::Button(b.last_used(self, id, |i| i.handler.is_some(), |_| false, false))
                 }
+                ToolItem::Button(mut b) if b.menu_lazy.is_some() && b.remember_choice && !b.hidden && b.quick.is_none() => {
+                    let id = b.id;
+                    let lazy = b.menu_lazy.clone().unwrap();
+                    let remembered = self.last_choices.get(id).cloned();
+                    b.menu_lazy = Some(Rc::new(move |e| {
+                        let mut entries = lazy(e);
+                        wrap_remembered_choice_entries(&mut entries, id, |item| item.handler.is_some());
+                        entries
+                    }));
+                    if let Some(last_key) = remembered {
+                        let lazy_click = b.menu_lazy.clone().unwrap();
+                        b.quick = Some(Rc::new(move |e, w, cx| {
+                            let entries = lazy_click(e);
+                            let chosen = flatten_menu_entries(&entries)
+                                .into_iter()
+                                .find(|i| i.enabled() && format!("{}\t{}", i.id, i.label) == last_key)
+                                .and_then(|i| i.handler);
+                            if let Some(handler) = chosen {
+                                handler(e, w, cx);
+                            }
+                        }));
+                    }
+                    ToolItem::Button(b)
+                }
                 other => other,
             })
             .collect()
+    }
+
+    /// The toolbar's buttons as the shell and the format make them for what is selected, whatever order the user saved
+    /// (`toolbar_items` is these in that order).
+    pub fn toolbar_items_default(&self) -> Vec<ToolItem> {
+        let items = self.toolbar_items_default_raw();
+        self.materialize_lazy_toolbar_items(items)
     }
 
     /// The title row: the app's icon for the system menu (Windows), the
@@ -1885,7 +2230,7 @@ impl BaseEditor {
         let editor = cx.entity().downgrade();
         let controls = render_window_controls(window, &editor);
         let pr = if controls.is_some() { px(0.) } else { px(12.) };
-        let row = h_flex().h(px(ibis_office_base::touch_mode::control_size(36.))).flex_shrink_0().pl(px(TITLE_ROW_PADDING_LEFT)).pr(pr).gap(px(8.)).items_center().bg(rgb(APP_BG)).text_color(rgb(TEXT));
+        let row = h_flex().h(px(title_row_height())).flex_shrink_0().pl(px(TITLE_ROW_PADDING_LEFT)).pr(pr).gap(px(8.)).items_center().bg(rgb(APP_BG)).text_color(rgb(TEXT));
         if !self.has_document {
             // The start view: the app's logo (開く and 新規作成 are in the view).
             return row
@@ -1949,14 +2294,20 @@ impl BaseEditor {
                     )
                 });
             #[cfg(any(target_os = "macos", target_os = "windows"))]
-            let d = {
+            let d = if crate::mobile_os::is_mobile_os() {
+                d
+            } else {
                 let kind = self.kind();
                 let tip = self.format_info().office.open_key;
                 let can_open_in_office = self.has_file_on_disk();
+                let pressed = cx.theme().tokens.button_active;
                 let handler: Handler = Rc::new(|this: &mut BaseEditor, window, cx| this.open_in_office_action(window, cx));
                 d.child(
                     div()
                         .id("open-in-office")
+                        .role(gpui_kit::Role::Button)
+                        .aria_label(crate::i18n::text(tip))
+                        .accessibility_id("open-in-office")
                         .size(px(title_button_width()))
                         .flex()
                         .flex_none()
@@ -1966,7 +2317,7 @@ impl BaseEditor {
                         .when(can_open_in_office, |d| {
                             d.cursor_pointer()
                                 .hover(|s| s.bg(crate::palette::shade(0.27, 0.08)))
-                                .active(|s| s.bg(crate::palette::pressed()))
+                                .active(move |s| s.bg(pressed))
                                 .on_click(listener(&editor, &handler))
                         })
                         .when(!can_open_in_office, |d| d.opacity(0.4))
@@ -1976,10 +2327,11 @@ impl BaseEditor {
             };
             d
         };
+        let right_buttons = buttons(h_flex());
         // In the slide master view the slide show's button gives its place to the one that closes the view.
         let slideshow = with_format!(self, title_mode_button(self, &editor, self.slideshow_round(window)));
         #[cfg(target_os = "windows")]
-        let row = row.child(system_menu_icon());
+        let row = row.when(!crate::mobile_os::is_mobile_os(), |r| r.child(system_menu_icon()));
         // Where the file can be left for the start window (K0067): a ＜ and the format's icon, both of them the button; else the icon is a mark.
         let with_icon = !self.no_format_icon_beside_back(f32::from(window.viewport_size().width));
         #[cfg(not(target_arch = "wasm32"))]
@@ -2010,7 +2362,10 @@ impl BaseEditor {
                 _ => estimate,
             }
         };
-        let mobile_name = if crate::mobile_os::is_mobile_os() { self.file_name_menu_button(&editor, Some(name.clone()), Some(name_room)) } else { None };
+        // K0269 D1: title-bar mode switches strictly on logical width (`NARROW_LAYOUT_WIDTH` = 720 px), not OS.
+        // `< 720 px`: centered file-name tap button opening unified PopupMenu (tabs + file-name actions).
+        // `>= 720 px`: shared document tab bar across desktop, iPad/Android tablets, and wide Web.
+        let narrow_title = crate::narrow_layout::is_narrow(window);
         row.child(
             h_flex()
                 .child(title_button("undo", "undo", "_shell.undo-z", can_undo.then(|| -> Handler { Rc::new(|this: &mut BaseEditor, window, cx| this.undo(&crate::actions::Undo, window, cx)) }), &editor))
@@ -2019,8 +2374,6 @@ impl BaseEditor {
         )
             .children(slideshow)
             .child(
-                // The name in the middle (the drag area, with an empty strip at each side), and right of it the ▾ of the file name's menu
-                // (outside the drag area: a press there is the button's, not the window's move).
                 h_flex()
                     .relative()
                     .flex_1()
@@ -2028,26 +2381,35 @@ impl BaseEditor {
                     .h_full()
                     .items_center()
                     .child({ let geometry = self.title_name_geometry.clone(); canvas(|_, _, _| (), move |bounds, _, _, _| geometry.set((f32::from(bounds.left()), geometry.get().1))).absolute().inset_0() })
-                    .child(apply_title_drag(div().flex_1().h_full(), window))
-                    .child(match mobile_name {
-                        // The file name is the button of the file's menu (K0088): outside the drag area, where a press is the button's.
-                        Some(button) => h_flex().min_w_0().overflow_hidden().h_full().items_center().child(button).when(self.is_dirty(), |d| d.child(div().id("title-dirty-mark").text_size(px(12.)).ml(px(-2.)).text_color(rgb(ICON)).child("●"))).into_any_element(),
-                        None => apply_title_drag(h_flex().min_w_0().h_full().items_center(), window)
-                            .when(self.title_name_fits(f32::from(window.viewport_size().width)), |d| d.child({
-                                let name = div().id("title-file-name").h(px(ibis_office_base::touch_mode::control_size(24.))).flex().items_center().text_size(px(15.)).px(px(6.)).truncate().child(name);
-                                // The scenario tests (K0088) tap the name by where it is drawn.
-                                #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
-                                let name = crate::scenario::button_probe::observe_control(name, "title-file-name".into());
-                                name
-                            }))
-                            .when(self.is_dirty() && self.title_name_fits(f32::from(window.viewport_size().width)), |d| d.child(div().id("title-dirty-mark").text_size(px(12.)).ml(px(-2.)).text_color(rgb(ICON)).child("●")))
-                            .into_any_element(),
-                    })
-                    // (Batch 2 item 9: the ▾ is left out where there is no room for it, so that it never lies over the buttons at its right.)
-                    .children(self.file_name_menu(&editor).filter(|_| self.title_file_menu_fits(f32::from(window.viewport_size().width))))
-                    .child(apply_title_drag(div().flex_1().h_full(), window)),
+                    .child(if narrow_title {
+                        let button = self.narrow_title_file_name_button(&editor, name.clone(), Some(name_room), cx);
+                        h_flex()
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .items_center()
+                            .child(apply_title_drag(div().flex_1().h_full(), window))
+                            .child(
+                                h_flex()
+                                    .min_w_0()
+                                    .overflow_hidden()
+                                    .h_full()
+                                    .items_center()
+                                    .child(button)
+                                    .when(self.is_dirty(), |d| d.child(div().id("title-dirty-mark").text_size(px(12.)).ml(px(-2.)).text_color(rgb(ICON)).child("●"))),
+                            )
+                            .child(apply_title_drag(div().flex_1().h_full(), window))
+                            .into_any_element()
+                    } else {
+                        crate::chrome::tab_bar::render_document_tab_bar(
+                            self,
+                            true,
+                            window,
+                            cx,
+                        )
+                    }),
             )
-            .child(h_flex().relative().flex_none().child({ let geometry = self.title_name_geometry.clone(); canvas(|_, _, _| (), move |bounds, _, _, _| geometry.set((geometry.get().0, f32::from(bounds.left())))).absolute().inset_0() }).child(buttons(h_flex())))
+            .child(h_flex().relative().flex_none().child({ let geometry = self.title_name_geometry.clone(); canvas(|_, _, _| (), move |bounds, _, _, _| geometry.set((geometry.get().0, f32::from(bounds.left())))).absolute().inset_0() }).child(right_buttons))
             .children(self.embed_buttons(&editor))
             .children(controls)
             .into_any_element()
@@ -2086,14 +2448,6 @@ impl BaseEditor {
         let (hide_draw, hide_comments) = self.title_buttons_hidden(viewport);
         let shown = 2 - usize::from(hide_draw) - usize::from(hide_comments);
         viewport >= needed(shown) - self.title_format_buttons_hidden(viewport) as f32 * (title_button_width() + TITLE_ROW_GAP)
-    }
-
-    /// Whether the ▾ of the file's menu has its room in the title row: what the buttons need and the ▾ (14, and the row's gap), without the name (a window with no room for the name may still have it).
-    pub(crate) fn title_file_menu_fits(&self, viewport: f32) -> bool {
-        let needed = self.title_row_needs(viewport);
-        let (hide_draw, hide_comments) = self.title_buttons_hidden(viewport);
-        let shown = 2 - usize::from(hide_draw) - usize::from(hide_comments);
-        viewport >= needed(shown) - self.title_format_buttons_hidden(viewport) as f32 * (title_button_width() + TITLE_ROW_GAP) - TITLE_NAME_MIN_WIDTH + 14.0 + TITLE_ROW_GAP
     }
 
     /// What the title row needs for `buttons` of the two optional ones (the Draw and the comments buttons) and the name's least room, in pixels.
@@ -2193,15 +2547,6 @@ impl BaseEditor {
     /// The number of buttons the row makes room for (what the scenarios compare with the buttons drawn: #205 T18).
     pub fn quick_access_row_count(&self) -> usize {
         self.quick_access_count()
-    }
-
-    /// The ▾ of the file name's menu (the browser has it when a host gave `renameFile` or `getFileLocation`).
-    fn file_name_menu(&self, editor: &WeakEntity<BaseEditor>) -> Option<AnyElement> {
-        // iOS and Android (K0088): no ▾; the file name opens the menu (`title_row`).
-        if crate::mobile_os::is_mobile_os() {
-            return None;
-        }
-        self.file_name_menu_button(editor, None, None)
     }
 
     /// The browser version has no password dialog (`shell/password_window.rs`).
@@ -2305,7 +2650,7 @@ impl BaseEditor {
     /// buttons that do not fit folded into ︙, and ^ to hide the menus.
     pub(crate) fn render_toolbar(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let editor = cx.entity().downgrade();
-        let mut items = self.toolbar_items();
+        let mut items = self.toolbar_items_for_render();
         items.retain(|item| !matches!(item, ToolItem::Button(b) if b.hidden));
         // On Windows, and on Linux where the window's buttons are drawn here
         // (CSD), with the menus hidden, the toolbar is the title row: between
@@ -2371,7 +2716,7 @@ impl BaseEditor {
         let gap = if in_title_row { apply_title_drag(div().flex_1().h_full(), window) } else { div().flex_1() };
         let toolbar_bounds = self.toolbar_bounds.clone();
         // K0133 item 6: with fingers the row is the buttons' and fields' height and a margin of 2 above and below (it was 36 for buttons and fields of 40: they were cut off); in the title row it is the row's.
-        let bar_height = if in_title_row { ibis_office_base::touch_mode::control_size(36.) } else { toolbar_row_height() };
+        let bar_height = if in_title_row { title_row_height() } else { toolbar_row_height() };
         let bar = h_flex()
             .relative()
             .h(px(bar_height))
@@ -2459,8 +2804,11 @@ impl BaseEditor {
             });
         }
         if !self.dialog.active { self.dialog.bounds = None; }
-        // Whether the right pane was on screen in the last frame: a modal dialog of the shell leaves it as it was (`panel_kept_behind_dialog`).
+        // Whether the right pane was on screen in the last frame: a modal dialog leaves it as it was (`panel_kept_behind_dialog`).
         let pane_was_shown = self.right_pane.shown;
+        // A modal/modeless dialog was open on its own (no right pane behind it): if it closes without calling `close_dialog`,
+        // close `sidebar_open` rather than falling back to the format's default right pane (#211).
+        let was_standalone_dialog = self.dialog.active && !pane_was_shown;
         self.dialog.overlay = None;
         self.dialog.extra_child = false;
         self.dialog.active = false;
@@ -2482,24 +2830,27 @@ impl BaseEditor {
         super::scenario::button_probe::input_scope(true);
         // A workbook's fields pane follows the current cell into a pivot table and back out, closed or not (xlsx/pivot_pane.rs).
         with_format!(self, sidebar_sync(self, window, cx));
-        // The right pane closed (its button, its ×): the AIアシスタント goes with it.
-        if !self.sidebar_open && self.ai_panel.is_some() {
-            self.ai_panel = None;
+        // When the right pane is closed, keep the right-pane stack empty while still allowing modal/modeless dialogs to open (K0247/K0251).
+        if !self.sidebar_open {
+            if self.ai_panel.is_some() {
+                self.ai_panel = None;
+            }
+            self.clear_right_pane_stack();
         }
-        let panel = if self.sidebar_open || !on_request {
-            self.choose_dialog_panel(window, cx)
-        } else {
-            None
-        };
+        let panel = self.choose_dialog_panel(was_standalone_dialog, window, cx);
         #[cfg(all(feature="scenarios",any(target_os="macos",target_os="linux",windows)))]
         super::scenario::button_probe::input_scope(false);
         // No dialog is open any more: a parent that was kept behind a child has nothing to come back to.
         if panel.is_none() && !self.dialog.stacked {
             self.dialog.parent = None;
         }
+        let mode = PANEL_MODE.with(|mode| mode.get());
+        let is_dialog_mode = panel.is_some() && mode != super::dialog::DialogMode::Sidebar;
         let has_content = panel.is_some() || !tabs_of.is_empty();
-        self.right_pane = RightPane { available: on_request || panel.is_some(), shown: self.sidebar_open && has_content };
-        if !self.right_pane.shown {
+        // Hidden, the pane still has what was open in it: the button shows it again (a docx has nothing else to show).
+        let kept = !self.sidebar_open && !self.collect_right_pane_active().is_empty();
+        self.right_pane = RightPane { available: on_request || kept || panel.is_some(), shown: self.sidebar_open && has_content };
+        if !is_dialog_mode && !self.right_pane.shown {
             self.dialog.form_controls.clear();self.dialog.submit_handler=None;self.dialog.has_submit_action=false;
             return None;
         }
@@ -2512,9 +2863,9 @@ impl BaseEditor {
         LAST_SIDEBAR_TITLE.with(|title| *title.borrow_mut() = panel::panel_title(&panel.title).to_string());
         let mut footer = SIDEBAR_FOOTER.with(|cell| cell.borrow_mut().take());
         let mut header = take_panel_header();
-        let pinned = take_panel_pinned();
-        let title_actions = take_panel_title_actions();
-        let mode = PANEL_MODE.with(|mode| mode.get());
+        let mut pinned = take_panel_pinned();
+        let mut title_actions = take_panel_title_actions();
+        let mut panel_fill = PANEL_FILL.with(|f| f.replace(false));
         self.dialog.key = PANEL_KEY.with(|key| key.get());
         // The chain gives the parent's own dialog again: the child is gone (its state ended: OK, Cancel, Escape), so the parent is the open dialog, as it was (K0134).
         if !self.dialog.stacked && self.dialog.key.is_some() && self.dialog.parent.as_ref().is_some_and(|p| p.key == self.dialog.key) {
@@ -2528,6 +2879,9 @@ impl BaseEditor {
             let background = with_format!(self, dialog_background_panel(self, child_key, cx)).or_else(|| self.panel_kept_behind_dialog(child_key, pane_was_shown, window, cx));
             let background_footer = SIDEBAR_FOOTER.with(|cell| cell.borrow_mut().take());
             let background_header = take_panel_header();
+            let background_pinned = take_panel_pinned();
+            let background_title_actions = take_panel_title_actions();
+            let background_fill = PANEL_FILL.with(|f| f.replace(false));
             self.dialog.key = child_key;
             // A dialog opened from another dialog (the rule editor over the conditional formatting manager): the parent stays. A parent can be a child itself (the paragraph dialog under the tabs
             // under the tab stop editor): the chain is kept whole, the parent is drawn (K0134).
@@ -2547,12 +2901,20 @@ impl BaseEditor {
                 below.push(key);
                 // The dialogs the settings dialog opens (K0134) have the settings dialog behind them; the format's own children are asked of the format.
                 let shell_parent = if key == crate::ai::settings_page::DIALOG_KEY || key == crate::toolbar_customize::DIALOG_KEY || key == "color_picker_dialog" || key == "cmyk_profile_dialog" || key == "host_file_dialog" { self.parent_panel_without(&below, window, cx) } else { None };
-                let view = shell_parent.or_else(|| with_format!(self, dialog_parent_panel(self, Some(key), cx))).map(|p| (p, SIDEBAR_FOOTER.with(|cell| cell.borrow_mut().take()), take_panel_header()));
+                let view = shell_parent.or_else(|| with_format!(self, dialog_parent_panel(self, Some(key), cx))).map(|p| {
+                    let f = SIDEBAR_FOOTER.with(|cell| cell.borrow_mut().take());
+                    let h = take_panel_header();
+                    let ta = take_panel_title_actions();
+                    let _ = take_panel_pinned();
+                    let _ = PANEL_FILL.with(|fl| fl.replace(false));
+                    (p, f, h, ta)
+                });
                 parent_views.push(view);
                 key_below = state.key;
             }
             self.dialog.key = child_key;
             set_panel_header(header.take());
+            set_panel_title_actions(std::mem::take(&mut title_actions));
             let child_overlay = self.render_dialog(panel, footer, mode, window, cx);
             let mut overlays = Vec::new();
             #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
@@ -2563,11 +2925,12 @@ impl BaseEditor {
                 *drawn.borrow_mut() = keys;
             });
             for (state, view) in chain.iter_mut().zip(parent_views).rev() {
-                let Some((parent_panel, parent_footer, parent_header)) = view else { continue };
+                let Some((parent_panel, parent_footer, parent_header, parent_title_actions)) = view else { continue };
                 let mut parent_state = std::mem::take(state);
                 parent_state.inert = true;
                 std::mem::swap(&mut self.dialog, &mut parent_state);
                 set_panel_header(parent_header);
+                set_panel_title_actions(parent_title_actions);
                 let parent_overlay = self.render_dialog(parent_panel, parent_footer, super::dialog::DialogMode::Modal, window, cx);
                 std::mem::swap(&mut self.dialog, &mut parent_state);
                 parent_state.inert = false;
@@ -2594,6 +2957,12 @@ impl BaseEditor {
                 panel = background;
                 footer = background_footer;
                 header = background_header;
+                pinned = background_pinned;
+                title_actions = background_title_actions;
+                panel_fill = background_fill;
+                self.right_pane.shown = true;
+                #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+                LAST_SIDEBAR_TITLE.with(|title| *title.borrow_mut() = panel::panel_title(&panel.title).to_string());
                 PANEL_MODE.with(|mode| mode.set(super::dialog::DialogMode::Sidebar));
                 PANEL_KEY.with(|key| key.set(None));
             } else {
@@ -2616,6 +2985,7 @@ impl BaseEditor {
             let footer = match extra.held {
                 Some(held) => {
                     set_panel_header(held.header);
+                    set_panel_title_actions(held.title_actions);
                     held.footer
                 }
                 None if extra.footer_from_sidebar => take_sidebar_footer(),
@@ -2680,13 +3050,7 @@ impl BaseEditor {
                     .on_click(listener(&editor, &handler))
             }))
         });
-        let close: Handler = Rc::new(|this: &mut BaseEditor, window, cx| {
-            if !this.dialog_is_modal() {
-                this.sidebar_open = false;
-                cx.notify();
-                window.refresh();
-            }
-        });
+        let close: Handler = Rc::new(|this: &mut BaseEditor, window, cx| this.close_right_pane(window, cx));
         let sidebar_scroll = self.sidebar_scroll.clone();
         // K0228: the pane is one place for the keyboard: Tab goes round its parts (`FocusTrapElement`), a press on its blank has the keys, Escape gives them back to the document (`pane_escape`).
         let pane_focus = self.pane_focus.get_or_insert_with(|| cx.focus_handle()).clone();
@@ -2696,6 +3060,7 @@ impl BaseEditor {
             v_flex()
                 .relative()
                 .w(px(sidebar_width))
+                .max_w_full()
                 .h_full()
                 .flex_shrink_0()
                 .bg(crate::palette::white())
@@ -2707,14 +3072,15 @@ impl BaseEditor {
                         .h(px(52.))
                         .pl(px(18.))
                         .pr(px(10.))
+                        .gap(px(4.))
                         .items_center()
                         .justify_between()
-                        .child(div().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(rgb(TEXT)).child(panel::panel_title(&panel.title)))
-                        .child(h_flex().items_center().gap(px(2.)).children(title_actions).child(panel_close_button(&editor, PanelPlace::RightPane, Some(close)))),
+                        .child(div().flex_1().min_w_0().truncate().text_size(px(16.)).font_weight(FontWeight::MEDIUM).text_color(rgb(TEXT)).child(panel::panel_title(&panel.title)))
+                        .child(h_flex().flex_none().items_center().gap(px(2.)).children(title_actions).child(panel_close_button(&editor, PanelPlace::RightPane, Some(close)))),
                 )
                 .children(tabs)
                 .children(header.map(panel::panel_header_host))
-                .child(panel::panel_contents(panel.body,pinned,footer,sidebar_scroll,self.sidebar_layout.clone(),editor.clone(),PANEL_FILL.with(|f| f.replace(false))))
+                .child(panel::panel_contents(panel.body, pinned, footer, sidebar_scroll, self.sidebar_layout.clone(), editor.clone(), panel_fill))
                 .child(sidebar_width_handle(drag_editor, self.splitter_mark(), cx))
                 .when(pane_blocked, |d| d.child(div().absolute().inset_0().occlude()
                     .on_mouse_down(MouseButton::Left, |_,_,cx| cx.stop_propagation())
@@ -2724,6 +3090,31 @@ impl BaseEditor {
                 .focus_trap("sidebar-pane", &pane_focus)
                 .into_any_element(),
         )
+    }
+    /// Close the active right-pane panel from its shared top-right × button (K0229 / K0251):
+    /// pops the front panel from the right-pane stack so any panel pushed behind it (such as AI assistant or Mail Merge) returns; closes the right pane when the stack becomes empty.
+    pub fn close_right_pane(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.dialog_is_modal() {
+            if let Some(top) = self.right_pane_stack.pop() {
+                self.right_pane_prev_active.retain(|&k| k != top);
+                if top == AI_PANE_KEY {
+                    self.ai_panel = None;
+                } else if top == RULER_PANE_KEY {
+                    self.ruler_settings_open = false;
+                } else {
+                    with_format!(self, close_right_pane_panel(self, top, window, cx));
+                }
+                if self.right_pane_stack.is_empty() {
+                    self.sidebar_open = false;
+                } else {
+                    self.sidebar_open = true;
+                }
+            } else {
+                self.sidebar_open = false;
+            }
+            cx.notify();
+            window.refresh();
+        }
     }
 }
 
@@ -2796,6 +3187,10 @@ pub const TOOLBAR_ICON_SIZE: f32 = 20.;
 pub fn button_height() -> f32 {
     ibis_office_base::touch_mode::control_height(BUTTON_HEIGHT)
 }
+/// The height of the title row: 36 with a mouse; scaled by `touch_mode::control_size` with fingers (`K0267` / `b3_01_10_11` single source).
+pub(crate) fn title_row_height() -> f32 {
+    ibis_office_base::touch_mode::control_size(36.)
+}
 /// The height of the toolbar's row (the pill) now (K0133 item 6): 36 with a mouse; with fingers a finger's button and a margin of 2 above and 2 below it.
 pub fn toolbar_row_height() -> f32 {
     ibis_office_base::touch_mode::toolbar_height(36.0)
@@ -2813,7 +3208,7 @@ pub(crate) fn title_button_width() -> f32 {
     ibis_office_base::touch_mode::control_size(TITLE_BUTTON_WIDTH)
 }
 
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 pub enum ActionButtonKind { Primary, #[default] Normal, Destructive }
 #[derive(Clone, Copy, Default)]
 pub(crate) struct ActionButtonStyle { pub kind: ActionButtonKind }
@@ -2823,7 +3218,7 @@ impl ActionButtonStyle {
             ActionButtonKind::Primary => button.primary(),
             ActionButtonKind::Normal => button,
             ActionButtonKind::Destructive => button.custom(gpui_kit::component::button::ButtonCustomVariant::new(cx.expect("destructive style requires application context"))
-                .color(rgb(0xd93025).into()).foreground(rgb(0xd93025).into()).hover(cx.unwrap().theme().button_hover).active(cx.unwrap().theme().button_active))
+                .color(rgb(0xd93025).into()).foreground(rgb(0xd93025).into()).hover(cx.unwrap().theme().button_hover).active(cx.unwrap().theme().tokens.button_active.color))
                 .border_1().bg(rgb(0xffffff)).text_color(rgb(0xd93025)).border_color(rgb(0xd93025)),
         }
     }
@@ -2837,6 +3232,21 @@ pub(crate) fn styled_action_button(id: impl Into<ElementId>, style: ActionButton
     button
 }
 pub fn action_button(id: impl Into<ElementId>) -> Button { styled_action_button(id, ActionButtonStyle::default(),None) }
+/// An action button whose label wraps onto multiple lines when its column is narrower than one line (K0238 RN10).
+/// Keeps the standard button height as a minimum so one-line labels render identically to [`action_button`].
+pub fn wrapping_action_button(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Button {
+    let label = label.into();
+    let h = button_height();
+    styled_action_button(id, ActionButtonStyle::default(), None)
+        .h_auto()
+        .min_h(px(h))
+        .max_h(px(h * 4.))
+        .py(px(4.))
+        .max_w_full()
+        .flex_shrink(1.)
+        .accessibility_label(label.clone())
+        .child(div().min_w_0().max_w_full().whitespace_normal().text_center().child(label))
+}
 pub fn primary_button(id: impl Into<ElementId>) -> Button { styled_action_button(id, ActionButtonStyle {kind:ActionButtonKind::Primary},None) }
 pub fn destructive_button(id: impl Into<ElementId>, cx: &App) -> Button { styled_action_button(id, ActionButtonStyle {kind:ActionButtonKind::Destructive},Some(cx)) }
 
@@ -2877,6 +3287,7 @@ pub fn guard_disabled_button(button: Button, disabled: bool) -> AnyElement {
 
 pub fn dialog_cancel_definition(cx: &Context<BaseEditor>) -> ActionDefinition {
     ActionDefinition::new("dialog-cancel", crate::i18n::text("_shell.cancel"), ActionButtonKind::Normal)
+        .mark_cancel()
         .on_click(cx.listener(|this, _, window, cx| this.close_dialog(window, cx)))
 }
 pub fn dialog_close_definition(cx: &Context<BaseEditor>) -> ActionDefinition {
@@ -2988,32 +3399,53 @@ fn title_button_face(id: &'static str, face: AnyElement, tooltip: &'static str, 
     title_button_face_text(id, face, crate::i18n::text(tooltip), handler, editor)
 }
 
+#[derive(IntoElement)]
+struct TitleButton {
+    id: &'static str,
+    face: AnyElement,
+    tooltip: SharedString,
+    handler: Option<Handler>,
+    editor: WeakEntity<BaseEditor>,
+}
+
+impl RenderOnce for TitleButton {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let enabled = self.handler.is_some();
+        let pressed = cx.theme().tokens.button_active;
+        let tooltip = self.tooltip;
+        let id = self.id;
+        // The tooltip's words are part of the element's id: a tooltip already showing under the pointer keeps the words it was built with
+        // (the pointer stays on the button when it is pressed), so a toggle (ノートを表示 / 非表示) would show the opposite of what it
+        // does now. Another word is another element: the old tooltip goes, the new one is built on the next move.
+        let button = div()
+            .id(ElementId::NamedChild(std::sync::Arc::new(id.into()), tooltip.clone()))
+            .role(gpui_kit::Role::Button)
+            .aria_label(tooltip.clone())
+            .accessibility_id(id)
+            .size(px(title_button_width()))
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .rounded_full()
+            .when(enabled, |d| d.cursor_pointer().hover(|s| s.bg(crate::palette::shade(0.27, 0.08))).active(move |s| s.bg(pressed)))
+            .child(self.face)
+            .when_some(self.handler, |d, h| {
+                let guarded: Handler = Rc::new(move |this, window, cx| {
+                    if !this.dialog_is_modal() { h(this, window, cx); }
+                });
+                d.on_click(listener(&self.editor, &guarded))
+            })
+            .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tooltip.clone()).build(window, cx));
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let button = super::scenario::button_probe::observe_control(button, id.into());
+        button
+    }
+}
+
 /// A round title-row button whose tooltip is words already said (the quick access toolbar's: the name the list of the command shows, the menu item's own label).
 fn title_button_face_text(id: &'static str, face: AnyElement, tooltip: SharedString, handler: Option<Handler>, editor: &WeakEntity<BaseEditor>) -> AnyElement {
-    let enabled = handler.is_some();
-    // The tooltip's words are part of the element's id: a tooltip already showing under the pointer keeps the words it was built with
-    // (the pointer stays on the button when it is pressed), so a toggle (ノートを表示 / 非表示) would show the opposite of what it
-    // does now. Another word is another element: the old tooltip goes, the new one is built on the next move.
-    let button = div()
-        .id(ElementId::NamedChild(std::sync::Arc::new(id.into()), tooltip.clone()))
-        .size(px(title_button_width()))
-        .flex()
-        .flex_none()
-        .items_center()
-        .justify_center()
-        .rounded_full()
-        .when(enabled, |d| d.cursor_pointer().hover(|s| s.bg(crate::palette::shade(0.27, 0.08))).active(|s| s.bg(crate::palette::pressed())))
-        .child(face)
-        .when_some(handler, |d, h| {
-            let guarded: Handler = Rc::new(move |this, window, cx| {
-                if !this.dialog_is_modal() { h(this, window, cx); }
-            });
-            d.on_click(listener(editor, &guarded))
-        })
-        .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tooltip.clone()).build(window, cx));
-    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
-    let button = super::scenario::button_probe::observe_control(button, id.into());
-    button.into_any_element()
+    TitleButton { id, face, tooltip, handler, editor: editor.clone() }.into_any_element()
 }
 
 /// A round icon button of the title row is this wide (`title_button`), a window control (minimize, maximize, close) this wide.
@@ -3032,7 +3464,7 @@ pub(crate) fn font_size_candidate_label(pt: f32) -> String {
     if (pt - pt.round()).abs() < 1e-4 {
         format!("{}", pt.round() as i32)
     } else {
-        format!("{pt:.1}")
+        number_text(format!("{pt:.1}"))
     }
 }
 
@@ -3114,6 +3546,19 @@ pub(crate) fn tool_item(item: &ToolItem, index: usize, editor: &WeakEntity<BaseE
                 button.into_any_element()
             }
         }
+        ToolItem::LazySelect { id, value, width, tooltip, menu, disabled } => {
+            let enabled = !disabled;
+            let is_font = *id == "font";
+            let label = if is_font { crate::i18n::font_label(value) } else { value.clone() };
+            let button = probed(dropdown_button(SharedString::from(format!("{id}-{index}")), label), SharedString::from(format!("{id}-{index}")))
+                .h(px(button_height())).w(px(*width)).tooltip(crate::i18n::text(tooltip)).disabled(!enabled);
+            if enabled {
+                if is_font { FontDropdown::new_lazy(id, value, menu.clone(), index, editor).button(button).into_any_element() }
+                else { Dropdown::with_button_lazy(id, button, menu.clone(), false, index, editor).into_any_element() }
+            } else {
+                button.into_any_element()
+            }
+        }
         ToolItem::FontSize { value, smaller, larger, disabled } => font_size::FontSizeControl {search:false,value:value.clone(),smaller:smaller.clone(),larger:larger.clone(),index,editor:editor.clone(),target:font_size::TOOLBAR_FONT_SIZE,disabled:*disabled}.into_any_element(),
     }
 }
@@ -3154,10 +3599,16 @@ fn tool_button(b: &ToolButton, index: usize, editor: &WeakEntity<BaseEditor>) ->
             }
         })
         .when_some(b.text.clone(), |d, text| d.child(div().px(px(3.)).text_size(px(14.)).text_color(if enabled { rgb(TEXT).into() } else { disabled_color() }).child(crate::i18n::text(&text))))
-        .when(b.menu.is_some() && b.id != "menu-search", |d| d.child(div().ml(px(-2.)).child(icon("arrow_drop_down", 16.0, color))));
+        .when(b.has_menu() && b.id != "menu-search", |d| d.child(div().ml(px(-2.)).child(icon("arrow_drop_down", 16.0, color))));
+    let tool_tip = crate::i18n::text(&b.tooltip);
+    let tool_a11y = if !tool_tip.is_empty() {
+        Some(tool_tip.clone())
+    } else {
+        b.text.as_deref().map(crate::i18n::text).filter(|s| !s.is_empty())
+    };
     // A split button: the icon (what was last used is done at once) and the ▼ (the menu) are two buttons side by side,
     // each with its own hover and click.
-    if let (Some(menu), true) = (&b.menu, enabled && (b.left_action().is_some() || b.wants_remembered_choice())) {
+    if enabled && b.has_menu() && (b.left_action().is_some() || b.wants_remembered_choice() || (b.menu_lazy.is_some() && b.remember_choice && !b.hidden)) {
         let quick = b.left_action().cloned();
         let left = probed(Button::new(SharedString::from(format!("{}-{index}", b.id))), SharedString::from(format!("{}-{index}", b.id)))
             .ghost()
@@ -3167,7 +3618,9 @@ fn tool_button(b: &ToolButton, index: usize, editor: &WeakEntity<BaseEditor>) ->
             .px(px(3.))
             .rounded_l(px(4.))
             .rounded_r(px(0.))
-            .tooltip(crate::i18n::text(&b.tooltip))
+            .tooltip(tool_tip.clone())
+            .accessibility_id(b.id)
+            .when_some(tool_a11y.clone(), |btn, label| btn.accessibility_label(label))
             .selected(b.on)
             .child(
                 h_flex()
@@ -3178,17 +3631,24 @@ fn tool_button(b: &ToolButton, index: usize, editor: &WeakEntity<BaseEditor>) ->
                         None => d.child(icon(name, toolbar_icon_size(), color)),
                     })
                     .when_some(b.text.clone(), |d, text| d.child(div().px(px(3.)).text_size(px(14.)).text_color(rgb(TEXT)).child(crate::i18n::text(&text)))),
-            )
-            ;
+            );
         // The left half does the last choice; before one has been made it opens the same menu as the ▼.
-        let left = match &quick {
-            Some(quick) => left.on_click(listener(editor, quick)).into_any_element(),
-            None => {
+        let left = match (&quick, &b.menu, &b.menu_lazy) {
+            (Some(quick), _, _) => left.on_click(listener(editor, quick)).into_any_element(),
+            (None, Some(menu), _) => {
                 let (menu, editor) = (Rc::new(menu.clone()), editor.clone());
                 left.dropdown_menu(move |m, w, cx| fill_menu(m.min_w(px(220.)), &menu, &editor, w, cx)).into_any_element()
             }
+            (None, None, Some(lazy)) => {
+                let (lazy, editor) = (lazy.clone(), editor.clone());
+                left.dropdown_menu(move |m, w, cx| {
+                    let entries = editor.upgrade().map(|e| lazy(e.read(cx))).unwrap_or_default();
+                    fill_menu(m.min_w(px(220.)), &entries, &editor, w, cx)
+                })
+                .into_any_element()
+            }
+            _ => left.into_any_element(),
         };
-        let (menu, editor) = (Rc::new(menu.clone()), editor.clone());
         let right = probed(action_button(SharedString::from(format!("{}-{index}-menu", b.id))), SharedString::from(format!("{}-{index}-menu", b.id)))
             .ghost()
             .xsmall()
@@ -3197,9 +3657,34 @@ fn tool_button(b: &ToolButton, index: usize, editor: &WeakEntity<BaseEditor>) ->
             .px(px(0.))
             .rounded_r(px(4.))
             .rounded_l(px(0.))
-            .tooltip(crate::i18n::text(&b.tooltip))
+            .tooltip(tool_tip.clone())
+            .accessibility_id(SharedString::from(format!("{}-menu", b.id)))
+            .when_some(tool_a11y.clone(), |btn, label| btn.accessibility_label(label))
             .child(icon("arrow_drop_down", 16.0, color));
-        let right=if menu.iter().any(|e|matches!(e,MenuEntry::Palette(_))){ColorPaletteDropdown::from_palette(b.id,right,(*menu).clone(),&editor).into_any_element()}else{right.dropdown_menu(move|m,w,cx|fill_menu(m,&menu,&editor,w,cx)).into_any_element()};
+        let right = match (&b.menu, &b.menu_lazy) {
+            (Some(menu), _) => {
+                let (menu, editor) = (Rc::new(menu.clone()), editor.clone());
+                if menu.iter().any(|e| matches!(e, MenuEntry::Palette(_))) {
+                    ColorPaletteDropdown::from_palette(b.id, right, (*menu).clone(), &editor).into_any_element()
+                } else {
+                    right.dropdown_menu(move |m, w, cx| fill_menu(m, &menu, &editor, w, cx)).into_any_element()
+                }
+            }
+            (None, Some(lazy)) => {
+                let (lazy, editor) = (lazy.clone(), editor.clone());
+                if b.is_palette {
+                    ColorPaletteDropdown::from_palette_lazy(b.id, right, lazy, &editor).into_any_element()
+                } else {
+                    right
+                        .dropdown_menu(move |m, w, cx| {
+                            let entries = editor.upgrade().map(|e| lazy(e.read(cx))).unwrap_or_default();
+                            fill_menu(m, &entries, &editor, w, cx)
+                        })
+                        .into_any_element()
+                }
+            }
+            _ => right.into_any_element(),
+        };
         return h_flex().items_center().child(left).child(right).into_any_element();
     }
     let button = probed(Button::new(SharedString::from(format!("{}-{index}", b.id))), SharedString::from(format!("{}-{index}", b.id)))
@@ -3208,7 +3693,9 @@ fn tool_button(b: &ToolButton, index: usize, editor: &WeakEntity<BaseEditor>) ->
         .h(px(button_height()))
         .min_w(px(button_height()))
         .px(px(3.))
-        .tooltip(crate::i18n::text(&b.tooltip))
+        .tooltip(tool_tip)
+        .accessibility_id(b.id)
+        .when_some(tool_a11y, |btn, label| btn.accessibility_label(label))
         .selected(b.on)
         .disabled(!enabled)
         .child(content);
@@ -3219,10 +3706,14 @@ fn tool_button(b: &ToolButton, index: usize, editor: &WeakEntity<BaseEditor>) ->
         SegmentRounding::Right => button.rounded_r(px(4.)).rounded_l(px(0.)),
     };
     if enabled && b.searchable {
-        return Dropdown::with_button(b.id, button, b.menu.clone().unwrap_or_default(), b.single_select, index, editor).into_any_element();
+        return if let Some(lazy) = b.menu_lazy.clone() {
+            Dropdown::with_button_lazy(b.id, button, lazy, b.single_select, index, editor).into_any_element()
+        } else {
+            Dropdown::with_button(b.id, button, b.menu.clone().unwrap_or_default(), b.single_select, index, editor).into_any_element()
+        };
     }
-    match (&b.menu, &b.handler) {
-        (Some(menu), _) if enabled => {
+    match (&b.menu, &b.menu_lazy, &b.handler) {
+        (Some(menu), _, _) if enabled => {
             let items=flatten_menu_entries(menu);
             if items.iter().any(|i|dropdown::is_font_item_id(i.id)) {
                 FontDropdown::new(b.id,"",menu.clone(),index,editor).button(button).into_any_element()
@@ -3233,8 +3724,41 @@ fn tool_button(b: &ToolButton, index: usize, editor: &WeakEntity<BaseEditor>) ->
                 button.dropdown_menu(move|m,w,cx|fill_menu(m.min_w(px(220.)),&menu,&editor,w,cx)).into_any_element()
             }
         }
-        (_, Some(handler)) if enabled => button.on_click(listener(editor, handler)).into_any_element(),
+        (None, Some(lazy), _) if enabled => {
+            let (lazy, editor) = (lazy.clone(), editor.clone());
+            button
+                .dropdown_menu(move |m, w, cx| {
+                    let entries = editor.upgrade().map(|e| lazy(e.read(cx))).unwrap_or_default();
+                    fill_menu(m.min_w(px(220.)), &entries, &editor, w, cx)
+                })
+                .into_any_element()
+        }
+        (_, _, Some(handler)) if enabled => button.on_click(listener(editor, handler)).into_any_element(),
         _ => button.into_any_element(),
+    }
+}
+
+fn remembered_choice_key(item: &MenuItem) -> String {
+    format!("{}\t{}", item.id, item.label)
+}
+
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
+fn wrap_remembered_choice_entries(entries: &mut [MenuEntry], id: &'static str, record: fn(&MenuItem) -> bool) {
+    for entry in entries {
+        match entry {
+            MenuEntry::Item(item) if record(item) => {
+                let k = remembered_choice_key(item);
+                let inner = item.handler.clone();
+                item.handler = inner.map(|inner| -> Handler {
+                    Rc::new(move |e, w, cx| {
+                        e.last_choices.insert(id, k.clone());
+                        inner(e, w, cx)
+                    })
+                });
+            }
+            MenuEntry::Submenu(sub) => wrap_remembered_choice_entries(&mut sub.items, id, record),
+            _ => {}
+        }
     }
 }
 
@@ -3389,7 +3913,7 @@ pub fn text_field(input: &Entity<gpui_kit::component::input::InputState>) -> Tex
 pub(crate) fn transient_text_field(input: &Entity<gpui_kit::component::input::InputState>) -> TextField {
     #[cfg(all(feature="scenarios",any(target_os="macos",target_os="linux",windows)))]
     super::scenario::button_probe::record_input(input);
-    TextField { input: input.clone(), clear: true, width: Some(FIELD_WIDTH), disabled: false, spinner: None, compact_spinner: false, width_like: None, unit: None, picker: None, trailing: None, select_on_focus: false, probe: None }
+    TextField { input: input.clone(), clear: true, width: Some(FIELD_WIDTH), disabled: false, spinner: None, compact_spinner: false, width_like: None, unit: None, picker: None, trailing: None, select_on_focus: true, grouped: false, probe: None }
 }
 
 type StepHandler = Rc<dyn Fn(&mut BaseEditor, f32, &mut Window, &mut Context<BaseEditor>)>;
@@ -3417,6 +3941,8 @@ pub struct TextField {
     picker: Option<FieldPathPicker>,
     trailing: Option<FieldTrailingIcon>,
     select_on_focus: bool,
+    /// The number of the field may have groups of three digits ([`Self::grouped_number`]).
+    grouped: bool,
     /// The name the scenarios read the field's box under (`button_probe::bounds`), for a field pressed or dragged by the mouse in a test.
     #[cfg_attr(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))), allow(dead_code))]
     probe: Option<&'static str>,
@@ -3435,7 +3961,7 @@ pub enum PathMode { File, Folder }
 struct FieldPathPicker {
     id: SharedString,
     mode: PathMode,
-    extensions: Vec<String>,
+    filters: Vec<gpui_kit::PathFilter>,
     editor: WeakEntity<BaseEditor>,
     selected: Rc<dyn Fn(&mut BaseEditor, std::path::PathBuf, &mut Window, &mut Context<BaseEditor>)>,
 }
@@ -3448,12 +3974,14 @@ impl TextField {
     }
 
     /// A path input with a standard Browse button; selection changes the draft only.
-    pub fn path_picker(mut self, id: impl Into<SharedString>, mode: PathMode, extensions: &[&str], cx: &Context<BaseEditor>, selected: impl Fn(&mut BaseEditor, std::path::PathBuf, &mut Window, &mut Context<BaseEditor>) + 'static) -> Self {
-        self.picker = Some(FieldPathPicker { id: id.into(), mode, extensions: extensions.iter().map(|s| s.to_string()).collect(), editor: cx.weak_entity(), selected: Rc::new(selected) }); self
+    pub fn path_picker(mut self, id: impl Into<SharedString>, mode: PathMode, filters: Vec<gpui_kit::PathFilter>, cx: &Context<BaseEditor>, selected: impl Fn(&mut BaseEditor, std::path::PathBuf, &mut Window, &mut Context<BaseEditor>) + 'static) -> Self {
+        self.picker = Some(FieldPathPicker { id: id.into(), mode, filters, editor: cx.weak_entity(), selected: Rc::new(selected) }); self
     }
-    /// All the text is selected when the field gets the focus by the keyboard or by `focus()` (the find panels' fields). A click that
-    /// gives the focus puts the caret where it was pressed. A number field (with `.spinner`) does this without the attribute.
+    /// All the text is selected when the field gets the focus by the keyboard or by `focus()` (default, K0169 R2). A click that
+    /// gives the focus puts the caret where it was pressed.
     pub fn select_on_focus(mut self) -> Self { self.select_on_focus = true; self }
+    /// Keep the caller's caret/selection when this field receives focus instead of selecting all text (e.g. K0211 R3 ruby text field).
+    pub fn no_select_on_focus(mut self) -> Self { self.select_on_focus = false; self }
     /// The scenarios read this field's box as `id` (`button_probe::bounds`); nothing in the application.
     pub fn probe(mut self, id: &'static str) -> Self { self.probe = Some(id); self }
     /// [`Self::unit`] when `on`.
@@ -3462,6 +3990,9 @@ impl TextField {
     /// A number field (with `.spinner`) is at least as wide as a field of `spec` with `unit_room` for its unit: the rows of a screen that
     /// share one width, one of which shows no unit (see [`spinner_field_width`]).
     pub fn width_like(mut self, spec: SpinnerSpec, unit_room: f32) -> Self { self.width_like = Some((spec, unit_room)); self }
+    /// The field is a number that is read with `ui_number::parse_grouped` (the scale of a chart's axis: `1,234` is 1234 in en-US), with ▲▼ or without: at Enter and when the field
+    /// is left the number is written as that reading takes it.
+    pub fn grouped_number(mut self) -> Self { self.grouped = true; self }
     /// Compact three-digit color channel input; other numeric fields retain the standard width.
     pub fn compact_spinner(mut self) -> Self { self.compact_spinner = true; self }
 
@@ -3514,7 +4045,7 @@ pub(crate) fn clear_button_shown(clear: bool, numeric: bool) -> bool {
     clear && !numeric
 }
 
-/// What the select-all of a field with ▲▼ knows between renders.
+/// What the select-all of a field knows between renders.
 struct SelectAllState {
     /// The input had the focus at the render before.
     had_focus: bool,
@@ -3522,23 +4053,130 @@ struct SelectAllState {
     pressed: bool,
 }
 
-/// Selects all of `input`'s text when it gets the focus by the keyboard (Tab) or by `focus()`. A click that gives the focus puts the
-/// caret where it was pressed instead (as Office's fields do), and a click on a field that has the focus already does too. It is seen at
-/// the render of the field: the state in the window's element state says whether the input had the focus at the render before and whether
-/// a press on it came since. Returns that state, for the press to be noted on the field's box ([`note_press`]).
-fn select_all_on_focus(input: &Entity<gpui_kit::component::input::InputState>, window: &mut Window, cx: &mut App) -> Entity<SelectAllState> {
-    let key = ElementId::from(SharedString::from(format!("text-field-select-all-{}", input.entity_id().as_u64())));
+fn select_all_on_focus_by<F>(
+    entity_id: EntityId,
+    focused: bool,
+    select_all: F,
+    window: &mut Window,
+    cx: &mut App,
+) -> Entity<SelectAllState>
+where
+    F: FnOnce(&mut Window, &mut App) + 'static,
+{
+    let key = ElementId::from(SharedString::from(format!("text-field-select-all-{}", entity_id.as_u64())));
     let state = window.use_keyed_state(key, cx, |_, _| SelectAllState { had_focus: false, pressed: false });
-    let focused = input.read(cx).focus_handle(cx).is_focused(window);
     let (had, pressed) = { let s = state.read(cx); (s.had_focus, s.pressed) };
     if had != focused || pressed {
         state.update(cx, |s, _| { s.had_focus = focused; s.pressed = false; });
         if focused && !had && !pressed {
-            let input = input.clone();
-            window.defer(cx, move |window, cx| input.update(cx, |i, cx| i.select_all(window, cx)));
+            window.defer(cx, select_all);
         }
     }
     state
+}
+
+/// Selects all of `input`'s text when it gets the focus by the keyboard (Tab) or by `focus()` (K0169 R2).
+/// A click that gives the focus puts the caret where it was pressed instead (as Office's fields do), and a click on a field that has the focus already does too.
+fn select_all_on_focus(input: &Entity<gpui_kit::component::input::InputState>, window: &mut Window, cx: &mut App) -> Entity<SelectAllState> {
+    let focused = input.read(cx).focus_handle(cx).is_focused(window);
+    let target = input.clone();
+    select_all_on_focus_by(input.entity_id(), focused, move |window, cx| target.update(cx, |i, cx| i.select_all(window, cx)), window, cx)
+}
+
+/// Multi-line counterpart of [`select_all_on_focus`] for [`TextAreaField`] (K0169 R2).
+fn select_all_on_focus_textarea(input: &Entity<gpui_kit::component::input::TextareaState>, window: &mut Window, cx: &mut App) -> Entity<SelectAllState> {
+    let focused = input.read(cx).focus_handle(cx).is_focused(window);
+    let target = input.clone();
+    select_all_on_focus_by(input.entity_id(), focused, move |window, cx| target.update(cx, |i, cx| i.select_all(window, cx)), window, cx)
+}
+
+fn is_input_composing(input: &Entity<gpui_kit::component::input::InputState>, window: &mut Window, cx: &mut App) -> bool {
+    input.update(cx, |state, cx| gpui_kit::EntityInputHandler::marked_text_range(state, window, cx).is_some_and(|r| !r.is_empty()))
+}
+
+fn is_textarea_composing(input: &Entity<gpui_kit::component::input::TextareaState>, window: &mut Window, cx: &mut App) -> bool {
+    input.update(cx, |state, cx| gpui_kit::EntityInputHandler::marked_text_range(state, window, cx).is_some_and(|r| !r.is_empty()))
+}
+
+/// Move focus to the next (`prev == false`) or previous (`prev == true`) tab stop, cycling inside the active `focus_trap`
+/// (sidebar pane or dialog) so focus never escapes into the document behind (K0169 R1, R3, R7 / D3), and synchronously
+/// committing any registered text field that lost focus before the next render pass runs (`#406` Layer 1).
+pub fn advance_tab_focus(prev: bool, window: &mut Window, cx: &mut App) {
+    const MAX_TAB_STEPS: usize = 1024;
+    let before_field = crate::text_field_registry::focused_field(window, cx);
+    let step = |window: &mut Window, cx: &mut App| {
+        if prev { window.focus_prev(cx); } else { window.focus_next(cx); }
+    };
+    if let Some(container) = gpui_kit::base::active_focus_trap(window, cx) {
+        let before = window.focused(cx);
+        step(window, cx);
+        if !container.contains_focused(window, cx) {
+            for _ in 0..MAX_TAB_STEPS {
+                step(window, cx);
+                if container.contains_focused(window, cx) || window.focused(cx) == before {
+                    break;
+                }
+            }
+            if !container.contains_focused(window, cx)
+                && let Some(prev_focus) = before
+            {
+                prev_focus.focus(window, cx);
+            }
+        }
+    } else {
+        step(window, cx);
+    }
+    crate::text_field_registry::commit_if_focus_left(before_field, window, cx);
+}
+
+/// Shared IME guard + Tab focus advancement for single-line [`TextField`] and [`NumberStepper`] (K0169 R5, #380 T42, #406 R1):
+/// - Enter while composing commits the composition only;
+/// - Tab / Shift+Tab while composing stays in the field so the IME keeps the key instead of moving focus;
+/// - Tab / Shift+Tab when not composing moves focus via [`advance_tab_focus`] so the leaving field commits synchronously.
+pub(crate) fn attach_single_line_ime_guards<E: InteractiveElement>(element: E, input: &Entity<gpui_kit::component::input::InputState>) -> E {
+    let enter_in = input.clone();
+    let tab_in = input.clone();
+    let shift_tab_in = input.clone();
+    let key_in = input.clone();
+    element
+        .capture_action(move |_: &gpui_kit::component::input::Enter, window, cx| {
+            if is_input_composing(&enter_in, window, cx) {
+                enter_in.update(cx, |state, cx| state.enter_composition(window, cx));
+                cx.stop_propagation();
+            }
+        })
+        .capture_action(move |_: &gpui_kit::component::input::IndentInline, window, cx| {
+            if is_input_composing(&tab_in, window, cx) {
+                cx.stop_propagation();
+                return;
+            }
+            cx.stop_propagation();
+            advance_tab_focus(false, window, cx);
+        })
+        .capture_action(move |_: &gpui_kit::component::input::OutdentInline, window, cx| {
+            if is_input_composing(&shift_tab_in, window, cx) {
+                cx.stop_propagation();
+                return;
+            }
+            cx.stop_propagation();
+            advance_tab_focus(true, window, cx);
+        })
+        .capture_key_down(move |event: &KeyDownEvent, window, cx| {
+            if event.keystroke.key == "tab"
+                && !event.keystroke.modifiers.control
+                && !event.keystroke.modifiers.alt
+                && !event.keystroke.modifiers.platform
+            {
+                if is_input_composing(&key_in, window, cx) {
+                    window.prevent_default();
+                    cx.stop_propagation();
+                    return;
+                }
+                advance_tab_focus(event.keystroke.modifiers.shift, window, cx);
+                window.prevent_default();
+                cx.stop_propagation();
+            }
+        })
 }
 
 /// Notes a left press on the box of a field made by [`select_all_on_focus`].
@@ -3625,6 +4263,44 @@ pub(crate) fn disabled_input_box(
     box_el
 }
 
+/// Forward Undo / Redo from a focused sidebar numeric spinner field to the document's history (K0180).
+/// Without this, `gpui_component::input::Undo` takes Ctrl+Z / ⌘Z first, stepping the input's own text
+/// history one character at a time ("50" -> "5") and re-applying "5" to the document via `InputEvent::Change`.
+/// Skipped while composing with an IME, inside a modal or open dialog, during a slide show, or on a confirmation layer.
+fn forward_sidebar_numeric_history(
+    input: &Entity<gpui_kit::component::input::InputState>,
+    editor: &WeakEntity<BaseEditor>,
+    undo: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> bool {
+    let composing = input.update(cx, |state, cx| {
+        gpui_kit::EntityInputHandler::marked_text_range(state, window, cx).is_some_and(|r| !r.is_empty())
+    });
+    if composing {
+        return false;
+    }
+    editor
+        .update(cx, |this, cx| {
+            if !this.has_document
+                || this.show_running()
+                || this.dialog_is_modal()
+                || this.interaction_layer().is_confirmation()
+                || (this.dialog.active && this.dialog.focus.as_ref().is_some_and(|f| f.contains_focused(window, cx)))
+            {
+                return false;
+            }
+            this.end_typed();
+            if undo {
+                this.undo(&crate::actions::Undo, window, cx);
+            } else {
+                this.redo(&crate::actions::Redo, window, cx);
+            }
+            true
+        })
+        .unwrap_or(false)
+}
+
 impl RenderOnce for TextField {
     fn render(mut self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let spinner_width = match (&self.spinner, &*_window) {
@@ -3637,12 +4313,15 @@ impl RenderOnce for TextField {
         };
         // A field with ▲▼ (a number) has no ✕, and takes all its text when it gets the focus: the number is typed over or stepped.
         let numeric = self.spinner.is_some();
+        if (numeric || self.grouped) && !self.disabled {
+            number_field::keep_in_region(&self.input, self.grouped, self.spinner.as_ref().map(|sp| sp.editor.clone()), _window, _cx);
+        }
         let field_height = if ibis_office_base::touch_mode::now() { px(ibis_office_base::touch_mode::TOUCH_CONTROL_HEIGHT) } else { px(24.) };
         // (K0148 item 13: a tap outside the field that has the focus takes the focus off it and the soft keyboard goes.)
         if !self.disabled {
-            crate::text_field_registry::note(&self.input, self.spinner.as_ref().map_or(crate::keyboard_kind::InputKind::Text, |sp| crate::keyboard_kind::for_spec(&sp.spec)), _cx);
+            crate::text_field_registry::note(&self.input, self.spinner.as_ref().map_or(crate::keyboard_kind::InputKind::Text, |sp| crate::keyboard_kind::for_spec(&sp.spec)), _window, _cx);
         }
-        let press_state = (!self.disabled && (numeric || self.select_on_focus)).then(|| select_all_on_focus(&self.input, _window, _cx));
+        let press_state = (!self.disabled && self.select_on_focus).then(|| select_all_on_focus(&self.input, _window, _cx));
         #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
         let probe_id = self.probe.map(str::to_string).or_else(|| self.trailing.as_ref().map(|t| format!("{}-field", t.id)));
         let trailing_button = self.trailing.take().map(|trailing| {
@@ -3686,15 +4365,17 @@ impl RenderOnce for TextField {
             }
             input_el.into_any_element()
         };
+        let owner = Some(self.input.entity_id());
         if let Some(picker) = self.picker {
             let input = self.input.clone();
             let browse_disabled = self.disabled || cfg!(target_family = "wasm");
+            let picker_id = picker.id.clone();
             let browse = guard_disabled_button(
                 action_button(picker.id).label(crate::i18n::text("field.browse"))
                     .on_click(move |_, window, cx| {
-                        let input = input.clone(); let extensions = picker.extensions.clone(); let selected = picker.selected.clone();
+                        let input = input.clone(); let filters = picker.filters.clone(); let selected = picker.selected.clone();
                         let _ = picker.editor.update(cx, |_, cx| {
-                            let picked = cx.prompt_for_paths(PathPromptOptions { files: matches!(picker.mode, PathMode::File), directories: matches!(picker.mode, PathMode::Folder), extensions, multiple: false, prompt: None });
+                            let picked = cx.prompt_for_paths(PathPromptOptions { files: matches!(picker.mode, PathMode::File), directories: matches!(picker.mode, PathMode::Folder), filters, multiple: false, prompt: None });
                             cx.spawn_in(window, async move |this, cx| {
                                 let Ok(Ok(Some(paths))) = picked.await else { return };
                                 let Some(path) = paths.into_iter().next() else { return };
@@ -3707,35 +4388,41 @@ impl RenderOnce for TextField {
                     }),
                 browse_disabled,
             );
-            return h_flex().gap_2().items_center().w_full().child(div().flex_1().min_w_0().child(field)).child(browse).into_any_element();
+            #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+            let browse = div()
+                .relative()
+                .child(browse)
+                .child(canvas(|_, _, _| (), move |b, _, _, _| super::scenario::button_probe::record_bounds(&picker_id, b)).absolute().inset_0())
+                .into_any_element();
+            #[cfg(not(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows))))]
+            let _ = picker_id;
+            let input_box = attach_single_line_ime_guards(
+                div().flex_1().min_w_0().when_some(press_state.as_ref(), |d, st| d.on_mouse_down(MouseButton::Left, note_press(st))),
+                &self.input,
+            )
+            .child(crate::text_field_registry::keep_field_focus_for(owner, field));
+            return h_flex().gap_2().items_center().w_full().child(input_box).child(browse).into_any_element();
         }
         let Some(spinner) = self.spinner else {
             let element = match self.width {
                 Some(w) => div().w(w).child(field).into_any_element(),
                 None => field,
             };
-            // Enter (or Shift+Enter) while the input method composes only settles what it composes: the dialog is not submitted and the format's own
-            // use of the key (a split in the ruby dialog, GitHub issue #380 T42) does not come. Windows' and macOS' input methods take the key themselves;
-            // Android's and the browser's send it on, so it is taken here, before the field's own Enter (as the AI panel's field does).
-            let composing_input = self.input.clone();
-            let element = div().when(self.width.is_none(), |d| d.w_full()).when_some(self.width, |d, w| d.w(w))
-                .capture_action(move |_: &gpui_kit::component::input::Enter, window, cx| {
-                    let composing = composing_input.update(cx, |state, cx| gpui_kit::EntityInputHandler::marked_text_range(state, window, cx).is_some_and(|r| !r.is_empty()));
-                    if composing {
-                        composing_input.update(cx, |state, cx| state.enter_composition(window, cx));
-                        cx.stop_propagation();
-                    }
-                })
-                .when_some(press_state.as_ref(), |d, st| d.on_mouse_down(MouseButton::Left, note_press(st)))
-                .child(element)
-                .into_any_element();
+            // Enter/Tab while the input method composes stay with the IME (K0169 R5, #380 T42).
+            let element = attach_single_line_ime_guards(
+                div().when(self.width.is_none(), |d| d.w_full()).when_some(self.width, |d, w| d.w(w)),
+                &self.input,
+            )
+            .when_some(press_state.as_ref(), |d, st| d.on_mouse_down(MouseButton::Left, note_press(st)))
+            .child(element)
+            .into_any_element();
             // Scenario measurement of the box's outer edge (compare with a dropdown's right edge).
             #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
             if let Some(key) = probe_id {
                 let wrapper = div().relative().when_some(self.width, |d, w| d.w(w)).when(self.width.is_none(), |d| d.w_full());
-                return wrapper.child(element).child(canvas(|_, _, _| (), move |b, _, _, _| super::scenario::button_probe::record_bounds(&key, b)).absolute().inset_0()).into_any_element();
+                return crate::text_field_registry::keep_field_focus_for(owner, wrapper.child(element).child(canvas(|_, _, _| (), move |b, _, _, _| super::scenario::button_probe::record_bounds(&key, b)).absolute().inset_0())).into_any_element();
             }
-            return element;
+            return crate::text_field_registry::keep_field_focus_for(owner, element).into_any_element();
         };
         let FieldSpinner { id, spec, editor, on_step } = spinner;
         let disabled = self.disabled;
@@ -3745,34 +4432,35 @@ impl RenderOnce for TextField {
             let on_step = on_step.clone();
             let (suffix, icon_name) = if up { ("up", "keyboard_arrow_up") } else { ("down", "keyboard_arrow_down") };
             let btn_id = format!("{id}-{suffix}");
-            let btn = guard_disabled_button(
-                Button::new(SharedString::from(btn_id.clone()))
-                    .ghost()
-                    .xsmall()
-                    .w(px(18.))
-                    .h(px(12.))
-                    .px(px(0.))
-                    .child(icon(icon_name, 12.0, if disabled { disabled_color() } else { rgb(ICON).into() }))
-                    .on_click(move |_, window, cx| {
-                        let raw = input.read(cx).value().to_string();
-                        let (current, unit) = split_number(&raw).unwrap_or((spec.empty_value(), ""));
-                        let next = spec.step_value(current, up);
-                        let formatted = format!("{}{unit}", spec.format_value(next));
-                        // Each spinner click is an independent undo step, never merged with prior typing or adjacent clicks (K0180 U3, #365 T12).
-                        editor.update(cx, |this, _| this.end_typed()).ok();
-                        input.update(cx, |s, cx| s.set_value(formatted, window, cx));
-                        let on_step = on_step.clone();
-                        editor.update(cx, |this, cx| {
-                            on_step(this, next, window, cx);
-                            this.end_typed();
-                        }).ok();
-                        let ed = editor.clone();
-                        cx.defer(move |cx| {
-                            ed.update(cx, |this, _| this.end_typed()).ok();
-                        });
-                    }),
-                disabled,
-            );
+            // K0169: spinner ▲▼ buttons are controlled via ↑/↓ inside the input and are excluded from Tab order
+            // so a single Tab moves directly to the next input field (as in Office / standard spinboxes).
+            let raw_btn = Button::new(SharedString::from(btn_id.clone()))
+                .ghost()
+                .xsmall()
+                .w(px(18.))
+                .h(px(12.))
+                .px(px(0.))
+                .tab_stop(false)
+                .child(icon(icon_name, 12.0, if disabled { disabled_color() } else { rgb(ICON).into() }))
+                .on_click(move |_, window, cx| {
+                    let raw = input.read(cx).value().to_string();
+                    let (current, unit) = split_number(&raw).unwrap_or((spec.empty_value(), String::new()));
+                    let next = spec.step_value(current, up);
+                    let formatted = format!("{}{unit}", spec.format_value(next));
+                    // Each spinner click is an independent undo step, never merged with prior typing or adjacent clicks (K0180 U3, #365 T12).
+                    editor.update(cx, |this, _| this.end_typed()).ok();
+                    input.update(cx, |s, cx| s.set_value(formatted, window, cx));
+                    let on_step = on_step.clone();
+                    editor.update(cx, |this, cx| {
+                        on_step(this, next, window, cx);
+                        this.end_typed();
+                    }).ok();
+                    let ed = editor.clone();
+                    cx.defer(move |cx| {
+                        ed.update(cx, |this, _| this.end_typed()).ok();
+                    });
+                });
+            let btn = if disabled { guard_disabled_button(raw_btn, true) } else { raw_btn.into_any_element() };
             #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
             {
                 return div()
@@ -3801,7 +4489,7 @@ impl RenderOnce for TextField {
                     return;
                 }
                 let raw = input.read(cx).value().to_string();
-                let (current, unit) = split_number(&raw).unwrap_or((spec.empty_value(), ""));
+                let (current, unit) = split_number(&raw).unwrap_or((spec.empty_value(), String::new()));
                 let next = spec.step_value(current, up);
                 let formatted = format!("{}{unit}", spec.format_value(next));
                 // Each ↑/↓ step is an independent undo step, never merged with prior typing or adjacent steps (K0180 U3, #365 T12).
@@ -3819,12 +4507,18 @@ impl RenderOnce for TextField {
                 cx.stop_propagation();
             }
         };
-        let composing_input = self.input.clone();
-        let numeric = h_flex()
-            .capture_action(move |_: &gpui_kit::component::input::Enter, window, cx| {
-                let composing = composing_input.update(cx, |state, cx| gpui_kit::EntityInputHandler::marked_text_range(state, window, cx).is_some_and(|r| !r.is_empty()));
-                if composing {
-                    composing_input.update(cx, |state, cx| state.enter_composition(window, cx));
+        let undo_input = self.input.clone();
+        let undo_editor = editor.clone();
+        let redo_input = self.input.clone();
+        let redo_editor = editor.clone();
+        let numeric = attach_single_line_ime_guards(h_flex(), &self.input)
+            .capture_action(move |_: &gpui_kit::component::input::Undo, window, cx| {
+                if forward_sidebar_numeric_history(&undo_input, &undo_editor, true, window, cx) {
+                    cx.stop_propagation();
+                }
+            })
+            .capture_action(move |_: &gpui_kit::component::input::Redo, window, cx| {
+                if forward_sidebar_numeric_history(&redo_input, &redo_editor, false, window, cx) {
                     cx.stop_propagation();
                 }
             })
@@ -3840,20 +4534,104 @@ impl RenderOnce for TextField {
             }))
             .child(v_flex().items_center().justify_center().child(up_btn).child(down_btn))
             .into_any_element();
-        numeric
+        crate::text_field_registry::keep_field_focus_for(owner, numeric).into_any_element()
     }
 }
 
-/// The multi-line form of [`text_field`] (the comments' field: it grows with its text, Ctrl+Enter ends it): the same
-/// small field filling its parent, with the ✕ inside that clears it. The placeholder is the state's.
-pub fn text_area_field(state: &Entity<gpui_kit::component::input::TextareaState>) -> impl IntoElement {
-    gpui_kit::component::input::Textarea::new(state).small().cleanable(true)
+gpui_kit::actions!(ibis_chrome, [InsertLiteralTab]);
+
+/// Key context applied only to non-code multi-line [`TextAreaField`] wrappers so `Ctrl+Tab` inserts `\t` there
+/// while keeping `Ctrl+Tab` as `WindowList` everywhere else (single-line fields, code editors, document canvas).
+pub(crate) const MULTI_LINE_TAB_CONTEXT: &str = "MultiLineTabInput";
+
+/// Shared multi-line text field (`text_area_field` / `text_area_field_fill`, K0169):
+/// - By default, `Tab` / `Shift+Tab` move focus to the next / previous tab stop inside the active panel or dialog focus trap
+///   (and `Ctrl+Tab` inserts a literal `\t`), while `IME` composition keeps `Tab` untouched.
+/// - Code-editor fields (SQL / M query code) opt into indentation via `.tab_indents()`.
+#[derive(IntoElement)]
+pub struct TextAreaField {
+    state: Entity<gpui_kit::component::input::TextareaState>,
+    fill: bool,
+    tab_indents: bool,
 }
 
+impl TextAreaField {
+    /// Keep `Tab` / `Shift+Tab` as code indentation instead of focus navigation (used only by SQL / M code editors).
+    pub fn tab_indents(mut self) -> Self {
+        self.tab_indents = true;
+        self
+    }
+}
+
+impl RenderOnce for TextAreaField {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let mut textarea = gpui_kit::component::input::Textarea::new(&self.state).small().cleanable(true);
+        if self.fill {
+            textarea = textarea.h(relative(1.));
+        }
+        let press_state = (!self.tab_indents).then(|| select_all_on_focus_textarea(&self.state, window, cx));
+        let tab_state = self.state.clone();
+        let shift_tab_state = self.state.clone();
+        let ctrl_tab_state = self.state.clone();
+        let key_state = self.state.clone();
+        let tab_indents = self.tab_indents;
+        let wrapper = div()
+            .w_full()
+            .when(self.fill, |d| d.h(relative(1.)))
+            .when(!self.tab_indents, |d| d.key_context(MULTI_LINE_TAB_CONTEXT))
+            .when_some(press_state.as_ref(), |d, st| d.on_mouse_down(MouseButton::Left, note_press(st)))
+            .capture_action(move |_: &gpui_kit::component::input::IndentInline, window, cx| {
+                if is_textarea_composing(&tab_state, window, cx) {
+                    cx.stop_propagation();
+                    return;
+                }
+                if !tab_indents {
+                    cx.stop_propagation();
+                    advance_tab_focus(false, window, cx);
+                }
+            })
+            .capture_action(move |_: &gpui_kit::component::input::OutdentInline, window, cx| {
+                if is_textarea_composing(&shift_tab_state, window, cx) {
+                    cx.stop_propagation();
+                    return;
+                }
+                if !tab_indents {
+                    cx.stop_propagation();
+                    advance_tab_focus(true, window, cx);
+                }
+            })
+            .capture_action(move |_: &InsertLiteralTab, window, cx| {
+                if is_textarea_composing(&ctrl_tab_state, window, cx) {
+                    cx.stop_propagation();
+                    return;
+                }
+                if !tab_indents {
+                    ctrl_tab_state.update(cx, |s, cx| s.insert("\t", window, cx));
+                    cx.stop_propagation();
+                } else {
+                    cx.propagate();
+                }
+            })
+            .capture_key_down(move |event: &KeyDownEvent, window, cx| {
+                if event.keystroke.key == "tab" && is_textarea_composing(&key_state, window, cx) {
+                    window.prevent_default();
+                    cx.stop_propagation();
+                }
+            })
+            .child(textarea);
+        crate::text_field_registry::registered_textarea(self.state, wrapper)
+    }
+}
+
+/// The multi-line form of [`text_field`] (the comments' field, form multi-line fields, AI panel: it grows with its text, Ctrl+Enter ends it):
+/// the same small field filling its parent, with the ✕ inside that clears it. `Tab` / `Shift+Tab` move focus and `Ctrl+Tab` inserts `\t` (K0169).
+pub fn text_area_field(state: &Entity<gpui_kit::component::input::TextareaState>) -> TextAreaField {
+    TextAreaField { state: state.clone(), fill: false, tab_indents: false }
+}
 
 /// [`text_area_field`] that fills the height of its parent (the parent's height is definite): long text scrolls inside the field.
-pub fn text_area_field_fill(state: &Entity<gpui_kit::component::input::TextareaState>) -> impl IntoElement {
-    gpui_kit::component::input::Textarea::new(state).small().cleanable(true).h(relative(1.))
+pub fn text_area_field_fill(state: &Entity<gpui_kit::component::input::TextareaState>) -> TextAreaField {
+    TextAreaField { state: state.clone(), fill: true, tab_indents: false }
 }
 
 
@@ -3880,12 +4658,16 @@ pub fn dropdown_button(id: impl Into<ElementId>, content: impl Into<DropdownButt
 }
 /// [`dropdown_button`] with the disabled state: the label and the arrow are drawn in the disabled colour.
 pub(crate) fn dropdown_button_state(id: impl Into<ElementId>, content: impl Into<DropdownButtonContent>, disabled: bool) -> Button {
-    let content = match content.into() {
-        DropdownButtonContent::Label(label) => div().truncate().text_sm().when(disabled, |d| d.text_color(disabled_color())).child(label).into_any_element(),
-        DropdownButtonContent::Custom(preview) => preview,
+    let (a11y_label, content) = match content.into() {
+        DropdownButtonContent::Label(label) => {
+            let a11y = (!label.is_empty()).then(|| label.clone());
+            (a11y, div().truncate().text_sm().when(disabled, |d| d.text_color(disabled_color())).child(label).into_any_element())
+        }
+        DropdownButtonContent::Custom(preview) => (None, preview),
     };
     let arrow: Hsla = if disabled { disabled_color() } else { rgb(ICON).into() };
     action_button(id).small().h(px(button_height())).w_full().bg(rgb(0xffffff))
+        .when_some(a11y_label, |b, label| b.accessibility_label(label))
         .child(h_flex().w_full().min_w_0().items_center().justify_between().gap_2()
             .child(div().flex_1().min_w_0().overflow_hidden().child(content))
             .child(icon("arrow_drop_down",18.,arrow)))
@@ -3925,6 +4707,8 @@ fn render_dropdown(
     id: &'static str,
     button: Button,
     entries: Vec<MenuEntry>,
+    entries_lazy: Option<Rc<dyn Fn(&BaseEditor) -> Vec<MenuEntry>>>,
+    is_font_lazy: bool,
     single_select: bool,
     index: usize,
     editor: &WeakEntity<BaseEditor>,
@@ -3934,6 +4718,7 @@ fn render_dropdown(
     let static_items = Rc::new(flatten_menu_entries(&entries));
     let editor_open = editor.clone();
     let items_open = static_items.clone();
+    let lazy_open = entries_lazy;
     let editor_content = editor.clone();
     // Which dropdown is open is read from the editor that owns this button (its own window), never from a state shared by windows.
     let is_open = editor.upgrade().is_some_and(|e|{let e=e.read(cx);e.toolbar_search_open==Some(id)&&e.toolbar_dropdown_instance.is_none_or(|(open_id,open_index)|open_id!=id||open_index==index)});
@@ -3958,7 +4743,18 @@ fn render_dropdown(
                         this.font_size_filtering = false;
                         this.font_size_selected = None;
                         this.toolbar_search_open = Some(id);
-                        let items = if items_open.is_empty() { this.searchable_menu_items_for(id) } else { (*items_open).clone() };
+                        let items = if let Some(lazy) = &lazy_open {
+                            let built = lazy(this);
+                            let mut flat = flatten_menu_entries(&built);
+                            if is_font_lazy {
+                                dropdown::tag_font_items(&mut flat);
+                            }
+                            flat
+                        } else if items_open.is_empty() {
+                            this.searchable_menu_items_for(id)
+                        } else {
+                            (*items_open).clone()
+                        };
                         // The menu search lists its history and a heading first: nothing is chosen until a key or the pointer does.
                         if id=="menu-search" {crate::menu_search_history::invalidate();}
                         // A mixed value (`Shown::Mixed`) selects nothing, so no row is highlighted either.
@@ -4868,14 +5664,11 @@ impl RenderOnce for ColorTextField {
 
 /// The number at the start of a field's text and what follows it (a unit such as " cm", "pt", "%", "°", kept when a
 /// spinner writes the stepped value back). `None` when the text does not start with a number.
-pub(crate) fn split_number(raw: &str) -> Option<(f32, &str)> {
-    let text = raw.trim();
-    let end = text
-        .char_indices()
-        .find(|&(i, c)| !(c.is_ascii_digit() || c == '.' || ((c == '-' || c == '+') && i == 0)))
-        .map_or(text.len(), |(i, _)| i);
-    let value = text[..end].parse::<f32>().ok()?;
-    let unit = text[end..].trim_end_matches('+');
+pub(crate) fn split_number(raw: &str) -> Option<(f32, String)> {
+    let text = half_width_number(raw);
+    let end = ibis_calc::ui_number::number_end(&text);
+    let value = text[..end].parse_typed::<f32>().ok()?;
+    let unit = text[end..].trim_end_matches('+').to_string();
     Some((value, unit))
 }
 
@@ -5034,7 +5827,12 @@ impl SpinnerSpec {
         }
     }
 
+    /// The text the field shows for `val`: the digits of the spec, the region's decimal separator.
     pub fn format_value(&self, val: f32) -> String {
+        number_text(self.plain_value(val))
+    }
+
+    fn plain_value(&self, val: f32) -> String {
         if let Some(d) = self.decimals.filter(|_| !self.integer_only) {
             // At most `d` digits, trailing zeros dropped (5.0 -> "5", 5.25 with d = 1 -> "5.3").
             let text = format!("{val:.*}", d as usize);
@@ -5052,6 +5850,101 @@ impl SpinnerSpec {
 
 #[cfg(test)]
 mod tests {
+    use super::number_stepper::{parse_stepper_text, stepper_text};
+    use super::{half_width_number, number_text, split_number, SpinnerSpec, TypedNumber as _};
+    use crate::editor::{parse_font_size, parse_percent};
+    use ibis_calc::input::DateOrder;
+    use ibis_calc::region::{with_region, Region};
+
+    /// Regions with the decimal comma (pl-PL is not in the table: what the system's own settings make) and with the point (de-CH: German, with a point).
+    fn regions() -> Vec<(Region, char)> {
+        let named = |name: &str| Region::named(name).unwrap();
+        let polish = Region::from_settings("pl-PL", ',', '\u{a0}', "3;0", ';', DateOrder::Dmy, '.', "zl");
+        vec![(named("de-DE"), ','), (named("fr-FR"), ','), (named("ru-RU"), ','), (polish, ','), (named("en-US"), '.'), (named("ja-JP"), '.'), (named("de-CH"), '.')]
+    }
+
+    /// T01 (#454): a number of the UI has the region's decimal separator.
+    #[test]
+    fn issue454_ui_number_format_follows_region_decimal() {
+        for (region, d) in regions() {
+            let name = region.name.clone();
+            with_region(region, || {
+                let spec = SpinnerSpec::new(0.5, 6);
+                for (value, shown) in [(10.5, format!("10{d}5")), (0.01, format!("0{d}01")), (10.0, "10".into()), (-2.5, format!("-2{d}5"))] {
+                    assert_eq!(spec.format_value(value), shown, "{name}: {value}");
+                    assert_eq!(number_text(value.to_string()), shown, "{name}: {value}");
+                }
+            });
+        }
+    }
+
+    /// T02 (#454): what a person types is read with either separator, with full-width characters and with a unit, and nothing else is a number.
+    #[test]
+    fn issue454_ui_number_parse_accepts_comma_dot_fullwidth_and_rejects_invalid() {
+        for (region, d) in regions() {
+            let name = region.name.clone();
+            with_region(region, || {
+                // With the point the comma is the separator of groups (decided 2026-12-16): `1,000` is a number and `10,5` is none, in no reader its first part.
+                if d == '.' {
+                    for text in ["10,5", "\u{ff11}\u{ff10}\u{ff0c}\u{ff15}", " 10,5 ", "10,5 pt", "125,5%", "-2,5"] {
+                        assert!(text.parse_typed::<f32>().is_err(), "{name}: {text}");
+                        assert_eq!((parse_font_size(text), parse_percent(text), parse_stepper_text(text, -1000., 1000.)), (None, None, None), "{name}: {text}");
+                        assert_eq!(split_number(text), None, "{name}: {text}");
+                    }
+                    for text in ["1,000", "\u{ff11}\u{ff0c}\u{ff10}\u{ff10}\u{ff10}"] {
+                        assert_eq!((parse_font_size(text), parse_percent(text), parse_stepper_text(text, 0., 5000.)), (Some(1000.), Some(1000.), Some(1000.)), "{name}: {text}");
+                    }
+                    for text in ["10.5", "\u{ff11}\u{ff10}\u{ff0e}\u{ff15}"] {
+                        assert_eq!((parse_font_size(text), parse_percent(text), parse_stepper_text(text, 0., 1000.)), (Some(10.5), Some(10.5), Some(10.5)), "{name}: {text}");
+                    }
+                    return;
+                }
+                for text in ["10,5", "10.5", "\u{ff11}\u{ff10}\u{ff0c}\u{ff15}", "\u{ff11}\u{ff10}\u{ff0e}\u{ff15}", " 10,5 "] {
+                    assert_eq!(text.parse_typed::<f32>(), Ok(10.5), "{name}: {text}");
+                    assert_eq!(half_width_number(text), "10.5", "{name}: {text}");
+                    assert_eq!(parse_font_size(text), Some(10.5), "{name}: {text}");
+                    assert_eq!(parse_percent(text), Some(10.5), "{name}: {text}");
+                    assert_eq!(parse_stepper_text(text, 0., 1000.), Some(10.5), "{name}: {text}");
+                }
+                assert_eq!(parse_percent("125,5%"), Some(125.5), "{name}");
+                assert_eq!(parse_percent("87.5\u{ff05}"), Some(87.5), "{name}");
+                for (text, value) in [("10,5 pt", 10.5), ("2,5 cm", 2.5), ("1,25 s", 1.25), ("125,5%", 125.5), ("-2,5", -2.5), ("\u{ff0d}\u{ff12}\u{ff0c}\u{ff15}", -2.5)] {
+                    assert_eq!(parse_stepper_text(text, -1000., 1000.), Some(value), "{name}: {text}");
+                }
+                assert_eq!("-2,5".parse_typed::<f64>(), Ok(-2.5), "{name}");
+                for text in ["10,,5", "10.5.2", "10,5.2", "abc", "NaN", "inf", "", ",", "."] {
+                    assert!(text.parse_typed::<f32>().is_err(), "{name}: {text:?}");
+                    assert_eq!(parse_font_size(text), None, "{name}: {text:?}");
+                    assert_eq!(parse_percent(text), None, "{name}: {text:?}");
+                    assert_eq!(parse_stepper_text(text, 0., 1000.), None, "{name}: {text:?}");
+                }
+                for (text, size) in [("1", Some(1.)), ("1638", Some(1638.)), ("0", None), ("1639", None), ("-10,5", None), ("0,01", None)] {
+                    assert_eq!(parse_font_size(text), size, "{name}: {text}");
+                }
+            });
+        }
+    }
+
+    /// T06 (#454): whole numbers, fixed digits and the digits a number needs, in a field and in a stepper.
+    #[test]
+    fn issue454_spinner_and_stepper_format_follow_region() {
+        for (region, d) in regions() {
+            let name = region.name.clone();
+            with_region(region, || {
+                assert_eq!(SpinnerSpec::new(1., 4).integer_only().format_value(12.), "12", "{name}");
+                assert_eq!(SpinnerSpec::new(0.1, 6).decimals(1).format_value(5.26), format!("5{d}3"), "{name}");
+                assert_eq!(SpinnerSpec::new(0.1, 6).decimals(2).format_value(5.0), "5", "{name}");
+                assert_eq!(SpinnerSpec::new(0.1, 6).format_value(1.25), format!("1{d}25"), "{name}");
+                assert_eq!(stepper_text(1.5, 2), format!("1{d}50"), "{name}");
+                assert_eq!(stepper_text(-0.5, 1), format!("-0{d}5"), "{name}");
+                assert_eq!(stepper_text(3., 0), "3", "{name}");
+                // What ▲ and ▼ write is read back as it is.
+                let shown = SpinnerSpec::new(0.1, 6).decimals(2).format_value(2.6);
+                assert_eq!(shown.parse_typed::<f32>(), Ok(2.6), "{name}");
+            });
+        }
+    }
+
     use super::{MenuEntry, MenuId, MenuItem, Menus, BaseEditor, Submenu, ToolButton, ToolItem};
     use gpui_kit::{Context, Window};
 
@@ -5157,10 +6050,10 @@ mod tests {
 
     #[test]
     fn split_number_keeps_the_unit() {
-        assert_eq!(super::split_number(" 2.5 cm"), Some((2.5, " cm")));
-        assert_eq!(super::split_number("-3"), Some((-3.0, "")));
-        assert_eq!(super::split_number("12+"), Some((12.0, "")));
-        assert_eq!(super::split_number("100%"), Some((100.0, "%")));
+        assert_eq!(super::split_number(" 2.5 cm"), Some((2.5, " cm".into())));
+        assert_eq!(super::split_number("-3"), Some((-3.0, String::new())));
+        assert_eq!(super::split_number("12+"), Some((12.0, String::new())));
+        assert_eq!(super::split_number("100%"), Some((100.0, "%".into())));
         assert_eq!(super::split_number("abc"), None);
     }
 
@@ -5223,6 +6116,69 @@ mod tests {
         assert!(w > 280.0);
     }
 
+    /// T05 (#448 R07/R08): menu width sizing and `fit_menu_label_with` never truncate the longest label by f32 rounding,
+    /// do not prematurely cap proportional Cyrillic labels at 600 px, preserve intentional `…`, and truncate genuinely over-cap labels.
+    #[test]
+    fn issue448_menu_width_and_fit_no_false_ellipsis() {
+        // 1. Exact 1-ulp f32 round-off reproducer from #448 (submenu and normal item)
+        let exact_probe = |s: &str, size: f32| -> f32 {
+            s.chars().map(|c| if c.is_ascii() { size * 0.58 } else { size }).sum()
+        };
+        for sub_label in ["Odstępy między akapitami"] {
+            let sub = Submenu { id: "sub", icon: None, label: sub_label.into(), items: vec![MenuItem::new("a", "A").into()], access: None };
+            let w = super::menu_width_for_entries_with(&[MenuEntry::Submenu(sub)], &exact_probe);
+            let shown = super::fit_menu_label_with(sub_label, (w - 84.0).max(0.0), &exact_probe);
+            assert_eq!(shown.as_ref(), sub_label, "submenu {sub_label:?} was falsely cut at width {w}");
+        }
+        for (label, shortcut) in [
+            ("Bez odstępów między akapitami", None),
+            ("Équation (en développement)", None),
+            ("Saut de page(B)", Some("⌘↩")),
+            ("Скрыть рукописный ввод", None),
+        ] {
+            let mut item = MenuItem::new("item", label);
+            if let Some(sc) = shortcut {
+                item = item.shortcut(sc);
+            }
+            let w = super::menu_width_for_entries_with(&[MenuEntry::Item(item.clone())], &exact_probe);
+            let sc_w = item.shortcut.and_then(super::shown_shortcut).map_or(0.0, |k| exact_probe(&k, 14.0) + 24.0);
+            let shown = super::fit_menu_label_with(label, (w - 72.0 - sc_w).max(0.0), &exact_probe);
+            assert_eq!(shown.as_ref(), label, "item {label:?} was falsely cut at width {w}");
+        }
+
+        // 2. All 8 Russian Cyrillic labels from #448 must stay below 600 px and not be truncated
+        for ru in [
+            "Параметры бланка рукописи… (в разработке)",
+            "Пользовательские словари… (в разработке)",
+            "Разрешить пользователям изменять диапазоны",
+            "Цифровое агентство: проверить машиночитаемость…",
+            "Восстановить несохраненные презентации…",
+            "Повторно использовать слайды… (в разработке)",
+            "Перенос анимации (копирование и вставка анимаций)",
+            "Показывать элементы управления мультимедиа",
+        ] {
+            let item = MenuItem::new("ru", ru);
+            let w = super::menu_width_for_entries(&[MenuEntry::Item(item)]);
+            assert!(w < super::MENU_ITEM_MAX_WIDTH, "ru {ru:?} unexpectedly hit 600 px cap: {w}");
+            let shown = super::fit_menu_label_with(ru, (w - 72.0).max(0.0), &super::text_width);
+            assert_eq!(shown.as_ref(), ru, "ru {ru:?} must not be falsely truncated");
+        }
+
+        // 3. Intentional trailing ellipsis is preserved verbatim
+        for designed in ["Save As…", "名前を付けて保存…"] {
+            let w = super::menu_width_for_entries(&[MenuItem::new("d", designed).into()]);
+            let shown = super::fit_menu_label_with(designed, (w - 72.0).max(0.0), &super::text_width);
+            assert_eq!(shown.as_ref(), designed);
+        }
+
+        // 4. Truly over-600-px label IS truncated with an ellipsis
+        let huge = "Very long menu label ".repeat(12);
+        let w = super::menu_width_for_entries(&[MenuItem::new("huge", huge.clone()).into()]);
+        assert_eq!(w, super::MENU_ITEM_MAX_WIDTH);
+        let shown = super::fit_menu_label_with(&huge, (w - 72.0).max(0.0), &super::text_width);
+        assert!(shown.ends_with('…') && shown.len() < huge.len(), "over-cap label should be ellipsized: {shown:?}");
+    }
+
     #[test]
     fn shortcuts_dirty_state_and_single_select_work() {
         assert_eq!(super::format_shortcut_for_target("⌘O", true), "⌘O");
@@ -5236,6 +6192,49 @@ mod tests {
         assert_eq!(super::format_shortcut_for_target("↩", false), "Enter");
         assert_eq!(super::format_shortcut_for_target("⇧↩", false), "Shift+Enter");
         assert_eq!(super::format_shortcut_for_target("⌫", true), "⌫");
+
+        // #435 D4 / T07 / T08: `shown_shortcut_for` truth table over Desktop / iOS / Android x keyboard x width.
+        // Desktop (macOS & non-macOS) always shows shortcuts regardless of viewport width or keyboard state.
+        assert_eq!(super::shown_shortcut_for("⌘C", false, false, false, 320.0, true).as_deref(), Some("⌘C"));
+        assert_eq!(super::shown_shortcut_for("⌘C", false, false, false, 320.0, false).as_deref(), Some("Ctrl+C"));
+        assert_eq!(super::shown_shortcut_for("⌘C", false, false, true, 1200.0, false).as_deref(), Some("Ctrl+C"));
+        // iOS (mobile, non-Android) never shows menu shortcuts (K0076), even with a hardware keyboard and wide viewport.
+        assert_eq!(super::shown_shortcut_for("⌘C", true, false, false, 390.0, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, false, true, 1024.0, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, false, true, 1024.0, true), None);
+        // Android with soft keyboard hides shortcuts at both narrow and wide viewports.
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, false, 390.0, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, false, 720.0, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, false, 1280.0, false), None);
+        // Android with hardware keyboard: strictly gated on >= NARROW_LAYOUT_WIDTH (720.0) and formatted as non-macOS (Ctrl+...).
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, true, 0.0, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, true, -10.0, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, true, f32::NAN, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, true, f32::INFINITY, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, true, 320.0, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, true, 719.0, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, true, 719.99, false), None);
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, true, 720.0, true).as_deref(), Some("Ctrl+C"));
+        assert_eq!(super::shown_shortcut_for("⌘C", true, true, true, 720.0, false).as_deref(), Some("Ctrl+C"));
+        assert_eq!(super::shown_shortcut_for("⌘⇧S", true, true, true, 1280.0, true).as_deref(), Some("Ctrl+Shift+S"));
+        assert_eq!(super::shown_shortcut_for("⌥⌘S", true, true, true, 1024.0, true).as_deref(), Some("Ctrl+Alt+S"));
+        assert_eq!(super::shown_shortcut_for("↩", true, true, true, 1024.0, true).as_deref(), Some("Enter"));
+
+        // #435 D4: runtime `shown_shortcut` respects `ForcedAndroidOs` + synced context and restores cleanly on Drop.
+        {
+            let _android = crate::mobile_os::ForcedAndroidOs::new();
+            assert_eq!(super::shown_shortcut("⌘C"), None);
+            super::set_shortcut_display_context(true, 719.0);
+            assert_eq!(super::shown_shortcut("⌘C"), None);
+            super::set_shortcut_display_context(true, 720.0);
+            assert_eq!(super::shown_shortcut("⌘C").as_deref(), Some("Ctrl+C"));
+            super::set_shortcut_display_context(false, 1280.0);
+            assert_eq!(super::shown_shortcut("⌘C"), None);
+        }
+        assert_eq!(
+            super::shown_shortcut("⌘C").as_deref(),
+            Some(if cfg!(target_os = "macos") { "⌘C" } else { "Ctrl+C" })
+        );
 
         let btn = ToolButton::new("sheet-list", "menu", "").searchable().single_select();
         assert!(btn.searchable && btn.single_select);
@@ -5320,15 +6319,18 @@ mod k0128_tests {
     }
 }
 
+pub(crate) const AI_PANE_KEY: &str = "sidebar.ai-assistant";
+pub(crate) const RULER_PANE_KEY: &str = "ruler_panel";
+
 impl BaseEditor {
     /// The panel the right pane or the dialog shows now: the first of the chain (a child dialog, a dialog, the format's panel...). Chosen again with `child` left out
     /// (`parent_panel_without`), it is the panel the child was opened from.
-    pub(crate) fn choose_dialog_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<SidebarPanel> {
-        self.choose_dialog_panel_without(&[], window, cx)
+    pub(crate) fn choose_dialog_panel(&mut self, was_standalone_dialog: bool, window: &mut Window, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        self.choose_dialog_panel_without(&[], was_standalone_dialog, window, cx)
     }
 
     /// `choose_dialog_panel` with the child dialogs `left_out` not in the chain (K0134): a parameter, not a state of the process or of the window.
-    fn choose_dialog_panel_without(&mut self, left_out: &[&'static str], window: &mut Window, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+    fn choose_dialog_panel_without(&mut self, left_out: &[&'static str], was_standalone_dialog: bool, window: &mut Window, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let child_suppressed = |key: &'static str| left_out.contains(&key);
         SIDEBAR_FOOTER.with(|cell| *cell.borrow_mut() = None);
         #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
@@ -5368,13 +6370,101 @@ impl BaseEditor {
             Some(panel.modal_named("zoom_dialog"))
         } else if let Some(panel) = self.password_panel_if_open(cx) {
             Some(panel.modal_named("password_dialog"))
-        } else if let Some(panel) = self.ai_assistant_panel(cx) {
+        } else if let Some(panel) = with_format!(self, dialog(self, window, cx)) {
             Some(panel)
-        } else if let Some(panel) = with_format!(self, ruler_panel(self, cx)) {
-            Some(panel)
+        } else if self.sidebar_open {
+            if was_standalone_dialog && self.collect_right_pane_active().is_empty() {
+                self.sidebar_open = false;
+                return None;
+            }
+            self.choose_right_pane_panel(window, cx)
         } else {
-            with_format!(self, sidebar(self, window, cx))
+            None
         }
+    }
+
+    /// Bring a right-pane panel key to the front of the right-pane stack without closing panels behind it (K0251).
+    pub fn promote_right_pane(&mut self, key: &'static str) {
+        self.right_pane_stack.retain(|&k| k != key);
+        self.right_pane_stack.push(key);
+        self.sidebar_open = true;
+    }
+
+    /// Snapshot shell-owned right-pane panels (AI assistant, ruler) before an internal `load()` that switches view mode on the same file (K0251).
+    pub fn save_shell_right_pane(&self) -> Vec<&'static str> {
+        self.right_pane_stack
+            .iter()
+            .copied()
+            .filter(|&k| (k == AI_PANE_KEY && self.ai_panel.is_some()) || (k == RULER_PANE_KEY && self.ruler_settings_open))
+            .collect()
+    }
+
+    /// Restore shell-owned right-pane panels saved by `save_shell_right_pane` after an internal `load()` (K0251).
+    pub fn restore_shell_right_pane(&mut self, saved: Vec<&'static str>) {
+        if saved.is_empty() {
+            return;
+        }
+        self.right_pane_stack = saved.clone();
+        self.right_pane_prev_active = saved;
+        self.sidebar_open = true;
+    }
+
+    /// Collect all active right-pane panel keys across shell (AI assistant, ruler) and the current format.
+    fn collect_right_pane_active(&self) -> Vec<&'static str> {
+        let mut active = Vec::new();
+        if self.ai_panel.is_some() {
+            active.push(AI_PANE_KEY);
+        }
+        if self.ruler_settings_open {
+            active.push(RULER_PANE_KEY);
+        }
+        active.extend(with_format!(self, right_pane_candidates(self)));
+        active
+    }
+
+    /// Reset the right-pane stack when the right pane is closed, syncing `right_pane_prev_active` so dormant format states are not mistaken for newly opened panels.
+    fn clear_right_pane_stack(&mut self) {
+        self.right_pane_stack.clear();
+        self.right_pane_prev_active = self.collect_right_pane_active();
+    }
+
+    /// Render only the front panel currently on `right_pane_stack` without triggering any format fallback (K0251).
+    /// Used both by `choose_right_pane_panel` and by `panel_kept_behind_dialog` so modal dialogs never invoke a format's fallback `sidebar()` (which may mutate state such as xlsx's `sync_right_pane`).
+    fn render_stacked_right_pane_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        let active = self.collect_right_pane_active();
+        self.right_pane_stack.retain(|k| active.contains(k));
+        for &key in &active {
+            if !self.right_pane_prev_active.contains(&key) {
+                self.right_pane_stack.retain(|&k| k != key);
+                self.right_pane_stack.push(key);
+            }
+        }
+        for &key in &active {
+            if !self.right_pane_stack.contains(&key) {
+                self.right_pane_stack.insert(0, key);
+            }
+        }
+        self.right_pane_prev_active = active;
+        while let Some(&top) = self.right_pane_stack.last() {
+            let rendered = if top == AI_PANE_KEY {
+                self.ai_assistant_panel(cx)
+            } else if top == RULER_PANE_KEY {
+                with_format!(self, ruler_panel(self, cx))
+            } else {
+                with_format!(self, render_right_pane_panel(self, top, window, cx))
+            };
+            if rendered.is_some() {
+                return rendered;
+            }
+            self.right_pane_stack.pop();
+        }
+        None
+    }
+
+    /// Single central rule for choosing which resident panel occupies the right pane (K0251):
+    /// later-opened panels move to the top of `right_pane_stack` without duplicates; earlier panels stay behind and return when the front panel closes.
+    fn choose_right_pane_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        self.render_stacked_right_pane_panel(window, cx).or_else(|| with_format!(self, sidebar(self, window, cx)))
     }
 
     /// The shell's modal dialogs: the keys `choose_dialog_panel_without` gives its dialogs (the one list: a dialog of the shell leaves the open panel in view, `panel_kept_behind_dialog`; a test keeps this list whole).
@@ -5393,25 +6483,22 @@ impl BaseEditor {
         "password_dialog",
     ];
 
-    /// The panel that stays in view behind a modal dialog of the shell (K0138; one place for every such dialog, none has an exception): the AIアシスタント when it is open, else (when the right pane was on screen)
-    /// the ruler's or the format's own panel. A dialog of the format is asked of the format (`dialog_background_panel`): its panel is the dialog itself, which must not be drawn twice.
+    /// The panel that stays in view behind any modal dialog (shell or format; K0138 / K0247 / K0251):
+    /// keeps the currently visible right-pane panel intact while the dialog is open, so closing the dialog by Esc restores it.
     fn panel_kept_behind_dialog(&mut self, key: Option<&'static str>, pane_was_shown: bool, window: &mut Window, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let key = key?;
-        if !Self::SHELL_DIALOG_KEYS.contains(&key) {
+        if !pane_was_shown && !Self::SHELL_DIALOG_KEYS.contains(&key) {
             return None;
         }
-        if let Some(panel) = self.ai_assistant_panel(cx) {
-            return Some(panel);
-        }
-        if !pane_was_shown {
+        if !pane_was_shown && self.ai_panel.is_none() {
             return None;
         }
-        with_format!(self, ruler_panel(self, cx)).or_else(|| with_format!(self, sidebar(self, window, cx)))
+        self.render_stacked_right_pane_panel(window, cx)
     }
 
     /// The panel behind the child dialog `child`: the chain's choice with the child left out.
     pub(crate) fn parent_panel_without(&mut self, children: &[&'static str], window: &mut Window, cx: &mut Context<Self>) -> Option<SidebarPanel> {
-        self.choose_dialog_panel_without(children, window, cx)
+        self.choose_dialog_panel_without(children, false, window, cx)
     }
 }
 
@@ -5429,5 +6516,64 @@ mod k0138_dialog_tests {
         assert_eq!(source.matches("self.panel_kept_behind_dialog(").count(), 1, "one place");
         let settings = include_str!("settings_dialog.rs");
         assert!(!settings.contains("panel_kept_behind_dialog") && !settings.contains("ai_panel = None"), "the settings dialog has no exception of its own");
+    }
+
+    #[test]
+    fn k0214_q20_title_drag_delays_move_until_threshold_and_preserves_double_click() {
+        use super::{TitleDragOutcome, TitleDragTracker};
+        use gpui_kit::{point, px};
+
+        let mut tracker = TitleDragTracker::<u64>::default();
+        let win1 = 1u64;
+        let win2 = 2u64;
+
+        // 1st click down must NOT immediately start a window move (prevents X11 WM grab swallowing 2nd click).
+        assert_eq!(tracker.on_down(win1, point(px(100.), px(18.)), 1), TitleDragOutcome::None);
+        // Sub-threshold jitter stays quiet.
+        assert_eq!(tracker.on_move(win1, point(px(102.), px(19.)), true), TitleDragOutcome::None);
+        // 2nd click down triggers DoubleClick and clears the anchor so subsequent moves never start a drag.
+        assert_eq!(tracker.on_down(win1, point(px(102.), px(19.)), 2), TitleDragOutcome::DoubleClick);
+        assert_eq!(tracker.on_move(win1, point(px(130.), px(19.)), true), TitleDragOutcome::None);
+
+        // Fresh press + drag past threshold triggers StartMove exactly once.
+        assert_eq!(tracker.on_down(win1, point(px(200.), px(18.)), 1), TitleDragOutcome::None);
+        assert_eq!(tracker.on_move(win1, point(px(205.), px(18.)), true), TitleDragOutcome::StartMove);
+        // Repeated move events (or sibling spacers on the same window) must not double-fire StartMove.
+        assert_eq!(tracker.on_move(win1, point(px(220.), px(18.)), true), TitleDragOutcome::None);
+
+        // Releasing button or moving without left button pressed cancels pending drag.
+        assert_eq!(tracker.on_down(win1, point(px(300.), px(18.)), 1), TitleDragOutcome::None);
+        assert_eq!(tracker.on_move(win1, point(px(320.), px(18.)), false), TitleDragOutcome::None);
+        assert_eq!(tracker.on_move(win1, point(px(330.), px(18.)), true), TitleDragOutcome::None);
+
+        // Distinct windows maintain independent anchors.
+        assert_eq!(tracker.on_down(win1, point(px(10.), px(10.)), 1), TitleDragOutcome::None);
+        assert_eq!(tracker.on_down(win2, point(px(50.), px(10.)), 1), TitleDragOutcome::None);
+        tracker.clear(win1);
+        assert_eq!(tracker.on_move(win1, point(px(30.), px(10.)), true), TitleDragOutcome::None);
+        assert_eq!(tracker.on_move(win2, point(px(60.), px(10.)), true), TitleDragOutcome::StartMove);
+    }
+
+    #[test]
+    fn k0214_q20_window_options_owns_titlebar_drag_and_apply_title_drag_defers_move() {
+        let app_src = include_str!("app.rs");
+        assert!(
+            app_src.contains("app_owns_titlebar_drag: true"),
+            "K0214 Q20: app.rs WindowOptions must set app_owns_titlebar_drag: true so macOS AppKit does not hijack tab drags"
+        );
+        let chrome_src = include_str!("chrome.rs").split("mod k0138_dialog_tests").next().expect("chrome source");
+        let apply_body = chrome_src
+            .split("pub(crate) fn apply_title_drag")
+            .nth(1)
+            .and_then(|rest| rest.split("fn system_menu_icon").next())
+            .expect("apply_title_drag body");
+        assert!(
+            apply_body.contains("attach_deferred_title_drag"),
+            "K0214 Q20: apply_title_drag must defer start_window_move past drag threshold for Linux CSD and macOS"
+        );
+        assert!(
+            !apply_body.contains("window.start_window_move()"),
+            "K0214 Q20: apply_title_drag must not call start_window_move() synchronously on click_count == 1 mouse_down"
+        );
     }
 }

@@ -17,6 +17,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue192_script_size_of_latin_typefaces_is_0_65_in_half_points", latin),
         ("docx::issue192_superscript_of_ms_mincho_rises_by_the_body_less_the_script", ms_mincho_rise),
         ("docx::issue192_rise_of_a_typeface_the_pc_lacks_comes_from_the_table_of_office_typefaces", rise_from_the_table),
+        ("docx::issue192_rise_of_a_typeface_drawn_in_a_cross_system_stand_in_is_not_the_stand_ins", rise_not_the_stand_ins),
     ]
 }
 
@@ -45,7 +46,7 @@ fn make(name: &str, font: &str, half_points: u32, vert: &str, text: (&str, &str,
     z.add("word/document.xml", EntryMeta::new(), document.as_bytes()).unwrap();
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("issue192-{name}.docx")), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("issue192-{name}.docx")), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/issue192-{name}.docx")
 }
 
@@ -117,5 +118,35 @@ fn rise_from_the_table() {
         let file = make(&format!("fall-table-{font}"), font, 48, "subscript", ("a", "xy", "b"));
         let lowered = baseline_of(&file, 'x') - baseline_of(&file, 'a');
         assert!((lowered - down).abs() < 0.13, "{font}: lowered {lowered} against Word's {down}");
+    }
+}
+
+/// K0273's cross-system stand-ins are for drawing only (`typeface_lookup::resolve_font_for_measures`): a typeface the PC lacks that is drawn in one (Roboto, Noto Sans: in IBM Plex
+/// Sans or Liberation Sans; Microsoft YaHei and JhengHei: in PingFang SC and TC on a Mac) and that the table of the typefaces Office ships does not have is measured as before
+/// K0273, not by the stand-in's file: a 24 pt superscript 0.65 of the body (15.5 pt) rising 0.35 of it (8.4 pt), a subscript falling 0.1 (2.4 pt) (`script_size`,
+/// `script_shift`). A PC that has the typeface itself, or no stand-in of it, is not asked (a Mac has PingFang and lacks Microsoft YaHei, so one is asked there).
+fn rise_not_the_stand_ins() {
+    let mut asked = 0;
+    for font in ["Roboto", "Noto Sans", "Microsoft YaHei", "Microsoft JhengHei"] {
+        let file = make(&format!("stand-in-{font}"), font, 48, "superscript", ("a", "xy", "b"));
+        let (drawn, itself) = {
+            let mut s = Scenario::open(&file);
+            s.with(|e, _| (e.resources.has_typeface(font), e.resources.has_typeface_itself(font)))
+        };
+        if itself || !drawn {
+            continue;
+        }
+        asked += 1;
+        assert!((size_of(&file, 'x') - 15.5).abs() < 0.01, "{font}: the superscript's size");
+        let raised = baseline_of(&file, 'a') - baseline_of(&file, 'x');
+        assert!((raised - 8.4).abs() < 0.13, "{font}: raised {raised}, as before K0273 8.4 (not its stand-in's)");
+        let file = make(&format!("stand-in-fall-{font}"), font, 48, "subscript", ("a", "xy", "b"));
+        let lowered = baseline_of(&file, 'x') - baseline_of(&file, 'a');
+        assert!((lowered - 2.4).abs() < 0.13, "{font}: lowered {lowered}, as before K0273 2.4");
+    }
+    if cfg!(target_os = "macos") {
+        assert!(asked > 0, "a typeface drawn here in a stand-in is asked");
+    } else if asked == 0 {
+        eprintln!("issue192 stand-ins: no typeface drawn in a cross-system stand-in on this PC, nothing asked");
     }
 }

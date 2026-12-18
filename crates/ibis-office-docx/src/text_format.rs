@@ -181,8 +181,8 @@ impl BaseEditor {
             if let Some(para) = &brush.para {
                 if let Some(align) = para.align { p.align = align; p.direct.align = Some(align); }
                 if let Some(line) = para.line { p.line = line; p.direct.line = Some(line); }
-                if let Some(before) = para.before { p.space_before = before; p.direct.before = Some(before); p.space_before_lines = None; p.direct.before_lines = None; }
-                if let Some(after) = para.after { p.space_after = after; p.direct.after = Some(after); p.space_after_lines = None; p.direct.after_lines = None; }
+                if let Some(before) = para.before { p.space_before = before; p.direct.before = Some(before); p.space_before_lines = None; p.direct.before_lines = None; if p.auto_before { p.auto_before = false; p.direct.auto_before = Some(false); } }
+                if let Some(after) = para.after { p.space_after = after; p.direct.after = Some(after); p.space_after_lines = None; p.direct.after_lines = None; if p.auto_after { p.auto_after = false; p.direct.auto_after = Some(false); } }
                 if let Some(left) = para.left { p.left = left; p.direct.left = Some(left); }
                 if let Some(right) = para.right { p.right = right; p.direct.right = Some(right); }
                 if let Some(first_line) = para.first_line { p.first_line = first_line; p.direct.first_line = Some(first_line); }

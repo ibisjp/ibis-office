@@ -276,7 +276,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         }
     }
     let workbook = current.workbook.as_deref().ok_or_else(|| unsupported("このブックの変更"))?;
-    let multi_names: HashSet<String> = workbook.names.iter().filter(|n| n.formula.contains(':') || n.formula.contains(',')).map(|n| n.name.to_lowercase()).collect();
+    let multi_names: HashSet<String> = workbook.names.iter().filter(|n| n.formula.contains(':') || n.formula.contains(',')).map(|n| n.name.to_lowercase()).chain(crate::xlsx::sheets_with_colon(current.slides.iter().filter_map(|s| s.name.as_deref()))).collect();
     let mut moved_chart_ids = move_chart_drawings(package, map, baseline, current, chart_data)?;
     moved_chart_ids.extend(shape_edits::write_shape_edits(package, map, baseline, current, &moved_chart_ids.clone(), new_charts, chart_data)?);
     let mut writer = Writer { package, map, baseline, styles: None, new_styles: None, strings: None, calc: CalcChanges::default(), multi_names, names: defined_names(current), books: external_book_names(current) };
@@ -294,18 +294,25 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         let (old_shapes, new_shapes) = (others(old_slide), others(new_slide));
         // Slicers, timelines, and form controls deleted: their parts go (below); the rest is compared.
         let removed: Vec<ibis_doc_model::Shape> = old_shapes.iter().filter(|s| matches!(s.kind, ShapeKind::Slicer(_) | ShapeKind::Timeline(_) | ShapeKind::Control(_)) && !new_shapes.iter().any(|n| n.id == s.id)).cloned().collect();
-        let old_shapes: Vec<ibis_doc_model::Shape> = old_shapes.into_iter().filter(|s| !removed.iter().any(|r| r.id == s.id)).collect();
-        if old_shapes != new_shapes {
-            write_charts(writer.package, &writer.map.charts, new, &old_shapes, &new_shapes, chart_data)?;
+        let mut old_shapes: Vec<ibis_doc_model::Shape> = old_shapes.into_iter().filter(|s| !removed.iter().any(|r| r.id == s.id)).collect();
+        if theme_fonts(baseline) != theme_fonts(current) {
+            let cur_fonts = theme_fonts(current);
+            for s in &mut old_shapes {
+                s.retheme_fonts(cur_fonts.as_ref());
+            }
         }
-        write_sheet_shape_labels(writer.package, &writer.map.shapes, &writer.map.charts, old_slide, new_slide)?;
+        let sheet_grid_changed = grid_changed(old, new);
+        if old_shapes != new_shapes || sheet_grid_changed {
+            write_charts(writer.package, &writer.map.charts, new, sheet_grid_changed, old_slide, new_slide, &old_shapes, &new_shapes, chart_data)?;
+        }
+        write_sheet_shape_labels(writer.package, &writer.map.shapes, &writer.map.charts, old, new, old_slide, new_slide)?;
         let index = workbook.sheets.iter().position(|s| s.slide == Some(new_slide.id)).ok_or_else(|| unsupported("このシートの変更"))?;
         let part = map.sheet_parts.get(index).cloned().flatten().ok_or_else(|| unsupported("このシートの変更"))?;
         let sheet_id = map.sheet_ids.get(index).copied().unwrap_or(index as u32 + 1);
         let sheet_name = &workbook.sheets[index].name;
-        slicers::write_slicer_frames(writer.package, &part, new, &old_shapes, &new_shapes)?;
-        slicers::write_timeline_frames(writer.package, &part, new, &old_shapes, &new_shapes)?;
-        write_control_changes(writer.package, &part, new, &old_shapes, &new_shapes)?;
+        slicers::write_slicer_frames(writer.package, &part, new, old_slide, new_slide, &old_shapes, &new_shapes)?;
+        slicers::write_timeline_frames(writer.package, &part, new, old_slide, new_slide, &old_shapes, &new_shapes)?;
+        write_control_changes(writer.package, &part, new, old_slide, new_slide, &old_shapes, &new_shapes)?;
         if !removed.is_empty() {
             let slicer_of = |s: &ibis_doc_model::Shape| match &s.kind { ShapeKind::Slicer(x) => Some((**x).clone()), _ => None };
             let gone: Vec<_> = removed.iter().filter_map(slicer_of).collect();
@@ -1047,6 +1054,7 @@ impl Writer<'_> {
             rows_as_saved: Default::default(),
             printed_rows: Default::default(),
             declared_rows: Default::default(),
+            declared_default_row: Default::default(),
             printed: Default::default(),
             column_chars: Default::default(),
             printed_text_extra: Default::default(),
@@ -1378,7 +1386,7 @@ impl Writer<'_> {
                             let f = sheet.formula(c).unwrap_or_else(|| sheet.insert_child(c, "f", 0));
                             for attr in ["t", "ref", "si"] { sheet.doc.remove_attr(f, attr); }
                             // A formula that does not spill is saved as Excel 365 saves one edited: where it shows the `@` it would have shown as a plain formula, the plain form (`A1:A3`, not `_xlfn.SINGLE(A1:A3)`).
-                            let written = if new.spills.contains_key(&(row, column)) { std::borrow::Cow::Borrowed(formula.as_str()) } else { ibis_calc::formula::legacy_original(formula, &|n| self.multi_names.contains(&n.to_lowercase())).map_or(std::borrow::Cow::Borrowed(formula.as_str()), std::borrow::Cow::Owned) };
+                            let written = if new.spills.contains_key(&(row, column)) { std::borrow::Cow::Borrowed(formula.as_str()) } else { ibis_calc::formula::legacy_original(formula, &|n| crate::xlsx::gives_many(&self.multi_names, n)).map_or(std::borrow::Cow::Borrowed(formula.as_str()), std::borrow::Cow::Owned) };
                             sheet.doc.set_text(f, &file_formula_in(&self.books, &written, table_at(new, row, column), &self.names)?);
                             if !new.spills.contains_key(&(row, column)) { sheet.doc.remove_attr(c, "cm"); }
                             if let Some(index) = activated_metadata.get(&(row,column)) { sheet.doc.set_attr(c,"cm",index); }
@@ -2092,7 +2100,7 @@ impl<'d> SheetXml<'d> {
             };
             let formula = old.cell(r, col).and_then(|c| c.formula.clone()).ok_or_else(|| unsupported("この共有数式の変更"))?;
             // A plain formula the file had (shown with the `@` Excel shows): written back as it was, not as `_xlfn.SINGLE`.
-            let formula = if old.spills.contains_key(&(r, col)) { formula } else { ibis_calc::formula::legacy_original(&formula, &|n| multi_names.contains(&n.to_lowercase())).unwrap_or(formula) };
+            let formula = if old.spills.contains_key(&(r, col)) { formula } else { ibis_calc::formula::legacy_original(&formula, &|n| crate::xlsx::gives_many(multi_names, n)).unwrap_or(formula) };
             for attr in ["t", "si", "ref"] {
                 self.doc.remove_attr(f, attr);
             }
@@ -2520,15 +2528,35 @@ fn write_hyperlinks(package: &mut Package, part: &str, links: &[ibis_doc_model::
 const CHART_NS: &str = "http://schemas.openxmlformats.org/drawingml/2006/chart";
 const DRAWING_NS: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
+/// Whether the person changed the sizes of `new`'s columns or rows. A row at the height the app measured on opening (`fitted_rows`) is not a change: it is not written
+/// (`xlsx_sizes`), so the corners of the shapes over it stay as the file has them too.
+fn grid_changed(old: &Sheet, new: &Sheet) -> bool {
+    old.columns != new.columns
+        || old.rows.len() != new.rows.len()
+        || old.rows.iter().zip(&new.rows).enumerate().any(|(r, (o, n))| o != n && new.fitted_rows.get(&(r as u32)) != Some(n))
+}
+
 /// Write alternative text (`cNvPr/@descr`, `@title`) and shape names (`cNvPr/@name`)
 /// of shapes / pictures / charts on the sheet if changed.
 fn write_sheet_shape_labels(
     package: &mut Package,
     shape_sources: &[XlsxShapeSource],
     chart_sources: &[ChartSource],
+    old_sheet: &Sheet,
+    new_sheet: &Sheet,
     old_slide: &ibis_doc_model::Slide,
     new_slide: &ibis_doc_model::Slide,
 ) -> Result<(), Error> {
+    let sheet_grid_changed = grid_changed(old_sheet, new_sheet);
+    let has_two_cell_grid_resync = sheet_grid_changed
+        && new_slide.shapes.iter().any(|sh| {
+            !matches!(sh.kind, ShapeKind::Sheet(_) | ShapeKind::Chart(_))
+                && new_slide.shape_two_cell.contains(&sh.id)
+                && matches!(
+                    new_slide.shape_placements.get(&sh.id).copied().unwrap_or_default(),
+                    ibis_doc_model::ObjectPlacement::MoveOnly | ibis_doc_model::ObjectPlacement::Free
+                )
+        });
     let has_shape_geometry_change = old_slide.shapes.iter().zip(&new_slide.shapes).any(|(o, n)| {
         match (&o.kind, &n.kind) {
             (ShapeKind::Auto(oa), ShapeKind::Auto(na)) => oa.geometry != na.geometry,
@@ -2556,7 +2584,9 @@ fn write_sheet_shape_labels(
     if old_slide.shape_alt_texts == new_slide.shape_alt_texts
         && old_slide.shape_names == new_slide.shape_names
         && old_slide.shape_placements == new_slide.shape_placements
+        && old_slide.shape_anchors == new_slide.shape_anchors
         && old_slide.shape_prints == new_slide.shape_prints
+        && !has_two_cell_grid_resync
         && !has_shape_geometry_change
         && !has_formula_change
         && !has_warp_change
@@ -2572,6 +2602,13 @@ fn write_sheet_shape_labels(
         name: Option<String>,
         alt: Option<Option<ibis_doc_model::AltText>>,
         placement: Option<ibis_doc_model::ObjectPlacement>,
+        /// Updated non-destructive anchor (or frame/rotation for fallback) when placement or anchor changed (#439).
+        anchor: Option<(ibis_doc_model::SheetAnchor, ibis_doc_model::EmuRect, i32)>,
+        /// Effective placement of this shape (used to keep `twoCellAnchor editAs="oneCell"|"absolute"` corners in sync with grid visibility, #439 T17).
+        effective_placement: ibis_doc_model::ObjectPlacement,
+        /// Whether `twoCellAnchor` `editAs="oneCell"|"absolute"` needs its corners resynced to current visible cells after row/column hide/resize.
+        resync_two_cell_for_grid: bool,
+        is_chart: bool,
         print: Option<bool>,
         geometry_preset: Option<String>,
         formula: Option<Option<String>>,
@@ -2600,6 +2637,21 @@ fn write_sheet_shape_labels(
         let placement = new_slide.shape_placements.get(&shape.id).copied().unwrap_or_default();
         let old_placement = old_slide.shape_placements.get(&shape.id).copied().unwrap_or_default();
         let placement_change = (placement != old_placement).then_some(placement);
+
+        let is_chart = matches!(shape.kind, ShapeKind::Chart(_));
+        let old_anchor = old_slide.shape_anchors.get(&shape.id).copied();
+        let new_anchor = new_slide.shape_anchors.get(&shape.id).copied();
+        let resync_two_cell_for_grid = !is_chart
+            && sheet_grid_changed
+            && new_slide.shape_two_cell.contains(&shape.id)
+            && matches!(placement, ibis_doc_model::ObjectPlacement::MoveOnly | ibis_doc_model::ObjectPlacement::Free);
+        let anchor_change = if (!is_chart && old_anchor != new_anchor) || placement_change.is_some() || resync_two_cell_for_grid {
+            new_anchor
+                .or_else(|| Some(ibis_doc_model::sheet_anchor::anchor_from_frame(new_sheet, shape.frame, shape.rotation, placement)))
+                .map(|a| (a, shape.frame, shape.rotation))
+        } else {
+            None
+        };
 
         let print = new_slide.shape_prints.get(&shape.id).copied().unwrap_or(true);
         let old_print = old_slide.shape_prints.get(&shape.id).copied().unwrap_or(true);
@@ -2649,6 +2701,7 @@ fn write_sheet_shape_labels(
             && visual_change.is_none()
             && alt_change.is_none()
             && placement_change.is_none()
+            && anchor_change.is_none()
             && print_change.is_none()
             && geometry_preset_change.is_none()
             && formula_change.is_none()
@@ -2674,6 +2727,10 @@ fn write_sheet_shape_labels(
                 name: name_change,
                 alt: alt_change,
                 placement: placement_change,
+                anchor: anchor_change,
+                effective_placement: placement,
+                resync_two_cell_for_grid,
+                is_chart,
                 print: print_change,
                 geometry_preset: geometry_preset_change,
                 formula: formula_change,
@@ -2720,7 +2777,7 @@ fn write_sheet_shape_labels(
                     }
                 }
             }
-            if item.placement.is_some() || item.print.is_some() {
+            if item.placement.is_some() || item.anchor.is_some() || item.print.is_some() {
                 let mut curr = doc.parent(node);
                 let mut anchor = None;
                 while let Some(p) = curr {
@@ -2730,14 +2787,79 @@ fn write_sheet_shape_labels(
                     }
                     curr = doc.parent(p);
                 }
-                if let Some(a) = anchor {
+                if let Some(mut a) = anchor {
+                    let local = doc.local_name(a).to_string();
                     if let Some(placement) = item.placement {
                         let edit_as_val = match placement {
                             ibis_doc_model::ObjectPlacement::MoveAndSize => "twoCell",
                             ibis_doc_model::ObjectPlacement::MoveOnly => "oneCell",
                             ibis_doc_model::ObjectPlacement::Free => "absolute",
                         };
-                        doc.set_attr(a, "editAs", edit_as_val);
+                        if local == "twoCellAnchor" {
+                            doc.set_attr(a, "editAs", edit_as_val);
+                        } else {
+                            // ECMA-376 only allows `editAs` on `twoCellAnchor`: promote `oneCellAnchor`/`absoluteAnchor`
+                            // cleanly so Excel opens the saved file without repair warnings (#439 T12/T17).
+                            let (from_pt, to_pt) = match item.anchor {
+                                Some((anch, frame, rot)) => ibis_doc_model::sheet_anchor::two_cell_corners_for_save(new_sheet, Some(anch), frame, rot),
+                                None => {
+                                    let f = ibis_doc_model::EmuRect::default();
+                                    ibis_doc_model::sheet_anchor::two_cell_corners_for_save(new_sheet, None, f, 0)
+                                }
+                            };
+                            a = replace_anchor_with_two_cell(doc, a, edit_as_val, from_pt, to_pt);
+                        }
+                    }
+                    if !item.is_chart
+                        && let Some((anch, frame, rot)) = item.anchor
+                    {
+                        let local_now = doc.local_name(a).to_string();
+                        match local_now.as_str() {
+                            "twoCellAnchor" => {
+                                let (from_pt, to_pt) = if item.resync_two_cell_for_grid {
+                                    ibis_doc_model::sheet_anchor::two_cell_corners_for_grid_resync(
+                                        new_sheet,
+                                        Some(anch),
+                                        item.effective_placement,
+                                        frame,
+                                        rot,
+                                    )
+                                } else {
+                                    ibis_doc_model::sheet_anchor::two_cell_corners_for_save(new_sheet, Some(anch), frame, rot)
+                                };
+                                set_two_cell_anchor_points(doc, a, from_pt, to_pt);
+                            }
+                            "oneCellAnchor" => {
+                                let (from_pt, w, h) = match anch {
+                                    ibis_doc_model::SheetAnchor::OneCell { from, width, height } => (from, width, height),
+                                    _ => {
+                                        let (f, _) = ibis_doc_model::sheet_anchor::two_cell_corners_for_save(new_sheet, Some(anch), frame, rot);
+                                        let boxed = crate::sheet_anchor::anchor_box(frame, rot as i64);
+                                        (f, boxed.width, boxed.height)
+                                    }
+                                };
+                                set_anchor_corner(doc, a, "from", from_pt);
+                                if let Some(ext) = doc.child(a, "ext") {
+                                    doc.set_attr(ext, "cx", &w.max(0).to_string());
+                                    doc.set_attr(ext, "cy", &h.max(0).to_string());
+                                }
+                            }
+                            "absoluteAnchor" => {
+                                let rect = match anch {
+                                    ibis_doc_model::SheetAnchor::Absolute { rect } => rect,
+                                    _ => crate::sheet_anchor::anchor_box(frame, rot as i64),
+                                };
+                                if let Some(p) = doc.child(a, "pos") {
+                                    doc.set_attr(p, "x", &rect.x.to_string());
+                                    doc.set_attr(p, "y", &rect.y.to_string());
+                                }
+                                if let Some(ext) = doc.child(a, "ext") {
+                                    doc.set_attr(ext, "cx", &rect.width.max(0).to_string());
+                                    doc.set_attr(ext, "cy", &rect.height.max(0).to_string());
+                                }
+                            }
+                            _ => {}
+                        }
                     }
                     if let Some(print) = item.print {
                         let client_data = if let Some(cd) = doc.children(a).into_iter().copied().find(|&c| doc.local_name(c) == "clientData") {
@@ -3097,7 +3219,7 @@ fn move_chart_drawings(
             }
         }
 
-        write_anchor(package, &map.charts[source_idx], dest_sheet, new_shape.frame)?;
+        write_anchor(package, &map.charts[source_idx], dest_sheet, new_shape.frame, None, None)?;
 
         if let (ShapeKind::Chart(ca), ShapeKind::Chart(cb)) = (&old_shape.kind, &new_shape.kind) {
             if ca != cb {
@@ -3185,15 +3307,22 @@ fn pivot_chart_base(ca: &ibis_doc_model::Chart, cb: &ibis_doc_model::Chart) -> i
 /// anchor in the drawing set anew; one whose title, legend or axes'
 /// scale and gridlines changed gets them in its chart part. Any other
 /// change to the sheet's shapes is not saved yet.
-fn write_charts(package: &mut Package, sources: &[ChartSource], sheet: &Sheet, old: &[ibis_doc_model::Shape], new: &[ibis_doc_model::Shape], chart_data: &super::pptx_chart_data::ChartDataEdits) -> Result<(), Error> {
+fn write_charts(package: &mut Package, sources: &[ChartSource], sheet: &Sheet, sheet_grid_changed: bool, old_slide: &ibis_doc_model::Slide, new_slide: &ibis_doc_model::Slide, old: &[ibis_doc_model::Shape], new: &[ibis_doc_model::Shape], chart_data: &super::pptx_chart_data::ChartDataEdits) -> Result<(), Error> {
     if old.len() != new.len() || old.iter().zip(new).any(|(a, b)| a.id != b.id) {
         return Err(unsupported("シートの図形・グラフの追加・削除"));
     }
     for (a, b) in old.iter().zip(new) {
-        if a == b {
+        let chart_grid_resync = sheet_grid_changed
+            && matches!(b.kind, ShapeKind::Chart(_))
+            && new_slide.shape_two_cell.contains(&b.id)
+            && matches!(
+                new_slide.shape_placements.get(&b.id).copied().unwrap_or_default(),
+                ibis_doc_model::ObjectPlacement::MoveOnly | ibis_doc_model::ObjectPlacement::Free
+            );
+        if a == b && !chart_grid_resync {
             continue;
         }
-        // A turn (`rotation`: 図形の書式 > 回転) is written apart, in `write_sheet_shape_labels`.
+        // A turn (`rotation`: 図形の書式 > 回転) or cell-anchored frame update (#439) is written apart in `write_sheet_shape_labels`.
         if let (ShapeKind::Auto(aa), ShapeKind::Auto(ab)) = (&a.kind, &b.kind) {
             let mut expected_a = aa.clone();
             expected_a.geometry = ab.geometry.clone();
@@ -3205,17 +3334,17 @@ fn write_charts(package: &mut Package, sources: &[ChartSource], sheet: &Sheet, o
             expected_a.shadow = ab.shadow;
             expected_a.reflection = ab.reflection;
             expected_a.soft_edge = ab.soft_edge;
-            if &expected_a == ab && (a.flip_h, a.flip_v, &a.floating, a.frame) == (b.flip_h, b.flip_v, &b.floating, b.frame) {
+            if &expected_a == ab && (a.flip_h, a.flip_v, &a.floating) == (b.flip_h, b.flip_v, &b.floating) {
                 continue;
             }
         }
         if let (ShapeKind::TextBox(_), ShapeKind::TextBox(_)) = (&a.kind, &b.kind) {
-            if (a.flip_h, a.flip_v, &a.floating, a.frame) == (b.flip_h, b.flip_v, &b.floating, b.frame) {
+            if (a.flip_h, a.flip_v, &a.floating) == (b.flip_h, b.flip_v, &b.floating) {
                 continue;
             }
         }
         if let (ShapeKind::TextBox(_), ShapeKind::Auto(_)) = (&a.kind, &b.kind) {
-            if (a.flip_h, a.flip_v, &a.floating, a.frame) == (b.flip_h, b.flip_v, &b.floating, b.frame) {
+            if (a.flip_h, a.flip_v, &a.floating) == (b.flip_h, b.flip_v, &b.floating) {
                 continue;
             }
         }
@@ -3228,13 +3357,13 @@ fn write_charts(package: &mut Package, sources: &[ChartSource], sheet: &Sheet, o
             expected_a.shadow = pb.shadow.clone();
             expected_a.reflection = pb.reflection.clone();
             expected_a.soft_edge = pb.soft_edge;
-            if &expected_a == pb && (a.flip_h, a.flip_v, &a.floating, a.frame) == (b.flip_h, b.flip_v, &b.floating, b.frame) {
+            if &expected_a == pb && (a.flip_h, a.flip_v, &a.floating) == (b.flip_h, b.flip_v, &b.floating) {
                 continue;
             }
         }
-        // A line's colour, width and dash: written apart in `write_sheet_shape_labels`.
+        // A line's colour, width and dash (and anchor frame): written apart in `write_sheet_shape_labels`.
         if let (ShapeKind::Line(_), ShapeKind::Line(_)) = (&a.kind, &b.kind) {
-            if (a.flip_h, a.flip_v, &a.floating, a.frame) == (b.flip_h, b.flip_v, &b.floating, b.frame) {
+            if (a.flip_h, a.flip_v, &a.floating) == (b.flip_h, b.flip_v, &b.floating) {
                 continue;
             }
         }
@@ -3270,8 +3399,12 @@ fn write_charts(package: &mut Package, sources: &[ChartSource], sheet: &Sheet, o
         if (a.rotation, a.flip_h, a.flip_v, &a.floating) != (b.rotation, b.flip_h, b.flip_v, &b.floating) {
             return Err(unsupported("グラフの回転・反転"));
         }
-        if a.frame != b.frame {
-            write_anchor(package, source, sheet, b.frame)?;
+        let old_anchor = old_slide.shape_anchors.get(&b.id).copied();
+        let new_anchor = new_slide.shape_anchors.get(&b.id).copied();
+        let anchor_moved = old_anchor != new_anchor || (old_anchor.is_none() && a.frame != b.frame) || chart_grid_resync;
+        if anchor_moved {
+            let grid_resync = chart_grid_resync.then(|| new_slide.shape_placements.get(&b.id).copied().unwrap_or_default());
+            write_anchor(package, source, sheet, b.frame, new_anchor, grid_resync)?;
         }
         if ca != cb {
             // A chart whose data range was changed (データ範囲・行列の切り替え): its series written from the references recorded with the edit, then the rest.
@@ -3450,19 +3583,69 @@ fn set_control_tx_body(doc: &mut XmlDocument, sp: NodeId, c: &ibis_doc_model::Fo
     doc.set_text(t, &c.text);
 }
 
-fn update_two_cell_corners(doc: &mut XmlDocument, anchor: NodeId, sheet: &Sheet, frame: ibis_doc_model::EmuRect) {
-    for (corner_name, x, y) in [("from", frame.x, frame.y), ("to", frame.x + frame.width, frame.y + frame.height)] {
-        let Some(corner) = doc.child(anchor, corner_name) else { continue };
-        let ((c, co), (r, ro)) = sheet.locate_emu(x, y);
-        for (tag, val) in [("col", c as i64), ("colOff", co), ("row", r as i64), ("rowOff", ro)] {
-            if let Some(el) = doc.child(corner, tag) {
-                doc.set_text(el, &val.to_string());
-            } else {
-                let el = doc.append_element(corner, &format!("xdr:{tag}"));
-                doc.set_text(el, &val.to_string());
-            }
+fn set_anchor_corner(doc: &mut XmlDocument, anchor: NodeId, corner_name: &str, pt: ibis_doc_model::CellAnchorPoint) {
+    let pfx = prefix_of(doc, anchor);
+    let corner = if let Some(c) = doc.child(anchor, corner_name) {
+        c
+    } else {
+        doc.append_element(anchor, &format!("{pfx}{corner_name}"))
+    };
+    let corner_pfx = prefix_of(doc, corner);
+    for (tag, val) in [("col", pt.col as i64), ("colOff", pt.col_off), ("row", pt.row as i64), ("rowOff", pt.row_off)] {
+        if let Some(el) = doc.child(corner, tag) {
+            doc.set_text(el, &val.to_string());
+        } else {
+            let el = doc.append_element(corner, &format!("{corner_pfx}{tag}"));
+            doc.set_text(el, &val.to_string());
         }
     }
+}
+
+fn set_two_cell_anchor_points(doc: &mut XmlDocument, anchor: NodeId, from: ibis_doc_model::CellAnchorPoint, to: ibis_doc_model::CellAnchorPoint) {
+    set_anchor_corner(doc, anchor, "from", from);
+    set_anchor_corner(doc, anchor, "to", to);
+}
+
+/// Replace a `oneCellAnchor` or `absoluteAnchor` node with a schema-valid `twoCellAnchor`
+/// carrying `editAs`, `from`, `to`, and all non-anchor children (e.g. `pic`, `sp`, `clientData`).
+fn replace_anchor_with_two_cell(
+    doc: &mut XmlDocument,
+    old_anchor: NodeId,
+    edit_as: &str,
+    from: ibis_doc_model::CellAnchorPoint,
+    to: ibis_doc_model::CellAnchorPoint,
+) -> NodeId {
+    let pfx = prefix_of(doc, old_anchor);
+    let Some(parent) = doc.parent(old_anchor) else { return old_anchor };
+    let new_anchor = doc.append_element(parent, &format!("{pfx}twoCellAnchor"));
+    doc.set_attr(new_anchor, "editAs", edit_as);
+    doc.detach(new_anchor);
+    doc.insert_before(old_anchor, new_anchor);
+    set_two_cell_anchor_points(doc, new_anchor, from, to);
+    let kept: Vec<NodeId> = doc
+        .children(old_anchor)
+        .iter()
+        .copied()
+        .filter(|&c| !matches!(doc.local_name(c), "from" | "to" | "pos" | "ext"))
+        .collect();
+    for child in kept {
+        doc.detach(child);
+        let pos = doc.children(new_anchor).len();
+        doc.insert(new_anchor, pos, child);
+    }
+    doc.detach(old_anchor);
+    new_anchor
+}
+
+fn update_two_cell_corners(doc: &mut XmlDocument, anchor: NodeId, sheet: &Sheet, frame: ibis_doc_model::EmuRect) {
+    let ((c0, co0), (r0, ro0)) = sheet.locate_emu(frame.x, frame.y);
+    let ((c1, co1), (r1, ro1)) = sheet.locate_emu(frame.x + frame.width, frame.y + frame.height);
+    set_two_cell_anchor_points(
+        doc,
+        anchor,
+        ibis_doc_model::CellAnchorPoint::new(c0, co0, r0, ro0),
+        ibis_doc_model::CellAnchorPoint::new(c1, co1, r1, ro1),
+    );
 }
 
 /// Set (`Some`) or take off (`None`) the element `<x:tag>` of a VML shape's `x:ClientData`.
@@ -3560,6 +3743,8 @@ fn write_control_changes(
     package: &mut Package,
     sheet_part: &str,
     sheet: &Sheet,
+    old_slide: &ibis_doc_model::Slide,
+    new_slide: &ibis_doc_model::Slide,
     old: &[ibis_doc_model::Shape],
     new: &[ibis_doc_model::Shape],
 ) -> Result<(), Error> {
@@ -3570,7 +3755,10 @@ fn write_control_changes(
         .and_then(|r| r.target_part(sheet_part));
     for (a, b) in old.iter().zip(new) {
         let (ShapeKind::Control(ca), ShapeKind::Control(cb)) = (&a.kind, &b.kind) else { continue };
-        if a.frame == b.frame && ca == cb {
+        let old_anchor = old_slide.shape_anchors.get(&b.id).copied();
+        let new_anchor = new_slide.shape_anchors.get(&b.id).copied();
+        let anchor_moved = old_anchor != new_anchor || (old_anchor.is_none() && a.frame != b.frame);
+        if !anchor_moved && ca == cb {
             continue;
         }
         if !cb.part.is_empty() && ca != cb {
@@ -3578,7 +3766,7 @@ fn write_control_changes(
         }
         if !cb.vml_id.is_empty() {
             // Excel 2007's form: no `control` element and no drawing shape; the VML holds the place and the state.
-            write_legacy_control(package, sheet_part, sheet, cb, (a.frame != b.frame).then_some(b.frame))?;
+            write_legacy_control(package, sheet_part, sheet, cb, anchor_moved.then_some(b.frame))?;
             continue;
         }
         let rid = rels
@@ -3599,9 +3787,10 @@ fn write_control_changes(
                     if ca.name != cb.name {
                         sheet_doc.set_attr(ctrl_node, "name", &cb.name);
                     }
-                    if a.frame != b.frame {
+                    if anchor_moved {
                         if let Some(anchor) = sheet_doc.descendants(ctrl_node).into_iter().find(|&n| sheet_doc.local_name(n) == "anchor") {
-                            update_two_cell_corners(sheet_doc, anchor, sheet, b.frame);
+                            let (from_pt, to_pt) = ibis_doc_model::sheet_anchor::two_cell_corners_for_save(sheet, new_anchor, b.frame, b.rotation);
+                            set_two_cell_anchor_points(sheet_doc, anchor, from_pt, to_pt);
                         }
                     }
                 }
@@ -3609,7 +3798,7 @@ fn write_control_changes(
         }
         let text_diff = (&ca.name, &ca.text, &ca.font, ca.font_size, ca.bold, ca.italic, ca.text_color)
             != (&cb.name, &cb.text, &cb.font, cb.font_size, cb.bold, cb.italic, cb.text_color);
-        if (a.frame != b.frame || text_diff)
+        if (anchor_moved || text_diff)
             && let (Some(drawing), Some(shape_id)) = (drawing_part.as_deref(), shape_id_found.as_deref())
             && package.contains(drawing)
         {
@@ -3636,10 +3825,11 @@ fn write_control_changes(
                         }
                         p = draw_doc.parent(curr);
                     }
-                    if a.frame != b.frame
+                    if anchor_moved
                         && let Some(anchor) = anchor_node
                     {
-                        update_two_cell_corners(draw_doc, anchor, sheet, b.frame);
+                        let (from_pt, to_pt) = ibis_doc_model::sheet_anchor::two_cell_corners_for_save(sheet, new_anchor, b.frame, b.rotation);
+                        set_two_cell_anchor_points(draw_doc, anchor, from_pt, to_pt);
                     }
                     if text_diff
                         && let Some(sp) = sp_node
@@ -3906,7 +4096,7 @@ fn write_control_removals(
 
 /// The graphic frame's anchor in the drawing, to cover `frame`: its
 /// corners' cells and offsets (`xdr:from`, `xdr:to`), or its extent.
-fn write_anchor(package: &mut Package, source: &ChartSource, sheet: &Sheet, frame: ibis_doc_model::EmuRect) -> Result<(), Error> {
+fn write_anchor(package: &mut Package, source: &ChartSource, sheet: &Sheet, frame: ibis_doc_model::EmuRect, preserved_anchor: Option<ibis_doc_model::SheetAnchor>, grid_resync: Option<ibis_doc_model::ObjectPlacement>) -> Result<(), Error> {
     let doc = package.xml_mut(&source.drawing)?;
     let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
     let frame_node = doc.descendants(root).into_iter().find(|&n| {
@@ -3914,38 +4104,41 @@ fn write_anchor(package: &mut Package, source: &ChartSource, sheet: &Sheet, fram
     });
     let anchor = frame_node.and_then(|n| doc.parent(n)).filter(|&a| matches!(doc.local_name(a), "twoCellAnchor" | "oneCellAnchor" | "absoluteAnchor"));
     let Some(anchor) = anchor else { return Err(unsupported("このグラフの位置")) };
-    let set = |doc: &mut XmlDocument, corner: NodeId, name: &str, value: i64| {
-        if let Some(e) = doc.child(corner, name) {
-            doc.set_text(e, &value.to_string());
-        }
-    };
-    let ext_of = |doc: &mut XmlDocument, a: NodeId| {
+    let ext_of = |doc: &mut XmlDocument, a: NodeId, w: i64, h: i64| {
         if let Some(e) = doc.child(a, "ext") {
-            doc.set_attr(e, "cx", &frame.width.to_string());
-            doc.set_attr(e, "cy", &frame.height.to_string());
+            doc.set_attr(e, "cx", &w.max(0).to_string());
+            doc.set_attr(e, "cy", &h.max(0).to_string());
         }
     };
     match doc.local_name(anchor).to_string().as_str() {
         "absoluteAnchor" => {
+            let rect = match preserved_anchor {
+                Some(ibis_doc_model::SheetAnchor::Absolute { rect }) => rect,
+                _ => frame,
+            };
             if let Some(p) = doc.child(anchor, "pos") {
-                doc.set_attr(p, "x", &frame.x.to_string());
-                doc.set_attr(p, "y", &frame.y.to_string());
+                doc.set_attr(p, "x", &rect.x.to_string());
+                doc.set_attr(p, "y", &rect.y.to_string());
             }
-            ext_of(doc, anchor);
+            ext_of(doc, anchor, rect.width, rect.height);
         }
-        kind => {
-            let corners: Vec<(&str, i64, i64)> = if kind == "twoCellAnchor" { vec![("from", frame.x, frame.y), ("to", frame.x + frame.width, frame.y + frame.height)] } else { vec![("from", frame.x, frame.y)] };
-            for (name, x, y) in corners {
-                let Some(corner) = doc.child(anchor, name) else { continue };
-                let ((c, co), (r, ro)) = sheet.locate_emu(x, y);
-                set(doc, corner, "col", c as i64);
-                set(doc, corner, "colOff", co);
-                set(doc, corner, "row", r as i64);
-                set(doc, corner, "rowOff", ro);
-            }
-            if kind == "oneCellAnchor" {
-                ext_of(doc, anchor);
-            }
+        "twoCellAnchor" => {
+            let (from_pt, to_pt) = match grid_resync {
+                Some(placement) => ibis_doc_model::sheet_anchor::two_cell_corners_for_grid_resync(sheet, preserved_anchor, placement, frame, 0),
+                None => ibis_doc_model::sheet_anchor::two_cell_corners_for_save(sheet, preserved_anchor, frame, 0),
+            };
+            set_two_cell_anchor_points(doc, anchor, from_pt, to_pt);
+        }
+        _ => {
+            let (from_pt, w, h) = match preserved_anchor {
+                Some(ibis_doc_model::SheetAnchor::OneCell { from, width, height }) => (from, width, height),
+                _ => {
+                    let (f, _) = ibis_doc_model::sheet_anchor::two_cell_corners_for_save(sheet, preserved_anchor, frame, 0);
+                    (f, frame.width, frame.height)
+                }
+            };
+            set_anchor_corner(doc, anchor, "from", from_pt);
+            ext_of(doc, anchor, w, h);
         }
     }
     // The frame's own size (`xfrm`), which Excel keeps as the anchor's.
@@ -5649,7 +5842,7 @@ fn write_dynamic(sheet: &mut SheetXml, c: NodeId, f: NodeId, new: &Sheet, row: u
     let existing_cm = sheet.doc.attr(c, "cm").map(str::to_string);
     sheet.doc.remove_attr(c, "cm");
     let in_table = new.tables.iter().any(|t| (t.range.first_row..=t.range.last_row).contains(&row) && (t.range.first_column..=t.range.last_column).contains(&column));
-    let one_value = single && !blocked && new.cell(row, column).and_then(|x| x.formula.as_deref()).is_some_and(|formula| !ibis_calc::formula::arrays::can_return_array(formula, &|n| multi_names.contains(&n.to_lowercase())));
+    let one_value = single && !blocked && new.cell(row, column).and_then(|x| x.formula.as_deref()).is_some_and(|formula| !ibis_calc::formula::arrays::can_return_array(formula, &|n| crate::xlsx::gives_many(multi_names, n)));
     if in_table || one_value {
         return;
     }
@@ -6124,7 +6317,7 @@ fn new_xf(doc: &mut XmlDocument, base_xf: u32, base: &CellStyle, style: &CellSty
         doc.set_attr(xf, "applyBorder", "1");
     }
 
-    let alignment = |s: &CellStyle| (s.align, s.vertical, s.wrap, s.indent, s.shrink, s.rotation);
+    let alignment = |s: &CellStyle| (s.align, s.vertical, s.wrap, s.indent, s.shrink, s.reading_order, s.rotation);
     if alignment(style) != alignment(base) {
         let a = match doc.child(xf, "alignment") {
             Some(a) => a,
@@ -6166,6 +6359,10 @@ fn new_xf(doc: &mut XmlDocument, base_xf: u32, base: &CellStyle, style: &CellSty
         }
         if style.shrink != base.shrink {
             set(doc, "shrinkToFit", style.shrink.then_some("1"));
+        }
+        if style.reading_order != base.reading_order {
+            let v = style.reading_order.number().to_string();
+            set(doc, "readingOrder", (v != "0").then_some(v.as_str()));
         }
         if style.rotation != base.rotation {
             let v = style.rotation.to_string();
@@ -6529,6 +6726,9 @@ fn write_custom_cell_styles(package: &mut Package, styles_part: Option<&str>, st
             }
             if s.format.shrink {
                 doc.set_attr(a, "shrinkToFit", "1");
+            }
+            if s.format.reading_order != ibis_doc_model::ReadingOrder::Context {
+                doc.set_attr(a, "readingOrder", &s.format.reading_order.number().to_string());
             }
             if s.format.rotation > 0 {
                 doc.set_attr(a, "textRotation", &s.format.rotation.to_string());

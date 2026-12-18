@@ -392,9 +392,10 @@ impl Book for BookView<'_> {
         self.compatibility_version
     }
 
-    /// The cluster of the bundled variant dictionary (GJS, basic edition) a character of a name is in: `IBIS.FIELDMATCH` takes 髙 and 高 for candidates of one another.
+    /// The cluster of the variant dictionary (GJS: the bundled basic edition, or the full one downloaded with セットアップ, GitHub issue #257) a character of a name is in:
+    /// `IBIS.FIELDMATCH` takes 髙 and 高 for candidates of one another.
     fn name_variant_cluster(&self, character: char) -> Option<u32> {
-        crate::variant_clusters::basic_cluster_of(character)
+        crate::variant_clusters::cluster_of(character)
     }
 
     fn row_hidden(&self, sheet: usize, row: u32) -> bool {
@@ -495,6 +496,60 @@ mod tests {
             phonetic: None,
             runs: None,
         }
+    }
+
+    /// The values of `formulas` (each in column B of its row, the text of column A beside it) in a one-sheet book.
+    fn values_of(rows: &[(&str, &str)]) -> Vec<CellValue> {
+        let mut sheet = Sheet::default();
+        for (r, (a, formula)) in rows.iter().enumerate() {
+            sheet.cells.push(make_cell(r as u32, 0, CellValue::Text((*a).into()), None));
+            sheet.cells.push(make_cell(r as u32, 1, CellValue::Number(0.0), Some(formula)));
+        }
+        let slide_id = SlideId(1);
+        let mut slide = Slide::new(slide_id);
+        slide.name = Some("Sheet1".to_string());
+        slide.shapes.push(Shape::new(crate::model::ShapeId(1), crate::geometry::EmuRect::default(), ShapeKind::Sheet(Arc::new(sheet))));
+        let mut wb = Workbook::default();
+        wb.sheets.push(WorkbookSheet { name: "Sheet1".to_string(), slide: Some(slide_id), hidden: None, state: crate::sheet::SheetState::Visible, other: false });
+        let mut presentation = Presentation::empty(crate::geometry::EmuSize::WIDESCREEN);
+        presentation.slides.push(slide);
+        presentation.workbook = Some(Arc::new(wb));
+        let view = BookView::new(&presentation);
+        let changed: Vec<CellId> = (0..rows.len() as u32).map(|r| (0, r, 0)).collect();
+        let mut results = view.recalculate(&changed);
+        results.sort_by_key(|r| r.cell);
+        assert_eq!(results.len(), rows.len());
+        results.into_iter().map(|r| r.value).collect()
+    }
+
+    /// GitHub issue #257 T06: with the full edition installed, `IBIS.FIELDMATCH` takes the full edition's own pair for a possible match (1), where the
+    /// basic edition said different (0); the basic pairs (髙/高), the pairs that are not variants (佑/祐, 鎚/槌), the other kinds (date, address) and the
+    /// errors are as before. (The tests' full edition: the basic one and one more pair; the MJ map itself is not in the repository.)
+    #[test]
+    fn issue257_fieldmatch_uses_full_dictionary_without_regressing_basic() {
+        let _one = crate::variant_clusters::tests_lock();
+        let (x, y) = crate::variant_clusters::unclustered_pair();
+        let pair = format!("{x}橋花子");
+        let other = format!("IBIS.FIELDMATCH(A1,\"{y}橋花子\",\"name\")");
+        let rows = [
+            (pair.as_str(), other.as_str()),
+            ("髙橋花子", r#"IBIS.FIELDMATCH(A2,"高橋花子","name")"#),
+            ("佑子", r#"IBIS.FIELDMATCH(A3,"祐子","name")"#),
+            ("鎚田", r#"IBIS.FIELDMATCH(A4,"槌田","name")"#),
+            ("2020/1/2", r#"IBIS.FIELDMATCH(A5,"令和2年1月2日","date")"#),
+            ("東京都千代田区霞が関1-3-1", r#"IBIS.FIELDMATCH(A6,"東京都千代田区霞が関一丁目3番1号","address")"#),
+            ("", r#"IBIS.FIELDMATCH(A7,"山田","name")"#),
+            ("山田", r#"IBIS.FIELDMATCH(A8,NA(),"name")"#),
+        ];
+        let before = values_of(&rows);
+        assert_eq!(before[0], CellValue::Number(0.0), "the basic edition does not have the pair");
+        assert_eq!(before[1], CellValue::Number(1.0), "髙/高: a variant in the basic edition");
+        assert!(crate::variant_clusters::install(&crate::variant_clusters::tests_full_edition()).is_some());
+        let after = values_of(&rows);
+        crate::variant_clusters::uninstall();
+        assert_eq!(after[0], CellValue::Number(1.0), "the full edition's pair is a possible match");
+        assert_eq!(after[1..], before[1..], "the rest is as with the basic edition");
+        assert_eq!(values_of(&rows), before, "uninstalled: as before");
     }
 
     #[test]

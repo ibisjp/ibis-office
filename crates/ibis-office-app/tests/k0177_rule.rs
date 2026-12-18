@@ -55,14 +55,14 @@ fn k0177_k0179_t16_no_typeface_or_row_in_the_rules() {
 }
 
 /// (2) The advances of a cell's text are rounded in one function (`whole_point_advances`), and these are all the paths that call it: the painted line (plain and rich text),
-/// the width measured for the wrap and the column (`printed_shaped_width`), the lines counted for a row's height, and the screen's own two. A new path that laid a cell's
-/// text out without it would break the lines where they are not drawn.
+/// the width measured for the wrap and the column (`printed_shaped_width`), the scenario helpers (`shown_texts`, `shaped_cell_glyphs` for K0237), and the screen's edit layout (plain and rich text).
+/// A new path that laid a cell's text out without it would break the lines where they are not drawn.
 #[test]
 fn k0177_k0179_t16_one_rounding_of_the_advances() {
     let view = read("crates/ibis-office-xlsx/src/sheet_view.rs");
     assert_eq!(view.matches("fn whole_point_advances(").count(), 1);
     let calls = view.matches("whole_point_advances(&mut line").count();
-    assert_eq!(calls, 6, "the paths that lay a cell's text out (listed above); a new one is added here with its reason");
+    assert_eq!(calls, 7, "the paths that lay a cell's text out (listed above); a new one is added here with its reason");
     assert!(view.contains("pub fn printed_shaped_width("), "the one measure of a printed text's width");
 }
 

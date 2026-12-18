@@ -211,9 +211,9 @@ impl BaseEditor {
         let message = panel.message.clone();
 
         let default_field_target = default_save_input.clone();
-        let default_field = crate::shell::chrome::text_field(&default_save_input).full_width().path_picker("backup-default-folder",crate::shell::chrome::PathMode::Folder,&[],cx,move |_,path,w,cx|default_field_target.update(cx,|i,cx|i.set_value(path.to_string_lossy().to_string(),w,cx)));
+        let default_field = crate::shell::chrome::text_field(&default_save_input).full_width().path_picker("backup-default-folder",crate::shell::chrome::PathMode::Folder,Vec::new(),cx,move |_,path,w,cx|default_field_target.update(cx,|i,cx|i.set_value(path.to_string_lossy().to_string(),w,cx)));
         let custom_field_target = custom_input.clone();
-        let custom_field = crate::shell::chrome::text_field(&custom_input).full_width().path_picker("backup-custom-folder",crate::shell::chrome::PathMode::Folder,&[],cx,move |_,path,w,cx|custom_field_target.update(cx,|i,cx|i.set_value(path.to_string_lossy().to_string(),w,cx)));
+        let custom_field = crate::shell::chrome::text_field(&custom_input).full_width().path_picker("backup-custom-folder",crate::shell::chrome::PathMode::Folder,Vec::new(),cx,move |_,path,w,cx|custom_field_target.update(cx,|i,cx|i.set_value(path.to_string_lossy().to_string(),w,cx)));
         let body = v_flex()
             .p_4()
             .gap_4()

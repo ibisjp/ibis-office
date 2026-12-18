@@ -34,6 +34,8 @@ struct Glyph {
     base: f32,
     op: usize,
     order: usize,
+    /// True when the PDF stream placed an explicit whitespace glyph on the same baseline right before this glyph.
+    space_before: bool,
 }
 
 impl Glyph {
@@ -62,33 +64,39 @@ fn columns_of(ch: char) -> usize {
 
 /// The text of a page. Lines end with `\n`; an empty page gives an empty string.
 pub fn page_text(index: &PageTextIndex, layout: TextLayout) -> String {
-    let glyphs: Vec<Glyph> = index
-        .chars
-        .iter()
-        .enumerate()
-        .filter(|(_, c)| !c.ch.is_whitespace() && !c.ch.is_control())
-        .map(|(order, c)| {
-            let r = c.rect_pt;
-            Glyph {
-                ch: c.ch,
-                x0: r.x0.min(r.x1),
-                x1: r.x0.max(r.x1),
-                top: r.y0.min(r.y1),
-                base: r.y0.max(r.y1),
-                op: c.stream_op_index,
-                order,
-            }
-        })
-        .collect();
+    let mut glyphs: Vec<Glyph> = Vec::new();
+    let mut flagged: Vec<bool> = Vec::new();
+    let mut pending_space_base: Option<(f32, f32)> = None;
+    for (order, c) in index.chars.iter().enumerate() {
+        let r = c.rect_pt;
+        let top = r.y0.min(r.y1);
+        let base = r.y0.max(r.y1);
+        if c.ch.is_whitespace() {
+            pending_space_base = Some((base, (base - top).max(1.0)));
+            continue;
+        }
+        if c.ch.is_control() {
+            continue;
+        }
+        let h = (base - top).max(1.0);
+        let space_before = pending_space_base
+            .take()
+            .is_some_and(|(sb, sh)| (base - sb).abs() <= 0.4 * sh.min(h));
+        glyphs.push(Glyph {
+            ch: c.ch,
+            x0: r.x0.min(r.x1),
+            x1: r.x0.max(r.x1),
+            top,
+            base,
+            op: c.stream_op_index,
+            order,
+            space_before,
+        });
+        flagged.push(c.vertical);
+    }
     if glyphs.is_empty() {
         return String::new();
     }
-    let flagged: Vec<bool> = index
-        .chars
-        .iter()
-        .filter(|c| !c.ch.is_whitespace() && !c.ch.is_control())
-        .map(|c| c.vertical)
-        .collect();
     let vertical = vertical_runs(&glyphs, &flagged);
 
     let (mut upright, mut flat): (Vec<Glyph>, Vec<Glyph>) = (Vec::new(), Vec::new());
@@ -381,7 +389,10 @@ fn horizontal_text(mut flat: Vec<Glyph>, layout: TextLayout) -> String {
                     continue;
                 }
                 let gap = g.x0 - (p.x0 + p.width());
-                let spaced = gap > 0.25 * p.height().min(g.height());
+                let min_h = p.height().min(g.height());
+                // Standard Latin space widths are 0.22–0.25 em (Times New Roman = 0.250 em, Calibri = 0.226 em, Cambria = 0.220 em).
+                let explicit_space = g.space_before && p.order < g.order && gap >= 0.05 * min_h;
+                let spaced = gap > 0.20 * min_h || explicit_space;
                 match layout {
                     TextLayout::Reading => {
                         if spaced {
@@ -646,5 +657,35 @@ mod tests {
         row(&mut chars, "a b", 0.0, 0.0, 10.0);
         // The drawn space is dropped; the gap it leaves makes the space.
         assert_eq!(page_text(&PageTextIndex { chars }, TextLayout::Reading), "a b\n");
+    }
+
+    #[test]
+    fn times_new_roman_and_cambria_word_spaces_are_preserved() {
+        // Times New Roman space advance is exactly 0.250 em (250/1000) and Cambria is 0.220 em.
+        for (space_em, emit_space_glyph) in [(0.25, true), (0.25, false), (0.22, true), (0.22, false)] {
+            let mut chars = Vec::new();
+            let size = 10.0;
+            let mut x = 0.0;
+            for ch in "first".chars() {
+                let w = 3.33;
+                put(&mut chars, ch, x, 0.0, size, w);
+                x += w;
+            }
+            let sw = size * space_em;
+            if emit_space_glyph {
+                put(&mut chars, ' ', x, 0.0, size, sw);
+            }
+            x += sw;
+            for ch in "level".chars() {
+                let w = 3.33;
+                put(&mut chars, ch, x, 0.0, size, w);
+                x += w;
+            }
+            assert_eq!(
+                page_text(&PageTextIndex { chars }, TextLayout::Reading),
+                "first level\n",
+                "space_em={space_em}, emit_space_glyph={emit_space_glyph}"
+            );
+        }
     }
 }

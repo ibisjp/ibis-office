@@ -6,6 +6,11 @@
 //!
 //!   cargo test --release -p ibis-office-app --test scenarios [-- <part of a name> | !<part of a name to leave out>]
 
+// The allocator that counts the big allocations (k0068_font_memory): this program's own, so that the library declares none.
+#[cfg(all(any(target_os = "macos", target_os = "linux"), feature = "scenarios"))]
+#[global_allocator]
+static ALLOCATOR: ibis_office_app::ScenarioAllocator = ibis_office_app::ScenarioAllocator;
+
 // `run_scenarios` exists only where the scenario driver is built (src/lib.rs):
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 fn main() {

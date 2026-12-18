@@ -8,6 +8,7 @@
 //! another or the view is closed; the file is then read again from what
 //! the program holds (not from the disk: what was not saved is kept), and the
 //! history of undoing starts over.
+use crate::shell::chrome::TypedNumber as _;
 use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{Disableable as _, Sizable as _, h_flex, v_flex};
@@ -161,7 +162,7 @@ impl BaseEditor {
         let Some(view) = MasterView::of_mut(&mut *self.format) else { return };
         view.style.bold = bold;
         let (a, b, c) = (view.style.size.clone(), view.style.color.clone(), view.style.font.clone());
-        a.update(cx, |i, cx| i.set_value(size.to_string(), window, cx));
+        a.update(cx, |i, cx| i.set_value(crate::shell::chrome::number_text(size.to_string()), window, cx));
         b.update(cx, |i, cx| i.set_value(color.to_string(), window, cx));
         c.update(cx, |i, cx| i.set_value(font.to_string(), window, cx));
     }
@@ -275,11 +276,17 @@ impl BaseEditor {
                 let flags = self.view_aids();
                 // The right pane stays as it was: loading a page is not closing the pane, and the list of pages keeps its keyboard focus (a pane closed under it takes the focus to the editor).
                 let right_pane = self.sidebar_open;
+                let saved_panes = self.save_shell_right_pane();
                 self.load(opened.presentation, name, window, cx);
+                self.restore_shell_right_pane(saved_panes);
                 self.source = Some(std::sync::Arc::new(opened.source));
                 self.set_master_view(view);
                 self.restore_view_aids(flags);
-                self.sidebar_open = right_pane;
+                if right_pane {
+                    self.promote_right_pane("master_view_panel");
+                } else {
+                    self.sidebar_open = false;
+                }
                 crate::clock::debug_timing::report("master switch: load", timing);
                 let (name_input, page_name) = self.master_view().map(|v| (v.name.clone(), v.pages[index].name.clone())).unzip();
                 if let (Some(input), Some(page_name)) = (name_input, page_name) {
@@ -319,7 +326,7 @@ impl BaseEditor {
         let current = master_page::text_styles(&view.base, &master).unwrap_or_default().into_iter().find(|(k, l, _)| *k == view.style.kind && *l == view.style.level).map(|(_, _, s)| s).unwrap_or_default();
         view.style.bold = current.bold.unwrap_or(false);
         let (size, color, font) = (view.style.size.clone(), view.style.color.clone(), view.style.font.clone());
-        size.update(cx, |i, cx| i.set_value(current.size.map(|s| format!("{}", s as f32 / 100.0)).unwrap_or_default(), window, cx));
+        size.update(cx, |i, cx| i.set_value(current.size.map(|s| crate::shell::chrome::number_text(format!("{}", s as f32 / 100.0))).unwrap_or_default(), window, cx));
         color.update(cx, |i, cx| i.set_value(current.color.map(|c| format!("{c:06X}")).unwrap_or_default(), window, cx));
         font.update(cx, |i, cx| i.set_value(current.font.clone().unwrap_or_default(), window, cx));
     }
@@ -349,7 +356,7 @@ impl BaseEditor {
         let color = view.style.color.read(cx).value().trim().trim_start_matches('#').to_string();
         let font = view.style.font.read(cx).value().trim().to_string();
         let change = LevelStyle {
-            size: size.parse::<f32>().ok().filter(|s| *s > 0.0).map(|s| (s * 100.0).round() as u32),
+            size: size.parse_typed::<f32>().ok().filter(|s| *s > 0.0).map(|s| (s * 100.0).round() as u32),
             bold: Some(view.style.bold),
             color: (color.len() == 6).then(|| u32::from_str_radix(&color, 16).ok()).flatten(),
             font: (!font.is_empty()).then_some(font),
@@ -517,7 +524,9 @@ impl BaseEditor {
         };
         let name = view.file_name.clone().unwrap_or_default();
         let flags = self.view_aids();
+        let saved_panes = self.save_shell_right_pane();
         self.load(opened.presentation, name, window, cx);
+        self.restore_shell_right_pane(saved_panes);
         self.restore_view_aids(flags);
         self.source = Some(std::sync::Arc::new(opened.source));
         self.file_name = view.file_name.clone();

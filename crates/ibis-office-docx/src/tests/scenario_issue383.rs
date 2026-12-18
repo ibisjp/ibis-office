@@ -85,6 +85,7 @@ fn differing(a: &[(u32, u32, [u8; 3])], b: &[(u32, u32, [u8; 3])]) -> usize {
 /// Composes `text` at `pos` with the input method's `clauses`, takes a picture; then commits it, underlines it as the clauses say and
 /// takes another. The number of pixels of the page that differ between the two.
 fn composed_against_typed(s: &mut Scenario, pos: FlowPos, text: &str, clauses: Vec<ImeClause>, label: &str) -> usize {
+    crate::shell::caret::hold(Some(true));
     s.update(|e, _, cx| e.set_caret(pos, false, cx));
     s.update(|e, w, cx| e.doc_replace_and_mark_text_in_range(None, text, None, w, cx));
     if !clauses.is_empty() {
@@ -110,9 +111,6 @@ fn composed_against_typed(s: &mut Scenario, pos: FlowPos, text: &str, clauses: V
         });
     }
     let end = FlowPos::new(pos.para, pos.offset + text.chars().count());
-    // The caret blinks from when it last moved: moved away and back, it is shown, as it was just after the composing text came.
-    s.update(|e, _, cx| e.set_caret(pos, false, cx));
-    s.settle();
     s.update(|e, _, cx| e.set_caret(end, false, cx));
     s.settle();
     let shot = s.screenshot(&format!("{label}-typed"));

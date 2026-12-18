@@ -78,7 +78,8 @@ pub(super) fn write_shape_edits(package: &mut Package, map: &SourceMap, baseline
             } else {
                 ibis_doc_model::ObjectPlacement::MoveAndSize
             });
-            add_shape(package, map, baseline, &drawing, new_sheet, shape, current, &mut media, new_charts, chart_data, formula, placement, new_slide.shape_names.get(&shape.id).map(String::as_str))?;
+            let anchor = new_slide.shape_anchors.get(&shape.id).copied();
+            add_shape(package, map, baseline, &drawing, new_sheet, shape, current, &mut media, new_charts, chart_data, formula, placement, anchor, new_slide.shape_names.get(&shape.id).map(String::as_str))?;
             handled.insert(shape.id);
             let doc = package.xml_mut(&drawing)?;
             if let Some(root) = doc.root_element()
@@ -211,7 +212,7 @@ fn write_group_changes(package: &mut Package, map: &SourceMap, sheet: &ibis_doc_
         let Some(shape) = new_slide.shape(id) else { continue };
         let source = map.shapes.iter().find(|s| s.shape == id).ok_or_else(|| unsupported("グループの図形の位置"))?;
         let placement = new_slide.shape_placements.get(&id).copied().unwrap_or(ibis_doc_model::ObjectPlacement::MoveAndSize);
-        let anchor = own_anchor(package, &source.drawing, &source.c_nv_pr_id, sheet, shape, placement)?;
+        let anchor = own_anchor(package, &source.drawing, &source.c_nv_pr_id, sheet, shape, placement, new_slide.shape_anchors.get(&id).copied())?;
         anchors.insert(id, anchor);
         drawing.get_or_insert_with(|| source.drawing.clone());
     }
@@ -229,7 +230,7 @@ fn write_group_changes(package: &mut Package, map: &SourceMap, sheet: &ibis_doc_
 /// The anchor of its own the shape whose `cNvPr` id is `id` has: the one it is in where it is the anchor's shape, else a new `xdr:twoCellAnchor` of its frame (by
 /// `placement`'s `editAs`) put before the anchor of its group, with the shape's element moved into it and its `a:xfrm` set to the frame (out of the group's child space);
 /// the group's anchor is removed when no shape is left in it.
-fn own_anchor(package: &mut Package, drawing: &str, id: &str, sheet: &ibis_doc_model::Sheet, shape: &Shape, placement: ibis_doc_model::ObjectPlacement) -> Result<NodeId, Error> {
+fn own_anchor(package: &mut Package, drawing: &str, id: &str, sheet: &ibis_doc_model::Sheet, shape: &Shape, placement: ibis_doc_model::ObjectPlacement, preserved_anchor: Option<ibis_doc_model::SheetAnchor>) -> Result<NodeId, Error> {
     const SHAPES: [&str; 5] = ["sp", "cxnSp", "pic", "graphicFrame", "grpSp"];
     let doc = package.xml_mut(drawing)?;
     let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
@@ -254,17 +255,15 @@ fn own_anchor(package: &mut Package, drawing: &str, id: &str, sheet: &ibis_doc_m
     let x = Prefixes::drawing(doc, root);
     let xdr = x.p.clone();
     let f = shape.frame;
-    // Anchored by its box turned a quarter when it is turned nearer a quarter turn than not (`sheet_anchor`; #365 T24e).
-    let boxed = crate::sheet_anchor::anchor_box(f, shape.rotation as i64);
-    let ((c0, co0), (r0, ro0)) = sheet.locate_emu(boxed.x, boxed.y);
-    let ((c1, co1), (r1, ro1)) = sheet.locate_emu(boxed.x + boxed.width, boxed.y + boxed.height);
-    let corner = |name: &str, c: u32, co: i64, r: u32, ro: i64| format!("<{xdr}{name}><{xdr}col>{c}</{xdr}col><{xdr}colOff>{co}</{xdr}colOff><{xdr}row>{r}</{xdr}row><{xdr}rowOff>{ro}</{xdr}rowOff></{xdr}{name}>");
+    // Prefer preserved non-destructive cell anchor when available so saving while collapsed keeps `<xdr:from>`/`<xdr:to>` (#439 D1).
+    let (from_pt, to_pt) = ibis_doc_model::sheet_anchor::two_cell_corners_for_save(sheet, preserved_anchor, f, shape.rotation);
+    let corner = |name: &str, p: ibis_doc_model::CellAnchorPoint| format!("<{xdr}{name}><{xdr}col>{}</{xdr}col><{xdr}colOff>{}</{xdr}colOff><{xdr}row>{}</{xdr}row><{xdr}rowOff>{}</{xdr}rowOff></{xdr}{name}>", p.col, p.col_off, p.row, p.row_off);
     let edit_as = match placement {
         ibis_doc_model::ObjectPlacement::MoveOnly => " editAs=\"oneCell\"",
         ibis_doc_model::ObjectPlacement::Free => " editAs=\"absolute\"",
         _ => "",
     };
-    let anchor = x.import(doc, &format!("<{xdr}twoCellAnchor{edit_as}>{}{}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", c0, co0, r0, ro0), corner("to", c1, co1, r1, ro1)))?;
+    let anchor = x.import(doc, &format!("<{xdr}twoCellAnchor{edit_as}>{}{}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", from_pt), corner("to", to_pt)))?;
     doc.detach(element);
     doc.insert(anchor, 2, element);
     let xfrm = doc
@@ -360,7 +359,7 @@ pub(super) fn link_foreign_charts(package: &mut Package, workbook_part: &str, cu
     Ok(())
 }
 
-fn add_shape(package: &mut Package, map: &SourceMap, baseline: &Presentation, drawing: &str, sheet: &ibis_doc_model::Sheet, shape: &Shape, current: &Presentation, media: &mut HashMap<MediaId, String>, new_charts: &HashMap<ShapeId, super::super::NewChartEntry>, chart_data: &super::super::pptx_chart_data::ChartDataEdits, formula: Option<&str>, placement: ibis_doc_model::ObjectPlacement, name: Option<&str>) -> Result<(), Error> {
+fn add_shape(package: &mut Package, map: &SourceMap, baseline: &Presentation, drawing: &str, sheet: &ibis_doc_model::Sheet, shape: &Shape, current: &Presentation, media: &mut HashMap<MediaId, String>, new_charts: &HashMap<ShapeId, super::super::NewChartEntry>, chart_data: &super::super::pptx_chart_data::ChartDataEdits, formula: Option<&str>, placement: ibis_doc_model::ObjectPlacement, preserved_anchor: Option<ibis_doc_model::SheetAnchor>, name: Option<&str>) -> Result<(), Error> {
     // The relationship of a picture's image, or of a chart's part.
     let rel = match &shape.kind {
         ShapeKind::Chart(after) => {
@@ -399,14 +398,17 @@ fn add_shape(package: &mut Package, map: &SourceMap, baseline: &Presentation, dr
                     {
                         super::write_chart_ex(package, &part, template, after)?;
                     }
-                    return add_anchor(package, drawing, sheet, shape, Some(rel), true, formula, placement, name);
+                    return add_anchor(package, drawing, sheet, shape, Some(rel), true, formula, placement, preserved_anchor, name);
                 }
-                let (rel, part) = super::super::pptx_new_chart::add_sheet_chart_part(package, drawing, entry.kind)?;
+                let (rel, part) = super::super::pptx_new_chart::add_sheet_chart_part(package, drawing, entry.kind, entry.refs.is_empty())?;
                 if let Some(template) = &entry.template {
                     // Its series from the cells, then the rest of what was set since.
                     let refs = chart_data.get(&shape.id).and_then(|e| e.iter().rev().find(|(c, _)| c.groups == after.groups)).map(|(_, d)| d.series.clone()).unwrap_or_else(|| entry.refs.clone());
-                    if !refs.is_empty() {
-                        super::super::pptx_chart_data::write_sheet_chart_series(package, &part, None, after, &refs)?;
+                    let template_series: usize = template.groups.iter().map(|g| g.series.len()).sum();
+                    let after_series: usize = after.groups.iter().map(|g| g.series.len()).sum();
+                    let wrote_series = !refs.is_empty() || template_series != after_series;
+                    if wrote_series {
+                        super::super::pptx_chart_data::write_sheet_chart_series(package, &part, Some(template), after, &refs)?;
                     }
                     let base_groups: Vec<_> = template
                         .groups
@@ -418,7 +420,7 @@ fn add_shape(package: &mut Package, map: &SourceMap, baseline: &Presentation, dr
                             grouping: t_g.grouping,
                             of_pie: t_g.of_pie.clone(),
                             axes: t_g.axes.clone(),
-                            series: a_g.series.clone(),
+                            series: if wrote_series { a_g.series.clone() } else { t_g.series.clone() },
                         })
                         .collect();
                     let base = ibis_doc_model::Chart {
@@ -431,7 +433,7 @@ fn add_shape(package: &mut Package, map: &SourceMap, baseline: &Presentation, dr
                 }
                 Some(rel)
             } else if after.is_pivot_chart() {
-                let (rel, part) = super::super::pptx_new_chart::add_sheet_chart_part(package, drawing, super::super::NewChartKind::ClusteredColumn)?;
+                let (rel, part) = super::super::pptx_new_chart::add_sheet_chart_part(package, drawing, super::super::NewChartKind::ClusteredColumn, false)?;
                 super::super::pptx_chart_data::write_pivot_chart_series(package, &part, after)?;
                 let mut base = (**after).clone();
                 base.style = None;
@@ -480,22 +482,18 @@ fn add_shape(package: &mut Package, map: &SourceMap, baseline: &Presentation, dr
         }
         _ => None,
     };
-    add_anchor(package, drawing, sheet, shape, rel, false, formula, placement, name)
+    add_anchor(package, drawing, sheet, shape, rel, false, formula, placement, preserved_anchor, name)
 }
 
 /// The cells a new chartEx chart reads: the first series' name, categories and values as the sheet holds them now.
 fn ex_cells(current: &Presentation, refs: &[super::super::pptx_chart_data::SeriesRefs], kind: super::super::NewChartKind) -> Option<super::super::pptx_new_chart::ExCells> {
     use ibis_doc_model::CellValue;
     let Some(first) = refs.first() else {
-        let categories = if kind == super::super::NewChartKind::Histogram {
-            None
-        } else {
-            Some(("Sheet1!$A$2:$A$5".to_string(), vec![vec!["A".into(), "B".into(), "C".into(), "D".into()]]))
-        };
+        // Blank chartEx from an empty cell (K0236): match Excel 365's placeholder `<cx:f>_xlchart.v1.0</cx:f>` with zero cached points and no sheet cell reference.
         return Some(super::super::pptx_new_chart::ExCells {
             name: None,
-            categories,
-            values: ("Sheet1!$B$2:$B$5".to_string(), vec![Some(10.0), Some(20.0), Some(15.0), Some(25.0)]),
+            categories: None,
+            values: ("_xlchart.v1.0".to_string(), Vec::new()),
             title: String::new(),
         });
     };
@@ -544,7 +542,7 @@ fn ex_cells(current: &Presentation, refs: &[super::super::pptx_chart_data::Serie
 
 /// A new shape's anchor in the sheet's drawing, at its frame: a chart (`ex`: a chartEx one, in its alternate-content
 /// wrapper) or a picture or another shape, with the relationship `rel` it shows.
-fn add_anchor(package: &mut Package, drawing: &str, sheet: &ibis_doc_model::Sheet, shape: &Shape, rel: Option<String>, ex: bool, formula: Option<&str>, placement: ibis_doc_model::ObjectPlacement, name: Option<&str>) -> Result<(), Error> {
+fn add_anchor(package: &mut Package, drawing: &str, sheet: &ibis_doc_model::Sheet, shape: &Shape, rel: Option<String>, ex: bool, formula: Option<&str>, placement: ibis_doc_model::ObjectPlacement, preserved_anchor: Option<ibis_doc_model::SheetAnchor>, name: Option<&str>) -> Result<(), Error> {
     let frame = shape.frame;
     let doc = package.xml_mut(drawing)?;
     let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
@@ -568,23 +566,26 @@ fn add_anchor(package: &mut Package, drawing: &str, sheet: &ibis_doc_model::Shee
     } else {
         body
     };
-    // A shape turned nearer a quarter turn than not is anchored by its box turned a quarter, as Excel anchors it (`sheet_anchor`; #365 T24e).
+    // Prefer preserved non-destructive cell anchor when available so saving while collapsed keeps `<xdr:from>`/`<xdr:to>` (#439 D1).
     let boxed = crate::sheet_anchor::anchor_box(frame, shape.rotation as i64);
-    let ((c0, co0), (r0, ro0)) = sheet.locate_emu(boxed.x, boxed.y);
-    let ((c1, co1), (r1, ro1)) = sheet.locate_emu(boxed.x + boxed.width, boxed.y + boxed.height);
-    let corner = |name: &str, c: u32, co: i64, r: u32, ro: i64| format!("<{xdr}{name}><{xdr}col>{c}</{xdr}col><{xdr}colOff>{co}</{xdr}colOff><{xdr}row>{r}</{xdr}row><{xdr}rowOff>{ro}</{xdr}rowOff></{xdr}{name}>");
+    let (from_pt, to_pt) = ibis_doc_model::sheet_anchor::two_cell_corners_for_save(sheet, preserved_anchor, frame, shape.rotation);
+    let corner = |name: &str, p: ibis_doc_model::CellAnchorPoint| format!("<{xdr}{name}><{xdr}col>{}</{xdr}col><{xdr}colOff>{}</{xdr}colOff><{xdr}row>{}</{xdr}row><{xdr}rowOff>{}</{xdr}rowOff></{xdr}{name}>", p.col, p.col_off, p.row, p.row_off);
     let anchor = match placement {
         ibis_doc_model::ObjectPlacement::MoveOnly if matches!(shape.kind, ShapeKind::Picture(_)) => {
-            format!("<{xdr}oneCellAnchor>{}<{xdr}ext cx=\"{}\" cy=\"{}\"/>{body}<{xdr}clientData/></{xdr}oneCellAnchor>", corner("from", c0, co0, r0, ro0), boxed.width, boxed.height)
+            let (one_from, w, h) = match preserved_anchor {
+                Some(ibis_doc_model::SheetAnchor::OneCell { from, width, height }) => (from, width, height),
+                _ => (from_pt, boxed.width, boxed.height),
+            };
+            format!("<{xdr}oneCellAnchor>{}<{xdr}ext cx=\"{w}\" cy=\"{h}\"/>{body}<{xdr}clientData/></{xdr}oneCellAnchor>", corner("from", one_from))
         }
         ibis_doc_model::ObjectPlacement::MoveOnly => {
-            format!("<{xdr}twoCellAnchor editAs=\"oneCell\">{}{}{body}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", c0, co0, r0, ro0), corner("to", c1, co1, r1, ro1))
+            format!("<{xdr}twoCellAnchor editAs=\"oneCell\">{}{}{body}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", from_pt), corner("to", to_pt))
         }
         ibis_doc_model::ObjectPlacement::Free => {
-            format!("<{xdr}twoCellAnchor editAs=\"absolute\">{}{}{body}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", c0, co0, r0, ro0), corner("to", c1, co1, r1, ro1))
+            format!("<{xdr}twoCellAnchor editAs=\"absolute\">{}{}{body}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", from_pt), corner("to", to_pt))
         }
         ibis_doc_model::ObjectPlacement::MoveAndSize => {
-            format!("<{xdr}twoCellAnchor editAs=\"twoCell\">{}{}{body}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", c0, co0, r0, ro0), corner("to", c1, co1, r1, ro1))
+            format!("<{xdr}twoCellAnchor editAs=\"twoCell\">{}{}{body}<{xdr}clientData/></{xdr}twoCellAnchor>", corner("from", from_pt), corner("to", to_pt))
         }
     };
     let node: NodeId = x.import(doc, &anchor)?;

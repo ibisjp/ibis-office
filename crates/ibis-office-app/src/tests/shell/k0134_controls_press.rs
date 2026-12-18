@@ -36,6 +36,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0134_press_pptx_animation_options_controls", pptx_animation),
         ("shell::k0134_press_settings_dialog_controls", settings),
         ("shell::k0134_press_docx_ruby_controls", docx_ruby),
+        ("shell::k0134_press_xlsx_verifiable_credentials_controls", xlsx_verifiable_credentials),
+        ("shell::k0134_press_pdf_redaction_controls", pdf_redaction),
         ("shell::k0134_every_converted_control_is_pressed", rule),
     ]
 }
@@ -67,12 +69,13 @@ const CLAIMS: &[(&str, &[&str], &[(&str, &str)])] = &[
         ("chart-sec-", "needs a chart with a secondary value axis (follow-up)"), ("chart-ser-", "needs a chart with a series axis (follow-up)"),
         ("chart-series-", "the series editor (follow-up: its edit button has no painted place in the scenario)"),
     ]),
+    ("xlsx_verifiable_credentials", &["ibis-office-xlsx/src/verifiable_credentials.rs"], &[]),
+    ("pdf_redaction", &["ibis-office-pdf/src/redaction_dialog.rs"], &[]),
 ];
 
 /// Converted files no test presses yet: the work that is left (K0134).
 const UNCLAIMED: &[&str] = &[
     "ibis-office-docx/src/accessibility.rs",
-    "ibis-office-docx/src/compress_panel.rs",
     "ibis-office-docx/src/control_panel.rs",
     "ibis-office-docx/src/goto.rs",
     "ibis-office-docx/src/help_panels.rs",
@@ -145,8 +148,6 @@ const UNCLAIMED: &[&str] = &[
     "ibis-office-xlsx/src/table_edit.rs",
     "ibis-office-xlsx/src/text_columns.rs",
     "ibis-office-xlsx/src/validation.rs",
-    // K0072 stage 2 is in progress (1b5eef3c0): the pane's press test comes with the stage.
-    "ibis-office-xlsx/src/verifiable_credentials.rs",
     "ibis-office-xlsx/src/xml_maps.rs",
 ];
 
@@ -278,6 +279,17 @@ fn covers(test: &str) {
         }
     }
     assert!(missing.is_empty(), "{test}: radios and check boxes no press reached: {missing:?}");
+}
+
+fn pdf_redaction() {
+    let mut s = super::issue405_redaction_ui::open_sample();
+    s.size(1100., 1000.);
+    s.menu("tools.redact-pdf");
+    s.settle();
+    let _probe = buttons::Probe::new();
+    // The seven kinds, the candidates found with them, and the record.
+    assert!(press_every_control(&mut s, "the redaction dialog of a PDF", &[]) > 7);
+    covers("pdf_redaction");
 }
 
 fn docx_print() {
@@ -761,6 +773,64 @@ fn settings() {
     drop(put_back);
     assert!(pressed > 3);
     covers("settings");
+}
+
+/// K0072 U4: every check box of the verifiable credentials pane (発行, 提示, 検証) is pressed by its rendered place and flips.
+fn xlsx_verifiable_credentials() {
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.size(1100., 1800.);
+    s.update(|e, w, cx| e.insert_sheet(w, cx));
+    s.menu("xlsx.show-verifiable-credentials");
+    s.settle();
+    let _probe = buttons::Probe::new();
+    let mut pressed = 0;
+    // 発行 tab: vc-include-holder-key.
+    s.update(|e, _, cx| e.set_verifiable_credentials_tab(1, cx));
+    s.settle();
+    pressed += press_every_control(&mut s, "verifiable credentials (issue)", &[]);
+    // Apply PID template and create an issuer key + issue via the rendered buttons so we have a real SD-JWT and selective claims.
+    buttons::click(&mut s, "vc-template-pid");
+    s.settle();
+    buttons::click(&mut s, "vc-create-issuer-key");
+    s.settle();
+    // Ensure holder-key checkbox is off so issuer key alone is enough to issue, then issue.
+    s.update(|e, _, cx| {
+        e.set_verifiable_credential_include_holder_key(false, cx);
+        e.issue_verifiable_credential(cx);
+    });
+    let sd_jwt = s.with(|e, _| {
+        e.sheet_state()
+            .unwrap()
+            .panels
+            .verifiable_credentials
+            .as_ref()
+            .unwrap()
+            .issued
+            .as_ref()
+            .expect("issued SD-JWT")
+            .sd_jwt
+            .clone()
+    });
+    // 提示 tab: selective-disclosure checkboxes (`vc-disclose`).
+    s.update(|e, _, cx| e.set_verifiable_credentials_tab(0, cx));
+    s.settle();
+    pressed += press_every_control(&mut s, "verifiable credentials (present)", &[]);
+    // 検証 tab: verify with no issuer public key so verification fails and `vc-import-unverified` is enabled and pressable.
+    s.update(|e, _, cx| e.set_verifiable_credentials_tab(2, cx));
+    let cred_area = s.with(|e, _| e.sheet_state().unwrap().panels.verifiable_credentials.as_ref().unwrap().credential.clone());
+    s.update(move |_, w, cx| cred_area.update(cx, |st, cx| st.set_value(sd_jwt, w, cx)));
+    s.update(|e, _, cx| e.verify_verifiable_credential(cx));
+    s.settle();
+    pressed += press_every_control(&mut s, "verifiable credentials (verify)", &[]);
+    // Clean up the temporary scenario issuer key via the UI delete confirmation.
+    s.update(|e, _, cx| e.set_verifiable_credentials_tab(1, cx));
+    s.settle();
+    buttons::click(&mut s, "vc-delete-issuer-key");
+    s.settle();
+    buttons::click(&mut s, "ask-ok");
+    s.settle();
+    assert!(pressed >= 3, "pressed {pressed}");
+    covers("xlsx_verifiable_credentials");
 }
 
 /// The rule: a file that has radios or check boxes in a row is claimed by a press test or listed in `UNCLAIMED`.

@@ -57,6 +57,7 @@ fn cell_fill_element(div: Div, fill: &Fill, res: &Resources, scale: f32, at: Opt
     let mut div = with_fill(div, fill, res);
     if crate::gradient::is_gradient(fill) {
         let gradient = fill.clone();
+        let color_mode = res.color_mode;
         div = div.child(
             canvas(
                 |_, _, _| {},
@@ -64,7 +65,7 @@ fn cell_fill_element(div: Div, fill: &Fill, res: &Resources, scale: f32, at: Opt
                     let o = bounds.origin;
                     let (w, h) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
                     let rect = vec![(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)];
-                    crate::gradient::paint_gradient(window, &gradient, &[rect], (w, h), 1.0, &|pts| {
+                    crate::gradient::paint_gradient_color_mode(window, &gradient, &[rect], (w, h), 1.0, color_mode, &|pts| {
                         pts.iter().map(|&(x, y)| point(o.x + px(x), o.y + px(y))).collect()
                     });
                 },

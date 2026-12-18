@@ -31,6 +31,8 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
 const VISIO_DRAWING: &str = "test/vsdx-samples/01-basic-flowchart.vsdx";
 
 const FOUR: [MenuId; 4] = [MenuId::File, MenuId::Edit, MenuId::Window, MenuId::Help];
+/// K0230 Q1-B / RV2: editable drawings add 挿入 (containing 画像 > ファイルから…) between 編集 and ウィンドウ.
+const FIVE_EDITABLE: [MenuId; 5] = [MenuId::File, MenuId::Edit, MenuId::Insert, MenuId::Window, MenuId::Help];
 
 fn new_drawing() -> Scenario {
     let mut s = Scenario::start_view();
@@ -73,33 +75,35 @@ fn lines_of(s: &mut Scenario, menu: MenuId) -> Vec<String> {
     })
 }
 
-/// V1: a new drawing's menu bar is ファイル, 編集, ウィンドウ, ヘルプ, in that order, and nothing else; in a wide and a narrow window alike.
+/// V1: a new drawing's menu bar is ファイル, 編集, 挿入 (K0230 RV2), ウィンドウ, ヘルプ, in that order, and nothing else; in a wide and a narrow window alike.
 fn v1_new_drawing() {
     let mut s = new_drawing();
     for width in [1400., 700.] {
         s.size(width, 800.);
-        assert_eq!(bar(&mut s), FOUR, "width {width}: the four menus only");
+        assert_eq!(bar(&mut s), FIVE_EDITABLE, "width {width}: the five editable drawing menus only");
     }
 }
 
-/// V2: a drawing saved and opened again (from its file) has the same four (with a shape on it, the one just placed being selected: no menu of the shape comes back).
+/// V2: a drawing saved and opened again (from its file) has the same five (with a shape on it, the one just placed being selected: no menu of the shape comes back).
 fn v2_opened_drawing() {
     let mut s = new_drawing();
     s.update(|e, _, cx| ibis_office_vsdx::editor::place_stencil(e, "vsdx-stencil-process", cx));
     s.save_as("k0202.vsdx");
     s.reload_saved();
     assert_eq!(s.with(|e, _| e.format.kind()), Kind::Diagram, "setup: it opens for editing");
-    assert_eq!(bar(&mut s), FOUR, "the opened drawing");
+    assert_eq!(bar(&mut s), FIVE_EDITABLE, "the opened drawing");
     s.update(|e, _, cx| ibis_office_vsdx::editor::place_stencil(e, "vsdx-stencil-decision", cx));
-    assert_eq!(bar(&mut s), FOUR, "with the shape just placed selected");
+    assert_eq!(bar(&mut s), FIVE_EDITABLE, "with the shape just placed selected");
 }
 
-/// V3: the four keep what they had: ファイル has ページ設定 (`file.page-setup`, the drawing's page setup is only there) and save; 編集 has its lines; ウィンドウ and ヘルプ are not empty.
+/// V3: the menus keep what they had: ファイル has ページ設定 (`file.page-setup`), 挿入 has 画像 > ファイルから… (`vsdx.picture.file`, K0230 RV2); 編集, ウィンドウ, ヘルプ are not empty.
 fn v3_lines_kept() {
     let mut s = new_drawing();
     let file = lines_of(&mut s, MenuId::File);
     assert!(file.iter().any(|i| i == "file.page-setup"), "ファイル keeps ページ設定: {file:?}");
     assert!(file.iter().any(|i| i.contains("save")), "ファイル keeps save: {file:?}");
+    let insert = lines_of(&mut s, MenuId::Insert);
+    assert_eq!(insert, vec!["vsdx.picture.file"], "挿入 has only 画像 > ファイルから…: {insert:?}");
     for menu in [MenuId::Edit, MenuId::Window, MenuId::Help] {
         assert!(!lines_of(&mut s, menu).is_empty(), "{menu:?} has its lines");
     }
@@ -154,7 +158,7 @@ fn v7_search() {
     let mut s = new_drawing();
     // The lines that act now: the search leaves out a line with no action or a greyed one (元に戻す with nothing to undo, a "planned" line), and 検索 itself, as it does on every screen.
     let mut four = Vec::new();
-    for menu in FOUR {
+    for menu in FIVE_EDITABLE {
         four.extend(s.with(|e, _| {
             let mut out = Vec::new();
             if let Some((_, entries)) = e.menu_bar_menus().menus.into_iter().find(|(id, _)| *id == menu) {

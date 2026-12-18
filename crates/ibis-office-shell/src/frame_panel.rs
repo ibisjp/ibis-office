@@ -5,6 +5,7 @@
 //! typed as numbers (cm, % and degrees), as PowerPoint's 図形の書式設定 >
 //! サイズとプロパティ. The place is the frame's top-left corner from the
 //! slide's, before rotation, as PowerPoint shows it.
+use crate::chrome::TypedNumber as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::component::v_flex;
@@ -83,7 +84,7 @@ fn angle(number: &ShownNumber, value: &str) -> Typed<i32> {
 
 /// `value` percentage in positive number (e.g. "100", "150%").
 fn scale(value: &str) -> Option<f64> {
-    let s: f64 = value.trim().trim_end_matches('%').trim().parse().ok()?;
+    let s: f64 = crate::chrome::half_width_number(value).trim_end_matches('%').parse_typed().ok()?;
     (s.is_finite() && s > 0.0 && s <= 10_000.0).then_some(s)
 }
 
@@ -91,7 +92,7 @@ fn scale(value: &str) -> Option<f64> {
 #[cfg(test)]
 pub(super) fn cm(emu: i64) -> String {
     let v = format!("{:.2}", emu as f64 / 360_000.);
-    v.trim_end_matches('0').trim_end_matches('.').to_string()
+    crate::chrome::number_text(v.trim_end_matches('0').trim_end_matches('.'))
 }
 
 impl BaseEditor {
@@ -312,7 +313,7 @@ impl BaseEditor {
     pub(crate) fn set_frame_panel_rotation(&mut self, degrees: f64, window: &mut Window, cx: &mut Context<Self>) {
         let Some(f) = self.shape_edit.frame_panel.as_ref().and_then(|p| p.fields.get(2).cloned()) else { return };
         let v = format!("{degrees:.1}");
-        let val = v.trim_end_matches('0').trim_end_matches('.').to_string();
+        let val = crate::chrome::number_text(v.trim_end_matches('0').trim_end_matches('.'));
         f.update(cx, |s, cx| s.set_value(val, window, cx));
         cx.notify();
     }
@@ -498,9 +499,12 @@ impl BaseEditor {
         if let Some(error) = error {
             body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error));
         }
-        let panel_actions = crate::chrome::action_bar()
-                .action(crate::chrome::ActionDefinition::new("pptx-frame-apply", crate::i18n::text("_shell.apply"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_frame_panel(w, cx))))
-                .action(crate::chrome::ActionDefinition::new("pptx-frame-cancel", crate::i18n::text("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_frame_panel(w, cx))));
+        let panel_actions = crate::chrome::ActionBar::ok_cancel(
+            "pptx-frame",
+            cx.listener(|e, _, w, cx| e.apply_frame_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_frame_panel(w, cx)),
+        )
+        .ok_id("pptx-frame-apply");
         Some(SidebarPanel::with_footer(crate::i18n::text("pptx.frame-panel.size-position"), body.into_any_element(), panel_actions))
     }
 }

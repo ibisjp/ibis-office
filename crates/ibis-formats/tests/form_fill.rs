@@ -132,3 +132,47 @@ fn t7_record_fills_the_template() {
 ");
     assert_eq!(text.matches("v-pupil.name").count(), form_template::inspect(TEMPLATE).unwrap()["pupil.name"]);
 }
+
+/// K0169 D1: `FormItem::multi_line` tracks `<w:text w:multiLine="1"/>` vs single-line `<w:text/>` and survives save.
+#[test]
+fn k0169_multi_line_flag_follows_w_text_attribute() {
+    let doc = flow(TEMPLATE);
+    let items = form_fill::items(&doc);
+    assert!(items.iter().all(|i| i.multi_line), "elementary-school-template sets w:multiLine=1 on all controls");
+
+    let opened = ibis_formats::open(ibis_formats::blank_file(ibis_formats::Kind::Document).unwrap()).unwrap();
+    let mut d = ibis_doc_model::Document::new(opened.presentation.clone());
+    let p_id = flow_command::all_paragraphs(d.presentation().flow.as_ref().unwrap())[0].id;
+    d.execute(vec![
+        ibis_doc_model::Command::Flow(FlowCommand::InsertField {
+            at: FlowPos::new(p_id, 0),
+            kind: FlowRunKind::PlainText { text: "one".into(), placeholder: false },
+        }),
+        ibis_doc_model::Command::Flow(FlowCommand::SetControlInfo {
+            at: FlowPos::new(p_id, 0),
+            info: Some(Box::new(ibis_doc_model::ControlInfo {
+                tag: "ibis.form.single".into(),
+                multi_line: false,
+                ..Default::default()
+            })),
+        }),
+        ibis_doc_model::Command::Flow(FlowCommand::InsertField {
+            at: FlowPos::new(p_id, 3),
+            kind: FlowRunKind::PlainText { text: "many".into(), placeholder: false },
+        }),
+        ibis_doc_model::Command::Flow(FlowCommand::SetControlInfo {
+            at: FlowPos::new(p_id, 3),
+            info: Some(Box::new(ibis_doc_model::ControlInfo {
+                tag: "ibis.form.multi".into(),
+                multi_line: true,
+                ..Default::default()
+            })),
+        }),
+    ])
+    .unwrap();
+    let saved = opened.source.save(d.presentation(), ibis_formats::SaveOptions::default()).unwrap();
+    let reread = flow(&saved);
+    let items = form_fill::items(&reread);
+    assert_eq!(items.iter().find(|i| i.id == "single").map(|i| i.multi_line), Some(false));
+    assert_eq!(items.iter().find(|i| i.id == "multi").map(|i| i.multi_line), Some(true));
+}

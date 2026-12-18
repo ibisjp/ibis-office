@@ -159,10 +159,11 @@ const RAW_FIELD_ALLOWED: &[(&str, usize, usize, usize, &str)] = &[
     ("docx/control_panel.rs", 5, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/editing.rs", 3, 2, 3, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/fit_text_panel.rs", 1, 1, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
+    ("docx/form_fill_panel.rs", 0, 1, 0, "no attribute of an object but the data of a form, kept as the text that was typed: the parse only tells a number (written with `.`, #454) from a text the person is told about"),
     ("docx/font_panel.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/goto.rs", 1, 9, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/help_panels.rs", 20, 1, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
-    ("docx/page_setup.rs", 5, 6, 7, "moved from help_panels.rs (K0063, 2026-11-23: the page setup dialog got its own file); the legacy fields of that panel keep their counts; moves to ShownNumber when the panel is next touched"),
+    ("docx/page_setup.rs", 5, 6, 6, "moved from help_panels.rs (K0063, 2026-11-23: the page setup dialog got its own file); lowered round count 7->6 after cleanup; moves to ShownNumber when the panel is next touched"),
     ("docx/kinsoku_panel.rs", 2, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/link_panel.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/list_style_panel.rs", 6, 3, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
@@ -289,7 +290,8 @@ fn raw_field_counts(text: &str) -> (usize, usize, usize) {
     let (mut parses, mut rounds) = (0, 0);
     for line in production.lines() {
         if line.trim_start().starts_with("//") { continue; }
-        if line.contains(".parse()") || NUMBER_TYPES.iter().any(|ty| line.contains(&format!(".parse::<{ty}>()"))) {
+        // `parse_typed` and `parse_grouped` are `parse` in the region's form (#454): a panel that reads its own field with it has not moved to `ShownNumber`.
+        if line.contains(".parse()") || line.contains(".parse_typed()") || line.contains(".parse_typed::<") || line.contains("parse_grouped(") || NUMBER_TYPES.iter().any(|ty| line.contains(&format!(".parse::<{ty}>()"))) {
             parses += 1;
         }
         if line.contains(".round()") && UNIT_KEYS.iter().any(|key| line.contains(key)) {
@@ -336,5 +338,6 @@ fn no_new_raw_field_reading_in_panels() {
 fn the_raw_field_search_finds_them() {
     let sample = "let a = InputState::new(w, cx);\nlet n: f32 = text.parse::<f32>().unwrap();\nlet e = (v * 12700.0).round() as i64;\n// let x = s.parse().unwrap();\n#[cfg(test)]\nlet b = InputState::new(w, cx);";
     assert_eq!(raw_field_counts(sample), (1, 1, 1));
+    assert_eq!(raw_field_counts("let a: Entity<InputState>;\nlet n = text.parse_typed::<f32>();\nlet m: Result<f32, _> = text.parse_typed();\nlet g = ui_number::parse_grouped(text);"), (0, 3, 0));
     assert_eq!(raw_field_counts("let n = s.parse::<f32>();"), (0, 0, 0), "a source without InputState reads no field");
 }

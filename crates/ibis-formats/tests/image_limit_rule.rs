@@ -38,9 +38,6 @@ fn l02_the_limit_has_no_area() {
     rust_files(&root.join(".."), &mut files);
     for f in &files {
         let code = code_of(f);
-        if f.ends_with("ibis-xdw-read/src/scan.rs") {
-            continue; // its own limit (4096 x 4096) waits for the user's decision (design 9.3)
-        }
         assert!(!code.contains("MAX_IMAGE_PIXELS"), "{}: the area limit is gone", f.display());
     }
 }
@@ -48,12 +45,7 @@ fn l02_the_limit_has_no_area() {
 /// The roads that decode a picture and do not ask `image_limit` yet: each waits for a decision of the user (design section 9) or for a layering decision (the crate cannot
 /// reach `ibis-formats`), with the reason.
 const WAITING: &[(&str, &str)] = &[
-    ("ibis-formats/src/hwpx.rs", "decodes a picture of a HWPX; the budget (9.1) decides"),
-    ("ibis-office-shell/src/font_preview.rs", "decodes BMPs the app itself made (font previews), not an input"),
     ("ibis-office-shell/src/linux_desktop.rs", "decodes the app's own PNG icon"),
-    ("ibis-office-pdf/src/markdown.rs", "decodes the app's own PNG (the code is inside a test or an export of the app's pages)"),
-    ("ibis-office-render/src/cmyk_jpeg.rs", "the CMYK decoder itself; its one caller (`preload::cmyk_jpeg_as_png`) asks `image_limit` first"),
-    ("j2k-rs/src/decode.rs", "the JPEG 2000 decoder itself; its caller (dicom.rs) asks `pixels_within` (image_limit) first"),
     ("ibis-office-shell/src/file_actions.rs", "puts the app's own exported page images together as a GIF, not an input"),
     ("ibis-imgdiff/src/grid_main.rs", "a development tool for comparing images"),
     ("ibis-imgdiff/src/sidebyside_main.rs", "a development tool"),
@@ -62,11 +54,9 @@ const WAITING: &[(&str, &str)] = &[
     ("ibis-imgdiff/examples/page_ink.rs", "a development tool"),
     ("ibis-imgdiff/examples/side_by_side.rs", "a development tool"),
     ("ibis-imgdiff/examples/inspect_crop.rs", "a development tool"),
-    ("ibis-emf/src/emf/plus.rs", "reads a size only, from a header"),
-    ("ibis-formats/src/markdown.rs", "reads a size only, from a header"),
 ];
 
-/// L04: a file that calls a decoder either contains `image_limit` or is on `WAITING`.
+/// L04: a file that calls a decoder either contains `image_limit` or is on `WAITING`, and `WAITING` holds no stale entries.
 #[test]
 fn l04_every_decoding_file_asks_the_one_limit_or_waits() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
@@ -85,6 +75,7 @@ fn l04_every_decoding_file_asks_the_one_limit_or_waits() {
         ".decode()",
     ];
     let mut unknown = Vec::new();
+    let mut active_waiting = std::collections::BTreeSet::new();
     for f in &files {
         let rel = f.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/");
         if rel.ends_with("ibis-ooxml/src/image_limit.rs") || rel.ends_with("ibis-formats/src/image_limit.rs") {
@@ -94,10 +85,16 @@ fn l04_every_decoding_file_asks_the_one_limit_or_waits() {
         if !decoders.iter().any(|d| code.contains(d)) {
             continue;
         }
-        if code.contains("image_limit") || WAITING.iter().any(|(p, _)| rel == *p) {
+        if code.contains("image_limit") {
+            continue;
+        }
+        if WAITING.iter().any(|(p, _)| rel == *p) {
+            active_waiting.insert(rel);
             continue;
         }
         unknown.push(rel);
     }
+    let stale: Vec<&str> = WAITING.iter().map(|(p, _)| *p).filter(|p| !active_waiting.contains(*p)).collect();
     assert!(unknown.is_empty(), "files that decode a picture without the one limit (ask `image_limit`, or add to WAITING with a reason): {unknown:?}");
+    assert!(stale.is_empty(), "stale WAITING entries that no longer decode without `image_limit` (remove them): {stale:?}");
 }

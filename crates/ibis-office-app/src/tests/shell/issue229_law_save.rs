@@ -27,7 +27,7 @@ fn copy_as(source: &str, name: &str) -> String {
     let root = crate::shell::scenario::repo_root();
     let dir = root.join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::copy(root.join(source), dir.join(name)).unwrap();
+    crate::shell::scenario::write_input(dir.join(name), std::fs::read(root.join(source)).unwrap()).unwrap();
     format!("target/scenario-input/{name}")
 }
 

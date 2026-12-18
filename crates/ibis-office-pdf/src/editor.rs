@@ -43,6 +43,7 @@ pub struct State {
     pub page_open: bool,
     label_edit: Option<LabelEdit>,
     geometry_edit: Option<GeometryEditor>,
+    pub(crate) redaction: Option<crate::redaction_dialog::RedactionDialog>,
     /// Whether the PC has no font for a CJK font the file does not embed (`cjk_fallback::missing_font`), as of the fonts' generation it was looked at in (#362).
     cjk_missing: std::cell::Cell<Option<(u64, bool)>>,
     _subscriptions: Vec<Subscription>,
@@ -302,7 +303,7 @@ const fn empty_menus() -> &'static [ibis_office_shell::sidebars::SidebarDef] {
 impl FormatEditor for PdfDocument {
     const INFO: &'static FormatInfo = &FormatInfo {
         order: 3,
-        extension: "pdf",
+        extension: ibis_formats::document_types::EXT_PDF,
         new_file_name: || "Document.pdf".into(),
         untitled_key: "_shell.document-1-docx",
         office: OfficeApp {
@@ -336,7 +337,7 @@ impl FormatEditor for PdfDocument {
                 bg_alpha: 0.16,
             },
         ],
-        menus: &ibis_office_shell::menu_layout::DOCUMENT_MENUS,
+        menus: &ibis_office_shell::menu_layout::PDF_MENUS,
         fold_order: &[],
         sidebars: empty_menus(),
         mask: KindMask::PDF,
@@ -440,6 +441,7 @@ impl FormatEditor for PdfDocument {
             page_open: false,
             label_edit: None,
             geometry_edit: None,
+            redaction: None,
             cjk_missing: std::cell::Cell::new(None),
             _subscriptions: subscriptions,
         })
@@ -508,6 +510,37 @@ impl FormatEditor for PdfDocument {
                 item.disabled = !enabled;
             }
         }
+        // #405 D1 Option B: `ツール > 墨塗り…` ONLY on real PDFs (never on File menu, never on VSDX/XDW preview, never on DOCX/XLSX/PPTX).
+        let is_real_pdf = viewer_of(_editor).is_some_and(|v| {
+            let guard = v.lock().expect("pdf viewer lock");
+            !guard.is_vsdx() && !guard.is_xdw()
+        });
+        if is_real_pdf {
+            use ibis_office_shell::chrome::{MenuId, MenuItem};
+            menus.items_mut(MenuId::Tools).push(
+                MenuItem::tr("tools.redact-pdf")
+                    .icon("visibility_off")
+                    .disabled(!has_pages)
+                    .on(|editor, window, cx| crate::redaction_dialog::open(editor, window, cx))
+                    .into(),
+            );
+        }
+    }
+
+    fn dialog(
+        editor: &mut BaseEditor,
+        window: &mut Window,
+        cx: &mut Context<BaseEditor>,
+    ) -> Option<ibis_office_shell::chrome::SidebarPanel> {
+        crate::redaction_dialog::render(editor, window, cx)
+    }
+
+    fn close_dialog(
+        editor: &mut BaseEditor,
+        window: &mut Window,
+        cx: &mut Context<BaseEditor>,
+    ) -> bool {
+        crate::redaction_dialog::close(editor, window, cx)
     }
 
     fn menu_items(editor: &BaseEditor, part: ibis_office_shell::chrome::MenuPart) -> Vec<ibis_office_shell::chrome::MenuEntry> {
@@ -709,6 +742,7 @@ impl FormatEditor for PdfDocument {
         });
         let geometry_handles = editor.format_state::<State>().and_then(|s| s.geometry_edit.as_ref())
             .map(|mode| (mode.targets_page, mode.targets.clone(), mode.drag.as_ref().map(|drag| geometry_drag::ghost(drag, &mode.targets)), mode.hover));
+        let redaction_overlays = crate::redaction_dialog::canvas_overlays(editor);
         // The information bar (a signed file, the CJK fonts missing #362) over the pages, as the other screens have it.
         let infobar = editor.render_infobar(cx);
 
@@ -784,6 +818,48 @@ impl FormatEditor for PdfDocument {
                                                     cx,
                                                 );
                                                 paint_marks(&mut guard, idx, x, y, scale, window);
+                                                if let Some(overlays) = &redaction_overlays {
+                                                    for (c_page, rect, enabled) in &overlays.candidate_boxes {
+                                                        if *c_page == idx {
+                                                            let bg = if *enabled {
+                                                                hsla(0.0, 0.85, 0.25, 0.45)
+                                                            } else {
+                                                                hsla(0.0, 0.0, 0.5, 0.15)
+                                                            };
+                                                            let border = if *enabled {
+                                                                rgb(0xb91c1c)
+                                                            } else {
+                                                                rgb(0x9ca3af)
+                                                            };
+                                                            window.paint_quad(
+                                                                fill(
+                                                                    Bounds {
+                                                                        origin: point(px(x + rect.x0 * scale), px(y + rect.y0 * scale)),
+                                                                        size: size(px(rect.width() * scale), px(rect.height() * scale)),
+                                                                    },
+                                                                    bg,
+                                                                )
+                                                                .border_widths(px(1.5))
+                                                                .border_color(border),
+                                                            );
+                                                        }
+                                                    }
+                                                    if let Some((d_page, rect)) = overlays.active_drag
+                                                        && d_page == idx
+                                                    {
+                                                        window.paint_quad(
+                                                            fill(
+                                                                Bounds {
+                                                                    origin: point(px(x + rect.x0 * scale), px(y + rect.y0 * scale)),
+                                                                    size: size(px(rect.width() * scale), px(rect.height() * scale)),
+                                                                },
+                                                                hsla(0.0, 0.9, 0.45, 0.25),
+                                                            )
+                                                            .border_widths(px(2.0))
+                                                            .border_color(rgb(0xdc2626)),
+                                                        );
+                                                    }
+                                                }
                                                 if let Some((page, targets, ghost, hover)) = &geometry_handles
                                                     && *page == idx
                                                 {
@@ -867,6 +943,7 @@ fn paint_marks(viewer: &mut PdfViewerState, page: usize, left: f32, top: f32, sc
 fn press(editor: &mut BaseEditor, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<BaseEditor>) {
     window.focus(&editor.focus_handle, cx);
     let Some((page, x, y)) = pdf_point(editor, event.position) else { return };
+    if crate::redaction_dialog::on_canvas_press(editor, page, x, y, cx) { return; }
     if geometry_drag::press(editor, page, x, y, cx) { return; }
     let Some(state) = editor.format_state::<State>() else { return };
     {
@@ -884,6 +961,12 @@ fn press(editor: &mut BaseEditor, event: &MouseDownEvent, window: &mut Window, c
 
 /// The drag: the selection reaches to the character under the pointer.
 fn drag(editor: &mut BaseEditor, event: &MouseMoveEvent, cx: &mut Context<BaseEditor>) {
+    if event.pressed_button == Some(MouseButton::Left)
+        && let Some((page, x, y)) = pdf_point(editor, event.position)
+        && crate::redaction_dialog::on_canvas_drag(editor, page, x, y, cx)
+    {
+        return;
+    }
     if event.pressed_button == Some(MouseButton::Left)
         && editor.format_state::<State>().is_some_and(|s| s.geometry_edit.is_some())
     {
@@ -909,6 +992,9 @@ fn drag(editor: &mut BaseEditor, event: &MouseMoveEvent, cx: &mut Context<BaseEd
 
 /// The release ends the drag; a press that picked a single character and did not move picks nothing.
 fn release(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) {
+    if crate::redaction_dialog::on_canvas_release(editor, cx) {
+        return;
+    }
     let Some(state) = editor.format_state::<State>() else { return };
     state.ui.lock().expect("pdf ui lock").dragging = false;
     let mut guard = state.viewer.lock().expect("pdf viewer lock");
@@ -936,7 +1022,7 @@ fn bar_style() -> gpui_kit::Div {
 
 /// The search bar over the top right of the pages: the field, the previous and the next place, how many were found, close.
 fn find_bar(editor: &BaseEditor, input: &Entity<InputState>, cx: &mut Context<BaseEditor>) -> AnyElement {
-    use ibis_office_shell::chrome::{FindNav, action_button, find_nav_button, text_field};
+    use ibis_office_shell::chrome::{FindNav, action_button, find_nav_button, keep_field_focus, text_field};
     use ibis_office_shell::i18n::{format, text};
     let (n, current) = find_status(editor).unwrap_or((0, None));
     let status: SharedString = match current {
@@ -949,8 +1035,8 @@ fn find_bar(editor: &BaseEditor, input: &Entity<InputState>, cx: &mut Context<Ba
         .top(px(12.0))
         .right(px(24.0))
         .child(text_field(input).width(px(220.0)).select_on_focus())
-        .child(find_nav_button("pdf-find-previous", FindNav::Previous).on_click(cx.listener(|e, _, _, cx| find_step(e, false, cx))))
-        .child(find_nav_button("pdf-find-next", FindNav::Next).on_click(cx.listener(|e, _, _, cx| find_step(e, true, cx))))
+        .child(keep_field_focus(find_nav_button("pdf-find-previous", FindNav::Previous).on_click(cx.listener(|e, _, _, cx| find_step(e, false, cx)))))
+        .child(keep_field_focus(find_nav_button("pdf-find-next", FindNav::Next).on_click(cx.listener(|e, _, _, cx| find_step(e, true, cx)))))
         .child(div().text_size(px(12.0)).child(status))
         .child(action_button("pdf-find-close").small().label(text("_shell.close")).on_click(cx.listener(|e, _, window, cx| {
             if let Some(state) = e.format_state_mut::<State>() {
@@ -1106,7 +1192,7 @@ pub fn write_vsdx_copy(original: Option<&std::path::Path>, path: &std::path::Pat
     if original.is_some_and(|original| save::same_file(original, path)) {
         return Err(text("vsdx.keep-original").to_string());
     }
-    if !path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("vsdx")) {
+    if !ibis_formats::document_types::path_has_ext(path, ibis_formats::document_types::EXT_VSDX) {
         return Err(text("vsdx.export-extension").to_string());
     }
     save::write_replacing(path, bytes).map_err(|error| error.to_string())
@@ -1289,7 +1375,7 @@ fn geometry_edit_bar(mode: &GeometryEditor, cx: &mut Context<BaseEditor>) -> Any
 
 fn label_edit_bar(mode: &LabelEdit, cx: &mut Context<BaseEditor>) -> AnyElement {
     use gpui_kit::prelude::FluentBuilder;
-    use ibis_office_shell::chrome::{FindNav, action_button, find_nav_button, text_field};
+    use ibis_office_shell::chrome::{FindNav, action_button, find_nav_button, keep_field_focus, text_field};
     use ibis_office_shell::i18n::{format, text};
     let status = format("vsdx.label-number", &[("page", &(mode.page + 1)), ("n", &(mode.selected + 1)), ("total", &mode.labels.len())]);
     bar_style()
@@ -1299,10 +1385,10 @@ fn label_edit_bar(mode: &LabelEdit, cx: &mut Context<BaseEditor>) -> AnyElement 
         .when(mode.labels[mode.selected].has_multiple_runs, |bar| {
             bar.child(div().child(text("vsdx.edit-formatted-run")))
         })
-        .child(find_nav_button("vsdx-label-previous", FindNav::Previous)
-            .on_click(cx.listener(|e, _, window, cx| select_label(e, false, window, cx))))
-        .child(find_nav_button("vsdx-label-next", FindNav::Next)
-            .on_click(cx.listener(|e, _, window, cx| select_label(e, true, window, cx))))
+        .child(keep_field_focus(find_nav_button("vsdx-label-previous", FindNav::Previous)
+            .on_click(cx.listener(|e, _, window, cx| select_label(e, false, window, cx)))))
+        .child(keep_field_focus(find_nav_button("vsdx-label-next", FindNav::Next)
+            .on_click(cx.listener(|e, _, window, cx| select_label(e, true, window, cx)))))
         .child(text_field(&mode.input).width(px(220.0)).select_on_focus())
         .child(action_button("vsdx-label-save").small().label(text("vsdx.save-label-copy"))
             .on_click(cx.listener(|e, _, window, cx| save_label_copy(e, window, cx))))

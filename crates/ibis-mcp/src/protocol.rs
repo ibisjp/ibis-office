@@ -295,7 +295,24 @@ impl Server {
         };
         Ok(match self.service.call(name, &arguments) {
             Ok(value) => {
-                let mut result = json!({ "content": [{ "type": "text", "text": value.to_string() }], "structuredContent": value, "isError": false });
+                // MCP image content block (#390): tools returning `mime_type` + `data_base64`
+                // (e.g. `pptx_get_slide_image`) emit an image block alongside lightweight metadata text.
+                let content = if let (Some(mime), Some(data)) = (
+                    value.get("mime_type").and_then(Value::as_str),
+                    value.get("data_base64").and_then(Value::as_str),
+                ) {
+                    let mut meta = value.clone();
+                    if let Some(map) = meta.as_object_mut() {
+                        map.remove("data_base64");
+                    }
+                    json!([
+                        { "type": "image", "data": data, "mimeType": mime },
+                        { "type": "text", "text": meta.to_string() },
+                    ])
+                } else {
+                    json!([{ "type": "text", "text": value.to_string() }])
+                };
+                let mut result = json!({ "content": content, "structuredContent": value, "isError": false });
                 if tool.returns_content {
                     result["_meta"] = json!({ "io.ibisoffice/untrusted-content": NOTICE });
                 }

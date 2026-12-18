@@ -1,33 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! アクセシビリティ チェック (Check Accessibility: XLSX-SEC-021):
-//! ワークブック全体のアクセシビリティ問題（図形・画像・グラフの代替テキスト不足、
-//! 既定のシート名、表の見出し行の未設定、不明瞭なハイパーリンク等）をスキャン・検出し、
-//! 該当セルやオブジェクトへのフォーカスや修正を支援する。
+//! アクセシビリティ チェック (Check Accessibility: XLSX-SEC-021, #417):
+//! 共通規則エンジン (`ibis_formats::accessibility`) でワークブック全体を検査し、
+//! 該当シート・セル・オブジェクトへのフォーカスを支援する。
 
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
+use ibis_doc_model::sheet::CellRange;
 use ibis_doc_model::sheet_calc::sheet_of_slide;
-use ibis_doc_model::{ShapeId, ShapeKind, SlideId};
+use ibis_doc_model::{Command, Edge, Rgb, ShapeId, ShapeKind, SheetCommand, SlideId, StyleChange};
+pub(crate) use ibis_formats::accessibility::{
+    AccessibilityRuleId, AccessibilitySeverity as IssueSeverity, IssueLocation,
+    REQUIRED_NON_TEXT_CONTRAST, contrast_ratio, fix_contrast_rgb, fix_contrast_sheet_theme,
+    fix_contrast_theme_ref, required_text_contrast,
+};
 
 use crate::shell::chrome::SidebarPanel;
 use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
-/// アクセシビリティ問題の重大度
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum IssueSeverity {
-    Error,
-    Warning,
-    Tip,
-}
-
 /// 検出されたアクセシビリティの問題
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AccessibilityIssue {
+    pub rule: AccessibilityRuleId,
     pub(crate) severity: IssueSeverity,
     pub(crate) sheet_id: SlideId,
     pub(crate) sheet_index: usize,
@@ -35,6 +33,7 @@ pub struct AccessibilityIssue {
     pub(crate) shape_id: Option<ShapeId>,
     pub(crate) cell: Option<(u32, u32)>,
     pub title: String,
+    pub target_name: String,
     pub(crate) description: String,
 }
 
@@ -44,6 +43,7 @@ pub struct AccessibilityReport {
     pub errors: Vec<AccessibilityIssue>,
     pub warnings: Vec<AccessibilityIssue>,
     pub tips: Vec<AccessibilityIssue>,
+    pub truncated: bool,
 }
 
 impl AccessibilityReport {
@@ -57,148 +57,43 @@ impl AccessibilityReport {
     }
 }
 
-/// ワークブック全体をスキャンしてアクセシビリティ問題を検査する
+/// ワークブック全体を共通エンジン (`ibis_formats::accessibility`) でスキャンする (#417 L4)。
 pub(crate) fn check_accessibility(p: &ibis_doc_model::Presentation) -> AccessibilityReport {
+    let shared = ibis_formats::accessibility::check_xlsx_accessibility(p);
+    let fallback_slide = p.slides.first().map(|s| s.id).unwrap_or(SlideId(0));
     let mut errors = Vec::new();
     let mut warnings = Vec::new();
     let mut tips = Vec::new();
 
-    for (idx, slide) in p.slides.iter().enumerate() {
-        let sheet_name = slide.name.clone().unwrap_or_else(|| format!("Sheet{}", idx + 1));
-
-        // 1. 既定のシート名チェック (Warning)
-        let is_default_name = {
-            let s = sheet_name.trim();
-            (s.starts_with("Sheet") && s.len() > 5 && s[5..].chars().all(|c| c.is_ascii_digit()))
-                || (s.starts_with("シート") && s.len() > 9 && s[9..].chars().all(|c| c.is_ascii_digit())) // i18n-ok（既定のシート名の照合に使う語（日本語の既定名 シート1 など））
-                || (s.starts_with("Feuil") && s.len() > 5 && s[5..].chars().all(|c| c.is_ascii_digit()))
-                || (s.starts_with("Tabelle") && s.len() > 7 && s[7..].chars().all(|c| c.is_ascii_digit()))
+    for item in shared.issues {
+        let (sheet_id, sheet_index, sheet_name, shape_id, cell) = match item.location {
+            IssueLocation::Xlsx { sheet_id, sheet_index, sheet_name, shape_id, cell } => {
+                (sheet_id, sheet_index, sheet_name, shape_id, cell)
+            }
+            _ => (fallback_slide, 0, String::new(), None, None),
         };
-
-        if is_default_name {
-            warnings.push(AccessibilityIssue {
-                severity: IssueSeverity::Warning,
-                sheet_id: slide.id,
-                sheet_index: idx,
-                sheet_name: sheet_name.clone(),
-                shape_id: None,
-                cell: None,
-                title: crate::shell::i18n::format("_xlsx.sheet-name-default-sheet-name", &[("sheet_name", &sheet_name)]),
-                description: text("_xlsx.consider-renaming-the-sheet-to-a-specific-name-t").to_string(),
-            });
-        }
-
-        // 2. 図形・画像・グラフの代替テキストチェック (Error)
-        for shape in &slide.shapes {
-            let shape_name = slide.shape_names.get(&shape.id).cloned().unwrap_or_else(|| text("_xlsx.object").to_string());
-            let is_decorative = slide.decorative_shapes.contains(&shape.id);
-            let has_alt = slide.shape_alt_texts.get(&shape.id).is_some_and(|a| {
-                !a.description.trim().is_empty() || !a.title.trim().is_empty()
-            });
-
-            match &shape.kind {
-                ShapeKind::Picture(_) | ShapeKind::Chart(_) => {
-                    if !is_decorative && !has_alt {
-                        errors.push(AccessibilityIssue {
-                            severity: IssueSeverity::Error,
-                            sheet_id: slide.id,
-                            sheet_index: idx,
-                            sheet_name: sheet_name.clone(),
-                            shape_id: Some(shape.id),
-                            cell: None,
-                            title: crate::shell::i18n::format("_xlsx.sheet-name-missing-alternative-text-shape-name", &[("sheet_name", &sheet_name), ("shape_name", &shape_name)]),
-                            description: text("_xlsx.add-alternative-text-so-screen-reader-users-can").to_string(),
-                        });
-                    }
-                }
-                ShapeKind::Auto(auto) => {
-                    let has_text = auto.text.as_ref().is_some_and(|tb| !tb.text().trim().is_empty());
-                    if !has_text && !is_decorative && !has_alt {
-                        errors.push(AccessibilityIssue {
-                            severity: IssueSeverity::Error,
-                            sheet_id: slide.id,
-                            sheet_index: idx,
-                            sheet_name: sheet_name.clone(),
-                            shape_id: Some(shape.id),
-                            cell: None,
-                            title: crate::shell::i18n::format("_xlsx.sheet-name-missing-alternative-text-shape-name", &[("sheet_name", &sheet_name), ("shape_name", &shape_name)]),
-                            description: text("_xlsx.add-alternative-text-to-the-shape-or-mark-it-as").to_string(),
-                        });
-                    }
-                }
-                ShapeKind::TextBox(tb) => {
-                    let has_text = !tb.text().trim().is_empty();
-                    if !has_text && !is_decorative && !has_alt {
-                        errors.push(AccessibilityIssue {
-                            severity: IssueSeverity::Error,
-                            sheet_id: slide.id,
-                            sheet_index: idx,
-                            sheet_name: sheet_name.clone(),
-                            shape_id: Some(shape.id),
-                            cell: None,
-                            title: crate::shell::i18n::format("_xlsx.sheet-name-missing-alternative-text-shape-name", &[("sheet_name", &sheet_name), ("shape_name", &shape_name)]),
-                            description: text("_xlsx.add-alternative-text-to-the-text-box-or-mark-it").to_string(),
-                        });
-                    }
-                }
-                _ => {}
-            }
-        }
-
-        // 3. シート内のテーブル・ハイパーリンクのチェック
-        if let Some(sheet) = sheet_of_slide(slide) {
-            // テーブルの見出し行チェック (Warning)
-            for table in &sheet.tables {
-                if table.header_rows == 0 {
-                    let tbl_name = if table.name.is_empty() { text("_xlsx.table").to_string() } else { table.name.clone() };
-                    warnings.push(AccessibilityIssue {
-                        severity: IssueSeverity::Warning,
-                        sheet_id: slide.id,
-                        sheet_index: idx,
-                        sheet_name: sheet_name.clone(),
-                        shape_id: None,
-                        cell: Some((table.range.first_row, table.range.first_column)),
-                        title: crate::shell::i18n::format("_xlsx.sheet-name-table-tbl-name-has-no-header-row", &[("sheet_name", &sheet_name), ("tbl_name", &tbl_name)]),
-                        description: text("_xlsx.set-a-header-row-so-screen-readers-can-correctly").to_string(),
-                    });
-                }
-            }
-
-            // 分かりにくいハイパーリンク文字列チェック (Tip)
-            for hl in &sheet.hyperlinks {
-                let row = hl.range.first_row;
-                let col = hl.range.first_column;
-                let cell_text = sheet.cell(row, col).map(|c| c.text.as_str()).unwrap_or("");
-                let target = hl.target.as_deref().unwrap_or(hl.location.as_deref().unwrap_or(""));
-                let text_lower = cell_text.to_lowercase();
-                let is_unclear_link = text_lower == "ここをクリック" // i18n-ok（リンク文字列の判定に使う語（日本語の文書のリンク文字列との照合）。迷った：英語の）
-                    || text_lower == "クリック" // i18n-ok（リンク文字列の判定に使う語（照合）。迷った：英語の文書は別途）
-                    || text_lower == "リンク" // i18n-ok（リンク文字列の判定に使う語（照合）。迷った：英語の文書は別途）
-                    || text_lower == "click here"
-                    || text_lower == "link"
-                    || text_lower == "here"
-                    || text_lower.starts_with("http://")
-                    || text_lower.starts_with("https://")
-                    || (!cell_text.is_empty() && cell_text == target);
-
-                if is_unclear_link {
-                    let cell_ref = format!("{}{}", super::sheet_ui::column_letters(col), row + 1);
-                    tips.push(AccessibilityIssue {
-                        severity: IssueSeverity::Tip,
-                        sheet_id: slide.id,
-                        sheet_index: idx,
-                        sheet_name: sheet_name.clone(),
-                        shape_id: None,
-                        cell: Some((row, col)),
-                        title: crate::shell::i18n::format("_xlsx.sheet-name-cell-ref-unclear-hyperlink-text", &[("sheet_name", &sheet_name), ("cell_ref", &cell_ref)]),
-                        description: text("_xlsx.use-descriptive-text-that-explains-what-the-link").to_string(),
-                    });
-                }
-            }
+        let title = text(item.rule.title_key()).to_string();
+        let target_name = crate::shell::i18n::localize_accessibility_target(&item.target_name);
+        let issue = AccessibilityIssue {
+            rule: item.rule,
+            severity: item.severity,
+            sheet_id,
+            sheet_index,
+            sheet_name,
+            shape_id,
+            cell,
+            title,
+            target_name,
+            description: text(item.rule.desc_key()).to_string(),
+        };
+        match item.severity {
+            IssueSeverity::Error => errors.push(issue),
+            IssueSeverity::Warning => warnings.push(issue),
+            IssueSeverity::Notice => tips.push(issue),
         }
     }
 
-    AccessibilityReport { errors, warnings, tips }
+    AccessibilityReport { errors, warnings, tips, truncated: shared.truncated }
 }
 
 /// サイドバーに表示するアクセシビリティ チェック パネル
@@ -223,14 +118,36 @@ impl BaseEditor {
         state.close_settings();
         state.panels.accessibility = Some(panel);
         self.sidebar_open = true;
+        self.promote_right_pane("xlsx_accessibility_panel");
         cx.notify();
     }
 
-    /// アクセシビリティ チェック パネルを閉じる
-    pub fn close_xlsx_accessibility_panel(&mut self, cx: &mut Context<Self>) {
-        self.wb_mut().panels.accessibility = None;
-        self.sidebar_open = false;
-        cx.notify();
+    pub fn is_xlsx_accessibility_panel_open(&self) -> bool {
+        self.wb().panels.accessibility.is_some()
+    }
+
+    pub fn xlsx_accessibility_issue_count(&self) -> usize {
+        self.wb().panels.accessibility.as_ref().map_or(0, |p| p.report.total_issues())
+    }
+
+    pub fn xlsx_accessibility_selected(&self) -> Option<usize> {
+        self.wb().panels.accessibility.as_ref().and_then(|p| p.selected_issue)
+    }
+
+    pub fn find_xlsx_accessibility_issue(
+        &self,
+        sheet_id: SlideId,
+        cell: Option<(u32, u32)>,
+        shape_id: Option<ShapeId>,
+        rule: AccessibilityRuleId,
+    ) -> Option<usize> {
+        let p = self.wb().panels.accessibility.as_ref()?;
+        p.report
+            .errors
+            .iter()
+            .chain(p.report.warnings.iter())
+            .chain(p.report.tips.iter())
+            .position(|i| i.sheet_id == sheet_id && i.cell == cell && i.shape_id == shape_id && i.rule == rule)
     }
 
     /// 再検査を実行
@@ -278,6 +195,178 @@ impl BaseEditor {
         cx.notify();
     }
 
+    /// コントラスト不足（セル文字色・セル罫線・図形テキスト/線）を WCAG 2.1 AA 基準へ 1 手で修正（Undo/Redo・テーマ色維持対応; #417 D8 / T39）
+    pub fn fix_xlsx_accessibility_contrast(&mut self, issue_idx: usize, cx: &mut Context<Self>) -> bool {
+        let issue = {
+            let Some(p) = self.wb().panels.accessibility.as_ref() else { return false };
+            let all: Vec<_> = p.report.errors.iter().chain(p.report.warnings.iter()).chain(p.report.tips.iter()).cloned().collect();
+            let Some(item) = all.get(issue_idx).cloned() else { return false };
+            item
+        };
+        if !matches!(
+            issue.rule,
+            AccessibilityRuleId::InsufficientContrast | AccessibilityRuleId::InsufficientNonTextContrast
+        ) {
+            return false;
+        }
+        self.jump_to_xlsx_accessibility_issue(issue_idx, cx);
+
+        let theme_colors: Vec<(String, Rgb)> = self
+            .presentation()
+            .workbook
+            .as_ref()
+            .filter(|w| !w.theme_colors.is_empty())
+            .map(|w| w.theme_colors.clone())
+            .unwrap_or_else(|| self.presentation().theme_colors.clone());
+        let Some(slide) = self.presentation().slides.iter().find(|s| s.id == issue.sheet_id) else {
+            return false;
+        };
+        let mut commands: Vec<Command> = Vec::new();
+
+        if let Some((row, col)) = issue.cell
+            && let Some(sheet) = sheet_of_slide(slide)
+            && let Some(cell) = sheet.cell(row, col)
+            && let Some(style) = sheet.styles.get(cell.style as usize)
+        {
+            let bg = style.fill.unwrap_or(Rgb::WHITE);
+            let range = CellRange {
+                first_row: row,
+                last_row: row,
+                first_column: col,
+                last_column: col,
+            };
+            match issue.rule {
+                AccessibilityRuleId::InsufficientContrast => {
+                    let size_hp = if style.font_size == 0 { 1100 } else { style.font_size };
+                    let req = required_text_contrast(size_hp, style.bold);
+                    if contrast_ratio(style.color, bg) < req {
+                        let change = if let Some(tc) = style.color_theme
+                            && let Some((rgb, fixed_tc)) =
+                                fix_contrast_sheet_theme(tc, bg, req, &theme_colors)
+                        {
+                            StyleChange::ColorTheme(rgb, fixed_tc)
+                        } else {
+                            StyleChange::Color(fix_contrast_rgb(style.color, bg, req))
+                        };
+                        commands.push(Command::Sheet(SheetCommand::SetFormat {
+                            sheet: issue.sheet_id,
+                            ranges: vec![range],
+                            change,
+                        }));
+                    }
+                }
+                AccessibilityRuleId::InsufficientNonTextContrast => {
+                    let edges = [
+                        (Edge::Top, &style.top),
+                        (Edge::Bottom, &style.bottom),
+                        (Edge::Left, &style.left),
+                        (Edge::Right, &style.right),
+                    ];
+                    for (edge, border_opt) in edges {
+                        if let Some(border) = border_opt
+                            && contrast_ratio(border.color, bg) < REQUIRED_NON_TEXT_CONTRAST
+                        {
+                            let mut fixed = border.clone();
+                            fixed.color = fix_contrast_rgb(border.color, bg, REQUIRED_NON_TEXT_CONTRAST);
+                            commands.push(Command::Sheet(SheetCommand::SetFormat {
+                                sheet: issue.sheet_id,
+                                ranges: vec![range],
+                                change: StyleChange::Border(edge, Some(fixed)),
+                            }));
+                        }
+                    }
+                }
+                _ => {}
+            }
+        } else if let Some(shape_id) = issue.shape_id
+            && let Some(shape) = slide.shapes.iter().find(|s| s.id == shape_id)
+        {
+            match issue.rule {
+                AccessibilityRuleId::InsufficientContrast => {
+                    let shape_bg = shape.backdrop_rgb().unwrap_or(Rgb::WHITE);
+                    if let Some(tb) = shape.text_body() {
+                        let mut new_tb = tb.clone();
+                        let mut changed = false;
+                        for p in &mut new_tb.paragraphs {
+                            for r in &mut p.runs {
+                                if r.text.trim().is_empty() {
+                                    continue;
+                                }
+                                let look = new_tb.style.with_run(&r.style);
+                                let req = required_text_contrast(look.font_size, look.bold);
+                                if contrast_ratio(look.color, shape_bg) < req {
+                                    if let Some(tr) = r.style.color_theme.or(new_tb.style.color_theme)
+                                        && let Some((rgb, fixed_tr)) =
+                                            fix_contrast_theme_ref(tr, shape_bg, req, &theme_colors)
+                                    {
+                                        r.style.color = Some(rgb);
+                                        r.style.color_theme = Some(fixed_tr);
+                                    } else {
+                                        r.style.color = Some(fix_contrast_rgb(look.color, shape_bg, req));
+                                        r.style.color_theme = None;
+                                    }
+                                    changed = true;
+                                }
+                            }
+                        }
+                        if changed {
+                            commands.push(Command::SetTextBody {
+                                slide: issue.sheet_id,
+                                shape: shape_id,
+                                body: new_tb,
+                            });
+                        }
+                    }
+                }
+                AccessibilityRuleId::InsufficientNonTextContrast => {
+                    let existing_stroke = match &shape.kind {
+                        ShapeKind::Auto(a) => a.stroke.clone(),
+                        ShapeKind::Picture(p) => p.stroke.clone(),
+                        ShapeKind::Line(s) => Some(s.clone()),
+                        _ => None,
+                    };
+                    if let Some(mut stroke) = existing_stroke
+                        && contrast_ratio(stroke.color.rgb, Rgb::WHITE) < REQUIRED_NON_TEXT_CONTRAST
+                    {
+                        if let Some(tr) = stroke.color.theme
+                            && let Some((rgb, fixed_tr)) = fix_contrast_theme_ref(
+                                tr,
+                                Rgb::WHITE,
+                                REQUIRED_NON_TEXT_CONTRAST,
+                                &theme_colors,
+                            )
+                        {
+                            stroke.color.rgb = rgb;
+                            stroke.color.theme = Some(fixed_tr);
+                        } else {
+                            stroke.color.rgb =
+                                fix_contrast_rgb(stroke.color.rgb, Rgb::WHITE, REQUIRED_NON_TEXT_CONTRAST);
+                            stroke.color.theme = None;
+                        }
+                        commands.push(Command::SetStroke {
+                            slide: issue.sheet_id,
+                            shape: shape_id,
+                            stroke: Some(stroke),
+                        });
+                    }
+                }
+                _ => {}
+            }
+        }
+
+        if commands.is_empty() {
+            return false;
+        }
+        let batch = if commands.len() == 1 {
+            commands.remove(0)
+        } else {
+            Command::Batch(commands)
+        };
+        crate::document_values::FIX_CONTRAST.run(self, batch, cx);
+        self.recheck_xlsx_accessibility(cx);
+        true
+    }
+
     /// サイドバーのアクセシビリティ チェック パネル UI 要素
     pub fn xlsx_accessibility_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let panel = self.wb().panels.accessibility.as_ref()?;
@@ -297,7 +386,11 @@ impl BaseEditor {
         let is_clean = report.is_clean();
 
         let clean_box = is_clean.then(|| {
+            let passed_label = text("xlsx.accessibility.passed");
             v_flex()
+                .id("xlsx-accessibility-passed")
+                .role(gpui_kit::Role::Status)
+                .aria_label(passed_label.clone())
                 .p_3()
                 .gap_1()
                 .rounded_md()
@@ -309,7 +402,7 @@ impl BaseEditor {
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_sm()
                         .text_color(cx.theme().primary)
-                        .child(text("xlsx.accessibility.passed").to_string()),
+                        .child(passed_label.to_string()),
                 )
                 .child(
                     div()
@@ -319,15 +412,23 @@ impl BaseEditor {
                 )
         });
 
-        let mut issues_list = v_flex().gap_2();
+        let mut issues_list = v_flex()
+            .id("xlsx-accessibility-items")
+            .role(gpui_kit::Role::List)
+            .aria_label(text("xlsx.accessibility.title"))
+            .accessibility_id("xlsx-accessibility-items")
+            .gap_2();
 
         let all_issues: Vec<_> = report.errors.iter().chain(report.warnings.iter()).chain(report.tips.iter()).cloned().collect();
+        let total_issues = all_issues.len();
+        let truncated = report.truncated || total_issues > 200;
 
-        for (ix, issue) in all_issues.iter().enumerate() {
+        for (ix, issue) in all_issues.iter().take(200).enumerate() {
             let is_selected = selected_idx == Some(ix);
             let is_error = issue.severity == IssueSeverity::Error;
             let is_warning = issue.severity == IssueSeverity::Warning;
             let title = issue.title.clone();
+            let target_name = issue.target_name.clone();
             let desc = issue.description.clone();
 
             let border_color = if is_selected {
@@ -348,30 +449,84 @@ impl BaseEditor {
                 cx.theme().background
             };
 
+            let can_fix_contrast = matches!(
+                issue.rule,
+                AccessibilityRuleId::InsufficientContrast | AccessibilityRuleId::InsufficientNonTextContrast
+            );
+            let sev_label = text(issue.severity.i18n_key());
+            let card_aria_label = if target_name.is_empty() {
+                format!("{sev_label}: {title}")
+            } else {
+                format!("{sev_label}: {title} — {target_name}")
+            };
+            let card_aria_desc = desc.clone();
+            let has_target = !target_name.is_empty();
             let item = v_flex().w_full().min_w_0().overflow_hidden()
+                .id(("xlsx-acc-issue", ix))
+                .role(gpui_kit::Role::ListItem)
+                .aria_label(card_aria_label)
+                .aria_description(card_aria_desc)
+                .accessibility_id(format!("xlsx-acc-issue-{ix}"))
                 .p_2()
                 .gap_1()
                 .rounded_md()
                 .border_1()
                 .border_color(border_color)
                 .bg(bg_color)
+                .cursor_pointer()
+                .on_click(cx.listener(move |this, _, _window, cx| {
+                    this.jump_to_xlsx_accessibility_issue(ix, cx);
+                }))
+                .child(
+                    div()
+                        .w_full()
+                        .min_w_0()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_sm()
+                        .text_color(if is_error {
+                            cx.theme().danger
+                        } else if is_warning {
+                            cx.theme().warning
+                        } else {
+                            cx.theme().foreground
+                        })
+                        .child(title),
+                )
+                .when(has_target, |el| {
+                    el.child(
+                        div()
+                            .w_full()
+                            .min_w_0()
+                            .text_xs()
+                            .text_color(cx.theme().muted_foreground)
+                            .child(target_name),
+                    )
+                })
+                .child(
+                    div()
+                        .w_full()
+                        .text_sm()
+                        .text_color(cx.theme().muted_foreground)
+                        .min_w_0().overflow_hidden().child(desc),
+                )
                 .child(
                     h_flex()
-                        .justify_between()
+                        .w_full()
+                        .flex_wrap()
+                        .gap_1()
                         .items_center()
-                        .child(
-                            div()
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .flex_1().min_w_0().truncate().text_sm()
-                                .text_color(if is_error {
-                                    cx.theme().danger
-                                } else if is_warning {
-                                    cx.theme().warning
-                                } else {
-                                    cx.theme().foreground
-                                })
-                                .child(title),
-                        )
+                        .pt(px(2.))
+                        .when(can_fix_contrast, |el| {
+                            el.child(
+                                crate::shell::chrome::action_button(("xlsx-acc-fix-contrast", ix))
+                                    .label(text("a11y.fix.contrast"))
+                                    .small()
+                                    .on_click(cx.listener(move |this, _, _window, cx| {
+                                        cx.stop_propagation();
+                                        this.fix_xlsx_accessibility_contrast(ix, cx);
+                                    })),
+                            )
+                        })
                         .child(
                             crate::shell::chrome::action_button(("jump-issue", ix))
                                 .label(text("_shell.view"))
@@ -380,12 +535,6 @@ impl BaseEditor {
                                     this.jump_to_xlsx_accessibility_issue(ix, cx);
                                 })),
                         ),
-                )
-                .child(
-                    div()
-                        .text_sm()
-                        .text_color(cx.theme().muted_foreground)
-                        .min_w_0().overflow_hidden().child(desc),
                 );
 
             issues_list = issues_list.child(item);
@@ -398,10 +547,32 @@ impl BaseEditor {
                     .on_click(cx.listener(|this, _, _, cx| this.recheck_xlsx_accessibility(cx))),
             );
 
-        let content = v_flex()
-            .p_4()
-            .gap_3()
-            .p_0().child(header)
+        let content = crate::shell::chrome::navigable_panel_list(
+            v_flex()
+                .id("xlsx-accessibility-list")
+                .p_4()
+                .gap_3()
+                .p_0(),
+            cx,
+            total_issues,
+            |this, delta, count| {
+                if let Some(p) = this.wb_mut().panels.accessibility.as_mut() {
+                    p.selected_issue = crate::shell::chrome::step_list_index(p.selected_issue, delta, count);
+                }
+            },
+            move |this, cx| {
+                let idx = this
+                    .wb()
+                    .panels
+                    .accessibility
+                    .as_ref()
+                    .and_then(|p| p.selected_issue)
+                    .unwrap_or(0)
+                    .min(total_issues - 1);
+                this.jump_to_xlsx_accessibility_issue(idx, cx);
+            },
+        )
+            .child(header)
             .when(!msg.is_empty(), |el| {
                 el.child(
                     div()
@@ -413,10 +584,17 @@ impl BaseEditor {
                         .child(msg),
                 )
             })
+            .when(truncated, |el| {
+                el.child(
+                    div()
+                        .text_sm()
+                        .text_color(cx.theme().muted_foreground)
+                        .child(text("a11y.truncated").to_string()),
+                )
+            })
             .children(clean_box)
             .child(issues_list)
-            .child(div().h_2())
-            ;
+            .child(div().h_2());
 
         let panel_terminal_actions = bottom_actions;
         Some(SidebarPanel::with_footer(text("xlsx.accessibility.title"), content.into_any_element(), panel_terminal_actions))

@@ -17,12 +17,49 @@ use usvg::tiny_skia_path;
 /// Points in a CSS pixel (72 per inch over 96 per inch).
 const POINT_PER_PIXEL: f32 = 72.0 / 96.0;
 
+/// Shared `usvg::Options` for SVG->PDF and SVG->EMF conversion: loads system fonts (when present)
+/// plus any runtime fonts registered with `gpui_kit::register_svg_fonts`, and sets generic family
+/// fallbacks so `<text>` does not disappear in minimal/sandboxed font environments.
+pub(crate) fn svg_usvg_options(load_system_fonts: bool, extra_fonts: &[std::sync::Arc<Vec<u8>>]) -> usvg::Options<'static> {
+    let mut options = usvg::Options::default();
+    let db = options.fontdb_mut();
+    if load_system_fonts {
+        db.load_system_fonts();
+    }
+    for bytes in extra_fonts {
+        db.load_font_source(usvg::fontdb::Source::Binary(bytes.clone()));
+    }
+    let fallback = db.faces().find_map(|f| f.families.first().map(|(name, _)| name.clone()));
+    if let Some(fallback) = fallback {
+        for family in [usvg::fontdb::Family::SansSerif, usvg::fontdb::Family::Serif, usvg::fontdb::Family::Monospace, usvg::fontdb::Family::Cursive, usvg::fontdb::Family::Fantasy] {
+            let query = usvg::fontdb::Query { families: &[family], ..Default::default() };
+            if db.query(&query).is_none() {
+                match family {
+                    usvg::fontdb::Family::SansSerif => db.set_sans_serif_family(&fallback),
+                    usvg::fontdb::Family::Serif => db.set_serif_family(&fallback),
+                    usvg::fontdb::Family::Monospace => db.set_monospace_family(&fallback),
+                    usvg::fontdb::Family::Cursive => db.set_cursive_family(&fallback),
+                    usvg::fontdb::Family::Fantasy => db.set_fantasy_family(&fallback),
+                    _ => {}
+                }
+            }
+        }
+    }
+    options
+}
+
 /// The PDF of `svg`, a page as large as the SVG is (an SVG unit is a CSS pixel, 1/96 inch; a PDF's is a point, 1/72 inch), or
 /// `None` for an SVG that cannot be read or has no size.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) fn svg_to_pdf(svg: &str) -> Option<Vec<u8>> {
-    let mut options = usvg::Options::default();
-    options.fontdb_mut().load_system_fonts();
-    let tree = usvg::Tree::from_str(svg, &options).ok()?;
+    let extra = gpui_kit::registered_svg_fonts();
+    let options = svg_usvg_options(true, &extra);
+    svg_to_pdf_with_options(svg, &options)
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) fn svg_to_pdf_with_options(svg: &str, options: &usvg::Options<'_>) -> Option<Vec<u8>> {
+    let tree = usvg::Tree::from_str(svg, options).ok()?;
     let size = tree.size();
     let mut document = Document::new();
     {
@@ -155,5 +192,35 @@ fn draw_nested(surface: &mut Surface, g: &usvg::Group) {
     draw_group(surface, g);
     for _ in 0..pushed {
         surface.pop();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Arc;
+
+    const BUNDLED_SANS: &[u8] = include_bytes!("../../ibis-office-app/fonts/IBMPlexSans-Regular.ttf");
+
+    #[test]
+    fn wst08_svg_to_pdf_renders_text_outlines_without_system_fonts() {
+        let with_text = r##"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60"><rect x="2" y="2" width="196" height="56" fill="#ffffff" stroke="#2563eb"/><text x="20" y="38" font-size="24" fill="#111111">API Gateway</text></svg>"##;
+        let without_text = r##"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60"><rect x="2" y="2" width="196" height="56" fill="#ffffff" stroke="#2563eb"/></svg>"##;
+
+        let empty_opts = svg_usvg_options(false, &[]);
+        let pdf_no_font = svg_to_pdf_with_options(with_text, &empty_opts).expect("PDF builds even with empty fontdb");
+        let pdf_rect_only = svg_to_pdf_with_options(without_text, &empty_opts).expect("rect-only PDF");
+
+        let bundled_opts = svg_usvg_options(false, &[Arc::new(BUNDLED_SANS.to_vec())]);
+        let pdf_with_font = svg_to_pdf_with_options(with_text, &bundled_opts).expect("PDF with registered font");
+
+        assert!(pdf_with_font.starts_with(b"%PDF-"), "output must be valid PDF");
+        assert!(
+            pdf_with_font.len() > pdf_rect_only.len() + 200 && pdf_with_font.len() > pdf_no_font.len() + 200,
+            "WST08: registered base font must emit glyph outline paths into PDF (with_font={}, no_font={}, rect_only={})",
+            pdf_with_font.len(),
+            pdf_no_font.len(),
+            pdf_rect_only.len()
+        );
     }
 }

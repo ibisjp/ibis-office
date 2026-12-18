@@ -63,7 +63,7 @@ fn qat_catalog(only: Option<&str>) -> (Vec<SharedString>, Vec<Command>) {
     // a submenu is not a command of it, and the buttons and separators of a toolbar are not either.
     let mut names: Vec<SharedString> = Vec::new();
     let mut commands: Vec<Command> = Vec::new();
-    for (format, title) in [("docx", "settings.document"), ("xlsx", "settings.spreadsheet"), ("pptx", "settings.presentation")] {
+    for (format, title) in ibis_formats::document_types::TOOLBAR_SCREEN_FORMATS {
         if only.is_some_and(|only| only != format) {
             continue;
         }
@@ -90,11 +90,7 @@ fn format_catalog(ext: &str) -> (Vec<SharedString>, Vec<Command>) {
 /// The commands of the menus of the format `ext`, by menu.
 fn menu_commands(ext: &str) -> (Vec<SharedString>, Vec<Command>) {
     use crate::menu_layout::LayoutItem;
-    let kind = match ext {
-        "docx" => ibis_formats::Kind::Document,
-        "xlsx" => ibis_formats::Kind::Workbook,
-        _ => ibis_formats::Kind::Presentation,
-    };
+    let kind = ibis_formats::Kind::from_own_extension(ext).unwrap_or(ibis_formats::Kind::Presentation);
     let mut names = Vec::new();
     let mut commands: Vec<Command> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
@@ -397,7 +393,7 @@ impl ToolbarCustomize {
 
     /// The command put in as the dialog is set to (this scene only, or every scene).
     pub(crate) fn add_choice(&mut self, key: &str) -> bool {
-        if self.all_scenes && self.ext == "pptx" { self.add_all(key) } else { self.add(key) }
+        if self.all_scenes && self.ext == ibis_formats::document_types::EXT_PPTX { self.add_all(key) } else { self.add(key) }
     }
 
     pub(crate) fn remove(&mut self, index: usize) {
@@ -770,10 +766,11 @@ impl BaseEditor {
                             if added {
                                 label = label.opacity(0.5);
                             }
+                            let extra = 28. + if command.submenu { 24. } else { 0. };
                             let key = command.key.clone();
                             let (add_editor, add_key) = (editor.clone(), key.clone());
                             let click_editor = editor.clone();
-                            TableRow::new(vec![label.into_any_element()])
+                            TableRow::new(vec![crate::chrome::virtual_table::TableCell::with_text(label, command.label.clone()).extra_width(extra)])
                                 .draggable(*index as u64, command.label.clone())
                                 .on_click(move |event, _, cx| {
                                     if event.click_count() >= 2 {
@@ -827,16 +824,17 @@ impl BaseEditor {
                 range
                     .filter_map(|i| described.get(i).map(|d| (i, d)))
                     .map(|(i, (key, label, icon_name))| {
+                        let has_sub = key.starts_with(layout::SUBMENU);
                         let name = h_flex()
                             .gap(px(8.))
                             .items_center()
                             .min_w_0()
                             .child(div().w(px(20.)).flex_none().children(icon_name.map(|n| icon(n, 18., rgb(TEXT).into()))))
                             .child(div().flex_1().min_w_0().truncate().child(label.clone()))
-                            .when(key.starts_with(layout::SUBMENU), |d| d.child(icon("arrow_drop_down", 16., rgb(TEXT).into())))
-                            .into_any_element();
+                            .when(has_sub, |d| d.child(icon("arrow_drop_down", 16., rgb(TEXT).into())));
+                        let extra = 28. + if has_sub { 24. } else { 0. };
                         let (delete_editor, select_editor) = (editor.clone(), editor.clone());
-                        TableRow::new(vec![name])
+                        TableRow::new(vec![crate::chrome::virtual_table::TableCell::with_text(name, label.clone()).extra_width(extra)])
                             .selected(selected_row == Some(i))
                             .draggable(i as u64, label.clone())
                             .drop_between(i as u64)
@@ -876,7 +874,7 @@ impl BaseEditor {
                         c.move_row(ev.from as usize, ev.target as usize);
                     } else if let Some(key) = c.commands.get(ev.from as usize).map(|command| command.key.clone()) {
                         let at = ev.target as usize + usize::from(ev.place != DropPlace::Before);
-                        if c.all_scenes && c.ext == "pptx" {
+                        if c.all_scenes && c.ext == ibis_formats::document_types::EXT_PPTX {
                             c.add_all(&key);
                         } else {
                             c.add_at(&key, Some(at));
@@ -893,7 +891,7 @@ impl BaseEditor {
 
         // ---- Header buttons ----
         let is_qat = state.ext == "qat";
-        let state_ext_is_pptx = state.ext == "pptx";
+        let state_ext_is_pptx = state.ext == ibis_formats::document_types::EXT_PPTX;
         let all_scenes_on = state.all_scenes;
         let can_undo = !state.undo.is_empty();
         let can_redo = !state.redo.is_empty();

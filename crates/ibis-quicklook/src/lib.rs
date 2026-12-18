@@ -7,14 +7,21 @@
 //! extension links this static library and the first page of the file is drawn in its own process, as a PDF the OS shows (`QLPreviewReply` with a PDF; the thumbnail is
 //! the same page made small). What this crate decides, and tests without the renderer:
 //!
-//! * the input is bounded: a text table or Markdown is read only as far as its first megabyte, a binary file over 20 MB is not read at all (a card says it is large),
-//!   numbers that are provisional until they are measured on a device (the design's C);
+//! * the input is bounded: on iOS (120 MB extension cap, K0068) a text table or Markdown is read only as far as 1 MiB and a binary file over 20 MiB is not read at all;
+//!   on macOS (K0253) the default bounds are raised to 4 MiB text and 256 MiB binary (larger binaries still show a card saying the file is large);
 //! * nothing the renderer does may take the extension down: a panic is caught and becomes a status (a card for the user), as does a file that cannot be read;
 //! * the remaining memory is looked at before drawing (`ibis_ql_memory_ok`, iOS' `os_proc_available_memory`);
 //! * the downloaded fonts (the setup's, 26 MB each) are not read: the renderer is told so (`Request::read_downloaded_fonts` is false).
 //!
 //! The drawing itself is a function the extension's start registers (`set_renderer`): the one that lays a page out and writes the PDF is in the app's export code, which
 //! is being moved out of the window's crate so that this library can link it without the editor.
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+mod big_blocks;
+/// The process's big blocks go back to the system when freed (`big_blocks`): what a drawing's peak took does not stay in the footprint for the next request.
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+#[global_allocator]
+static ALLOCATOR: big_blocks::BigBlocks = big_blocks::BigBlocks;
+
 use std::ffi::{CStr, c_char};
 use std::io::Read;
 use std::path::Path;
@@ -29,9 +36,23 @@ pub struct Limits {
     pub binary: u64,
 }
 
+impl Limits {
+    /// Default bounds on iOS (kept small for iOS's ~120 MiB Quick Look extension memory limit; K0068).
+    pub const IOS: Self = Self { text: 1 << 20, binary: 20 << 20 };
+    /// Default bounds on macOS (K0253: accepts large presentations such as 37 MB `.odp` while keeping finite bounds and truncating 11 MiB+ text).
+    pub const MACOS: Self = Self { text: 4 << 20, binary: 256 << 20 };
+}
+
 impl Default for Limits {
     fn default() -> Self {
-        Self { text: 1 << 20, binary: 20 << 20 }
+        #[cfg(target_os = "macos")]
+        {
+            Self::MACOS
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            Self::IOS
+        }
     }
 }
 
@@ -44,11 +65,12 @@ pub enum InputClass {
     Binary,
 }
 
-/// The class of the file name `ext` (no dot, any case).
+/// The class of the file name `ext` (no dot, any case), from the single extension table (K0189 T21).
 pub fn classify(ext: &str) -> InputClass {
-    match ext.to_ascii_lowercase().as_str() {
-        "tsv" | "tab" | "csv" | "md" | "markdown" | "txt" => InputClass::Text,
-        _ => InputClass::Binary,
+    if ibis_doc_model::document_types::is_text_quicklook_extension(ext) {
+        InputClass::Text
+    } else {
+        InputClass::Binary
     }
 }
 
@@ -211,10 +233,23 @@ fn left_now() -> u64 {
         // A device says what is left; the simulator says 0 (it does not count): the limit less the footprint stands in for it.
         let left = unsafe { os_proc_available_memory() } as u64;
         if left > 0 {
-            return left;
+            return left.saturating_sub(given_back());
         }
     }
-    LIMIT.load(std::sync::atomic::Ordering::Relaxed).saturating_sub(footprint())
+    LIMIT.load(std::sync::atomic::Ordering::Relaxed).saturating_sub(footprint() + given_back())
+}
+
+/// What the process used since the guard last gave memory back and has given back to the system already (`big_blocks`): counted as used, as the system allocator's
+/// footprint counted it, so that the guard sees a part's peak and not only what the part kept.
+fn given_back() -> u64 {
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        big_blocks::given_back_since_mark()
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "ios")))]
+    {
+        0
+    }
 }
 
 /// Gives back to the system what the process has freed and the allocator still holds (it counts in the footprint, which is what the limit of an extension is held against).
@@ -225,6 +260,8 @@ fn relieve() {
             fn malloc_zone_pressure_relief(zone: *mut std::ffi::c_void, goal: usize) -> usize;
         }
         unsafe { malloc_zone_pressure_relief(std::ptr::null_mut(), 0) };
+        // What the big blocks gave back is the system's again from here.
+        big_blocks::mark();
     }
 }
 
@@ -243,7 +280,7 @@ fn path_of(p: *const c_char) -> Option<std::path::PathBuf> {
     Some(std::path::PathBuf::from(s))
 }
 
-/// C: the file `path` as a PDF at `out_path` (the first `max_pages` pages; 0 is every page); the `Status` as an integer. A limit of 0 is the default (1 MB text, 20 MB binary).
+/// C: the file `path` as a PDF at `out_path` (the first `max_pages` pages; 0 is every page); the `Status` as an integer. A limit of 0 uses the platform default (`Limits::default()`: 4 MiB text / 256 MiB binary on macOS, 1 MiB text / 20 MiB binary on iOS).
 ///
 /// # Safety
 /// `path` and `out_path` are NUL-terminated strings.
@@ -271,7 +308,7 @@ pub extern "C" fn ibis_ql_memory_ok(needed: u64) -> i32 {
 
 #[cfg(any(target_os = "macos", windows, target_os = "linux", target_os = "ios"))]
 fn app_renderer(request: &Request) -> Status {
-    match ibis_office_app::quicklook_pdf(request.name, &request.input.bytes, request.out, request.max_pages, request.read_downloaded_fonts) {
+    match ibis_office_app::quicklook_pdf_of(request.name, &request.input.bytes, request.input.cut, request.out, request.max_pages, request.read_downloaded_fonts) {
         Ok(()) => Status::Ok,
         Err(message) => {
             eprintln!("ibisQL: {}: {message}", request.name);

@@ -571,8 +571,8 @@ impl BaseEditor {
             return Some(SidebarPanel::with_footer(text("_xlsx.add-watch"),body.into_any_element(),footer).modal_named("watch_editor"));
         }
         let selected=p.selected_id;let table_state=p.table.clone();
-        use crate::shell::chrome::virtual_table::{TableColumn,TableRow};
-        let header:Vec<AnyElement>=["_xlsx.sheet","_shell.name","fix.phonetic.cell","_xlsx.values","_xlsx.equation"].into_iter().map(|key|text(key).into_any_element()).chain(std::iter::once(div().into_any_element())).collect();
+        use crate::shell::chrome::virtual_table::{TableCell,TableColumn,TableRow};
+        let header:Vec<TableCell>=["_xlsx.sheet","_shell.name","fix.phonetic.cell","_xlsx.values","_xlsx.equation"].into_iter().map(|key|TableCell::text(text(key))).chain(std::iter::once(TableCell::empty())).collect();
         let watches=self.sheet_state()?.panels.watches.clone();
         let row_count=watches.len();
         let editor_weak=cx.entity().downgrade();
@@ -583,8 +583,8 @@ impl BaseEditor {
                 let actions=h_flex().gap_1()
                     .child(crate::shell::chrome::action_button(("watch-edit",id as usize)).w(px(28.)).h(px(28.)).px_0().icon(crate::shell::icons::Material("edit")).on_click(move|_,w,cx|{let _=edit_editor.update(cx,|e,cx|e.edit_watch(id,w,cx));}))
                     .child(crate::shell::chrome::action_button(("watch-delete",id as usize)).w(px(28.)).h(px(28.)).px_0().icon(crate::shell::icons::Material("delete")).on_click(move|_,_,cx|{let _=delete_editor.update(cx,|e,cx|{e.delete_watch(id);cx.notify();});}));
-                let mut cells:Vec<AnyElement>=[item.sheet_name.clone(),item.name.clone().unwrap_or_default(),item.cell_ref.clone(),item.value_text.clone(),item.formula_text.clone().unwrap_or_default()].into_iter().map(|v|div().truncate().child(v).into_any_element()).collect();
-                cells.push(actions.into_any_element());
+                let mut cells:Vec<TableCell>=[item.sheet_name.clone(),item.name.clone().unwrap_or_default(),item.cell_ref.clone(),item.value_text.clone(),item.formula_text.clone().unwrap_or_default()].into_iter().map(TableCell::text).collect();
+                cells.push(TableCell::element(actions));
                 TableRow::new(cells).selected(selected==Some(id))
             }).collect()
         };

@@ -182,3 +182,32 @@ pub fn copy_group(group: &ShapeGroup, id_map: &HashMap<ShapeId, ShapeId>, used: 
         .collect();
     ShapeGroup { has_unmodelled_children: false, soft_edge: None, native_id: native.to_string(), name: group.name.clone(), children }
 }
+
+/// Keep only shapes for which `keep_shape` returns `true` (and drop any non-empty group that becomes empty
+/// and has no unmodelled children). Shared by `Slide::live_groups` and document group deletion (`prune`).
+pub fn live_groups(groups: &[ShapeGroup], keep_shape: &impl Fn(ShapeId) -> bool) -> Vec<ShapeGroup> {
+    // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
+    fn keep(group: &ShapeGroup, keep_shape: &impl Fn(ShapeId) -> bool) -> Option<ShapeGroup> {
+        let mut out = group.clone();
+        out.children = group
+            .children
+            .iter()
+            .filter_map(|c| match c {
+                GroupMember::Shape(id) if keep_shape(*id) => Some(c.clone()),
+                GroupMember::Shape(_) => None,
+                GroupMember::Group(inner) => keep(inner, keep_shape).map(|g| GroupMember::Group(Box::new(g))),
+            })
+            .collect();
+        if !group.children.is_empty() && out.children.is_empty() && !group.has_unmodelled_children {
+            None
+        } else {
+            Some(out)
+        }
+    }
+    groups.iter().filter_map(|g| keep(g, keep_shape)).collect()
+}
+
+/// Drop `removed` shapes from `groups` (and any non-empty group that becomes empty and has no unmodelled children).
+pub fn prune(groups: &[ShapeGroup], removed: &HashSet<ShapeId>) -> Vec<ShapeGroup> {
+    live_groups(groups, &|id| !removed.contains(&id))
+}

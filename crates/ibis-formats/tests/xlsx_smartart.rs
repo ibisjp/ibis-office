@@ -89,13 +89,24 @@ fn with_smartart() -> Vec<u8> {
     package.save(SaveOptions::default()).unwrap()
 }
 
+/// Writes `test/editing/xlsx-smartart.xlsx` (the file the scenarios open): `cargo test --release -p ibis-formats --test xlsx_smartart -- --ignored`.
+#[test]
+#[ignore = "writes test/editing/xlsx-smartart.xlsx"]
+fn write_the_sample_file() {
+    if !fixtures_present() { return; }
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-smartart.xlsx");
+    std::fs::write(path, with_smartart()).unwrap();
+}
+
 #[test]
 fn a_smartart_graphic_on_a_sheet_shows_its_shapes_and_is_kept() {
     if !fixtures_present() { return; }
     let data = with_smartart();
-    // The file, for the scenario that opens it (test/editing/xlsx-smartart.xlsx).
-    let edit_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-smartart.xlsx");
-    std::fs::write(&edit_path, &data).unwrap();
+    // The scenarios open test/editing/xlsx-smartart.xlsx, which `write_the_sample_file` (ignored) writes: a test that runs with them does not write
+    // under test/ (the scenarios fail a run that changes a file there, `k0129_t40` did while this test rewrote it), only under target/. The file there is
+    // the one this makes (else the scenarios would open another).
+    let sample = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-smartart.xlsx");
+    assert!(std::fs::read(&sample).is_ok_and(|bytes| bytes == data), "{} is not the file this test makes: write it again with `-- --ignored write_the_sample_file`", sample.display());
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/xlsx-edit");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("xlsx-smartart.xlsx"), &data).unwrap();

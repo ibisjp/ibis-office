@@ -1708,6 +1708,7 @@ xlsx.solver.goal-value	값
 xlsx.solver.variables	변수 셀 변경
 xlsx.solver.constraints	제한 조건 대상
 xlsx.solver.cell-reference	셀 참조
+xlsx.solver.relation	관계
 xlsx.solver.constraint-value	제한 조건(숫자 또는 셀)
 xlsx.solver.add	추가
 xlsx.solver.change	변경
@@ -2451,6 +2452,7 @@ _xlsx.col-headers-enabled	열 머리글 켜짐
 _xlsx.col-headers-disabled	열 머리글 꺼짐
 _xlsx.pivot-style-applied	피벗 테이블 스타일 "{style}"을(를) 적용했습니다
 _xlsx.cannot-use-on-multiple-selections	이 명령은 여러 선택 영역에서 사용할 수 없습니다
+xlsx.selection.overlapping	이 명령은 겹치는 선택 영역에서 사용할 수 없습니다
 xlsx.match-entire-cell	셀 내용 전체 일치
 xlsx.find-all	모두 찾기
 _xlsx.find-matches-count#other	셀 {n}개를 찾았습니다
@@ -3203,11 +3205,11 @@ xlsx.verifiable-credential.import-unverified	검증되지 않아도 가져오기
 xlsx.verifiable-credential.imported	시트로 가져왔습니다.
 xlsx.verifiable-credential.failure.no-issuer-key	발급자 공개 키가 없어 서명을 확인하지 않았습니다.
 xlsx.verifiable-credential.failure.issuer-signature	발급자 서명이 일치하지 않습니다.
-xlsx.verifiable-credential.failure.hash-algorithm	해시 방식(_sd_alg)을 지원하지 않습니다.
+xlsx.verifiable-credential.failure.hash-algorithm	해시 방식을 지원하지 않습니다.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	서명된 내용에 없는 공개가 포함되어 있습니다.
 xlsx.verifiable-credential.failure.repeated-disclosure	같은 공개가 두 번 포함되어 있습니다.
-xlsx.verifiable-credential.failure.expired	유효 기간(exp)이 지났습니다.
-xlsx.verifiable-credential.failure.not-yet-valid	아직 유효하지 않습니다(nbf).
+xlsx.verifiable-credential.failure.expired	유효 기간이 지났습니다.
+xlsx.verifiable-credential.failure.not-yet-valid	아직 유효하지 않습니다.
 xlsx.verifiable-credential.failure.key-binding-missing	보유자 서명(Key Binding JWT)이 없습니다.
 xlsx.verifiable-credential.failure.key-binding-form	보유자 서명(Key Binding JWT)의 형식이 올바르지 않습니다.
 xlsx.verifiable-credential.failure.key-binding-signature	보유자 서명(Key Binding JWT)이 cnf의 키와 맞지 않습니다.
@@ -3215,6 +3217,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	보유자 서명이 이 자�
 xlsx.verifiable-credential.failure.audience	대상(aud)이 다릅니다.
 xlsx.verifiable-credential.failure.nonce	nonce가 다릅니다.
 xlsx.verifiable-credential.failure.digests	mdoc 항목의 해시가 맞지 않습니다.
+xlsx.verifiable-credential.failure.validity-form	유효 기간을 읽을 수 없습니다.
+xlsx.verifiable-credential.failure.document-type	문서 종류(docType)가 서명된 것과 다릅니다.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	속성 (PID Claim)
 xlsx.verifiable-credential.template.header-element	항목 (ISO 18013-5 Element)
@@ -3247,3 +3251,10 @@ xlsx.verifiable-credential.template.sample-authority	도쿄도 공안위원회
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	여백에는 0 이상의 숫자를 입력하세요.
 xlsx.cell.calculating	계산 중…
+xlsx.verifiable-credential.delete-key-confirm	이 키를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
+xlsx.verifiable-credential.claims-truncated	전체 {total}개 중 {shown}개 표시 중(나머지는 시트/요청에서 전환).
+xlsx.ods-unkept.sparklines	스파크라인
+xlsx.ods-unkept.pivot-tables	피벗 테이블
+xlsx.xls-unkept.cells-out-of-range	65,536행 또는 256열을 초과하는 셀
+xlsx.xls-unkept.sparklines	스파크라인
+xlsx.xls-unkept.tables	표

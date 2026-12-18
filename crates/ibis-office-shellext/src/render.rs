@@ -2,8 +2,10 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! The first page of a file as a picture: the bytes go to a temporary file, `ibisOffice.exe` draws it, the PNG is read back.
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::HMODULE;
@@ -36,6 +38,8 @@ pub fn sniff_extension(bytes: &[u8]) -> Option<&'static str> {
         } else {
             None
         }
+    } else if ibis_formats::eml::sniff(bytes) {
+        Some(ibis_formats::document_types::EXT_EML)
     } else {
         None
     }
@@ -64,7 +68,7 @@ pub fn exe_path() -> Option<PathBuf> {
 
 /// `%USERPROFILE%\AppData\LocalLow\ibisOffice-shellext`: the one place a low-integrity process (the preview host) may write, so the work files
 /// and the log are here (a thumbnail host writes here too).
-fn work_base() -> PathBuf {
+pub(crate) fn work_base() -> PathBuf {
     let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).and_then(|p| Some(p.parent()?.join("LocalLow"))).unwrap_or_else(std::env::temp_dir);
     base.join("ibisOffice-shellext")
 }
@@ -119,52 +123,242 @@ pub fn embedded_thumbnail(bytes: &[u8], width: u32) -> Option<image::RgbaImage> 
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 
-/// The first page of the file `bytes` (named `name_hint`, when the stream says), drawn `width` pixels wide, within `timeout`. RGBA.
-pub fn render_first_page(bytes: &[u8], name_hint: Option<&str>, width: u32, timeout: Duration) -> Result<image::RgbaImage, String> {
-    let exe = exe_path().ok_or("ibisOffice.exe is not found")?;
-    let ext = name_hint.and_then(extension_of).or_else(|| sniff_extension(bytes).map(str::to_string)).ok_or("the type of the file is not known")?;
-    let dir = work_base().join(format!("{}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::Relaxed)));
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let result = (|| {
-        let input = dir.join(format!("input.{ext}"));
-        std::fs::write(&input, bytes).map_err(|e| e.to_string())?;
-        run_export(&exe, &input, &dir, width, timeout)?;
-        let png = std::fs::read(dir.join("input-01.png")).map_err(|e| e.to_string())?;
-        image::load_from_memory_with_format(&png, image::ImageFormat::Png).map(|i| i.to_rgba8()).map_err(|e| e.to_string())
-    })();
-    let _ = std::fs::remove_dir_all(&dir);
-    result
+/// Cooperative cancellation signal shared between the STA preview handler and a background render worker (K0268 D3).
+/// Waking via `Condvar` lets the worker terminate the child process within milliseconds of `Unload()` / `Initialize()` / `Drop`.
+#[derive(Clone, Default)]
+pub(crate) struct CancelToken {
+    inner: Arc<(Mutex<bool>, Condvar)>,
 }
 
-/// Run `exe --export png ...` and wait for it; past `timeout` the process is killed (and waited for, so none is left).
-fn run_export(exe: &Path, input: &Path, out_dir: &Path, width: u32, timeout: Duration) -> Result<(), String> {
+impl CancelToken {
+    pub(crate) fn new() -> Self {
+        Self::default()
+    }
+
+    pub(crate) fn cancel(&self) {
+        let (lock, cvar) = &*self.inner;
+        let mut cancelled = lock.lock().unwrap_or_else(|e| e.into_inner());
+        if !*cancelled {
+            *cancelled = true;
+            cvar.notify_all();
+        }
+    }
+
+    pub(crate) fn is_cancelled(&self) -> bool {
+        let (lock, _) = &*self.inner;
+        *lock.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Wait up to `duration` or return immediately as soon as `cancel()` is called.
+    pub(crate) fn wait_or_timeout(&self, duration: Duration) -> bool {
+        let (lock, cvar) = &*self.inner;
+        let guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+        if *guard {
+            return true;
+        }
+        let (guard, _) = cvar.wait_timeout(guard, duration).unwrap_or_else(|e| e.into_inner());
+        *guard
+    }
+}
+
+/// Failure kind for a first-page render request: cancellation is expected on tab/file switches and is not logged as an error.
+#[derive(Debug)]
+pub(crate) enum RenderError {
+    Cancelled,
+    Failed(String),
+}
+
+/// RAII temporary work directory guard: always removes the directory on normal return, error, cancellation, or panic (K0268 D6/D8).
+/// Always declare `TempDirGuard` BEFORE `ChildGuard` so Rust drops `ChildGuard` (`kill()` + `wait()`) before `remove_dir_all`.
+struct TempDirGuard(PathBuf);
+
+impl Drop for TempDirGuard {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// RAII child process guard: ensures `kill()` + `wait()` always complete before `TempDirGuard` removes the work directory (K0268 D6/D8).
+struct ChildGuard {
+    child: Option<std::process::Child>,
+}
+
+impl ChildGuard {
+    fn new(child: std::process::Child) -> Self {
+        Self { child: Some(child) }
+    }
+
+    fn as_mut(&mut self) -> &mut std::process::Child {
+        self.child.as_mut().expect("child present until finished or dropped")
+    }
+
+    fn mark_exited(&mut self) {
+        self.child = None;
+    }
+
+    fn kill_and_wait(&mut self) {
+        if let Some(mut child) = self.child.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}
+
+impl Drop for ChildGuard {
+    fn drop(&mut self) {
+        self.kill_and_wait();
+    }
+}
+
+/// The first page of the file `bytes` (named `name_hint`, when the stream says), drawn `width` pixels wide, within `timeout`. RGBA.
+pub fn render_first_page(bytes: &[u8], name_hint: Option<&str>, width: u32, timeout: Duration) -> Result<image::RgbaImage, String> {
+    match render_first_page_with_cancel(bytes, name_hint, width, timeout, None) {
+        Ok(image) => Ok(image),
+        Err(RenderError::Cancelled) => Err("cancelled".into()),
+        Err(RenderError::Failed(msg)) => Err(msg),
+    }
+}
+
+/// Cancellable first-page rendering shared by the thumbnail provider (`cancel = None`) and the async preview worker (`cancel = Some(...)`).
+pub(crate) fn render_first_page_with_cancel(
+    bytes: &[u8],
+    name_hint: Option<&str>,
+    width: u32,
+    timeout: Duration,
+    cancel: Option<&CancelToken>,
+) -> Result<image::RgbaImage, RenderError> {
+    if cancel.is_some_and(CancelToken::is_cancelled) {
+        return Err(RenderError::Cancelled);
+    }
+    let exe = exe_path().ok_or_else(|| RenderError::Failed("ibisOffice.exe is not found".into()))?;
+    render_first_page_with_command(bytes, name_hint, width, timeout, cancel, &exe, &export_args, None)
+}
+
+/// Single implementation of temporary directory creation, subprocess execution, cancellation/timeout termination, PNG read-back, and guaranteed cleanup.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn render_first_page_with_command(
+    bytes: &[u8],
+    name_hint: Option<&str>,
+    width: u32,
+    timeout: Duration,
+    cancel: Option<&CancelToken>,
+    exe: &Path,
+    make_args: &dyn Fn(&Path, &Path, u32) -> Vec<OsString>,
+    on_spawn_pid: Option<&dyn Fn(u32, &Path)>,
+) -> Result<image::RgbaImage, RenderError> {
+    if cancel.is_some_and(CancelToken::is_cancelled) {
+        return Err(RenderError::Cancelled);
+    }
+    let ext = name_hint
+        .and_then(extension_of)
+        .or_else(|| sniff_extension(bytes).map(str::to_string))
+        .ok_or_else(|| RenderError::Failed("the type of the file is not known".into()))?;
+    let dir = work_base().join(format!("{}-{}", std::process::id(), COUNTER.fetch_add(1, Ordering::Relaxed)));
+    std::fs::create_dir_all(&dir).map_err(|e| RenderError::Failed(e.to_string()))?;
+    let _dir_guard = TempDirGuard(dir.clone());
+
+    if cancel.is_some_and(CancelToken::is_cancelled) {
+        return Err(RenderError::Cancelled);
+    }
+    let input = dir.join(format!("input.{ext}"));
+    std::fs::write(&input, bytes).map_err(|e| RenderError::Failed(e.to_string()))?;
+    if cancel.is_some_and(CancelToken::is_cancelled) {
+        return Err(RenderError::Cancelled);
+    }
+    let args = make_args(&input, &dir, width);
+    run_export_with_cancel(exe, &args, &dir, timeout, cancel, on_spawn_pid)?;
+    if cancel.is_some_and(CancelToken::is_cancelled) {
+        return Err(RenderError::Cancelled);
+    }
+    let png = std::fs::read(dir.join("input-01.png")).map_err(|e| RenderError::Failed(e.to_string()))?;
+    if cancel.is_some_and(CancelToken::is_cancelled) {
+        return Err(RenderError::Cancelled);
+    }
+    image::load_from_memory_with_format(&png, image::ImageFormat::Png)
+        .map(|i| i.to_rgba8())
+        .map_err(|e| RenderError::Failed(e.to_string()))
+}
+
+/// Command-line arguments handed to `ibisOffice.exe` for offline first-page PNG rendering (K0260 T21).
+/// Never passes any flag that enables external network fetching.
+pub fn export_args(input: &Path, out_dir: &Path, width: u32) -> Vec<OsString> {
+    vec![
+        "--export".into(),
+        "png".into(),
+        "--range".into(),
+        "1".into(),
+        "--width".into(),
+        width.to_string().into(),
+        "--out-dir".into(),
+        out_dir.as_os_str().to_os_string(),
+        input.as_os_str().to_os_string(),
+    ]
+}
+
+/// Run `exe` with `args` and wait for it; on cancellation or `timeout`, the process is immediately killed and waited for
+/// before returning (and before `TempDirGuard` removes `out_dir`, preventing Windows sharing violations).
+fn run_export_with_cancel(
+    exe: &Path,
+    args: &[OsString],
+    out_dir: &Path,
+    timeout: Duration,
+    cancel: Option<&CancelToken>,
+    on_spawn_pid: Option<&dyn Fn(u32, &Path)>,
+) -> Result<(), RenderError> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-    let mut child = std::process::Command::new(exe)
-        .args(["--export", "png", "--range", "1", "--width", &width.to_string(), "--out-dir"])
-        .arg(out_dir)
-        .arg(input)
+    let mut cmd = std::process::Command::new(exe);
+    cmd.args(args)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
-        .creation_flags(CREATE_NO_WINDOW)
+        .creation_flags(CREATE_NO_WINDOW);
+    // Keep the child's working directory on the executable's own folder (never a transient LocalLow work dir).
+    if let Some(exe_dir) = exe.parent().filter(|p| !p.as_os_str().is_empty() && p.is_dir()) {
+        cmd.current_dir(exe_dir);
+    }
+    let child = cmd
         .spawn()
-        .map_err(|e| format!("{}: {e}", exe.display()))?;
+        .map_err(|e| RenderError::Failed(format!("{}: {e}", exe.display())))?;
+    let pid = child.id();
+    let mut guard = ChildGuard::new(child);
+    if let Some(cb) = on_spawn_pid {
+        cb(pid, out_dir);
+    }
     let deadline = Instant::now() + timeout;
     loop {
-        match child.try_wait() {
-            Ok(Some(status)) if status.success() => return Ok(()),
-            Ok(Some(status)) => return Err(format!("ibisOffice.exe ended with {status}")),
-            Ok(None) if Instant::now() >= deadline => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err("ibisOffice.exe took too long".into());
+        if cancel.is_some_and(CancelToken::is_cancelled) {
+            guard.kill_and_wait();
+            return Err(RenderError::Cancelled);
+        }
+        match guard.as_mut().try_wait() {
+            Ok(Some(status)) => {
+                guard.mark_exited();
+                return if status.success() {
+                    Ok(())
+                } else {
+                    Err(RenderError::Failed(format!("ibisOffice.exe ended with {status}")))
+                };
             }
-            Ok(None) => std::thread::sleep(Duration::from_millis(15)),
+            Ok(None) if Instant::now() >= deadline => {
+                guard.kill_and_wait();
+                return Err(RenderError::Failed("ibisOffice.exe took too long".into()));
+            }
+            Ok(None) => {
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                let step = remaining.min(Duration::from_millis(15));
+                if let Some(token) = cancel {
+                    if token.wait_or_timeout(step) {
+                        guard.kill_and_wait();
+                        return Err(RenderError::Cancelled);
+                    }
+                } else {
+                    std::thread::sleep(step);
+                }
+            }
             Err(e) => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(e.to_string());
+                guard.kill_and_wait();
+                return Err(RenderError::Failed(e.to_string()));
             }
         }
     }
@@ -234,5 +428,22 @@ mod tests {
             *p = image::Rgba([10, 20, 30, 255]);
         }
         assert!(to_bitmap(&image).is_ok());
+    }
+
+    /// K0260 T21: `extension_of` recognizes `.eml`/`.EML`, `sniff_extension` detects extensionless
+    /// RFC 5322 streams, and `export_args` runs offline `--export png --range 1` without enabling network fetches.
+    #[test]
+    fn eml_t21_shellext_render_extension_and_offline_flag() {
+        assert_eq!(extension_of("mail.eml").as_deref(), Some("eml"));
+        assert_eq!(extension_of("C:\\inbox\\MAIL.EML").as_deref(), Some("eml"));
+        let rfc5322 = b"From: alice@example.com\r\nTo: bob@example.com\r\nSubject: Hello\r\n\r\nBody";
+        assert_eq!(sniff_extension(rfc5322), Some("eml"));
+
+        let args: Vec<String> = export_args(Path::new("C:\\work\\input.eml"), Path::new("C:\\work"), 256)
+            .into_iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(args, vec!["--export", "png", "--range", "1", "--width", "256", "--out-dir", "C:\\work", "C:\\work\\input.eml"]);
+        assert!(!args.iter().any(|a| a.contains("external") || a.contains("network") || a.contains("fetch")));
     }
 }

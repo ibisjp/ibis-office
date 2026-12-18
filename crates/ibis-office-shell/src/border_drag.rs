@@ -92,7 +92,9 @@ impl BorderDrag {
     pub fn move_to(&mut self, pointer: f32, fine: bool) -> bool {
         let before = self.current;
         self.current = (self.start + pointer - self.grab).clamp(self.min, self.max);
-        self.moved = true;
+        if (pointer - self.grab).abs() > 0.0 {
+            self.moved = true;
+        }
         self.fine = fine;
         self.current != before
     }

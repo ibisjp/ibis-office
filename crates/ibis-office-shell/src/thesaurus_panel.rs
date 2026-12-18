@@ -113,14 +113,6 @@ impl BaseEditor {
             }
         }
         body = body.child(div().text_sm().child(SharedString::from(message)));
-        let panel_terminal_actions = crate::chrome::action_bar().action(
-                crate::chrome::ActionDefinition::new("pptx-thesaurus-close", text("_shell.close"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, _, cx| {
-                    if this.uses_shape_edit() {
-                        this.shape_edit.thesaurus = None;
-                    }
-                    cx.notify();
-                })),
-            );
-        Some(SidebarPanel::with_footer(text("docx.thesaurus.title"), body.into_any_element(), panel_terminal_actions))
+        SidebarPanel { title: text("docx.thesaurus.title"), body: body.into_any_element() }.into()
     }
 }

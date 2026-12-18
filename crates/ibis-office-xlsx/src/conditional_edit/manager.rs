@@ -117,9 +117,10 @@ impl BaseEditor {
         };
 
         // 条件を満たす場合は停止 is shown at the end of the row, as a mark only: it is changed in the rule editor.
+        use crate::shell::chrome::virtual_table::TableCell;
         let columns = vec![TableColumn::flex("rule"), TableColumn::resizable("range", 70., 120., 260.), TableColumn::fixed("stop", 32.)];
-        let heading = |id: &'static str| div().text_xs().font_weight(FontWeight::MEDIUM).text_color(rgb(TEXT_SECONDARY)).child(text(id)).into_any_element();
-        let stop_heading = div().id("conditional-stop-heading").size_full().tooltip(tip("xlsx.cf.stop-if-true")).into_any_element();
+        let heading = |id: &'static str| TableCell::text(text(id)).text_xs().font_weight(FontWeight::MEDIUM).secondary();
+        let stop_heading = TableCell::element(div().id("conditional-stop-heading").size_full().tooltip(tip("xlsx.cf.stop-if-true")));
         let header = vec![heading("xlsx.cf.rule"), heading("_shell.range"), stop_heading];
 
         let build = {
@@ -138,9 +139,9 @@ impl BaseEditor {
                             .child(chrome::checkbox_box(r.stop))
                             .into_any_element();
                         let mut row = TableRow::new(vec![
-                            div().w_full().truncate().text_sm().child(SharedString::from(r.label.clone())).into_any_element(),
-                            div().w_full().truncate().text_xs().text_color(rgb(TEXT_SECONDARY)).child(SharedString::from(r.ranges.clone())).into_any_element(),
-                            stop,
+                            TableCell::text(r.label.clone()).text_sm(),
+                            TableCell::text(r.ranges.clone()).text_xs().secondary(),
+                            TableCell::element(stop),
                         ])
                         .draggable(row_id(i, j), SharedString::from(r.label.clone()))
                         .drop_between(row_id(i, j));

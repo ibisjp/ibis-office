@@ -16,6 +16,7 @@ pub(crate) mod form;
 pub use form::SubmitType;
 actions!(dialog,[SubmitEnter,SubmitModifiedEnter]);
 pub fn init(cx:&mut App){crate::settings_dialog::bind_keys(cx);crate::ai::select::bind_keys(cx);cx.bind_keys([
+    KeyBinding::new("ctrl-tab",crate::chrome::InsertLiteralTab,Some(crate::chrome::MULTI_LINE_TAB_CONTEXT)),
     KeyBinding::new("enter",SubmitEnter,Some("Dialog")),
     KeyBinding::new(if cfg!(target_os="macos"){"cmd-enter"}else{"ctrl-enter"},SubmitModifiedEnter,Some("Dialog")),
 ]);}
@@ -43,10 +44,10 @@ pub enum DialogMode {
 
 /// One authority for input ownership. A confirmation always supersedes a settings/range session.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum InteractionLayer { Document, Settings, SheetRange, Message, Save, External, FileChanged, CommentDelete, Alert, Ask, About }
+pub enum InteractionLayer { Document, Settings, SheetRange, Message, Save, External, FileChanged, CommentDelete, TabTransfer, Alert, Ask, About }
 impl InteractionLayer {
     pub fn allows_range_pick(self) -> bool { self == Self::SheetRange }
-    pub fn is_confirmation(self) -> bool { matches!(self,Self::Message|Self::Save|Self::External|Self::FileChanged|Self::CommentDelete|Self::Alert|Self::Ask|Self::About) }
+    pub fn is_confirmation(self) -> bool { matches!(self,Self::Message|Self::Save|Self::External|Self::FileChanged|Self::CommentDelete|Self::TabTransfer|Self::Alert|Self::Ask|Self::About) }
 }
 
 #[derive(Clone, Copy)]
@@ -140,12 +141,13 @@ impl BaseEditor {
         else if self.save_confirm_dialog_open {InteractionLayer::Save}
         else if self.external_update_dialog_open() {InteractionLayer::FileChanged}
         else if self.comment_delete.is_some() {InteractionLayer::CommentDelete}
+        else if self.tab_transfer_confirm_open() {InteractionLayer::TabTransfer}
         else if self.alert.is_some() {InteractionLayer::Alert}
         else if self.ask.is_some() || self.count_question.is_some() {InteractionLayer::Ask}
         else if self.about_open {InteractionLayer::About}
         else if self.panel_message.is_some() {InteractionLayer::Message}
         else if with_format!(self, range_pick_active(self)) {InteractionLayer::SheetRange}
-        else if self.sidebar_open && self.dialog.active {InteractionLayer::Settings}
+        else if self.dialog.active {InteractionLayer::Settings}
         else {InteractionLayer::Document}
     }
     /// Render and route from the same discriminant. Callers cannot place a confirmation below a modeless panel.
@@ -164,7 +166,7 @@ impl BaseEditor {
         if layer == InteractionLayer::Ask {
             self.focus_count_question(window, cx);
         }
-        if !matches!(layer, InteractionLayer::External|InteractionLayer::Save|InteractionLayer::FileChanged|InteractionLayer::CommentDelete|InteractionLayer::Alert|InteractionLayer::Ask|InteractionLayer::Message) { self.msgbox.clear(); }
+        if !matches!(layer, InteractionLayer::External|InteractionLayer::Save|InteractionLayer::FileChanged|InteractionLayer::CommentDelete|InteractionLayer::TabTransfer|InteractionLayer::Alert|InteractionLayer::Ask|InteractionLayer::Message) { self.msgbox.clear(); }
         let d=d.children(self.dialog.overlay.take());
         match layer {
             InteractionLayer::External=>d.child(self.render_office_path_confirm_dialog(window,cx)),
@@ -172,6 +174,8 @@ impl BaseEditor {
             #[cfg(not(target_family = "wasm"))]
             InteractionLayer::FileChanged=>d.child(self.render_external_update_dialog(cx)),
             InteractionLayer::CommentDelete=>d.child(self.render_delete_confirm(cx)),
+            #[cfg(not(target_family = "wasm"))]
+            InteractionLayer::TabTransfer=>d.child(crate::chrome::tab_bar::render_tab_transfer_confirm_dialog(self, cx)),
             InteractionLayer::Alert=>d.child(self.render_alert(cx)),
             InteractionLayer::Ask if self.count_question.is_some()=>d.child(self.render_count_question(cx)),
             InteractionLayer::Ask=>d.child(self.render_ask(cx)),
@@ -179,6 +183,13 @@ impl BaseEditor {
             InteractionLayer::Message=>d.child(self.render_panel_message(cx)),
             _=>d.children(self.render_hyperlink_context()),
         }
+    }
+    /// Whether the D45 confirmation dialog for transferring a sole tab with a pending AI proposal is showing.
+    fn tab_transfer_confirm_open(&self) -> bool {
+        #[cfg(not(target_family = "wasm"))]
+        { self.pending_tab_transfer.is_some() }
+        #[cfg(target_family = "wasm")]
+        { false }
     }
     /// Whether the question about the file changed by another app is showing (shell/file_watch.rs; never in the browser).
     fn external_update_dialog_open(&self) -> bool {
@@ -240,6 +251,14 @@ impl BaseEditor {
     pub fn ask_with_alternative(&mut self, title: SharedString, first: (SharedString, Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>),
         second: (SharedString, Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>), cx: &mut Context<Self>) {
         self.ask = Some(PendingAsk { title, message: SharedString::default(), on_ok: first.1, yes_no: false, labels: Some((first.0, super::i18n::text("shell.action.cancel"))), alt: Some(second) });
+        self.dialog.drag = None;
+        cx.notify();
+    }
+    /// A question with a message and three answers (K0284, a Marp deck's edits its Markdown does not keep): `first` (the primary button, Enter) and
+    /// `second` each run their own action, キャンセル (or Escape) does nothing.
+    pub fn ask_with_three(&mut self, title: SharedString, message: SharedString, first: (SharedString, Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>),
+        second: (SharedString, Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>), cx: &mut Context<Self>) {
+        self.ask = Some(PendingAsk { title, message, on_ok: first.1, yes_no: false, labels: Some((first.0, super::i18n::text("shell.action.cancel"))), alt: Some(second) });
         self.dialog.drag = None;
         cx.notify();
     }
@@ -334,10 +353,10 @@ impl BaseEditor {
     /// The panel dialog now open, for the scenarios that press its primary (coloured) button (#261): `None` when no dialog is open;
     /// else whether the dialog has a primary button and, when it is enabled, what a press of it runs.
     pub fn open_dialog_primary(&self) -> Option<(bool, Option<crate::chrome::action_bar::ClickHandler>)> {
-        (self.sidebar_open && self.dialog.active).then(|| (self.dialog.has_submit_action, self.dialog.submit_handler.clone()))
+        self.dialog.active.then(|| (self.dialog.has_submit_action, self.dialog.submit_handler.clone()))
     }
     pub fn dialog_is_modal(&self) -> bool {
-        self.sidebar_open && self.dialog.active && self.dialog.mode == DialogMode::Modal
+        self.dialog.active && self.dialog.mode == DialogMode::Modal
     }
 
     pub fn close_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -412,6 +431,10 @@ impl BaseEditor {
     /// Discard only the current command's UI draft. Applied document edits and unrelated live panes stay intact.
     pub(crate) fn discard_current_dialog(&mut self) {
         let Some(key) = self.dialog.key.take() else { return; };
+        #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+        if super::chrome::discard_forced_dialog(key) {
+            return;
+        }
         match key {
             "symbol_panel" => {
                 self.symbol = None;
@@ -466,9 +489,12 @@ impl BaseEditor {
     }
 
     /// Whether a menu or a dropdown list (one that is closed by an outside click, not a hover tip) is open: it takes Escape
-    /// before the modal dialog under it does. Popovers, selects and the dropdown menus register with `GlobalState`; the menu bar's menu is the editor's.
-    pub(crate) fn popup_takes_escape(&self, cx: &App) -> bool {
-        gpui_kit::component::global_state::GlobalState::is_in_deferred_context(cx) || self.open_menu.is_some()
+    /// before the modal dialog under it does. Popovers, selects and the dropdown menus register with `GlobalState`; the fallback
+    /// context menu (Linux) lives in `Root`'s native-menu overlay (K0241); the menu bar's menu is the editor's.
+    pub(crate) fn popup_takes_escape(&self, window: &Window, cx: &App) -> bool {
+        gpui_kit::component::global_state::GlobalState::is_in_deferred_context(cx)
+            || gpui_kit::component::Root::is_native_menu_open(window, cx)
+            || self.open_menu.is_some()
     }
 
     pub fn cancel_table_reorder(&mut self,window:&mut Window,cx:&mut Context<Self>)->bool{
@@ -533,7 +559,7 @@ impl BaseEditor {
             // A drag in the dialog is cancelled by Escape; the dialog stays.
             if cx.stop_active_drag(window){cx.stop_propagation();return;}
             // A menu or dropdown list that is open takes Escape (it closes itself); the dialog stays.
-            if self.popup_takes_escape(cx){return;}
+            if self.popup_takes_escape(window, cx){return;}
             // An input method that is composing takes Escape (it cancels the composition); the dialog stays.
             if self.dialog.form_controls.iter().any(|c|c.focus.as_ref().is_some_and(|f|f.is_focused(window))&&c.composing.clone().is_some_and(|f|f(window,cx))){return;}
             // The dialog attribute `esc_closes` (default ON).
@@ -552,13 +578,19 @@ impl BaseEditor {
     /// `pub` for the unit test of the Enter order (`shell::enter_used_mark_*`); the editor calls it from the dialog's Enter action only.
     #[doc(hidden)]
     pub fn dialog_enter(&mut self,modified:bool,shift:bool,window:&mut Window,cx:&mut Context<Self>)->bool {
-        if shift || !self.sidebar_open || !self.dialog.active || self.font_size_menu_open || self.toolbar_search_open.is_some()
+        if shift || !self.dialog.active || self.font_size_menu_open || self.toolbar_search_open.is_some()
             || !(self.dialog_is_modal() || self.dialog.focus.as_ref().is_some_and(|f|f.contains_focused(window,cx))) {return false;}
         // A field that did something with this Enter (`on_field_enter`) is the Enter's: the default button is not pressed for it as well (it would do the same twice).
         if std::mem::take(&mut self.dialog.enter_used){return false;}
         let composing=self.dialog.form_controls.iter().find(|c|c.focus.as_ref().is_some_and(|f|f.is_focused(window))).and_then(|c|c.composing.clone());
         if composing.is_some_and(|f|f(window,cx)){return false;}
-        if self.dialog.has_submit_action && form::shortcut(self.dialog.submit,&self.dialog.form_controls,self.dialog.single_normal,modified) {if let Some(handler)=self.dialog.submit_handler.clone(){window.defer(cx,move|w,cx|handler(&ClickEvent::default(),w,cx));}return true;}
+        if self.dialog.has_submit_action && form::shortcut(self.dialog.submit,&self.dialog.form_controls,self.dialog.single_normal,modified) {if let Some(handler)=self.dialog.submit_handler.clone(){
+            // What the field with the focus does with this Enter (`on_field_enter`) it does from its event, which comes after the action: the mark is looked at again when the button's turn comes.
+            let editor=cx.weak_entity();
+            window.defer(cx,move|w,cx|{
+                if !editor.update(cx,|e,_|std::mem::take(&mut e.dialog.enter_used)).unwrap_or(false){handler(&ClickEvent::default(),w,cx);}
+            });
+        }return true;}
         // Do not let old single-field Enter callbacks bypass a multi-field form's policy.
         self.dialog.has_submit_action && self.dialog.form_controls.iter().any(|c|c.kind==gpui_kit::component::form_controls::ControlKind::Text && c.focus.as_ref().is_some_and(|f|f.is_focused(window)))
     }
@@ -619,7 +651,7 @@ impl BaseEditor {
                             else if this.dismiss_external_update_if_open(cx) {}
                             else if this.comment_delete.is_some() {this.comment_delete = None; cx.notify();}
                             else if this.panel_message.is_some() {this.dismiss_panel_message(cx);}
-                            else if !this.interaction_layer().is_confirmation() && !this.dialog.esc_blocked && !this.popup_takes_escape(cx) && !cx.has_active_drag() { this.close_dialog(window, cx); }
+                            else if !this.interaction_layer().is_confirmation() && !this.dialog.esc_blocked && !this.popup_takes_escape(window, cx) && !cx.has_active_drag() { this.close_dialog(window, cx); }
                         }
                         cx.stop_propagation();
                     }
@@ -751,7 +783,8 @@ impl BaseEditor {
         let (submit_handler,single_normal,has_submit_action)=footer.as_ref().map(|f|f.submit_action()).unwrap_or_default();
         self.dialog.submit=options.submit;self.dialog.submit_handler=submit_handler;self.dialog.single_normal=single_normal;self.dialog.has_submit_action=has_submit_action;
         let viewport = window.viewport_size();
-        if self.dialog.title != panel.title || self.dialog.bounds.is_none() {
+        let is_opening = self.dialog.title != panel.title || self.dialog.bounds.is_none();
+        if is_opening {
             let preferred = self.dialog_preferred_width();
             let width = px(preferred).min(viewport.width).max(px(320.));
             self.dialog.user_resized = false;
@@ -789,6 +822,11 @@ impl BaseEditor {
         }
         self.dialog.placed_in = Some(viewport);
         let focus = self.dialog.focus.get_or_insert_with(|| cx.focus_handle()).clone();
+        if is_opening && mode == DialogMode::Modal {
+            // K0168 R6: a modal dialog opening moves focus away from the document/panel; complete any active IME composition first.
+            self.commit_composition(window, cx);
+            crate::text_field_registry::commit_focused_composition(window, cx);
+        }
         self.dialog.mode = mode;
         self.dialog.active = true;
         // A dialog with a remembered size follows the window when it gets narrower or lower (the remembered value stays as it was).
@@ -826,12 +864,12 @@ impl BaseEditor {
             .on_action(cx.listener(|e,_:&SubmitEnter,w,cx|{if e.dialog_enter(false,false,w,cx){cx.stop_propagation();}else{cx.propagate();}}))
             .on_action(cx.listener(|e,_:&SubmitModifiedEnter,w,cx|{if e.dialog_enter(true,false,w,cx){cx.stop_propagation();}else{cx.propagate();}}))
             .bg(rgb(0xffffff)).border_1().border_color(rgb(BORDER)).rounded(px(8.)).shadow_lg()
-            .child(h_flex().id("settings-dialog-title").relative().h(px(44.)).flex_none().px(px(12.))
+            .child(h_flex().id("settings-dialog-title").relative().h(px(44.)).flex_none().px(px(12.)).gap(px(4.))
                 .items_center().justify_between().border_b_1().border_color(rgb(BORDER))
                 .child(if inert { div().absolute().left_0().top_0().bottom_0().right(px(44.)).into_any_element() } else { dialog_drag_surface(cx).into_any_element() })
-                .child(div().text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(rgb(TEXT))
+                .child(div().flex_1().min_w_0().truncate().text_size(px(14.)).font_weight(FontWeight::MEDIUM).text_color(rgb(TEXT))
                     .child(super::chrome::panel::panel_title(&panel.title)))
-                .child(h_flex().items_center().gap(px(2.)).children(title_actions).child(super::chrome::panel_close_button(&cx.weak_entity(), super::chrome::PanelPlace::Dialog, (!inert).then(|| -> super::chrome::Handler { std::rc::Rc::new(|this, window, cx| this.close_dialog(window, cx)) })))))
+                .child(h_flex().flex_none().items_center().gap(px(2.)).children(title_actions).child(super::chrome::panel_close_button(&cx.weak_entity(), super::chrome::PanelPlace::Dialog, (!inert).then(|| -> super::chrome::Handler { std::rc::Rc::new(|this, window, cx| this.close_dialog(window, cx)) })))))
             .children(header.map(super::chrome::panel::panel_header_host))
             .child(div().relative().min_h_0().w_full()
                 .when(manual || fill_height, |d| d.flex_1())

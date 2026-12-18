@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use gpui_kit::*;
 use ibis_doc_model::{Block, FlowCommand, FlowDocument, FlowTable, RowHeight, TableEdit};
+use ibis_office_base::text_direction::{Direction, Side};
 
 use crate::ext::*;
 use crate::flow_layout::Item;
@@ -113,12 +114,14 @@ impl BaseEditor {
         let doc = self.flow()?;
         let cells = self.flow_cells();
         let pagination = crate::flow_layout::pages(doc, &self.resources);
-        // The right edge of the column a table is in (its last column is dragged up to there at most).
+        // The edges of the column a table is in (its last column is dragged up to the trailing edge at most).
         let text_right = |x: f32| pagination.pages.get(page).map_or(f32::MAX, |p| p.column_right(x));
-        // A table's left edge on the page (its leftmost cell): the column it is in.
+        let text_left = |x: f32| pagination.pages.get(page).map_or(f32::MIN, |p| p.column_left(x));
+        // A table's horizontal extent on the page: the column it is in.
         let table_left = |table: u32| cells.iter().filter(|o| o.page == page && o.table == table).map(|o| o.x).fold(f32::MAX, f32::min);
-        // A column border: the right edge of a cell the pointer is level with. The nearest wins; of two as near, the innermost table's
-        // (the smaller cell).
+        let table_right = |table: u32| cells.iter().filter(|o| o.page == page && o.table == table).map(|o| o.x + o.w).fold(f32::MIN, f32::max);
+        // A column border: the trailing edge of a cell the pointer is level with (right in LTR, left in w:bidiVisual), or column 0's leading outer edge.
+        // The nearest wins; of two as near, the innermost table's (the smaller cell).
         let mut best: Option<(f32, f32, BorderHit)> = None;
         let mut offer = |distance: f32, area: f32, hit: BorderHit| {
             if best.is_none_or(|(d, a, _)| distance < d - 1e-3 || (distance < d + 1e-3 && area < a)) {
@@ -128,21 +131,54 @@ impl BaseEditor {
         for c in cells.iter().filter(|c| c.page == page) {
             let area = c.w * c.h;
             let right = c.x + c.w;
-            if y >= c.y && y <= c.y + c.h && border_drag::nearest(&[right], x, grip).is_some() {
-                let Some(table) = find_table(doc, c.table) else { continue };
-                let index = (c.col + c.span - 1) as usize;
-                let last = index + 1 >= table.columns.len();
-                let next = table.columns.get(index + 1).map_or(0.0, |w| crate::flow_layout::pt(*w));
-                let own = table.columns.get(index).map_or(c.w, |w| crate::flow_layout::pt(*w));
-                let max = if last { text_right(table_left(c.table)).max(right) } else { right + (next - MIN_SIZE_PT).max(0.0) };
-                offer((x - right).abs(), area, BorderHit { page, table: c.table, axis: BorderAxis::Column, index, line: right, min: (right - own).max(c.x) + MIN_SIZE_PT, max, size: own, left: false });
-            }
-            if c.col == 0 && y >= c.y && y <= c.y + c.h && border_drag::nearest(&[c.x], x, grip).is_some()
+            if y >= c.y && y <= c.y + c.h && border_drag::nearest(&[c.x, right], x, grip).is_some()
                 && let Some(table) = find_table(doc, c.table)
             {
-                let own = table.columns.first().map_or(c.w, |w| crate::flow_layout::pt(*w));
-                let flush = c.x - crate::flow_layout::pt(table.indent);
-                offer((x - c.x).abs(), area, BorderHit { page, table: c.table, axis: BorderAxis::Column, index: 0, line: c.x, min: flush, max: c.x + (own - MIN_SIZE_PT).max(0.0), size: own, left: true });
+                let dir = Direction::from_right_to_left(table.bidi_visual);
+                let (lead_edge, trail_edge) = match dir.side(Side::Left) {
+                    Side::Left => (c.x, right),
+                    Side::Right => (right, c.x),
+                };
+                // The line at `line`, the trailing edge of the grid column `index`: the column on its near side, down to `start` at most, gives way before it and the next one after it.
+                let column_line = |index: usize, line: f32, start: f32| {
+                    let last = index + 1 >= table.columns.len();
+                    let next = table.columns.get(index + 1).map_or(0.0, |w| crate::flow_layout::pt(*w));
+                    let own = table.columns.get(index).map_or(c.w, |w| crate::flow_layout::pt(*w));
+                    let (min, max) = match dir.side(Side::Left) {
+                        Side::Left => (
+                            (line - own).max(start) + MIN_SIZE_PT,
+                            if last { text_right(table_left(c.table)).max(line) } else { line + (next - MIN_SIZE_PT).max(0.0) },
+                        ),
+                        Side::Right => (
+                            if last { text_left(table_right(c.table)).min(line) } else { line - (next - MIN_SIZE_PT).max(0.0) },
+                            (line + own).min(start) - MIN_SIZE_PT,
+                        ),
+                    };
+                    BorderHit { page, table: c.table, axis: BorderAxis::Column, index, line, min, max, size: own, left: false }
+                };
+                if border_drag::nearest(&[trail_edge], x, grip).is_some() {
+                    offer((x - trail_edge).abs(), area, column_line((c.col + c.span - 1) as usize, trail_edge, lead_edge));
+                }
+                // The leading edge of a row's first cell with grid columns skipped before it (`w:gridBefore`) has no cell whose trailing edge it is: it is the line of the last column skipped.
+                if c.col > 0
+                    && border_drag::nearest(&[lead_edge], x, grip).is_some()
+                    && !cells.iter().any(|o| (o.page, o.table, o.row) == (c.page, c.table, c.row) && o.col < c.col)
+                {
+                    let start = match dir.side(Side::Left) {
+                        Side::Left => f32::MIN,
+                        Side::Right => f32::MAX,
+                    };
+                    offer((x - lead_edge).abs(), area, column_line(c.col as usize - 1, lead_edge, start));
+                }
+                if c.col == 0 && border_drag::nearest(&[lead_edge], x, grip).is_some() {
+                    let own = table.columns.first().map_or(c.w, |w| crate::flow_layout::pt(*w));
+                    let indent = crate::flow_layout::pt(table.indent).max(0.0);
+                    let (min, max) = match dir.side(Side::Left) {
+                        Side::Left => (lead_edge - indent, lead_edge + (own - MIN_SIZE_PT).max(0.0)),
+                        Side::Right => (lead_edge - (own - MIN_SIZE_PT).max(0.0), lead_edge + indent),
+                    };
+                    offer((x - lead_edge).abs(), area, BorderHit { page, table: c.table, axis: BorderAxis::Column, index: 0, line: lead_edge, min, max, size: own, left: true });
+                }
             }
             let bottom = c.y + c.h;
             if !c.down && x >= c.x && x <= c.x + c.w && border_drag::nearest(&[bottom], y, grip).is_some() {
@@ -182,9 +218,15 @@ impl BaseEditor {
                 let pointer = if d.hit.axis == BorderAxis::Column { x } else { y };
                 d.drag.move_to(pointer, alt);
                 d.mode = mode;
-                let snapped = self.snapped_column_line(alt);
-                if let Some((line, d)) = snapped.zip(self.doc_state_mut().and_then(|s| s.border_drag.as_mut())) {
-                    d.drag.current = line.clamp(d.drag.min, d.drag.max);
+                let moved = d.drag.moved;
+                if moved {
+                    let snapped = self.snapped_column_line(alt);
+                    let gap = self.layout_rounding_gap();
+                    if let Some((line, d)) = snapped.zip(self.doc_state_mut().and_then(|s| s.border_drag.as_mut())) {
+                        // The snap's line is a place where the border is drawn; the drag's start is the drawn edge too, which the layout puts up to 0.12 pt from the edge the widths make
+                        // (`gap`). The width moves by the line less the model's own edge: the line plus the gap, less the start. What was moved stays one to one (no snap: no gap).
+                        d.drag.current = (line + gap).clamp(d.drag.min, d.drag.max);
+                    }
                 }
                 cx.notify();
             } else {
@@ -226,7 +268,11 @@ impl BaseEditor {
     fn table_border_commands(&self, d: &TableBorderDrag) -> Vec<FlowCommand> {
         let Some(table) = self.flow().and_then(|doc| find_table(doc, d.hit.table)) else { return Vec::new() };
         let emu = |points: f32| ((points * 20.0).round() as i64) * 635;
-        let delta = d.drag.delta();
+        let dir = Direction::from_right_to_left(table.bidi_visual);
+        let delta = match d.hit.axis {
+            BorderAxis::Column => d.drag.delta() * dir.right_arrow_step() as f32,
+            BorderAxis::Row => d.drag.delta(),
+        };
         let edit = |edit: TableEdit| FlowCommand::EditTable { table: d.hit.table, edit };
         match d.hit.axis {
             BorderAxis::Column if d.hit.left => {
@@ -263,6 +309,41 @@ impl BaseEditor {
         }
     }
 
+    /// How far the drawn right edge of the border being dragged is from the edge its column widths make, where that is only the layout's rounding of the edges to Word's
+    /// 1/300 inch (`FlowLayout::table`: `round(edge / 3048 EMU) x 0.24 pt`): drawn less exact, in points. 0 where the drawn column is not what the widths make (a table whose columns
+    /// the layout fitted again: auto-fit, shrunk to the text, a percent of it), a merged cell, or no cell ending at the line: then the drawn edge is all there is. The cells' own x is not
+    /// used (a row with grid cells before it, a right-to-left table, a nested table do not start at column 0's left edge): the cell's drawn width is compared with the rounded width.
+    fn layout_rounding_gap(&self) -> f32 {
+        let Some(d) = self.doc_state().and_then(|s| s.border_drag) else { return 0.0 };
+        if d.hit.axis != BorderAxis::Column || d.hit.left {
+            return 0.0;
+        }
+        let Some(table) = self.flow().and_then(|doc| find_table(doc, d.hit.table)) else { return 0.0 };
+        let i = d.hit.index;
+        if i >= table.columns.len() {
+            return 0.0;
+        }
+        let dir = Direction::from_right_to_left(table.bidi_visual);
+        // The cell of one column that ends at the line, or, under grid columns no row has a cell in (`w:gridBefore`), the one that starts there.
+        let at_line = |c: &CellGeom| {
+            let (near, far) = match dir.side(Side::Left) {
+                Side::Left => (c.x, c.x + c.w),
+                Side::Right => (c.x + c.w, c.x),
+            };
+            let edge = if c.col as usize == i { far } else { near };
+            c.page == d.hit.page && c.table == d.hit.table && c.span == 1 && (c.col as usize == i || c.col as usize == i + 1) && (edge - d.hit.line).abs() < 1e-3
+        };
+        let Some((column, drawn)) = self.flow_cells().iter().filter(|c| at_line(c)).map(|c| (c.col as usize, c.w)).min_by_key(|c| c.0) else { return 0.0 };
+        let Some(own) = table.columns.get(column) else { return 0.0 };
+        let edge: i64 = table.columns[..=i].iter().sum();
+        let before: i64 = table.columns[..column].iter().sum();
+        let on_grid = |emu: i64| (emu as f64 / 3048.0).round() as f32 * 0.24;
+        if (on_grid(before + own) - on_grid(before) - drawn).abs() > 0.02 {
+            return 0.0;
+        }
+        (on_grid(edge) - (edge as f64 / 12_700.0) as f32) * dir.right_arrow_step() as f32
+    }
+
     /// Word's snap of a column border dragged without Alt (measured on Word 365 by `scripts/corpus/k0355_word_drag2_win.ps1` and `k0355_word_snap_win.ps1`, results `tasks/scratch/k0355-drag/`; the
     /// ruler in cm): the border's outer edge (its centre and half its line, on the side away from the column it ends) goes to the ruler's grid of 0.25 cm, counted from the ruler's zero, the
     /// text area's left edge, not from the table (a table indented by -5.4, 0, 20 or 36 pt, and a line of 0.5, 1.5 or 3 pt, put the column's width at k x 0.25 cm less 0.22, 0.72, 1.46 pt: the
@@ -282,24 +363,32 @@ impl BaseEditor {
         };
         let doc = self.flow()?;
         let table = find_table(doc, d.hit.table)?;
-        let margin = crate::flow_layout::pages(doc, &self.resources).pages.get(d.hit.page)?.text_area[0];
-        // Half the line of the column's right border (the first row's cell that ends at the grid column).
-        let mut end = 0usize;
+        let dir = Direction::from_right_to_left(table.bidi_visual);
+        let text_area = crate::flow_layout::pages(doc, &self.resources).pages.get(d.hit.page)?.text_area;
+        let margin = match dir.side(Side::Left) {
+            Side::Left => text_area[0],
+            Side::Right => text_area[2],
+        };
+        // Half the line of the column's trailing border (the first row's cell that ends at the grid column; the leading border of its first cell where the columns before it are skipped).
         let half = table
             .rows
             .first()
             .and_then(|row| {
-                if d.hit.left {
-                    return row.cells.first();
+                let mut end = row.grid_before as usize;
+                if d.hit.left || end == d.hit.index + 1 {
+                    return row.cells.first().and_then(|c| c.borders[3].as_ref());
                 }
-                row.cells.iter().find(|c| {
-                    end += (c.span as usize).max(1);
-                    end == d.hit.index + 1
-                })
+                row.cells
+                    .iter()
+                    .find(|c| {
+                        end += (c.span as usize).max(1);
+                        end == d.hit.index + 1
+                    })
+                    .and_then(|c| c.borders[1].as_ref())
             })
-            .and_then(|c| c.borders[if d.hit.left { 3 } else { 1 }].as_ref())
             .map_or(0.0, |b| crate::flow_layout::pt(b.width) / 2.0);
-        Some(margin + ((d.drag.current + half - margin) / grid).round() * grid - half)
+        let sign = dir.right_arrow_step() as f32;
+        Some(margin + ((d.drag.current + sign * half - margin) / grid).round() * grid - sign * half)
     }
 
     /// The figures Word shows on its ruler while a column border is dragged with Alt (measured on Word 365, `tasks/scratch/k0355-drag/alt-drag-ruler.png`): the width of every stretch
@@ -316,15 +405,31 @@ impl BaseEditor {
             }
         }
         let cells = self.flow_cells();
-        let left = cells.iter().filter(|c| c.page == d.hit.page && c.table == d.hit.table).map(|c| c.x).fold(f32::MAX, f32::min);
+        let mut left = cells.iter().filter(|c| c.page == d.hit.page && c.table == d.hit.table).map(|c| c.x).fold(f32::MAX, f32::min);
+        let mut right = cells.iter().filter(|c| c.page == d.hit.page && c.table == d.hit.table).map(|c| c.x + c.w).fold(f32::MIN, f32::max);
         if left == f32::MAX {
             return None;
         }
         let page = crate::flow_layout::pt(self.presentation().flow.as_ref()?.page.size.width);
-        let left = if d.hit.left { left + d.drag.delta() } else { left };
-        let mut out = vec![(0.0, left, left)];
-        let mut at = left;
-        for w in widths {
+        let dir = Direction::from_right_to_left(table.bidi_visual);
+        // The columns every row skips (`w:gridBefore`) are in the widths and have no cell: the first one starts before the first cell.
+        let first = cells.iter().filter(|c| c.page == d.hit.page && c.table == d.hit.table).map(|c| c.col as usize).min().unwrap_or(0);
+        let skipped: f32 = table.columns.iter().take(first).map(|w| crate::flow_layout::pt(*w)).sum();
+        match dir.side(Side::Left) {
+            Side::Left => left -= skipped,
+            Side::Right => right += skipped,
+        }
+        let (vis_left, vis_widths): (f32, Vec<f32>) = match dir.side(Side::Left) {
+            Side::Left => (if d.hit.left { left + d.drag.delta() } else { left }, widths),
+            Side::Right => {
+                let sum: f32 = widths.iter().sum();
+                let vis_left = if d.hit.left { left } else { right - sum };
+                (vis_left, widths.into_iter().rev().collect())
+            }
+        };
+        let mut out = vec![(0.0, vis_left, vis_left)];
+        let mut at = vis_left;
+        for w in vis_widths {
             out.push((at, at + w, w));
             at += w;
         }

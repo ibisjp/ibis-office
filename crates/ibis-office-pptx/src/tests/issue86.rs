@@ -25,6 +25,16 @@ fn playing(s: &mut Scenario) -> Vec<bool> {
     s.with(|e, _| e.pptx().unwrap().clips.iter().map(|c| c.player.is_playing()).collect())
 }
 
+/// `what` has begun: one clip, and it plays. (The system's player opens the file on its own time on Windows: told to play, it plays a moment after.)
+fn assert_plays(s: &mut Scenario, what: &str) {
+    let begun = crate::clock::Instant::now();
+    while playing(s) != [true] && begun.elapsed() < std::time::Duration::from_secs(10) {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        s.settle();
+    }
+    assert_eq!(playing(s), vec![true], "{what}");
+}
+
 fn media_rows() {
     if !present() {
         return;
@@ -47,7 +57,7 @@ fn media_rows() {
     s.key("space");
     s.settle();
     assert_eq!(s.with(|e, _| e.current_slide), slide, "the first Space plays the video and stays");
-    assert_eq!(playing(&mut s), vec![true], "the video plays");
+    assert_plays(&mut s, "the video plays");
     s.screenshot("p2-show-playing");
     s.key("space");
     s.settle();
@@ -70,7 +80,7 @@ fn media_rows() {
     }
     s.key("space");
     s.settle();
-    assert_eq!(playing(&mut s), vec![true], "the audio plays with the last Space");
+    assert_plays(&mut s, "the audio plays with the last Space");
     s.update(|e, w, cx| e.end_slideshow(w, cx));
 }
 

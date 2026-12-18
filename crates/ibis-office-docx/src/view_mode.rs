@@ -12,7 +12,27 @@
 use gpui_kit::*;
 
 use crate::shell::editor::BaseEditor;
+use crate::shell::settings::{
+    self, WEB_LAYOUT_INNER_PADDING_PT, WEB_LAYOUT_OUTER_PADDING_PX, WebLayoutWidth,
+};
 use crate::ext::*;
+
+/// Which edge of the continuous Web Layout sheet is being dragged (K0261 R16 / R17).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WebResizeSide {
+    Left,
+    Right,
+}
+
+/// Active edge drag resizing the Web Layout page width (K0261 R16–R21).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct WebWidthDrag {
+    pub(crate) side: WebResizeSide,
+    pub(crate) start_x: f32,
+    pub(crate) start_width_pt: f32,
+    pub(crate) current_width_pt: f32,
+    pub(crate) moved: bool,
+}
 
 #[ibis_office_macros::editor_ext(ViewMode)]
 impl BaseEditor {
@@ -60,11 +80,157 @@ impl BaseEditor {
         if mode == ibis_doc_model::DocumentViewMode::Outline {
             self.outline_open = true;
         }
+        if mode != ibis_doc_model::DocumentViewMode::Web
+            && let Some(state) = self.doc_state_mut()
+        {
+            state.web_width_drag = None;
+        }
         if self.is_document() {
             self.run_flow(vec![ibis_doc_model::FlowCommand::SetViewMode(mode)], cx);
+            self.sync_web_layout_width();
+            self.relayout_now(cx);
         }
         cx.notify();
         window.refresh();
+    }
+
+    /// Available body width in points inside the current workspace viewport for Web Layout (K0261 R5 / R6 / D1).
+    pub(crate) fn web_layout_available_text_width_pt(&self) -> f32 {
+        let px_per_pt = self.web_layout_px_per_pt();
+        let Some(ws) = self.workspace_bounds else {
+            return settings::WEB_LAYOUT_MAX_WIDTH_PT;
+        };
+        let view_w = f32::from(ws.size.width);
+        if view_w <= 1.0 {
+            return settings::WEB_LAYOUT_MAX_WIDTH_PT;
+        }
+        let avail_sheet_pt = (view_w - 2.0 * WEB_LAYOUT_OUTER_PADDING_PX).max(80.0) / px_per_pt;
+        (avail_sheet_pt - 2.0 * WEB_LAYOUT_INNER_PADDING_PT).max(80.0)
+    }
+
+    /// Current pixels-per-point scale used for Web Layout coordinate math (K0261 R7 / D7).
+    pub(crate) fn web_layout_px_per_pt(&self) -> f32 {
+        let zoom = self.zoom.unwrap_or(1.0);
+        crate::shell::editor::zoom_scale(zoom) * ibis_doc_model::EMU_PER_POINT as f32
+    }
+
+    /// Current effective Web Layout body width in points (live drag value when dragging, else clamped stored preference, K0261 R5 / R6 / R21).
+    pub(crate) fn web_layout_effective_text_width_pt(&self) -> f32 {
+        let avail = self.web_layout_available_text_width_pt();
+        if let Some(drag) = self.doc_state().and_then(|s| s.web_width_drag) {
+            WebLayoutWidth::Custom(drag.current_width_pt).effective_text_width_pt(avail)
+        } else {
+            settings::web_layout_width().effective_text_width_pt(avail)
+        }
+    }
+
+    /// Synchronize `resources.web_layout_width_pt` with the current viewport, zoom, and stored/dragged width.
+    /// Returns `true` if the effective width changed and pages were expanded.
+    pub(crate) fn sync_web_layout_width(&mut self) -> bool {
+        if !self.is_document() {
+            return false;
+        }
+        let target = if self.is_web_layout_mode() {
+            Some(self.web_layout_effective_text_width_pt())
+        } else {
+            None
+        };
+        let changed = match (self.resources.web_layout_width_pt, target) {
+            (Some(a), Some(b)) => (a - b).abs() > 0.25,
+            (None, None) => false,
+            _ => true,
+        };
+        if !changed {
+            return false;
+        }
+        self.resources.web_layout_width_pt = target;
+        let tab = self.active_tab_mut();
+        let resources = &tab.resources;
+        crate::flow_layout::expand_pages(tab.document.ids(), resources, None);
+        if self.presentation().slide(self.current_slide).is_none()
+            && let Some(first) = self.presentation().slides.first()
+        {
+            self.current_slide = first.id;
+        }
+        true
+    }
+
+    /// Apply and persist a Web Layout width preset (`Standard` / `Wide` / `Window`) from the View menu or edge double-click (K0261 R8 / R18 / R20 / D8 / D9).
+    pub(crate) fn set_web_layout_width_preset(&mut self, width: WebLayoutWidth, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(state) = self.doc_state_mut() {
+            state.web_width_drag = None;
+        }
+        settings::set_web_layout_width(width);
+        if self.is_document() && self.is_web_layout_mode() {
+            self.sync_web_layout_width();
+            self.relayout_now(cx);
+        }
+        cx.notify();
+        window.refresh();
+    }
+
+    /// Start dragging the left or right edge of the continuous Web Layout sheet (K0261 R16 / R17).
+    pub(crate) fn begin_web_width_drag(&mut self, side: WebResizeSide, start_x: f32, cx: &mut Context<Self>) {
+        if !self.is_web_layout_mode() {
+            return;
+        }
+        let start_width_pt = self.web_layout_effective_text_width_pt();
+        if let Some(state) = self.doc_state_mut() {
+            state.web_width_drag = Some(WebWidthDrag {
+                side,
+                start_x,
+                start_width_pt,
+                current_width_pt: start_width_pt,
+                moved: false,
+            });
+        }
+        cx.notify();
+    }
+
+    /// Update the live width during an active Web Layout edge drag without writing to the settings file yet (K0261 R17 / R18 / R20 / D7).
+    pub(crate) fn update_web_width_drag(&mut self, pointer_x: f32, cx: &mut Context<Self>) -> bool {
+        let Some(drag) = self.doc_state().and_then(|s| s.web_width_drag) else {
+            return false;
+        };
+        if !self.is_web_layout_mode() {
+            if let Some(state) = self.doc_state_mut() {
+                state.web_width_drag = None;
+            }
+            return false;
+        }
+        let dx = pointer_x - drag.start_x;
+        let px_per_pt = self.web_layout_px_per_pt();
+        let avail = self.web_layout_available_text_width_pt();
+        let next = WebLayoutWidth::drag_width_pt(drag.start_width_pt, dx, drag.side == WebResizeSide::Right, px_per_pt, avail);
+        let moved = drag.moved || dx.abs() >= 1.0 || (next - drag.start_width_pt).abs() >= 0.25;
+        if let Some(state) = self.doc_state_mut()
+            && let Some(active) = state.web_width_drag.as_mut()
+        {
+            active.current_width_pt = next;
+            active.moved = moved;
+        }
+        if self.sync_web_layout_width() {
+            cx.notify();
+        }
+        true
+    }
+
+    /// Finish an active Web Layout edge drag and persist the custom width once to the global settings file (K0261 R20 / R21).
+    pub(crate) fn end_web_width_drag(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(drag) = self.doc_state_mut().and_then(|s| s.web_width_drag.take()) else {
+            return false;
+        };
+        if drag.moved {
+            settings::set_web_layout_width(WebLayoutWidth::Custom(drag.current_width_pt));
+        }
+        self.sync_web_layout_width();
+        cx.notify();
+        true
+    }
+
+    /// Currently active Web Layout width preference (for menu checkmarks and tests, K0261 R8 / T28).
+    pub(crate) fn current_web_layout_width_setting(&self) -> WebLayoutWidth {
+        settings::web_layout_width()
     }
 
     /// Word: 閲覧モードかどうか (DOCX-VIEW-005).

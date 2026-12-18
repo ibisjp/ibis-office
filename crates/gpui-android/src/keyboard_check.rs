@@ -31,6 +31,18 @@ impl KeyboardCheck {
         self.turns_left = KEYBOARD_CHECK_TURNS;
     }
 
+    /// Arm only for touch/stylus taps when no hardware keyboard is attached (GitHub #435 G4-3 / R10).
+    pub fn arm_for_tap(&mut self, from_mouse: bool, hardware_keyboard: bool) {
+        if !from_mouse && !hardware_keyboard {
+            self.arm();
+        }
+    }
+
+    /// Cancel any pending soft keyboard check (e.g., when a mouse click or physical key arrives).
+    pub fn disarm(&mut self) {
+        self.turns_left = 0;
+    }
+
     /// Whether a post-tap check is pending.
     pub fn is_pending(&self) -> bool {
         self.turns_left > 0
@@ -38,6 +50,16 @@ impl KeyboardCheck {
 
     /// Advance after `dispatch_frame()`: `drew` is whether a frame was actually painted this turn, and `accepts_text` is the newly painted frame's `query_accepts_text_input()`.
     pub fn after_frame(&mut self, drew: bool, accepts_text: bool) -> KeyboardAction {
+        self.after_frame_with_hardware(drew, accepts_text, false)
+    }
+
+    /// Advance after `dispatch_frame()`, suppressing `Show` while a physical keyboard is attached (#435 G4-3 / T06).
+    pub fn after_frame_with_hardware(
+        &mut self,
+        drew: bool,
+        accepts_text: bool,
+        hardware_keyboard: bool,
+    ) -> KeyboardAction {
         if self.turns_left == 0 {
             return KeyboardAction::None;
         }
@@ -47,7 +69,11 @@ impl KeyboardCheck {
         self.turns_left -= 1;
         if accepts_text {
             self.turns_left = 0;
-            KeyboardAction::Show
+            if hardware_keyboard {
+                KeyboardAction::None
+            } else {
+                KeyboardAction::Show
+            }
         } else if self.turns_left == 0 {
             KeyboardAction::Hide
         } else {
@@ -59,6 +85,28 @@ impl KeyboardCheck {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// T06 (#435 R10): hardware keyboard attachment and mouse clicks suppress soft keyboard activation.
+    #[test]
+    fn t06_hardware_keyboard_and_mouse_suppress_soft_keyboard() {
+        let mut kc = KeyboardCheck::default();
+        kc.arm_for_tap(true, false);
+        assert!(!kc.is_pending(), "mouse click must not arm soft keyboard check");
+
+        kc.arm_for_tap(false, true);
+        assert!(!kc.is_pending(), "touch tap with hardware keyboard attached must not arm soft keyboard");
+
+        // Even if armed before hardware keyboard attached, Show is suppressed once hardware_keyboard is true.
+        kc.arm_for_tap(false, false);
+        assert!(kc.is_pending());
+        assert_eq!(kc.after_frame_with_hardware(true, true, true), KeyboardAction::None);
+        assert!(!kc.is_pending());
+
+        // Disarm clears pending check cleanly.
+        kc.arm();
+        kc.disarm();
+        assert!(!kc.is_pending());
+    }
 
     /// A15 (K0162 R8): after a tap, turns that did not draw a frame never query/show the keyboard;
     /// when every drawn frame answers `accepts_text == false`, `Show` is never emitted and `Hide` runs once the remaining turns expire.

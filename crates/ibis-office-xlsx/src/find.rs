@@ -249,7 +249,7 @@ impl BaseEditor {
         // Already open: keep the options and the text, and put the keys in the field again.
         if let Some(query) = self.sheet_state().and_then(|s| s.find.as_ref()).map(|f| f.query.clone()) {
             query.update(cx, |q, cx| { q.focus(window, cx); q.select_all(window, cx); });
-            self.sidebar_open = true;
+            self.promote_right_pane("sheet_find_panel");
             cx.notify();
             return;
         }
@@ -659,7 +659,7 @@ impl BaseEditor {
                                 cx.notify();
                             })),])),
             )
-            .child(
+            .child(crate::shell::chrome::keep_field_focus(
                 h_flex()
                     .gap_1()
                     .flex_wrap()
@@ -683,7 +683,7 @@ impl BaseEditor {
                         let (q, r, opts) = get_values(this, cx);
                         this.replace_all_cells_with_options(&q, &r, opts, cx);
                     })))),
-            );
+            ));
 
         if !results.is_empty() {
             let mut list = div().id("find-results-list").flex().flex_col().gap_1().max_h(px(200.)).overflow_y_scroll();

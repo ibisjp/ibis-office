@@ -446,14 +446,14 @@ impl BaseEditor {
                                         Some(window.text_system().shape_line(SharedString::from(overlay_text.clone()), px(font_size), &[run], None))
                                     };
                                     let x_at = |b: usize| -> Pixels {
-                                        shaped.as_ref().map_or(px(0.), |s| s.x_for_index(b.min(overlay_text.len())))
+                                        shaped.as_ref().map_or(px(0.), |s| s.caret_x_for_index(b.min(overlay_text.len())))
                                     };
+                                    // Where a range of the text is seen (several stretches in text of both directions).
+                                    let spans = |r: std::ops::Range<usize>| shaped.as_ref().map_or_else(Vec::new, |s| s.visual_spans(r.start.min(overlay_text.len())..r.end.min(overlay_text.len())));
                                     let h = px(14.).min(bounds.size.height);
                                     let top = bounds.origin.y + (bounds.size.height - h) * 0.5;
                                     if let Some(sr) = &sel_bytes {
-                                        let x0 = x_at(sr.start);
-                                        let x1 = x_at(sr.end);
-                                        if x1 > x0 {
+                                        for (x0, x1) in spans(sr.clone()) {
                                             window.paint_quad(fill(
                                                 Bounds::new(point(bounds.origin.x + x0, top), gpui_kit::size(x1 - x0, h)),
                                                 selected,
@@ -461,9 +461,7 @@ impl BaseEditor {
                                         }
                                     }
                                     for (style, mr) in &marked_underlines {
-                                        let x0 = x_at(mr.start);
-                                        let x1 = x_at(mr.end);
-                                        if x1 > x0 {
+                                        for (x0, x1) in spans(mr.clone()) {
                                             // The text is `font_size` pixels (a point is 4/3 pixel), centred in the line.
                                             let k = 4.0 / 3.0;
                                             let baseline = shaped.as_ref().map_or(f32::from(h), |s| f32::from((h - (s.ascent + s.descent)) * 0.5 + s.ascent));
@@ -653,7 +651,9 @@ impl BaseEditor {
                                         }
                                         "v" => {
                                             cx.stop_propagation();
-                                            this.paste_slides(window, cx);
+                                            if !this.paste_slides(window, cx) {
+                                                this.paste_from_clipboards(window, cx);
+                                            }
                                         }
                                         _ => {}
                                     }

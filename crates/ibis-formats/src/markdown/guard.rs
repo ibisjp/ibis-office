@@ -75,6 +75,18 @@ pub(super) fn normalised_html(text: &str) -> String {
 
 /// Whether a block (seen through the extended parser, as `events`) or its text uses what is the dialect's own.
 fn is_dialect(events: &[Event<'_>], unit: &str, images_load: bool) -> bool {
+    // Ordinary code blocks (fenced with non-dialect info string, or indented) are pure CommonMark:
+    // never scan their info string or body for inline math (`$...$`), `:::`, `<kbd>`, etc.
+    // (Fixes CommonMark 0.31.2 Example 143 `~~~~ ruby startline=3 $%@#$` and keeps code fences untouched.)
+    if let Some(Event::Start(Tag::CodeBlock(kind))) = events.first() {
+        return match kind {
+            CodeBlockKind::Fenced(info) => {
+                let lang = info.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
+                matches!(lang.as_str(), "math" | "latex" | "tex" | "chart" | "mermaid" | "plantuml" | "puml" | "bibtex")
+            }
+            CodeBlockKind::Indented => false,
+        };
+    }
     for event in events {
         match event {
             Event::Start(Tag::Table(_) | Tag::FootnoteDefinition(_) | Tag::Strikethrough | Tag::DefinitionList | Tag::MetadataBlock(_))
@@ -85,7 +97,7 @@ fn is_dialect(events: &[Event<'_>], unit: &str, images_load: bool) -> bool {
             Event::Start(Tag::BlockQuote(Some(_))) => return true,
             Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info))) => {
                 let lang = info.split_whitespace().next().unwrap_or("").to_ascii_lowercase();
-                if matches!(lang.as_str(), "math" | "latex" | "tex" | "chart" | "mermaid" | "plantuml" | "puml") {
+                if matches!(lang.as_str(), "math" | "latex" | "tex" | "chart" | "mermaid" | "plantuml" | "puml" | "bibtex") {
                     return true;
                 }
             }
@@ -93,7 +105,7 @@ fn is_dialect(events: &[Event<'_>], unit: &str, images_load: bool) -> bool {
         }
     }
     const MARKERS: &[&str] = &[
-        "::: ", "{#", "{.", "{width", "{height", "{++", "{--", "{>>", "{~~", "$$", "[[toc]]", "\\newpage", "\\pagebreak", "\\columnbreak",
+        "::: ", "[!NOTE]", "[!TIP]", "[!IMPORTANT]", "[!WARNING]", "[!CAUTION]", "<kbd>", "<KBD>", "{#", "{.", "{width", "{height", "{++", "{--", "{>>", "{~~", "$$", "[[toc]]", "\\newpage", "\\pagebreak", "\\columnbreak",
         "《", "｜", "<!-- pagebreak", "<!-- columnbreak", "<!-- fixed-layout", "[TOC]", "[^", "](data:", "{漢字", "{{form:", "<!-- docx-", "<!-- /docx-", "docx-spacing=", "<!-- vmerge", "<!-- hmerge", "<!-- colspan", "<!-- rowspan",
     ];
     if MARKERS.iter().any(|m| unit.contains(m)) || has_span(unit, "==") || has_span(unit, "++") || has_inline_math(unit) {

@@ -44,7 +44,7 @@ fn printed_rectangles(file: &str) -> Vec<[f32; 4]> {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     let pdf = std::fs::read(out_dir.join(format!("{name}.pdf"))).expect("the PDF written");

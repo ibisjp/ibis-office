@@ -47,12 +47,29 @@ pub enum Role {
     Tool,
 }
 
+/// Maximum opaque Gemini `thoughtSignature` length kept (1 MiB: safely preserves 64 KiB+ base64 while bounding malformed inputs).
+const MAX_THOUGHT_SIGNATURE_BYTES: usize = 1024 * 1024;
+/// Maximum Gemini model parts accumulated in one turn (`lint-limits`).
+const MAX_GEMINI_PARTS: usize = 2_048;
+
 /// A tool the AI called: the id the service gave it, the tool's name and its arguments as the JSON text the AI wrote.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ToolCall {
     pub id: String,
     pub name: String,
     pub args: String,
+    /// Gemini REST opaque `thoughtSignature` attached to this `functionCall` part, if any.
+    pub thought_signature: Option<String>,
+    /// Whether `id` was supplied by the service itself (false when synthesized locally as `call_N` for legacy Gemini models without `functionCall.id`).
+    pub id_from_service: bool,
+}
+
+impl ToolCall {
+    pub fn new(id: impl Into<String>, name: impl Into<String>, args: impl Into<String>) -> Self {
+        let id = id.into();
+        let id_from_service = !id.is_empty();
+        Self { id, name: name.into(), args: args.into(), thought_signature: None, id_from_service }
+    }
 }
 
 /// One turn of the conversation.
@@ -64,30 +81,58 @@ pub struct ChatMsg {
     pub calls: Vec<ToolCall>,
     /// For a `Tool` turn: the call it answers.
     pub call_id: Option<String>,
+    /// For a `Tool` turn: whether `call_id` came from the service (Gemini omits `functionResponse.id` for legacy models without `functionCall.id`).
+    pub call_id_from_service: bool,
     /// For a `Tool` turn: the tool's name (Gemini names it in the answer).
     pub tool_name: Option<String>,
+    /// For a Gemini `Assistant` (`model`) turn: exact normalized `parts` collected from SSE
+    /// (`thought`, server-side `toolCall`/`toolResponse`, `executableCode`/`codeExecutionResult`, `functionCall`, `text`,
+    /// preserving order and each part's `thoughtSignature`). Empty for non-Gemini services.
+    pub gemini_parts: Vec<serde_json::Value>,
 }
 
 impl ChatMsg {
     pub fn user(text: impl Into<String>) -> Self {
-        Self { role: Role::User, text: text.into(), calls: Vec::new(), call_id: None, tool_name: None }
+        Self { role: Role::User, text: text.into(), calls: Vec::new(), call_id: None, call_id_from_service: false, tool_name: None, gemini_parts: Vec::new() }
     }
     pub fn assistant(text: impl Into<String>) -> Self {
-        Self { role: Role::Assistant, text: text.into(), calls: Vec::new(), call_id: None, tool_name: None }
+        Self { role: Role::Assistant, text: text.into(), calls: Vec::new(), call_id: None, call_id_from_service: false, tool_name: None, gemini_parts: Vec::new() }
     }
     pub fn assistant_calls(text: impl Into<String>, calls: Vec<ToolCall>) -> Self {
-        Self { role: Role::Assistant, text: text.into(), calls, call_id: None, tool_name: None }
+        Self { role: Role::Assistant, text: text.into(), calls, call_id: None, call_id_from_service: false, tool_name: None, gemini_parts: Vec::new() }
+    }
+    pub fn with_gemini_parts(mut self, parts: Vec<serde_json::Value>) -> Self {
+        self.gemini_parts = parts;
+        self
     }
     pub fn tool_result(call: &ToolCall, text: impl Into<String>) -> Self {
-        Self { role: Role::Tool, text: text.into(), calls: Vec::new(), call_id: Some(call.id.clone()), tool_name: Some(call.name.clone()) }
+        Self {
+            role: Role::Tool,
+            text: text.into(),
+            calls: Vec::new(),
+            call_id: Some(call.id.clone()),
+            call_id_from_service: call.id_from_service,
+            tool_name: Some(call.name.clone()),
+            gemini_parts: Vec::new(),
+        }
     }
 }
 
 /// The most of one tool's result that goes to the AI (the rest is cut, with a note: the AI asks for a smaller range).
 pub const RESULT_CHARS_MAX: usize = 20_000;
 
-/// The most rounds of the AI calling tools in one answer (it is told it ran out, and stops).
+/// The settings key of the most rounds of tool calls allowed in one AI turn (K0248).
+pub(crate) const TOOL_LIMIT_KEY: &str = "app.ai.tool-limit";
+/// The most rounds of the AI calling tools in one answer when the setting says nothing (it is told it ran out, and stops).
 pub const MAX_TOOL_ROUNDS: usize = 100;
+/// The least and the most the tool-limit setting may say (K0248): a value outside is the nearest of them; a value that is no number is the default.
+pub const TOOL_LIMIT_MIN: usize = 1;
+pub const TOOL_LIMIT_MAX: usize = 1_000;
+
+/// The most rounds of tool calls allowed in one AI turn (K0248).
+pub fn tool_limit() -> usize {
+    crate::settings::get(TOOL_LIMIT_KEY).and_then(|v| v.trim().parse::<usize>().ok()).map(|n| n.clamp(TOOL_LIMIT_MIN, TOOL_LIMIT_MAX)).unwrap_or(MAX_TOOL_ROUNDS)
+}
 
 /// The characters a send holds (the system's words and every turn, a tool's arguments and results too).
 pub fn sent_characters(messages: &[ChatMsg]) -> usize {
@@ -175,7 +220,67 @@ pub fn shrink_exploration(messages: &mut [ChatMsg]) {
     }
 }
 
-pub const SYSTEM_PROMPT: &str = "You are the AI Assistant of ibisOffice, an office suite with a document screen, a spreadsheet screen and a presentation screen. Answer briefly, in the language of the user. The tools you were given are called as they are. The other tools of this screen are listed below with their category in brackets: call app_list_category_tools with that category to get a tool\u{2019}s arguments, then call the tool by its name. app_list_tool_categories lists the categories.";
+pub const SYSTEM_PROMPT: &str = "You are the AI Assistant of ibisOffice, an office suite with a document screen, a spreadsheet screen and a presentation screen. Answer briefly, in the language of the user. All tools for the active screen (both reading and editing) and all app_* tools are already declared and can be called directly. To use tools of another screen format, call app_list_category_tools with one of the categories listed below (or call app_add_document / app_open_document for that format); its tools are automatically added to your available tools on the next turn. Omit document_id to act on the active window, or pass the optional document_id returned by app_add_document, app_open_document, or app_list_window_documents to act on another document.";
+
+/// Maximum number of tool entries accepted by OpenAI Chat Completions / Responses APIs (K0263 R8).
+pub const OPENAI_MAX_TOOLS: usize = 128;
+
+const OPENAI_CORE_TOOLS: [&str; 7] = [
+    "app_list_tool_categories",
+    "app_list_category_tools",
+    "app_add_document",
+    "app_open_document",
+    "app_save_document",
+    "app_list_window_documents",
+    "app_close_document",
+];
+
+/// Cap tool declarations to OpenAI's 128-tool limit while keeping essential app/finder tools and the most
+/// recently promoted tools intact (preserves original relative order; no-op when already within limit).
+fn cap_openai_tools(tools: &[ToolDef], reserve_web_search_slot: bool) -> Vec<&ToolDef> {
+    let limit = OPENAI_MAX_TOOLS.saturating_sub(usize::from(reserve_web_search_slot));
+    if tools.len() <= limit {
+        return tools.iter().collect();
+    }
+    let mut keep = vec![false; tools.len()];
+    let mut kept = 0usize;
+    // 1) Always retain core discovery and document lifecycle tools.
+    for (i, t) in tools.iter().enumerate() {
+        if kept >= limit {
+            break;
+        }
+        if OPENAI_CORE_TOOLS.contains(&t.name.as_str()) {
+            keep[i] = true;
+            kept += 1;
+        }
+    }
+    // 2) Prioritize the tail (most recently promoted cross-format tools, up to 72 slots so any single
+    //    promoted format fits in full without dropping its tools).
+    let tail_budget = limit.saturating_sub(kept).min(72);
+    let mut tail_kept = 0usize;
+    for i in (0..tools.len()).rev() {
+        if tail_kept >= tail_budget {
+            break;
+        }
+        if !keep[i] {
+            keep[i] = true;
+            kept += 1;
+            tail_kept += 1;
+        }
+    }
+    // 3) Fill remaining slots from the front (active screen initial tools).
+    for (i, slot) in keep.iter_mut().enumerate() {
+        if kept >= limit {
+            break;
+        }
+        if !*slot {
+            *slot = true;
+            kept += 1;
+        }
+        let _ = i;
+    }
+    tools.iter().enumerate().filter(|(i, _)| keep[*i]).map(|(_, t)| t).collect()
+}
 
 /// The arguments of a call as a JSON value (the AI's text; an empty or broken text is no arguments).
 fn args_value(call: &ToolCall) -> serde_json::Value {
@@ -196,15 +301,29 @@ pub fn gemini_schema(schema: &serde_json::Value) -> serde_json::Value { // limit
     let Value::Object(map) = schema else { return json!({"type": "object"}) };
     let mut out = Map::new();
     let mut nullable = false;
+    let mut multi_types: Vec<String> = Vec::new();
     match map.get("type") {
         Some(Value::String(t)) => {
-            out.insert("type".into(), json!(t.to_ascii_lowercase()));
+            let low = t.to_ascii_lowercase();
+            if low == "null" {
+                nullable = true;
+            } else {
+                out.insert("type".into(), json!(low));
+            }
         }
         Some(Value::Array(types)) => {
-            let names: Vec<&str> = types.iter().filter_map(Value::as_str).collect();
-            nullable = names.contains(&"null");
-            if let Some(first) = names.iter().find(|n| **n != "null") {
-                out.insert("type".into(), json!(first.to_ascii_lowercase()));
+            let names: Vec<String> = types.iter().filter_map(Value::as_str).map(str::to_ascii_lowercase).collect();
+            nullable = names.iter().any(|n| n == "null");
+            let mut non_null: Vec<String> = Vec::new();
+            for n in names {
+                if n != "null" && !non_null.contains(&n) {
+                    non_null.push(n);
+                }
+            }
+            if non_null.len() == 1 {
+                out.insert("type".into(), json!(non_null[0]));
+            } else if non_null.len() >= 2 {
+                multi_types = non_null;
             }
         }
         _ => {}
@@ -213,9 +332,6 @@ pub fn gemini_schema(schema: &serde_json::Value) -> serde_json::Value { // limit
         if let Some(value) = map.get(key) {
             out.insert(key.into(), value.clone());
         }
-    }
-    if nullable {
-        out.insert("nullable".into(), json!(true));
     }
     if let Some(Value::String(format)) = map.get("format")
         && matches!(format.as_str(), "int32" | "int64" | "float" | "double" | "date-time" | "enum")
@@ -245,9 +361,71 @@ pub fn gemini_schema(schema: &serde_json::Value) -> serde_json::Value { // limit
     if let Some(items) = map.get("items") {
         out.insert("items".into(), gemini_schema(items));
     }
+    let is_null_only_branch = |v: &Value| {
+        v.as_object().is_some_and(|o| {
+            o.get("type").and_then(Value::as_str).is_some_and(|t| t.eq_ignore_ascii_case("null"))
+                && o.get("properties").is_none()
+                && o.get("items").is_none()
+                && o.get("anyOf").is_none()
+                && o.get("oneOf").is_none()
+        })
+    };
     let any = map.get("anyOf").or_else(|| map.get("oneOf")).and_then(Value::as_array);
     if let Some(any) = any {
-        out.insert("anyOf".into(), Value::Array(any.iter().map(gemini_schema).collect()));
+        let mut branches: Vec<Value> = Vec::new();
+        for branch in any {
+            if is_null_only_branch(branch) {
+                nullable = true;
+                continue;
+            }
+            let converted = gemini_schema(branch);
+            // Flatten pure nested `anyOf` branches (e.g. `oneOf: [array, {type: ["string","number","boolean","null"]}]`).
+            if let Some(obj) = converted.as_object()
+                && let Some(Value::Array(inner)) = obj.get("anyOf")
+                && obj.keys().all(|k| matches!(k.as_str(), "anyOf" | "nullable"))
+            {
+                if obj.get("nullable").and_then(Value::as_bool) == Some(true) {
+                    nullable = true;
+                }
+                branches.extend(inner.iter().cloned());
+            } else {
+                branches.push(converted);
+            }
+        }
+        if branches.len() == 1 {
+            if let Value::Object(single) = branches.remove(0) {
+                for (k, v) in single {
+                    out.entry(k).or_insert(v);
+                }
+            }
+        } else if !branches.is_empty() {
+            out.remove("type");
+            out.insert("anyOf".into(), Value::Array(branches));
+        }
+    } else if !multi_types.is_empty() {
+        let branches: Vec<Value> = multi_types
+            .into_iter()
+            .map(|t| {
+                if t == "array" {
+                    json!({"type": "array", "items": {"anyOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}]}})
+                } else {
+                    json!({"type": t})
+                }
+            })
+            .collect();
+        out.remove("type");
+        out.insert("anyOf".into(), Value::Array(branches));
+    }
+    if nullable {
+        if let Some(Value::Array(branches)) = out.get_mut("anyOf") {
+            // Gemini's strict schema validator prefers `nullable: true` on a typed branch rather than alongside `anyOf`.
+            if let Some(Value::Object(first)) = branches.iter_mut().find(|b| b.get("type").is_some()) {
+                first.insert("nullable".into(), json!(true));
+            }
+            out.remove("nullable");
+        } else {
+            out.insert("nullable".into(), json!(true));
+        }
     }
     // `required` only names properties that are there.
     if let (Some(Value::Array(required)), Some(Value::Object(properties))) = (out.get("required").cloned(), out.get("properties")) {
@@ -261,10 +439,14 @@ pub fn gemini_schema(schema: &serde_json::Value) -> serde_json::Value { // limit
     if out.get("type").is_none() && !out.contains_key("anyOf") {
         out.insert("type".into(), json!(if out.contains_key("properties") { "object" } else { "string" }));
     }
+    // Gemini OpenAPI Schema strictly requires `items` on every `type: "array"` node (K0263 T22).
+    if out.get("type").and_then(Value::as_str) == Some("array") && !out.contains_key("items") {
+        out.insert("items".into(), json!({"anyOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}]}));
+    }
     Value::Object(out)
 }
 
-fn stream_request(service: Service, base: &str, model: &str, key: &str, messages: &[ChatMsg], tools: &[ToolDef], guide: &str, web_search: bool) -> Request {
+pub(crate) fn stream_request(service: Service, base: &str, model: &str, key: &str, messages: &[ChatMsg], tools: &[ToolDef], guide: &str, web_search: bool) -> Request {
     use serde_json::{Value, json};
     let (url, body) = match service {
         Service::Claude => {
@@ -310,17 +492,17 @@ fn stream_request(service: Service, base: &str, model: &str, key: &str, messages
                 match m.role {
                     Role::User => turns.push(json!({"role": "user", "parts": [{"text": m.text}]})),
                     Role::Assistant => {
-                        let mut parts: Vec<Value> = Vec::new();
-                        if !m.text.is_empty() {
-                            parts.push(json!({"text": m.text}));
-                        }
-                        for c in &m.calls {
-                            parts.push(json!({"functionCall": {"name": c.name, "args": args_value(c)}}));
-                        }
+                        let parts = gemini_model_parts(m);
                         turns.push(json!({"role": "model", "parts": parts}));
                     }
                     Role::Tool => {
-                        let part = json!({"functionResponse": {"name": m.tool_name, "response": {"result": m.text}}});
+                        let mut resp = json!({"name": m.tool_name, "response": {"result": m.text}});
+                        if m.call_id_from_service
+                            && let Some(id) = m.call_id.as_deref().filter(|s| !s.is_empty())
+                        {
+                            resp["id"] = json!(id);
+                        }
+                        let part = json!({"functionResponse": resp});
                         match turns.last_mut() {
                             Some(last) if last["role"] == "user" && last["parts"][0].get("functionResponse").is_some() => last["parts"].as_array_mut().map(|a| a.push(part)).unwrap_or(()),
                             _ => turns.push(json!({"role": "user", "parts": [part]})),
@@ -341,6 +523,10 @@ fn stream_request(service: Service, base: &str, model: &str, key: &str, messages
             if !all.is_empty() {
                 body["tools"] = Value::Array(all);
             }
+            // K0250: Gemini requires `tool_config.include_server_side_tool_invocations: true` when Built-in tools and Function calling are combined.
+            if web_search && !tools.is_empty() {
+                body["tool_config"] = json!({"include_server_side_tool_invocations": true});
+            }
             (format!("{base}/v1beta/models/{model}:streamGenerateContent?alt=sse"), body.to_string())
         }
         Service::Bedrock => (String::new(), String::new()),
@@ -359,8 +545,9 @@ fn stream_request(service: Service, base: &str, model: &str, key: &str, messages
                 });
             }
             let mut body = json!({"model": model, "stream": true, "messages": all});
-            if !tools.is_empty() {
-                body["tools"] = tools.iter().map(|t| json!({"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}})).collect();
+            let capped = cap_openai_tools(tools, false);
+            if !capped.is_empty() {
+                body["tools"] = capped.iter().map(|t| json!({"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}})).collect();
             }
             (format!("{base}/chat/completions"), body.to_string())
         }
@@ -421,8 +608,8 @@ impl SseParser {
 pub enum Piece {
     Text(String),
     /// A piece of a tool call: `index` says which call; the id and the name come with the first piece, the arguments in fragments (Gemini
-    /// gives a whole call at once).
-    Call { index: usize, id: Option<String>, name: Option<String>, args: String },
+    /// gives a whole call at once, optionally with a `thoughtSignature`).
+    Call { index: usize, id: Option<String>, name: Option<String>, args: String, thought_signature: Option<String> },
     Done,
     /// The service said it could not go on (its own words, without the key).
     Failed(String),
@@ -447,7 +634,7 @@ pub fn parse_event(service: Service, data: &str) -> Vec<Piece> {
                     out.push(Piece::Text(text.to_string()));
                 }
                 if let Some(json) = value.pointer("/delta/partial_json").and_then(|t| t.as_str()) {
-                    out.push(Piece::Call { index, id: None, name: None, args: json.to_string() });
+                    out.push(Piece::Call { index, id: None, name: None, args: json.to_string(), thought_signature: None });
                 }
             }
             Some("content_block_start") => {
@@ -455,7 +642,7 @@ pub fn parse_event(service: Service, data: &str) -> Vec<Piece> {
                 if value.pointer("/content_block/type").and_then(|t| t.as_str()) == Some("tool_use") {
                     let id = value.pointer("/content_block/id").and_then(|t| t.as_str()).map(str::to_string);
                     let name = value.pointer("/content_block/name").and_then(|t| t.as_str()).map(str::to_string);
-                    out.push(Piece::Call { index, id, name, args: String::new() });
+                    out.push(Piece::Call { index, id, name, args: String::new(), thought_signature: None });
                 }
             }
             Some("message_stop") => out.push(Piece::Done),
@@ -464,15 +651,24 @@ pub fn parse_event(service: Service, data: &str) -> Vec<Piece> {
         },
         Service::Gemini => {
             if let Some(parts) = value.pointer("/candidates/0/content/parts").and_then(|p| p.as_array()) {
-                let text: String = parts.iter().filter_map(|p| p.get("text").and_then(|t| t.as_str())).collect();
+                // K0262 R2: exclude internal thinking parts (`thought: true`) from user-facing display text.
+                let text: String = parts
+                    .iter()
+                    .filter(|p| p.get("thought").and_then(serde_json::Value::as_bool) != Some(true))
+                    .filter_map(|p| p.get("text").and_then(|t| t.as_str()))
+                    .collect();
                 if !text.is_empty() {
                     out.push(Piece::Text(text));
                 }
+                // K0262 R1/R3/R4: only client `functionCall` parts (never server-side `toolCall`/`toolResponse`);
+                // preserve `functionCall.id` and opaque `thoughtSignature`/`thought_signature`.
                 for (n, part) in parts.iter().filter(|p| p.get("functionCall").is_some()).enumerate() {
+                    let id = part.pointer("/functionCall/id").and_then(|t| t.as_str()).filter(|s| !s.is_empty()).map(str::to_string);
                     let name = part.pointer("/functionCall/name").and_then(|t| t.as_str()).map(str::to_string);
                     let args = part.pointer("/functionCall/args").map(|a| a.to_string()).unwrap_or_else(|| "{}".to_string());
-                    // A whole call: its index is its place among the calls of this event (the caller makes the ids).
-                    out.push(Piece::Call { index: n, id: None, name, args });
+                    let thought_signature = extract_thought_signature(part);
+                    // A whole call: its index is its place among the calls of this event (run_once numbers across events).
+                    out.push(Piece::Call { index: n, id, name, args, thought_signature });
                 }
             }
         }
@@ -486,7 +682,7 @@ pub fn parse_event(service: Service, data: &str) -> Vec<Piece> {
                     let id = call.get("id").and_then(|t| t.as_str()).map(str::to_string);
                     let name = call.pointer("/function/name").and_then(|t| t.as_str()).map(str::to_string);
                     let args = call.pointer("/function/arguments").and_then(|t| t.as_str()).unwrap_or("").to_string();
-                    out.push(Piece::Call { index, id, name, args });
+                    out.push(Piece::Call { index, id, name, args, thought_signature: None });
                 }
             }
         }
@@ -511,6 +707,9 @@ pub struct Stream {
     child: Arc<Mutex<Option<std::process::Child>>>,
     /// A send through the host (K0110): what tells the host to stop.
     abort: std::cell::RefCell<Option<super::host_chat::Abort>>,
+    /// K0262: collected Gemini `model` turn parts (`thought`, server-side `toolCall`/`toolResponse`,
+    /// `functionCall`, `text`, with `thoughtSignature`) populated before `Item::Done` is sent.
+    gemini_parts: Arc<Mutex<Vec<serde_json::Value>>>,
     /// K0206: the send was made shorter to fit the limit.
     pub shortened: bool,
     /// What the send holds (after it was made shorter).
@@ -520,7 +719,12 @@ pub struct Stream {
 impl Stream {
     /// A send the host answers (`host_chat::start`).
     pub(crate) fn hosted(rx: Receiver<Item>, cancel: Arc<AtomicBool>, abort: super::host_chat::Abort, fitted: (bool, usize)) -> Self {
-        Self { rx, cancel, child: Arc::new(Mutex::new(None)), abort: std::cell::RefCell::new(Some(abort)), shortened: fitted.0, characters: fitted.1 }
+        Self { rx, cancel, child: Arc::new(Mutex::new(None)), abort: std::cell::RefCell::new(Some(abort)), gemini_parts: Arc::new(Mutex::new(Vec::new())), shortened: fitted.0, characters: fitted.1 }
+    }
+
+    /// Take the exact Gemini `model` turn parts recorded for this completed stream (empty for non-Gemini services).
+    pub fn take_gemini_parts(&self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut *self.gemini_parts.lock().unwrap_or_else(|e| e.into_inner()))
     }
 
     /// Stop: the connection is closed (curl is ended, or the host told to stop), and nothing more is given.
@@ -617,11 +821,12 @@ pub fn start(target: &Target, messages: &[ChatMsg]) -> Result<Stream, TestError>
     let (tx, rx) = channel();
     let cancel = Arc::new(AtomicBool::new(false));
     let child = Arc::new(Mutex::new(None));
-    let (service, key, flag, shared) = (target.service, target.key.clone(), cancel.clone(), child.clone());
+    let gemini_parts = Arc::new(Mutex::new(Vec::new()));
+    let (service, key, flag, shared, parts_slot) = (target.service, target.key.clone(), cancel.clone(), child.clone(), gemini_parts.clone());
     let learn = target.openai.connection_id.clone().map(|id| (id, target.model.clone()));
     let asked = target.model.clone();
-    std::thread::spawn(move || run(service, &asked, &key, plan, tx, flag, shared, learn));
-    Ok(Stream { rx, cancel, child, abort: std::cell::RefCell::new(None), shortened, characters })
+    std::thread::spawn(move || run(service, &asked, &key, plan, tx, flag, shared, parts_slot, learn));
+    Ok(Stream { rx, cancel, child, abort: std::cell::RefCell::new(None), gemini_parts, shortened, characters })
 }
 
 /// What the thread sends.
@@ -672,7 +877,8 @@ fn openai_request(spec: &OpenAiSpec) -> Request {
         }
         // `store: false` and `strict: false` as the fork's request (cceedef2): nothing is kept at OpenAI, and the tools' schemas are not held to strict mode (which refuses a schema without `additionalProperties: false` and every property required).
         let mut body = json!({"model": spec.model, "stream": true, "store": false, "instructions": system_prompt(&spec.guide), "input": input});
-        let mut all: Vec<Value> = spec.tools.iter().map(|t| json!({"type": "function", "name": t.name, "description": t.description, "parameters": t.parameters, "strict": false})).collect();
+        let capped = cap_openai_tools(&spec.tools, spec.web_search);
+        let mut all: Vec<Value> = capped.iter().map(|t| json!({"type": "function", "name": t.name, "description": t.description, "parameters": t.parameters, "strict": false})).collect();
         if spec.web_search {
             all.push(json!({"type": "web_search"}));
         }
@@ -698,8 +904,9 @@ fn openai_request(spec: &OpenAiSpec) -> Request {
             });
         }
         let mut body = json!({"model": spec.model, "stream": true, "messages": all});
-        if !spec.tools.is_empty() {
-            body["tools"] = spec.tools.iter().map(|t| json!({"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}})).collect();
+        let capped = cap_openai_tools(&spec.tools, false);
+        if !capped.is_empty() {
+            body["tools"] = capped.iter().map(|t| json!({"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}})).collect();
         }
         if !effort.is_empty() {
             body["reasoning_effort"] = json!(effort);
@@ -744,8 +951,9 @@ pub fn parse_responses_event(data: &str) -> Vec<Piece> {
             id: value.pointer("/item/call_id").and_then(|t| t.as_str()).map(str::to_string),
             name: value.pointer("/item/name").and_then(|t| t.as_str()).map(str::to_string),
             args: String::new(),
+            thought_signature: None,
         }],
-        Some("response.function_call_arguments.delta") => vec![Piece::Call { index, id: None, name: None, args: value.get("delta").and_then(|d| d.as_str()).unwrap_or("").to_string() }],
+        Some("response.function_call_arguments.delta") => vec![Piece::Call { index, id: None, name: None, args: value.get("delta").and_then(|d| d.as_str()).unwrap_or("").to_string(), thought_signature: None }],
         Some("response.completed") | Some("response.incomplete") => vec![Piece::Done],
         Some("response.failed") => vec![Piece::Failed(value.pointer("/response/error/message").and_then(|m| m.as_str()).unwrap_or("the response failed").to_string())],
         Some("error") => vec![Piece::Failed(value.get("message").and_then(|m| m.as_str()).or_else(|| value.pointer("/error/message").and_then(|m| m.as_str())).unwrap_or("error").to_string())],
@@ -784,6 +992,174 @@ fn bedrock_body(messages: &[ChatMsg], tools: &[ToolDef], guide: &str) -> String 
         body["toolConfig"] = json!({"tools": tools.iter().map(|t| json!({"toolSpec": {"name": t.name, "description": t.description, "inputSchema": {"json": t.parameters}}})).collect::<Vec<_>>()});
     }
     body.to_string()
+}
+
+/// Wire JSON body produced by [`stream_request`] for a provider (used by MCP/AI wire parity contract tests, K0263).
+pub fn wire_stream_request_body(service: Service, messages: &[ChatMsg], tools: &[ToolDef], guide: &str, web_search: bool) -> String {
+    stream_request(service, "http://127.0.0.1:9", "m", "k", messages, tools, guide, web_search).body.unwrap_or_default()
+}
+
+/// Wire JSON body produced by [`openai_request`] in Responses API mode (K0263).
+pub fn wire_openai_responses_body(messages: &[ChatMsg], tools: &[ToolDef], guide: &str, web_search: bool) -> String {
+    let spec = OpenAiSpec {
+        base: "http://127.0.0.1:9".into(),
+        model: "m".into(),
+        key: "k".into(),
+        messages: messages.to_vec(),
+        tools: tools.to_vec(),
+        guide: guide.to_string(),
+        web_search,
+        options: OpenAiOptions { responses: true, auto: false, reasoning: String::new(), connection_id: None },
+        switched: false,
+        dropped_reasoning: false,
+    };
+    openai_request(&spec).body.unwrap_or_default()
+}
+
+/// Wire JSON body produced by [`bedrock_body`] (K0263).
+pub fn wire_bedrock_request_body(messages: &[ChatMsg], tools: &[ToolDef], guide: &str) -> String {
+    bedrock_body(messages, tools, guide)
+}
+
+/// Extract a valid opaque `thoughtSignature` (camelCase preferred, `thought_signature` fallback) from a Gemini part.
+/// Malformed values (empty string, null, numbers, objects, arrays, or oversized strings) are safely ignored (`None`).
+fn extract_thought_signature(part: &serde_json::Value) -> Option<String> {
+    let raw = part.get("thoughtSignature").or_else(|| part.get("thought_signature"))?;
+    let s = raw.as_str()?;
+    (!s.is_empty() && s.len() <= MAX_THOUGHT_SIGNATURE_BYTES).then(|| s.to_string())
+}
+
+/// Normalize one Gemini response part for multi-turn replay:
+/// - accepts `thoughtSignature` or `thought_signature`, normalizing to a single `"thoughtSignature"` key (never duplicate keys),
+/// - strips empty/malformed signature keys without panicking,
+/// - returns `None` for non-object or empty no-op text parts without a signature.
+fn normalize_gemini_part(part: &serde_json::Value) -> Option<serde_json::Value> {
+    let obj = part.as_object()?;
+    let sig = extract_thought_signature(part);
+    let mut out = obj.clone();
+    out.remove("thoughtSignature");
+    out.remove("thought_signature");
+    if let Some(s) = sig {
+        out.insert("thoughtSignature".into(), serde_json::Value::String(s));
+    }
+    let has_sig = out.contains_key("thoughtSignature");
+    let is_plain_text = out.contains_key("text")
+        && out.get("thought").and_then(serde_json::Value::as_bool) != Some(true)
+        && out.get("functionCall").is_none()
+        && out.get("toolCall").is_none()
+        && out.get("toolResponse").is_none()
+        && out.get("executableCode").is_none()
+        && out.get("codeExecutionResult").is_none();
+    if is_plain_text && !has_sig && out.get("text").and_then(serde_json::Value::as_str).is_some_and(str::is_empty) {
+        return None;
+    }
+    (!out.is_empty()).then_some(serde_json::Value::Object(out))
+}
+
+fn is_mergeable_gemini_text_part(part: &serde_json::Value) -> Option<bool> {
+    let obj = part.as_object()?;
+    if obj.get("text").and_then(serde_json::Value::as_str).is_none() {
+        return None;
+    }
+    for (k, _) in obj {
+        if !matches!(k.as_str(), "text" | "thought" | "thoughtSignature") {
+            return None;
+        }
+    }
+    Some(obj.get("thought").and_then(serde_json::Value::as_bool) == Some(true))
+}
+
+/// Collects a complete Gemini `model` turn (`parts`) across streaming SSE chunks (K0262 R1–R4),
+/// preserving thought parts, server-side `toolCall`/`toolResponse`, `executableCode`/`codeExecutionResult`,
+/// client `functionCall` parts, and each part's `thoughtSignature` in exact order.
+#[derive(Default)]
+struct GeminiTurn {
+    parts: Vec<serde_json::Value>,
+}
+
+impl GeminiTurn {
+    fn feed_value(&mut self, value: &serde_json::Value) {
+        let Some(parts) = value.pointer("/candidates/0/content/parts").and_then(serde_json::Value::as_array) else {
+            return;
+        };
+        for raw in parts {
+            if self.parts.len() >= MAX_GEMINI_PARTS {
+                break;
+            }
+            let Some(norm) = normalize_gemini_part(raw) else { continue };
+            // Merge adjacent streaming text/thought deltas when the previous part has no signature yet
+            // (Gemini attaches `thoughtSignature` on the final chunk of a streamed thought/text part).
+            if let Some(is_thought) = is_mergeable_gemini_text_part(&norm)
+                && let Some(prev) = self.parts.last_mut()
+                && is_mergeable_gemini_text_part(prev) == Some(is_thought)
+                && prev.get("thoughtSignature").is_none()
+            {
+                let mut combined = prev.get("text").and_then(serde_json::Value::as_str).unwrap_or("").to_string();
+                combined.push_str(norm.get("text").and_then(serde_json::Value::as_str).unwrap_or(""));
+                prev["text"] = serde_json::Value::String(combined);
+                if let Some(sig) = norm.get("thoughtSignature").cloned() {
+                    prev["thoughtSignature"] = sig;
+                }
+                continue;
+            }
+            self.parts.push(norm);
+        }
+    }
+
+    fn into_parts(self) -> Vec<serde_json::Value> {
+        self.parts
+    }
+}
+
+/// Build the `parts` array of a Gemini `model` turn from a `ChatMsg` (K0262 R1–R5).
+/// When `m.gemini_parts` was recorded from SSE, replay it verbatim (preserving thought, server-side tool parts,
+/// `functionCall` order, `id`, and `thoughtSignature`), applying `fit_to_limit` truncation only to plain unsigned
+/// text parts if `m.text` was shortened. Otherwise synthesize from `m.text` + `m.calls`.
+fn gemini_model_parts(m: &ChatMsg) -> Vec<serde_json::Value> {
+    use serde_json::{Value, json};
+    if !m.gemini_parts.is_empty() {
+        let recorded_plain: String = m
+            .gemini_parts
+            .iter()
+            .filter(|p| p.get("thought").and_then(Value::as_bool) != Some(true))
+            .filter_map(|p| p.get("text").and_then(Value::as_str))
+            .collect();
+        if m.text == recorded_plain || !m.text.ends_with(CUT_MARK) {
+            return m.gemini_parts.clone();
+        }
+        // `fit_to_limit` shortened this turn's visible text: preserve every signed/thought/tool/functionCall part
+        // intact and replace only plain unsigned non-thought text parts with the shortened `m.text`.
+        let mut out = Vec::with_capacity(m.gemini_parts.len()); // limit-ok: bounded by MAX_GEMINI_PARTS
+        let mut replaced_plain = false;
+        for part in &m.gemini_parts {
+            let plain_unsigned = is_mergeable_gemini_text_part(part) == Some(false) && part.get("thoughtSignature").is_none();
+            if plain_unsigned {
+                if !replaced_plain && !m.text.is_empty() {
+                    out.push(json!({"text": m.text}));
+                    replaced_plain = true;
+                }
+            } else {
+                out.push(part.clone());
+            }
+        }
+        return out;
+    }
+    let mut parts: Vec<Value> = Vec::new();
+    if !m.text.is_empty() {
+        parts.push(json!({"text": m.text}));
+    }
+    for c in &m.calls {
+        let mut fc = json!({"name": c.name, "args": args_value(c)});
+        if c.id_from_service && !c.id.is_empty() {
+            fc["id"] = json!(c.id);
+        }
+        let mut part = json!({"functionCall": fc});
+        if let Some(sig) = c.thought_signature.as_deref().filter(|s| !s.is_empty() && s.len() <= MAX_THOUGHT_SIGNATURE_BYTES) {
+            part["thoughtSignature"] = json!(sig);
+        }
+        parts.push(part);
+    }
+    parts
 }
 
 /// Claude's answer as blocks (K0195): what it said, its own searches (`server_tool_use` and their results) and the calls of ibisOffice's tools, so that an answer that ends with `pause_turn` can be
@@ -863,13 +1239,14 @@ enum Attempt {
 }
 
 /// `learn`: the connection and the model, to remember that the service refused the model (Gemini's Interactions API only).
-fn run(service: Service, model: &str, key: &str, plan: Plan, tx: Sender<Item>, cancel: Arc<AtomicBool>, shared: Arc<Mutex<Option<std::process::Child>>>, learn: Option<(String, String)>) {
+#[allow(clippy::too_many_arguments)]
+fn run(service: Service, model: &str, key: &str, plan: Plan, tx: Sender<Item>, cancel: Arc<AtomicBool>, shared: Arc<Mutex<Option<std::process::Child>>>, gemini_parts: Arc<Mutex<Vec<serde_json::Value>>>, learn: Option<(String, String)>) {
     let mut plan = plan;
     let mut busy = 0;
     let mut pauses = 0;
     for _ in 0..3 + super::client::BUSY_RETRIES + MAX_PAUSES {
         let responses = matches!(&plan, Plan::OpenAi(spec) if spec.options.responses);
-        match run_once(service, model, key, &plan, responses, &tx, &cancel, &shared) {
+        match run_once(service, model, key, &plan, responses, &tx, &cancel, &shared, &gemini_parts) {
             Attempt::Done => return,
             Attempt::Paused(next) => {
                 pauses += 1;
@@ -924,7 +1301,8 @@ fn run(service: Service, model: &str, key: &str, plan: Plan, tx: Sender<Item>, c
     }
 }
 
-fn run_once(service: Service, model: &str, key: &str, plan: &Plan, responses: bool, tx: &Sender<Item>, cancel: &Arc<AtomicBool>, shared: &Arc<Mutex<Option<std::process::Child>>>) -> Attempt {
+#[allow(clippy::too_many_arguments)]
+fn run_once(service: Service, model: &str, key: &str, plan: &Plan, responses: bool, tx: &Sender<Item>, cancel: &Arc<AtomicBool>, shared: &Arc<Mutex<Option<std::process::Child>>>, gemini_parts: &Arc<Mutex<Vec<serde_json::Value>>>) -> Attempt {
     let request = match plan {
         Plan::Ready(request) => request.clone(),
         Plan::OpenAi(spec) => openai_request(spec),
@@ -966,43 +1344,47 @@ fn run_once(service: Service, model: &str, key: &str, plan: &Plan, responses: bo
     let mut calls: Vec<ToolCall> = Vec::new();
     let mut gemini_calls = 0usize;
     let mut emitted = false;
+    let mut stream_failed = false;
     let mut turn = ClaudeTurn::default();
+    let mut gemini_turn = GeminiTurn::default();
+    let mut usage = super::usage_log::UsageSnapshot::default();
     let mut handle = |pieces: Vec<Piece>, finished: &mut bool| {
-        {
-            {
-                for piece in pieces {
-                    match piece {
-                    Piece::Text(text) => {
-                        emitted = true;
-                        let _ = tx.send(Item::Text(text));
+        for piece in pieces {
+            match piece {
+                Piece::Text(text) => {
+                    emitted = true;
+                    let _ = tx.send(Item::Text(text));
+                }
+                Piece::Call { index, id, name, args, thought_signature } => {
+                    emitted = true;
+                    // Gemini gives whole calls, each event numbering its own: they are numbered here, one after another.
+                    let index = if service == Service::Gemini {
+                        gemini_calls += 1;
+                        gemini_calls - 1
+                    } else {
+                        index
+                    };
+                    while calls.len() <= index {
+                        calls.push(ToolCall::new(String::new(), String::new(), String::new()));
                     }
-                    Piece::Call { index, id, name, args } => {
-                        emitted = true;
-                        // Gemini gives whole calls, each event numbering its own: they are numbered here, one after another.
-                        let index = if service == Service::Gemini {
-                            gemini_calls += 1;
-                            gemini_calls - 1
-                        } else {
-                            index
-                        };
-                        while calls.len() <= index {
-                            calls.push(ToolCall { id: String::new(), name: String::new(), args: String::new() });
-                        }
-                        let call = &mut calls[index];
-                        if let Some(id) = id {
-                            call.id = id;
-                        }
-                        if let Some(name) = name {
-                            call.name = name;
-                        }
-                        call.args.push_str(&args);
+                    let call = &mut calls[index];
+                    if let Some(id) = id {
+                        call.id = id;
+                        call.id_from_service = !call.id.is_empty();
                     }
-                    Piece::Done => *finished = true,
-                    Piece::Failed(message) => {
-                        let _ = tx.send(Item::Error(TestError { models: Vec::new(), summary: "shell.ai.error.service", detail: super::client::redact(&message, key) }));
-                        *finished = true;
+                    if let Some(name) = name {
+                        call.name = name;
                     }
+                    if let Some(sig) = thought_signature {
+                        call.thought_signature = Some(sig);
                     }
+                    call.args.push_str(&args);
+                }
+                Piece::Done => *finished = true,
+                Piece::Failed(message) => {
+                    stream_failed = true;
+                    let _ = tx.send(Item::Error(TestError { models: Vec::new(), summary: "shell.ai.error.service", detail: super::client::redact(&message, key) }));
+                    *finished = true;
                 }
             }
         }
@@ -1022,8 +1404,16 @@ fn run_once(service: Service, model: &str, key: &str, plan: &Plan, responses: bo
                         handle(pieces, &mut finished);
                     } else {
                         let datas = parser.feed(&chunk[..n]);
-                        if service == Service::Claude {
-                            datas.iter().for_each(|d| turn.feed(d));
+                        for d in &datas {
+                            if service == Service::Claude {
+                                turn.feed(d);
+                            }
+                            if let Ok(val) = serde_json::from_str::<serde_json::Value>(d) {
+                                if service == Service::Gemini {
+                                    gemini_turn.feed_value(&val);
+                                }
+                                usage.feed_event(service, &val);
+                            }
                         }
                         let pieces: Vec<Piece> = datas.into_iter().flat_map(|data| if responses { parse_responses_event(&data) } else { parse_event(service, &data) }).collect();
                         handle(pieces, &mut finished);
@@ -1033,8 +1423,16 @@ fn run_once(service: Service, model: &str, key: &str, plan: &Plan, responses: bo
         }
     }
     let rest_datas = parser.finish();
-    if service == Service::Claude {
-        rest_datas.iter().for_each(|d| turn.feed(d));
+    for d in &rest_datas {
+        if service == Service::Claude {
+            turn.feed(d);
+        }
+        if let Ok(val) = serde_json::from_str::<serde_json::Value>(d) {
+            if service == Service::Gemini {
+                gemini_turn.feed_value(&val);
+            }
+            usage.feed_event(service, &val);
+        }
     }
     let rest: Vec<Piece> = rest_datas.into_iter().flat_map(|data| if responses { parse_responses_event(&data) } else { parse_event(service, &data) }).collect();
     handle(rest, &mut finished);
@@ -1044,27 +1442,38 @@ fn run_once(service: Service, model: &str, key: &str, plan: &Plan, responses: bo
     }
     let code = shared.lock().unwrap_or_else(|e| e.into_inner()).take().and_then(|mut c| c.wait().ok()).and_then(|s| s.code());
     if cancel.load(Ordering::SeqCst) {
+        super::usage_log::record(service, model, 0, "cancelled", &usage);
         return Attempt::Done;
     }
     let status = status_text.lines().rev().find_map(|l| l.trim().parse::<u32>().ok()).unwrap_or(0);
     if status == 0 {
+        super::usage_log::record(service, model, 0, "curl_error", &usage);
         let _ = tx.send(Item::Error(curl_failure(code, &status_text)));
     } else if !(200..300).contains(&status) {
+        super::usage_log::record(service, model, status, "http_error", &usage);
         let body = String::from_utf8_lossy(&raw).into_owned();
         if !emitted {
             return Attempt::Http { status, body };
         }
         let _ = tx.send(Item::Error(http_failure_for(status, &body, key, model)));
+    } else if stream_failed {
+        super::usage_log::record(service, model, status, "stream_error", &usage);
     } else if turn.paused {
+        super::usage_log::record(service, model, status, "paused", &usage);
         // The service stopped a long search: the answer goes on in another request (its turn so far goes back).
         return Attempt::Paused(continued(&request, turn.content()));
     } else {
+        super::usage_log::record(service, model, status, "ok", &usage);
         for (n, call) in calls.iter_mut().enumerate() {
             if call.id.is_empty() {
                 call.id = format!("call_{n}");
+                call.id_from_service = false;
             }
         }
         calls.retain(|c| !c.name.is_empty());
+        if service == Service::Gemini {
+            *gemini_parts.lock().unwrap_or_else(|e| e.into_inner()) = gemini_turn.into_parts();
+        }
         let _ = tx.send(Item::Done(calls));
         return Attempt::Answered;
     }
@@ -1082,7 +1491,7 @@ mod tests {
     #[test]
     fn exploration_is_cut_to_names_when_the_next_ask_begins() {
         let _env = crate::test_env::settings_folder();
-        let call = |name: &str| ToolCall { id: "c".into(), name: name.into(), args: "{}".into() };
+        let call = |name: &str| ToolCall::new("c", name, "{}");
         let big = serde_json::json!({ "category": "xlsx-objects", "tools": [{ "name": "xlsx_insert_chart", "description": "x".repeat(500), "inputSchema": { "type": "object" } }] }).to_string();
         let mut messages = vec![ChatMsg::user("q"), ChatMsg::tool_result(&call("app_list_category_tools"), big), ChatMsg::tool_result(&call("xlsx_get_cells"), "cells {}")];
         shrink_exploration(&mut messages);
@@ -1166,19 +1575,19 @@ mod tests {
         // Tool calls, each service's way: OpenAI in fragments, Claude as a block with its input in fragments, Gemini whole.
         assert_eq!(
             parse_event(Service::OpenAi, r#"{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"c1","function":{"name":"xlsx_get_cells","arguments":"{\"sh"}}]}}]}"#),
-            vec![Piece::Call { index: 0, id: Some("c1".into()), name: Some("xlsx_get_cells".into()), args: "{\"sh".into() }]
+            vec![Piece::Call { index: 0, id: Some("c1".into()), name: Some("xlsx_get_cells".into()), args: "{\"sh".into(), thought_signature: None }]
         );
         assert_eq!(
             parse_event(Service::Claude, r#"{"type":"content_block_start","index":1,"content_block":{"type":"tool_use","id":"tu1","name":"xlsx_get_cells"}}"#),
-            vec![Piece::Call { index: 1, id: Some("tu1".into()), name: Some("xlsx_get_cells".into()), args: String::new() }]
+            vec![Piece::Call { index: 1, id: Some("tu1".into()), name: Some("xlsx_get_cells".into()), args: String::new(), thought_signature: None }]
         );
         assert_eq!(
             parse_event(Service::Claude, r#"{"type":"content_block_delta","index":1,"delta":{"type":"input_json_delta","partial_json":"{\"a\":1}"}}"#),
-            vec![Piece::Call { index: 1, id: None, name: None, args: "{\"a\":1}".into() }]
+            vec![Piece::Call { index: 1, id: None, name: None, args: "{\"a\":1}".into(), thought_signature: None }]
         );
         assert_eq!(
             parse_event(Service::Gemini, r#"{"candidates":[{"content":{"parts":[{"functionCall":{"name":"xlsx_get_cells","args":{"sheet":"S"}}}]}}]}"#),
-            vec![Piece::Call { index: 0, id: None, name: Some("xlsx_get_cells".into()), args: r#"{"sheet":"S"}"#.into() }]
+            vec![Piece::Call { index: 0, id: None, name: Some("xlsx_get_cells".into()), args: r#"{"sheet":"S"}"#.into(), thought_signature: None }]
         );
     }
 
@@ -1361,8 +1770,11 @@ mod tests {
             let _ = calls_of(&second);
             let requests = fake.all();
             assert_eq!(requests.len(), 2);
-            let tools_sent = &requests[0].body;
+            // The tools go as they are given; the optional `document_id` is told of in the system words only (K0263 T20).
+            let first_body: serde_json::Value = serde_json::from_str(&requests[0].body).unwrap();
+            let tools_sent = first_body["tools"].to_string();
             assert!(tools_sent.contains("xlsx_get_cells") && !tools_sent.contains("document_id"), "{service:?}");
+            assert!(requests[0].body.contains(&serde_json::to_string(SYSTEM_PROMPT).unwrap()), "{service:?}");
             let body: serde_json::Value = serde_json::from_str(&requests[1].body).unwrap();
             match service {
                 Service::Compat => {
@@ -1479,9 +1891,9 @@ mod tests {
         assert_eq!(parse_responses_event(r#"{"type":"response.output_text.delta","delta":"こん"}"#), vec![Piece::Text("こん".into())]);
         assert_eq!(
             parse_responses_event(r#"{"type":"response.output_item.added","output_index":1,"item":{"type":"function_call","call_id":"c9","name":"xlsx_get_cells"}}"#),
-            vec![Piece::Call { index: 1, id: Some("c9".into()), name: Some("xlsx_get_cells".into()), args: String::new() }]
+            vec![Piece::Call { index: 1, id: Some("c9".into()), name: Some("xlsx_get_cells".into()), args: String::new(), thought_signature: None }]
         );
-        assert_eq!(parse_responses_event(r#"{"type":"response.function_call_arguments.delta","output_index":1,"delta":"{\"a\""}"#), vec![Piece::Call { index: 1, id: None, name: None, args: "{\"a\"".into() }]);
+        assert_eq!(parse_responses_event(r#"{"type":"response.function_call_arguments.delta","output_index":1,"delta":"{\"a\""}"#), vec![Piece::Call { index: 1, id: None, name: None, args: "{\"a\"".into(), thought_signature: None }]);
         assert_eq!(parse_responses_event(r#"{"type":"response.completed","response":{}}"#), vec![Piece::Done]);
         assert_eq!(parse_responses_event(r#"{"type":"response.failed","response":{"error":{"message":"boom"}}}"#), vec![Piece::Failed("boom".into())]);
         assert_eq!(parse_responses_event(r#"{"type":"error","message":"bad"}"#), vec![Piece::Failed("bad".into())]);
@@ -1577,5 +1989,141 @@ mod tests {
         let (_, _, error) = drain(&start(&t, &[ChatMsg::user("x")]).unwrap());
         assert!(error.is_some());
         assert_eq!(fake.count(), 2);
+    }
+
+    fn synth_tool(name: &str) -> ToolDef {
+        ToolDef {
+            name: name.to_string(),
+            description: format!("Tool {name}"),
+            parameters: serde_json::json!({
+                "type": "object",
+                "properties": {
+                    "document_id": { "type": "string", "description": "Optional target document id" },
+                    "value": { "type": "string" }
+                },
+                "required": ["value"]
+            }),
+            edits: false,
+        }
+    }
+
+    /// K0263 T13: Gemini simultaneous send with ~154 tools (96 initial + 58 promoted) + web_search
+    /// keeps google_search, url_context, tool_config.include_server_side_tool_invocations=true,
+    /// zero duplicate names, and strictly valid Gemini schema keys on all declarations.
+    #[test]
+    fn k0263_t13_gemini_full_tools_with_web_search_schema_valid() {
+        const GEMINI_KEYS: [&str; 24] = [
+            "type", "format", "description", "nullable", "enum", "items", "properties", "required",
+            "minItems", "maxItems", "minimum", "maximum", "minLength", "maxLength", "pattern",
+            "anyOf", "propertyOrdering", "default", "example", "title", "minProperties",
+            "maxProperties", "min", "max",
+        ];
+        fn check_schema_keys(v: &serde_json::Value) {
+            let map = v.as_object().expect("schema object");
+            for (k, val) in map {
+                assert!(GEMINI_KEYS.contains(&k.as_str()), "forbidden Gemini key: {k}");
+                if k == "properties" {
+                    for (_, child) in val.as_object().unwrap() {
+                        check_schema_keys(child);
+                    }
+                } else if k == "items" {
+                    check_schema_keys(val);
+                } else if k == "anyOf" {
+                    for child in val.as_array().unwrap() {
+                        check_schema_keys(child);
+                    }
+                }
+            }
+        }
+        let mut tools: Vec<ToolDef> = (0..70).map(|i| synth_tool(&format!("xlsx_tool_{i:02}"))).collect();
+        tools.extend((0..26).map(|i| synth_tool(&format!("app_tool_{i:02}"))));
+        tools.extend((0..58).map(|i| synth_tool(&format!("docx_tool_{i:02}"))));
+        assert_eq!(tools.len(), 154);
+
+        let body_str = wire_stream_request_body(Service::Gemini, &[ChatMsg::user("go")], &tools, "", true);
+        let body: serde_json::Value = serde_json::from_str(&body_str).unwrap();
+        assert_eq!(body.pointer("/tool_config/include_server_side_tool_invocations"), Some(&serde_json::json!(true)));
+        let tools_arr = body["tools"].as_array().unwrap();
+        assert!(tools_arr.iter().any(|t| t.get("google_search").is_some()), "google_search present");
+        assert!(tools_arr.iter().any(|t| t.get("url_context").is_some()), "url_context present");
+        let decls = tools_arr.iter().find_map(|t| t.get("functionDeclarations").and_then(|d| d.as_array())).expect("functionDeclarations");
+        assert_eq!(decls.len(), 154, "Gemini sends all 154 tools without 128 truncation");
+        let mut names = std::collections::BTreeSet::new();
+        for d in decls {
+            let n = d["name"].as_str().unwrap();
+            assert!(names.insert(n.to_string()), "duplicate tool {n}");
+            check_schema_keys(&d["parameters"]);
+        }
+    }
+
+    /// K0263 T14: OpenAI Chat Completions & Responses cap at <= 128 tools while preserving core app/finder
+    /// tools and most recently promoted tools; Gemini (limit 512) sends all 154.
+    #[test]
+    fn k0263_t14_openai_128_cap_guard_and_initial_count_check() {
+        let mut tools: Vec<ToolDef> = (0..70).map(|i| synth_tool(&format!("xlsx_tool_{i:02}"))).collect();
+        for core in OPENAI_CORE_TOOLS {
+            tools.push(synth_tool(core));
+        }
+        tools.extend((0..19).map(|i| synth_tool(&format!("app_extra_{i:02}"))));
+        // Initial count = 96 <= 128
+        assert!(tools.len() <= OPENAI_MAX_TOOLS);
+        // Promote 58 cross-format docx tools -> 154 total (> 128)
+        let promoted_names: Vec<String> = (0..58).map(|i| format!("docx_promoted_{i:02}")).collect();
+        tools.extend(promoted_names.iter().map(|n| synth_tool(n)));
+        assert_eq!(tools.len(), 154);
+
+        // OpenAI Chat Completions
+        let chat_body: serde_json::Value = serde_json::from_str(&wire_stream_request_body(Service::OpenAi, &[ChatMsg::user("hi")], &tools, "", false)).unwrap();
+        let chat_tools = chat_body["tools"].as_array().unwrap();
+        assert!(chat_tools.len() <= OPENAI_MAX_TOOLS, "Chat Completions <= 128, got {}", chat_tools.len());
+        let chat_names: std::collections::BTreeSet<&str> = chat_tools.iter().map(|t| t["function"]["name"].as_str().unwrap()).collect();
+        assert_eq!(chat_names.len(), chat_tools.len(), "no duplicates");
+        for must in ["app_list_tool_categories", "app_list_category_tools", "app_add_document", "docx_promoted_00", "docx_promoted_57"] {
+            assert!(chat_names.contains(must), "Chat Completions must preserve {must}");
+        }
+
+        // OpenAI Responses API with web_search=true (127 functions + 1 web_search = 128)
+        let resp_body: serde_json::Value = serde_json::from_str(&wire_openai_responses_body(&[ChatMsg::user("hi")], &tools, "", true)).unwrap();
+        let resp_tools = resp_body["tools"].as_array().unwrap();
+        assert!(resp_tools.len() <= OPENAI_MAX_TOOLS, "Responses + web_search <= 128, got {}", resp_tools.len());
+        let resp_fn_names: std::collections::BTreeSet<&str> = resp_tools.iter().filter(|t| t["type"] == "function").map(|t| t["name"].as_str().unwrap()).collect();
+        for must in ["app_list_tool_categories", "app_list_category_tools", "app_add_document", "docx_promoted_00", "docx_promoted_57"] {
+            assert!(resp_fn_names.contains(must), "Responses must preserve {must}");
+        }
+        assert!(resp_tools.iter().any(|t| t["type"] == "web_search"), "web_search preserved");
+
+        // Gemini sends all 154
+        let gem_body: serde_json::Value = serde_json::from_str(&wire_stream_request_body(Service::Gemini, &[ChatMsg::user("hi")], &tools, "", false)).unwrap();
+        let gem_decls = gem_body["tools"][0]["functionDeclarations"].as_array().unwrap();
+        assert_eq!(gem_decls.len(), 154, "Gemini sends all 154 tools");
+    }
+
+    /// K0263 T17: `fit_to_limit` works cleanly with the trimmed guide (no redundant initial screen/app listings).
+    #[test]
+    fn k0263_t17_k0206_fit_to_limit_with_trimmed_guide() {
+        let old_verbose_guide = (0..80).map(|i| format!("[xlsx-cells] xlsx_edit_{i}: Edit cell property {i} on the sheet")).collect::<Vec<_>>().join("\n");
+        let trimmed_guide = "[docx-layout] Document page layout: Page setup\n[docx-text] Document text: Read and write text\n[pptx-slides] Presentation slides: Slides";
+        assert!(trimmed_guide.chars().count() < old_verbose_guide.chars().count() / 5);
+        let msgs = vec![ChatMsg::user("hello")];
+        let new_chars = sent_characters_with(&msgs, trimmed_guide);
+        let old_chars = sent_characters_with(&msgs, &old_verbose_guide);
+        assert!(new_chars < old_chars, "trimmed guide reduces system prompt size ({new_chars} < {old_chars})");
+        // Tight limit that would fail with verbose guide succeeds cleanly with trimmed guide.
+        let tight = new_chars + 100;
+        assert!(tight < old_chars);
+        assert!(fit_to_limit(&msgs, &old_verbose_guide, tight).is_err());
+        let fitted = fit_to_limit(&msgs, trimmed_guide, tight).expect("trimmed guide fits without too-long error");
+        assert!(!fitted.shortened);
+    }
+
+    /// K0263 T20: `SYSTEM_PROMPT` accurately describes unified initial tools, dynamic promotion, and optional `document_id`.
+    #[test]
+    fn k0263_t20_system_prompt_matches_unified_tools() {
+        assert!(SYSTEM_PROMPT.contains("app_*"), "mentions app_* tools");
+        assert!(SYSTEM_PROMPT.contains("app_list_category_tools"), "mentions app_list_category_tools");
+        assert!(SYSTEM_PROMPT.contains("app_add_document"), "mentions app_add_document");
+        assert!(SYSTEM_PROMPT.contains("app_open_document"), "mentions app_open_document");
+        assert!(SYSTEM_PROMPT.contains("document_id"), "mentions optional document_id");
+        assert!(!SYSTEM_PROMPT.contains("The other tools of this screen are listed below"), "old screen-split phrasing removed");
     }
 }

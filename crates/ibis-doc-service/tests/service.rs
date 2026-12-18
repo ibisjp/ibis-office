@@ -209,3 +209,73 @@ fn mcp_export_runs_the_program_and_puts_the_files_where_asked() {
     // No work folder is left.
     assert!(std::fs::read_dir(std::env::temp_dir()).unwrap().all(|e| !e.unwrap().file_name().to_string_lossy().starts_with(&format!("ibisoffice-export-{}", &id[1..]))));
 }
+
+#[test]
+fn issue377_t32_mcp_opens_wpd_reads_text_and_table_and_saves_docx() {
+    fn push_var_fn(doc: &mut Vec<u8>, group: u8, subgroup: u8, payload: &[u8]) {
+        let size = (8 + payload.len()) as u16;
+        doc.push(group);
+        doc.push(subgroup);
+        doc.extend_from_slice(&size.to_le_bytes());
+        doc.push(0x00); // flags: no prefix packet IDs
+        doc.extend_from_slice(payload);
+        doc.extend_from_slice(&size.to_le_bytes());
+        doc.push(group);
+    }
+
+    // Minimal clean-room WordPerfect 6.x binary containing a paragraph and a 2x2 table.
+    let mut doc = Vec::<u8>::new();
+    doc.extend_from_slice(b"Hello WordPerfect MCP");
+    doc.push(0xCC); // Hard return
+    // Table Definition (0xD8 0x00): 2 cols, widths 3600 WPU each
+    let mut tbl_payload = Vec::new();
+    tbl_payload.extend_from_slice(&2u16.to_le_bytes());
+    tbl_payload.extend_from_slice(&3600u16.to_le_bytes());
+    tbl_payload.extend_from_slice(&3600u16.to_le_bytes());
+    push_var_fn(&mut doc, 0xD8, 0x00, &tbl_payload);
+    // Row 1
+    push_var_fn(&mut doc, 0xD0, 0x17, &[]); // Table Row
+    push_var_fn(&mut doc, 0xD0, 0x18, &[1, 1, 0]); // Table Cell A1
+    doc.extend_from_slice(b"ColA");
+    push_var_fn(&mut doc, 0xD0, 0x18, &[1, 1, 0]); // Table Cell B1
+    doc.extend_from_slice(b"ColB");
+    // Row 2
+    push_var_fn(&mut doc, 0xD0, 0x17, &[]);
+    push_var_fn(&mut doc, 0xD0, 0x18, &[1, 1, 0]);
+    doc.extend_from_slice(b"Val1");
+    push_var_fn(&mut doc, 0xD0, 0x18, &[1, 1, 0]);
+    doc.extend_from_slice(b"Val2");
+    // Table Off
+    push_var_fn(&mut doc, 0xD0, 0x16, &[]);
+
+    let mut wpd = vec![0u8; 32];
+    wpd[0..4].copy_from_slice(b"\xFFWPC");
+    wpd[4..8].copy_from_slice(&32u32.to_le_bytes()); // doc_offset
+    wpd[8] = 1; // product_type = WordPerfect
+    wpd[9] = 10; // file_type = WP document
+    wpd[10] = 2; // major_version = WP 6.x
+    wpd[11] = 1; // minor_version
+    let total_len = (32 + doc.len()) as u32;
+    wpd[20..24].copy_from_slice(&total_len.to_le_bytes());
+    wpd.extend_from_slice(&doc);
+
+    let dir = sandbox("issue377_wpd", &[]);
+    std::fs::write(dir.join("sample.wpd"), &wpd).unwrap();
+
+    let mut s = service(&dir);
+    let id = open(&mut s, &dir, "sample.wpd");
+    let info = s.call("app_get_document_info", &json!({ "document_id": id })).unwrap();
+    assert_eq!(info["kind"], "docx");
+
+    let text = s.call("docx_get_text", &json!({ "document_id": id, "format": "plain" })).unwrap();
+    assert!(text["text"].as_str().unwrap().contains("Hello WordPerfect MCP"));
+
+    let tables = s.call("docx_list_tables", &json!({ "document_id": id })).unwrap();
+    assert_eq!(tables["tables"].as_array().unwrap().len(), 1);
+
+    // K0173 default save of foreign .wpd writes sample.docx beside it without overwriting sample.wpd.
+    let saved = s.call("app_save_document", &json!({ "document_id": id })).unwrap();
+    assert_eq!(saved["saved"], true);
+    assert!(dir.join("sample.docx").exists());
+    assert_eq!(std::fs::read(dir.join("sample.wpd")).unwrap(), wpd, "source .wpd must remain untouched");
+}

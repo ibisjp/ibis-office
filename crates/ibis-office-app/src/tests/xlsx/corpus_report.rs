@@ -429,7 +429,7 @@ fn export_pdf(file: &str, label: &str) -> PathBuf {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     let result = export(presentation, &options);
     // The export draws without font smoothing; the window's scenarios after this one draw with it.

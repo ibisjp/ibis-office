@@ -156,7 +156,12 @@ fn t08_t09_kept() {
     open(&mut s);
     press_check(&mut s);
     assert_eq!(crate::shell::settings::get(LIVE_UPDATE_KEY).as_deref(), Some("0"), "T08: off is written");
-    s.update(|e, w, cx| e.close_borders_shading(w, cx));
+    s.update(|e, w, cx| {
+        if let Some(d) = e.doc_state_mut() {
+            d.borders_shading = None;
+        }
+        e.close_right_pane(w, cx);
+    });
     open(&mut s);
     assert!(!live(&mut s), "T08: opened again, off");
     assert!(has(&mut s, APPLY));
@@ -164,12 +169,22 @@ fn t08_t09_kept() {
     assert_eq!(crate::shell::settings::get(LIVE_UPDATE_KEY).as_deref(), Some("1"), "T09: on is written");
     for odd in ["", "x", "yes"] {
         crate::shell::settings::set(LIVE_UPDATE_KEY, odd);
-        s.update(|e, w, cx| e.close_borders_shading(w, cx));
+        s.update(|e, w, cx| {
+        if let Some(d) = e.doc_state_mut() {
+            d.borders_shading = None;
+        }
+        e.close_right_pane(w, cx);
+    });
         open(&mut s);
         assert!(live(&mut s), "T09: {odd:?} is on");
     }
     crate::shell::settings::remove(LIVE_UPDATE_KEY);
-    s.update(|e, w, cx| e.close_borders_shading(w, cx));
+    s.update(|e, w, cx| {
+        if let Some(d) = e.doc_state_mut() {
+            d.borders_shading = None;
+        }
+        e.close_right_pane(w, cx);
+    });
     open(&mut s);
     assert!(live(&mut s), "T09: no value is on");
 }

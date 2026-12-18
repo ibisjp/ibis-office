@@ -126,12 +126,14 @@ def bundled_parts(build):
     if build != "web":
         # The transition sounds (crates/ibis-formats/sounds/): CC0 sounds of Kenney and of OpenGameArt's authors, and five of ibis inc.'s own; the web version carries none (it fetches them).
         parts.append(("画面切り替えの音 18 種（Kenney・OpenGameArt の作者の音と ibis inc. の音）", "プレゼンテーションの画面切り替えの音（実行ファイルに埋め込み）", "CC0-1.0（ibis inc. 自作の 5 種は本体と同じ）", "CC0-1.0"))
-    if build in ("web", "linux"):
-        # K0129 Q3: the UI fonts of Hindi, Thai, Arabic and Hebrew (crates/ibis-office-app/fonts/noto/), for the web and Linux builds (Windows and macOS use the system's).
+    if build in ("web", "linux", "android"):
+        # K0129 Q3: the UI fonts of Hindi, Thai, Arabic and Hebrew (crates/ibis-office-app/fonts/noto/), for the web, Linux and Android builds (Windows and macOS use the system's).
         parts.append(("Noto Sans Devanagari・Thai・Arabic・Hebrew", "UI の言語が hi・th・ar・he のときの文字（OS に書体が無いとき。実行ファイルに埋め込み）" if build != "web" else "UI の言語が hi・th・ar・he のときの文字（wasm に埋め込み）", "SIL Open Font License 1.1", "OFL-1.1"))
     parts.append(("Hancom の HWP 5.0・HWPX 公開仕様", "HWP・HWPX の取り込み（仕様書を参考にした実装。部品は含まない）", "Hancom の公開文書の利用条件（表示：본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.）", None))
     gjs = "Unicode-3.0 AND BSD-3-Clause AND Apache-2.0 AND MIT AND CC0-1.0"
     parts.append(("GJS 異体字クラスタ 基本版（dict20261129d）", "氏名の名寄せで確認が必要な異体字の候補（`IBIS.FIELDMATCH`。実行ファイルに埋め込み）", gjs, gjs))
+    # Natural Earth v5.1.1 (crates/ibis-doc-model/data/geo/): Public Domain map boundaries (Admin 0 World + Admin 1 Japan 47 prefectures, GADM columns excluded; K0242).
+    parts.append(("Natural Earth v5.1.1（Admin 0 世界・Admin 1 日本 47 都道府県）", "地図グラフ（`chartEx` `regionMap`）の地域境界データ（実行ファイルに埋め込み）", "Public Domain", None))
     # GitHub issue #378: the sRGB ICC profile a PDF/A's OutputIntent carries is krilla's own (krilla-0.8.2/icc/sRGB-v4.icc, from saucecontrol's Compact-ICC-Profiles, CC0), compiled into
     # krilla in every build; not a file of this repository.
     parts.append(("Compact ICC Profiles の sRGB-v4.icc（krilla に同梱）", "PDF/A の書き出しの出力の意図（OutputIntent）の色のプロファイル（krilla が実行ファイルに埋め込む）", "CC0-1.0", "CC0-1.0"))
@@ -241,6 +243,7 @@ def write(build):
     vc_dir = os.path.join(ROOT, "crates", "ibis-doc-model", "data", "variant-clusters", "basic")
     vc_notice = open(os.path.join(vc_dir, "NOTICE.md"), encoding="utf-8").read().strip()
     vc_licenses = [(n, open(os.path.join(vc_dir, f"LICENSE-{n}.txt"), encoding="utf-8").read().strip()) for n in ("Mozc", "NIJL", "OpenCC", "Unicode")]
+    ne_license = open(os.path.join(ROOT, "crates", "ibis-doc-model", "data", "geo", "LICENSE"), encoding="utf-8").read().strip()
     where = {"web": " Web 版（`www/`）", "macos": " macOS 版（`ibisOffice.app`）", "linux": " Linux 版（AppImage）"}[build]
     md = [f"# サードパーティのライセンス（{label}）",
           "",
@@ -288,6 +291,12 @@ def write(build):
           "```text", vc_notice, "```",
           "",
           *[line for name, text in vc_licenses for line in (f"#### {name}", "", "```text", text, "```", "")],
+          "### Natural Earth v5.1.1",
+          "",
+          "地図グラフの境界データ（世界 242 国・地域および日本 47 都道府県）は、Natural Earth v5.1.1（https://www.naturalearthdata.com/、Public Domain）から GADM 由来列を除外し、ポリゴン座標と標準識別子・名称のみを簡略化・圧縮して同梱しています（`crates/ibis-doc-model/data/geo/`）。",
+          "",
+          "```text", ne_license, "```",
+          "",
           "### Compact ICC Profiles（sRGB-v4.icc）",
           "",
           "PDF/A の出力の意図の sRGB のプロファイルは、krilla 0.8.2 が同梱する https://github.com/saucecontrol/Compact-ICC-Profiles の sRGB-v4.icc を改変せずに使っています。CC0 1.0 Universal（著作権を放棄したもの）。",

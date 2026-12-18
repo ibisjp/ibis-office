@@ -46,7 +46,7 @@ pub struct DocxInkState {
     /// 選択中のペン種別（ペン・鉛筆・蛍光ペン・消しゴム・選択）。
     pub pen: PenKind,
     /// ペンの色。
-    pub(crate) color: Rgb,
+    pub color: Rgb,
     /// インク効果（虹・銀河・溶岩・海・ローズゴールド・金・銀・銅）。
     pub(crate) effect: Option<InkEffect>,
     /// ペンの太さ（pt）。
@@ -1271,7 +1271,7 @@ impl BaseEditor {
         let selected_count=self.target_docx_ink_positions().len();
         let tr=crate::shell::i18n::text;
         let tools=[("docx-ink-off","xlsx.ink.off",PenKind::Select,false),("docx-ink-pen","docx.ink.pen",PenKind::Pen,false),("docx-ink-pencil","docx.ink.pencil",PenKind::Pencil,false),("docx-ink-highlighter","docx.ink.highlighter",PenKind::Highlighter,false),("docx-ink-eraser","docx.ink.eraser",PenKind::Eraser,false),("docx-ink-lasso","docx.ink.lasso",PenKind::Select,true)].into_iter().map(|(id,label,kind,lasso)|InkChoice::new(id,tr(label),ink.pen==kind&&(kind!=PenKind::Select||ink.lasso_mode==lasso),move|e,_,cx|e.set_docx_ink_tool(kind,lasso,cx))).collect();
-        let widths=INK_WIDTHS.into_iter().enumerate().map(|(i,width)|InkChoice::new(("docx-ink-width",i),format!("{width} pt"),(ink.width-width).abs()<0.01,move|e,_,cx|e.set_docx_ink_width(width,cx)).points(width)).collect();
+        let widths=INK_WIDTHS.into_iter().enumerate().map(|(i,width)|InkChoice::new(("docx-ink-width",i),crate::shell::chrome::number_text(format!("{width} pt")),(ink.width-width).abs()<0.01,move|e,_,cx|e.set_docx_ink_width(width,cx)).points(width)).collect();
         let mut effects=vec![InkChoice::new("docx-ink-eff-none",tr("docx.ink.effect.none"),ink.effect.is_none(),|e,_,cx|e.set_docx_ink_effect(None,cx))];
         effects.extend(InkEffect::ALL.into_iter().map(|effect|InkChoice::new(effect.id(),tr(effect.label_key()),ink.effect==Some(effect),move|e,_,cx|e.set_docx_ink_effect(Some(effect),cx)).texture(crate::shell::ink_panel::InkTexture::Gradient(effect.stops().iter().map(|s|(s.position,s.color.rgb.0)).collect()))));
         let options=InkSection{title:None,rows:vec![

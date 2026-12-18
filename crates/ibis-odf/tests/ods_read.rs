@@ -93,15 +93,40 @@ fn a_picture_survives_the_ods_round_trip() {
         std::fs::write(std::path::Path::new(&dir).join("pictures_written.ods"), &ods).unwrap();
     }
     let again = ibis_odf::read(&ods).unwrap();
-    let pictures = |p: &ibis_doc_model::Presentation| -> Vec<(usize, ibis_doc_model::EmuRect)> {
-        p.slides.iter().enumerate().flat_map(|(i, s)| s.shapes.iter().filter(|sh| matches!(sh.kind, ibis_doc_model::ShapeKind::Picture(_))).map(move |sh| (i, sh.frame))).collect()
+    // Where a picture is: across in EMU, down as the row it begins and ends in and how far into it. The rows of this workbook are as high as their text, and are written so
+    // (#249 T03): their heights are measured again on opening, and the picture goes with its cells, as in Excel.
+    // (The sheet, across, and of its top and its bottom: the row, how far into it, how high the row is.)
+    type Place = (usize, (i64, i64), [(usize, i64, i64); 2]);
+    let pictures = |p: &ibis_doc_model::Presentation| -> Vec<Place> {
+        let mut out = Vec::new();
+        for (i, slide) in p.slides.iter().enumerate() {
+            let sheet = ibis_doc_model::sheet_calc::sheet_of_slide(slide).unwrap();
+            let in_row = |y: i64| {
+                let height = |row: usize| sheet.rows.get(row).copied().unwrap_or(sheet.default_row);
+                let (mut row, mut left) = (0, y);
+                while left > height(row) {
+                    left -= height(row);
+                    row += 1;
+                }
+                (row, left, height(row))
+            };
+            for shape in slide.shapes.iter().filter(|sh| matches!(sh.kind, ibis_doc_model::ShapeKind::Picture(_))) {
+                out.push((i, (shape.frame.x, shape.frame.width), [in_row(shape.frame.y), in_row(shape.frame.y + shape.frame.height)]));
+            }
+        }
+        out
     };
     let (a, b) = (pictures(&first), pictures(&again));
     assert_eq!(a.len(), 1);
     assert_eq!(a.len(), b.len(), "{a:?} / {b:?}");
     assert_eq!(a[0].0, b[0].0);
-    for (x, y) in [(a[0].1.x, b[0].1.x), (a[0].1.y, b[0].1.y), (a[0].1.width, b[0].1.width), (a[0].1.height, b[0].1.height)] {
+    for (x, y) in [(a[0].1.0, b[0].1.0), (a[0].1.1, b[0].1.1)] {
         assert!((x - y).abs() < 2_000, "{a:?} / {b:?}");
+    }
+    for ((row, into, _), (row_again, into_again, height)) in a[0].2.into_iter().zip(b[0].2) {
+        assert_eq!(row, row_again, "{a:?} / {b:?}");
+        // In a row lower now than the place in it, the edge is at the row's end.
+        assert!((into.min(height) - into_again).abs() < 2_000, "{a:?} / {b:?}");
     }
 }
 

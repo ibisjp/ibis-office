@@ -98,6 +98,7 @@ impl BaseEditor {
                 .when(disabled, |d| d.opacity(0.5))
                 .cursor_pointer()
                 .hover(|s| s.bg(crate::shell::palette::shade(0.0, 0.04)))
+                // iconbtn-ok: titlebar slideshow compact button with custom borderless chrome
                 .child(icon("play_arrow", 18.0, rgb(ICON).into()))
                 .when(!disabled, |d| d.on_click(listener(editor, &start)))
                 .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(crate::shell::i18n::text("_shell.play-from-current-slide")).build(window, cx))
@@ -129,6 +130,7 @@ impl BaseEditor {
                     .font_weight(FontWeight::MEDIUM)
                     .cursor_pointer()
                     .hover(|s| s.bg(crate::shell::palette::shade(0.0, 0.04)))
+                    // iconbtn-ok: labeled split pill slideshow button (icon + text)
                     .child(icon("slideshow", 18.0, rgb(ICON).into()))
                     .child(crate::shell::i18n::text("_shell.slide-show"))
                     .when(!disabled, |d| d.on_click(listener(editor, &start)))

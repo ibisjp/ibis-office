@@ -135,9 +135,12 @@ impl BaseEditor {
         if let Some(error) = error {
             body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error));
         }
-        let panel_actions = crate::shell::chrome::action_bar()
-                .action(crate::shell::chrome::ActionDefinition::new("pptx-cell-size-apply", t("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_cell_size_panel(w, cx))))
-                .action(crate::shell::chrome::ActionDefinition::new("pptx-cell-size-cancel", t("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_cell_size_panel(w, cx))));
+        let panel_actions = crate::shell::chrome::ActionBar::ok_cancel(
+            "pptx-cell-size",
+            cx.listener(|e, _, w, cx| e.apply_cell_size_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_cell_size_panel(w, cx)),
+        )
+        .ok_id("pptx-cell-size-apply");
         Some(SidebarPanel::with_footer(t("pptx.cell-size-panel.cell-size"), body.into_any_element(), panel_actions))
     }
 }

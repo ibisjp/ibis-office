@@ -1,4 +1,4 @@
-<p align="center"><a href="README-id.md">Indonesia</a> | <a href="README-de.md">Deutsch</a> | <a href="../README.md">English</a> | <a href="README-es.md">Español</a> | <a href="README-fr.md">Français</a> | <a href="README-it.md">Italiano</a> | <a href="README-nl.md">Nederlands</a> | <a href="README-pt.md">Português</a> | <a href="README-ru.md">Pусский</a> | <a href="README-vi.md">Tiếng Việt</a> | <a href="README-tr.md">Türkçe</a> | <a href="README-he.md">עברית</a> | <b>العربية</b> | <a href="README-hi.md">हिन्दी</a> | <a href="README-th.md">ภาษาไทย</a> | <a href="README-ja.md">日本語</a> | <a href="README-zh-CN.md">简体中文</a> | <a href="README-zh-Hant.md">繁體中文</a> | <a href="README-ko.md">한국어</a></p>
+<p align="center"><a href="README-id.md">Indonesia</a> | <a href="README-de.md">Deutsch</a> | <a href="../README.md">English</a> | <a href="README-es.md">Español</a> | <a href="README-fr.md">Français</a> | <a href="README-it.md">Italiano</a> | <a href="README-nl.md">Nederlands</a> | <a href="README-pl.md">Polski</a> | <a href="README-pt.md">Português</a> | <a href="README-ru.md">Pусский</a> | <a href="README-vi.md">Tiếng Việt</a> | <a href="README-tr.md">Türkçe</a> | <a href="README-he.md">עברית</a> | <b>العربية</b> | <a href="README-hi.md">हिन्दी</a> | <a href="README-th.md">ภาษาไทย</a> | <a href="README-ja.md">日本語</a> | <a href="README-zh-CN.md">简体中文</a> | <a href="README-zh-Hant.md">繁體中文</a> | <a href="README-ko.md">한국어</a></p>
 
 <div dir="rtl">
 
@@ -30,33 +30,33 @@ ibisOffice حزمة مكتبية لعرض مستندات Word وExcel وPowerPoi
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
         <img src="../asset/download-windows.svg" alt="تنزيل لنظام Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip"><code>ibisOffice-0.8.12-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64 بت)</small><br>
       <small>ARM64: انظر الرابط أدناه</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
         <img src="../asset/download-mac.svg" alt="تنزيل لنظام Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip"><code>ibisOffice-0.8.12-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
       <small>macOS 11 أو أحدث (شرائح Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="تنزيل لنظام Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage"><code>ibisOffice-0.8.12-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: نزّل `ibisOffice-0.8.12-Windows.zip` وفك ضغطه، ثم شغّل `ibisOffice.exe` الموجود في المجلد `ibisOffice`. على حاسوب Windows بمعالج ARM (Snapdragon وغيره)، استخدم بالطريقة نفسها [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
-- **macOS**: نزّل `ibisOffice-0.8.12-macOS.zip` وفك ضغطه، ثم انقل `ibisOffice.app` إلى مجلد التطبيقات Applications.
-- **Linux**: نزّل `ibisOffice-0.8.12-Linux.AppImage`، واسمح له بالتشغيل كبرنامج (`chmod +x`)، ثم انقر نقرًا مزدوجًا. يعمل على توزيعات Linux المكتبية الرئيسية (glibc 2.31 أو أحدث: Ubuntu وDebian وFedora وArch Linux وغيرها). لا يحتاج إلى تثبيت أو إلى FUSE.
+- **Windows**: نزّل `ibisOffice-0.8.13-Windows.zip` وفك ضغطه، ثم شغّل `ibisOffice.exe` الموجود في المجلد `ibisOffice`. على حاسوب Windows بمعالج ARM (Snapdragon وغيره)، استخدم بالطريقة نفسها [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
+- **macOS**: نزّل `ibisOffice-0.8.13-macOS.zip` وفك ضغطه، ثم انقل `ibisOffice.app` إلى مجلد التطبيقات Applications.
+- **Linux**: نزّل `ibisOffice-0.8.13-Linux.AppImage`، واسمح له بالتشغيل كبرنامج (`chmod +x`)، ثم انقر نقرًا مزدوجًا. يعمل على توزيعات Linux المكتبية الرئيسية (glibc 2.31 أو أحدث: Ubuntu وDebian وFedora وArch Linux وغيرها). لا يحتاج إلى تثبيت أو إلى FUSE.
   على NixOS، انظر [ibisOffice على NixOS](nixos.md) (بالإنجليزية فقط).
 - **جرّب نسخة الويب**: افتح [الملعب التجريبي](https://ibisjp.github.io/ibis-office/) في متصفحك — دون تثبيت (يلزم متصفح يدعم WebGPU). افتح مستندات Word وExcel وPowerPoint النموذجية وجرّبها فورًا.
 - **سجل التغييرات**: راجع [CHANGELOG.md](../CHANGELOG.md) للاطلاع على ملاحظات الإصدارات والتحديثات الأخيرة.
@@ -193,7 +193,7 @@ npm install @ibisjp/ibis-office
 
 تحتوي الحزمة [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) على المحرر والمحمِّل الذي تستورده صفحتك. يقوم `npx ibis-office-copy public/ibisoffice` بنسخ المحرر إلى المجلد الذي يقدمه خادمك، ويحصل `npm update` على الإصدار التالي. وإن لم تستخدم npm، فاستخدم الأرشيف أدناه.
 
-نسخة المتصفح مجموعة من الملفات الثابتة. نزّل [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) (نسخة المتصفح من [v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12))، وتحقق منه بواسطة [SHA-256 الخاص به](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256)، وضعه على خادم الويب الخاص بك. تحمّله صفحتك في `iframe` وتمنح ibisOffice عددًا من الدوال (عرض الملفات وفتحها وحفظها)؛ ويحتفظ نظامك بالملفات وتسجيل الدخول والصلاحيات، ويعمل المحرر في متصفح الزائر.
+نسخة المتصفح مجموعة من الملفات الثابتة. نزّل [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) (نسخة المتصفح من [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13))، وتحقق منه بواسطة [SHA-256 الخاص به](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256)، وضعه على خادم الويب الخاص بك. تحمّله صفحتك في `iframe` وتمنح ibisOffice عددًا من الدوال (عرض الملفات وفتحها وحفظها)؛ ويحتفظ نظامك بالملفات وتسجيل الدخول والصلاحيات، ويعمل المحرر في متصفح الزائر.
 
 يحتوي [تضمين نسخة المتصفح](web-embedding.md) على التنزيل والتحقق، والإعداد الأدنى (أين تضع الملفات، وإعدادات الخادم، وأصغر صفحة تفتح مستندًا)، وكل الخيارات والدوال والأحداث (بالإنجليزية فقط).
 

@@ -1708,6 +1708,7 @@ xlsx.solver.goal-value	Nilai Dari
 xlsx.solver.variables	Dengan Mengubah Sel Variabel
 xlsx.solver.constraints	Dengan Kendala
 xlsx.solver.cell-reference	Rujukan Sel
+xlsx.solver.relation	Hubungan
 xlsx.solver.constraint-value	Kendala (angka atau sel)
 xlsx.solver.add	Tambah
 xlsx.solver.change	Ubah
@@ -2451,6 +2452,7 @@ _xlsx.col-headers-enabled	Judul kolom diaktifkan
 _xlsx.col-headers-disabled	Judul kolom dinonaktifkan
 _xlsx.pivot-style-applied	Gaya PivotTable "{style}" diterapkan
 _xlsx.cannot-use-on-multiple-selections	Perintah itu tidak dapat digunakan pada beberapa pilihan
+xlsx.selection.overlapping	Perintah itu tidak dapat digunakan pada pilihan yang tumpang tindih
 xlsx.match-entire-cell	Cocokkan seluruh isi sel
 xlsx.find-all	Temukan Semua
 _xlsx.find-matches-count#other	{n} sel ditemukan
@@ -3203,11 +3205,11 @@ xlsx.verifiable-credential.import-unverified	Impor meskipun tidak terverifikasi
 xlsx.verifiable-credential.imported	Diimpor ke lembar.
 xlsx.verifiable-credential.failure.no-issuer-key	Tidak ada kunci publik penerbit, jadi tanda tangan tidak diperiksa.
 xlsx.verifiable-credential.failure.issuer-signature	Tanda tangan penerbit tidak cocok.
-xlsx.verifiable-credential.failure.hash-algorithm	Algoritma hash (_sd_alg) tidak didukung.
+xlsx.verifiable-credential.failure.hash-algorithm	Algoritma hash tidak didukung.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	Ada pengungkapan yang tidak dirujuk oleh konten bertanda tangan.
 xlsx.verifiable-credential.failure.repeated-disclosure	Ada pengungkapan yang muncul dua kali.
-xlsx.verifiable-credential.failure.expired	Sudah kedaluwarsa (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Belum berlaku (nbf).
+xlsx.verifiable-credential.failure.expired	Sudah kedaluwarsa.
+xlsx.verifiable-credential.failure.not-yet-valid	Belum berlaku.
 xlsx.verifiable-credential.failure.key-binding-missing	Tanda tangan pemegang (Key Binding JWT) tidak ada.
 xlsx.verifiable-credential.failure.key-binding-form	Tanda tangan pemegang (Key Binding JWT) salah bentuk.
 xlsx.verifiable-credential.failure.key-binding-signature	Tanda tangan pemegang (Key Binding JWT) tidak cocok dengan kunci di cnf.
@@ -3215,6 +3217,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	Tanda tangan pemegang bukan 
 xlsx.verifiable-credential.failure.audience	Audiens (aud) berbeda.
 xlsx.verifiable-credential.failure.nonce	Nonce berbeda.
 xlsx.verifiable-credential.failure.digests	Hash item mdoc tidak cocok.
+xlsx.verifiable-credential.failure.validity-form	Masa berlakunya tidak dapat dibaca.
+xlsx.verifiable-credential.failure.document-type	Jenis dokumen (docType) bukan yang ditandatangani.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Klaim (PID)
 xlsx.verifiable-credential.template.header-element	Elemen (ISO 18013-5)
@@ -3247,3 +3251,10 @@ xlsx.verifiable-credential.template.sample-authority	Komisi Keamanan Publik Toky
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Masukkan angka 0 atau lebih untuk margin.
 xlsx.cell.calculating	Menghitung…
+xlsx.verifiable-credential.delete-key-confirm	Hapus kunci ini? Tindakan ini tidak dapat dibatalkan.
+xlsx.verifiable-credential.claims-truncated	Menampilkan {shown} dari {total} klaim (sisanya di lembar/permintaan).
+xlsx.ods-unkept.sparklines	sparkline
+xlsx.ods-unkept.pivot-tables	PivotTable
+xlsx.xls-unkept.cells-out-of-range	sel melebihi 65.536 baris atau 256 kolom
+xlsx.xls-unkept.sparklines	sparkline
+xlsx.xls-unkept.tables	tabel

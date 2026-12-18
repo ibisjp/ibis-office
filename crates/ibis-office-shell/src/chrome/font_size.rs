@@ -37,11 +37,11 @@ impl FontSizeTarget {
 
 /// The candidates of `all` whose label holds `query` while filtering (all of them when it is empty or not filtering).
 pub fn font_size_candidates_matching(all: &[f32], query: &str, filtering: bool) -> Vec<f32> {
-    let q = query.trim().to_lowercase();
+    let q = super::half_width_number(query).to_lowercase();
     if !filtering || q.is_empty() {
         return all.to_vec();
     }
-    all.iter().copied().filter(|&pt| font_size_candidate_label(pt).to_lowercase().contains(&q)).collect()
+    all.iter().copied().filter(|&pt| super::half_width_number(&font_size_candidate_label(pt)).contains(&q)).collect()
 }
 
 /// A size control's field: the text typed in it, and whether it was typed in since it showed the value.
@@ -61,14 +61,31 @@ impl FontSizeEdit {
             InputEvent::Change if input.read(cx).focus_handle(cx).is_focused(w) => marked.set(true),
             InputEvent::PressEnter { .. } => commit_font_size(e, target, w, cx),
             InputEvent::Blur => {
-                if target.in_dialog {
-                    apply_typed_font_size(e, target, w, cx);
+                if !crate::text_field_registry::was_just_blurred(input.entity_id(), cx) {
+                    if target.in_dialog {
+                        apply_typed_font_size(e, target, w, cx);
+                    }
+                    marked.set(false);
+                    cx.notify();
                 }
-                marked.set(false);
-                cx.notify();
             }
             _ => {}
         });
+        if target.in_dialog {
+            let editor_weak = cx.weak_entity();
+            let marked_sync = dirty.clone();
+            crate::text_field_registry::register_commit(
+                input.entity_id(),
+                Rc::new(move |w, cx| {
+                    let _ = editor_weak.update(cx, |e, cx| {
+                        apply_typed_font_size(e, target, w, cx);
+                        marked_sync.set(false);
+                        cx.notify();
+                    });
+                }),
+                cx,
+            );
+        }
         Self { input, dirty, _subscription: subscription }
     }
 }
@@ -139,11 +156,15 @@ impl RenderOnce for FontSizeControl {
         let target = self.target;
         let owner = editor.upgrade().expect("font size owner");
         let Some(input) = (target.edit)(owner.read(cx)).map(|f| f.input.clone()) else { return div().into_any_element() };
-        if !input.read(cx).focus_handle(cx).is_focused(window)
-            && input.read(cx).value().as_str() != current_text.as_ref()
-        {
-            input.update(cx, |i, cx| i.set_value(current_text.clone(), window, cx));
+        let given = window.use_keyed_state(SharedString::from(format!("{}-given", target.id)), cx, |_, _| current_text.clone());
+        let doc_changed = *given.read(cx) != current_text;
+        if doc_changed {
+            given.update(cx, |g, _| *g = current_text.clone());
         }
+        if enabled && target.in_dialog {
+            crate::text_field_registry::note(&input, crate::keyboard_kind::InputKind::Decimal, window, cx);
+        }
+        crate::text_field_registry::sync_input_value(&input, current_text.clone(), doc_changed, window, cx);
         let editor_click = editor.clone();
         let init_val_btn = init_val.clone();
         let popup: Option<StepperPopup> = enabled.then(|| {
@@ -388,11 +409,46 @@ impl RenderOnce for FontSizeControl {
         let (minus, plus) = (smaller.clone(), larger.clone());
         let mut stepper = bound_number_stepper(target.id, &input, editor).disabled(!enabled)
             .value_width(px(48.))
+            .aria_label(crate::i18n::text("toolbar.customize.font-size"))
             .tooltips(crate::i18n::text("_shell.decrease-font-size"), crate::i18n::text("_shell.increase-font-size"))
-            .on_step(minus, plus)
-            .on_commit(Rc::new(move |e, w, cx| commit_font_size(e, target, w, cx)));
+            .on_step(minus, plus);
         if let Some(popup) = popup { stepper = stepper.popup(popup); }
         let _ = index;
-        stepper.into_any_element()
+        if target.in_dialog || !enabled {
+            return stepper.into_any_element();
+        }
+        commit_on_tab(stepper, target, &input, editor).into_any_element()
     }
+}
+
+/// The toolbar's field under Tab and Shift+Tab: the size typed is applied, as with Enter, and the keyboard goes back to the document. (A dialog's field is committed by
+/// the shared Tab handling when the focus moves on, `text_field_registry::commit_if_focus_left`; the toolbar's drops what was typed when it is left by a press
+/// elsewhere, so it has no such hook, and #406 had made Tab drop it too.)
+fn commit_on_tab(stepper: impl IntoElement, target: FontSizeTarget, input: &Entity<InputState>, editor: &WeakEntity<BaseEditor>) -> impl IntoElement {
+    let commit = {
+        let (input, editor) = (input.clone(), editor.clone());
+        move |w: &mut Window, cx: &mut App| {
+            if !super::is_input_composing(&input, w, cx) {
+                let _ = editor.update(cx, |e, cx| commit_font_size(e, target, w, cx));
+            }
+            cx.stop_propagation();
+        }
+    };
+    let (indent, outdent, key) = (commit.clone(), commit.clone(), commit);
+    div()
+        .flex_none()
+        .capture_action(move |_: &gpui_kit::component::input::IndentInline, w, cx| indent(w, cx))
+        .capture_action(move |_: &gpui_kit::component::input::OutdentInline, w, cx| outdent(w, cx))
+        .capture_key_down({
+            let input = input.clone();
+            move |event: &KeyDownEvent, w, cx| {
+                let m = &event.keystroke.modifiers;
+                // (The list of sizes and the − + are inside too: only the field's own Tab.)
+                if event.keystroke.key == "tab" && !m.control && !m.alt && !m.platform && input.read(cx).focus_handle(cx).is_focused(w) {
+                    key(w, cx);
+                    w.prevent_default();
+                }
+            }
+        })
+        .child(stepper)
 }

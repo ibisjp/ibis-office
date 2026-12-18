@@ -171,6 +171,7 @@ fn n2_new_session() {
 
 /// N3 (R3): a new session in one window leaves the conversation of another window's panel as it was.
 fn n3_per_window() {
+    let _separate = crate::settings::MultipleFilesModeGuard::separate_windows();
     let _probe = buttons::Probe::new();
     let f0 = fake(0);
     let mut s = open_with(&f0);

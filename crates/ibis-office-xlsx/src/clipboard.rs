@@ -490,6 +490,7 @@ impl BaseEditor {
             let xml = super::clipboard_xmlss::write(&external, &merges);
             // Windows: the text, the HTML and the XML in one opening of the clipboard (written one after the other, the
             // later ones were lost and only the text stayed, #187).
+            crate::native_shape_clipboard::clear_simulated();
             if !crate::native_shape_clipboard::write_cells(&clip.text, &html, xml.as_deref()) {
                 if cfg!(windows) {
                     cx.write_to_clipboard(ClipboardItem::new_string(clip.text.clone()));
@@ -508,6 +509,7 @@ impl BaseEditor {
             SHARED_CLIP.with(|c| *c.borrow_mut() = Some((owner, clip.clone())));
             state.clip = Some(clip);
             state.copy_outline = true;
+            self.clear_sheet_shape_copy();
             cx.notify();
         } else if cfg!(windows) {
             cx.write_to_clipboard(ClipboardItem::new_string(text));
@@ -965,7 +967,8 @@ impl BaseEditor {
         // 限られたグリッド表示 (#273): a paste larger than the grid makes it larger, in the paste's own undo step.
         self.grid_for_paste(&mut commands);
         let undo_before = self.document.undo_len();
-        if let Err(err) = self.document.execute(self.group_commands(commands)) {
+        let grouped = self.group_commands(commands);
+        if let Err(err) = self.document.execute(grouped) {
             log::warn!("paste rejected: {err}");
             self.status = Some(crate::shell::i18n::text("_xlsx.can-t-paste-here").into());
         } else {
@@ -1021,9 +1024,13 @@ impl BaseEditor {
             return;
         }
         self.commit_cell_edit(cx);
-        let Some(range) = self.selected_range() else { return };
+        let ranges = self.selected_ranges();
+        if ranges.is_empty() {
+            return;
+        }
         let slide = self.current_slide;
-        if let Err(err) = self.document.execute(self.group_commands(vec![Command::Sheet(SheetCommand::ClearFormats { sheet: slide, ranges: vec![range] })])) {
+        let grouped = self.group_commands(vec![Command::Sheet(SheetCommand::ClearFormats { sheet: slide, ranges })]);
+        if let Err(err) = self.document.execute(grouped) {
             log::warn!("clearing formats rejected: {err}");
         }
         cx.notify();
@@ -1278,7 +1285,8 @@ impl BaseEditor {
             }
         }
         if !cells.is_empty() {
-            if let Err(err) = self.document.execute(self.group_commands(vec![Command::Sheet(SheetCommand::PasteCells { sheet: slide, cells })])) {
+            let grouped = self.group_commands(vec![Command::Sheet(SheetCommand::PasteCells { sheet: slide, cells })]);
+            if let Err(err) = self.document.execute(grouped) {
                 log::warn!("paste link rejected: {err}");
                 self.status = Some(crate::shell::i18n::text("_xlsx.can-t-paste-here").into());
             }

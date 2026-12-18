@@ -6,4 +6,6 @@
 
 pub mod stencil;
 pub mod editor;
+pub mod picture;
 pub use editor::DiagramFormat;
+pub use ibis_vsdx;

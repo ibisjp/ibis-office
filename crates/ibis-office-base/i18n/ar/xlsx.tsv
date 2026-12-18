@@ -1743,6 +1743,7 @@ xlsx.solver.goal-value	قيمة محددة
 xlsx.solver.variables	بتغيير خلايا المتغيّرات
 xlsx.solver.constraints	مع مراعاة القيود
 xlsx.solver.cell-reference	مرجع الخلية
+xlsx.solver.relation	العلاقة
 xlsx.solver.constraint-value	القيد (رقم أو خلية)
 xlsx.solver.add	إضافة
 xlsx.solver.change	تغيير
@@ -2526,6 +2527,7 @@ _xlsx.col-headers-enabled	تم تفعيل ترويسات الأعمدة
 _xlsx.col-headers-disabled	تم إلغاء تفعيل ترويسات الأعمدة
 _xlsx.pivot-style-applied	تم تطبيق نمط PivotTable "{style}"
 _xlsx.cannot-use-on-multiple-selections	لا يمكن استخدام هذا الأمر مع عدة تحديدات
+xlsx.selection.overlapping	لا يمكن استخدام هذا الأمر مع تحديدات متداخلة
 xlsx.match-entire-cell	مطابقة محتويات الخلية كاملة
 xlsx.find-all	بحث عن الكل
 _xlsx.find-matches-count#zero	تم العثور على {n} خلية
@@ -3348,11 +3350,11 @@ xlsx.verifiable-credential.import-unverified	الاستيراد حتى لو لم
 xlsx.verifiable-credential.imported	تم الاستيراد إلى الورقة.
 xlsx.verifiable-credential.failure.no-issuer-key	لا يوجد مفتاح عام للمُصدِر، لذا لم يُتحقق من التوقيع.
 xlsx.verifiable-credential.failure.issuer-signature	توقيع المُصدِر غير مطابق.
-xlsx.verifiable-credential.failure.hash-algorithm	خوارزمية التجزئة (_sd_alg) غير مدعومة.
+xlsx.verifiable-credential.failure.hash-algorithm	خوارزمية التجزئة غير مدعومة.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	يوجد كشف غير مشار إليه في المحتوى الموقع.
 xlsx.verifiable-credential.failure.repeated-disclosure	يظهر كشف مرتين.
-xlsx.verifiable-credential.failure.expired	انتهت الصلاحية (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	ليس صالحًا بعد (nbf).
+xlsx.verifiable-credential.failure.expired	انتهت الصلاحية.
+xlsx.verifiable-credential.failure.not-yet-valid	ليس صالحًا بعد.
 xlsx.verifiable-credential.failure.key-binding-missing	توقيع الحامل (Key Binding JWT) مفقود.
 xlsx.verifiable-credential.failure.key-binding-form	توقيع الحامل (Key Binding JWT) غير صحيح الصيغة.
 xlsx.verifiable-credential.failure.key-binding-signature	توقيع الحامل (Key Binding JWT) لا يطابق المفتاح في cnf.
@@ -3360,6 +3362,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	توقيع الحامل لي
 xlsx.verifiable-credential.failure.audience	الجمهور (aud) مختلف.
 xlsx.verifiable-credential.failure.nonce	قيمة nonce مختلفة.
 xlsx.verifiable-credential.failure.digests	تجزئات عناصر mdoc غير متطابقة.
+xlsx.verifiable-credential.failure.validity-form	تعذّرت قراءة مدة الصلاحية.
+xlsx.verifiable-credential.failure.document-type	نوع المستند (docType) ليس النوع الموقّع.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	المطالبة (PID)
 xlsx.verifiable-credential.template.header-element	العنصر (ISO 18013-5)
@@ -3392,3 +3396,10 @@ xlsx.verifiable-credential.template.sample-authority	لجنة السلامة ا�
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	أدخل رقمًا يساوي 0 أو أكبر للهوامش.
 xlsx.cell.calculating	جارٍ الحساب…
+xlsx.verifiable-credential.delete-key-confirm	هل تريد حذف هذا المفتاح؟ لا يمكن التراجع عن هذا الإجراء.
+xlsx.verifiable-credential.claims-truncated	عرض {shown} من {total} مطالبة (الباقي من الورقة أو الطلب).
+xlsx.ods-unkept.sparklines	الخطوط المصغّرة
+xlsx.ods-unkept.pivot-tables	الجداول المحورية
+xlsx.xls-unkept.cells-out-of-range	خلايا تتجاوز 65,536 صفاً أو 256 عموداً
+xlsx.xls-unkept.sparklines	الخطوط المصغّرة
+xlsx.xls-unkept.tables	الجداول

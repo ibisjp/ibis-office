@@ -8,8 +8,9 @@ use std::collections::HashMap;
 use ibis_doc_model::{Color, Rgb};
 use roxmltree::Node;
 
-use crate::xml::{attr, child, children, elements};
+use crate::xml::{attr, child, children, drawing_number, drawing_whole, elements};
 
+#[cfg(test)]
 const DRAWING_NS:&str="http://schemas.openxmlformats.org/drawingml/2006/main";
 fn colour_attribute<'a>(node:Node<'a,'_>,name:&str)->Option<&'a str> {
     node.attributes().find(|a|a.namespace().is_none() && a.name()==name).map(|a|a.value())
@@ -29,6 +30,11 @@ pub(crate) struct Theme {
     minor_japanese: Option<String>,
     major_complex: Option<String>,
     minor_complex: Option<String>,
+    /// All `<a:font script="..." typeface="..."/>` entries in `<a:majorFont>` / `<a:minorFont>` (K0192 Phase H5, H5-6).
+    major_script_fonts: HashMap<String, String>,
+    minor_script_fonts: HashMap<String, String>,
+    /// Resolved ISO 15924 script tag for `settings.xml` `<w:themeFontLang w:bidi="..."/>` (e.g. `"Arab"`, `"Hebr"`).
+    bidi_script: Option<String>,
     pub(crate) fmt_scheme_name: Option<String>,
 }
 
@@ -147,6 +153,20 @@ impl Theme {
             self.minor_japanese = japanese("minorFont");
             self.major_complex = typeface("majorFont", "cs");
             self.minor_complex = typeface("minorFont", "cs");
+            let collect_scripts = |group: &str, map: &mut HashMap<String, String>| {
+                if let Some(g) = child(fonts, group) {
+                    for f in children(g, "font") {
+                        if let (Some(script), Some(face)) = (attr(f, "script"), attr(f, "typeface"))
+                            && !script.is_empty()
+                            && !face.is_empty()
+                        {
+                            map.insert(script.to_string(), face.to_string());
+                        }
+                    }
+                }
+            };
+            collect_scripts("majorFont", &mut self.major_script_fonts);
+            collect_scripts("minorFont", &mut self.minor_script_fonts);
         }
         if let Some(fmt) = child(elements, "fmtScheme") {
             self.fmt_scheme_name = attr(fmt, "name").map(str::to_string);
@@ -205,11 +225,94 @@ impl Theme {
         ea.clone().or_else(|| jpan.clone()).or_else(|| self.typeface(if major { "+mj-lt" } else { "+mn-lt" }))
     }
 
-    /// A Word document's theme Complex Script font (`+mj-cs`, `+mn-cs`): the
-    /// `cs` font, else the Latin one.
+    /// Record the document's complex-script theme font language (`settings.xml` `<w:themeFontLang w:bidi="..."/>`)
+    /// so `majorBidi`/`minorBidi` resolve via `<a:font script="..."/>` when `<a:cs typeface=""/>` is empty (K0192 H5-6).
+    pub(crate) fn set_bidi_lang(&mut self, lang: Option<&str>) {
+        self.bidi_script = lang.and_then(bcp47_to_ooxml_script).map(str::to_string);
+    }
+
+    /// A Word document's theme Complex Script font (`majorBidi` / `minorBidi`, K0192 Phase H5 H5-6):
+    /// 1. Explicit non-empty `<a:cs typeface="..."/>`
+    /// 2. `<a:font script="<bidi_script>" typeface="..."/>` matching `<w:themeFontLang w:bidi="..."/>`
+    /// 3. Word's default Complex Script fallback `"Times New Roman"` (never Latin `Cambria`/`Calibri`).
     pub(crate) fn complex_typeface(&self, major: bool) -> Option<String> {
-        let cs = if major { &self.major_complex } else { &self.minor_complex };
-        cs.clone().or_else(|| self.typeface(if major { "+mj-cs" } else { "+mn-cs" }))
+        let (cs, scripts) = if major {
+            (&self.major_complex, &self.major_script_fonts)
+        } else {
+            (&self.minor_complex, &self.minor_script_fonts)
+        };
+        if let Some(face) = cs.as_deref().filter(|t| !t.is_empty()) {
+            return Some(face.to_string());
+        }
+        if let Some(script) = self.bidi_script.as_deref()
+            && let Some(face) = scripts.get(script).filter(|t| !t.is_empty())
+        {
+            return Some(face.clone());
+        }
+        Some("Times New Roman".to_string())
+    }
+}
+
+/// Map a BCP-47 language tag (e.g. `ar-SA`, `he-IL`, `fa-IR`, `th-TH`, `hi-IN`) to the ISO 15924
+/// script code used in DrawingML `<a:font script="..."/>` (ECMA-376 Part 1 §20.1.4.1.16, K0192 H5-6).
+pub(crate) fn bcp47_to_ooxml_script(lang: &str) -> Option<&'static str> {
+    let trimmed = lang.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let mut parts = trimmed.split(['-', '_']);
+    let primary = parts.next()?.to_ascii_lowercase();
+    // Explicit 4-letter ISO 15924 script subtag (e.g. `pa-Arab-PK`, `sr-Cyrl-RS`).
+    if let Some(sub) = parts.next()
+        && sub.len() == 4
+        && sub.bytes().all(|b| b.is_ascii_alphabetic())
+    {
+        return match sub.to_ascii_lowercase().as_str() {
+            "arab" => Some("Arab"),
+            "hebr" => Some("Hebr"),
+            "syrc" => Some("Syrc"),
+            "thaa" => Some("Thaa"),
+            "thai" => Some("Thai"),
+            "deva" => Some("Deva"),
+            "beng" => Some("Beng"),
+            "guru" => Some("Guru"),
+            "gujr" => Some("Gujr"),
+            "orya" => Some("Orya"),
+            "taml" => Some("Taml"),
+            "telu" => Some("Telu"),
+            "knda" => Some("Knda"),
+            "mlym" => Some("Mlym"),
+            "sinh" => Some("Sinh"),
+            "laoo" => Some("Laoo"),
+            "tibt" => Some("Tibt"),
+            "mymr" => Some("Mymr"),
+            "khmr" => Some("Khmr"),
+            "viet" => Some("Viet"),
+            _ => None,
+        };
+    }
+    match primary.as_str() {
+        "ar" | "fa" | "ur" | "ps" | "ku" | "sd" | "ug" | "prs" | "ckb" => Some("Arab"),
+        "he" | "iw" | "yi" => Some("Hebr"),
+        "syr" => Some("Syrc"),
+        "dv" => Some("Thaa"),
+        "th" => Some("Thai"),
+        "hi" | "mr" | "ne" | "sa" | "kok" => Some("Deva"),
+        "bn" | "as" => Some("Beng"),
+        "pa" => Some("Guru"),
+        "gu" => Some("Gujr"),
+        "or" => Some("Orya"),
+        "ta" => Some("Taml"),
+        "te" => Some("Telu"),
+        "kn" => Some("Knda"),
+        "ml" => Some("Mlym"),
+        "si" => Some("Sinh"),
+        "lo" => Some("Laoo"),
+        "bo" | "dz" => Some("Tibt"),
+        "my" => Some("Mymr"),
+        "km" => Some("Khmr"),
+        "vi" => Some("Viet"),
+        _ => None,
     }
 }
 
@@ -319,7 +422,7 @@ impl<'t> Colors<'t> {
     /// Resolve one colour element (`a:srgbClr`, `a:schemeClr`, …) with its
     /// modifiers. `None` if `node` is not a colour element.
     pub(crate) fn resolve(&self, node: Node, placeholder: Option<Color>) -> Option<Color> {
-        if node.tag_name().namespace()!=Some(DRAWING_NS) {return None;}
+        if !crate::package::is_drawing_ns(node.tag_name().namespace()) {return None;}
         let base = match node.tag_name().name() {
             "srgbClr" => Color::opaque(colour_attribute(node, "val").and_then(parse_hex)?),
             "sysClr" => Color::opaque(colour_attribute(node, "lastClr").and_then(parse_hex).unwrap_or(Rgb::BLACK)),
@@ -330,13 +433,13 @@ impl<'t> Colors<'t> {
             "prstClr" => Color::opaque(preset_color(colour_attribute(node, "val")?)),
             "scrgbClr" => {
                 let channel = |name| {
-                    let linear = colour_attribute(node, name).and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0) / 100_000.0;
+                    let linear = colour_attribute(node, name).and_then(drawing_number).unwrap_or(0.0) as f32 / 100_000.0;
                     (linear_to_srgb(linear) * 255.0).round() as u8
                 };
                 Color::opaque(Rgb::from_rgb(channel("r"), channel("g"), channel("b")))
             }
             "hslClr" => {
-                let get = |name| colour_attribute(node, name).and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0);
+                let get = |name| colour_attribute(node, name).and_then(drawing_number).unwrap_or(0.0) as f32;
                 let (r, g, b) = hsl_to_rgb(get("hue") / 21_600_000.0, get("sat") / 100_000.0, get("lum") / 100_000.0);
                 Color::opaque(Rgb::from_rgb(r, g, b))
             }
@@ -351,7 +454,7 @@ impl<'t> Colors<'t> {
                     let mut mods: Vec<ibis_doc_model::ThemeMod> = p.mods().collect();
                     for m in elements(node) {
                         let val = match colour_attribute(m, "val") {
-                            Some(v) => v.parse::<i32>().ok()?,
+                            Some(v) => i32::try_from(drawing_whole(v)?).ok()?,
                             None => 0,
                         };
                         mods.push(ibis_doc_model::ThemeMod::new(m.tag_name().name(), val)?);
@@ -373,11 +476,11 @@ impl<'t> Colors<'t> {
         let via = ibis_doc_model::ThemeSlot::from_name(mapped)?;
         let mut mods = Vec::new();
         for m in elements(node) {
-            if m.tag_name().namespace() != Some(DRAWING_NS) {
+            if !crate::package::is_drawing_ns(m.tag_name().namespace()) {
                 return None;
             }
             let val = match colour_attribute(m, "val") {
-                Some(v) => v.parse::<i32>().ok()?,
+                Some(v) => i32::try_from(drawing_whole(v)?).ok()?,
                 None => 0,
             };
             mods.push(ibis_doc_model::ThemeMod::new(m.tag_name().name(), val)?);
@@ -566,8 +669,8 @@ pub(crate) fn preset_color(name: &str) -> Rgb {
 /// Apply DrawingML colour transforms in document order as PowerPoint does.
 fn apply_modifiers(color: Color, node: Node) -> Color {
     let mods: Vec<(&str, f32)> = elements(node)
-        .filter(|m| m.tag_name().namespace() == Some(DRAWING_NS))
-        .map(|m| (m.tag_name().name(), colour_attribute(m, "val").and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0)))
+        .filter(|m| crate::package::is_drawing_ns(m.tag_name().namespace()))
+        .map(|m| (m.tag_name().name(), colour_attribute(m, "val").and_then(drawing_number).unwrap_or(0.0) as f32))
         .collect();
     ibis_doc_model::apply_color_modifiers(color, &mods)
 }
@@ -687,5 +790,44 @@ mod tests {
         assert_eq!(preset_color("slateGrey"), Rgb(0x708090));
         assert_eq!(preset_color("green"), Rgb(0x008000));
         assert_eq!(preset_color("lime"), Rgb(0x00ff00));
+    }
+
+    #[test]
+    fn complex_typeface_resolves_cs_then_bidi_script_then_times_new_roman() {
+        assert_eq!(bcp47_to_ooxml_script("ar-SA"), Some("Arab"));
+        assert_eq!(bcp47_to_ooxml_script("fa-IR"), Some("Arab"));
+        assert_eq!(bcp47_to_ooxml_script("he-IL"), Some("Hebr"));
+        assert_eq!(bcp47_to_ooxml_script("iw-IL"), Some("Hebr"));
+        assert_eq!(bcp47_to_ooxml_script("th-TH"), Some("Thai"));
+        assert_eq!(bcp47_to_ooxml_script("hi-IN"), Some("Deva"));
+        assert_eq!(bcp47_to_ooxml_script("pa-Arab-PK"), Some("Arab"));
+        assert_eq!(bcp47_to_ooxml_script("en-US"), None);
+
+        let xml = r#"<theme xmlns="http://schemas.openxmlformats.org/drawingml/2006/main"><themeElements><fontScheme name="Office">
+            <majorFont><latin typeface="Cambria"/><ea typeface=""/><cs typeface=""/><font script="Jpan" typeface="MS Gothic"/><font script="Arab" typeface="Times New Roman"/><font script="Hebr" typeface="David"/></majorFont>
+            <minorFont><latin typeface="Calibri"/><ea typeface=""/><cs typeface=""/><font script="Jpan" typeface="Yu Mincho"/><font script="Arab" typeface="Arial"/><font script="Hebr" typeface="David"/></minorFont>
+        </fontScheme></themeElements></theme>"#;
+        let doc = roxmltree::Document::parse(xml).unwrap();
+        let mut theme = Theme::read(doc.root_element());
+        // Without themeFontLang/@w:bidi: falls back to Times New Roman (never Cambria/Calibri).
+        assert_eq!(theme.complex_typeface(true).as_deref(), Some("Times New Roman"));
+        assert_eq!(theme.complex_typeface(false).as_deref(), Some("Times New Roman"));
+        // Jpan east Asian resolution untouched.
+        assert_eq!(theme.east_asian_typeface(true).as_deref(), Some("MS Gothic"));
+        assert_eq!(theme.east_asian_typeface(false).as_deref(), Some("Yu Mincho"));
+        // With ar-SA: picks Arab script fonts.
+        theme.set_bidi_lang(Some("ar-SA"));
+        assert_eq!(theme.complex_typeface(true).as_deref(), Some("Times New Roman"));
+        assert_eq!(theme.complex_typeface(false).as_deref(), Some("Arial"));
+        // With he-IL: picks Hebr script fonts.
+        theme.set_bidi_lang(Some("he-IL"));
+        assert_eq!(theme.complex_typeface(false).as_deref(), Some("David"));
+        // Explicit <a:cs typeface="Tahoma"/> overrides script map.
+        let xml_cs = xml.replace(r#"<cs typeface=""/>"#, r#"<cs typeface="Tahoma"/>"#);
+        let doc_cs = roxmltree::Document::parse(&xml_cs).unwrap();
+        let mut theme_cs = Theme::read(doc_cs.root_element());
+        theme_cs.set_bidi_lang(Some("ar-SA"));
+        assert_eq!(theme_cs.complex_typeface(true).as_deref(), Some("Tahoma"));
+        assert_eq!(theme_cs.complex_typeface(false).as_deref(), Some("Tahoma"));
     }
 }

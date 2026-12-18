@@ -52,12 +52,46 @@ fn to_unicode_maps(pdf: &[u8]) -> Vec<String> {
     maps
 }
 
+/// The `BaseFont` (without the subset's tag) that draws each line of page 1, from the top of the page.
+fn typefaces_of_lines(pdf: &[u8]) -> Vec<String> {
+    use ibis_pdf::cos::CosObj;
+    let mut file = ibis_pdf::PdfContainer::from_bytes(pdf.to_vec()).expect("our PDF opens");
+    let page = ibis_pdf::scene::collect_pages(&mut file).unwrap()[0].object_id;
+    let page = file.resolve(page).unwrap().as_dict().cloned().unwrap();
+    let entry = |file: &mut ibis_pdf::PdfContainer, dict: &ibis_pdf::cos::CosDict, key: &[u8]| file.deref(dict.get(key).unwrap_or(&CosObj::Null)).unwrap();
+    let resources = entry(&mut file, &page, b"Resources").as_dict().cloned().unwrap();
+    let fonts = entry(&mut file, &resources, b"Font").as_dict().cloned().unwrap();
+    let CosObj::Stream { dict, data } = entry(&mut file, &page, b"Contents") else { panic!("the page is one stream") };
+    let content = String::from_utf8_lossy(&file.decode_stream(&dict, &data).unwrap()).into_owned();
+    // krilla writes each run as `BT ... /f0 22.5 Tf 1 0 0 -1 x y Tm [...]TJ ET`: the runs of one `y` are one line.
+    let mut lines: Vec<(String, String)> = Vec::new();
+    for run in content.split("BT ").skip(1) {
+        let (font, rest) = run.split_once('/').unwrap().1.split_once(' ').unwrap();
+        let y = rest.split(" Tm").next().unwrap().rsplit(' ').next().unwrap();
+        let font = entry(&mut file, &fonts, font.as_bytes()).as_dict().cloned().unwrap();
+        let Some(CosObj::Name(name)) = font.get(b"BaseFont") else { panic!("a font has a name") };
+        let name = String::from_utf8_lossy(name).rsplit('+').next().unwrap().to_string();
+        if lines.last().is_none_or(|(at, drawn)| at != y || *drawn != name) {
+            lines.push((y.to_string(), name));
+        }
+    }
+    lines.into_iter().map(|(_, name)| name).collect()
+}
+
 /// T1 (R2): no CMap of the PDF sends a glyph to `<0000>`; T3: the space glyph of every font goes to `<0020>` (the fonts of this document each have one space).
+/// On Windows each line is also in the typeface the rules of stand-ins give (K0275, `typeface_lookup`): the document's own where Windows has it, and 游ゴシック for
+/// ヒラギノ角ゴ, which is then one font of the PDF with the first line's.
 #[test]
 fn issue363_t1_no_to_unicode_sends_a_glyph_to_u0000() {
     let bytes = std::fs::read(export()).unwrap();
+    let typefaces = typefaces_of_lines(&bytes);
+    assert_eq!(typefaces.len(), 4, "a typeface for each of the four lines: {typefaces:?}");
+    if cfg!(windows) {
+        assert_eq!(typefaces, ["YuGothic-Regular", "YuGothic-Regular", "MS-Mincho", "ArialMT"]);
+    }
     let maps = to_unicode_maps(&bytes);
-    assert!(maps.len() >= 4, "a CMap for each of the four typefaces: {}", maps.len());
+    let fonts: std::collections::BTreeSet<&String> = typefaces.iter().collect();
+    assert_eq!(maps.len(), fonts.len(), "a CMap for each of {fonts:?}");
     for (i, map) in maps.iter().enumerate() {
         assert!(!map.contains("> <0000>"), "CMap {i} sends a glyph to U+0000:\n{map}");
         assert!(map.contains("> <0020>"), "CMap {i} has the space (U+0020):\n{map}");

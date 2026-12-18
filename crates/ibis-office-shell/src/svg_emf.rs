@@ -189,8 +189,8 @@ const PRECISION: i32 = 100;
 
 /// The EMF of `svg` (one SVG unit a pixel at 96 dpi), or `None` for an SVG that cannot be read or has no size.
 pub(crate) fn svg_to_emf(svg: &str) -> Option<Vec<u8>> {
-    let mut options = usvg::Options::default();
-    options.fontdb_mut().load_system_fonts();
+    let extra = gpui_kit::registered_svg_fonts();
+    let options = crate::svg_pdf::svg_usvg_options(true, &extra);
     let tree = usvg::Tree::from_str(svg, &options).ok()?;
     let (width, height) = (tree.size().width().ceil() as i32, tree.size().height().ceil() as i32);
     if width < 1 || height < 1 {

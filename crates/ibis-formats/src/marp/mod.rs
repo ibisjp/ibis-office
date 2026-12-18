@@ -8,6 +8,8 @@
 //! as a presentation from the Open dialog, a drop, the recent files, the command line, the MCP server and the Web alike.
 
 pub mod build;
+pub mod handout;
+pub mod loss;
 pub mod parse;
 pub mod themes;
 pub mod write;
@@ -45,7 +47,7 @@ pub fn open(data: &[u8], base_dir: Option<&std::path::Path>) -> Result<Opened, E
     let text = std::str::from_utf8(data).map_err(|_| Error::new("Markdown ファイルが UTF-8 ではありません"))?;
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let mut blank = crate::save::open(crate::new_file::new_presentation()?)?;
-    let mut origin = build::build(text, base_dir, &mut blank.presentation);
+    let mut origin = build::build_with_source(text, base_dir, &mut blank.presentation, Some(&blank.source));
     // The slides are written to a package and read back, so that the deck's file is its own (its theme, slides and pictures parts of it) and a
     // later save writes only what is changed. A new slide of a package takes its layout's background: the slides' own are put back after.
     let backgrounds: Vec<ibis_doc_model::Fill> = blank.presentation.slides.iter().map(|s| s.background.clone()).collect();
@@ -65,6 +67,7 @@ pub fn open(data: &[u8], base_dir: Option<&std::path::Path>) -> Result<Opened, E
         slide.background = background;
         let built = &own.built;
         own.roles = own.roles.iter().filter_map(|(id, role)| built.shapes.iter().position(|s| s.id == *id).and_then(|i| slide.shapes.get(i)).map(|s| (s.id, *role))).collect();
+        own.diagrams = own.diagrams.iter().filter_map(|(id, lang, src)| built.shapes.iter().position(|s| s.id == *id).and_then(|i| slide.shapes.get(i)).map(|s| (s.id, lang.clone(), src.clone()))).collect();
         own.id = slide.id;
         own.built = slide.clone();
     }

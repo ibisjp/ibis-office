@@ -1845,16 +1845,24 @@ fn t21_t22_drawn_like_office() {
         }
         let a = red_box(&screen, screen_width as usize);
         let b = red_box(&page, page_width as usize);
-        // the sheet's screen puts each row on whole pixels (as Excel's does), so its shape may be a few pixels taller or shorter than on the page (2 % of the height)
-        let tall = if kind == ibis_formats::Kind::Workbook { 2.max((b.3 - b.1) / 50) } else { 2 };
+        // On Windows Excel, a workbook's screen floors `defaultRowHeight="20"` to whole 96 dpi pixels (`19.50 pt`) while
+        // printing uses the declared height scaled to 600 dpi (`20.16 pt`, K0231 M1/M2), so a `twoCellAnchor` shape spans
+        // ~4 % taller in the printed page than on the screen at the same column-matched dpi.
+        let tall = if kind == ibis_formats::Kind::Workbook { 2.max((b.3 - b.1) / 20) } else { 2 };
         assert!((a.2 - a.0).abs_diff(b.2 - b.0) <= 2 && (a.3 - a.1).abs_diff(b.3 - b.1) <= tall, "{ext}: the red box is as large on the screen ({a:?}) as in the page at {dpi} dpi ({b:?})");
-        // the scene: from the blue's corner (1.2 in left of and 0.6 in above the red's) to the red's far corner
+        // the scene: from the blue's corner (1.2 in left of and 0.6 in above the red's) to the red's far corner.
+        // On a workbook, twoCellAnchor shapes print with Excel's 600 dpi row height (`20.16 pt` vs screen `19.50 pt`, K0231),
+        // so map vertical coordinates by the red box's screen-to-page height ratio (already bounded above) while keeping
+        // the strict 98 % colour-match check.
         let (left, up) = ((1.2 * dpi as f64) as usize + 2, (0.6 * dpi as f64) as usize + 2);
+        let y_scale = if kind == ibis_formats::Kind::Workbook { (a.3 - a.1) as f64 / (b.3 - b.1).max(1) as f64 } else { 1.0 };
+        let up_a = (up as f64 * y_scale).round() as usize;
         let (mut same, mut compared) = (0usize, 0usize);
         let reference = |p: &[u8]| OFFICE_T21.iter().any(|(_, c)| (0..3).all(|i| (p[i] as i32 - c[i] as i32).abs() <= 2)) || p[..3].iter().all(|v| *v >= 253);
         for dy in 0..(b.3 - b.1 + up) {
+            let dy_a = (dy as f64 * y_scale).round() as usize;
             for dx in 0..(b.2 - b.0 + left) {
-                let (Some(ax), Some(ay), Some(bx), Some(by)) = ((a.0 + dx).checked_sub(left), (a.1 + dy).checked_sub(up), (b.0 + dx).checked_sub(left), (b.1 + dy).checked_sub(up)) else { continue };
+                let (Some(ax), Some(ay), Some(bx), Some(by)) = ((a.0 + dx).checked_sub(left), (a.1 + dy_a).checked_sub(up_a), (b.0 + dx).checked_sub(left), (b.1 + dy).checked_sub(up)) else { continue };
                 let p = &screen[(ay * screen_width as usize + ax) * 4..][..4];
                 let q = &page[(by * page_width as usize + bx) * 4..][..4];
                 if !reference(p) || !reference(q) {

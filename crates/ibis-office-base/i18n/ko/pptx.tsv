@@ -446,7 +446,6 @@ pptx.chart-actions	차트 데이터 입력
 pptx.chart.apply	적용
 pptx.chart.cancel	취소
 pptx.chart.data	데이터 편집…
-pptx.chart.data-quick	데이터 편집(빠르게)…
 pptx.insert-chart.column	묶은 세로 막대형
 pptx.insert-chart.stacked-column	누적 세로 막대형
 pptx.insert-chart.percent-stacked-column	100% 누적 세로 막대형
@@ -1604,16 +1603,6 @@ pptx.notes-header-footer	노트 머리글 및 바닥글…
 pptx.notes-marks-panel.notes-header-footer	노트 머리글 및 바닥글
 pptx.edit-points	꼭짓점 편집
 pptx.picture.compress	그림 압축…
-pptx.compress.compression-options	압축 옵션
-pptx.compress.delete-cropped-areas-pictures	그림의 자른 영역 삭제
-pptx.compress.apply-only-selected-pictures	선택한 그림에만 적용
-pptx.compress.resolution	해상도
-pptx.compress.print-220-ppi	인쇄(220ppi)
-pptx.compress.web-150-ppi	웹(150ppi)
-pptx.compress.e-mail-96-ppi	이메일(96ppi)
-pptx.compress.compress-pictures	그림 압축
-pptx.compress.no-pictures-can-made-smaller	더 작게 만들 수 있는 그림이 없습니다
-pptx.compress.compressed-n-picture-s-before#other	그림 {n}개를 압축했습니다({before}KB → {after}KB)
 transition.morph	모프
 transition.dir.by-object	개체
 transition.dir.by-word	단어
@@ -2689,6 +2678,7 @@ pptx.sidebar.text-fill	텍스트 채우기
 shape.effects.panel-title	도형 서식
 shape.effects.text	텍스트
 pptx.export-html	웹 페이지(.html)
+pptx.export-handout-docx	유인물(.docx)
 pptx.html-label-chart	차트
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	그림
@@ -2711,3 +2701,5 @@ pptx.marp-theme	Marp 테마…
 pptx.marp-theme.title	Marp 테마
 pptx.marp-theme.theme	테마
 pptx.marp-theme.custom	(사용자 지정 색)
+pptx.odp-unkept.transitions	일부 슬라이드 전환
+pptx.odp-unkept.comments	메모

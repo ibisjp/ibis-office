@@ -42,14 +42,13 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::scenario_start_b_the_next_scenario_starts_with_it_off", starts_with_limited_grid_off as fn()),
         ("shell::b3_14_06_a_low_window_has_the_dialog_above_the_keyboard", low_window_dialog as fn()),
     ]);
+    #[cfg(feature = "momentum-tuning")]
+    v.push(("shell::aquos_rubber_band_setting_reaches_the_stretch_of_a_documents_page", rubber_band_setting_reaches_the_page));
     v
 }
 
-/// Reproductions of faults found and not yet mended (they fail now; each is taken out of here when its fault is mended).
+/// Reproductions of faults found and not yet mended (K0156 moved the AQUOS rubber-band test into `all()`).
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    #[cfg(feature = "momentum-tuning")]
-    return vec![("shell::aquos_rubber_band_setting_reaches_the_stretch_of_a_documents_page", rubber_band_setting_reaches_the_page)];
-    #[cfg(not(feature = "momentum-tuning"))]
     Vec::new()
 }
 
@@ -745,6 +744,15 @@ fn renamed() {
             assert!(now.chars().count() * 2 <= english * 3, "B3-12-02 {lang} {key}: at most 1.5 times the English name's letters ({now:?} against {english})");
         }
     }
+    // #437: Polish and any language added after B3-12 also keep concise `settings.qat` / `settings.qat.customize` labels (<= 1.5x English).
+    for lang in crate::shell::i18n::Language::ALL.iter().map(|l| l.code()) {
+        for key in ["settings.qat", "settings.qat.customize"] {
+            let now = value(lang, key);
+            assert!(!now.trim().is_empty(), "B3-12-02 {lang} {key}: non-empty");
+            let english = value("en", key).chars().count();
+            assert!(now.chars().count() * 2 <= english * 3, "B3-12-02 {lang} {key}: at most 1.5 times the English name's letters ({now:?} against {english})");
+        }
+    }
     // B3-12-03: no table of the words of the UI has an old name left (the 19 languages' tables of every file).
     let mut left = Vec::new();
     for (lang, was) in old {
@@ -956,11 +964,8 @@ const DESIGN: &[(Design, &[&str])] = &[
     (Design::Free("the start window's rows: the open row's height is fixed by B2-01-06 (44), the tiles are the pages' and the recent files take what is left"), &["start-open", "start-new-docx", "start-new-pptx", "start-new-row", "start-new-vsdx", "start-new-xlsx", "start-recent"]),
 ];
 
-/// Every id drawn now with its height, as (id, height).
-fn drawn_heights(s: &mut Scenario) -> Vec<(String, f32)> {
-    probe::clear();
-    s.update(|_, _, cx| cx.notify());
-    s.settle();
+/// Collect every id currently recorded in `probe` with its height, recording widget kinds.
+fn collect_probe_heights() -> Vec<(String, f32)> {
     probe::all()
         .into_iter()
         .filter_map(|id| {
@@ -973,6 +978,14 @@ fn drawn_heights(s: &mut Scenario) -> Vec<(String, f32)> {
             Some((id, h))
         })
         .collect()
+}
+
+/// Every id drawn now with its height, as (id, height).
+fn drawn_heights(s: &mut Scenario) -> Vec<(String, f32)> {
+    probe::clear();
+    s.update_without_settle(|_, _, cx| cx.notify());
+    s.draw_once();
+    collect_probe_heights()
 }
 
 thread_local! {
@@ -1014,35 +1027,37 @@ fn by_widget(kind: &str, height: f32) -> Result<(), String> {
 /// not corrected yet.
 const DEVIATIONS: &[(&str, &[f32], &str)] = &[];
 
-/// The screens of one window (the three formats' own, the settings window's pages, a dialog, the start window) at `width` with fingers, as (label, drawn ids with heights).
-fn screens(width: f32) -> Vec<(String, Vec<(String, f32)>)> {
-    let mut out = Vec::new();
-    for path in KINDS {
+/// The screens of one window (the three formats' own, the settings window's pages, a dialog, the start window) across all `widths` with fingers,
+/// reusing one window per screen kind instead of reopening for each width.
+fn screens_for_widths(widths: &[f32]) -> Vec<(f32, Vec<(String, Vec<(String, f32)>)>)> {
+    let mut by_width: Vec<(f32, Vec<(String, Vec<(String, f32)>)>)> = widths.iter().map(|&w| (w, Vec::new())).collect();
+    for (kind_idx, path) in KINDS.iter().enumerate() {
         let mut s = phone(path);
-        s.size(width, 800.);
-        out.push((path.to_string(), drawn_heights(&mut s)));
+        for (width, out) in &mut by_width {
+            s.size(*width, 800.);
+            out.push(((*path).to_string(), drawn_heights(&mut s)));
+            if kind_idx == 0 {
+                for page in 0..10 {
+                    s.update(move |e, w, cx| e.open_settings(page, w, cx));
+                    out.push((format!("settings page {page}"), drawn_heights(&mut s)));
+                }
+                s.update(|e, w, cx| e.close_dialog(w, cx));
+                s.update(|e, w, cx| e.open_zoom_dialog(w, cx));
+                out.push(("zoom dialog".into(), drawn_heights(&mut s)));
+                s.update(|e, w, cx| e.close_dialog(w, cx));
+            }
+        }
     }
-    let mut s = phone(KINDS[0]);
-    s.size(width, 800.);
-    for page in 0..10 {
-        s.update(move |e, w, cx| e.open_settings(page, w, cx));
-        s.settle();
-        out.push((format!("settings page {page}"), drawn_heights(&mut s)));
-        s.key("escape");
-    }
-    s.update(|e, w, cx| e.open_zoom_dialog(w, cx));
-    s.settle();
-    out.push(("zoom dialog".into(), drawn_heights(&mut s)));
-    drop(s);
     let mut s = Scenario::start_view();
-    s.size(width, 800.);
     s.update(|e, _, cx| {
         e.set_touch_seen(true);
         cx.notify();
     });
-    s.settle();
-    out.push(("start window".into(), drawn_heights(&mut s)));
-    out
+    for (width, out) in &mut by_width {
+        s.size(*width, 800.);
+        out.push(("start window".into(), drawn_heights(&mut s)));
+    }
+    by_width
 }
 
 /// Words of a command's id that end the window or wait on the OS (quitting, a new window, a file window that the platform shows): the command is not run to be measured.
@@ -1061,6 +1076,8 @@ fn command_screens(width: f32, only: Option<&[(String, String)]>) -> (Vec<(Strin
             Some(pairs) => pairs.iter().filter(|(p, _)| p == path).map(|(_, id)| id.clone()).collect(),
             None => s.with(|e, _| e.quick_access_candidates()),
         };
+        let mut before: std::collections::BTreeSet<String> = drawn_heights(&mut s).into_iter().map(|(id, _)| id).collect();
+        let mut refresh_before = false;
         for id in ids {
             if NOT_RUN.iter().any(|word| id.contains(word)) {
                 continue;
@@ -1070,22 +1087,41 @@ fn command_screens(width: f32, only: Option<&[(String, String)]>) -> (Vec<(Strin
                 menus.find_mut(&id).filter(|item| item.enabled()).and_then(|item| item.handler.clone())
             });
             let Some(handler) = handler else { continue };
-            let before: std::collections::BTreeSet<String> = drawn_heights(&mut s).into_iter().map(|(id, _)| id).collect();
+            if refresh_before {
+                before = drawn_heights(&mut s).into_iter().map(|(id, _)| id).collect();
+                refresh_before = false;
+            }
             s.update(|e, w, cx| handler(e, w, cx));
-            s.settle();
             let parts = drawn_heights(&mut s);
-            if parts.iter().any(|(id, _)| !before.contains(id)) {
+            let opened_something = parts.iter().any(|(id, _)| !before.contains(id));
+            let changed_parts = opened_something || parts.len() != before.len();
+            if opened_something {
                 screens.push((format!("{path} command {id}"), parts));
                 opened.push((path.to_string(), id.clone()));
             }
-            // Put away what was opened: a dialog and a panel.
-            s.key("escape");
-            s.update(|e, w, cx| {
-                e.close_dialog(w, cx);
-                e.sidebar_open = false;
-                cx.notify();
-            });
-            s.settle();
+            // Put away what was opened: whenever any new part, dialog, sidebar, menu, mode, or selection appeared,
+            // run Escape + `close_dialog` unconditionally so format-specific panels that do not set `e.dialog.active` are closed too.
+            let needs_close = changed_parts
+                || s.with(|e, _| {
+                    use crate::docx::ext::*;
+                    e.dialog.active
+                        || e.dialog.key.is_some()
+                        || e.open_dialog_primary().is_some()
+                        || e.sidebar_open
+                        || e.open_menu.is_some()
+                        || e.text_editing().is_some()
+                        || e.armed_kind().is_some()
+                        || !e.selected_ids().is_empty()
+                });
+            if needs_close {
+                s.key("escape");
+                s.update(|e, w, cx| {
+                    e.close_dialog(w, cx);
+                    e.sidebar_open = false;
+                    cx.notify();
+                });
+                refresh_before = true;
+            }
         }
     }
     (screens, opened)
@@ -1102,17 +1138,21 @@ fn every_part() {
     // The parts that are not as the design says by what they are (`by_widget`): "name (height): why" and how many times.
     let mut off: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
     let mut seen = 0;
-    // The commands that open a panel or a dialog are found once (at the phone's width) and run again at each width.
-    let (_, opening) = command_screens(402., None);
+    // The commands that open a panel or a dialog are found once (at the phone's width 402), keeping those 402 screens to reuse directly instead of walking 402 a second time.
+    let (mut cmd_402, opening) = command_screens(402., None);
     eprintln!("B3-01-07: {} commands open a panel or a dialog", opening.len());
     assert!(opening.len() > 20, "setup: the commands that open a panel or a dialog were found ({})", opening.len());
+    let widths = [320., 402., 719.];
     for mobile_os in [false, true] {
         let _os = mobile_os.then(crate::shell::mobile_os::ForcedMobileOs::new);
-        for width in [320., 402., 719.] {
-            let mut all_screens = screens(width);
+        for (width, mut all_screens) in screens_for_widths(&widths) {
             // The panels and dialogs do not depend on the OS: walked once, with the computer's.
             if !mobile_os {
-                all_screens.extend(command_screens(width, Some(&opening)).0);
+                if (width - 402.).abs() < 0.1 {
+                    all_screens.append(&mut cmd_402);
+                } else {
+                    all_screens.extend(command_screens(width, Some(&opening)).0);
+                }
             }
             for (label, parts) in all_screens {
                 for (id, height) in parts {
@@ -1273,8 +1313,8 @@ fn page_stretch_for(coefficient: f32) -> f32 {
     shown
 }
 
-/// AQUOS (2026-12-03): the settings window's 'rubber band' number (default 0.55) changes nothing in a document's page: the finger's pull is shown as `TRACKING` of it (`forks/gpui-pre/src/elements/div_bounce.rs`, a
-/// constant 0.55 of its own), not as `scroll_motion::motion_params().rubber_band`, which only `ScrollMotion`'s users (the menus' and lists' stretch) read. With 0.1 the page should show about a tenth.
+/// AQUOS (2026-12-03, fixed in K0156): the settings window's 'rubber band' number (default 0.55) reaches the document's
+/// page (`gpui-base::ScrollBounce` / `div_bounce` both read `scroll_motion::motion_params().rubber_band`). With 0.1 the page shows less than half of 0.55.
 #[cfg(feature = "momentum-tuning")]
 fn rubber_band_setting_reaches_the_page() {
     let _restore = TouchAuto;

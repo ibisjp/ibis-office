@@ -1,0 +1,169 @@
+# Word 365 (16.0.20625) after Fields.Update: the paragraph of the field, its instruction, its result
+[in C:A2]	REF _RefA2	alpha two
+[in C:A2]	REF _RefA2 \n	第2条
+[in C:A2]	REF _RefA2 \r	第2条
+[in C:A2]	REF _RefA2 \w	第2条
+[in C:A2]	REF _RefA2 \n \t	2
+[in C:A2]	REF _RefA2 \r \t	2
+[in C:A2]	REF _RefA2 \w \t	2
+[in C:A2]	REF _RefA2 \n \p	第2条 above
+[in C:A2]	REF _RefA2 \r \p	第2条 above
+[in C:A2]	REF _RefA2 \p	above
+[in C:A2]	REF _RefA2 \n \t \h	2
+[in C:A2]	REF _RefA2 \n \* MERGEFORMAT	第2条
+[in C:B2]	REF _RefB2	beta two
+[in C:B2]	REF _RefB2 \n	2．
+[in C:B2]	REF _RefB2 \r	2．
+[in C:B2]	REF _RefB2 \w	第2条2．
+[in C:B2]	REF _RefB2 \n \t	2
+[in C:B2]	REF _RefB2 \r \t	2
+[in C:B2]	REF _RefB2 \w \t	22
+[in C:B2]	REF _RefB2 \n \p	2． above
+[in C:B2]	REF _RefB2 \r \p	2． above
+[in C:B2]	REF _RefB2 \p	above
+[in C:B2]	REF _RefB2 \n \t \h	2
+[in C:B2]	REF _RefB2 \n \* MERGEFORMAT	2．
+[in C:C2]	REF _RefC2	gamma two
+[in C:C2]	REF _RefC2 \n	（2）
+[in C:C2]	REF _RefC2 \r	（2）
+[in C:C2]	REF _RefC2 \w	第2条2．（2）
+[in C:C2]	REF _RefC2 \n \t	2
+[in C:C2]	REF _RefC2 \r \t	2
+[in C:C2]	REF _RefC2 \w \t	222
+[in C:C2]	REF _RefC2 \n \p	（2） above
+[in C:C2]	REF _RefC2 \r \p	（2） above
+[in C:C2]	REF _RefC2 \p	above
+[in C:C2]	REF _RefC2 \n \t \h	2
+[in C:C2]	REF _RefC2 \n \* MERGEFORMAT	（2）
+[in B:A2]	REF _RefA2	alpha two
+[in B:A2]	REF _RefA2 \n	第2条
+[in B:A2]	REF _RefA2 \r	第2条
+[in B:A2]	REF _RefA2 \w	第2条
+[in B:A2]	REF _RefA2 \n \t	2
+[in B:A2]	REF _RefA2 \r \t	2
+[in B:A2]	REF _RefA2 \w \t	2
+[in B:A2]	REF _RefA2 \n \p	第2条 above
+[in B:A2]	REF _RefA2 \r \p	第2条 above
+[in B:A2]	REF _RefA2 \p	above
+[in B:A2]	REF _RefA2 \n \t \h	2
+[in B:A2]	REF _RefA2 \n \* MERGEFORMAT	第2条
+[in B:B2]	REF _RefB2	beta two
+[in B:B2]	REF _RefB2 \n	2．
+[in B:B2]	REF _RefB2 \r	2．
+[in B:B2]	REF _RefB2 \w	第2条2．
+[in B:B2]	REF _RefB2 \n \t	2
+[in B:B2]	REF _RefB2 \r \t	2
+[in B:B2]	REF _RefB2 \w \t	22
+[in B:B2]	REF _RefB2 \n \p	2． above
+[in B:B2]	REF _RefB2 \r \p	2． above
+[in B:B2]	REF _RefB2 \p	above
+[in B:B2]	REF _RefB2 \n \t \h	2
+[in B:B2]	REF _RefB2 \n \* MERGEFORMAT	2．
+[in B:C2]	REF _RefC2	gamma two
+[in B:C2]	REF _RefC2 \n	（2）
+[in B:C2]	REF _RefC2 \r	2．（2）
+[in B:C2]	REF _RefC2 \w	第2条2．（2）
+[in B:C2]	REF _RefC2 \n \t	2
+[in B:C2]	REF _RefC2 \r \t	22
+[in B:C2]	REF _RefC2 \w \t	222
+[in B:C2]	REF _RefC2 \n \p	（2） above
+[in B:C2]	REF _RefC2 \r \p	2．（2） above
+[in B:C2]	REF _RefC2 \p	above
+[in B:C2]	REF _RefC2 \n \t \h	2
+[in B:C2]	REF _RefC2 \n \* MERGEFORMAT	（2）
+[in B of 3:A2]	REF _RefA2	alpha two
+[in B of 3:A2]	REF _RefA2 \n	第2条
+[in B of 3:A2]	REF _RefA2 \r	第2条
+[in B of 3:A2]	REF _RefA2 \w	第2条
+[in B of 3:A2]	REF _RefA2 \n \t	2
+[in B of 3:A2]	REF _RefA2 \r \t	2
+[in B of 3:A2]	REF _RefA2 \w \t	2
+[in B of 3:A2]	REF _RefA2 \n \p	第2条 above
+[in B of 3:A2]	REF _RefA2 \r \p	第2条 above
+[in B of 3:A2]	REF _RefA2 \p	above
+[in B of 3:A2]	REF _RefA2 \n \t \h	2
+[in B of 3:A2]	REF _RefA2 \n \* MERGEFORMAT	第2条
+[in B of 3:B2]	REF _RefB2	beta two
+[in B of 3:B2]	REF _RefB2 \n	2．
+[in B of 3:B2]	REF _RefB2 \r	第2条2．
+[in B of 3:B2]	REF _RefB2 \w	第2条2．
+[in B of 3:B2]	REF _RefB2 \n \t	2
+[in B of 3:B2]	REF _RefB2 \r \t	22
+[in B of 3:B2]	REF _RefB2 \w \t	22
+[in B of 3:B2]	REF _RefB2 \n \p	2． above
+[in B of 3:B2]	REF _RefB2 \r \p	第2条2． above
+[in B of 3:B2]	REF _RefB2 \p	above
+[in B of 3:B2]	REF _RefB2 \n \t \h	2
+[in B of 3:B2]	REF _RefB2 \n \* MERGEFORMAT	2．
+[in B of 3:C2]	REF _RefC2	gamma two
+[in B of 3:C2]	REF _RefC2 \n	（2）
+[in B of 3:C2]	REF _RefC2 \r	第2条2．（2）
+[in B of 3:C2]	REF _RefC2 \w	第2条2．（2）
+[in B of 3:C2]	REF _RefC2 \n \t	2
+[in B of 3:C2]	REF _RefC2 \r \t	222
+[in B of 3:C2]	REF _RefC2 \w \t	222
+[in B of 3:C2]	REF _RefC2 \n \p	（2） above
+[in B of 3:C2]	REF _RefC2 \r \p	第2条2．（2） above
+[in B of 3:C2]	REF _RefC2 \p	above
+[in B of 3:C2]	REF _RefC2 \n \t \h	2
+[in B of 3:C2]	REF _RefC2 \n \* MERGEFORMAT	（2）
+[plain:A2]	REF _RefA2	alpha two
+[plain:A2]	REF _RefA2 \n	第2条
+[plain:A2]	REF _RefA2 \r	第2条
+[plain:A2]	REF _RefA2 \w	第2条
+[plain:A2]	REF _RefA2 \n \t	2
+[plain:A2]	REF _RefA2 \r \t	2
+[plain:A2]	REF _RefA2 \w \t	2
+[plain:A2]	REF _RefA2 \n \p	第2条 above
+[plain:A2]	REF _RefA2 \r \p	第2条 above
+[plain:A2]	REF _RefA2 \p	above
+[plain:A2]	REF _RefA2 \n \t \h	2
+[plain:A2]	REF _RefA2 \n \* MERGEFORMAT	第2条
+[plain:B2]	REF _RefB2	beta two
+[plain:B2]	REF _RefB2 \n	2．
+[plain:B2]	REF _RefB2 \r	第2条2．
+[plain:B2]	REF _RefB2 \w	第2条2．
+[plain:B2]	REF _RefB2 \n \t	2
+[plain:B2]	REF _RefB2 \r \t	22
+[plain:B2]	REF _RefB2 \w \t	22
+[plain:B2]	REF _RefB2 \n \p	2． above
+[plain:B2]	REF _RefB2 \r \p	第2条2． above
+[plain:B2]	REF _RefB2 \p	above
+[plain:B2]	REF _RefB2 \n \t \h	2
+[plain:B2]	REF _RefB2 \n \* MERGEFORMAT	2．
+[plain:C2]	REF _RefC2	gamma two
+[plain:C2]	REF _RefC2 \n	（2）
+[plain:C2]	REF _RefC2 \r	第2条2．（2）
+[plain:C2]	REF _RefC2 \w	第2条2．（2）
+[plain:C2]	REF _RefC2 \n \t	2
+[plain:C2]	REF _RefC2 \r \t	222
+[plain:C2]	REF _RefC2 \w \t	222
+[plain:C2]	REF _RefC2 \n \p	（2） above
+[plain:C2]	REF _RefC2 \r \p	第2条2．（2） above
+[plain:C2]	REF _RefC2 \p	above
+[plain:C2]	REF _RefC2 \n \t \h	2
+[plain:C2]	REF _RefC2 \n \* MERGEFORMAT	（2）
+[plain:N]	REF _RefN	no number here
+[plain:N]	REF _RefN \n	0
+[plain:N]	REF _RefN \r	0
+[plain:N]	REF _RefN \w	0
+[plain:N]	REF _RefN \n \t	0
+[plain:N]	REF _RefN \r \t	0
+[plain:N]	REF _RefN \w \t	0
+[plain:N]	REF _RefN \n \p	0 above
+[plain:N]	REF _RefN \r \p	0 above
+[plain:N]	REF _RefN \p	above
+[plain:N]	REF _RefN \n \t \h	0
+[plain:N]	REF _RefN \n \* MERGEFORMAT	0
+[missing]	REF _RefZ	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \n	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \r	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \w	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \n \t	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \r \t	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \w \t	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \n \p	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \r \p	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \p	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \n \t \h	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \n \* MERGEFORMAT	エラー! 参照元が見つかりません。

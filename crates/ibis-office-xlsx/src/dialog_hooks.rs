@@ -116,6 +116,7 @@ impl BaseEditor {
             "unhide_window_panel" => { state.panels.unhide_window = None; }
             "move_chart_panel" => { state.panels.move_chart = None; }
             "chart_template_panel" => { state.panels.chart_template = None; }
+            "sheet_alt_text_panel" => { state.panels.alt_text = None; }
             "arrange_windows_panel" => { state.panels.arrange_windows = None; }
             "xlsx_backup_save_settings_panel" => { state.panels.backup_save = None; }
             "xlsx_repair_panel" => { state.panels.repair = None; }

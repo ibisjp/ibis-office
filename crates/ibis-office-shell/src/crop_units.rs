@@ -80,7 +80,7 @@ impl CropUnit {
     pub fn format(self, amount: f64) -> String {
         let text = format!("{:.*}", self.decimals(), amount);
         let text = if text.contains('.') { text.trim_end_matches('0').trim_end_matches('.').to_string() } else { text };
-        if text == "-0" { "0".to_string() } else { text }
+        if text == "-0" { "0".to_string() } else { crate::chrome::number_text(text) }
     }
 }
 

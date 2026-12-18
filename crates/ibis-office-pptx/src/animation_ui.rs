@@ -1063,9 +1063,10 @@ impl BaseEditor {
         let keys: std::rc::Rc<Vec<BoxKey>> = std::rc::Rc::new(box_keys(&slide.animations));
         let editor = cx.entity().downgrade();
 
-        let heading = |id: &'static str| div().text_xs().font_weight(FontWeight::MEDIUM).text_color(rgb(crate::shell::chrome::TEXT_SECONDARY)).child(t(id)).into_any_element();
+        use crate::shell::chrome::virtual_table::{CellTextStyle, TableCell};
+        let heading = |id: &'static str| TableCell::text(t(id)).text_xs().font_weight(FontWeight::MEDIUM).secondary();
         let columns = vec![TableColumn::fixed("order", ORDER_WIDTH), TableColumn::fixed("fx", FX_WIDTH), TableColumn::flex("name"), TableColumn::fixed("timeline", TIMELINE_WIDTH)];
-        let header = vec![heading("pptx.animation.pane.col.order"), div().into_any_element(), heading("pptx.animation.pane.col.effect"), heading("_pptx.timeline")];
+        let header = vec![heading("pptx.animation.pane.col.order"), TableCell::empty(), heading("pptx.animation.pane.col.effect"), heading("_pptx.timeline")];
 
         let build = {
             let (rows, shapes, keys, editor, display) = (rows.clone(), shapes.clone(), keys.clone(), editor.clone(), display.clone());
@@ -1111,6 +1112,7 @@ impl BaseEditor {
                             name = name.child(
                                 div().id(("anim-row-fold", i)).size(px(18.)).flex_none().flex().items_center().justify_center().rounded_full().cursor_pointer()
                                     .hover(|s| s.bg(crate::shell::palette::shade(0.27, 0.08)))
+                                    // iconbtn-ok: inline drag-row fold disclosure requires on_mouse_down stop_propagation
                                     .child(crate::shell::chrome::icon(if expanded { "expand_more" } else { "chevron_right" }, 18., rgb(0x5f6368).into()))
                                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                                     .on_click(move |_, _, cx| {
@@ -1123,11 +1125,21 @@ impl BaseEditor {
                         Kind::Child { .. } => name = name.pl(px(CHILD_INDENT)),
                         Kind::Plain => {}
                     }
-                    let name = name.child(
+                    let name_extra = match kind {
+                        Kind::Parent { .. } => 24.,
+                        Kind::Child { .. } => CHILD_INDENT + 4.,
+                        Kind::Plain => 4.,
+                    };
+                    let title_for_tip = title.clone();
+                    let name_el = name.child(
                         v_flex().flex_1().min_w_0()
                             .child(div().w_full().truncate().text_sm().child(SharedString::from(title)))
                             .child(div().w_full().truncate().text_xs().text_color(rgb(crate::shell::chrome::TEXT_SECONDARY)).child(SharedString::from(r.look.clone()))),
-                    ).into_any_element();
+                    );
+                    let name_cell = TableCell::with_text(name_el, title_for_tip)
+                        .text_sm()
+                        .extra_width(name_extra)
+                        .secondary_line(r.look.clone(), CellTextStyle { rem_scale: Some(0.75), ..CellTextStyle::default() });
                     let mut track = div().relative().w(px(TIMELINE_WIDTH - 8.)).h(px(14.)).rounded_sm().bg(rgb(0xf1f3f4)).overflow_hidden();
                     if r.delay_width > 0. {
                         track = track.child(div().absolute().top_0().h_full().left(relative((r.left - r.delay_width).max(0.))).w(relative(r.delay_width)).bg(rgb(0xe0e3e7)));
@@ -1141,7 +1153,7 @@ impl BaseEditor {
                     let (select, edit, delete) = (editor.clone(), editor.clone(), editor.clone());
                     let shape = shapes[i];
                     let delete_last = if let Kind::Parent { last, .. } = kind { last } else { i };
-                    let mut table_row = TableRow::new(vec![order, fx, name, track.into_any_element()])
+                    let mut table_row = TableRow::new(vec![TableCell::element(order), TableCell::element(fx), name_cell, TableCell::element(track)])
                         .selected(r.selected)
                         .on_click(move |ev, _, cx| {
                             let clicks = ev.click_count();
@@ -1201,7 +1213,7 @@ impl BaseEditor {
             .label(t("pptx.animation.play-all"))
             .on_click(cx.listener(|e, _, window, cx| e.start_slideshow(window, cx)));
         let ruler = div().text_xs().text_color(rgb(crate::shell::chrome::TEXT_SECONDARY))
-            .child(crate::shell::i18n::format("pptx.animation.pane.total", &[("s", &format!("{:.1}", scale_ms as f32 / 1000.0))]));
+            .child(crate::shell::i18n::format("pptx.animation.pane.total", &[("s", &crate::shell::chrome::number_text(format!("{:.1}", scale_ms as f32 / 1000.0)))]));
 
         let body = crate::shell::chrome::panel_form().p_0().size_full()
             .child(h_flex().w_full().items_center().justify_between().gap_2().child(play).child(ruler))
@@ -1428,13 +1440,17 @@ impl BaseEditor {
         }
 
         // 4. フッターボタン
-        let footer = crate::shell::chrome::action_bar()
-            .action(crate::shell::chrome::ActionDefinition::new("pptx-anim-opt-apply", t("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_animation_options_panel(w, cx))))
-            .action(crate::shell::chrome::ActionDefinition::new("pptx-anim-opt-cancel", t("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_animation_options_panel(w, cx))))
-            .action(crate::shell::chrome::ActionDefinition::new("pptx-anim-opt-delete", t("_shell.delete"), crate::shell::chrome::ActionButtonKind::Destructive).on_click({
-                let index = p.index;
-                cx.listener(move |e, _, w, cx| { e.close_animation_options_panel(w, cx); e.remove_effect(index, cx) })
-            }));
+        let index = p.index;
+        let footer = crate::shell::chrome::ActionBar::ok_cancel(
+            "pptx-anim-opt",
+            cx.listener(|e, _, w, cx| e.apply_animation_options_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_animation_options_panel(w, cx)),
+        )
+        .ok_id("pptx-anim-opt-apply")
+        .with_destructive("pptx-anim-opt-delete", t("_shell.delete"), cx.listener(move |e, _, w, cx| {
+            e.close_animation_options_panel(w, cx);
+            e.remove_effect(index, cx);
+        }));
 
         let panel_terminal_actions = footer;
         Some(crate::shell::chrome::SidebarPanel::with_footer(title, body.into_any_element(), panel_terminal_actions))
@@ -2111,6 +2127,7 @@ pub(crate) fn has_animation_options(editor: &BaseEditor) -> bool {
 
 /// The options menu for the currently selected shape's animation (direction, rotation, scale, or details panel).
 pub(crate) fn animation_option_items(editor: &BaseEditor) -> Vec<MenuEntry> {
+    crate::shell::frame_stats::count("pptx_heavy_toolbar_menu");
     let selected = editor.selected_ids();
     let mine: Vec<&Animation> = editor.slide().animations.iter().filter(|a| !a.is_media() && selected.contains(&a.shape)).collect();
     let first = mine.first();
@@ -2233,6 +2250,7 @@ pub(crate) fn animation_option_items(editor: &BaseEditor) -> Vec<MenuEntry> {
 
 /// The toolbar's アニメーション menu, for the selection.
 pub(crate) fn animation_items(editor: &BaseEditor) -> Vec<MenuEntry> {
+    crate::shell::frame_stats::count("pptx_heavy_toolbar_menu");
     let selected = editor.selected_ids();
     let mine: Vec<&Animation> = editor.slide().animations.iter().filter(|a| !a.is_media() && selected.contains(&a.shape)).collect();
     let has = !mine.is_empty();
@@ -2520,7 +2538,7 @@ pub(crate) fn animation_items(editor: &BaseEditor) -> Vec<MenuEntry> {
                 if let Some(clip) = BaseEditor::clip_of(sh) {
                     for bmk in &clip.options.bookmarks {
                         let bmk_name = bmk.name.clone();
-                        let label = format!("{}: {:.1}s", bmk_name, bmk.time_ms as f32 / 1000.0);
+                        let label = format!("{}: {}s", bmk_name, crate::shell::chrome::number_text(format!("{:.1}", bmk.time_ms as f32 / 1000.0)));
                         let bmk_check = bmk_name.clone();
                         let is_checked = has && mine.iter().all(|a| matches!(&a.trigger, AnimationTrigger::OnMediaBookmark { shape, bookmark } if *shape == sh_id && bookmark == &bmk_check));
                         let bmk_set = bmk_name.clone();

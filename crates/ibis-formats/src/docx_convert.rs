@@ -42,27 +42,37 @@ impl DocxConvertFormat {
     pub const IMPORTABLE: [Self; 7] = [Self::Doc, Self::Rtf, Self::Txt, Self::Html, Self::Odt, Self::Markdown, Self::Pdf];
 
     pub fn extension(self) -> &'static str {
+        use ibis_doc_model::document_types as dt;
         match self {
-            Self::Txt => "txt",
-            Self::Rtf => "rtf",
-            Self::Doc => "doc",
-            Self::Html => "html",
-            Self::Odt => "odt",
-            Self::Markdown => "md",
-            Self::Pdf => "pdf",
+            Self::Txt => dt::EXT_TXT,
+            Self::Rtf => dt::EXT_RTF,
+            Self::Doc => dt::EXT_DOC,
+            Self::Html => dt::EXT_HTML,
+            Self::Odt => dt::EXT_ODT,
+            Self::Markdown => dt::EXT_MD,
+            Self::Pdf => dt::EXT_PDF,
         }
     }
 
     pub fn from_extension(ext: &str) -> Option<Self> {
-        match ext.trim_start_matches('.').to_ascii_lowercase().as_str() {
-            "txt" | "text" => Some(Self::Txt),
-            "rtf" => Some(Self::Rtf),
-            "doc" => Some(Self::Doc),
-            "html" | "htm" => Some(Self::Html),
-            "odt" => Some(Self::Odt),
-            "md" | "markdown" => Some(Self::Markdown),
-            "pdf" => Some(Self::Pdf),
-            _ => None,
+        use ibis_doc_model::document_types as dt;
+        let e = ext.trim_start_matches('.');
+        if dt::is_docx_convert_txt(e) {
+            Some(Self::Txt)
+        } else if dt::is_ext(e, dt::EXT_RTF) {
+            Some(Self::Rtf)
+        } else if dt::is_ext(e, dt::EXT_DOC) {
+            Some(Self::Doc)
+        } else if dt::is_html(e) {
+            Some(Self::Html)
+        } else if dt::is_ext(e, dt::EXT_ODT) {
+            Some(Self::Odt)
+        } else if dt::is_markdown(e) {
+            Some(Self::Markdown)
+        } else if dt::is_ext(e, dt::EXT_PDF) {
+            Some(Self::Pdf)
+        } else {
+            None
         }
     }
 
@@ -171,13 +181,16 @@ fn xml_unescape(s: &str) -> String {
 
 /// Extract the visible text of a single `FlowRun`.
 fn run_visible_text(run: &FlowRun) -> String {
-    if run.revision.as_ref().is_some_and(|r| r.kind.is_delete()) {
+    if run.revision.as_ref().is_some_and(|r| r.kind.is_delete())
+        || run.style.hidden
+        || run.format.hidden == Some(true)
+    {
         return String::new();
     }
     match &run.kind {
         FlowRunKind::Text(t) => t.chars().map(|c| if c == ibis_doc_model::OPTIONAL_HYPHEN { '\u{ad}' } else { c }).collect(),
         FlowRunKind::Tab | FlowRunKind::PositionalTab { .. } => "\t".to_string(),
-        FlowRunKind::LineBreak => "\n".to_string(),
+        FlowRunKind::LineBreak | FlowRunKind::ClearBreak(_) => "\n".to_string(),
         FlowRunKind::PageRef { shown, .. }
         | FlowRunKind::Field { shown, .. } => shown.clone(),
         FlowRunKind::FileName(s) => s.clone(),
@@ -271,6 +284,18 @@ pub enum ConvBlock {
 
 #[doc(hidden)]
 pub fn build_docx_from_blocks(blocks: &[ConvBlock], title: Option<&str>) -> Result<Vec<u8>, Error> {
+    build_docx_from_blocks_with_locale(blocks, title, None)
+}
+
+/// Build a `.docx` package from converted blocks with default typography, language tags, margins,
+/// and RTL direction taken from [`crate::LocaleDefaults`] (shared helper for `.txt`, `.log`, and
+/// future `.eml` imports; GitHub issue #434).
+#[doc(hidden)]
+pub fn build_docx_from_blocks_for_locale(blocks: &[ConvBlock], title: Option<&str>, locale: &str) -> Result<Vec<u8>, Error> {
+    build_docx_from_blocks_with_locale(blocks, title, Some(crate::LocaleDefaults::for_locale(locale)))
+}
+
+fn build_docx_from_blocks_with_locale(blocks: &[ConvBlock], title: Option<&str>, locale: Option<crate::LocaleDefaults>) -> Result<Vec<u8>, Error> {
     let mut doc_xml = String::from(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
@@ -392,6 +417,13 @@ pub fn build_docx_from_blocks(blocks: &[ConvBlock], title: Option<&str>) -> Resu
         }
     }
 
+    if let Some(d) = locale {
+        let (top, right, bottom, left) = d.docx_margins_twips;
+        let (header, footer) = d.docx_hf_twips;
+        doc_xml.push_str(&format!(
+            r#"<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="{top}" w:right="{right}" w:bottom="{bottom}" w:left="{left}" w:header="{header}" w:footer="{footer}" w:gutter="0"/></w:sectPr>"#
+        ));
+    }
     doc_xml.push_str("</w:body></w:document>");
 
     let ct = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -424,10 +456,32 @@ pub fn build_docx_from_blocks(blocks: &[ConvBlock], title: Option<&str>) -> Resu
 
     // Headings 1 to 6 as Word defines them (the data of K0144, `builtin_styles`): what the converted formats have for the headings they keep (`\s1`.. `\s6`, `h1`.. `h6`), no value written here.
     let headings: String = (1..=6).filter_map(|n| crate::builtin_styles::xml_of(&format!("Heading{n}"))).collect();
+    let doc_defaults_xml = match locale {
+        Some(d) => {
+            let ppr_default = if d.right_to_left {
+                "<w:pPrDefault><w:pPr><w:bidi/></w:pPr></w:pPrDefault>"
+            } else {
+                "<w:pPrDefault/>"
+            };
+            format!(
+                r#"<w:rPrDefault><w:rPr><w:rFonts w:ascii="{}" w:eastAsia="{}" w:hAnsi="{}" w:cs="{}"/><w:sz w:val="{}"/><w:szCs w:val="{}"/><w:lang w:val="{}" w:eastAsia="{}" w:bidi="{}"/></w:rPr></w:rPrDefault>{ppr_default}"#,
+                d.docx_latin,
+                d.docx_east_asia,
+                d.docx_latin,
+                d.docx_cs,
+                d.docx_size_half_pt,
+                d.docx_size_cs_half_pt,
+                d.docx_lang_val,
+                d.docx_lang_east_asia,
+                d.docx_lang_bidi,
+            )
+        }
+        None => r#"<w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="Yu Gothic" w:hAnsi="Calibri"/><w:sz w:val="21"/></w:rPr></w:rPrDefault>"#.to_string(),
+    };
     let styles_xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
 <w:docDefaults>
-<w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="Yu Gothic" w:hAnsi="Calibri"/><w:sz w:val="21"/></w:rPr></w:rPrDefault>
+{doc_defaults_xml}
 </w:docDefaults>
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
 {headings}</w:styles>"#);
@@ -466,7 +520,11 @@ pub fn export_txt(doc: &FlowDocument) -> String {
     for block in &doc.body {
         match block {
             Block::Paragraph(p) => {
-                lines.push(paragraph_plain_text(p));
+                let text = paragraph_plain_text(p);
+                if p.mark_format.hidden == Some(true) && text.is_empty() {
+                    continue;
+                }
+                lines.push(text);
             }
             Block::Table(t) => {
                 for row in &t.rows {
@@ -527,6 +585,15 @@ fn decode_text_bytes(data: &[u8]) -> String {
 
 /// Convert plain text (`.txt`) bytes into `.docx` package bytes.
 pub fn import_txt_to_docx_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
+    import_txt_to_docx_bytes_with_locale(data, None)
+}
+
+/// Convert plain text (`.txt` / `.log`) bytes into `.docx` package bytes tailored to UI `locale` (#434).
+pub fn import_txt_to_docx_bytes_for_locale(data: &[u8], locale: &str) -> Result<Vec<u8>, Error> {
+    import_txt_to_docx_bytes_with_locale(data, Some(crate::LocaleDefaults::for_locale(locale)))
+}
+
+fn import_txt_to_docx_bytes_with_locale(data: &[u8], locale: Option<crate::LocaleDefaults>) -> Result<Vec<u8>, Error> {
     let text = decode_text_bytes(data);
     let mut blocks = Vec::new();
     for line in text.lines() {
@@ -552,13 +619,23 @@ pub fn import_txt_to_docx_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
             ..Default::default()
         }));
     }
-    build_docx_from_blocks(&blocks, None)
+    build_docx_from_blocks_with_locale(&blocks, None, locale)
 }
 
 /// Open plain text (`.txt`) bytes as an editable Word document (`Opened`).
 pub fn import_txt(data: &[u8]) -> Result<Opened, Error> {
     let docx_bytes = import_txt_to_docx_bytes(data)?;
-    crate::open(docx_bytes)
+    let mut opened = crate::open(docx_bytes)?;
+    crate::apply_pageless_default_view(&mut opened);
+    Ok(opened)
+}
+
+/// Open plain text (`.txt` / `.log`) bytes as an editable Word document tailored to UI `locale` (#434).
+pub fn import_txt_for_locale(data: &[u8], locale: &str) -> Result<Opened, Error> {
+    let docx_bytes = import_txt_to_docx_bytes_for_locale(data, locale)?;
+    let mut opened = crate::open(docx_bytes)?;
+    crate::apply_pageless_default_view(&mut opened);
+    Ok(opened)
 }
 
 // =========================================================================
@@ -1000,7 +1077,7 @@ pub fn doc_flow_to_conv_blocks(doc: &FlowDocument) -> Vec<ConvBlock> {
                     is_tab: true,
                     ..Default::default()
                 }),
-                FlowRunKind::LineBreak => runs.push(ConvRun {
+                FlowRunKind::LineBreak | FlowRunKind::ClearBreak(_) => runs.push(ConvRun {
                     is_line_break: true,
                     ..Default::default()
                 }),
@@ -1494,7 +1571,7 @@ pub fn export_html_with(doc: &FlowDocument, raster: Raster<'_>) -> String {
                 continue;
             }
             match &run.kind {
-                FlowRunKind::LineBreak => {
+                FlowRunKind::LineBreak | FlowRunKind::ClearBreak(_) => {
                     out.push_str("<br>");
                     continue;
                 }
@@ -1895,7 +1972,9 @@ pub fn import_html_to_docx_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
 /// Open HTML (`.html` / `.htm`) bytes as an editable Word document (`Opened`).
 pub fn import_html(data: &[u8]) -> Result<Opened, Error> {
     let docx_bytes = import_html_to_docx_bytes(data)?;
-    crate::open(docx_bytes)
+    let mut opened = crate::open(docx_bytes)?;
+    crate::apply_pageless_default_view(&mut opened);
+    Ok(opened)
 }
 
 // =========================================================================
@@ -2271,7 +2350,16 @@ pub fn import_docx_format(data: &[u8], format: DocxConvertFormat) -> Result<Open
         DocxConvertFormat::Doc => import_doc(data),
         DocxConvertFormat::Html => import_html(data),
         DocxConvertFormat::Odt => Err(Error::new(crate::ODF_MESSAGE)), // ibis_odf::import_odt
-        DocxConvertFormat::Markdown => crate::markdown::open_markdown(data.to_vec()),
+        DocxConvertFormat::Markdown => crate::markdown::open_markdown_file(data.to_vec(), None),
         DocxConvertFormat::Pdf => import_pdf(data),
+    }
+}
+
+/// As [`import_docx_format`], using UI `locale` defaults for plain text (`.txt` / `.log`) and Markdown (#434).
+pub fn import_docx_format_for_locale(data: &[u8], format: DocxConvertFormat, locale: &str) -> Result<Opened, Error> {
+    match format {
+        DocxConvertFormat::Txt => import_txt_for_locale(data, locale),
+        DocxConvertFormat::Markdown => crate::markdown::open_markdown_file_for_locale(data.to_vec(), None, locale),
+        _ => import_docx_format(data, format),
     }
 }

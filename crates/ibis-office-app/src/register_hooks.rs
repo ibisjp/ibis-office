@@ -74,6 +74,10 @@ pub fn register_hooks() {
         ibis_office_render::font_metrics::install_missing_face_metrics();
         // How a CSV or TSV is read as a table (K0149): the setting `xlsx.csv.excel-compat`, off until the user turns it on (the libraries below ask here).
         ibis_calc::input::set_csv_excel_compat_source(crate::shell::settings_dialog::csv_excel_compat);
+        // The full edition of the variant dictionary that セットアップ downloaded (GitHub issue #257), read at the first name `IBIS.FIELDMATCH` compares; the browser reads its copy
+        // in IndexedDB after the first drawing (`web::load_downloaded_dictionary`).
+        #[cfg(not(target_family = "wasm"))]
+        ibis_doc_model::variant_clusters::set_installed_source(ibis_office_base::app_data::installed_variant_dictionary);
         // A PDF pasted as a picture is read by the interpreter every PDF of the app goes through (#362 T54).
         #[cfg(headless_export)]
         crate::shell::pdf_picture::register(ibis_office_pdf::svg::picture_svg);

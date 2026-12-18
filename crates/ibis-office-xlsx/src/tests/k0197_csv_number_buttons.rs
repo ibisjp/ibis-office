@@ -18,7 +18,7 @@ const CSV: &str = "品名,金額,小数,コード,カード\nりんご,2000,1234
 fn csv_file(name: &str, text: &str) -> String {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(name), text).unwrap();
+    crate::shell::scenario::write_input(dir.join(name), text).unwrap();
     format!("target/scenario-input/{name}")
 }
 

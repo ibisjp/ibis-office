@@ -240,7 +240,6 @@ fn issue400_tables_t23_a_long_sentence_without_an_inner_table() {
 /// T24 (n04): the inner table's text has a word longer than the column: Word widens the table to the margins (its left and right borders at 72.26 and
 /// 539.86) and no further; the long word breaks inside it.
 #[cfg_attr(windows, test)]
-#[ignore = "#400: 実装待ち（自動調整の表の最小の幅が余白を超えるとき、Word は表を余白で止めて語を折る。入れ子に限らない直しで、R-B の範囲の外）"]
 fn issue400_tables_t24_an_inner_table_with_a_long_word_stays_inside_the_margins() {
     let pages = one_page("n04", "n04-inner-auto-long-word");
     let p = &pages[0];

@@ -1031,11 +1031,13 @@ fn k0144_mcp_set_paragraph_style_writes_a_built_in_style_the_document_lacks() {
         let listed = t.call("docx_list_styles", json!({ "document_id": d }));
         let lacking = |v: &Value| v["styles"].as_array().unwrap().iter().any(|s| s["id"] == "Heading7" && s["in_document"] == false && s["builtin"] == true);
         assert!(lacking(&listed), "the list has Heading 7 as a built-in the document lacks: {listed}");
+        let preview_run = listed["styles"].as_array().unwrap().iter().find(|s| s["id"] == "Heading7").unwrap()["run"].clone();
         t.call("docx_set_paragraph_style", json!({ "document_id": d, "paragraphs": [0], "style": name }));
         assert_eq!(t.call("docx_get_paragraph", json!({ "document_id": d, "paragraph": 0 }))["style"], "Heading7", "{name}");
         let after = t.call("docx_list_styles", json!({ "document_id": d }));
         assert!(!lacking(&after), "now the document has it: {after}");
-        assert!(after["styles"].as_array().unwrap().iter().any(|s| s["id"] == "Heading7" && s.get("in_document").is_none()));
+        let applied = after["styles"].as_array().unwrap().iter().find(|s| s["id"] == "Heading7" && s.get("in_document").is_none()).unwrap();
+        assert_eq!(applied["run"], preview_run, "listed built-in definition matches what set_paragraph_style writes");
         // One undo takes the definition and the application back.
         t.call("app_undo_document", json!({ "document_id": d }));
         assert_ne!(t.call("docx_get_paragraph", json!({ "document_id": d, "paragraph": 0 }))["style"], "Heading7");
@@ -1119,4 +1121,108 @@ fn xlsx_set_format_number_format_on_text_numbers() {
     // 文字列 (@) changes no value.
     t.call("xlsx_set_format", json!({ "document_id": x, "sheet": sheet, "range": "Z1", "number_format": "@" }));
     assert_eq!(get(&mut t)[0], json!(["2000"]));
+}
+
+/// #419 T10: opening Markdown with CriticMarkup comments via MCP and saving as `.docx` keeps all comment markers in `word/document.xml` and roundtrips back to Markdown.
+#[test]
+fn issue419_t10_mcp_markdown_comment_saved_to_docx() {
+    let mut t = T::new("issue419_md_comment", &[]);
+    let md_path = t.dir.join("review.md");
+    std::fs::write(&md_path, "見出し段落。\n\n本文対象{>>Alice: MCP経由の確認<<}の後ろ。\n").unwrap();
+    let d = t.open("review.md");
+    let docx_path = t.dir.join("review.docx");
+    t.call("app_save_document", json!({ "document_id": d, "path": docx_path.to_string_lossy(), "overwrite": true }));
+    let saved_bytes = std::fs::read(&docx_path).unwrap();
+    let doc_xml = ibis_formats::test_files::part_text(&saved_bytes, "word/document.xml").unwrap();
+    assert!(doc_xml.contains("commentRangeStart") && doc_xml.contains("commentRangeEnd") && doc_xml.contains("commentReference"), "missing comment markers in MCP-saved docx: {doc_xml}");
+    let reopened = ibis_formats::open(saved_bytes).unwrap();
+    let flow = reopened.presentation.flow.as_ref().unwrap();
+    assert_eq!(flow.comments.len(), 1);
+    let md_back = ibis_formats::markdown::export_presentation_to_markdown(&reopened.presentation).unwrap();
+    assert!(md_back.contains("{>>Alice: MCP経由の確認<<}"), "comment lost after MCP .md -> .docx -> .md:\n{md_back}");
+}
+
+/// #420 T8: MCP `app_export_markdown_comparison` and `app_export_structured_markdown` end-to-end and path-traversal safety.
+#[test]
+fn issue420_t08_mcp_tools_end_to_end_and_naming_safety() {
+    let mut t = T::new("issue420_mcp", &[]);
+    let v1 = t.dir.join("v1.md");
+    let v2 = t.dir.join("v2.md");
+    let redline = t.dir.join("redline.docx");
+    std::fs::write(&v1, "# Title\n\nAmount is 100.\n").unwrap();
+    std::fs::write(&v2, "# Title\n\nAmount is 200.\n").unwrap();
+
+    // (a) Markdown 2-version comparison -> native tracked-changes .docx
+    let res = t.call(
+        "app_export_markdown_comparison",
+        json!({
+            "before_path": v1.to_string_lossy(),
+            "after_path": v2.to_string_lossy(),
+            "output_path": redline.to_string_lossy(),
+            "author": "Reviewer",
+        }),
+    );
+    assert!(res["bytes"].as_u64().unwrap() > 0 && redline.exists());
+    let docx_bytes = std::fs::read(&redline).unwrap();
+    let doc_xml = ibis_formats::test_files::part_text(&docx_bytes, "word/document.xml").unwrap();
+    assert!(doc_xml.contains("<w:ins ") && doc_xml.contains("<w:del "), "comparison docx must contain w:ins and w:del");
+
+    // (b) Existing .docx -> structured Markdown with assets extraction (and no empty assets/ when 0 images)
+    let md_no_img = t.dir.join("no_img.md");
+    let res_no_img = t.call(
+        "app_export_structured_markdown",
+        json!({
+            "source_path": redline.to_string_lossy(),
+            "output_path": md_no_img.to_string_lossy(),
+            "track_changes": "accept",
+        }),
+    );
+    assert_eq!(res_no_img["assets"], json!([]));
+    assert!(!t.dir.join("assets").exists(), "must not create empty assets/ folder when 0 images");
+    let md_text = std::fs::read_to_string(&md_no_img).unwrap();
+    assert!(md_text.contains("Amount is 200.") && !md_text.contains("100"), "{md_text}");
+
+    // With embedded image: writes assets/img-001.png and removes data:image/
+    let png: Vec<u8> = vec![
+        0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, b'I', b'H', b'D',
+        b'R', 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90,
+        0x77, 0x53, 0xDE, 0x00, 0x00, 0x00, 0x0C, b'I', b'D', b'A', b'T', 0x08, 0xD7, 0x63, 0xF8,
+        0xCF, 0xC0, 0x00, 0x00, 0x03, 0x01, 0x01, 0x00, 0x18, 0xDD, 0x8D, 0xB0, 0x00, 0x00, 0x00,
+        0x00, b'I', b'E', b'N', b'D', 0xAE, 0x42, 0x60, 0x82,
+    ];
+    let img_src = t.dir.join("sample.png");
+    std::fs::write(&img_src, &png).unwrap();
+    let img_docx = t.dir.join("with_img.docx");
+    let opened = ibis_formats::markdown::open_markdown_with_base_dir(b"**1. Overview**\n\n![pic](sample.png)\n".to_vec(), Some(&t.dir)).unwrap();
+    std::fs::write(&img_docx, opened.source.save(&opened.presentation, ibis_formats::SaveOptions::default()).unwrap()).unwrap();
+
+    let md_with_img = t.dir.join("with_img.md");
+    let res_img = t.call(
+        "app_export_structured_markdown",
+        json!({
+            "source_path": img_docx.to_string_lossy(),
+            "output_path": md_with_img.to_string_lossy(),
+            "promote_headings": true,
+        }),
+    );
+    assert_eq!(res_img["assets"], json!(["assets/img-001.png"]));
+    assert_eq!(std::fs::read(t.dir.join("assets/img-001.png")).unwrap(), png);
+    let migrated = std::fs::read_to_string(&md_with_img).unwrap();
+    assert!(migrated.contains("## 1. Overview") && migrated.contains("assets/img-001.png") && !migrated.contains("data:image/"), "{migrated}");
+
+    // (c) Path traversal and unsafe assets_dir must be rejected
+    let outside_docx = t.dir.join("..").join("outside-issue420.docx");
+    assert_eq!(
+        t.err("app_export_markdown_comparison", json!({ "before_path": v1.to_string_lossy(), "after_path": v2.to_string_lossy(), "output_path": outside_docx.to_string_lossy() })),
+        "not_allowed_path"
+    );
+    let outside_md = t.dir.join("..").join("outside-issue420.md");
+    assert_eq!(
+        t.err("app_export_structured_markdown", json!({ "source_path": redline.to_string_lossy(), "output_path": outside_md.to_string_lossy() })),
+        "not_allowed_path"
+    );
+    assert_eq!(
+        t.err("app_export_structured_markdown", json!({ "source_path": redline.to_string_lossy(), "output_path": t.dir.join("bad_assets.md").to_string_lossy(), "assets_dir": "../escape" })),
+        "invalid_argument"
+    );
 }

@@ -25,6 +25,179 @@ use crate::shell::editor::BaseEditor;
 use crate::shell::icons::Material;
 use crate::ext::*;
 
+/// #392 H2: key capturing every input that can affect the edited slide's rendered backdrop, shapes,
+/// or recorded text positions (`shape_edit.positions`, `link_text_positions`, `resources.drawn_texts`).
+/// When unchanged across frames (e.g. 530 ms caret blinks), `EditedSlideBody` is replayed from GPUI's
+/// view cache with zero shape cloning and zero `rich_text` layout/shaping.
+#[derive(Clone, PartialEq)]
+struct EditedSlideKey {
+    change_serial: u64,
+    slide_id: ibis_doc_model::SlideId,
+    holding: bool,
+    scale_bits: u32,
+    display_scale_bits: u32,
+    origin_bits: (u32, u32),
+    scroll_offset_bits: (u32, u32),
+    preload_gen: u64,
+    allowed_pictures_len: Option<usize>,
+    fonts_gen: u64,
+    editing_shape: Option<ShapeId>,
+    editing_cell: Option<(usize, usize)>,
+    composing: Option<(usize, String, Vec<ImeClause>)>,
+    chain_select_all: bool,
+    color_mode: ibis_office_render::shape_view::ColorMode,
+    layout_generation: usize,
+    table_gridlines: bool,
+    dark_page: bool,
+    soft_proof: bool,
+    theme_mode: gpui_kit::component::ThemeMode,
+    theme_primary: [u32; 4],
+    theme_border: [u32; 4],
+    gridlines: bool,
+    grid_spacing: (i64, i64),
+    guides_enabled: bool,
+    guides_hash: u64,
+    language: ibis_office_base::i18n::Language,
+}
+
+#[derive(Default)]
+pub(crate) struct EditedSlideCache {
+    key: Option<EditedSlideKey>,
+    view: Option<Entity<EditedSlideBody>>,
+}
+
+pub(crate) struct EditedSlideBody {
+    editor: WeakEntity<BaseEditor>,
+    scale: f32,
+    /// Decoded pictures drawn in this cached body: kept alive so `picture_cache` does not evict them
+    /// while the cached display list is replayed across caret blinks (same contract as `ThumbnailFace::held`).
+    held: Vec<std::sync::Arc<RenderImage>>,
+}
+
+impl Render for EditedSlideBody {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        crate::shell::frame_stats::count("edited_slide");
+        let _frame = crate::render::picture_cache::continue_draw();
+        let Some(editor_entity) = self.editor.upgrade() else {
+            return div().relative().size_full().into_any_element();
+        };
+        let scale = self.scale;
+        let (body, held) = editor_entity.update(cx, |editor, cx| {
+            let holding = editor.is_holding_previous_slide();
+            let slide = editor.displayed_slide();
+            let size = editor.presentation().size_of(slide);
+            let positions = editor.pptx().map(|_| &editor.shape_edit.positions);
+            let layout = slide.layout.and_then(|l| editor.presentation().layout(l));
+            editor.link_text_positions.borrow_mut().clear();
+            editor.resources.set_wrap(slide);
+            let ((backdrop, shapes), held) = editor.resources.holding_pictures(|| {
+                editor.resources.with_allowed_pictures(editor.allowed_slide_pictures(), || {
+                    let shapes: Vec<AnyElement> = slide
+                        .shown_shapes()
+                        .map(|shape| {
+                            let (frame, rotation) = if holding { (shape.frame, shape.rotation) } else { editor.preview(shape) };
+                            let editing = !holding && editor.editing_display_shape() == Some(shape.id);
+                            let empty_text_box = matches!(shape.kind, ibis_doc_model::ShapeKind::TextBox(_)) && shape.text_body().is_some_and(TextBody::is_empty) && !editing;
+                            let mut drawn = if rotation != shape.rotation { Shape { rotation, ..shape.clone() } } else { shape.clone() };
+                            // What is being composed shows in the shape.
+                            if !holding
+                                && let Some(body) = editor.composing_body(shape.id)
+                                && let Some(b) = drawn.text_body_mut()
+                            {
+                                *b = body;
+                            } else if !holding
+                                && editor.chain_select_all_active()
+                                && editor.text_editing().is_some_and(|e| e.shape != shape.id)
+                                && editor.text_editing().is_some_and(|e| slide.chain_of(e.shape).is_some_and(|c| c.position(shape.id).is_some()))
+                                && let Some(b) = drawn.text_body_mut()
+                            {
+                                // Select All took the text of the whole chain: the boxes round the one edited show theirs selected.
+                                let on_white = |c: f32| (255.0 * (1.0 - 0.25) + 255.0 * c * 0.25) as u8;
+                                let rgba = gpui_kit::Rgba::from(cx.theme().primary);
+                                let len = b.text().chars().count();
+                                b.format_runs(0, len, &ibis_doc_model::CharacterFormat { highlight: Some(Some(ibis_doc_model::Rgb::from_rgb(on_white(rgba.r), on_white(rgba.g), on_white(rgba.b)))), ..Default::default() });
+                            }
+                            // An empty placeholder (プレースホルダー) shows its prompt
+                            // (案内文字) in its own text style, here only: not in the
+                            // slide show, the thumbnails, printing or exports, and not
+                            // while it is typed into.
+                            let placeholder = slide.placeholders.get(&shape.id).filter(|_| {
+                                !editing && drawn.text_body().is_none_or(TextBody::is_empty) && !matches!(shape.kind, ibis_doc_model::ShapeKind::Picture(_) | ibis_doc_model::ShapeKind::Table(_) | ibis_doc_model::ShapeKind::Chart(_))
+                            });
+                            if let Some(prompt) = placeholder.and_then(|p| layout?.prompt_for(&p.placeholder))
+                                && let Some(b) = drawn.text_body_mut()
+                            {
+                                use ibis_doc_model::PlaceholderPrompt as Prompt;
+                                match prompt {
+                                    // The file's own words are the document's text: not translated, not looked up (#453).
+                                    Prompt::Own(words) => b.set_text(words),
+                                    Prompt::Title => b.set_text(&crate::shell::i18n::text("pptx.misc.click-add-title")),
+                                    Prompt::Subtitle => b.set_text(&crate::shell::i18n::text("pptx.misc.click-add-subtitle")),
+                                    Prompt::Text => b.set_text(&crate::shell::i18n::text("pptx.misc.click-add-text")),
+                                }
+                            }
+                            // A table cell being edited: its text with the caret's positions.
+                            let cell = (!holding).then(|| editor.text_editing().filter(|e| e.shape == shape.id).and_then(|e| e.cell)).flatten();
+                            if let ibis_doc_model::ShapeKind::Table(table) = &drawn.kind {
+                                let mut table = (**table).clone();
+                                if !holding
+                                    && let Some(body) = editor.composing_body(shape.id)
+                                    && let Some(c) = cell.and_then(|cell|table.rows.get_mut(cell.0).and_then(|r| r.cells.get_mut(cell.1)))
+                                {
+                                    c.text = body;
+                                }
+                                let mut recorded=std::collections::HashMap::new();
+                                for(r,row)in table.rows.iter().enumerate(){for(c,entry)in row.cells.iter().enumerate(){
+                                    if entry.text.paragraphs.iter().any(|p|p.runs.iter().any(|r|r.style.link.is_some())){
+                                        let slot=positions.filter(|_|cell==Some((r,c))).cloned().unwrap_or_default();
+                                        editor.link_text_positions.borrow_mut().insert((shape.id,Some((r,c))),slot.clone());recorded.insert((r,c),slot);
+                                    }
+                                }}
+                                let local = EmuRect { x: 0, y: 0, ..frame };
+                                return place(div(), frame, scale)
+                                    .child(place(div(), local, scale).child(crate::render::table_view::table_element_recording(&table, local, scale, &editor.resources, cell.zip(positions),Some(&recorded))))
+                                    .into_any_element();
+                            }
+                            // Where its letters are painted, for a click on it (GitHub issue #366, `shape_click`): the same slot as its links'.
+                            let drawn_slot=(!editing && crate::shell::shape_click::has_letters(drawn.text_body())).then(||editor.resources.drawn_texts.slot(shape.id));
+                            let linked_positions=drawn.text_body().filter(|b|b.paragraphs.iter().any(|p|p.runs.iter().any(|r|r.style.link.is_some()))).map(|_|{
+                                let slot=positions.filter(|_|editing).cloned().or_else(||drawn_slot.clone()).unwrap_or_default();
+                                editor.link_text_positions.borrow_mut().insert((shape.id,None),slot.clone());slot
+                            });
+                            let mut shape_div = place(div(), frame, scale)
+                                .when(empty_text_box || placeholder.is_some(), |d| d.border_1().border_dashed().border_color(cx.theme().border))
+                                .child(shape_element_with_positions(&drawn, EmuRect { x: 0, y: 0, ..frame }, scale, &editor.resources, None, positions.filter(|_| editing).or(linked_positions.as_ref()).or(drawn_slot.as_ref())));
+
+                            if let Some(ph) = placeholder {
+                                let w_px = frame.width as f32 * scale;
+                                let h_px = frame.height as f32 * scale;
+                                if w_px >= 40.0 && h_px >= 40.0 {
+                                    if let Some(actions) = BaseEditor::placeholder_quick_actions(&ph.placeholder) {
+                                        shape_div = shape_div.child(editor.render_placeholder_icons(actions, scale, cx));
+                                    }
+                                }
+                            }
+
+                            shape_div.into_any_element()
+                        })
+                        .collect();
+                    (slide_backdrop(slide, scale, &editor.resources), shapes)
+                })
+            });
+            let mut body_div = div().relative().size_full().child(backdrop);
+            if editor.is_pptx_gridlines_enabled() {
+                body_div = body_div.child(editor.render_gridlines(size, scale));
+            }
+            if editor.is_pptx_guides_enabled() {
+                body_div = body_div.child(editor.render_guides(size, scale));
+            }
+            (body_div.children(shapes), held)
+        });
+        self.held = held;
+        body.into_any_element()
+    }
+}
+
 /// Key context of the slide while a presentation is edited: the arrow keys
 /// move the selection (or turn slides when nothing is selected).
 pub const CONTEXT: &str = "PresentationWorkspace";
@@ -108,7 +281,7 @@ impl BaseEditor {
         self.gesture_preview(drag, shape, &|d| layout.to_emu_len(d), self.shift_held())
     }
 
-    pub(crate) fn render_slide_workspace(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    pub(crate) fn render_slide_workspace(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::shell::frame_stats::count("slide_workspace");
         let entity = cx.entity();
         let theme = cx.theme();
@@ -147,17 +320,6 @@ impl BaseEditor {
                 } else {
                     cx.propagate();
                 }
-            }))
-            // Picture files dropped from the Finder: put on the slide where they are dropped.
-            .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
-                // Files with no picture among them (a document, a Marp deck: GitHub #404) are opened as the window opens them (the drop
-                // is this element's once it is here: it does not go on to the window's).
-                if !paths.paths().iter().any(|p| crate::shell::text_edit::is_dropped_picture(p)) {
-                    this.open_dropped_files(paths.paths(), window, cx);
-                    return;
-                }
-                this.drop_picture_files(paths.paths(), window.mouse_position(), window, cx);
-                cx.stop_propagation();
             }))
             .on_action(cx.listener(|this, _: &IncreaseFontSize, window, cx| {
                 cx.stop_propagation();
@@ -351,7 +513,7 @@ impl BaseEditor {
                             .no_bounce()
                             .track_scroll(&bounce_scroll)
                             .when_some(layout.zip(content), |d, (layout, content)| {
-                                let slide = self.render_edited_slide(layout.scale, content.slide_origin, cx);
+                                let slide = self.render_edited_slide(layout.scale, content.slide_origin, window, cx);
                                 d.child(div().relative().flex_none().w(content.size.width).h(content.size.height).child(slide))
                             }),
                     )
@@ -426,101 +588,97 @@ impl BaseEditor {
             .collect()
     }
 
-    fn render_edited_slide(&self, scale: f32, origin: Point<Pixels>, cx: &mut Context<Self>) -> Div {
-        crate::shell::frame_stats::count("edited_slide");
+    fn edited_slide_key(&self, scale: f32, origin: Point<Pixels>, window: &Window, cx: &Context<Self>) -> EditedSlideKey {
+        use std::hash::{Hash, Hasher};
+        let holding = self.is_holding_previous_slide();
+        let slide = self.displayed_slide();
+        let scroll = self.workspace_scroll.offset();
+        let theme = cx.theme();
+        let hsla_bits = |c: Hsla| [c.h.to_bits(), c.s.to_bits(), c.l.to_bits(), c.a.to_bits()];
+        let spacing = self.grid_spacing();
+        let guides_enabled = self.is_pptx_guides_enabled();
+        let guides_hash = if guides_enabled {
+            let mut h = std::collections::hash_map::DefaultHasher::new();
+            let vp = window.viewport_size();
+            f32::from(vp.width).to_bits().hash(&mut h);
+            f32::from(vp.height).to_bits().hash(&mut h);
+            for (i, g) in self.guide_list().iter().enumerate() {
+                g.horizontal.hash(&mut h);
+                self.guide_drawn_at(i, g).hash(&mut h);
+                Self::guide_color(g).hash(&mut h);
+            }
+            for g in self.inherited_guides() {
+                g.horizontal.hash(&mut h);
+                g.emu().hash(&mut h);
+                Self::guide_color(&g).hash(&mut h);
+            }
+            h.finish()
+        } else {
+            0
+        };
+        let composing = (!holding)
+            .then(|| {
+                self.text_editing().and_then(|e| {
+                    e.marked.as_ref().map(|m| (e.caret, m.clone(), e.marked_clauses.clone()))
+                })
+            })
+            .flatten();
+        EditedSlideKey {
+            change_serial: self.document.change_serial(),
+            slide_id: slide.id,
+            holding,
+            scale_bits: scale.to_bits(),
+            display_scale_bits: window.scale_factor().to_bits(),
+            origin_bits: (f32::from(origin.x).to_bits(), f32::from(origin.y).to_bits()),
+            scroll_offset_bits: (f32::from(scroll.x).to_bits(), f32::from(scroll.y).to_bits()),
+            preload_gen: self.resources.preload.generation(),
+            allowed_pictures_len: self.allowed_slide_pictures().map(|s| s.len()),
+            fonts_gen: ibis_office_render::shape_view::fonts_generation(),
+            editing_shape: (!holding).then(|| self.editing_display_shape()).flatten(),
+            editing_cell: (!holding).then(|| self.text_editing().and_then(|e| e.cell)).flatten(),
+            composing,
+            chain_select_all: !holding && self.chain_select_all_active(),
+            color_mode: self.resources.color_mode,
+            layout_generation: self.resources.layout_generation,
+            table_gridlines: self.resources.table_gridlines,
+            dark_page: self.resources.dark_page,
+            soft_proof: self.soft_proof(),
+            theme_mode: theme.mode,
+            theme_primary: hsla_bits(theme.primary),
+            theme_border: hsla_bits(theme.border),
+            gridlines: self.is_pptx_gridlines_enabled(),
+            grid_spacing: (spacing.width, spacing.height),
+            guides_enabled,
+            guides_hash,
+            language: crate::shell::i18n::language(),
+        }
+    }
+
+    fn render_edited_slide(&self, scale: f32, origin: Point<Pixels>, window: &Window, cx: &mut Context<Self>) -> Div {
+        self.note_slide_scale(scale);
         let holding = self.is_holding_previous_slide();
         let slide = self.displayed_slide();
         let size = self.presentation().size_of(slide);
-        let positions = self.pptx().map(|_| &self.shape_edit.positions);
-        let layout = slide.layout.and_then(|l| self.presentation().layout(l));
-        self.link_text_positions.borrow_mut().clear();
-        self.resources.set_wrap(slide);
-        let (backdrop, shapes) = self.resources.with_allowed_pictures(self.allowed_slide_pictures(), || {
-            let shapes: Vec<AnyElement> = slide
-                .shown_shapes()
-                .map(|shape| {
-                    let (frame, rotation) = if holding { (shape.frame, shape.rotation) } else { self.preview(shape) };
-                    let editing = !holding && self.editing_display_shape() == Some(shape.id);
-                    let empty_text_box = matches!(shape.kind, ibis_doc_model::ShapeKind::TextBox(_)) && shape.text_body().is_some_and(TextBody::is_empty) && !editing;
-                    let mut drawn = if rotation != shape.rotation { Shape { rotation, ..shape.clone() } } else { shape.clone() };
-                    // What is being composed shows in the shape.
-                    if !holding
-                        && let Some(body) = self.composing_body(shape.id)
-                        && let Some(b) = drawn.text_body_mut()
-                    {
-                        *b = body;
-                    } else if !holding
-                        && self.chain_select_all_active()
-                        && self.text_editing().is_some_and(|e| e.shape != shape.id)
-                        && self.text_editing().is_some_and(|e| slide.chain_of(e.shape).is_some_and(|c| c.position(shape.id).is_some()))
-                        && let Some(b) = drawn.text_body_mut()
-                    {
-                        // Select All took the text of the whole chain: the boxes round the one edited show theirs selected.
-                        let on_white = |c: f32| (255.0 * (1.0 - 0.25) + 255.0 * c * 0.25) as u8;
-                        let rgba = gpui_kit::Rgba::from(cx.theme().primary);
-                        let len = b.text().chars().count();
-                        b.format_runs(0, len, &ibis_doc_model::CharacterFormat { highlight: Some(Some(ibis_doc_model::Rgb::from_rgb(on_white(rgba.r), on_white(rgba.g), on_white(rgba.b)))), ..Default::default() });
-                    }
-                    // An empty placeholder (プレースホルダー) shows its prompt
-                    // (案内文字) in its own text style, here only: not in the
-                    // slide show, the thumbnails, printing or exports, and not
-                    // while it is typed into.
-                    let placeholder = slide.placeholders.get(&shape.id).filter(|_| {
-                        !editing && drawn.text_body().is_none_or(TextBody::is_empty) && !matches!(shape.kind, ibis_doc_model::ShapeKind::Picture(_) | ibis_doc_model::ShapeKind::Table(_) | ibis_doc_model::ShapeKind::Chart(_))
-                    });
-                    if let Some(prompt) = placeholder.and_then(|p| layout?.prompt_for(&p.placeholder))
-                        && let Some(b) = drawn.text_body_mut()
-                    {
-                        b.set_text(&crate::shell::i18n::text(prompt));
-                    }
-                    // A table cell being edited: its text with the caret's positions.
-                    let cell = (!holding).then(|| self.text_editing().filter(|e| e.shape == shape.id).and_then(|e| e.cell)).flatten();
-                    if let ibis_doc_model::ShapeKind::Table(table) = &drawn.kind {
-                        let mut table = (**table).clone();
-                        if !holding
-                            && let Some(body) = self.composing_body(shape.id)
-                            && let Some(c) = cell.and_then(|cell|table.rows.get_mut(cell.0).and_then(|r| r.cells.get_mut(cell.1)))
-                        {
-                            c.text = body;
-                        }
-                        let mut recorded=std::collections::HashMap::new();
-                        for(r,row)in table.rows.iter().enumerate(){for(c,entry)in row.cells.iter().enumerate(){
-                            if entry.text.paragraphs.iter().any(|p|p.runs.iter().any(|r|r.style.link.is_some())){
-                                let slot=positions.filter(|_|cell==Some((r,c))).cloned().unwrap_or_default();
-                                self.link_text_positions.borrow_mut().insert((shape.id,Some((r,c))),slot.clone());recorded.insert((r,c),slot);
-                            }
-                        }}
-                        let local = EmuRect { x: 0, y: 0, ..frame };
-                        return place(div(), frame, scale)
-                            .child(place(div(), local, scale).child(crate::render::table_view::table_element_recording(&table, local, scale, &self.resources, cell.zip(positions),Some(&recorded))))
-                            .into_any_element();
-                    }
-                    // Where its letters are painted, for a click on it (GitHub issue #366, `shape_click`): the same slot as its links'.
-                    let drawn_slot=(!editing && crate::shell::shape_click::has_letters(drawn.text_body())).then(||self.resources.drawn_texts.slot(shape.id));
-                    let linked_positions=drawn.text_body().filter(|b|b.paragraphs.iter().any(|p|p.runs.iter().any(|r|r.style.link.is_some()))).map(|_|{
-                        let slot=positions.filter(|_|editing).cloned().or_else(||drawn_slot.clone()).unwrap_or_default();
-                        self.link_text_positions.borrow_mut().insert((shape.id,None),slot.clone());slot
-                    });
-                    let mut shape_div = place(div(), frame, scale)
-                        .when(empty_text_box || placeholder.is_some(), |d| d.border_1().border_dashed().border_color(cx.theme().border))
-                        .child(shape_element_with_positions(&drawn, EmuRect { x: 0, y: 0, ..frame }, scale, &self.resources, None, positions.filter(|_| editing).or(linked_positions.as_ref()).or(drawn_slot.as_ref())));
-
-                    if let Some(ph) = placeholder {
-                        let w_px = frame.width as f32 * scale;
-                        let h_px = frame.height as f32 * scale;
-                        if w_px >= 40.0 && h_px >= 40.0 {
-                            if let Some(actions) = Self::placeholder_quick_actions(&ph.placeholder) {
-                                shape_div = shape_div.child(self.render_placeholder_icons(actions, scale, cx));
-                            }
-                        }
-                    }
-
-                    shape_div.into_any_element()
-                })
-                .collect();
-            (slide_backdrop(slide, scale, &self.resources), shapes)
-        });
-        let mut slide_div = div()
+        let dragging = self.pptx_drag().is_some();
+        let key = self.edited_slide_key(scale, origin, window, cx);
+        let body_view: Entity<EditedSlideBody> = if let Some(state) = self.pptx() {
+            let mut cache = state.edited_slide_cache.borrow_mut();
+            if !dragging && cache.key.as_ref() == Some(&key)
+                && let Some(existing) = cache.view.clone()
+            {
+                existing
+            } else {
+                let editor = cx.entity().downgrade();
+                let view = cx.new(|_| EditedSlideBody { editor, scale, held: Vec::new() });
+                cache.key = (!dragging).then_some(key);
+                cache.view = Some(view.clone());
+                view
+            }
+        } else {
+            let editor = cx.entity().downgrade();
+            cx.new(|_| EditedSlideBody { editor, scale, held: Vec::new() })
+        };
+        let slide_div = div()
             .absolute()
             .left(origin.x)
             .top(origin.y)
@@ -528,14 +686,7 @@ impl BaseEditor {
             .h(px(size.height as f32 * scale))
             .shadow_md()
             .when(self.is_high_contrast(), |d| d.border_2().border_color(rgb(0x000000)))
-            .child(backdrop);
-        if self.is_pptx_gridlines_enabled() {
-            slide_div = slide_div.child(self.render_gridlines(size, scale));
-        }
-        if self.is_pptx_guides_enabled() {
-            slide_div = slide_div.child(self.render_guides(size, scale));
-        }
-        slide_div = slide_div.children(shapes);
+            .child(body_view.cached(StyleRefinement::default().size_full()));
         if holding {
             return slide_div;
         }
@@ -772,7 +923,6 @@ impl BaseEditor {
         if let Some(crop) = self.render_crop_mode(scale, cx) {
             return crop;
         }
-        self.ensure_caret_blink(cx);
         let theme = cx.theme();
         let (primary, background) = (theme.primary, theme.background);
         let slide = self.slide();
@@ -1069,10 +1219,17 @@ impl BaseEditor {
         selected.a = 0.25;
         let caret_color = self.text_caret_color();
         let marks = self.caret_marks();
-        let fallback = self.caret_geometry(scale).map(|g| {
-            let shows_caret = self.text_editing().is_some_and(|e| e.anchor == e.caret || e.marked.is_some());
-            (shows_caret.then_some(g.caret), g.selection)
-        });
+        // #392 H3: only compute the expensive fallback `caret_geometry(scale)` when `marks` has no
+        // painted polygons yet (e.g. the very first frame entering edit mode); on subsequent frames
+        // and caret blinks `marks.polygons(false)` is already `Some`, so skip `caret_geometry`.
+        let fallback = if marks.as_ref().and_then(|m| m.polygons(false)).is_none() {
+            self.caret_geometry(scale).map(|g| {
+                let shows_caret = self.text_editing().is_some_and(|e| e.anchor == e.caret || e.marked.is_some());
+                (shows_caret.then_some(g.caret), g.selection)
+            })
+        } else {
+            None
+        };
         let pending = self.pptx().is_some_and(|_| self.shape_edit.pending_click.is_some());
         // The words the spell checker does not know: a red wavy line under them (while the text is edited).
         let misspelled = self.misspelled_ranges();
@@ -1098,6 +1255,7 @@ impl BaseEditor {
                         }
                     };
                     // Turned with the text when it is turned.
+                    let show_caret = entity.read(cx).is_caret_blink_visible(window);
                     let mut paint = |q: [(f32, f32); 4], color: Hsla| {
                         let points: Vec<Point<Pixels>> = q.iter().map(|&(x, y)| point(px(x), px(y))).collect();
                         if let Some(p) = polygon(&points, None, true) {
@@ -1107,7 +1265,7 @@ impl BaseEditor {
                     for q in selection {
                         paint(q, selected);
                     }
-                    if let Some(c) = caret.filter(|_| crate::shell::text_edit::caret_blink_visible()) {
+                    if let Some(c) = caret.filter(|_| show_caret) {
                         paint(c, caret_color);
                     }
                     // 赤い波線: under each word (a word on two lines has a line under each part).

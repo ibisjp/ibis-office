@@ -219,19 +219,69 @@ impl BaseEditor {
             .when(with_format!(self, workspace_page_shadow()), |d| d.shadow_md())
             .child(slide_backdrop(slide, scale, &self.resources))
             .children(shapes)
-            .children(self.unselected_frames().into_iter().map(|(id, f, rotation, outline)| {
-                let bounds = Bounds::new(point(px(f.x as f32 * scale), px(f.y as f32 * scale)), gpui_kit::size(px(f.width as f32 * scale), px(f.height as f32 * scale)));
-                super::selection_handles::border_region(format!("workspace-hover-frame-{}", id.0), bounds, rotation, outline, cx.listener(move |e, event: &MouseDownEvent, w, cx| {
-                    let mut event = event.clone();
-                    event.click_count = 1;
-                    e.on_shape_down(id, &event, w, cx);
-                }))
-            }))
+            .children({
+                let design_mode = with_format!(self, workspace_shape_design_mode(self));
+                self.unselected_frames()
+                    .into_iter()
+                    .filter(move |(id, ..)| !slide.shape(*id).is_some_and(|s| Self::shape_is_click_through(s, design_mode)))
+                    .map(|(id, f, rotation, outline)| {
+                        let bounds = Bounds::new(point(px(f.x as f32 * scale), px(f.y as f32 * scale)), gpui_kit::size(px(f.width as f32 * scale), px(f.height as f32 * scale)));
+                        super::selection_handles::border_region(format!("workspace-hover-frame-{}", id.0), bounds, rotation, outline, cx.listener(move |e, event: &MouseDownEvent, w, cx| {
+                            if let Some(above) = e.topmost_shape_above(id, event.position) {
+                                e.on_shape_down(above, event, w, cx);
+                                return;
+                            }
+                            let mut event = event.clone();
+                            event.click_count = 1;
+                            e.on_shape_down(id, &event, w, cx);
+                        }))
+                    })
+            })
             .when_some(self.render_selection(scale, cx), |d, sel| d.child(sel))
             .when_some(self.creation_rect().map(|rect| self.mirror_frame(rect)), |d, rect| {
                 let (x0, y0, x1, y1) = (rect.x as f32 * scale, rect.y as f32 * scale, rect.right() as f32 * scale, rect.bottom() as f32 * scale);
                 d.child(crate::insert_band::band_element(Bounds::new(point(px(x0), px(y0)), Size { width: px(x1 - x0), height: px(y1 - y0) }), cx.theme().primary))
             })
+    }
+
+    /// A group box only draws a frame round the controls in it: a press passes through it unless controls are in design mode.
+    fn shape_is_click_through(shape: &Shape, design_mode: bool) -> bool {
+        matches!(&shape.kind, ShapeKind::Control(c) if c.kind == ibis_doc_model::ControlKind::GroupBox) && !design_mode
+    }
+
+    /// The topmost visible, clickable shape drawn above `id` that covers `position` (without border slop), if any.
+    /// Mirrors `pptx`'s `covered_above`: a lower shape's hover border band must not steal presses from a shape or form
+    /// control drawn in front of it (GitHub issue #96).
+    fn topmost_shape_above(&self, id: ibis_doc_model::ShapeId, position: Point<Pixels>) -> Option<ibis_doc_model::ShapeId> {
+        let layout = self.slide_layout()?;
+        let p = crate::interaction::P::of(layout.to_emu(position));
+        let slide = self.slide();
+        let design_mode = with_format!(self, workspace_shape_design_mode(self));
+        let hide_ink = with_format!(self, workspace_hide_ink(self));
+        let mut after_id = false;
+        let mut top = None;
+        for s in slide.shown_shapes() {
+            if hide_ink && crate::ink::stroke_points(s).is_some() {
+                continue;
+            }
+            if !after_id {
+                if s.id == id {
+                    after_id = true;
+                }
+                continue;
+            }
+            if !matches!(s.kind, ShapeKind::Sheet(_) | ShapeKind::Page { .. })
+                && !slide.is_attached(s.id)
+                && !Self::shape_is_click_through(s, design_mode)
+            {
+                let mut hit_shape = s.clone();
+                hit_shape.frame = self.zoomed_shape_frame(s);
+                if crate::interaction::hits(&hit_shape, p, 0.0) {
+                    top = Some(s.id);
+                }
+            }
+        }
+        top
     }
 
     fn render_shape(&self, shape: &Shape, scale: f32, cx: &mut Context<Self>) -> AnyElement {
@@ -343,7 +393,7 @@ impl BaseEditor {
 
         // A group box only draws a frame round the controls in it: a press goes through it to what is under it
         // (the option buttons above it have their own, a cell below gets the rest), unless the controls are being designed.
-        let click_through = matches!(&shape.kind, ShapeKind::Control(c) if c.kind == ibis_doc_model::ControlKind::GroupBox) && !with_format!(self, workspace_shape_design_mode(self));
+        let click_through = Self::shape_is_click_through(shape, with_format!(self, workspace_shape_design_mode(self)));
         place(div().id(("shape", id.0)), frame, scale)
             .when(self.tool == Tool::Select && editing.is_none() && !click_through, |d| d.cursor_move())
             .when(empty_text_box, |d| d.border_1().border_dashed().border_color(cx.theme().border))
@@ -364,7 +414,6 @@ impl BaseEditor {
         pending: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        self.ensure_caret_blink(cx);
         let marks = self.caret_marks();
         let theme = cx.theme();
         let mut selected_color = theme.primary;
@@ -431,6 +480,7 @@ impl BaseEditor {
                         }
                         let Some(marks) = marks.as_ref() else { return };
                         let Some((caret, selection)) = marks.polygons(false) else { return };
+                        let show_caret = entity.read(cx).is_caret_blink_visible(window);
                         let mut paint = |q: [(f32, f32); 4], color: Hsla| {
                             let points: Vec<Point<Pixels>> = q.iter().map(|&(x, y)| point(px(x), px(y))).collect();
                             if let Some(p) = polygon(&points, None, true) {
@@ -440,7 +490,7 @@ impl BaseEditor {
                         for q in selection {
                             paint(q, selected_color);
                         }
-                        if let Some(c) = caret.filter(|_| crate::text_edit::caret_blink_visible()) {
+                        if let Some(c) = caret.filter(|_| show_caret) {
                             paint(c, caret_color);
                         }
                     },
@@ -463,10 +513,22 @@ impl BaseEditor {
         }
         // Every selected shape has its own frame, handles and rotation handle, and its whole rectangle takes the move cursor while white, as on the slide
         // (K0142 T17: with several selected only the first had them, the others an outline that took no press).
-        let mut shapes = vec![primary];
-        shapes.extend(self.selected_shapes().into_iter().filter(|s| s.id != primary.id));
+        // Collapsed worksheet shapes (`width <= 0 || height <= 0`) must not show frames or handles (#439 D3).
+        let slide = self.slide();
+        let mut shapes: Vec<&Shape> = Vec::new();
+        if !slide.is_shape_collapsed(primary) {
+            shapes.push(primary);
+        }
+        shapes.extend(
+            self.selected_shapes()
+                .into_iter()
+                .filter(|s| s.id != primary.id && !slide.is_shape_collapsed(s)),
+        );
+        if shapes.is_empty() {
+            return None;
+        }
         // A group whose shapes are all selected is one box (K0142, `group_box`); its shapes have no frame or handles of their own.
-        let groups = super::group_box::slide_groups(self.slide(), &shapes.iter().map(|s| s.id).collect::<Vec<_>>());
+        let groups = super::group_box::slide_groups(slide, &shapes.iter().map(|s| s.id).collect::<Vec<_>>());
         let grouped = |id: ibis_doc_model::ShapeId| groups.iter().any(|g| g.leaves.contains(&id));
         let boxes: Vec<AnyElement> = groups.iter().filter_map(|g| self.render_group_selection(g, scale, cx)).collect();
         let singles: Vec<Div> = shapes.into_iter().filter(|s| !grouped(s.id)).map(|shape| self.render_shape_selection(shape, scale, cx)).collect();

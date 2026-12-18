@@ -25,6 +25,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::issue404_a6_a_second_start_hands_the_deck_to_the_running_app", a6),
         ("shell::issue404_w2_w3_the_fitted_height_is_the_drawn_height_in_three_typefaces", w2_w3),
         ("shell::issue404_n2_a_pptx_not_a_deck_has_no_theme_line", n2),
+        ("shell::issue404_s1_host_auto_save_seconds_saves_dirty_marp_deck", host_auto_save),
+        ("shell::issue404_t14_gui_menu_export_handout_docx", t14_gui_menu_export_handout_docx),
     ]
 }
 
@@ -78,15 +80,32 @@ fn a2() {
 }
 
 fn a3() {
-    // (The presentation's window: another deck, opened first.)
-    for (file, kind) in [("test/editing/docx-report.docx", Kind::Document), ("test/editing/xlsx-sales.xlsx", Kind::Workbook), ("test/editing/issue404/directives.md", Kind::Presentation)] {
-        let mut s = Scenario::open(file);
-        assert_eq!(s.with(|e, _| e.kind()), kind);
-        s.drop_files((600., 360.), vec![path("basic.md")]);
-        s.wait(1500);
-        s.settle();
-        assert_eq!(s.window_count(), 2, "{kind:?}: the deck opens in a window of its own");
-        assert!(s.use_window_showing(|e| e.kind() == Kind::Presentation && e.presentation().slides.len() == 5), "{kind:?}: the deck's window is a presentation's");
+    // Separate-window mode: dropping a Marp deck on each screen opens it in a window of its own.
+    {
+        let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
+        for (file, kind) in [("test/editing/docx-report.docx", Kind::Document), ("test/editing/xlsx-sales.xlsx", Kind::Workbook), ("test/editing/issue404/directives.md", Kind::Presentation)] {
+            let mut s = Scenario::open(file);
+            assert_eq!(s.with(|e, _| e.kind()), kind);
+            s.drop_files((600., 360.), vec![path("basic.md")]);
+            s.wait(1500);
+            s.settle();
+            assert_eq!(s.window_count(), 2, "{kind:?}: the deck opens in a window of its own");
+            assert!(s.use_window_showing(|e| e.kind() == Kind::Presentation && e.presentation().slides.len() == 5), "{kind:?}: the deck's window is a presentation's");
+        }
+    }
+    // Tab mode (K0214 default): dropping a Marp deck opens it as a new presentation tab in the same window.
+    {
+        let _tabs = crate::shell::settings::MultipleFilesModeGuard::tabs();
+        for (file, kind) in [("test/editing/docx-report.docx", Kind::Document), ("test/editing/xlsx-sales.xlsx", Kind::Workbook), ("test/editing/issue404/directives.md", Kind::Presentation)] {
+            let mut s = Scenario::open(file);
+            assert_eq!(s.with(|e, _| e.kind()), kind);
+            s.drop_files((600., 360.), vec![path("basic.md")]);
+            s.wait(1500);
+            s.settle();
+            assert_eq!(s.window_count(), 1, "{kind:?}: stays in one window in tab mode");
+            assert_eq!(s.with(|e, _| e.tab_count()), 2, "{kind:?}: deck opens as a second tab");
+            assert!(s.with(|e, _| e.kind() == Kind::Presentation && e.presentation().slides.len() == 5), "{kind:?}: the deck tab is a presentation");
+        }
     }
 }
 
@@ -362,4 +381,122 @@ fn n2() {
     drop(s);
     let mut s = Scenario::open(&format!("{DIR}/basic.md"));
     assert_eq!(s.menu_state("pptx.marp-theme").map(|m| m.0), Some(true), "a deck has it");
+}
+
+fn t14_gui_menu_export_handout_docx() {
+    use super::button_probe;
+    // T14 (#404 stage 2-D): open single-source.md on the presentation screen, invoke `pptx.export-handout-docx`,
+    // write the .docx via the mocked save dialog, verify identical `word/document.xml`, and reopen as a Document.
+    let fixture_dir = crate::shell::scenario::fixture("test/editing/issue404-handout");
+    let out_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/issue404-handout-gui");
+    let _ = std::fs::remove_dir_all(&out_dir);
+    std::fs::create_dir_all(&out_dir).unwrap();
+    let out_docx = out_dir.join("gui-handout.docx");
+
+    let mut s = Scenario::open("test/editing/issue404-handout/single-source.md");
+    assert_eq!(s.with(|e, _| e.kind()), Kind::Presentation);
+    assert_eq!(deck(&mut s).slides.len(), 4);
+    // `Scenario::open` copies the `.md` alone into a temporary folder; copy the sibling PNG so relative images resolve too.
+    if let Some(copy_dir) = s.with(|e, _| e.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf)) {
+        std::fs::copy(fixture_dir.join("handout-diagram.png"), copy_dir.join("handout-diagram.png")).unwrap();
+    }
+
+    struct PathAnswerGuard;
+    impl Drop for PathAnswerGuard {
+        fn drop(&mut self) {
+            button_probe::answer_paths_with(None);
+        }
+    }
+    let _answer_guard = PathAnswerGuard;
+    button_probe::answer_paths_with(Some(out_docx.clone()));
+    s.menu("pptx.export-handout-docx");
+    s.wait(1200);
+    s.settle();
+    assert!(out_docx.is_file(), "pptx.export-handout-docx must write {}", out_docx.display());
+
+    // Compare `word/document.xml` against direct `export_handout_docx` on the live presentation.
+    let pres = deck(&mut s);
+    let base_dir = s.with(|e, _| e.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf));
+    let direct = ibis_formats::marp::handout::export_handout_docx(
+        &pres,
+        &ibis_formats::marp::handout::HandoutOptions {
+            base_dir: base_dir.as_deref(),
+            ..Default::default()
+        },
+    )
+    .expect("direct handout");
+    let gui_pkg = ibis_ooxml::Package::open(std::fs::read(&out_docx).unwrap()).expect("valid gui docx");
+    let direct_pkg = ibis_ooxml::Package::open(direct.docx_bytes).expect("valid direct docx");
+    let gui_xml = String::from_utf8(gui_pkg.read("word/document.xml").unwrap()).unwrap();
+    let direct_xml = String::from_utf8(direct_pkg.read("word/document.xml").unwrap()).unwrap();
+    assert_eq!(gui_xml, direct_xml, "GUI menu export must match single authoritative handout generator");
+    assert!(gui_xml.contains("render_pipeline"));
+    assert!(!gui_xml.contains("発表者メモ：時間配分3分"));
+
+    // Reopen the generated handout in the Document editor screen cleanly.
+    let open_path = out_docx.clone();
+    s.update(move |e, w, cx| e.open_path_or_raise(open_path, w, cx));
+    s.wait(800);
+    s.settle();
+    assert!(
+        s.use_window_showing(|e| e.has_document && e.kind() == Kind::Document),
+        "generated handout .docx must open cleanly on the Document screen"
+    );
+    let _ = fixture_dir;
+    let _ = std::fs::remove_dir_all(&out_dir);
+}
+
+fn host_auto_save() {
+    use crate::shell::host::{self, HostCapabilities, HostEvent, HostOptions, MemoryHost, SaveTrigger};
+    use std::rc::Rc;
+
+    struct HostGuard;
+    impl Drop for HostGuard {
+        fn drop(&mut self) {
+            host::uninstall();
+        }
+    }
+    let _guard = HostGuard;
+    let host = MemoryHost::new();
+    let folder = host.add_folder(None, "Slides", true);
+    let bytes = std::fs::read(path("basic.md")).expect("basic.md");
+    let file = host.add_file(Some(&folder), "basic.md", &bytes);
+    let options = HostOptions { auto_save_seconds: Some(5), ..HostOptions::default() };
+    host::install(Rc::new(host.clone()), HostCapabilities::all(), options);
+    host.set_current(Some(&file));
+
+    let mut s = Scenario::start_view();
+    let version = host.version_of(&file).expect("version");
+    s.update(|e, w, cx| e.host_load("basic.md".into(), bytes, version, Some(folder.clone()), false, None, true, w, cx).expect("host load"));
+    s.settle();
+
+    // Clean document: tick after 10s must not trigger auto-save.
+    let base_ms = s.with(|e, _| e.host.last_auto_save_ms);
+    let fired_clean = s.update(|e, w, cx| e.host_auto_save_tick(base_ms + 10_000, w, cx));
+    assert!(!fired_clean, "clean document must not auto-save");
+
+    // Edit theme so document becomes dirty; before 5s it does not fire, after 5s it fires SaveTrigger::Auto.
+    let gaia = ibis_formats::marp::themes::theme("gaia").unwrap();
+    let fonts = s.with(|e, _| e.presentation().theme_fonts.clone());
+    s.update(|e, _, cx| e.run(vec![ibis_doc_model::Command::SetTheme { colors: gaia.colors.clone(), fonts }], cx));
+    assert!(s.with(|e, _| e.is_dirty()), "edited deck is dirty");
+    let fired_early = s.update(|e, w, cx| e.host_auto_save_tick(base_ms + 4_000, w, cx));
+    assert!(!fired_early, "interval not elapsed yet");
+    let fired_due = s.update(|e, w, cx| e.host_auto_save_tick(base_ms + 5_000, w, cx));
+    assert!(fired_due, "auto-save fires once interval elapsed");
+    s.wait(300);
+    assert!(!s.with(|e, _| e.is_dirty()), "document is clean after host auto-save");
+    assert!(host.events().contains(&HostEvent::Saved(SaveTrigger::Auto)), "Saved(Auto) event emitted: {:?}", host.events());
+
+    // Read-only host document must not auto-save even when dirty and elapsed.
+    let uncover = ibis_formats::marp::themes::theme("uncover").unwrap();
+    let fonts = s.with(|e, _| e.presentation().theme_fonts.clone());
+    s.update(|e, _, cx| {
+        e.run(vec![ibis_doc_model::Command::SetTheme { colors: uncover.colors.clone(), fonts }], cx);
+        e.host.read_only = Some(None);
+    });
+    let after_ms = s.with(|e, _| e.host.last_auto_save_ms);
+    let fired_ro = s.update(|e, w, cx| e.host_auto_save_tick(after_ms + 10_000, w, cx));
+    assert!(!fired_ro, "read-only host document must not auto-save");
 }

@@ -69,7 +69,7 @@ fn new_save_recent() {
 }
 fn phonetic_reopen() {
     // Keep the independently runnable regression when the private fixture is absent.
-    let fixture = crate::shell::scenario::fixture("test/github-issue/40/ふりがな1.xlsx"); // i18n-ok: User-provided fixture path; preserve its original Unicode filename.
+    let fixture = crate::shell::scenario::fixture("test/github-issue/40/ふりがな1.xlsx"); // i18n-ok: User-provided fixture path; preserve its original Unicode filename.
     let mut s = if fixture.exists() {
         Scenario::open(&fixture.to_string_lossy())
     } else {
@@ -143,7 +143,7 @@ fn large_filter() {
         }
         csv.push('\n');
     }
-    std::fs::write(&path, csv).unwrap();
+    crate::shell::scenario::write_input(&path, csv).unwrap();
     let mut s = Scenario::open(&path.to_string_lossy());
     let start = crate::clock::Instant::now();
     s.menu("xlsx.filter");
@@ -204,7 +204,7 @@ fn trace_sheet_owner() {
 }
 fn chart_settings_switch() {
     let _probe = crate::shell::scenario::button_probe::Probe::new();
-    let fixture=crate::shell::scenario::fixture("test/private/グラフ確認.xlsx"); // i18n-ok: Private user fixture path, preserving the original Unicode filename.
+    let fixture=crate::shell::scenario::fixture("test/private/グラフ確認.xlsx"); // i18n-ok: Private user fixture path, preserving the original Unicode filename.
     let mut s=if fixture.exists(){Scenario::open(&fixture.to_string_lossy())}else{
         let mut s=Scenario::start_view();
         s.update(|e,w,cx|e.new_file(ibis_formats::Kind::Workbook,w,cx));
@@ -409,7 +409,7 @@ fn native_shape_clipboard() {
         }));
         #[cfg(target_os = "macos")]
         if std::env::var_os("IBIS_VERIFY_SYSTEM_CLIPBOARD").is_some() {
-            let image = s.with(|e, _| crate::native_shape_clipboard::image_fallback(e.presentation(), &shapes).unwrap());
+            let image = s.with(|e, cx| crate::native_shape_clipboard::image_fallback(e.presentation(), &shapes, cx).unwrap());
             crate::native_shape_clipboard::verify_system_formats(&image, &crate::native_shape_clipboard::read().unwrap());
         }
         s.screenshot("native-shape");
@@ -591,7 +591,7 @@ fn rotated_lines() {
     s.update(|e, w, cx| e.new_file(ibis_formats::Kind::Presentation, w, cx));
     let mut widths = Vec::new();
     for angle in [0, 90, 180, 270] {
-        let image = s.with(|e, _| {
+        let image = s.with(|e, cx| {
             let mut p = e.presentation().clone();
             let id = p.new_shape_id();
             let mut shape = Shape::text_box(
@@ -601,7 +601,7 @@ fn rotated_lines() {
             );
             shape.rotation = angle * 60000;
             shape.text_body_mut().unwrap().style.font_size = 2400;
-            crate::native_shape_clipboard::image_fallback(&p, &[shape]).unwrap()
+            crate::native_shape_clipboard::image_fallback(&p, &[shape], cx).unwrap()
         });
         let image = image::load_from_memory(&image.bytes).unwrap().to_rgba8();
         let image = match angle {

@@ -69,6 +69,12 @@ pub fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0038_old_menu_ids_in_the_settings_are_read", old_menu_ids_in_the_settings),
         ("shell::toolbar_customize_preview_drag_and_trash", toolbar_customize_preview_drag_and_trash),
         ("shell::issue205_t14_the_dialog_puts_date_and_time_in_the_row_and_takes_it_out", issue205_t14_dialog_add_and_remove),
+        ("shell::k0161_t1_t2_reopen_last_page_and_entries", k0161_t1_t2_reopen_last_page_and_entries),
+        ("shell::k0161_t4_t5_ai_entries_open_ai_and_remember", k0161_t4_t5_ai_entries_open_ai_and_remember),
+        ("shell::k0161_t6_t7_keyboard_nav_and_close_methods", k0161_t6_t7_keyboard_nav_and_close_methods),
+        ("shell::k0161_t8_t9_t10_os_fallback_no_file_and_restart", k0161_t8_t9_t10_os_fallback_no_file_and_restart),
+        ("shell::k0161_t11_single_entry_and_default_rule", k0161_t11_single_entry_and_default_rule),
+        ("shell::k0161_t12_child_dialogs_keep_parent_and_remembered_page", k0161_t12_child_dialogs_keep_parent_and_remembered_page),
     ]
 }
 
@@ -937,7 +943,7 @@ data: [DONE]
         s.with_app(|app| crate::ai::tools::call(app, &id, "xlsx_get_cells", &json!({"sheet": "月次売上", "range": "A1"})).map(|v| v.to_string()).unwrap_or_else(|e| e))
     };
     assert!(a1(&mut s).contains("架空商店"), "the tools reach the window's document: {}", a1(&mut s));
-    // Reading: run at once, the result goes back to the AI, which answers. The tools the AI is given have no document_id.
+    // Reading: run at once, the result goes back to the AI, which answers. The tools the AI is given act on this window's document with no document_id.
     send(&mut s, "A1を読んで");
     idle(&mut s);
     // The questions (POST); the list of models the panel asks for first (GET /v1/models, K0138: the model is chosen from it) is not one of them.
@@ -947,7 +953,12 @@ data: [DONE]
     let tool_names: Vec<&str> = first["tools"].as_array().unwrap().iter().map(|t| t["function"]["name"].as_str().unwrap()).collect();
     // K0194: the AI is told about the two tools that find tools (the others are found in the categories and called by name: xlsx_get_cells and xlsx_set_cells below are such calls).
     assert!(tool_names.contains(&"app_list_tool_categories") && tool_names.contains(&"app_list_category_tools") && !tool_names.iter().any(|n| n.starts_with("docx_") || n.starts_with("pptx_")), "{tool_names:?}");
-    assert!(!first["tools"].to_string().contains("document_id") && !first["tools"].to_string().contains("expected_revision"));
+    // K0263: another open document may be named (`document_id`), and it need not be: no tool asks for one. The revision is the app's own matter.
+    for tool in first["tools"].as_array().unwrap() {
+        let wanted = tool["function"]["parameters"]["required"].as_array().cloned().unwrap_or_default();
+        assert!(!wanted.contains(&json!("document_id")), "{}", tool["function"]["name"]);
+    }
+    assert!(!first["tools"].to_string().contains("expected_revision"));
     assert!(requests[1].body.contains("架空商店"), "what was read went back: {}", requests[1].body);
     assert!(s.with(|e, _| e.ai_chat.proposal().is_none()));
     // P1, P2 (K0138): with nothing chosen the change is applied at once, no card; the panel says what was done in words (never the tool's name or its JSON); one Undo takes it back.
@@ -1516,7 +1527,7 @@ fn k0138_tooltip_is_the_name() {
         }
         checked += 1;
     }
-    assert_eq!(checked, 19, "every language");
+    assert_eq!(checked, crate::i18n::Language::ALL.len(), "every language");
 }
 
 /// K0138 T20, T22 (R10, R11): the table of the connections in the settings has the name, the service and the status (no destination, no model), and a row has the delete button and no pencil; a click on the row edits.
@@ -2378,7 +2389,7 @@ fn k0139_no_destination_hint_send_only() {
         assert!(hint.contains("{keys}"), "{}: the keys come from the common shortcut words: {hint}", entry.path().display());
         checked += 1;
     }
-    assert_eq!(checked, 19);
+    assert_eq!(checked, crate::i18n::Language::ALL.len());
     let ja = std::fs::read_to_string(root.join("crates/ibis-office-base/i18n/ja/shell.tsv")).unwrap();
     assert!(!ja.lines().filter(|l| l.starts_with("shell.ai.panel.send-key\t")).any(|l| l.contains("改行")), "no 'new line' in the Japanese hint");
     let en = std::fs::read_to_string(root.join("crates/ibis-office-base/i18n/en/shell.tsv")).unwrap();
@@ -2920,4 +2931,437 @@ fn k0147_dialog_follows_window() {
     s.settle();
     let (x, y, ..) = middle(&mut s);
     assert!((x - 10.0).abs() < 1.0 && (y - 20.0).abs() < 1.0, "T15: a dialog the user moved stays where they put it ({x}, {y})");
+}
+
+fn secondary_comma_key() -> String {
+    format!("{}-,", crate::app::secondary_modifier())
+}
+
+fn click_settings_category_row(s: &mut Scenario, target_category: usize) {
+    let pages = listed();
+    let position = pages.iter().position(|i| *i == target_category).expect("category is listed");
+    let (nav, _) = s.with(|e, _| e.settings_scrolls_for_scenarios()).expect("settings open");
+    let row = nav.bounds_for_item(position).expect("row bounds");
+    let off = nav.offset();
+    let x = f32::from(row.center().x + off.x);
+    let y = f32::from(row.center().y + off.y);
+    s.click((x, y));
+    s.settle();
+}
+
+/// K0161 T1 & T2 (R1, R3): reopening Settings returns to the last shown page via Tools > Settings,
+/// the real Cmd+,/Ctrl+, keystroke, and the app menu's OpenSettings action; a remembered lower row is scrolled into view.
+fn k0161_t1_t2_reopen_last_page_and_entries() {
+    let _fresh = Fresh::new("shell::k0161_t1_t2_reopen_last_page_and_entries");
+    dialog::reset_last_category_for_test();
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.size(1200., 800.);
+
+    // T1: Tools > Settings -> choose 保存 (1) by clicking the left list -> close -> Tools > Settings -> 保存.
+    s.menu("tools.settings");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::DEFAULT_CATEGORY), "initial open is 一般");
+    click_settings_category_row(&mut s, 1);
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(1), "clicked 保存");
+    s.key("escape");
+    s.settle();
+    assert!(!is_open(&mut s));
+
+    s.menu("tools.settings");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(1), "T1: Tools > Settings reopens at 保存");
+    s.key("escape");
+    s.settle();
+
+    // T2: real secondary-, keystroke and OpenSettings action (app menu) also reopen at 保存.
+    let key = secondary_comma_key();
+    s.key(&key);
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(1), "T2: {key} reopens at 保存");
+    s.key("escape");
+    s.settle();
+
+    s.update(|_, window, cx| window.dispatch_action(Box::new(crate::actions::OpenSettings), cx));
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(1), "T2: OpenSettings action reopens at 保存");
+    s.key("escape");
+    s.settle();
+
+    // §6: reopening a remembered bottom page in a low window keeps the selected row scrolled into view.
+    s.size(1200., 400.);
+    s.menu("tools.settings");
+    s.settle();
+    s.update(|e, _, cx| e.settings_choose_category(dialog::CATEGORY_PRESENTATION, cx));
+    s.settle();
+    s.key("escape");
+    s.settle();
+
+    s.menu("tools.settings");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_PRESENTATION), "reopens at プレゼンテーション");
+    let (nav, _) = s.with(|e, _| e.settings_scrolls_for_scenarios()).expect("settings open");
+    let pages = listed();
+    let pos = pages.iter().position(|i| *i == dialog::CATEGORY_PRESENTATION).unwrap();
+    assert!(row_in_view(&nav, pos), "remembered last row is scrolled into view on reopen");
+    s.key("escape");
+    s.settle();
+}
+
+/// K0161 T4 & T5 (R4, D1-A): all AI panel specific entries open the AI page even when the last page was 保存,
+/// and opening AI remembers AI for subsequent general opens (Cmd+,/Ctrl+, and Tools > Settings).
+fn k0161_t4_t5_ai_entries_open_ai_and_remember() {
+    use crate::ai::client::fake::{FakeAi, Recorded};
+    use crate::ai::connection::{self, Connection, Service, Status};
+    use std::sync::Arc;
+
+    let _fresh = Fresh::new("shell::k0161_t4_t5_ai_entries_open_ai_and_remember");
+    dialog::reset_last_category_for_test();
+    connection::replace_vault_for_scenarios();
+    let _probe = buttons::Probe::new();
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.size(1200., 800.);
+
+    let remember_save = |s: &mut Scenario| {
+        s.menu("tools.settings");
+        s.settle();
+        s.update(|e, _, cx| e.settings_choose_category(1, cx));
+        s.settle();
+        s.key("escape");
+        s.settle();
+        assert_eq!(dialog::last_category(), 1);
+    };
+
+    // Entry 1: empty AI panel's connect button (`ai-panel-connect`).
+    remember_save(&mut s);
+    s.update(|e, window, cx| e.toggle_ai_panel(window, cx));
+    s.settle();
+    assert!(buttons::bounds("ai-panel-connect").is_some(), "T4 setup: connect button drawn");
+    buttons::click(&mut s, "ai-panel-connect");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_AI), "T4(1): ai-panel-connect opens AI");
+    s.key("escape");
+    s.settle();
+
+    // T5 (D1-A): after opening AI from a specific entry, general reopen shows AI.
+    let key = secondary_comma_key();
+    s.key(&key);
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_AI), "T5: {key} reopens at AI (D1-A)");
+    s.key("escape");
+    s.settle();
+    s.menu("tools.settings");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_AI), "T5: Tools > Settings reopens at AI (D1-A)");
+    s.key("escape");
+    s.settle();
+
+    // Add a connection backed by a failing FakeAi to test gear, dropdown item (`open_at(CATEGORY_AI)`), and error connect button.
+    let bad = FakeAi::start(Arc::new(|_: &Recorded| (500, "{\"error\":{\"message\":\"boom\"}}".to_string(), vec![])));
+    let conn = Connection {
+        id: "k0161-bad".into(),
+        name: "Bad".into(),
+        service: Service::Compat,
+        base_url: bad.url(),
+        env: None,
+        status: Status::Untested,
+        region: String::new(),
+        api_format: Default::default(),
+        reasoning: String::new(),
+    };
+    connection::save(&conn);
+    connection::save_key("k0161-bad", "test-key");
+    connection::select("k0161-bad");
+    s.update(|_, _, cx| cx.notify());
+    s.settle();
+
+    // Entry 2: gear button (`ai-panel-gear`).
+    remember_save(&mut s);
+    assert!(buttons::bounds("ai-panel-gear").is_some(), "T4 setup: gear button drawn");
+    buttons::click(&mut s, "ai-panel-gear");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_AI), "T4(2): ai-panel-gear opens AI");
+    s.key("escape");
+    s.settle();
+
+    // Entry 3: connection-settings dropdown item path (`open_at(CATEGORY_AI)`).
+    remember_save(&mut s);
+    s.update(|_, _, cx| dialog::open_at(dialog::CATEGORY_AI, cx));
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_AI), "T4(3): connection-settings item opens AI");
+    s.key("escape");
+    s.settle();
+
+    // Entry 4: error card's connect button (`ai-panel-error-settings`).
+    s.update(|e, window, cx| {
+        if let Some(panel) = e.ai_panel.as_ref() {
+            panel.input().update(cx, |state, cx| state.set_value("test error", window, cx));
+        }
+        e.ai_send(window, cx);
+    });
+    for _ in 0..200 {
+        if !s.with(|e, _| e.ai_chat.is_busy()) {
+            break;
+        }
+        s.wait(50);
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert!(s.with(|e, _| e.ai_chat.error().is_some()), "T4 setup: error card shown");
+    remember_save(&mut s);
+    assert!(buttons::bounds("ai-panel-error-settings").is_some(), "T4 setup: error connect button drawn");
+    buttons::click(&mut s, "ai-panel-error-settings");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_AI), "T4(4): ai-panel-error-settings opens AI");
+    s.key("escape");
+    s.settle();
+
+    // T5 again after error connect button.
+    s.key(&key);
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_AI), "T5: {key} still reopens at AI");
+    s.key("escape");
+    s.settle();
+}
+
+/// K0161 T6 & T7 (R6): moving the page with keyboard arrows remembers the destination, and closing via
+/// the Close button, the title-bar × button, or Esc all preserve the remembered page.
+fn k0161_t6_t7_keyboard_nav_and_close_methods() {
+    let _fresh = Fresh::new("shell::k0161_t6_t7_keyboard_nav_and_close_methods");
+    dialog::reset_last_category_for_test();
+    let _probe = buttons::Probe::new();
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.size(1200., 800.);
+
+    // T6: focus left list, press down 3 times, close with Esc, reopen.
+    let pages = listed();
+    s.menu("tools.settings");
+    s.settle();
+    let focus = s.with(|e, _| e.settings.as_ref().map(|d| d.nav_focus.clone())).expect("settings open");
+    s.update(move |_, window, cx| window.focus(&focus, cx));
+    s.settle();
+    for _ in 0..3 {
+        s.key("down");
+        s.settle();
+    }
+    let expected = pages[3];
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(expected), "T6: moved 3 down to {expected}");
+    s.key("escape");
+    s.settle();
+    assert!(!is_open(&mut s));
+
+    s.menu("tools.settings");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(expected), "T6: reopened at keyboard-selected page {expected}");
+
+    // T7: close with footer 閉じる button, title × button, and Esc.
+    let close_cases: [(&str, usize); 3] = [
+        ("dialog-default-close", dialog::CATEGORY_CMYK),
+        (crate::chrome::PANEL_CLOSE_ID, dialog::CATEGORY_AI),
+        ("escape", dialog::CATEGORY_SPREADSHEET),
+    ];
+    for (how, cat) in close_cases {
+        s.update(move |e, _, cx| e.settings_choose_category(cat, cx));
+        s.settle();
+        s.update(|_, _, cx| cx.notify());
+        s.settle();
+        if how == "escape" {
+            s.key("escape");
+        } else {
+            assert!(buttons::bounds(how).is_some(), "T7: {how} button drawn: {:?}", buttons::all());
+            buttons::click(&mut s, how);
+        }
+        s.settle();
+        assert!(!is_open(&mut s), "T7: closed via {how}");
+        s.menu("tools.settings");
+        s.settle();
+        assert_eq!(s.with(|e, _| e.settings_category()), Some(cat), "T7: reopened at {cat} after closing via {how}");
+    }
+    s.key("escape");
+    s.settle();
+}
+
+/// K0161 T8, T9, T10 (R2, R5): an OS-unlisted remembered page falls back to 一般 without panicking;
+/// nothing about the remembered page is written to settings.txt; resetting process memory restores 一般.
+fn k0161_t8_t9_t10_os_fallback_no_file_and_restart() {
+    use crate::default_app::{ForcedOs, Platform};
+
+    let _fresh = Fresh::new("shell::k0161_t8_t9_t10_os_fallback_no_file_and_restart");
+    dialog::reset_last_category_for_test();
+    let settings_file = crate::scenario::scenario_dir("shell::k0161_t8_t9_t10_os_fallback_no_file_and_restart").join("settings/settings.txt");
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.size(1200., 800.);
+
+    // T9: snapshot settings.* keys before selecting AI, then verify nothing new is written.
+    let read_settings_keys = || -> Vec<String> {
+        let mut keys: Vec<String> = std::fs::read_to_string(&settings_file)
+            .unwrap_or_default()
+            .lines()
+            .filter_map(|line| line.split_once('=').map(|(k, _)| k.trim().to_string()))
+            .filter(|k| k.starts_with("settings."))
+            .collect();
+        keys.sort();
+        keys
+    };
+    let keys_before = read_settings_keys();
+    s.menu("tools.settings");
+    s.settle();
+    s.update(|e, _, cx| e.settings_choose_category(dialog::CATEGORY_AI, cx));
+    s.settle();
+    s.key("escape");
+    s.settle();
+    let keys_after = read_settings_keys();
+    assert_eq!(keys_after, keys_before, "T9: remembered settings page must not be written to settings.txt");
+    let raw = std::fs::read_to_string(&settings_file).unwrap_or_default();
+    assert!(!raw.contains("category") && !raw.contains("last-page"), "T9: no category key in settings.txt: {raw}");
+
+    // T8: remember CATEGORY_ASSOCIATIONS on Windows, then force an OS without associations (iOS / Web).
+    {
+        let _win = ForcedOs::new(Platform::Windows, None, None);
+        s.menu("tools.settings");
+        s.settle();
+        s.update(|e, _, cx| e.settings_choose_category(dialog::CATEGORY_ASSOCIATIONS, cx));
+        s.settle();
+        assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_ASSOCIATIONS));
+        s.key("escape");
+        s.settle();
+    }
+    for os in [Platform::Ios, Platform::Web] {
+        let _forced = ForcedOs::new(os, None, None);
+        assert!(!dialog::category_listed(dialog::CATEGORY_ASSOCIATIONS), "T8 setup: associations unlisted on {os:?}");
+        s.menu("tools.settings");
+        s.settle();
+        assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::DEFAULT_CATEGORY), "T8: unlisted remembered page falls back to 一般 on {os:?}");
+        s.key("escape");
+        s.settle();
+        // Re-seed CATEGORY_ASSOCIATIONS directly for the next OS iteration.
+        let _win = ForcedOs::new(Platform::Windows, None, None);
+        s.update(|e, w, cx| e.open_settings(dialog::CATEGORY_ASSOCIATIONS, w, cx));
+        s.key("escape");
+        s.settle();
+    }
+    // Out-of-range category index also falls back safely without panicking.
+    s.update(|e, w, cx| e.open_settings(dialog::CATEGORIES.len() + 99, w, cx));
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::DEFAULT_CATEGORY), "T8: out-of-range index falls back to 一般");
+    s.key("escape");
+    s.settle();
+
+    // T10: after remembering AI, resetting process memory (simulating restart) restores 一般 on Cmd+,/Ctrl+,.
+    s.menu("tools.settings");
+    s.settle();
+    s.update(|e, _, cx| e.settings_choose_category(dialog::CATEGORY_AI, cx));
+    s.settle();
+    s.key("escape");
+    s.settle();
+    assert_eq!(dialog::last_category(), dialog::CATEGORY_AI);
+    dialog::reset_last_category_for_test();
+    let key = secondary_comma_key();
+    s.key(&key);
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::DEFAULT_CATEGORY), "T10: fresh process opens at 一般");
+    s.key("escape");
+    s.settle();
+}
+
+/// K0161 T11 (R3 rule): general Settings entries go through one single function (`settings_dialog::open`),
+/// `open_settings(` is called from one single production site (`settings_dialog.rs`), and no production code hardcodes `open_settings(0` or `open_at(0`.
+fn k0161_t11_single_entry_and_default_rule() {
+    let root = crate::scenario::repo_root().join("crates");
+    let mut open_settings_calls = Vec::new();
+    let mut hardcoded_zero = Vec::new();
+    let mut default_defs = Vec::new();
+
+    fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            let p = entry.path();
+            if p.is_dir() {
+                if p.file_name().is_some_and(|n| n == "tests" || n == "examples" || n == "benches") {
+                    continue;
+                }
+                walk(&p, out);
+            } else if p.extension().is_some_and(|e| e == "rs") {
+                out.push(p);
+            }
+        }
+    }
+
+    let mut files = Vec::new();
+    walk(&root, &mut files);
+    for path in files {
+        let rel = path.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/");
+        let text = std::fs::read_to_string(&path).unwrap_or_default();
+        for (idx, line) in text.lines().enumerate() {
+            let trimmed = line.trim();
+            if trimmed.starts_with("//") {
+                continue;
+            }
+            if trimmed.contains("open_settings(0") || trimmed.contains("open_at(0") {
+                hardcoded_zero.push(format!("{rel}:{}: {trimmed}", idx + 1));
+            }
+            if trimmed.contains(".open_settings(") {
+                open_settings_calls.push(format!("{rel}:{}: {trimmed}", idx + 1));
+            }
+            if trimmed.contains("const DEFAULT_CATEGORY") {
+                default_defs.push(format!("{rel}:{}: {trimmed}", idx + 1));
+            }
+        }
+    }
+    assert!(hardcoded_zero.is_empty(), "T11: no production code may hardcode open_settings(0) or open_at(0): {hardcoded_zero:?}");
+    assert_eq!(open_settings_calls.len(), 1, "T11: .open_settings( must be called from exactly 1 production site: {open_settings_calls:?}");
+    assert!(open_settings_calls[0].starts_with("ibis-office-shell/src/settings_dialog.rs:"), "T11: sole .open_settings( caller must be settings_dialog.rs: {open_settings_calls:?}");
+    assert_eq!(default_defs.len(), 1, "T11: DEFAULT_CATEGORY must be defined in one place: {default_defs:?}");
+    assert!(default_defs[0].starts_with("ibis-office-shell/src/settings_dialog.rs:"), "T11: DEFAULT_CATEGORY must live in settings_dialog.rs: {default_defs:?}");
+
+    let app_lib = std::fs::read_to_string(root.join("ibis-office-app/src/lib.rs")).unwrap();
+    assert!(app_lib.contains("OpenSettings, cx| crate::shell::settings_dialog::open(cx)"), "T11: OpenSettings handler must call settings_dialog::open(cx)");
+    let chrome_defaults = std::fs::read_to_string(root.join("ibis-office-shell/src/chrome_defaults.rs")).unwrap();
+    assert!(chrome_defaults.contains("crate::settings_dialog::open(cx)"), "T11: Tools > Settings menu item must call settings_dialog::open(cx)");
+}
+
+/// K0161 T12 (R7): opening and closing child dialogs (toolbar customize from QAT, AI connection edit from AI)
+/// keeps the parent page unchanged and preserves it on reopen.
+fn k0161_t12_child_dialogs_keep_parent_and_remembered_page() {
+    let _fresh = Fresh::new("shell::k0161_t12_child_dialogs_keep_parent_and_remembered_page");
+    dialog::reset_last_category_for_test();
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.size(1200., 800.);
+
+    // QAT -> toolbar customize child -> Esc -> still QAT -> Esc -> reopen -> QAT.
+    s.menu("tools.settings");
+    s.settle();
+    s.update(|e, _, cx| e.settings_choose_category(dialog::CATEGORY_QAT, cx));
+    s.settle();
+    s.update(|e, w, cx| e.open_toolbar_customize("docx", w, cx));
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_children_open()), (false, true));
+    s.key("escape");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_children_open()), (false, false));
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_QAT), "T12: parent stays on QAT after closing child");
+    s.key("escape");
+    s.settle();
+    s.menu("tools.settings");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_QAT), "T12: reopen stays on QAT");
+    s.key("escape");
+    s.settle();
+
+    // AI -> connection edit child -> Esc -> still AI -> Esc -> reopen -> AI.
+    s.menu("tools.settings");
+    s.settle();
+    s.update(|e, _, cx| e.settings_choose_category(dialog::CATEGORY_AI, cx));
+    s.settle();
+    s.update(|e, w, cx| e.ai_edit_open(None, w, cx));
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_children_open()), (true, false));
+    s.key("escape");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_children_open()), (false, false));
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_AI), "T12: parent stays on AI after closing child");
+    s.key("escape");
+    s.settle();
+    s.menu("tools.settings");
+    s.settle();
+    assert_eq!(s.with(|e, _| e.settings_category()), Some(dialog::CATEGORY_AI), "T12: reopen stays on AI");
+    s.key("escape");
+    s.settle();
 }

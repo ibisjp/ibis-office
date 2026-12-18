@@ -214,6 +214,9 @@ fn parse_xref_stream(
         w_arr[1].as_int().unwrap_or(0).max(0) as usize,
         w_arr[2].as_int().unwrap_or(0).max(0) as usize,
     ];
+    if w.iter().any(|&x| x > 8) {
+        return Err(Error::new("XRef stream /W field width exceeds 8 bytes"));
+    }
     let entry_len = w[0] + w[1] + w[2];
     if entry_len == 0 {
         return Err(Error::new("XRef stream entry width is 0"));
@@ -251,7 +254,9 @@ fn parse_xref_stream(
             let f1 = read_be_uint(&slice[w[0]..w[0] + w[1]]);
             let f2 = read_be_uint(&slice[w[0] + w[1]..]);
 
-            let obj_num = start_num + i;
+            let Some(obj_num) = start_num.checked_add(i) else {
+                break;
+            };
             let entry = match f0 {
                 0 => XrefEntry::Free {
                     next_free: f1 as u32,
@@ -292,7 +297,11 @@ fn read_be_uint(bytes: &[u8]) -> u64 {
     v
 }
 
-/// Decode stream bytes for supported filters (`/FlateDecode` + optional PNG predictor).
+/// Maximum bytes produced by a single stream decompression filter (128 MiB; guards against decompression bombs).
+const MAX_DECODED_STREAM_BYTES: usize = 128 * 1024 * 1024;
+
+/// Decode stream bytes for supported PDF filters (`/FlateDecode`, `/ASCIIHexDecode`, `/ASCII85Decode`,
+/// `/LZWDecode`, `/RunLengthDecode`) and predictors (TIFF Predictor 2 and PNG predictors 10..=15).
 pub(crate) fn decode_stream_bytes(
     dict: &CosDict,
     data: &StreamData,
@@ -312,25 +321,48 @@ pub(crate) fn decode_stream_bytes(
     }
 
     let filters: Vec<&[u8]> = match dict.get(b"Filter") {
-        None => return Ok(slice.to_vec()),
+        None | Some(CosObj::Null) => return Ok(slice.to_vec()),
         Some(CosObj::Name(n)) => vec![n.as_slice()],
-        Some(CosObj::Array(arr)) => arr
-            .iter()
-            .filter_map(|o| match o {
-                CosObj::Name(n) => Some(n.as_slice()),
-                _ => None,
-            })
-            .collect(),
+        Some(CosObj::Array(arr)) => {
+            let mut out = Vec::with_capacity(arr.len());
+            for item in arr {
+                match item {
+                    CosObj::Name(n) => out.push(n.as_slice()),
+                    _ => return Err(Error::new("unsupported /Filter array entry")),
+                }
+            }
+            out
+        }
         _ => return Err(Error::new("unsupported /Filter type")),
     };
 
     let mut current = slice.to_vec();
-    for filter in filters {
+    for (idx, filter) in filters.into_iter().enumerate() {
+        let parms = decode_parms_for(dict, idx)?;
         match filter {
             b"FlateDecode" | b"Fl" => {
-                current = miniz_oxide::inflate::decompress_to_vec_zlib(&current)
-                    .or_else(|_| miniz_oxide::inflate::decompress_to_vec(&current))
+                current = miniz_oxide::inflate::decompress_to_vec_zlib_with_limit(&current, MAX_DECODED_STREAM_BYTES)
+                    .or_else(|_| miniz_oxide::inflate::decompress_to_vec_with_limit(&current, MAX_DECODED_STREAM_BYTES))
                     .map_err(|_| Error::new("FlateDecode decompression failed"))?;
+                if let Some(parms) = parms {
+                    current = apply_predictor(&current, parms)?;
+                }
+            }
+            b"ASCIIHexDecode" | b"AHx" => {
+                current = decode_ascii_hex(&current, MAX_DECODED_STREAM_BYTES)?;
+            }
+            b"ASCII85Decode" | b"A85" => {
+                current = decode_ascii85(&current, MAX_DECODED_STREAM_BYTES)?;
+            }
+            b"LZWDecode" | b"LZW" => {
+                let early_change = parms.and_then(|p| p.get_int(b"EarlyChange")).unwrap_or(1) != 0;
+                current = decode_lzw(&current, early_change, MAX_DECODED_STREAM_BYTES)?;
+                if let Some(parms) = parms {
+                    current = apply_predictor(&current, parms)?;
+                }
+            }
+            b"RunLengthDecode" | b"RL" => {
+                current = decode_run_length(&current, MAX_DECODED_STREAM_BYTES)?;
             }
             other => {
                 return Err(Error::new(format!(
@@ -341,19 +373,350 @@ pub(crate) fn decode_stream_bytes(
         }
     }
 
-    if let Some(parms) = dict.get(b"DecodeParms").and_then(|o| o.as_dict())
-        && let Some(predictor) = parms.get_int(b"Predictor")
-        && predictor >= 10
-    {
-        let columns = parms.get_int(b"Columns").unwrap_or(1).max(1) as usize;
-        let colors = parms.get_int(b"Colors").unwrap_or(1).max(1) as usize;
-        let bpc = parms.get_int(b"BitsPerComponent").unwrap_or(8).max(1) as usize;
-        let bpp = (colors * bpc).div_ceil(8).max(1);
-        let row_bytes = columns.saturating_mul(colors).saturating_mul(bpc).div_ceil(8);
-        current = apply_png_predictor(&current, row_bytes, bpp)?;
-    }
-
     Ok(current)
+}
+
+fn decode_parms_for<'a>(dict: &'a CosDict, idx: usize) -> Result<Option<&'a CosDict>> {
+    match dict.get(b"DecodeParms") {
+        None | Some(CosObj::Null) => Ok(None),
+        Some(CosObj::Dict(d)) => Ok(Some(d)),
+        Some(CosObj::Array(arr)) => match arr.get(idx) {
+            None | Some(CosObj::Null) => Ok(None),
+            Some(CosObj::Dict(d)) => Ok(Some(d)),
+            Some(_) => Err(Error::new("unsupported /DecodeParms array entry")),
+        },
+        Some(_) => Err(Error::new("unsupported /DecodeParms type")),
+    }
+}
+
+fn decode_ascii_hex(data: &[u8], max_bytes: usize) -> Result<Vec<u8>> {
+    // limit-ok: decoded output is at most half the input bytes (and capped at max_bytes)
+    let mut out = Vec::with_capacity((data.len() / 2 + 1).min(max_bytes));
+    let mut high: Option<u8> = None;
+    for &b in data {
+        if is_whitespace(b) {
+            continue;
+        }
+        if b == b'>' {
+            break;
+        }
+        let nibble = match b {
+            b'0'..=b'9' => b - b'0',
+            b'A'..=b'F' => b - b'A' + 10,
+            b'a'..=b'f' => b - b'a' + 10,
+            _ => return Err(Error::new(format!("invalid byte 0x{b:02X} in ASCIIHexDecode stream"))),
+        };
+        if let Some(hi) = high.take() {
+            if out.len() >= max_bytes {
+                return Err(Error::new("ASCIIHexDecode output exceeds size limit"));
+            }
+            out.push((hi << 4) | nibble);
+        } else {
+            high = Some(nibble);
+        }
+    }
+    if let Some(hi) = high {
+        if out.len() >= max_bytes {
+            return Err(Error::new("ASCIIHexDecode output exceeds size limit"));
+        }
+        out.push(hi << 4);
+    }
+    Ok(out)
+}
+
+fn decode_ascii85(data: &[u8], max_bytes: usize) -> Result<Vec<u8>> {
+    // limit-ok: bounded by input length and max_bytes
+    let mut out = Vec::with_capacity((data.len() * 4 / 5 + 4).min(max_bytes));
+    let mut group = [0u8; 5];
+    let mut count = 0usize;
+    let mut i = 0usize;
+    while i < data.len() {
+        let b = data[i];
+        i += 1;
+        if is_whitespace(b) {
+            continue;
+        }
+        if b == b'~' {
+            while i < data.len() && is_whitespace(data[i]) {
+                i += 1;
+            }
+            if data.get(i) != Some(&b'>') {
+                return Err(Error::new("malformed EOD in ASCII85Decode stream"));
+            }
+            break;
+        }
+        if b == b'z' {
+            if count != 0 {
+                return Err(Error::new("unexpected 'z' inside ASCII85Decode tuple"));
+            }
+            if out.len() + 4 > max_bytes {
+                return Err(Error::new("ASCII85Decode output exceeds size limit"));
+            }
+            out.extend_from_slice(&[0, 0, 0, 0]);
+            continue;
+        }
+        if !(b'!'..=b'u').contains(&b) {
+            return Err(Error::new(format!("invalid byte 0x{b:02X} in ASCII85Decode stream")));
+        }
+        group[count] = b - b'!';
+        count += 1;
+        if count == 5 {
+            let v = ascii85_tuple_value(&group)?;
+            if out.len() + 4 > max_bytes {
+                return Err(Error::new("ASCII85Decode output exceeds size limit"));
+            }
+            out.extend_from_slice(&v.to_be_bytes());
+            count = 0;
+        }
+    }
+    if count == 1 {
+        return Err(Error::new("truncated 1-byte group in ASCII85Decode stream"));
+    }
+    if count > 1 {
+        for slot in &mut group[count..] {
+            *slot = 84;
+        }
+        let v = ascii85_tuple_value(&group)?;
+        let emit = count - 1;
+        if out.len() + emit > max_bytes {
+            return Err(Error::new("ASCII85Decode output exceeds size limit"));
+        }
+        out.extend_from_slice(&v.to_be_bytes()[..emit]);
+    }
+    Ok(out)
+}
+
+fn ascii85_tuple_value(group: &[u8; 5]) -> Result<u32> {
+    let mut acc = 0u64;
+    for &d in group {
+        acc = acc * 85 + u64::from(d);
+    }
+    u32::try_from(acc).map_err(|_| Error::new("ASCII85Decode tuple overflows 32 bits"))
+}
+
+fn decode_lzw(data: &[u8], early_change: bool, max_bytes: usize) -> Result<Vec<u8>> {
+    const CLEAR: usize = 256;
+    const EOD: usize = 257;
+    const MAX_TABLE: usize = 4096;
+    const NO_PREFIX: u16 = u16::MAX;
+
+    let mut table = [(NO_PREFIX, 0u8); MAX_TABLE];
+    for (i, slot) in table.iter_mut().take(256).enumerate() {
+        *slot = (NO_PREFIX, i as u8);
+    }
+    let mut next_code = 258usize;
+    let mut code_size = 9usize;
+    let mut prev_code: Option<usize> = None;
+
+    let mut bit_buf = 0u64;
+    let mut bit_len = 0usize;
+    let mut cursor = 0usize;
+    let mut out = Vec::new();
+    // limit-ok: constant 4096-byte scratch buffer matching LZW 12-bit table size
+    let mut stack = Vec::with_capacity(MAX_TABLE);
+    let early = usize::from(early_change);
+
+    loop {
+        while bit_len < code_size && cursor < data.len() {
+            bit_buf = (bit_buf << 8) | u64::from(data[cursor]);
+            cursor += 1;
+            bit_len += 8;
+        }
+        if bit_len < code_size {
+            break;
+        }
+        bit_len -= code_size;
+        let code = ((bit_buf >> bit_len) & ((1u64 << code_size) - 1)) as usize;
+
+        if code == CLEAR {
+            next_code = 258;
+            code_size = 9;
+            prev_code = None;
+            continue;
+        }
+        if code == EOD {
+            break;
+        }
+
+        stack.clear();
+        let first_byte = if code < next_code {
+            let mut cur = code;
+            while cur != NO_PREFIX as usize {
+                let (prefix, byte) = table[cur];
+                stack.push(byte);
+                if stack.len() > MAX_TABLE {
+                    return Err(Error::new("corrupt LZW dictionary chain"));
+                }
+                cur = usize::from(prefix);
+            }
+            stack.reverse();
+            stack[0]
+        } else if code == next_code
+            && let Some(prev) = prev_code
+        {
+            let mut cur = prev;
+            while cur != NO_PREFIX as usize {
+                let (prefix, byte) = table[cur];
+                stack.push(byte);
+                if stack.len() > MAX_TABLE {
+                    return Err(Error::new("corrupt LZW dictionary chain"));
+                }
+                cur = usize::from(prefix);
+            }
+            stack.reverse();
+            let first = stack[0];
+            stack.push(first);
+            first
+        } else {
+            return Err(Error::new(format!("invalid LZW code {code} (table size {next_code})")));
+        };
+
+        if out.len().saturating_add(stack.len()) > max_bytes {
+            return Err(Error::new("LZWDecode output exceeds size limit"));
+        }
+        out.extend_from_slice(&stack);
+
+        if let Some(prev) = prev_code
+            && next_code < MAX_TABLE
+        {
+            table[next_code] = (prev as u16, first_byte);
+            next_code += 1;
+            if code_size < 12 && next_code >= (1usize << code_size) - early {
+                code_size += 1;
+            }
+        }
+        prev_code = Some(code);
+    }
+    Ok(out)
+}
+
+fn decode_run_length(data: &[u8], max_bytes: usize) -> Result<Vec<u8>> {
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while i < data.len() {
+        let len_byte = data[i];
+        i += 1;
+        match len_byte {
+            128 => break,
+            0..=127 => {
+                let n = usize::from(len_byte) + 1;
+                let Some(slice) = data.get(i..i + n) else {
+                    return Err(Error::new("truncated literal run in RunLengthDecode stream"));
+                };
+                if out.len().saturating_add(n) > max_bytes {
+                    return Err(Error::new("RunLengthDecode output exceeds size limit"));
+                }
+                out.extend_from_slice(slice);
+                i += n;
+            }
+            129..=255 => {
+                let n = 257 - usize::from(len_byte);
+                let Some(&val) = data.get(i) else {
+                    return Err(Error::new("truncated repeat run in RunLengthDecode stream"));
+                };
+                if out.len().saturating_add(n) > max_bytes {
+                    return Err(Error::new("RunLengthDecode output exceeds size limit"));
+                }
+                out.resize(out.len() + n, val);
+                i += 1;
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn apply_predictor(data: &[u8], parms: &CosDict) -> Result<Vec<u8>> {
+    let predictor = parms.get_int(b"Predictor").unwrap_or(1);
+    if predictor == 1 {
+        return Ok(data.to_vec());
+    }
+    let columns = parms.get_int(b"Columns").unwrap_or(1).max(1) as usize;
+    let colors = parms.get_int(b"Colors").unwrap_or(1).max(1) as usize;
+    let bpc = parms.get_int(b"BitsPerComponent").unwrap_or(8);
+    if !matches!(bpc, 1 | 2 | 4 | 8 | 16) {
+        return Err(Error::new(format!("unsupported /BitsPerComponent {bpc} in predictor")));
+    }
+    let bpc = bpc as usize;
+    let Some(row_bits) = columns.checked_mul(colors).and_then(|v| v.checked_mul(bpc)) else {
+        return Ok(Vec::new());
+    };
+    let row_bytes = row_bits.div_ceil(8);
+    match predictor {
+        2 => apply_tiff_predictor_2(data, columns, colors, bpc, row_bytes),
+        10..=15 => {
+            let bpp = colors.saturating_mul(bpc).div_ceil(8).max(1);
+            apply_png_predictor(data, row_bytes, bpp)
+        }
+        other => Err(Error::new(format!("unsupported stream predictor {other}"))),
+    }
+}
+
+/// TIFF Predictor 2 horizontal differencing (PDF 1.7 §7.4.4.4), supporting 1/2/4/8/16 bpc.
+fn apply_tiff_predictor_2(data: &[u8], columns: usize, colors: usize, bpc: usize, row_bytes: usize) -> Result<Vec<u8>> {
+    if row_bytes == 0 || row_bytes > data.len() {
+        return Ok(Vec::new());
+    }
+    let rows = data.len() / row_bytes;
+    // limit-ok: at most data.len() bytes (rows * row_bytes <= data.len())
+    let mut out = Vec::with_capacity(rows * row_bytes);
+    match bpc {
+        8 => {
+            for r in 0..rows {
+                let row = &data[r * row_bytes..(r + 1) * row_bytes];
+                let base = out.len();
+                out.extend_from_slice(row);
+                for i in colors..row_bytes {
+                    out[base + i] = out[base + i].wrapping_add(out[base + i - colors]);
+                }
+            }
+        }
+        16 => {
+            let stride_bytes = colors.saturating_mul(2);
+            for r in 0..rows {
+                let row = &data[r * row_bytes..(r + 1) * row_bytes];
+                let base = out.len();
+                out.extend_from_slice(row);
+                for i in (stride_bytes..row_bytes).step_by(2) {
+                    let prev = u16::from_be_bytes([out[base + i - stride_bytes], out[base + i - stride_bytes + 1]]);
+                    let cur = u16::from_be_bytes([out[base + i], out[base + i + 1]]);
+                    let sum = cur.wrapping_add(prev).to_be_bytes();
+                    out[base + i] = sum[0];
+                    out[base + i + 1] = sum[1];
+                }
+            }
+        }
+        1 | 2 | 4 => {
+            let samples_per_row = columns * colors;
+            let samples_per_byte = 8 / bpc;
+            let mask = ((1u16 << bpc) - 1) as u8;
+            // limit-ok: row_bytes <= data.len() so samples_per_row <= data.len() * 8
+            let mut row_samples = vec![0u8; samples_per_row];
+            for r in 0..rows {
+                let row = &data[r * row_bytes..(r + 1) * row_bytes];
+                for (s_idx, slot) in row_samples.iter_mut().enumerate() {
+                    let byte = row[s_idx / samples_per_byte];
+                    let shift = 8 - bpc - (s_idx % samples_per_byte) * bpc;
+                    *slot = (byte >> shift) & mask;
+                }
+                for i in colors..samples_per_row {
+                    row_samples[i] = row_samples[i].wrapping_add(row_samples[i - colors]) & mask;
+                }
+                for byte_idx in 0..row_bytes {
+                    let mut acc = 0u8;
+                    for sub in 0..samples_per_byte {
+                        let s_idx = byte_idx * samples_per_byte + sub;
+                        if s_idx < samples_per_row {
+                            let shift = 8 - bpc - sub * bpc;
+                            acc |= (row_samples[s_idx] & mask) << shift;
+                        }
+                    }
+                    out.push(acc);
+                }
+            }
+        }
+        _ => return Err(Error::new(format!("unsupported /BitsPerComponent {bpc} in TIFF predictor 2"))),
+    }
+    Ok(out)
 }
 
 fn apply_png_predictor(data: &[u8], row_bytes: usize, bpp: usize) -> Result<Vec<u8>> {

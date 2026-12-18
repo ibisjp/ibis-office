@@ -63,7 +63,7 @@ pub fn category_of(name: &str) -> Option<&'static str> {
             "xlsx-cells"
         }
     } else if name.starts_with("pptx_") {
-        if has(&["slide", "notes", "theme", "transition", "animation", "layout", "header_footer", "document_properties", "comment"]) { "pptx-slides" } else { "pptx-objects" }
+        if has(&["slide", "notes", "theme", "transition", "animation", "layout", "header_footer", "document_properties", "comment", "handout"]) { "pptx-slides" } else { "pptx-objects" }
     } else {
         return None;
     })
@@ -93,6 +93,51 @@ pub(crate) fn tools() -> Vec<Tool> {
 /// The tools of a category that the service offers (read-only drops the ones that change something).
 fn offered(service: &Service, id: &str) -> Vec<&'static Tool> {
     catalog().iter().filter(|t| category_of(t.name) == Some(id) && (!service.read_only || t.access == Access::Read)).collect()
+}
+
+/// Single source of truth for the AI Assistant (K0263): every tool in the catalog except `NOT_FOR_THE_AI`.
+/// Both MCP (`Service::tools()`) and the AI Assistant derive from `catalog()` with zero hand-written tool lists.
+pub fn ai_all_tools() -> Vec<&'static Tool> {
+    catalog().iter().filter(|t| !NOT_FOR_THE_AI.contains(&t.name)).collect()
+}
+
+/// Single source of truth for initial AI Assistant declarations on `screen` (`"docx"`, `"xlsx"`, `"pptx"`):
+/// all `{screen}_*` tools (read + edit + future additions) plus all `app_*` tools, excluding only `NOT_FOR_THE_AI`.
+pub fn ai_initial_tools(screen: &str) -> Vec<&'static Tool> {
+    let prefix = format!("{screen}_");
+    catalog()
+        .iter()
+        .filter(|t| !NOT_FOR_THE_AI.contains(&t.name) && (t.name.starts_with(&prefix) || t.name.starts_with("app_")))
+        .collect()
+}
+
+/// Single source of truth for dynamic AI tool promotion of one category (excludes `NOT_FOR_THE_AI` and `app-assistant`).
+pub fn ai_category_tools(category: &str) -> Vec<&'static Tool> {
+    if category == "app-assistant" {
+        return Vec::new();
+    }
+    catalog()
+        .iter()
+        .filter(|t| !NOT_FOR_THE_AI.contains(&t.name) && category_of(t.name) == Some(category))
+        .collect()
+}
+
+/// Single source of truth for dynamic AI tool promotion of another format screen (`"docx"`, `"xlsx"`, `"pptx"`).
+pub fn ai_screen_tools(screen: &str) -> Vec<&'static Tool> {
+    let prefix = format!("{screen}_");
+    catalog()
+        .iter()
+        .filter(|t| !NOT_FOR_THE_AI.contains(&t.name) && t.name.starts_with(&prefix))
+        .collect()
+}
+
+/// Categories outside `screen` and `app-*` (the only ones not already declared initially on `screen`).
+pub fn ai_other_categories(screen: &str) -> Vec<&'static Category> {
+    let prefix = format!("{screen}-");
+    CATEGORIES
+        .iter()
+        .filter(|c| !c.id.starts_with("app-") && !c.id.starts_with(&prefix))
+        .collect()
 }
 
 fn list_categories(service: &mut Service, _: &Value) -> Result<Value, ToolError> {

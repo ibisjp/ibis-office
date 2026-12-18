@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Linear gradient stop editing with frozen shape/cell/background targets.
+use crate::chrome::TypedNumber as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::component::slider::{SliderEvent, SliderState};
@@ -94,12 +95,12 @@ pub struct GradientPanel {
 /// The transparency slider (0 to 100 %, 0 opaque) of a row: a drag (or a typed number) writes the row's transparency field.
 pub(super) fn alpha_slider(field:&Entity<InputState>,window:&mut Window,cx:&mut Context<BaseEditor>,subscriptions:&mut Vec<Subscription>)->Entity<SliderState> {
     // An empty field (a mixed value of several shapes) starts the slider at its minimum; `ValueSlider::mixed` draws it blank.
-    let text=field.read(cx).value();let percent=if text.trim().is_empty() {0.} else {text.trim().parse::<f32>().unwrap_or(0.).clamp(0.,100.)};
+    let text=field.read(cx).value();let percent=if text.trim().is_empty() {0.} else {text.parse_typed::<f32>().unwrap_or(0.).clamp(0.,100.)};
     let slider=cx.new(|_|SliderState::new().min(0.).max(100.).step(1.).default_value(percent));
     let field=field.clone();
     subscriptions.push(cx.subscribe_in(&slider,window,move|_,_,event:&SliderEvent,w,cx|{
         let SliderEvent::Change(value)=event else {return};
-        let text=format!("{:.8}",value.end());
+        let text=crate::chrome::number_text(format!("{:.8}",value.end()));
         if field.read(cx).value().as_str()!=text {field.update(cx,|f,cx|f.set_value(text,w,cx));}
         cx.notify();
     }));
@@ -121,7 +122,7 @@ fn color(rgb_field:&Entity<InputState>,transparency_field:&Entity<InputState>,cx
 }
 
 fn row(stop:GradientStop,window:&mut Window,cx:&mut Context<BaseEditor>)->Row {
-    [format!("{:.3}",stop.position as f64/1000.),format!("{:06X}",stop.color.rgb.0),ibis_doc_model::transparency::exact_text_of_alpha(stop.color.alpha)].map(|v|cx.new(|cx|InputState::new(window,cx).default_value(v)))
+    [crate::chrome::number_text(format!("{:.3}",stop.position as f64/1000.)),format!("{:06X}",stop.color.rgb.0),ibis_doc_model::transparency::exact_text_of_alpha(stop.color.alpha)].map(|v|cx.new(|cx|InputState::new(window,cx).default_value(v)))
 }
 fn value(panel:&GradientPanel,cx:&App)->Option<Fill> {
     if let Some(preset)=&panel.pattern {
@@ -130,11 +131,11 @@ fn value(panel:&GradientPanel,cx:&App)->Option<Fill> {
         let background=color(&panel.stops[1][1],&panel.stops[1][2],cx)?;
         return Some(Fill::Pattern {preset:preset.clone(),foreground,background});
     }
-    let angle:f64=if panel.path.is_some() {0.} else {panel.angle.read(cx).value().trim().parse().ok()?};let units=(angle*60_000.).round();
+    let angle:f64=if panel.path.is_some() {0.} else {panel.angle.read(cx).value().parse_typed().ok()?};let units=(angle*60_000.).round();
     if !angle.is_finite() || angle<0. || !(0. ..21_600_000.).contains(&units) || panel.stops.len()<2 {return None;}
     let mut stops=Vec::new();
     for fields in &panel.stops {
-        let position:f64=fields[0].read(cx).value().trim().parse().ok()?;
+        let position:f64=fields[0].read(cx).value().parse_typed().ok()?;
         if !position.is_finite() || !(0. ..=100.).contains(&position) {return None;}
         let color=color(&fields[1],&fields[2],cx)?;
         stops.push(GradientStop {position:(position*1000.).round() as u32,color});
@@ -144,7 +145,7 @@ fn value(panel:&GradientPanel,cx:&App)->Option<Fill> {
     if let Some(path)=panel.path {
         let mut focus=[0;4];
         for (field,value) in panel.focus.iter().zip(&mut focus) {
-            let percent:f64=field.read(cx).value().trim().parse().ok()?;let units=(percent*1000.).round();
+            let percent:f64=field.read(cx).value().parse_typed().ok()?;let units=(percent*1000.).round();
             if !percent.is_finite() || !(i32::MIN as f64..=i32::MAX as f64).contains(&units) {return None;}
             *value=units as i32;
         }
@@ -186,11 +187,11 @@ impl BaseEditor {
             let start=if let Fill::Solid(color)=other {color} else {Color::BLACK};(0,vec![GradientStop {position:0,color:start},GradientStop {position:100_000,color:Color::WHITE}],GradientPath::Circle,[50_000;4])
         }};
         if pattern_mode {stops=vec![GradientStop {position:0,color:stops[0].color},GradientStop {position:100_000,color:stops.last().unwrap().color}];}
-        let angle=cx.new(|cx|InputState::new(window,cx).default_value(format!("{:.8}",angle as f64/60_000.)));
+        let angle=cx.new(|cx|InputState::new(window,cx).default_value(crate::chrome::number_text(format!("{:.8}",angle as f64/60_000.))));
         let stops:Vec<Row>=stops.into_iter().map(|s|row(s,window,cx)).collect();
         let mut subscriptions=Vec::new();
         let alphas:Vec<_>=stops.iter().map(|fields|alpha_slider(&fields[2],window,cx,&mut subscriptions)).collect();
-        let focus=focus.map(|v|cx.new(|cx|InputState::new(window,cx).default_value(format!("{:.3}",v as f64/1000.))));
+        let focus=focus.map(|v|cx.new(|cx|InputState::new(window,cx).default_value(crate::chrome::number_text(format!("{:.3}",v as f64/1000.)))));
         let path=path_mode.then_some(path_kind);let first=if pattern_mode {stops[0][1].clone()} else if path_mode {focus[0].clone()} else {angle.clone()};
         self.shape_edit.glow_panel=None; self.shape_edit.shadow_panel=None; self.shape_edit.paragraph_panel=None; self.shape_edit.insets_panel=None; self.shape_edit.size_panel=None;
         self.shape_edit.crop_panel=None; self.shape_edit.frame_panel = None; self.shape_edit.header_footer = None; self.shape_edit.find=None;
@@ -243,7 +244,7 @@ impl BaseEditor {
         let stops_rgb:Vec<String>=stops.iter().map(|f|f[1].read(cx).value().to_string()).collect();
         if pattern.is_none() {
             let points = stops.iter().filter_map(|fields| {
-                let position = fields[0].read(cx).value().trim().parse::<f64>().ok()?;
+                let position = fields[0].read(cx).value().parse_typed::<f64>().ok()?;
                 if !position.is_finite() || !(0. ..=100.).contains(&position) {return None;}
                 let color = color(&fields[1], &fields[2], cx)?;
                 Some(GradientStop {position: (position * 1000.).round() as u32, color})
@@ -253,7 +254,7 @@ impl BaseEditor {
                     let old = e.shape_edit.gradient_panel.as_ref().map(|p| p.stops.clone()).unwrap_or_default();
                     let fields = points.into_iter().enumerate().map(|(i, point)| {
                         if let Some(fields) = old.get(i) {
-                            let values = [format!("{:.3}", point.position as f64 / 1000.), format!("{:06X}", point.color.rgb.0), ibis_doc_model::transparency::exact_text_of_alpha(point.color.alpha)];
+                            let values = [crate::chrome::number_text(format!("{:.3}", point.position as f64 / 1000.)), format!("{:06X}", point.color.rgb.0), ibis_doc_model::transparency::exact_text_of_alpha(point.color.alpha)];
                             for (field, value) in fields.iter().zip(values) {if field.read(cx).value().as_str() != value {field.update(cx, |f, cx| f.set_value(value, w, cx));}}
                             fields.clone()
                         } else {row(point, w, cx)}
@@ -318,7 +319,12 @@ impl BaseEditor {
             let size=crate::chrome::preview_dropdown::PreviewSize::default().width(crate::chrome::FIELD_WIDTH*PATTERN_DROPDOWN_SCALE);
             body=body.child(crate::chrome::dropdown_row_scaled(crate::i18n::text("pptx.gradient-panel.select-type"),crate::chrome::preview_dropdown::preview_dropdown_sized("pptx-pattern-type",choices,index,size,cx),PATTERN_DROPDOWN_SCALE));
         }
-        let footer = crate::chrome::action_bar().action(crate::chrome::ActionDefinition::new("pptx-gradient-apply", crate::i18n::text("_shell.apply"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e,_,w,cx|e.apply_gradient_panel(w,cx)))).action(crate::chrome::ActionDefinition::new("pptx-gradient-cancel", crate::i18n::text("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e,_,w,cx|e.close_gradient_panel(w,cx))));
+        let footer = crate::chrome::ActionBar::ok_cancel(
+            "pptx-gradient",
+            cx.listener(|e, _, w, cx| e.apply_gradient_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_gradient_panel(w, cx)),
+        )
+        .ok_id("pptx-gradient-apply");
         Some(SidebarPanel::with_footer(title, body.into_any_element(), footer))
     }
 }

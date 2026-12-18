@@ -85,21 +85,40 @@ impl<V: Clone + PartialEq + 'static> Entry for TypedEntry<V> {
         let derived = (self.spec.read)(editor);
         let changed = history_moved || self.last.borrow().as_ref() != Some(&derived);
         *self.last.borrow_mut() = Some(derived.clone());
-        let text = self.input.read(cx).value().to_string();
-        if self.in_step(&text, &derived) {
-            return;
-        }
-        let focused = self.input.read(cx).focus_handle(cx).is_focused(window);
-        if focused && !changed {
-            return; // an unfinished draft of the user
-        }
         let shown = (self.spec.show)(&derived);
-        self.input.update(cx, |i, cx| i.set_value(shown, window, cx));
+        crate::text_field_registry::sync_input_value_if(
+            &self.input,
+            shown,
+            changed,
+            |cur, _| !self.in_step(cur, &derived),
+            window,
+            cx,
+        );
     }
     fn check(&self, editor: &BaseEditor, cx: &App) -> Option<String> {
         let derived = (self.spec.read)(editor);
         let text = self.input.read(cx).value().to_string();
         (!self.in_step(&text, &derived)).then(|| format!("{}: the field shows {:?}, the document has {:?}", self.spec.id, text, (self.spec.show)(&derived)))
+    }
+}
+
+impl<V: Clone + PartialEq + 'static> TypedEntry<V> {
+    /// Write `text` into the document when it parses to a value different from the document's current value (K0169 D2, K0241).
+    /// A text that equals `show(&current)` is not an edit even when `parse` differs ("rounding is for display only").
+    fn commit_text(&self, this: &mut BaseEditor, scope: Option<fn(&BaseEditor) -> String>, text: &str, cx: &mut Context<BaseEditor>) {
+        let current = (self.spec.read)(this);
+        if text != (self.spec.show)(&current)
+            && let Some(value) = (self.spec.parse)(text)
+            && value != current
+        {
+            if self.spec.commit == Commit::Typing {
+                let target = scope.map_or_else(|| format!("{:?}", this.current_slide), |f| f(this));
+                let key = format!("synced|{}|{target}", self.spec.id);
+                this.typed_step(&key, |e| (self.spec.write)(e, value, cx));
+            } else {
+                (self.spec.write)(this, value, cx);
+            }
+        }
     }
 }
 
@@ -140,36 +159,51 @@ impl SyncedFields {
         let initial = (spec.show)(&derived);
         input.update(cx, |i, cx| i.set_value(initial, window, cx));
         let entry = Rc::new(TypedEntry { spec, input: input.clone(), last: RefCell::new(Some(derived)) });
+        let commit_entry = entry.clone();
+        let commit_scope = self.scope;
+        let commit_editor = cx.weak_entity();
+        let commit_input = input.downgrade();
+        crate::text_field_registry::register_commit(
+            input.entity_id(),
+            Rc::new(move |window, cx| {
+                let Some(input) = commit_input.upgrade() else { return };
+                let text = input.read(cx).value().to_string();
+                let revert = commit_editor
+                    .update(cx, |this, cx| {
+                        commit_entry.commit_text(this, commit_scope, &text, cx);
+                        this.end_typed();
+                        let after = (commit_entry.spec.read)(this);
+                        (!commit_entry.in_step(&text, &after)).then(|| (commit_entry.spec.show)(&after))
+                    })
+                    .ok()
+                    .flatten();
+                if let Some(shown) = revert {
+                    input.update(cx, |i, cx| i.set_value(shown, window, cx));
+                }
+            }),
+            cx,
+        );
         let handler = entry.clone();
         let scope = self.scope;
-        subscriptions.push(cx.subscribe_in(&input, window, move |this: &mut BaseEditor, input, event: &InputEvent, _, cx| {
+        subscriptions.push(cx.subscribe_in(&input, window, move |this: &mut BaseEditor, input, event: &InputEvent, window, cx| {
             let enter = matches!(event, InputEvent::PressEnter { .. });
-            if matches!(event, InputEvent::Blur) {
+            let blur = matches!(event, InputEvent::Blur);
+            if blur && crate::text_field_registry::was_just_blurred(input.entity_id(), cx) {
                 this.end_typed();
                 return;
             }
-            if !(enter || (handler.spec.commit == Commit::Typing && matches!(event, InputEvent::Change))) {
+            if !(enter || blur || (handler.spec.commit == Commit::Typing && matches!(event, InputEvent::Change))) {
                 return;
             }
             let text = input.read(cx).value().to_string();
-            // Only a value that parses and differs from the document's is written: a draft and a no-op never make an Undo step.
-            // A text that is what `show` writes for the document's value is not an edit, even when `parse` of it is another value
-            // (the field shows 5 for 5.04: Enter without an edit must not write 5; "rounding is for display only").
-            let current = (handler.spec.read)(this);
-            if text != (handler.spec.show)(&current)
-                && let Some(value) = (handler.spec.parse)(&text)
-                && value != current
-            {
-                if handler.spec.commit == Commit::Typing {
-                    let target = scope.map_or_else(|| format!("{:?}", this.current_slide), |f| f(this));
-                    let key = format!("synced|{}|{target}", handler.spec.id);
-                    this.typed_step(&key, |e| (handler.spec.write)(e, value, cx));
-                } else {
-                    (handler.spec.write)(this, value, cx);
-                }
-            }
-            if enter {
+            handler.commit_text(this, scope, &text, cx);
+            if enter || blur {
                 this.end_typed();
+                let after = (handler.spec.read)(this);
+                if !handler.in_step(&text, &after) {
+                    let shown = (handler.spec.show)(&after);
+                    input.update(cx, |i, cx| i.set_value(shown, window, cx));
+                }
             }
         }));
         self.entries.borrow_mut().push(entry);

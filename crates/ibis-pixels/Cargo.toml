@@ -20,5 +20,6 @@ tiff = { version = "0.11", default-features = false }
 [dev-dependencies]
 # The test builds an interlaced (Adam7) PNG by hand (the same package ibis-ooxml has).
 miniz_oxide = "0.8"
-# The test writes a bitmap with the encoder.
-image = { version = "0.25", default-features = false, features = ["bmp", "png", "gif", "jpeg", "tiff"] }
+# The test writes a bitmap/WebP with the encoder and compares against `image-webp` oracle (already in Cargo.lock).
+image = { version = "0.25", default-features = false, features = ["bmp", "png", "gif", "jpeg", "tiff", "webp"] }
+image-webp = "0.2"

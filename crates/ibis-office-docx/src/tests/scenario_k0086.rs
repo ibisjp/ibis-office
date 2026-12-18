@@ -63,7 +63,7 @@ fn fixture(name: &str, doc_defaults_fonts: Option<&str>) -> String {
     package.set_bytes("word/document.xml", document.into_bytes());
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("k0086-{name}.docx")), package.save(SaveOptions::default()).unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("k0086-{name}.docx")), package.save(SaveOptions::default()).unwrap()).unwrap();
     format!("target/scenario-input/k0086-{name}.docx")
 }
 

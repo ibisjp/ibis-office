@@ -33,6 +33,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         // The shell's own unit tests cannot be built (its test target hits the macro recursion limit), so the pure parts are checked here.
         ("shell::k0208_the_emacs_keys_are_the_plain_keys_on_a_mac_only", keys_table),
         ("shell::k0208_the_emacs_keys_are_not_taken_while_an_input_method_composes", keys_not_taken_while_composing),
+        ("shell::web_macos_t05_input_select_all_and_undo_boundaries", t05_input_select_all_and_undo_boundaries),
     ]
 }
 
@@ -317,4 +318,77 @@ fn keys_not_taken_while_composing() {
         assert!(plain_keys(&key(k), true, false).is_some(), "{k} is an Emacs key when nothing is composed");
         assert_eq!(plain_keys(&key(k), true, true), None, "{k} is the input method's while it composes");
     }
+}
+
+/// T05 (tasks/doc/test-design/web-macos-select-all.md): single-line & multi-line Input boundaries
+/// (empty, 1-char, Japanese + emoji, repeated SelectAll, Backspace, Undo, Redo).
+fn t05_input_select_all_and_undo_boundaries() {
+    let mut s = Scenario::open("test/editing/docx-report.docx");
+    s.size(1200., 800.);
+    s.key("cmd-f");
+    let query_val = |s: &mut Scenario| s.with(|e, cx| e.doc_state().and_then(|d| d.find.as_ref()).map(|f| f.query.read(cx).value().to_string())).unwrap_or_default();
+
+    // Empty input: SelectAll + Backspace stays empty safely.
+    s.key("cmd-a");
+    s.key("backspace");
+    assert_eq!(query_val(&mut s), "", "T05 empty input");
+
+    // 1-char and Japanese + emoji, repeated SelectAll, atomic replace (Backspace then type / Undo / Redo).
+    for (initial, replaced) in [("a", "b"), ("あいう🎉.docx", "新規.pptx")] {
+        s.key("cmd-a");
+        s.key("backspace");
+        s.type_text(initial);
+        assert_eq!(query_val(&mut s), initial);
+        s.key("cmd-a");
+        s.key("cmd-a");
+        s.key("backspace");
+        assert_eq!(query_val(&mut s), "", "T05 SelectAll + Backspace cleared `{initial}`");
+        s.key("cmd-z");
+        assert_eq!(query_val(&mut s), initial, "T05 undo restores `{initial}`");
+        s.key("cmd-shift-z");
+        assert_eq!(query_val(&mut s), "", "T05 redo re-clears `{initial}`");
+        s.type_text(replaced);
+        assert_eq!(query_val(&mut s), replaced, "T05 replaced `{initial}` -> `{replaced}`");
+    }
+
+    // Multi-line AI input field: 2 lines replaced as a whole via SelectAll, Undo restores both lines.
+    s.key("escape");
+    {
+        use ibis_office_shell::ai::connection::{self, Connection, Service, Status};
+        connection::replace_vault_for_scenarios();
+        connection::save(&Connection {
+            id: "t05ai".into(),
+            name: "t05ai".into(),
+            service: Service::Compat,
+            base_url: "http://127.0.0.1:9/v1".into(),
+            env: None,
+            status: Status::Untested,
+            region: String::new(),
+            api_format: Default::default(),
+            reasoning: String::new(),
+        });
+        connection::select("t05ai");
+    }
+    s.update(|e, w, cx| e.toggle_ai_panel(w, cx));
+    s.settle();
+    s.settle();
+    let areas = s.update(|_, w, cx| crate::shell::text_field_registry::painted_textareas(w, cx));
+    assert!(!areas.is_empty(), "T05 AI panel: expected painted textarea");
+    let ai_in = areas[0].clone();
+    s.update(|_, w, cx| ai_in.update(cx, |input, cx| input.focus(w, cx)));
+    s.settle();
+    let ai_val = |s: &mut Scenario| s.update(|_, _, cx| ai_in.read(cx).value().to_string());
+    s.type_text("1行目");
+    s.key("shift-enter");
+    s.type_text("2行目🎉");
+    assert_eq!(ai_val(&mut s), "1行目\n2行目🎉", "T05 multi-line typed");
+    s.key("cmd-a");
+    s.key("backspace");
+    assert_eq!(ai_val(&mut s), "", "T05 multi-line SelectAll + Backspace cleared all lines");
+    s.key("cmd-z");
+    assert_eq!(ai_val(&mut s), "1行目\n2行目🎉", "T05 multi-line Undo restored both lines");
+    s.key("cmd-shift-z");
+    assert_eq!(ai_val(&mut s), "", "T05 multi-line Redo cleared again");
+    s.type_text("1行");
+    assert_eq!(ai_val(&mut s), "1行", "T05 multi-line replaced with single line");
 }

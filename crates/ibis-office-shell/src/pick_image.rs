@@ -52,7 +52,7 @@ impl BaseEditor {
     /// (キャンセル, Escape, the picker's cancel) answers nothing.
     pub fn pick_image_paths(&mut self, multiple: bool, prompt: Option<SharedString>, cx: &mut Context<Self>) -> futures::channel::oneshot::Receiver<anyhow::Result<Option<Vec<PathBuf>>>> {
         if !asks_the_source(crate::mobile_os::is_mobile_os()) {
-            return cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple, prompt });
+            return cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: Vec::new(), multiple, prompt });
         }
         let (tx, rx) = futures::channel::oneshot::channel();
         let tx = Rc::new(std::cell::RefCell::new(Some(tx)));

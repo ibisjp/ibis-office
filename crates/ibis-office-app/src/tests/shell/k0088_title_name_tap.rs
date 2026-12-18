@@ -50,6 +50,14 @@ fn open(kind_file: (Kind, &str)) -> Scenario {
     s
 }
 
+/// Phone / narrow (`< 720px`) window for `K0088` / `K0269` file-name tap checks (`>= 720px` tablets show the tab bar).
+fn open_narrow(kind_file: (Kind, &str)) -> Scenario {
+    let mut s = Scenario::open(kind_file.1);
+    s.size(402., 800.);
+    s.settle();
+    s
+}
+
 /// Whether the file name's menu is open: its lines are drawn.
 fn menu_open(s: &mut Scenario) -> bool {
     buttons::clear();
@@ -72,22 +80,22 @@ fn caret_drawn(s: &mut Scenario) -> bool {
     buttons::bounds("title-file-menu").is_some()
 }
 
-/// FN1 (K0088 1): on a mobile OS the ▾ is not drawn, though the file has a path, on the three screens.
+/// FN1 (K0088 1 / K0269): on a mobile OS the ▾ is not drawn, though the file has a path, on the three screens.
 fn fn1_no_caret() {
     let _mobile = ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
     for f in FILES {
-        let mut s = open(f);
+        let mut s = open_narrow(f);
         assert!(!caret_drawn(&mut s), "{:?}: no ▾", f.0);
     }
 }
 
-/// FN2 (K0088 2): a finger's tap on the name opens the menu with the three lines (the same ones the ▾ opens), under the name.
+/// FN2 (K0088 2 / K0269): on narrow (`< 720px`), a finger's tap on the name opens the unified menu with the file-name lines under the name.
 fn fn2_tap_opens() {
     let _mobile = ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
     for f in FILES {
-        let mut s = open(f);
+        let mut s = open_narrow(f);
         let c = name_at(&mut s);
         tap(&mut s, c);
         assert!(menu_open(&mut s), "{:?}: the tap opened the menu", f.0);
@@ -97,18 +105,18 @@ fn fn2_tap_opens() {
         let first = buttons::bounds("menu-item-shell.file-name-menu.copy-name").unwrap();
         assert!(f32::from(first.top()) >= f32::from(c.y) - 2.0, "{:?}: the menu hangs under the name ({first:?})", f.0);
         // Another tap, outside, closes it.
-        tap(&mut s, point(px(500.), px(400.)));
+        tap(&mut s, point(px(200.), px(620.)));
         assert!(!menu_open(&mut s), "{:?}: a tap outside closed it", f.0);
     }
 }
 
-/// FN3 (K0088 3): the lines work as the ▾'s do: ファイル名をコピー puts the name (with its extension) on the clipboard; ファイル名を変更… opens the
+/// FN3 (K0088 3 / K0269): the lines work as the tab menu's do: ファイル名をコピー puts the name (with its extension) on the clipboard; ファイル名を変更… opens the
 /// rename dialog; ファイルパスをコピー puts the path.
 fn fn3_lines_work() {
     let _mobile = ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
     for f in FILES {
-        let mut s = open(f);
+        let mut s = open_narrow(f);
         let c = name_at(&mut s);
         tap(&mut s, c);
         let b = buttons::bounds("menu-item-shell.file-name-menu.copy-name").expect("setup: the menu");
@@ -124,25 +132,32 @@ fn fn3_lines_work() {
     }
 }
 
-/// FN4 (K0088 4): a new document (no file yet) has nothing to copy or rename: a tap on its name opens no menu (as it has no ▾ today).
+/// FN4 (K0088 4 / K0269 D6): a new unsaved document on narrow (`< 720px`) still opens the unified menu
+/// (so upper tab items work) while lower `copy-path` and `rename` are disabled (`K0267` R6 aligned).
 fn fn4_no_file() {
     let _mobile = ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
     for kind in [Kind::Document, Kind::Workbook, Kind::Presentation] {
         let mut s = Scenario::new_document(kind);
-        s.size(1000., 700.);
+        s.size(402., 800.);
         s.settle();
         let c = name_at(&mut s);
         tap(&mut s, c);
-        assert!(!menu_open(&mut s), "{kind:?}: no menu for a document with no file");
+        assert!(menu_open(&mut s), "{kind:?}: K0269 narrow unsaved doc still opens tab+file menu");
+        let disabled = buttons::disabled_ids();
+        assert!(!disabled.iter().any(|id| id == "menu-item-shell.file-name-menu.copy-name"), "{kind:?}: copy-name enabled");
+        assert!(disabled.iter().any(|id| id == "menu-item-shell.file-name-menu.copy-path"), "{kind:?}: copy-path disabled");
+        assert!(disabled.iter().any(|id| id == "menu-item-shell.file-name-menu.rename"), "{kind:?}: rename disabled");
+        s.key("escape");
+        s.settle();
     }
 }
 
-/// FN5 (K0088 5): with a dialog open (the ▾ is `disabled` then) a tap on the name behind it opens nothing.
+/// FN5 (K0088 5 / K0269): with a dialog open (`title-file-name` is `disabled` then) a tap on the name behind it opens nothing.
 fn fn5_modal() {
     let _mobile = ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
-    let mut s = open(FILES[1]);
+    let mut s = open_narrow(FILES[1]);
     let c = name_at(&mut s);
     s.menu("tools.settings");
     s.settle();
@@ -151,11 +166,11 @@ fn fn5_modal() {
     assert!(!menu_open(&mut s), "nothing opens behind the dialog");
 }
 
-/// FN6 (K0088 6): a touch that moves more than 8 points, or is held 500 ms (K0073's right click), is not the tap that opens the menu.
+/// FN6 (K0088 6 / K0269): a touch that moves more than 8 points, or is held 500 ms (K0073's right click), is not the tap that opens the menu.
 fn fn6_not_a_tap() {
     let _mobile = ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
-    let mut s = open(FILES[0]);
+    let mut s = open_narrow(FILES[0]);
     let c = name_at(&mut s);
     let t = |phase, x: f32| PlatformInput::Touch(TouchEvent { id: TouchId(1), phase, position: point(c.x + px(x), c.y), predicted_position: None, force: None });
     s.dispatch(vec![t(TouchPhase::Started, 0.0)]);
@@ -176,22 +191,25 @@ fn fn6_not_a_tap() {
     assert!(!menu_open(&mut s), "a held touch is no tap");
 }
 
-/// D1 (unchanged; passes now): on a computer the ▾ is drawn when the file has a path, the click on it opens the menu, and a click with the mouse on the
-/// name opens nothing (the name is the window's drag area).
+/// D1 (K0267 updated): on a computer there is no isolated ▾ (`title-file-menu`), a left-click/tap on the name
+/// opens nothing, and a right-click on the tab (`doc-tab-0`) opens the unified file-name + tab context menu.
 fn d1_computer() {
     let _probe = buttons::Probe::new();
     for f in FILES {
         let mut s = open(f);
-        assert!(caret_drawn(&mut s), "{:?}: the ▾", f.0);
+        assert!(!caret_drawn(&mut s), "{:?}: K0267 removes isolated desktop ▾", f.0);
         let c = name_at(&mut s);
         s.tap((f32::from(c.x), f32::from(c.y)));
-        assert!(!menu_open(&mut s), "{:?}: a click on the name opens nothing", f.0);
-        buttons::click(&mut s, "title-file-menu");
-        assert!(menu_open(&mut s), "{:?}: the ▾ opens the menu", f.0);
+        assert!(!menu_open(&mut s), "{:?}: a left tap on the name opens nothing on desktop", f.0);
+        let tab = buttons::bounds("doc-tab-0").unwrap_or_else(|| panic!("{:?}: doc-tab-0 drawn", f.0));
+        s.right_click((f32::from(tab.center().x), f32::from(tab.center().y)));
+        s.settle();
+        assert!(menu_open(&mut s), "{:?}: right-clicking the tab opens the file-name menu", f.0);
     }
 }
 
-/// D2 (unchanged; passes now): a finger that touched a computer's window (`touch_seen`) is not a phone: the ▾ stays.
+/// D2 (K0267 updated): a finger that touched a computer's window (`touch_seen`) is not a phone:
+/// there is no isolated ▾, tapping the tab name does not open a mobile tap menu, and tab right-click opens the menu.
 fn d2_touch_seen() {
     let _probe = buttons::Probe::new();
     let mut s = open(FILES[0]);
@@ -200,5 +218,12 @@ fn d2_touch_seen() {
         cx.notify();
     });
     s.settle();
-    assert!(caret_drawn(&mut s), "the ▾ stays on a computer that a finger touched");
+    assert!(!caret_drawn(&mut s), "K0267: no isolated ▾ on desktop with touch_seen");
+    let c = name_at(&mut s);
+    s.tap((f32::from(c.x), f32::from(c.y)));
+    assert!(!menu_open(&mut s), "touch_seen on desktop does not switch title-file-name into mobile tap button");
+    let tab = buttons::bounds("doc-tab-0").expect("doc-tab-0 drawn");
+    s.right_click((f32::from(tab.center().x), f32::from(tab.center().y)));
+    s.settle();
+    assert!(menu_open(&mut s), "tab right-click still opens the menu on desktop with touch_seen");
 }

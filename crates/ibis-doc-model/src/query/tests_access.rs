@@ -367,3 +367,31 @@ fn issue320_public_samples_open() {
         assert_eq!((table.rows.len(), text(&table.rows[0][1])), (80, "a\u{1F600}a"));
     }
 }
+
+/// T7 (self-made ACE sample `test/access320/ace-complex.accdb`, made by this PC's Access DAO in `scripts/corpus/access_samples_win.ps1`):
+/// calculated columns (numeric `Total = [UnitPrice] * [Qty]` and text `FullLabel = [ItemName] & " (" & [Qty] & ")"`) carry their values;
+/// multi-value (`Tags`) and attachment (`Files`) columns keep their complex-table keys (numbers) without losing the rest of the row, and can be queried via Turso.
+#[test]
+fn issue320_self_made_attachment_multivalue_calculated() {
+    let Some(path) = sample("ace-complex.accdb") else { return };
+    assert_eq!(access_tables(&path).unwrap(), ["Complex"]);
+    let table = read_access_table(&path, "Complex").unwrap();
+    let names = table.names();
+    assert_eq!(names, ["Id", "ItemName", "UnitPrice", "Qty", "Total", "FullLabel", "Tags", "Files"]);
+    assert_eq!(table.rows.len(), 2);
+    let at = |row: usize, col: &str| &table.rows[row][names.iter().position(|n| n == col).unwrap()];
+    assert_eq!(text(at(0, "ItemName")), "Widget");
+    assert_eq!(at(0, "Total"), &CellValue::Number(1000.0));
+    assert_eq!(text(at(0, "FullLabel")), "Widget (4)");
+    assert!(matches!(at(0, "Tags"), CellValue::Number(_)), "multi-value key: {:?}", at(0, "Tags"));
+    assert!(matches!(at(0, "Files"), CellValue::Number(_)), "attachment key: {:?}", at(0, "Files"));
+    assert_eq!(text(at(1, "ItemName")), "部品A");
+    assert_eq!(at(1, "Total"), &CellValue::Number(3600.0));
+    assert_eq!(text(at(1, "FullLabel")), "部品A (3)");
+    assert!(matches!(at(1, "Tags"), CellValue::Number(_)), "multi-value key row 2: {:?}", at(1, "Tags"));
+    let inputs = vec![("c".to_string(), stream(&path, "Complex"))];
+    let run = run_sql_data(&inputs, "SELECT ItemName, Total, FullLabel FROM c ORDER BY Id", &[], None).unwrap();
+    assert_eq!(run.table.rows.len(), 2);
+    assert_eq!(run.table.rows[0][1], CellValue::Number(1000.0));
+    assert_eq!(text(&run.table.rows[1][2]), "部品A (3)");
+}

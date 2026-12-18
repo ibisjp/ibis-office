@@ -29,14 +29,14 @@ pub fn page_element(document: &Arc<FlowDocument>, index: usize, frame: EmuRect, 
     // The header or footer mode (the body hidden or faint): the lines of the two areas are drawn.
     let hf_mode = (hide_body || dim_body) && !res.print;
     let page_ref = pagination.pages.get(index);
-    let body_items_count = page_ref.map_or(0, |p| p.body_items_count);
-    let layer = Layer { hide_before: if hide_body { body_items_count } else { 0 }, faint_before: if dim_body { body_items_count } else { 0 }, dark: res.dark_page && !res.print };
+    let (hf_behind_count, body_items_count) = page_ref.map_or((0, 0), |p| (p.hf_behind_count, p.body_items_count));
+    let layer = Layer { hide_range: if hide_body { (hf_behind_count, body_items_count) } else { (0, 0) }, faint_range: if dim_body { (hf_behind_count, body_items_count) } else { (0, 0) }, dark: res.dark_page && !res.print };
     item_elements(page_ref.map_or(&[][..], |p| &p.items), &layer, scale, res, page_ref.map(|p| &p.shape_texts), &mut behind_pictures, &mut front_pictures);
     let print = res.print;
     let table_gridlines = res.table_gridlines;
     // ページの色: on the screen only (Word for Mac prints none) unless print_backgrounds is enabled.
     let dark = res.dark_page && !print;
-    let paper = if dark { DARK_PAPER } else { document.page_color.filter(|_| !print || res.print_backgrounds).map_or(0xffffff, |c| c.0) };
+    let paper = crate::caret_backdrop::effective_paper(document.page_color, res.dark_page, print, res.print_backgrounds).0;
     let drawn = div().absolute().left_0().top_0().w(px(w)).h(px(h)).bg(rgb(paper)).children(behind_pictures).child(
         canvas(
             |_, _, _| {},
@@ -57,7 +57,7 @@ pub fn page_element(document: &Arc<FlowDocument>, index: usize, frame: EmuRect, 
                     window.request_animation_frame();
                 }
                 let Some(page) = pagination.pages.get(index) else { return };
-                let layer = Layer { hide_before: if hide_body { page.body_items_count } else { 0 }, faint_before: if dim_body { page.body_items_count } else { 0 }, dark };
+                let layer = Layer { hide_range: if hide_body { (page.hf_behind_count, page.body_items_count) } else { (0, 0) }, faint_range: if dim_body { (page.hf_behind_count, page.body_items_count) } else { (0, 0) }, dark };
                 paint_items(window, cx, o, k, &page.items, &layer, print, table_gridlines);
                 if !print {
                     paint_text_boundaries(window, o, k, page.text_area, page.width, dark, hf_mode);
@@ -75,13 +75,23 @@ pub fn page_element(document: &Arc<FlowDocument>, index: usize, frame: EmuRect, 
     }
 }
 
-/// What a page (or a text box laid out as the body) shows of its items beyond what is painted: the items before `hide_before` are not drawn (the body while
-/// the header is edited), those before `faint_before` are faint; `dark`: the page is dark (the text turns light, `dark_color`).
+/// What a page (or a text box laid out as the body) shows of its items beyond what is painted: items in `hide_range` are not drawn (the body while
+/// the header is edited), those in `faint_range` are faint; `dark`: the page is dark (the text turns light, `dark_color`).
 #[derive(Clone, Copy)]
 struct Layer {
-    hide_before: usize,
-    faint_before: usize,
+    hide_range: (usize, usize),
+    faint_range: (usize, usize),
     dark: bool,
+}
+
+impl Layer {
+    fn hides(self, i: usize) -> bool {
+        i >= self.hide_range.0 && i < self.hide_range.1
+    }
+
+    fn faints(self, i: usize) -> bool {
+        i >= self.faint_range.0 && i < self.faint_range.1
+    }
 }
 
 /// The items that are elements of their own (pictures, art borders, shapes, comment bubbles), `scale` pixels to the EMU, behind the text or in front of it.
@@ -91,16 +101,20 @@ fn item_elements(
     layer: &Layer,
     scale: f32,
     res: &Resources,
-    shape_texts: Option<&std::collections::HashMap<ibis_doc_model::ShapeId, Arc<[Item]>>>,
+    shape_texts: Option<&std::collections::HashMap<usize, Arc<[Item]>>>,
     behind_pictures: &mut Vec<AnyElement>,
     front_pictures: &mut Vec<AnyElement>,
 ) {
     let k = scale * EMU_PER_POINT as f32;
+    let mut shapes = 0;
     for (i, item) in items.iter().enumerate() {
-        if i < layer.hide_before {
+        // Its place among the shapes (`Page::shape_texts`).
+        let shape_at = shapes;
+        shapes += usize::from(matches!(item, Item::Shape { .. }));
+        if layer.hides(i) {
             continue;
         }
-        let faint = i < layer.faint_before;
+        let faint = layer.faints(i);
         let fade_element = |element: AnyElement| if faint { div().absolute().left_0().top_0().size_full().opacity(0.35).child(element).into_any_element() } else { element };
         match item {
             Item::Picture { media, x, y, w, h } => {
@@ -140,11 +154,12 @@ fn item_elements(
                 // The dark page: the text of a shape with no light fill of its own turns light as the body's does (K0099).
                 let dark_shape = layer.dark.then(|| dark_text_of_shape(shape)).flatten();
                 // A text box laid out as the body (#402, `Page::shape_texts`): its items drawn in the shape's text rectangle as the page's are.
-                let flow_text = positions.is_none().then(|| shape_texts.and_then(|t| t.get(&shape.id))).flatten().map(|items| {
-                    let inner = Layer { hide_before: 0, faint_before: 0, dark: dark_shape.is_some() };
+                let flow_text = positions.is_none().then(|| shape_texts.and_then(|t| t.get(&shape_at))).flatten().map(|items| {
+                    let inner = Layer { hide_range: (0, 0), faint_range: (0, 0), dark: dark_shape.is_some() };
                     items_element(items.clone(), inner, scale, res)
                 });
-                // A text box with a link: where its text is painted is kept, for the link's place in a PDF.
+                // A text box with a link whose text the shape sets: where it is painted is kept, for the link's place in a PDF. (The links of one laid out as the body are in the
+                // layout's lines: `flow_layout::page_links`.)
                 let for_links = (positions.is_none() && flow_text.is_none() && crate::render::shape_view::recording_links())
                     .then(|| shape.text_body().filter(|b| b.paragraphs.iter().any(|p| p.runs.iter().any(|r| r.style.link.is_some()))))
                     .flatten()
@@ -224,10 +239,10 @@ fn paint_items(window: &mut Window, cx: &mut App, o: Point<Pixels>, k: f32, item
     // The light fills drawn so far (a highlight, a light shading): the text drawn on one keeps its own colour on the dark page (K0099).
     let mut light_fills: Vec<(f32, f32, f32, f32)> = Vec::new();
     for (i, item) in items.iter().enumerate() {
-        if i < layer.hide_before {
+        if layer.hides(i) {
             continue;
         }
-        let faint = i < layer.faint_before;
+        let faint = layer.faints(i);
         match item {
             // A table's cell sides with no border: the screen's dashed grid line (Word's View Gridlines; not in print, PDF or an image).
             Item::Cell { x, y, w, h, bare, .. } if !print && table_gridlines && *bare != 0 => {
@@ -284,7 +299,7 @@ fn paint_items(window: &mut Window, cx: &mut App, o: Point<Pixels>, k: f32, item
                 for ((i, c), dx) in text.char_indices().zip(offsets.iter()) {
                     // The selectors and joined characters of a cluster are drawn with its first character (as one glyph: an
                     // IVS's variant form, an emoji sequence).
-                    let joined = crate::render::rich_text::joins_previous(prev_char, c) && !crate::render::rich_text::mark_stands_alone(prev_char, c);
+                    let joined = crate::render::rich_text::drawn_with_previous(prev_char, c);
                     prev_char = Some(c);
                     if joined {
                         continue;
@@ -447,10 +462,22 @@ fn paint_items(window: &mut Window, cx: &mut App, o: Point<Pixels>, k: f32, item
             Item::Stroke { x, y, x2, y2, w, color } => {
                 let color = &dark_color(*color, dark);
                 let color = &fade(*color, faint);
-                let mut path = PathBuilder::stroke(px((w * k).max(1.0 / window.scale_factor())));
+                // Vector PDF/print preserves exact hairline stroke widths (e.g. 0.14 pt comment brackets, K0192 Phase F2);
+                // screen rendering keeps a 1-device-pixel floor so thin rules stay visible.
+                let width = if print { (w * k).max(0.05) } else { (w * k).max(1.0 / window.scale_factor()) };
+                let mut path = PathBuilder::stroke(px(width));
                 path.move_to(point(o.x + px(x * k), o.y + px(y * k)));
                 path.line_to(point(o.x + px(x2 * k), o.y + px(y2 * k)));
                 if let Ok(path) = path.build() {
+                    window.paint_path(path, *color);
+                }
+            }
+            Item::DashedStroke { x, y, x2, y2, w, dash, gap, color } => {
+                let color = &dark_color(*color, dark);
+                let color = &fade(*color, faint);
+                let width = if print { (w * k).max(0.05) } else { (w * k).max(1.0 / window.scale_factor()) };
+                let pts = [point(o.x + px(x * k), o.y + px(y * k)), point(o.x + px(x2 * k), o.y + px(y2 * k))];
+                if let Some(path) = crate::render::shape_view::dashed_line_path(&pts, px(width), &[dash * k, gap * k], 0.0) {
                     window.paint_path(path, *color);
                 }
             }
@@ -494,6 +521,17 @@ fn paint_text_boundaries(window: &mut Window, o: Point<Pixels>, k: f32, area: [f
     }
 }
 
+thread_local! {
+    static CLUSTER_SHAPES: std::cell::RefCell<std::collections::HashMap<u64, std::rc::Rc<ShapedLine>>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+/// Forget the shaped clusters. Their keys hold the text system they were shaped by: a Quick Look request draws with a text system of its own, so what it shaped
+/// is never found again by the next one and would stay (K0276: about 10 MB more after each drawing of a Markdown file on one tall page).
+pub fn clear_cluster_shapes() {
+    CLUSTER_SHAPES.with(|c| *c.borrow_mut() = std::collections::HashMap::new());
+}
+
 /// Cache shaped single-cluster lines across frames so scrolling, mouse moves, and caret
 /// blinks do not re-shape every visible character cluster on every paint.
 fn shape_cluster_cached(
@@ -511,10 +549,6 @@ fn shape_cluster_cached(
     font.hash(&mut hasher);
     size_px.to_bits().hash(&mut hasher);
     let key = hasher.finish();
-    thread_local! {
-        static CLUSTER_SHAPES: std::cell::RefCell<std::collections::HashMap<u64, std::rc::Rc<ShapedLine>>> =
-            std::cell::RefCell::new(std::collections::HashMap::new());
-    }
     if let Some(cached) = CLUSTER_SHAPES.with(|c| {
         c.borrow()
             .get(&key)
@@ -543,7 +577,6 @@ fn fade(color: Hsla, faint: bool) -> Hsla {
 }
 
 /// The paper of a page shown dark.
-const DARK_PAPER: u32 = crate::caret_backdrop::DARK_PAPER.0;
 
 /// A colour as it is on a dark page: black (what the text and the lines are by default) is a light grey, a lighter colour stays.
 fn dark_color(color: Hsla, dark: bool) -> Hsla {

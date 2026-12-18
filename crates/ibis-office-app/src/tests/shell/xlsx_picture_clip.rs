@@ -6,9 +6,14 @@
 use crate::xlsx::ext::*;
 use crate::xlsx::scenarios::SheetSteps;
 use crate::shell::scenario::Scenario;
+// K0227 T16 (the list of scenarios, `scenario_list.rs`, is another's in this change: the scenario is listed here).
+#[path = "../xlsx/k0227_anchor_zero_ext.rs"]
+mod k0227_anchor_zero_ext;
+#[path = "../xlsx/issue439_image_cell_anchor.rs"]
+mod issue439_image_cell_anchor;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
-    vec![
+    let mut all: Vec<(&'static str, fn())> = vec![
         ("shell::x2_x3_a_picture_is_not_drawn_over_the_headers_at_any_scroll", (|| headers_at_any_scroll(Thing::Picture)) as fn()),
         ("shell::x5_a_picture_is_not_drawn_across_the_line_of_a_frozen_pane", (|| frozen_panes(Thing::Picture)) as fn()),
         ("shell::x2_x3_a_gradient_trapezoid_is_not_drawn_over_the_headers_on_a_phone_in_touch_mode", (|| {
@@ -18,7 +23,10 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         }) as fn()),
         ("shell::x2_x3_a_gradient_trapezoid_is_not_drawn_over_the_headers_at_any_scroll", (|| headers_at_any_scroll(Thing::GradientTrapezoid)) as fn()),
         ("shell::x5_a_gradient_trapezoid_is_not_drawn_across_the_line_of_a_frozen_pane", (|| frozen_panes(Thing::GradientTrapezoid)) as fn()),
-    ]
+    ];
+    all.extend(k0227_anchor_zero_ext::all());
+    all.extend(issue439_image_cell_anchor::all());
+    all
 }
 
 const RED: [u8; 3] = [220, 30, 30];

@@ -18,7 +18,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use gpui_kit::component::v_flex;
-use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use super::chrome::virtual_table::{TableColumn, TableRow, TableState};
@@ -86,6 +85,12 @@ async fn load_entries(cx: &AsyncApp) -> Result<(Vec<FontEntry>, HashSet<String>)
         let list = font_setup::parse_list_at(&text, Some(&url));
         let mut installed: HashSet<String> = crate::web::fonts_installed().await.unwrap_or_default().into_iter().collect();
         installed.extend(list.iter().filter(|e| font_setup::is_installed_on_pc(e, &os_families)).map(|e| e.file.clone()));
+        // The dictionary is kept under `resource/` (not a font: `fonts_installed` leaves it out).
+        for e in list.iter().filter(|e| e.kind != font_setup::EntryKind::Font) {
+            if crate::web::font_load_one(&font_setup::browser_key(e)).await.is_some() {
+                installed.insert(e.file.clone());
+            }
+        }
         Ok((list, installed))
     }
 }
@@ -97,13 +102,38 @@ fn rows_for(entries: &[FontEntry], installed: &HashSet<String>) -> Vec<Row> {
 
 // ---- Startup -------------------------------------------------------------------
 
+/// Startup launch options that govern whether the automatic one-time font setup prompt may open (K0220).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct StartupPromptOptions {
+    /// `--no-font-prompt`: caller explicitly suppressed the startup prompt.
+    pub no_font_prompt: bool,
+    /// `--slide N`: opening directly at a specific slide (e.g. slideshow/recording launch).
+    pub has_slide: bool,
+    /// `--background`: opening behind other windows without taking keyboard focus.
+    pub background: bool,
+    /// `--quit-after-first-frame`: startup timing measurement.
+    pub quit_after_first_frame: bool,
+}
+
+/// Single source of truth for whether the automatic font setup dialog may open at startup (K0220).
+/// Manual invocation via ヘルプ > セットアップ (`open_font_setup`) is never gated by this check.
+pub fn should_prompt_at_startup(embed_allowed: bool, options: StartupPromptOptions) -> bool {
+    embed_allowed && !options.no_font_prompt && !options.has_slide && !options.background && !options.quit_after_first_frame
+}
+
 /// Called once the first window is open (and the migration at startup has run): when this version has not asked about the fonts
 /// yet (`font-setup.checked-version`; the migration forgets it at the first start and at an update), the list is read in the
 /// background, and the dialog is opened if it has a font that is neither installed nor skipped. A list that cannot be read is
 /// only logged: the next start asks again. Not in the tests (no network) unless `IBIS_FONT_LIST_URL` names a local list.
 pub fn start(cx: &mut App) {
-    // `?fd=0` (the playground): no guidance to the downloads.
-    if !crate::embed::font_prompt() {
+    start_with_options(StartupPromptOptions::default(), cx);
+}
+
+/// Startup check gated by [`should_prompt_at_startup`] (K0220).
+pub fn start_with_options(options: StartupPromptOptions, cx: &mut App) {
+    // `?fd=0` (the playground) or CLI suppression (`--no-font-prompt`, `--slide`, `--background`, `--quit-after-first-frame`):
+    // no automatic modal dialog at startup; the next ordinary start still asks.
+    if !should_prompt_at_startup(crate::embed::font_prompt(), options) {
         return;
     }
     #[cfg(any(test, feature = "scenarios"))]
@@ -333,7 +363,7 @@ impl BaseEditor {
                 #[cfg(not(target_family = "wasm"))]
                 let files: Vec<Vec<u8>> = selected
                     .iter()
-                    .filter(|e| installed.contains(&e.file))
+                    .filter(|e| e.kind == font_setup::EntryKind::Font && installed.contains(&e.file))
                     .filter_map(|e| font_setup::font_folder(e).and_then(|dir| std::fs::read(dir.join(&e.file)).ok()))
                     .collect();
                 #[cfg(target_family = "wasm")]
@@ -358,6 +388,7 @@ impl BaseEditor {
                 font_setup::set_skipped(file, false);
             }
             let unchecked: Vec<String> = s.rows.iter().filter(|r| !r.checked).map(|r| r.entry.file.clone()).collect();
+            let installed_rows: Vec<Row> = s.rows.iter().filter(|r| installed.contains(&r.entry.file)).cloned().collect();
             s.rows.retain(|r| !installed.contains(&r.entry.file));
             s.phase = Phase::Idle;
             s.received = 0;
@@ -371,7 +402,9 @@ impl BaseEditor {
                     font_setup::set_skipped(file, true);
                 }
                 s.phase = Phase::Done;
-                s.message = Some(text("shell.font-setup.done"));
+                // A dictionary is not in the font lists: what the user can do with it is said instead (GitHub issue #257).
+                let fonts = installed_rows.iter().any(|r| r.entry.kind == font_setup::EntryKind::Font);
+                s.message = Some(text(if fonts || installed_rows.is_empty() { "shell.font-setup.done" } else { "shell.font-setup.done-dictionary" }));
             }
         }
         cx.notify();
@@ -431,12 +464,13 @@ impl BaseEditor {
                 header_editor.update(cx, |e, cx| e.font_setup_toggle_all(cx)).ok();
             },
         );
+        use crate::chrome::virtual_table::TableCell;
         let heading = |label: &'static str| {
-            div().h_full().flex().items_center().text_xs().font_weight(FontWeight::MEDIUM).text_color(chrome::text_secondary()).child(text(label)).into_any_element()
+            TableCell::text(text(label)).text_xs().font_weight(FontWeight::MEDIUM).secondary()
         };
         let columns = vec![TableColumn::fixed("check", 40.), TableColumn::flex("name"), TableColumn::fixed("size", 80.), TableColumn::fixed("license", 170.)];
         let header = vec![
-            div().size_full().flex().items_center().justify_center().child(chrome::cell_checkbox_row(header_check)).into_any_element(),
+            TableCell::element(div().size_full().flex().items_center().justify_center().child(chrome::cell_checkbox_row(header_check))),
             heading("shell.font-setup.col.name"),
             heading("shell.font-setup.col.size"),
             heading("shell.font-setup.col.license"),
@@ -458,44 +492,34 @@ impl BaseEditor {
                                 check_editor.update(cx, |e, cx| e.font_setup_toggle(&check_file, cx)).ok();
                             },
                         );
-                        let name = div()
-                            .w_full()
-                            .pr_1()
-                            .truncate()
-                            .text_sm()
-                            .when(row.skipped, |d| d.text_color(chrome::text_secondary()))
-                            .child(SharedString::from(row.entry.display_name().to_string()));
-                        let size = div().w_full().pr_1().truncate().text_xs().text_color(chrome::text_secondary()).child(SharedString::from(font_setup::size_text(row.entry.size)));
+                        let mut name = TableCell::text(row.entry.display_name().to_string()).text_sm().pr(px(4.));
+                        if row.skipped {
+                            name = name.secondary();
+                        }
+                        let size = TableCell::text(font_setup::size_text(row.entry.size)).text_xs().secondary().pr(px(4.));
                         let license_label = if row.entry.license.is_empty() { text("shell.font-setup.license-file") } else { SharedString::from(row.entry.license.clone()) };
                         let license = if row.entry.license_url.is_empty() {
-                            div().w_full().pr_1().truncate().text_xs().child(license_label).into_any_element()
+                            TableCell::text(license_label).text_xs().pr(px(4.))
                         } else {
                             let url = row.entry.license_url.clone();
-                            div()
+                            TableCell::text(license_label)
                                 .id(SharedString::from(format!("font-setup-license-{i}")))
-                                .w_full()
-                                .pr_1()
-                                .truncate()
                                 .text_xs()
-                                .text_color(rgb(chrome::PRIMARY_BUTTON_BG))
+                                .pr(px(4.))
+                                .text_color(chrome::PRIMARY_BUTTON_BG)
                                 .underline()
                                 .cursor_pointer()
-                                .child(license_label)
                                 .on_click(move |_, _, cx| {
                                     cx.stop_propagation();
                                     crate::external::open_url(&url, cx);
                                 })
-                                .into_any_element()
                         };
-                        TableRow {
-                            cells: vec![
-                                div().size_full().flex().items_center().justify_center().child(chrome::cell_checkbox_row(check)).into_any_element(),
-                                name.into_any_element(),
-                                size.into_any_element(),
-                                license,
-                            ],
-                            ..TableRow::default()
-                        }
+                        TableRow::new(vec![
+                            TableCell::element(div().size_full().flex().items_center().justify_center().child(chrome::cell_checkbox_row(check))),
+                            name,
+                            size,
+                            license,
+                        ])
                     })
                     .collect()
             }
@@ -596,5 +620,12 @@ async fn download_entry(_this: &WeakEntity<BaseEditor>, _cx: &mut AsyncApp, entr
     if cancel.load(Ordering::SeqCst) {
         return Err(DownloadError::Cancelled);
     }
-    crate::web::font_download(&entry.file, &entry.url, entry.size).await.map_err(DownloadError::Failed)
+    let key = font_setup::browser_key(entry);
+    crate::web::font_download(&key, &entry.url, entry.size).await.map_err(DownloadError::Failed)?;
+    // The dictionary answers `IBIS.FIELDMATCH` at once, when it reads as one (GitHub issue #257).
+    if entry.kind == font_setup::EntryKind::Dictionary {
+        let bytes = crate::web::font_load_one(&key).await.ok_or_else(|| DownloadError::Failed("the dictionary was not kept".into()))?;
+        ibis_doc_model::variant_clusters::install(&bytes).ok_or_else(|| DownloadError::Failed("the file is not a variant dictionary".into()))?;
+    }
+    Ok(())
 }

@@ -33,6 +33,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::issue227_an_inline_shape_stands_on_the_baseline_like_a_picture", an_inline_shape_stands_on_the_baseline_like_a_picture),
         ("pptx::issue227_the_boxes_of_paragraphs_with_space_after_and_before_follow_each_other", the_boxes_of_paragraphs_with_space_after_and_before_follow_each_other),
         ("pptx::issue227_a_link_in_a_text_box_of_a_document_is_over_its_line", a_link_in_a_text_box_of_a_document_is_over_its_line),
+        ("pptx::issue227_the_links_in_text_boxes_are_where_word_has_them", the_links_in_text_boxes_are_where_word_has_them),
+        ("pptx::issue227_the_links_of_a_turned_or_vertical_text_box_are_in_its_box", the_links_of_a_turned_or_vertical_text_box_are_in_its_box),
+        ("pptx::issue227_a_link_to_a_bookmark_in_a_text_box_goes_into_the_box", a_link_to_a_bookmark_in_a_text_box_goes_into_the_box),
         ("pptx::issue227_a_bookmark_in_the_middle_of_a_paragraph_is_a_destination_at_its_character", a_bookmark_in_the_middle_of_a_paragraph_is_a_destination_at_its_character),
     ]
 }
@@ -41,7 +44,7 @@ fn options(dir: &Path, name: &str) -> crate::export::Options {
     crate::export::Options {
         format: crate::export::Format::Pdf, out_dir: dir.into(), name: name.into(), width: 960, slides: Vec::new(), layout: false,
         file_name: None, print_backgrounds: true, print_hidden_text: false, print_markup: false, color: Default::default(), handout: None,
-        frame: false, handout_landscape: false, dpi: 0, paper: None, fit_paper: true, notes_pages: false, outline_pages: false, notes_source: None, pdfa: None, handout_marks: Default::default(),
+        frame: false, handout_landscape: false, dpi: 0, paper: None, fit_paper: true, notes_pages: false, outline_pages: false, notes_source: None, pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     }
 }
 
@@ -522,6 +525,101 @@ fn a_link_in_a_text_box_of_a_document_is_over_its_line() {
     assert!(r[0] > 308.2 && r[0] + r[2] < 308.2 + 150.0, "inside the box across: {r:?}");
     assert!(r[3] > 8.0 && r[3] < 25.0, "the height of a line of text: {r:?}");
     assert!(r[2] > 30.0, "the width of the linked text with 3 pixels each side: {r:?}");
+}
+
+/// The links of Windows Word's PDF of `test/fixtures/issue227-text-box-links.docx` (2026-12-17): the end of the address, and the left, top, right and bottom (points). Each is in a text
+/// box that its name tells (`body` is in the body): plain, with space before and after, in a round rectangle and an ellipse, at the bottom, under a 6 pt outline, on three lines, in a mirrored
+/// box, in an inline one, in a cell's, in a table in a box, in a group's two boxes, in an old one (`v:textbox`), in the header's and the footer's.
+#[rustfmt::skip]
+const WORD_TEXT_BOX_LINKS: &[(&str, [f32; 4])] = &[
+    ("header", [327.3, 29.9, 385.6, 42.6]),
+    ("footer", [327.3, 787.2, 379.5, 799.9]),
+    ("body", [97.9, 72.0, 145.8, 84.7]),
+    ("inline", [109.7, 392.1, 159.4, 404.8]),
+    ("plain", [87.3, 88.6, 134.6, 101.2]),
+    ("spacing", [307.3, 101.2, 369.3, 129.9]),
+    ("round", [89.8, 166.9, 141.9, 179.6]),
+    ("ellipse", [333.7, 173.3, 388.9, 185.9]),
+    ("bottom", [143.2, 269.9, 200.8, 282.5]),
+    ("outline", [309.9, 243.1, 366.4, 255.7]),
+    ("twolines", [87.3, 316.3, 256.7, 354.2]),
+    ("flip", [307.3, 316.3, 345.4, 328.9]),
+    ("incell", [323.1, 91.5, 372.2, 104.1]),
+    ("boxtable", [163.1, 169.6, 179.2, 182.2]),
+    ("group1", [87.3, 245.0, 145.6, 257.6]),
+    ("group2", [307.3, 245.0, 365.6, 257.6]),
+    ("vml", [87.3, 250.4, 128.5, 263.1]),
+];
+/// The same of `issue227-text-box-links-cut.docx`: a box lower than its text (Word links the lines that are cut off too; the box at the bottom, `eclip`, is not here: Word starts such a text at the top of the box, `tasks/todo-docx.md`), a first line set in at 1.5 lines, a word broken in two.
+#[rustfmt::skip]
+const WORD_CUT_TEXT_BOX_LINKS: &[(&str, [f32; 4])] = &[
+    ("clip0", [87.3, 76.0, 134.0, 88.6]),
+    ("clip1", [87.3, 88.6, 134.0, 101.2]),
+    ("clip2", [87.3, 101.2, 134.0, 113.9]),
+    ("clip3", [87.3, 113.9, 134.0, 126.5]),
+    ("clip4", [87.3, 126.5, 134.0, 139.2]),
+    ("indent", [117.3, 151.8, 171.3, 170.8]),
+    ("wide", [307.3, 151.8, 336.7, 177.2]),
+];
+
+fn fixture_pdf(name: &str) -> Vec<u8> {
+    docx_pdf(&std::fs::read(crate::shell::scenario::repo_root().join("test/fixtures").join(format!("{name}.docx"))).expect("the fixture"), name)
+}
+
+/// The links of a PDF to `https://example.com/<name>`: (the name, left, top, right, bottom).
+fn named_links(pdf: &[u8]) -> Vec<(String, [f32; 4])> {
+    let text = String::from_utf8_lossy(pdf);
+    text.match_indices("/Subtype/Link/Rect[")
+        .filter_map(|(at, m)| {
+            let rest = &text[at + m.len()..];
+            let v: Vec<f32> = rest.split(']').next()?.split_whitespace().map(|v| v.parse().unwrap()).collect();
+            let name = rest.split("endobj").next()?.split("https://example.com/").nth(1)?.split(')').next()?;
+            Some((name.to_string(), [v[0], A4_HEIGHT - v[3], v[2], A4_HEIGHT - v[1]]))
+        })
+        .collect()
+}
+
+/// A link in a text box laid out as the body (#402) is where Word's PDF has it, once: in the body, a cell, the header and the footer (on each page), a group.
+fn the_links_in_text_boxes_are_where_word_has_them() {
+    let mut wrong = Vec::new();
+    for (file, word, pages) in [("issue227-text-box-links", WORD_TEXT_BOX_LINKS, 3), ("issue227-text-box-links-cut", WORD_CUT_TEXT_BOX_LINKS, 1)] {
+        let ours = named_links(&fixture_pdf(file));
+        for (name, rect) in word {
+            let here: Vec<_> = ours.iter().filter(|(n, _)| n == name).collect();
+            let times = if matches!(*name, "header" | "footer") { pages } else { 1 };
+            if here.len() != times {
+                wrong.push(format!("{file} {name}: {} links, not {times}", here.len()));
+            }
+            // (A point: Word's page starts a fraction of a point from ours.)
+            for (_, r) in here {
+                if r.iter().zip(rect).any(|(a, b)| (a - b).abs() > 1.0) {
+                    wrong.push(format!("{file} {name}: {r:?}, Word {rect:?}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// A box the shape itself sets the text of (turned, vertical) has its link from where the text is painted: once, over the text in the turned box. (Word's PDF has the link of a turned
+/// box where it would be unturned, off its letters: not followed.)
+fn the_links_of_a_turned_or_vertical_text_box_are_in_its_box() {
+    let links = named_links(&fixture_pdf("issue227-text-box-links"));
+    for (name, around) in [("turn30", [72.0, 290.0, 272.0, 470.0]), ("turn90", [365.0, 280.0, 420.0, 465.0]), ("eavert", [82.0, 460.0, 142.0, 580.0]), ("vert270", [182.0, 460.0, 242.0, 580.0]), ("vert", [282.0, 460.0, 342.0, 580.0])] {
+        let here: Vec<_> = links.iter().filter(|(n, _)| n == name).map(|(_, r)| *r).collect();
+        assert_eq!(here.len(), 1, "{name}: {here:?}");
+        let r = here[0];
+        assert!(r[0] >= around[0] && r[1] >= around[1] && r[2] <= around[2] && r[3] <= around[3] && r[2] - r[0] > 8.0 && r[3] - r[1] > 8.0, "{name}: {r:?} in {around:?}");
+    }
+}
+
+/// A link to a bookmark in a text box goes to its line in the box (Word's PDF: 87, 101.9 from the top), and a link in the box to a bookmark of the body to the body's line (69, 223.9).
+fn a_link_to_a_bookmark_in_a_text_box_goes_into_the_box() {
+    let places = destinations(&fixture_pdf("issue227-text-box-links"));
+    assert_eq!(places.len(), 2, "{places:?}");
+    for ((x, y), (word_x, word_y)) in places.iter().zip([(87.0, 101.9), (69.0, 223.9)]) {
+        assert!((x - word_x).abs() <= 1.0 && (A4_HEIGHT - y - word_y).abs() <= 1.0, "{places:?}");
+    }
 }
 
 /// Word's PDF (Windows Word's ExportAsFixedFormat, #227): a `w:hyperlink` that holds only a picture has no link; one with text and a picture ("text <picture> more") has one

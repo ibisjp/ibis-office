@@ -194,7 +194,7 @@ impl Archive {
     /// The uncompressed bytes of `entry`.
     pub fn read(&self, entry: &Entry) -> Result<Vec<u8>, Error> {
         if entry.size as u64 > self.limit {
-            return Err(Error::new(format!("{} が大きすぎます", entry.name)));
+            return Err(Error::new(format!("{} is too large", entry.name)));
         }
         // Where the host bounds the memory (a Quick Look extension): the part is refused when its bytes do not fit in what is left (no more than the bytes of the entry are asked for).
         let _claim = crate::memory_guard::claim_part(&entry.name, entry.size as u64).map_err(Error::new)?;
@@ -320,7 +320,7 @@ fn data_span(head: &[u8], local: usize, compressed_size: usize, len: usize, name
     let data_offset = local.checked_add(30 + local_name + local_extra).ok_or_else(bad)?;
     match data_offset.checked_add(compressed_size) {
         Some(data_end) if data_end <= len => Ok((data_offset, data_end)),
-        _ => Err(Error::new(format!("{name} が途中で切れています"))),
+        _ => Err(Error::new(format!("{name} is truncated"))),
     }
 }
 
@@ -335,7 +335,7 @@ pub fn limit_of(entries: &[Entry], file_len: usize) -> Result<u64, Error> {
 
 /// The uncompressed bytes of `entry` from its compressed bytes `raw` (stored or deflated), no more than its declared size, and exactly that.
 pub fn decode(entry: &Entry, raw: &[u8]) -> Result<Vec<u8>, Error> {
-    let bad = || Error::new(format!("{} を展開できません", entry.name));
+    let bad = || Error::new(format!("cannot decompress {}", entry.name));
     let bytes = match entry.method {
         STORED => raw.to_vec(),
         DEFLATED if entry.size > 0 => {
@@ -504,7 +504,7 @@ impl<'a> EntryReader<'a> {
 
     fn new(name: &'a str, compressed: Compressed<'a>, method: u16, size: u64, limit: u64, crc: u32) -> Result<Self, Error> {
         if size > limit {
-            return Err(Error::new(format!("{name} が大きすぎます")));
+            return Err(Error::new(format!("{name} is too large")));
         }
         let inflater = match method {
             STORED => None,
@@ -551,7 +551,7 @@ impl<'a> EntryReader<'a> {
     fn finish(&mut self) -> std::io::Result<()> {
         self.done = true;
         if self.written != self.size {
-            return Err(self.broken("を展開できません（大きさが合いません）")); // i18n-ok（読めないファイルの理由）
+            return Err(self.broken("cannot be decompressed (size mismatch)"));
         }
         if self.crc ^ 0xffff_ffff != self.expected_crc {
             return Err(self.broken("の CRC が合いません（ファイルが変更された可能性があります）")); // i18n-ok（読めないファイルの理由）
@@ -601,8 +601,8 @@ impl std::io::Read for EntryReader<'_> {
                 Ok(_) | Err(miniz_oxide::MZError::Buf) if consumed > 0 => {}
                 Ok(_) => {}
                 // No output and no input to go on with: the data ends before the stream does.
-                Err(miniz_oxide::MZError::Buf) => return Err(self.broken("が途中で切れています")), // i18n-ok（読めないファイルの理由）
-                Err(_) => return Err(self.broken("を展開できません")), // i18n-ok（読めないファイルの理由）
+                Err(miniz_oxide::MZError::Buf) => return Err(self.broken("is truncated")),
+                Err(_) => return Err(self.broken("cannot be decompressed")),
             }
         }
     }

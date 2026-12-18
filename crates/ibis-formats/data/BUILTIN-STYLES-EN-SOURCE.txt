@@ -1,0 +1,10 @@
+The built-in styles of Word (K0144): crates/ibis-formats/data/builtin_styles_en.xml
+Made by scripts/corpus/extract_builtin_styles.py from the styles part Word wrote for a blank document with each built-in style applied once
+(scripts/corpus/measure_word_builtin_styles_win.ps1 -EnglishUi -EnglishCulture, Range.WordOpenXML of the document), on 2026-12-12.
+Word: Microsoft 365 desktop, version, 16.0, build 16.0.20625, language 1033 (the English (en-US, 1033) UI with a fresh Normal.dotm (no prior Japanese Normal.dotm) and en-US regional culture via scripts/region/region-guard.ps1; header/footer tab stops (4252, 8504 twips) reflect Word's default A4 printer page width on this PC).
+SHA-256 of the styles part Word wrote: 682ab3208850c8f82a56f75401898eb28fd413cc5007c2ce17fe28bdcee0c61f
+Applied (see applied.tsv of the run): 64 built-in styles; Word gave no definition for: none.
+What is in the data: the w:style elements of the measured built-in paragraph and character styles and Normal, and the character styles Word linked to them (Heading 1 Char...), as Word wrote them.
+Changed: the rsid elements and the customStyle mark of a linked style are left out. No value is edited.
+The values of the fonts are theme fonts (majorHAnsi...), as Word wrote them; the document's theme gives the face.
+ECMA-376 (tasks/doc/ecma-data.md) has no data for the built-in styles' definitions.

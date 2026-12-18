@@ -256,6 +256,10 @@ docx.section	ส่วน
 docx.print-layout	เค้าโครงการพิมพ์
 docx.view.read-mode	โหมดอ่าน
 docx.view.web-layout	เค้าโครงเว็บ
+docx.view.web-layout-width	ความกว้างเค้าโครงเว็บ
+docx.view.web-layout-width-standard	มาตรฐาน (A4)
+docx.view.web-layout-width-wide	กว้าง
+docx.view.web-layout-width-window	ความกว้างหน้าต่าง
 docx.view.outline	โครงร่าง
 docx.view.draft	ฉบับร่าง
 docx.view.focus	โฟกัส
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	เทา 50%
 docx.toolbar.quote	คำพูด
 docx.toolbar.intense-quote	คำพูดเน้น
 docx.toolbar.list-paragraph	ย่อหน้ารายการ
+docx.toolbar.style-strong	ตัวหนา
+docx.toolbar.style-emphasis	การเน้น
+docx.toolbar.style-subtle-emphasis	การเน้นแบบละเอียด
+docx.toolbar.style-intense-emphasis	การเน้นแบบเข้ม
+docx.toolbar.style-subtle-reference	การอ้างอิงแบบละเอียด
+docx.toolbar.style-intense-reference	การอ้างอิงแบบเข้ม
+docx.toolbar.style-book-title	ชื่อหนังสือ
 docx.help-panels.caption	คำบรรยายภาพ
 docx.toolbar.no-spacing	ไม่มีระยะห่าง
 docx.toolbar.toc-heading	หัวเรื่องสารบัญ
@@ -2405,8 +2416,8 @@ docx.style-panel.theme-body-east-asian	+เนื้อหา (เอเชี�
 docx.style-panel.theme-heading-east-asian	+หัวเรื่อง (เอเชีย)
 docx.odt-unkept.shapes	รูปร่างและกล่องข้อความ
 docx.odt-unkept.row-lines	เส้นที่วาดภายในแถวของตาราง (จากเอกสาร Ichitaro)
-docx.odt-unkept.format-changes	การติดตามการเปลี่ยนแปลงรูปแบบของย่อหน้า ตาราง และหน้า
 docx.print.comment-balloon	ข้อคิดเห็น [{mark}]:
+docx.print.format-balloon	จัดรูปแบบแล้ว:
 docx.show-borders-and-shading	เส้นขอบและแรเงา…
 docx.borders-shading.title	เส้นขอบและแรเงา
 docx.borders-shading.setting	การตั้งค่า

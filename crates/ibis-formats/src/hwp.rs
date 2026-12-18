@@ -73,7 +73,7 @@ pub fn is_hwp(data: &[u8]) -> bool {
 }
 
 pub fn is_extension(extension: &str) -> bool {
-    extension.eq_ignore_ascii_case("hwp")
+    ibis_doc_model::document_types::is_hwp(extension)
 }
 
 pub fn open(data: &[u8]) -> Result<Opened, Error> {

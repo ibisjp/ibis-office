@@ -106,7 +106,7 @@ fn glow_outline(){
     let p=s.with(|e,_|e.presentation().clone());let mut right_edges=Vec::new();let mut pixels_per_point=0.;
     for width in [0,8*12700] {
         let mut shape=Shape::text_box(ibis_doc_model::ShapeId(9999),EmuRect::new(0,0,4000000,2000000),"O");let body=shape.text_body_mut().unwrap();body.style.font_size=7200;body.style.font=Some("Arial".into());for run in body.paragraphs.iter_mut().flat_map(|p|&mut p.runs){run.style.font_size=Some(7200);run.style.outline=(width>0).then_some((Color::opaque(Rgb(0)),width));run.style.glow=Some((Color::opaque(Rgb(0xff0000)),4*12700));}
-        let rendered=crate::native_shape_clipboard::image_fallback(&p,&[shape]).unwrap();let pixels=image::load_from_memory(&rendered.bytes).unwrap().to_rgba8();pixels_per_point=pixels.width() as f32/(4000000. /12700.);let right=pixels.enumerate_pixels().filter(|(_,_,p)|p[0]>p[1].saturating_add(5)&&p[0]>p[2].saturating_add(5)).map(|(x,_,_)|x).max().expect("a red glow");right_edges.push(right);
+        let rendered=s.with(|_,cx|crate::native_shape_clipboard::image_fallback(&p,&[shape],cx)).unwrap();let pixels=image::load_from_memory(&rendered.bytes).unwrap().to_rgba8();pixels_per_point=pixels.width() as f32/(4000000. /12700.);let right=pixels.enumerate_pixels().filter(|(_,_,p)|p[0]>p[1].saturating_add(5)&&p[0]>p[2].saturating_add(5)).map(|(x,_,_)|x).max().expect("a red glow");right_edges.push(right);
     }
     let expansion=right_edges[1]as f32-right_edges[0]as f32;
     // An 8pt centred outline adds 4pt; account for the actual output pixel density.
@@ -124,7 +124,7 @@ fn glow_91(){
     let p=s.with(|e,_|e.presentation().clone());let mut gaps=Vec::new();
     for width in [0,8*12700]{
         let mut shape=Shape::text_box(ibis_doc_model::ShapeId(9999),EmuRect::new(0,0,4000000,2000000),"O");let body=shape.text_body_mut().unwrap();body.style.font_size=7200;body.style.font=Some("Arial".into());for run in body.paragraphs.iter_mut().flat_map(|p|&mut p.runs){run.style.font_size=Some(7200);run.style.outline=Some((Color::opaque(Rgb(0)),width.max(1)));run.style.glow=Some((Color::opaque(Rgb(0xff0000)),4*12700));if width==0{run.style.outline=None;}}
-        let rendered=crate::native_shape_clipboard::image_fallback(&p,&[shape]).unwrap();let pixels=image::load_from_memory(&rendered.bytes).unwrap().to_rgba8();
+        let rendered=s.with(|_,cx|crate::native_shape_clipboard::image_fallback(&p,&[shape],cx)).unwrap();let pixels=image::load_from_memory(&rendered.bytes).unwrap().to_rgba8();
         let ink=pixels.enumerate_pixels().filter(|(_,_,p)|p[3]>200&&p[0]<60&&p[1]<60&&p[2]<60).map(|(x,_,_)|x).max().expect("the text");
         let glow=pixels.enumerate_pixels().filter(|(_,_,p)|p[0]>p[1].saturating_add(5)&&p[0]>p[2].saturating_add(5)).map(|(x,_,_)|x).max().expect("a red glow");
         gaps.push(glow as f32-ink as f32);
@@ -145,7 +145,7 @@ fn glow_smooth(){
     for (size,rad,d50,d10,d02) in measured{
         let mut shape=Shape::text_box(ibis_doc_model::ShapeId(9999),EmuRect::new(0,0,6000000,3000000),"H");let body=shape.text_body_mut().unwrap();body.style.font_size=size*100;body.style.font=Some("Arial".into());body.style.align=ibis_doc_model::TextAlign::Center;for para in &mut body.paragraphs{para.align=Some(ibis_doc_model::TextAlign::Center);}
         for run in body.paragraphs.iter_mut().flat_map(|p|&mut p.runs){run.style.font_size=Some(size*100);run.style.glow=Some((Color::opaque(Rgb(0x00a000)),rad*12700));}
-        let rendered=crate::native_shape_clipboard::image_fallback(&p,&[shape]).unwrap();
+        let rendered=s.with(|_,cx|crate::native_shape_clipboard::image_fallback(&p,&[shape],cx)).unwrap();
         std::fs::create_dir_all("target/glow91").unwrap();std::fs::write(format!("target/glow91/glow-{size}-{rad}.png"),&rendered.bytes).unwrap();
         let pixels=image::load_from_memory(&rendered.bytes).unwrap().to_rgba8();let per_point=pixels.width() as f32/(6000000./12700.);
         // The stem's middle row: alpha of the glow from the stem's left edge outwards.

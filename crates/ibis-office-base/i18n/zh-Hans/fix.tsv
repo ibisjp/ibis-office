@@ -490,6 +490,24 @@ fix.update.check-failed	无法检查更新。
 fix.update.check-failed.detail	请确认已连接到互联网，然后重试。
 
 # 菜单行的访问键（Windows 和 Linux）：不按 Alt 的菜单键所用的字母，对应 id 末尾相同的行。为单个 ASCII 字母或数字；英文中是标签里的一个字母。没有访问键的行会自动分配字母（shell/access_key.rs）。
+access.menu.file	f
+access.menu.edit	e
+access.menu.insert	n
+access.menu.design	g
+access.menu.layout	p
+access.menu.page-layout	p
+access.menu.references	s
+access.menu.mailings	m
+access.menu.formulas	m
+access.menu.data	a
+access.menu.transitions	k
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	r
+access.menu.view	w
+access.menu.window	o
+access.menu.help	h
+access.menu.tools	t
 access.file.new	n
 access.file.open	o
 access.file.recent	r
@@ -516,7 +534,7 @@ access.edit.duplicate	i
 access.edit.find-replace	f
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
 access.insert.image	p
 access.insert.shape	s
@@ -528,7 +546,7 @@ access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
@@ -589,7 +607,7 @@ docx.form-fill.load-definition	读取表单定义
 docx.form-fill.make-definition	生成表单定义（所有字段均为文本）
 docx.form-fill.definition-loaded#other	已读取 {count} 个字段的定义（type、maxChars、format）。
 docx.form-fill.too-long#other	{chars} 个字符；上限为 {max}。
-docx.form-fill.not-number	请输入数字（数字和小数点，不含逗号或单位）。
+docx.form-fill.not-number	请输入数字（数字和小数点，不含千位分隔符或单位）。
 docx.form-fill.export-refused	未写入：请先修正这些字段：{fields}
 fix.update.log-none	还没有更新日志。
 fix.update.log-unreadable	无法读取更新日志：{reason}

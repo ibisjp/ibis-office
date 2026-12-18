@@ -12,6 +12,7 @@ use ibis_doc_model::{
 };
 
 use crate::shell::chrome::{Handler, MenuEntry, MenuItem, Menus, Submenu, ToolButton, ToolItem};
+use super::line_ranges::{LineSpan, LineUse};
 use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
@@ -363,17 +364,18 @@ impl BaseEditor {
     }
 
     pub(crate) fn toolbar_font_size_display(&self, default_size: u32) -> String {
-        let items = self.xlsx_target_run_fonts_and_sizes("游ゴシック"); // i18n-ok
+        let fallback = ibis_formats::LocaleDefaults::for_locale(crate::shell::i18n::language().code()).xlsx_font;
+        let items = self.xlsx_target_run_fonts_and_sizes(fallback);
         if let Some(&(_, first_size)) = items.first() {
             let min_size = items.iter().map(|&(_, sz)| sz).min().unwrap_or(first_size);
             let max_size = items.iter().map(|&(_, sz)| sz).max().unwrap_or(first_size);
-            let s = format!("{}", min_size as f32 / 100.0);
+            let s = crate::shell::chrome::number_text(format!("{}", min_size as f32 / 100.0));
             if min_size != max_size {
                 return format!("{s}+");
             }
             return s;
         }
-        format!("{}", default_size as f32 / 100.0)
+        crate::shell::chrome::number_text(format!("{}", default_size as f32 / 100.0))
     }
 
     pub fn step_font_size_selection(&mut self, larger: bool, cx: &mut Context<Self>) {
@@ -618,6 +620,14 @@ impl BaseEditor {
                 .unwrap_or(self.presentation().slides[0].id);
             self.set_current_slide(target);
         }
+        self.sync_selection();
+        let collapsed_frame_panel = self
+            .sheet_state()
+            .and_then(|s| s.panels.frame.as_ref())
+            .is_some_and(|p| self.slide().shape(p.shape_id).is_none_or(|sh| self.slide().is_shape_collapsed(sh)));
+        if collapsed_frame_panel && let Some(s) = self.sheet_state_mut() {
+            s.panels.frame = None;
+        }
         let started = crate::debug_timing::start();
         self.sync_peers(cx);
         crate::debug_timing::report("sheet edit: sync peers", started);
@@ -811,11 +821,12 @@ impl BaseEditor {
     /// すべてクリア: the selected cells' values and formats.
     pub(crate) fn clear_all_cells(&mut self, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
-        let (Some(range), Some((_, sheet))) = (self.selected_range(), self.current_sheet()) else { return };
+        let ranges = self.selected_ranges();
+        let Some((_, sheet)) = self.current_sheet() else { return };
         let edits: Vec<ibis_doc_model::CellEdit> = sheet
             .cells
             .iter()
-            .filter(|c| (range.first_row..=range.last_row).contains(&c.row) && (range.first_column..=range.last_column).contains(&c.column))
+            .filter(|c| ranges.iter().any(|range| (range.first_row..=range.last_row).contains(&c.row) && (range.first_column..=range.last_column).contains(&c.column)))
             .filter(|c| !c.value.is_empty() || c.formula.is_some())
             .map(|c| ibis_doc_model::CellEdit { row: c.row, column: c.column, input: ibis_doc_model::CellInput::Clear })
             .collect();
@@ -824,7 +835,7 @@ impl BaseEditor {
         if !edits.is_empty() {
             commands.push(Command::Sheet(SheetCommand::SetCells { sheet: slide, edits }));
         }
-        commands.push(Command::Sheet(SheetCommand::ClearFormats { sheet: slide, ranges: vec![range] }));
+        commands.push(Command::Sheet(SheetCommand::ClearFormats { sheet: slide, ranges }));
         self.run_sheet(commands, cx);
     }
 
@@ -835,64 +846,79 @@ impl BaseEditor {
         self.run_sheet(vec![Command::Sheet(SheetCommand::Unmerge { sheet: slide, range })], cx);
     }
 
-    /// Insert rows (or columns) at the selection, before it or after it.
+    /// Insert rows (or columns) at the selection, before it or after it: at each range selected, as many as it has (#430, as Excel).
     pub(crate) fn insert_lines(&mut self, axis: Axis, after: bool, cx: &mut Context<Self>) {
-        let guard = if axis == Axis::Rows { super::protection::Guarded::InsertRows } else { super::protection::Guarded::InsertColumns };
+        let Some(spans) = self.lines_to_change(axis, true, LineUse::Apart, cx) else { return };
+        let places: Vec<(u32, u32)> = spans.iter().map(|&(first, last)| (if after { last + 1 } else { first }, last - first + 1)).collect();
+        self.insert_at(axis, &places, cx);
+    }
+
+    /// The lines selected for a command that puts lines in or takes them out, unless the sheet's protection or the ranges themselves refuse it.
+    pub(crate) fn lines_to_change(&mut self, axis: Axis, insert: bool, how: LineUse, cx: &mut Context<Self>) -> Option<Vec<LineSpan>> {
+        use super::protection::Guarded;
+        let guard = match (axis, insert) {
+            (Axis::Rows, true) => Guarded::InsertRows,
+            (Axis::Columns, true) => Guarded::InsertColumns,
+            (Axis::Rows, false) => Guarded::DeleteRows,
+            (Axis::Columns, false) => Guarded::DeleteColumns,
+        };
         if self.protection_refuses(guard, cx) {
-            return;
+            return None;
         }
         self.commit_cell_edit(cx);
-        let Some(r) = self.selected_range() else { return };
-        let (first, last) = match axis {
-            Axis::Rows => (r.first_row, r.last_row),
-            Axis::Columns => (r.first_column, r.last_column),
-        };
-        let slide = self.current_slide;
-        let at = if after { last + 1 } else { first };
-        if self.pivot_refuses_lines(axis == Axis::Rows, first, last, Some(at), cx) {
+        self.command_lines(axis, how, cx)
+    }
+
+    /// Puts lines in at `places` (line, count; in order), in one step.
+    pub(crate) fn insert_at(&mut self, axis: Axis, places: &[(u32, u32)], cx: &mut Context<Self>) {
+        if places.iter().any(|&(at, _)| self.pivot_refuses_lines(axis == Axis::Rows, at, at, Some(at), cx)) {
             return;
         }
-        let count = last - first + 1;
-        let mut commands = vec![Command::Sheet(SheetCommand::Insert { sheet: slide, axis, at, count })];
-        // 限られたグリッド表示 (#273): the grid follows an insertion.
-        if !self.grid_follow_lines(axis, at, count, true, &mut commands) {
+        self.change_lines(axis, true, places, cx);
+    }
+
+    /// Puts in (`insert`) or takes out lines at `places` (line, count; in order): from the last, so that none moves the place of another.
+    fn change_lines(&mut self, axis: Axis, insert: bool, places: &[(u32, u32)], cx: &mut Context<Self>) {
+        let sheet = self.current_slide;
+        let change = |&(at, count): &(u32, u32)| Command::Sheet(if insert { SheetCommand::Insert { sheet, axis, at, count } } else { SheetCommand::Delete { sheet, axis, at, count } });
+        let mut commands: Vec<Command> = places.iter().rev().map(change).collect();
+        // 限られたグリッド表示 (#273): the grid follows.
+        if !self.grid_follow_lines(axis, places, insert, &mut commands) {
             return cx.notify();
         }
         self.run_sheet(commands, cx);
     }
 
+    /// Take the selected rows (or columns) out, those of every range.
     pub(crate) fn delete_lines(&mut self, axis: Axis, cx: &mut Context<Self>) {
-        let guard = if axis == Axis::Rows { super::protection::Guarded::DeleteRows } else { super::protection::Guarded::DeleteColumns };
-        if self.protection_refuses(guard, cx) {
+        let Some(spans) = self.lines_to_change(axis, false, LineUse::Apart, cx) else { return };
+        if spans.iter().any(|&(first, last)| self.pivot_refuses_lines(axis == Axis::Rows, first, last, None, cx)) {
             return;
         }
-        self.commit_cell_edit(cx);
-        let Some(r) = self.selected_range() else { return };
-        let (first, last) = match axis {
-            Axis::Rows => (r.first_row, r.last_row),
-            Axis::Columns => (r.first_column, r.last_column),
-        };
-        if self.pivot_refuses_lines(axis == Axis::Rows, first, last, None, cx) {
-            return;
-        }
-        let slide = self.current_slide;
-        let count = last - first + 1;
-        let mut commands = vec![Command::Sheet(SheetCommand::Delete { sheet: slide, axis, at: first, count })];
-        // 限られたグリッド表示 (#273): the grid follows a deletion.
-        self.grid_follow_lines(axis, first, count, false, &mut commands);
-        self.run_sheet(commands, cx);
+        let places: Vec<(u32, u32)> = spans.iter().map(|&(first, last)| (first, last - first + 1)).collect();
+        self.change_lines(axis, false, &places, cx);
     }
 
     /// Hide the selected rows (or columns), or show the hidden ones among them.
     pub(crate) fn hide_lines(&mut self, axis: Axis, hidden: bool, cx: &mut Context<Self>) {
+        if self.is_read_only() || self.protection_refuses(super::protection::size_guard(axis), cx) {
+            return;
+        }
         self.commit_cell_edit(cx);
-        let Some(r) = self.selected_range() else { return };
-        let (first, last) = match axis {
-            Axis::Rows => (r.first_row, r.last_row),
-            Axis::Columns => (r.first_column, r.last_column),
-        };
-        let slide = self.current_slide;
-        if let Err(err) = self.document.execute(vec![Command::Sheet(SheetCommand::SetHidden { sheet: slide, axis, first, last, hidden })]) {
+        let Some(spans) = self.command_lines(axis, LineUse::Joined, cx) else { return };
+        let sheet = self.current_slide;
+        let commands = spans.into_iter().map(|(first, last)| Command::Sheet(SheetCommand::SetHidden { sheet, axis, first, last, hidden })).collect();
+        let mut commands = self.group_commands(commands);
+        // A range with nothing to hide (to show) is left out: the model refuses it, and the others with it.
+        commands.retain(|command| {
+            let Command::Sheet(SheetCommand::SetHidden { sheet, axis, first, last, hidden }) = command else { return true };
+            let Some(sheet) = self.presentation().slide(*sheet).and_then(ibis_doc_model::sheet_calc::sheet_of_slide) else { return false };
+            let sizes = if *axis == Axis::Rows { &sheet.rows } else { &sheet.columns };
+            (*first..=*last).any(|i| sizes.get(i as usize).is_none_or(|size| (*size == 0) != *hidden))
+        });
+        if !commands.is_empty()
+            && let Err(err) = self.document.execute(commands)
+        {
             log::debug!("nothing to hide or show: {err}");
         }
         cx.notify();
@@ -1037,7 +1063,7 @@ impl BaseEditor {
 
     /// The sheet shown, as CSV, to `path`.
     pub fn write_csv(&self, path: &std::path::Path) -> std::io::Result<()> {
-        self.write_named(&with_extension(path, "csv")).map(|_| ())
+        self.write_named(&with_extension(path, ibis_formats::document_types::EXT_CSV)).map(|_| ())
     }
 
     /// This workbook written to `path` as its name says, as every save writes it (`BaseEditor::bytes_named`).
@@ -1172,12 +1198,12 @@ impl BaseEditor {
 
     /// The whole workbook, as an OpenDocument spreadsheet, to `path`.
     pub(crate) fn write_ods(&self, path: &std::path::Path) -> std::io::Result<()> {
-        self.write_named(&with_extension(path, "ods")).map(|_| ())
+        self.write_named(&with_extension(path, ibis_formats::document_types::EXT_ODS)).map(|_| ())
     }
 
     /// The whole workbook, as an old Excel file, to `path`; what was left out.
     pub(crate) fn write_xls(&self, path: &std::path::Path) -> std::io::Result<Option<SharedString>> {
-        let report = self.write_named(&with_extension(path, "xls"))?;
+        let report = self.write_named(&with_extension(path, ibis_formats::document_types::EXT_XLS))?;
         Ok(report.as_ref().and_then(super::export_xls::note))
     }
 
@@ -1254,22 +1280,17 @@ impl BaseEditor {
 
     /// The sheet shown, as TSV, to `path`.
     pub fn write_tsv(&self, path: &std::path::Path) -> std::io::Result<()> {
-        self.write_named(&with_extension(path, "tsv")).map(|_| ())
+        self.write_named(&with_extension(path, ibis_formats::document_types::EXT_TSV)).map(|_| ())
     }
 
     /// The axis an outline acts on: columns when whole columns are selected, else rows.
-    fn outline_axis(&self) -> (Axis, u32, u32) {
-        let r = self.selected_range();
-        match (self.selected_lines(Axis::Columns), r) {
-            (Some((a, b)), _) => (Axis::Columns, a, b),
-            (None, Some(r)) => (Axis::Rows, r.first_row, r.last_row),
-            _ => (Axis::Rows, 0, 0),
-        }
+    fn outline_axis(&self) -> Axis {
+        if self.whole_lines(Axis::Columns).is_empty() { Axis::Rows } else { Axis::Columns }
     }
 
     /// グループ化 (`deeper`) or グループ解除 of the selected rows (or columns).
     pub(crate) fn group_lines(&mut self, deeper: bool, cx: &mut Context<Self>) {
-        let (axis, _, _) = self.outline_axis();
+        let axis = self.outline_axis();
         self.group_lines_on_axis(axis, deeper, cx);
     }
 
@@ -1279,11 +1300,7 @@ impl BaseEditor {
             return;
         }
         self.commit_cell_edit(cx);
-        let Some(r) = self.selected_range() else { return };
-        let (first, last) = match axis {
-            Axis::Columns => (r.first_column, r.last_column),
-            Axis::Rows => (r.first_row, r.last_row),
-        };
+        let Some(&(first, last)) = self.command_lines(axis, LineUse::Single, cx).as_deref().and_then(|s| s.first()) else { return };
         let slide = self.current_slide;
         let command = if deeper { SheetCommand::Group { sheet: slide, axis, first, last } } else { SheetCommand::Ungroup { sheet: slide, axis, first, last } };
         self.run_sheet(vec![Command::Sheet(command)], cx);
@@ -1294,7 +1311,8 @@ impl BaseEditor {
     pub(crate) fn collapse_group(&mut self, collapse: bool, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let Some((_, sheet)) = self.current_sheet() else { return };
-        let (axis, at, _) = self.outline_axis();
+        let axis = self.outline_axis();
+        let at = self.selected_range().map_or(0, |r| super::line_ranges::span(&r, axis).0);
         if self.outline_refused_by_protection(axis, false) {
             return;
         }
@@ -1837,7 +1855,10 @@ pub fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     let mut number_menu: Vec<MenuEntry> = NUMBER_FORMATS.iter().map(|&(name, code)| MenuItem::new("xlsx.number-format", crate::shell::i18n::text(name)).icon(number_format_icon(code)).checked(style.number_format == code).on(format(StyleChange::NumberFormat(code.into()))).into()).collect();
     number_menu.push(MenuEntry::Separator);
     number_menu.push(MenuItem::tr("xlsx.number-format-custom").icon(number_format_icon("")).on(|this, window, cx| this.open_custom_format(window, cx)).into());
-    let default_font = style.font.clone().unwrap_or_else(|| "游ゴシック".into()); // i18n-ok（既定のフォント名（スタイルに保存される値））
+    let default_font = style
+        .font
+        .clone()
+        .unwrap_or_else(|| ibis_formats::LocaleDefaults::for_locale(crate::shell::i18n::language().code()).xlsx_font.to_string());
     let font = editor.toolbar_font_display(&default_font);
     let font_menu = crate::shell::font_list::build_font_menu_entries(
         "xlsx.font",
@@ -2767,10 +2788,10 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         }
     }
     menus.connect("xlsx.forecast-sheet", |this, window, cx| this.open_forecast_panel(window, cx));
-    // K0072: the browser has no handler (`NOT_IN_THE_BROWSER`: shown disabled).
-    let vc = MenuItem::tr("xlsx.show-verifiable-credentials").icon("badge");
-    #[cfg(not(target_family = "wasm"))]
-    let vc = vc.on(|this, window, cx| this.open_verifiable_credentials(window, cx));
+    // K0072: verifiable credentials pane (desktop sealed keys + browser WebCrypto non-extractable keys).
+    let vc = MenuItem::tr("xlsx.show-verifiable-credentials")
+        .icon("badge")
+        .on(|this, window, cx| this.open_verifiable_credentials(window, cx));
     let mut vc: MenuEntry = vc.into();
     for (_, entries) in menus.menus.iter_mut() {
         match insert_after(entries, "xlsx.data-analysis", vc) {
@@ -3121,7 +3142,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     data.push(MenuEntry::Separator);
     // Excel greys these on a protected sheet: grouping and ungrouping always, showing and hiding the details unless the sheet allows formatting the
     // rows (columns) of the selection (measured on Windows, #291 W4).
-    let (outline_axis, _, _) = editor.outline_axis();
+    let outline_axis = editor.outline_axis();
     let (no_group, no_detail) = (editor.outline_refused_by_protection(outline_axis, true), editor.outline_refused_by_protection(outline_axis, false));
     data.push(MenuItem::tr("xlsx.group").disabled(no_group).on(|this, _, cx| this.group_lines(true, cx)).into());
     data.push(MenuItem::tr("xlsx.ungroup").disabled(no_group).on(|this, _, cx| this.group_lines(false, cx)).into());
@@ -3538,10 +3559,10 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         })
         .collect();
     let spark_weight_items: Vec<MenuEntry> = vec![
-        MenuItem::new("xlsx.sparkline-weight-75", "0.75 pt").on(|this, _, cx| this.set_selected_sparklines_line_weight(75, cx)).into(),
-        MenuItem::new("xlsx.sparkline-weight-100", "1.0 pt").on(|this, _, cx| this.set_selected_sparklines_line_weight(100, cx)).into(),
-        MenuItem::new("xlsx.sparkline-weight-150", "1.5 pt").on(|this, _, cx| this.set_selected_sparklines_line_weight(150, cx)).into(),
-        MenuItem::new("xlsx.sparkline-weight-225", "2.25 pt").on(|this, _, cx| this.set_selected_sparklines_line_weight(225, cx)).into(),
+        MenuItem::new("xlsx.sparkline-weight-75", crate::shell::chrome::number_text("0.75 pt")).on(|this, _, cx| this.set_selected_sparklines_line_weight(75, cx)).into(),
+        MenuItem::new("xlsx.sparkline-weight-100", crate::shell::chrome::number_text("1.0 pt")).on(|this, _, cx| this.set_selected_sparklines_line_weight(100, cx)).into(),
+        MenuItem::new("xlsx.sparkline-weight-150", crate::shell::chrome::number_text("1.5 pt")).on(|this, _, cx| this.set_selected_sparklines_line_weight(150, cx)).into(),
+        MenuItem::new("xlsx.sparkline-weight-225", crate::shell::chrome::number_text("2.25 pt")).on(|this, _, cx| this.set_selected_sparklines_line_weight(225, cx)).into(),
     ];
     let spark_empty_items: Vec<MenuEntry> = vec![
         MenuItem::new("xlsx.sparkline-empty-gap", "_xlsx.gaps").on(|this, _, cx| this.set_selected_sparklines_empty(ibis_doc_model::SparklineEmpty::Gap, cx)).into(),

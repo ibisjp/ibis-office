@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Explicit chart-area, plot-area and text formatting, preserving the rest of each OOXML element.
 use crate::Error;
-use ibis_doc_model::{ChartText, Fill, Stroke};
+use ibis_doc_model::{ChartFontSource, ChartText, Fill, Stroke};
 use ibis_ooxml::{NodeId, XmlDocument};
 fn ensure(doc: &mut XmlDocument, parent: NodeId, name: &str, before: &[&str]) -> NodeId {
     let local = name.rsplit(':').next().unwrap();
@@ -105,12 +105,32 @@ pub(crate) fn text(doc: &mut XmlDocument, parent: NodeId, style: &ChartText, c: 
                 &["latin", "ea", "cs", "extLst"],
             );
         }
-        for (kind, font) in [("latin", &style.font), ("ea", &style.east_asian_font)] {
-            if let Some(font) = font {
-                let node = ensure(doc, props, &format!("{a}:{kind}"), &["extLst"]);
-                doc.set_attr(node, "typeface", font);
-            } else if let Some(node) = doc.child(props, kind) {
-                doc.detach(node);
+        for (kind, font, source) in [
+            ("latin", &style.font, style.font_source),
+            ("ea", &style.east_asian_font, style.east_asian_font_source),
+        ] {
+            match source {
+                ChartFontSource::Direct => {
+                    if let Some(font) = font {
+                        let node = ensure(doc, props, &format!("{a}:{kind}"), &["extLst"]);
+                        doc.set_attr(node, "typeface", font);
+                    } else if let Some(node) = doc.child(props, kind) {
+                        doc.detach(node);
+                    }
+                }
+                ChartFontSource::Default => {
+                    // Theme-inherited default: omit `<a:latin>`/`<a:ea>` so the chart follows
+                    // destination theme changes (matching Office).
+                    if let Some(node) = doc.child(props, kind) {
+                        doc.detach(node);
+                    }
+                }
+                slot => {
+                    if let Some(token) = slot.theme_token() {
+                        let node = ensure(doc, props, &format!("{a}:{kind}"), &["extLst"]);
+                        doc.set_attr(node, "typeface", token);
+                    }
+                }
             }
         }
     }

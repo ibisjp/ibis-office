@@ -95,6 +95,33 @@ fn blocks_text(blocks: &[Block]) -> String {
     blocks.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(paragraph_text(p)) } else { None }).collect::<Vec<_>>().join("\n")
 }
 
+/// Structured runs of a header/footer (text and dynamic fields such as PAGE / NUMPAGES, K0160 R8).
+fn blocks_parts(blocks: &[Block]) -> Vec<Value> {
+    let mut out = Vec::new();
+    for block in blocks {
+        let Block::Paragraph(p) = block else { continue };
+        for run in &p.runs {
+            match &run.kind {
+                FlowRunKind::Text(t) if !t.is_empty() => out.push(json!({ "text": t })),
+                FlowRunKind::Tab => out.push(json!({ "text": "\t" })),
+                FlowRunKind::PageNumber => out.push(json!({ "field": "page" })),
+                FlowRunKind::Field { instruction, .. } => {
+                    let head = instruction.split_whitespace().next().unwrap_or("");
+                    if head.eq_ignore_ascii_case("PAGE") {
+                        out.push(json!({ "field": "page" }));
+                    } else if head.eq_ignore_ascii_case("NUMPAGES") {
+                        out.push(json!({ "field": "numpages" }));
+                    } else {
+                        out.push(json!({ "field": instruction.trim() }));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    out
+}
+
 fn grid_name(g: DocGridType) -> &'static str {
     match g {
         DocGridType::Default => "none",
@@ -113,6 +140,7 @@ fn get_page_setup(service: &mut Service, args: &Value) -> Result<Value, ToolErro
         let p = &setup.page;
         let (w, h) = (pt(p.size.width), pt(p.size.height));
         let part = |kind: PartKind| blocks_text(&flow_command::resolved_part(flow, id, kind));
+        let part_runs = |kind: PartKind| blocks_parts(&flow_command::resolved_part(flow, id, kind));
         sections.push(json!({
             "section": index,
             "paper": { "width": w, "height": h },
@@ -131,6 +159,8 @@ fn get_page_setup(service: &mut Service, args: &Value) -> Result<Value, ToolErro
             "different_first_page": setup.title_page,
             "header": part(PartKind::Header),
             "footer": part(PartKind::Footer),
+            "header_parts": part_runs(PartKind::Header),
+            "footer_parts": part_runs(PartKind::Footer),
             "header_first": part(PartKind::HeaderFirst),
             "footer_first": part(PartKind::FooterFirst),
             "header_even": part(PartKind::HeaderEven),

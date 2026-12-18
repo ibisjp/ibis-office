@@ -490,64 +490,82 @@ fix.update.check-failed	Không thể kiểm tra cập nhật.
 fix.update.check-failed.detail	Hãy đảm bảo bạn đã kết nối Internet rồi thử lại.
 
 # Phím truy cập của các dòng menu (Windows và Linux): chữ cái mà menu không dùng Alt sẽ dùng, cho dòng có id kết thúc bằng khóa đó. Một chữ cái hoặc chữ số ASCII; trong tiếng Anh là một chữ cái của nhãn. Dòng không có khóa sẽ được gán chữ cái tự động (shell/access_key.rs).
-access.file.new	n
-access.file.open	o
-access.file.recent	r
-access.file.save	s
-access.file.save-as	a
-access.file.copy	y
-access.file.export	e
-access.file.print	p
-access.file.info	i
+access.menu.file	t
+access.menu.edit	c
+access.menu.insert	n
+access.menu.design	k
+access.menu.layout	b
+access.menu.page-layout	b
+access.menu.references	a
+access.menu.mailings	h
+access.menu.formulas	g
+access.menu.data	l
+access.menu.transitions	h
+access.menu.animations	i
+access.menu.slide-show	u
+access.menu.review	e
+access.menu.view	x
+access.menu.window	s
+access.menu.help	r
+access.menu.tools	g
+access.file.new	i
+access.file.open	m
+access.file.recent	y
+access.file.save	l
+access.file.save-as	u
+access.file.copy	b
+access.file.export	x
+access.file.print	n
+access.file.info	h
 access.tools.settings	t
-access.file.close	c
-access.file.page-setup	u
-access.edit.undo	u
-access.edit.redo	r
+access.file.close	g
+access.file.page-setup	p
+access.edit.undo	o
+access.edit.redo	l
 access.edit.cut	t
-access.edit.copy	c
-access.edit.paste	p
-access.docx.paste-special	s
-access.edit.copy-format	o
-access.edit.paste-format	m
-access.edit.select-all	a
-access.edit.delete	d
-access.edit.duplicate	i
-access.edit.find-replace	f
-access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
-access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
-access.insert.chart	c
+access.edit.copy	s
+access.edit.paste	d
+access.docx.paste-special	b
+access.edit.copy-format	a
+access.edit.paste-format	h
+access.edit.select-all	c
+access.edit.delete	x
+access.edit.duplicate	n
+access.edit.find-replace	v
+access.docx.find.next	m
+access.docx.find.previous	r
+access.edit.go-to	i
+access.insert.table	b
+access.insert.image	h
+access.insert.shape	d
+access.insert.chart	i
 access.insert.link	l
-access.insert.comment	m
-access.review.comments	c
-access.insert.text-box	x
-access.insert.equation	q
-access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.insert.comment	n
+access.review.comments	x
+access.insert.text-box	v
+access.insert.equation	c
+access.insert.symbol	k
+access.docx.bookmark	u
+access.docx.cross-reference	a
+access.docx.header-footer	r
+access.docx.page-break	t
 access.pptx.insert.wordart	w
-access.view.zoom	z
-access.view.fullscreen	f
-access.window.new-window	n
-access.window.arrange-all	a
-access.window.cascade	c
-access.window.tile-side-by-side	s
+access.view.zoom	p
+access.view.fullscreen	t
+access.window.new-window	c
+access.window.arrange-all	s
+access.window.cascade	x
+access.window.tile-side-by-side	n
 access.window.tile-stacked	t
-access.help.help	h
-access.help.search	s
-access.help.shortcuts	k
-access.help.check-update	u
-access.help.about	a
-access.tools.spelling	s
-access.tools.word-count	w
-access.tools.dictionary	d
-access.tools.accessibility	a
+access.help.help	t
+access.help.search	m
+access.help.shortcuts	p
+access.help.check-update	k
+access.help.about	g
+access.tools.spelling	c
+access.tools.word-count	t
+access.tools.dictionary	i
+access.tools.accessibility	r
 fix.update.user-files#other	Thư mục này chứa {count} tệp không thuộc ibisOffice. Cập nhật sẽ không xóa chúng. Để an toàn, chúng tôi khuyên bạn chuyển chúng sang thư mục khác.
 fix.update.manual	Đã có phiên bản mới {version}.
 fix.update.flatpak.detail	Từ trang tải xuống, lấy tệp .flatpak phù hợp với hệ thống (x86_64 hoặc aarch64) rồi cài đặt lại bằng lệnh sau: {command}
@@ -589,7 +607,7 @@ docx.form-fill.load-definition	Đọc định nghĩa biểu mẫu
 docx.form-fill.make-definition	Tạo định nghĩa biểu mẫu (mọi trường là văn bản)
 docx.form-fill.definition-loaded#other	Đã đọc định nghĩa của {count} trường (kiểu, maxChars, định dạng).
 docx.form-fill.too-long#other	{chars} ký tự; giới hạn là {max}.
-docx.form-fill.not-number	Nhập một số (chữ số và dấu thập phân, không có dấu phẩy hoặc đơn vị).
+docx.form-fill.not-number	Nhập một số (chữ số và dấu phân cách thập phân, không có dấu phân cách hàng nghìn hoặc đơn vị).
 docx.form-fill.export-refused	Chưa ghi: hãy sửa các trường sau trước: {fields}
 fix.update.log-none	Chưa có nhật ký cập nhật.
 fix.update.log-unreadable	Không thể đọc nhật ký cập nhật: {reason}

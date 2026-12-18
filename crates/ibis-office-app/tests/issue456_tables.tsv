@@ -1,0 +1,33 @@
+# #456: every table of the app, made with the shared table (DataTable::virtualized, reorder_list, reorder_list_dnd).
+# A new table is added here (and looked at by the scenario T04 of issue456_table_cells.rs when a menu opens it).
+# file under crates/	the first argument (the table's id)	what it is
+ibis-office-docx/src/merge_panel/workflow/review.rs	"merge-recipient-table"	差し込み印刷の宛先
+ibis-office-docx/src/picture_panel.rs	"docx-selection-floating"	選択（文書、前面・背面の図）
+ibis-office-docx/src/picture_panel.rs	"docx-selection-inline"	選択（文書、行内の図）
+ibis-office-docx/src/tab_panel.rs	"docx-tabs-table"	タブとリーダー
+ibis-office-pptx/src/animation_ui.rs	ANIMATION_TABLE	アニメーション
+ibis-office-pptx/src/reading_order_pane.rs	"pptx-reading-order-table"	読み上げ順
+ibis-office-pptx/src/smartart_pane.rs	"pptx-smartart-text-table"	SmartArt のテキスト
+ibis-office-shell/src/ai/settings_page.rs	"settings-ai-table"	設定の AI 接続情報（auto_height）
+ibis-office-shell/src/autocorrect.rs	"autocorrect-replacements"	オートコレクトの置き換え
+ibis-office-shell/src/dicom_dialog.rs	"dicom-tags-table"	DICOM のタグ
+ibis-office-shell/src/font_setup_dialog.rs	"font-setup-table"	書体の準備
+ibis-office-shell/src/host_file_dialog.rs	"host-fd-list"	ファイルの窓の一覧
+ibis-office-shell/src/host_file_dialog.rs	"host-fd-tree"	ファイルの窓の木
+ibis-office-shell/src/selection_pane.rs	"pptx-selection-table"	選択（プレゼンテーション）
+ibis-office-shell/src/settings_associations.rs	id	設定のファイルの関連付け（auto_height）
+ibis-office-shell/src/theme_colors.rs	"theme-palette-table"	配色の一覧
+ibis-office-shell/src/toolbar_customize.rs	COMMAND_TABLE	ツールバーの編集のコマンド
+ibis-office-shell/src/toolbar_customize.rs	ORDER_TABLE	ツールバーの編集の並び
+ibis-office-xlsx/src/chart_series.rs	"chart-series-rows"	グラフの系列
+ibis-office-xlsx/src/conditional_edit/manager.rs	RULES_TABLE	条件付き書式のルール
+ibis-office-xlsx/src/dedupe_edit.rs	"dedupe-columns"	重複の削除の列（チェックボックス）
+ibis-office-xlsx/src/formula_audit.rs	"watch-cells"	ウォッチ
+ibis-office-xlsx/src/function_dialog.rs	"function-list"	関数の一覧
+ibis-office-xlsx/src/names_panel.rs	"names-table"	名前の管理
+ibis-office-xlsx/src/pivot_fields.rs	FIELDS_TABLE	ピボットのフィールド
+ibis-office-xlsx/src/pivot_fields.rs	LAYOUT_TABLE	ピボットの配置
+ibis-office-xlsx/src/selection_pane.rs	"sheet-selection-table"	選択（表計算）
+ibis-office-xlsx/src/solver_panel.rs	"solver-constraints"	ソルバーの制約
+ibis-office-xlsx/src/sort_edit.rs	"sort-levels-table"	並べ替えの段
+ibis-office-xlsx/src/subtotal_dialog.rs	"subtotal-columns-table"	集計の列

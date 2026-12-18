@@ -203,8 +203,14 @@ pub(crate) fn frozen_rows_stay_and_the_drag_scrolls_the_rest() {
     }
     assert!(range(&mut s).last_row > 15 && range(&mut s).first_row == 4);
     // The frozen rows are still the first two: A1 stays where it was.
+    // (`cell_center` gives a frozen cell where the frozen rows show it, #441: between the top of the cells and the frozen rows' lower edge.)
     let a1 = s.with(|e, _| e.cell_center(0, 0)).unwrap();
-    assert!(f32::from(a1.y) > 0.0 && f32::from(a1.y) < 60.0, "the frozen row 1 is still at the top: {:?}", a1);
+    let (cells_top, frozen_end) = s.with(|e, _| {
+        let c = e.workspace_content().unwrap();
+        let ws = f32::from(e.workspace_bounds.unwrap().origin.y);
+        (ws, ws + e.frozen_split(c).unwrap().1.unwrap())
+    });
+    assert!(f32::from(a1.y) > cells_top && f32::from(a1.y) < frozen_end, "the frozen row 1 is still at the top: {a1:?}, the frozen rows {cells_top}..{frozen_end}");
     // Dragging up past the frozen rows' lower edge scrolls back up.
     let top = s.with(|e, _| {
         let c = e.workspace_content().unwrap();

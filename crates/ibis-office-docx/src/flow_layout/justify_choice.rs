@@ -44,7 +44,7 @@ pub(super) struct Squeeze {
 
 const OPENERS: &str = "（「『【〔〈《［｛"; // i18n-ok（始め括弧の文字の集合。文字の並び）
 const DOTS: &str = "・：；"; // i18n-ok（中点・コロン・セミコロン。文字の並び）
-const HANGING: &str = "、。，．,.）」』】］｝’”｡､"; // i18n-ok（ぶら下げる文字の集合。文字の並び）
+pub(super) const HANGING: &str = "、。，．,.）」』】］｝’”｡､"; // i18n-ok（ぶら下げる文字の集合。文字の並び）
 
 impl Layouter<'_> {
     /// The decision at `units[i]`, the first character that does not fit the line that starts at `start` (`room` wide), `last_break` the last break

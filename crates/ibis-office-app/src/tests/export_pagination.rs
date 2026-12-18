@@ -161,6 +161,8 @@ fn a_printed_text_beyond_the_used_range_is_on_a_page_of_the_column_it_reaches_in
 /// (test/fixtures/office-truth/2026-12-07-364-map-paper-size-fit.tsv: 40.079 % and 19.048 % both). The fit is to a whole percent of Excel's.
 #[test]
 fn a_fitted_letter_page_is_not_shrunk_on_a4() {
+    // Excel's scales are of a PC of a Japanese region: its default paper is A4, whatever this PC's is.
+    ibis_formats::locale_paper::set_default_paper_size(9);
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let drawn = |name: &str| {
         let bytes = std::fs::read(root.join("test/fixtures/office-truth/364-fit").join(name)).unwrap();

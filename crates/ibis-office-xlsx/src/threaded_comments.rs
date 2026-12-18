@@ -44,6 +44,7 @@ impl XlsxComments {
 
 impl CommentFormat for XlsxComments {
     type Anchor = (u32, u32);
+    const PANEL_KEY: &'static str = "threaded_comment_panel";
 
     fn state(editor: &BaseEditor) -> Option<&ThreadedCommentPanel> { editor.sheet_state()?.panels.threaded_comment.as_ref() }
     fn state_mut(editor: &mut BaseEditor) -> Option<&mut ThreadedCommentPanel> { editor.sheet_state_mut()?.panels.threaded_comment.as_mut() }

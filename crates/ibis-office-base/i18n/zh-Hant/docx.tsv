@@ -256,6 +256,10 @@ docx.section	區段
 docx.print-layout	整頁模式
 docx.view.read-mode	閱讀模式
 docx.view.web-layout	Web 版面配置
+docx.view.web-layout-width	Web 版面寬度
+docx.view.web-layout-width-standard	標準（A4 相當）
+docx.view.web-layout-width-wide	寬
+docx.view.web-layout-width-window	視窗寬度
 docx.view.outline	大綱
 docx.view.draft	草稿
 docx.view.focus	專注
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	灰色 50%
 docx.toolbar.quote	引文
 docx.toolbar.intense-quote	鮮明引文
 docx.toolbar.list-paragraph	清單段落
+docx.toolbar.style-strong	強調粗體
+docx.toolbar.style-emphasis	強調斜體
+docx.toolbar.style-subtle-emphasis	細微強調
+docx.toolbar.style-intense-emphasis	鮮明強調
+docx.toolbar.style-subtle-reference	細微參考
+docx.toolbar.style-intense-reference	鮮明參考
+docx.toolbar.style-book-title	書名
 docx.help-panels.caption	標號
 docx.toolbar.no-spacing	無間距
 docx.toolbar.toc-heading	目錄標題
@@ -2405,8 +2416,8 @@ docx.style-panel.theme-body-east-asian	+本文 亞洲文字
 docx.style-panel.theme-heading-east-asian	+標題 亞洲文字
 docx.odt-unkept.shapes	圖案和文字方塊
 docx.odt-unkept.row-lines	表格列內繪製的線條（來自一太郎文件）
-docx.odt-unkept.format-changes	段落、表格與頁面格式的修訂
 docx.print.comment-balloon	註解 [{mark}]:
+docx.print.format-balloon	格式化的:
 docx.show-borders-and-shading	框線及網底…
 docx.borders-shading.title	框線及網底
 docx.borders-shading.setting	設定

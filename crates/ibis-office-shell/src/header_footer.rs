@@ -321,10 +321,12 @@ impl BaseEditor {
             .child(crate::chrome::text_field_row(SharedString::default(), crate::chrome::text_field(&p.footer_text).full_width()))
             .child(check("pptx-hf-title", "pptx.header-footer.don-t-show-title-slide", p.not_on_title, "title"))
             ;
-        let panel_actions = crate::chrome::action_bar()
-                    .action(crate::chrome::ActionDefinition::new("pptx-hf-all", t("pptx.notes-marks-panel.apply-all"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_header_footer(true, w, cx))))
-                    .action(crate::chrome::ActionDefinition::new("pptx-hf-apply", t("_shell.apply"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.apply_header_footer(false, w, cx))))
-                    .action(crate::chrome::ActionDefinition::new("pptx-hf-cancel", t("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_header_footer(w, cx))));
+        let panel_actions = crate::chrome::ActionBar::apply_all_apply_cancel(
+            "pptx-hf",
+            cx.listener(|e, _, w, cx| e.apply_header_footer(true, w, cx)),
+            cx.listener(|e, _, w, cx| e.apply_header_footer(false, w, cx)),
+            cx.listener(|e, _, w, cx| e.close_header_footer(w, cx)),
+        );
         Some(SidebarPanel::with_footer(t("_shell.header-footer"), body.into_any_element(), panel_actions))
     }
 }

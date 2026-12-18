@@ -501,8 +501,13 @@ impl BaseEditor {
                             .into_any_element();
                         chrome::virtual_table::TableRow::new(vec![cell])
                     } else {
-                        let fields = h_flex().w_full().gap_2().items_center().children(r.cells.iter().map(|c| div().flex_1().min_w_0().text_sm().child(c.clone()))).into_any_element();
-                        chrome::virtual_table::TableRow::new(vec![checkbox, fields, div().w_full().text_sm().child(r.status.clone()).into_any_element()])
+                        let joined = r.cells.join(" / ");
+                        let fields = h_flex().w_full().gap_2().items_center().children(r.cells.iter().map(|c| div().flex_1().min_w_0().overflow_hidden().text_sm().child(c.clone())));
+                        chrome::virtual_table::TableRow::new(vec![
+                            chrome::virtual_table::TableCell::element(checkbox),
+                            chrome::virtual_table::TableCell::with_text(fields, joined).text_sm(),
+                            chrome::virtual_table::TableCell::text(r.status.clone()).text_sm(),
+                        ])
                             .action("merge-record-edit","edit",tr("merge.review.edit-row"),move|_,w,cx|{let _=edit.update(cx,|e,cx|e.open_merge_row(Some(i),w,cx));})
                             .action("merge-record-delete","delete",tr("merge.review.delete-row"),move|_,w,cx|{let _=delete.update(cx,|e,cx|e.delete_merge_record(i,w,cx));})
                     };
@@ -547,20 +552,20 @@ impl BaseEditor {
             )
         };
         let header_cells=(!compact).then(||vec![
-            div().w(px(24.)).flex_none().child(chrome::cell_checkbox_row(header_checkbox())).into_any_element(),
-            h_flex().w_full().gap_2().children(m.fields.iter().enumerate().map(|(i, f)| {
+            chrome::virtual_table::TableCell::element(div().w(px(24.)).flex_none().child(chrome::cell_checkbox_row(header_checkbox()))),
+            chrome::virtual_table::TableCell::element(h_flex().w_full().gap_2().children(m.fields.iter().enumerate().map(|(i, f)| {
                 action_button(("merge-sort-column", i))
                     .flex_1()
                     .min_w_0()
                     .ghost()
                     .label(format!("{f} ↕"))
                     .on_click(cx.listener(move |e, _, _, cx| e.sort_merge_table(i, cx)))
-            })).into_any_element(),
-            div().w_full().text_sm().child(tr("merge.review.target")).into_any_element(),
+            }))),
+            chrome::virtual_table::TableCell::text(tr("merge.review.target")).text_sm(),
         ]);
         let row_height=if compact{112.}else{chrome::data_table::table_row_height()};
         let columns=if compact{vec![chrome::virtual_table::TableColumn::flex("row")]}else{vec![chrome::virtual_table::TableColumn::fixed("check",32.),chrome::virtual_table::TableColumn::flex("fields"),chrome::virtual_table::TableColumn::fixed("status",60.)]};
-        let table=chrome::data_table::DataTable::reorder_list("merge-recipient-table",columns,header_cells.unwrap_or_else(|| vec![div().into_any_element()]),&reorder,page.len(),build,|e,from,to,w,cx|e.move_merge_recipient(from,to,w,cx),cx)
+        let table=chrome::data_table::DataTable::reorder_list("merge-recipient-table",columns,header_cells.unwrap_or_else(|| vec![chrome::virtual_table::TableCell::empty()]),&reorder,page.len(),build,|e,from,to,w,cx|e.move_merge_recipient(from,to,w,cx),cx)
             .row_height(row_height).row_actions(if compact{0}else{2}).fit_rows(RECORDS_PER_PAGE);
         let table=if compact{table.headerless()}else{table};
         let condition = m.filter.as_ref().map(|filter| {

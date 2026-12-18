@@ -184,20 +184,59 @@ pub fn panel(spec:InkPanelSpec,cx:&Context<BaseEditor>)->chrome::SidebarPanel{
 /// The same color TextField used elsewhere, with persistent input and subscription per format.
 #[derive(IntoElement)]
 struct InkColorField{id:&'static str,color:Rgb,enabled:bool,change:ColorHandler,editor:WeakEntity<BaseEditor>}
+/// Commit (or on final blur/Enter, format/revert) the hex color typed in [`InkColorField`] (`#406`).
+fn apply_ink_color_commit(
+    e: &mut BaseEditor,
+    input: &Entity<InputState>,
+    cur_given: &str,
+    change: &ColorHandler,
+    finalize: bool,
+    w: &mut Window,
+    cx: &mut Context<BaseEditor>,
+) {
+    let raw = input.read(cx).value().trim().trim_start_matches('#').to_string();
+    if raw.len() == 6 && let Ok(color) = u32::from_str_radix(&raw, 16) {
+        let formatted = format!("{color:06X}");
+        if formatted != cur_given {
+            change(e, Rgb(color), w, cx);
+        }
+        if finalize && input.read(cx).value().as_ref() != formatted {
+            input.update(cx, |i, cx| i.set_value(formatted, w, cx));
+        }
+    } else if finalize && input.read(cx).value().as_ref() != cur_given {
+        input.update(cx, |i, cx| i.set_value(cur_given.to_string(), w, cx));
+    }
+}
+
 impl RenderOnce for InkColorField {
     fn render(self,w:&mut Window,cx:&mut App)->impl IntoElement{
         let initial=format!("{:06X}",self.color.0);
         let input=w.use_keyed_state(self.id,cx,|w,cx|{let mut i=InputState::new(w,cx);i.set_value(initial.clone(),w,cx);i});
+        let given=w.use_keyed_state(SharedString::from(format!("{}-given",self.id)),cx,|_,_|initial.clone());
+        let doc_changed=*given.read(cx)!=initial;
+        if doc_changed{given.update(cx,|g,_|*g=initial.clone());}
         let subscribe_input=input.clone();let owner=self.editor.clone();let change=self.change;
+        let commit_now: std::rc::Rc<dyn Fn(&mut Window, &mut App)> = {
+            let input_weak = subscribe_input.downgrade();
+            let owner = owner.clone();
+            let change = change.clone();
+            let given = given.clone();
+            std::rc::Rc::new(move |w, cx| {
+                let Some(input) = input_weak.upgrade() else { return };
+                let cur_given = given.read(cx).clone();
+                let _ = owner.update(cx, |e, cx| apply_ink_color_commit(e, &input, &cur_given, &change, true, w, cx));
+            })
+        };
+        crate::text_field_registry::register_commit(subscribe_input.entity_id(), commit_now, cx);
+        let given_sub = given.clone();
         let _subscription=w.use_keyed_state(SharedString::from(format!("{}-subscription",self.id)),cx,move|w,cx|owner.update(cx,|_,cx|cx.subscribe_in(&subscribe_input,w,move|e,input,event:&InputEvent,w,cx|{
-            if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}){
-                let value=input.read(cx).value().trim().trim_start_matches('#').to_string();
-                if value.len()==6{if let Ok(color)=u32::from_str_radix(&value,16){change(e,Rgb(color),w,cx);}}
+            let blur = matches!(event, InputEvent::Blur) && !crate::text_field_registry::was_just_blurred(input.entity_id(), cx);
+            if matches!(event,InputEvent::Change|InputEvent::PressEnter{..}) || blur {
+                let cur_given = given_sub.read(cx).clone();
+                apply_ink_color_commit(e, &input, &cur_given, &change, !matches!(event, InputEvent::Change), w, cx);
             }
         })).ok());
-        if !input.read(cx).focus_handle(cx).is_focused(w)&&input.read(cx).value().as_ref()!=initial{
-            input.update(cx,|i,cx|i.set_value(initial,w,cx));
-        }
+        crate::text_field_registry::sync_input_value(&input, initial, doc_changed, w, cx);
         self.editor.update(cx,|_,cx|chrome::panel_color_field_enabled(self.id,&input,self.enabled,cx)).unwrap_or_else(|_|div().into_any_element())
     }
 }

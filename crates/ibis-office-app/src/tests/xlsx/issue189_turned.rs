@@ -13,8 +13,8 @@ const DIR: &str = "test/fixtures/office-truth/189-turned-printed";
 const DPI: f32 = 600.;
 /// How far a text's ink may be from Excel's (points; the 0.25 pt of the issue's reporter, 12-09): before, 游ゴシック 20 pt at 45 degrees was 4.7 pt off.
 const TOLERANCE: f32 = 0.25;
-/// The same for the aligned ones: 0.48 pt at most since the baseline is GDI's turned ascent below the box's top (it was 0.96 pt, d along the line's own down, and 5 pt before that).
-const ALIGNED_TOLERANCE: f32 = 0.6;
+/// The same for the aligned ones (A9 of `tasks/doc/test-design/issue-189-turned-advance.md`: tightened from 0.6 to 0.25 pt; 120/120 cells within 0.24 pt).
+const ALIGNED_TOLERANCE: f32 = 0.25;
 
 /// Excel 365's (Windows, a development PC, 2026-12-08, the workbook's PDF by COM in the office-check lock) middles of each text's ink (page, row of texts, text in the row, x, y; points
 /// from the page's top left), measured as `ink_middles` measures (texts cut where no ink is for 40 pixels of 600 dpi). Row 0 of page 1: 11 pt at 45 degrees, row 1: 11 pt at 135, row 2:
@@ -106,7 +106,7 @@ fn printed(name: &str) -> std::path::PathBuf {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     out_dir.join(format!("{name}.pdf"))

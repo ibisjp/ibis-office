@@ -446,7 +446,6 @@ pptx.chart-actions	Ввод данных диаграммы
 pptx.chart.apply	Применить
 pptx.chart.cancel	Отмена
 pptx.chart.data	Изменить данные…
-pptx.chart.data-quick	Изменить данные (быстро)…
 pptx.insert-chart.column	Гистограмма с группировкой
 pptx.insert-chart.stacked-column	Гистограмма с накоплением
 pptx.insert-chart.percent-stacked-column	Гистограмма с накоплением 100%
@@ -1612,18 +1611,6 @@ pptx.notes-header-footer	Колонтитулы заметок…
 pptx.notes-marks-panel.notes-header-footer	Колонтитулы заметок
 pptx.edit-points	Изменить узлы
 pptx.picture.compress	Сжать рисунки…
-pptx.compress.compression-options	Параметры сжатия
-pptx.compress.delete-cropped-areas-pictures	Удалить обрезанные области рисунков
-pptx.compress.apply-only-selected-pictures	Применить только к выбранным рисункам
-pptx.compress.resolution	Разрешение
-pptx.compress.print-220-ppi	Печать (220 ppi)
-pptx.compress.web-150-ppi	Веб (150 ppi)
-pptx.compress.e-mail-96-ppi	Эл. почта (96 ppi)
-pptx.compress.compress-pictures	Сжатие рисунков
-pptx.compress.no-pictures-can-made-smaller	Рисунки нельзя уменьшить
-pptx.compress.compressed-n-picture-s-before#one	Сжато рисунков: {n} ({before} КБ → {after} КБ)
-pptx.compress.compressed-n-picture-s-before#few	Сжато рисунков: {n} ({before} КБ → {after} КБ)
-pptx.compress.compressed-n-picture-s-before#many	Сжато рисунков: {n} ({before} КБ → {after} КБ)
 transition.morph	Морфинг
 transition.dir.by-object	Объекты
 transition.dir.by-word	Слова
@@ -1793,7 +1780,7 @@ _pptx.checked-again-count-issues#many	Проверено повторно: пр�
 _pptx.slide-slide-num-shape-name	Слайд {slide_num} – {shape_name}
 _pptx.group-n	Группа {n}
 _pptx.name-text	{name}: {text}
-_pptx.caption-track-language	Английский
+_pptx.caption-track-language	Русский
 _pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[Субтитры]
 _pptx.stop	Остановить
 _pptx.timeline	Временная шкала
@@ -2721,6 +2708,7 @@ pptx.sidebar.text-fill	Заливка текста
 shape.effects.panel-title	Формат фигуры
 shape.effects.text	Текст
 pptx.export-html	Веб-страница (.html)
+pptx.export-handout-docx	Раздаточные материалы (.docx)
 pptx.html-label-chart	Диаграмма
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Рисунок
@@ -2743,3 +2731,5 @@ pptx.marp-theme	Тема Marp…
 pptx.marp-theme.title	Тема Marp
 pptx.marp-theme.theme	Тема
 pptx.marp-theme.custom	(Свои цвета)
+pptx.odp-unkept.transitions	некоторые переходы слайдов
+pptx.odp-unkept.comments	примечания

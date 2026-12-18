@@ -108,7 +108,12 @@ impl BaseEditor {
             .child(crate::chrome::text_field_row(t("pptx.shadow-panel.distance-pt"),effect_field(&fields[3],"pptx-shadow-field-3".into(),Some(pt_spec(200.)),Some("pt"),cx)))
             .child(crate::chrome::text_field_row(t("pptx.gradient-panel.angle-degrees"),effect_field(&fields[4],"pptx-shadow-field-4".into(),Some(angle_spec()),Some("°"),cx)));
         if let Some(error)=error {body=body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error));}
-        let panel_actions = crate::chrome::action_bar().action(crate::chrome::ActionDefinition::new("pptx-shadow-apply", crate::i18n::text("_shell.apply"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e,_,w,cx|e.apply_shadow_panel(w,cx)))).action(crate::chrome::ActionDefinition::new("pptx-shadow-cancel", crate::i18n::text("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e,_,w,cx|e.close_shadow_panel(w,cx))));
+        let panel_actions = crate::chrome::ActionBar::ok_cancel(
+            "pptx-shadow",
+            cx.listener(|e, _, w, cx| e.apply_shadow_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_shadow_panel(w, cx)),
+        )
+        .ok_id("pptx-shadow-apply");
         Some(SidebarPanel::with_footer(title, body.into_any_element(), panel_actions))
     }
 }

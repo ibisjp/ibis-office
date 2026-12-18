@@ -684,6 +684,12 @@ pub(crate) fn write_chart(package: &mut Package, part: &str, old: &Chart, new: &
             }
             if s.labels != t.labels {
                 write_labels(doc, ser, s.labels.as_ref(), t.labels.as_ref())?;
+                if let (Some(dlbls), Some(labels)) = (doc.child(ser, "dLbls"), t.labels.as_ref())
+                    && s.labels.as_ref().map(|l| &l.style) != Some(&labels.style)
+                    && labels.style != ibis_doc_model::ChartText::default()
+                {
+                    super::chart_format::text(doc, dlbls, &labels.style, &c_prefix, &a_prefix);
+                }
             }
             if s.trendline != t.trendline {
                 write_trendline(doc, ser, t.trendline.as_ref())?;
@@ -795,20 +801,39 @@ pub(crate) fn write_chart(package: &mut Package, part: &str, old: &Chart, new: &
                 let p = doc.append_element(rich, &format!("{a_colon}p"));
                 let ppr = doc.append_element(p, &format!("{a_colon}pPr"));
                 let def = doc.append_element(ppr, &format!("{a_colon}defRPr"));
-                if b.style.size > 0 {
-                    doc.set_attr(def, "sz", &b.style.size.to_string());
-                }
-                if b.style.bold {
-                    doc.set_attr(def, "b", "1");
-                }
                 let r = doc.append_element(p, &format!("{a_colon}r"));
                 let rpr = doc.append_element(r, &format!("{a_colon}rPr"));
                 doc.set_attr(rpr, "lang", "ja-JP");
-                if b.style.size > 0 {
-                    doc.set_attr(rpr, "sz", &b.style.size.to_string());
-                }
-                if b.style.bold {
-                    doc.set_attr(rpr, "b", "1");
+                for props in [def, rpr] {
+                    if b.style.size > 0 {
+                        doc.set_attr(props, "sz", &b.style.size.to_string());
+                    }
+                    if b.style.bold {
+                        doc.set_attr(props, "b", "1");
+                    }
+                    if let Some(color) = b.style.color {
+                        write_solid_fill(doc, props, color, &a_prefix);
+                    }
+                    for (kind, font, source) in [
+                        ("latin", &b.style.font, b.style.font_source),
+                        ("ea", &b.style.east_asian_font, b.style.east_asian_font_source),
+                    ] {
+                        match source {
+                            ibis_doc_model::ChartFontSource::Direct => {
+                                if let Some(font) = font {
+                                    let node = doc.append_element(props, &format!("{a_colon}{kind}"));
+                                    doc.set_attr(node, "typeface", font);
+                                }
+                            }
+                            ibis_doc_model::ChartFontSource::Default => {}
+                            slot => {
+                                if let Some(token) = slot.theme_token() {
+                                    let node = doc.append_element(props, &format!("{a_colon}{kind}"));
+                                    doc.set_attr(node, "typeface", token);
+                                }
+                            }
+                        }
+                    }
                 }
                 let t = doc.append_element(r, &format!("{a_colon}t"));
                 doc.set_text(t, line);
@@ -891,6 +916,15 @@ pub(crate) fn write_chart(package: &mut Package, part: &str, old: &Chart, new: &
             doc.set_attr(pos, "val", legend_pos(b.source_position.ok_or_else(|| refuse("legend_new_source_pos"))?));
             let overlay = doc.append_element(legend, &format!("{prefix}overlay"));
             doc.set_attr(overlay, "val", if b.overlay == Some(true) { "1" } else { "0" });
+            let has_explicit_text = !matches!(b.text.font_source, ibis_doc_model::ChartFontSource::Default)
+                || !matches!(b.text.east_asian_font_source, ibis_doc_model::ChartFontSource::Default)
+                || b.text.bold
+                || b.text.spacing != 0
+                || b.text.size != ibis_doc_model::ChartText::default().size
+                || b.text.color != ibis_doc_model::ChartText::default().color;
+            if has_explicit_text {
+                super::chart_format::text(doc, legend, &b.text, &c_prefix, &a_prefix);
+            }
         }
         _ => {}
     }

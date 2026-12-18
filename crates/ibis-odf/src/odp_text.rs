@@ -297,7 +297,33 @@ fn ppr(cx: &mut Cx, chain: &Chain, list: Option<(&str, usize)>, body: Body) -> S
         let _ = write!(inner, r#"<a:spcAft><a:spcPts val="{}"/></a:spcAft>"#, (pt * 100.0).round() as i64);
     }
     inner += &bullet;
+    inner += &tab_list(cx, chain, mar_l);
     if inner.is_empty() { format!("<a:pPr{attrs}/>") } else { format!("<a:pPr{attrs}>{inner}</a:pPr>") }
+}
+
+/// The paragraph's own tab stops (`style:tab-stops` of the nearest style along the chain that has them, ODF 1.3 17.7): `a:tabLst`, each
+/// `style:type` left, center, right and char as `algn` l, ctr, r and dec. A `style:position` is measured from the paragraph's left
+/// margin (`margin_left`, the `marL` written), `a:tab pos` from the text box's left inset: pos = position + marL (topptx over the corpus:
+/// of the 640 paragraphs with tab stops that PowerPoint and we write alike, all 403 with marL 0 have the position and all 237 others
+/// the position plus marL, and a position left of the margin, -9528 EMU with marL 528642, is 519114). An empty `style:tab-stops` is no
+/// tab stop.
+fn tab_list(cx: &Cx, chain: &Chain, margin_left: i64) -> String {
+    let tab_stops = names(chain).iter().rev().flat_map(|(family, name)| cx.st.chain(family, name)).find_map(|style| {
+        style.children().filter(|c| is(*c, STYLE, "paragraph-properties")).find_map(|p| p.children().find(|c| is(*c, STYLE, "tab-stops")))
+    });
+    let Some(tab_stops) = tab_stops else { return String::new() };
+    let mut tabs = String::new();
+    for stop in tab_stops.children().filter(|c| is(*c, STYLE, "tab-stop")) {
+        let Some(pos) = attr(stop, STYLE, "position").and_then(emu).map(|p| p + margin_left) else { continue };
+        let algn = match attr(stop, STYLE, "type") {
+            Some("center") => "ctr",
+            Some("right") => "r",
+            Some("char") => "dec",
+            _ => "l",
+        };
+        let _ = write!(tabs, r#"<a:tab pos="{pos}" algn="{algn}"/>"#);
+    }
+    if tabs.is_empty() { String::new() } else { format!("<a:tabLst>{tabs}</a:tabLst>") }
 }
 
 /// The bullet or numbering of a list level, as DrawingML bullet elements.

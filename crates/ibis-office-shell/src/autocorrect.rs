@@ -417,7 +417,8 @@ pub struct AutoCorrectPanel {
     pub entry_open: bool,
     pub dictionary_tab: bool,
     pub editing: Option<usize>,
-    pub table_scroll: ScrollHandle,
+    /// The table of replacements (#456: the shared table).
+    pub table: crate::chrome::virtual_table::TableState,
     pub working: AutoCorrect,
     pub replace: Entity<InputState>,
     pub with: Entity<InputState>,
@@ -430,7 +431,7 @@ impl AutoCorrectPanel {
     /// The panel over the settings now in force.
     pub fn new(window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let make = |window: &mut Window, cx: &mut Context<BaseEditor>| cx.new(|cx| InputState::new(window, cx));
-        Self { dictionary_tab: false, entry_open: false, editing: None, table_scroll: ScrollHandle::new(), working: settings(), replace: make(window, cx), with: make(window, cx), selected: None, message: String::new(), ui: Default::default() }
+        Self { dictionary_tab: false, entry_open: false, editing: None, table: Default::default(), working: settings(), replace: make(window, cx), with: make(window, cx), selected: None, message: String::new(), ui: Default::default() }
     }
 }
 
@@ -539,25 +540,32 @@ fn render_panel_view(editor: &mut BaseEditor, access: PanelAccess, cx: &mut Cont
             e.open_child_dialog(|_|{});
             if let Some(p)=get(e){p.entry_open=true;p.editing=None;p.message.clear();p.replace.update(cx,|i,cx|i.set_value("",w,cx));p.with.update(cx,|i,cx|i.set_value("",w,cx));}cx.notify();
         })).into_any_element()));
-    let header=crate::chrome::table_row(vec![div().child(text("xlsx.autocorrect.replace-box")).into_any_element(),div().child(text("xlsx.autocorrect.with-box")).into_any_element()],div().into_any_element(),false).bg(crate::palette::rgb(0xf3f4f6)).font_weight(FontWeight::MEDIUM);
-    let mut rows=v_flex();
-    for (i,(from,to)) in w.table.iter().enumerate(){
-        let actions=h_flex().gap_1()
-            .child(crate::chrome::action_button(("autocorrect-edit",i)).w(px(28.)).h(px(28.)).min_w(px(28.)).px_0().icon(crate::chrome::icon("edit",16.,crate::chrome::text_secondary())).on_click(cx.listener(move|e,_,w,cx|{
-                cx.stop_propagation();e.open_child_dialog(|_|{});if let Some(p)=get(e){let (from,to)=p.working.table[i].clone();p.entry_open=true;p.editing=Some(i);p.message.clear();p.replace.update(cx,|s,cx|s.set_value(from,w,cx));p.with.update(cx,|s,cx|s.set_value(to,w,cx));}cx.notify();
-            })))
-            .child(crate::chrome::action_button(("autocorrect-delete",i)).w(px(28.)).h(px(28.)).min_w(px(28.)).px_0().icon(crate::chrome::icon("delete",16.,crate::chrome::text_secondary())).on_click(cx.listener(move|e,_,_,cx|{
-                cx.stop_propagation();if let Some(p)=get(e){if i<p.working.table.len(){p.working.table.remove(i);p.selected=None;}}cx.notify();
-            })));
-        let row=crate::chrome::table_row(vec![div().child(from.clone()).into_any_element(),div().child(to.clone()).into_any_element()],actions.into_any_element(),p.selected==Some(i))
-            .id(("autocorrect-row",i)).cursor_pointer().on_click(cx.listener(move|e,_,_,cx|{if let Some(p)=get(e){p.selected=Some(i);}cx.notify();}));
-        rows=rows.child(mark(&format!("entry-{i}"),row.into_any_element()));
-    }
+    // The shared table (#456): what is typed and what replaces it, each on one line, cut with a tooltip of all of it.
+    use crate::chrome::virtual_table::{TableCell, TableColumn, TableRow};
+    let entries=w.table.clone();
+    let count=entries.len();
+    let selected=p.selected;
+    let editor=cx.weak_entity();
+    let build=move|range:std::ops::Range<usize>,_:&mut Window,_:&mut App|->Vec<TableRow>{
+        range.filter_map(|i|entries.get(i).map(|e|(i,e.clone()))).map(|(i,(from,to))|{
+            let (select,edit,delete)=(editor.clone(),editor.clone(),editor.clone());
+            TableRow::new(vec![TableCell::text(from),TableCell::text(to)])
+                .selected(selected==Some(i))
+                .on_click(move|_,_,cx|{let _=select.update(cx,|e,cx|{if let Some(p)=get(e){p.selected=Some(i);}cx.notify();});})
+                .action("autocorrect-edit","edit",text("_xlsx.edit"),move|_,w,cx|{let _=edit.update(cx,|e,cx|{
+                    e.open_child_dialog(|_|{});if let Some(p)=get(e){let (from,to)=p.working.table[i].clone();p.entry_open=true;p.editing=Some(i);p.message.clear();p.replace.update(cx,|s,cx|s.set_value(from,w,cx));p.with.update(cx,|s,cx|s.set_value(to,w,cx));}cx.notify();
+                });})
+                .action("autocorrect-delete","delete",text("_shell.delete"),move|_,_,cx|{let _=delete.update(cx,|e,cx|{
+                    if let Some(p)=get(e){if i<p.working.table.len(){p.working.table.remove(i);p.selected=None;}}cx.notify();
+                });})
+        }).collect()
+    };
+    let table=crate::chrome::data_table::DataTable::virtualized("autocorrect-replacements",vec![TableColumn::flex("replace"),TableColumn::flex("with")],vec![TableCell::text(text("xlsx.autocorrect.replace-box")),TableCell::text(text("xlsx.autocorrect.with-box"))],p.table.clone(),count,build,cx).row_actions(2);
     let body=v_flex().size_full().min_h_0().gap_2().p_0().child(
         if p.dictionary_tab {
             crate::chrome::panel_form().flex_1().min_h_0().overflow_hidden()
                 .child(dictionary_top)
-                .child(crate::chrome::table_fill("autocorrect-replacements",mark("dictionary-header",header.into_any_element()),rows.into_any_element(),p.table_scroll.clone()))
+                .child(div().flex_1().min_h_0().child(table))
                 .children(crate::chrome::panel_message(&p.message)).into_any_element()
         } else {
             div().id("autocorrect-settings-scroll").flex_1().min_h_0().overflow_y_scroll().child(settings_body).into_any_element()

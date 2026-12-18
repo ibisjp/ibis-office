@@ -99,6 +99,8 @@ pub struct PendingDelete {
 pub trait CommentFormat: 'static {
     /// Where a new comment goes: a text range, a shape, a cell.
     type Anchor: Clone + PartialEq + 'static;
+    /// Right-pane stack key for this format's comments panel (K0251).
+    const PANEL_KEY: &'static str;
 
     fn state(editor: &BaseEditor) -> Option<&CommentPanelState<Self::Anchor>>;
     fn state_mut(editor: &mut BaseEditor) -> Option<&mut CommentPanelState<Self::Anchor>>;
@@ -232,7 +234,7 @@ pub fn open<F: CommentFormat>(editor: &mut BaseEditor, anchor: Option<F::Anchor>
     {
         input.update(cx, |i, cx| i.focus(window, cx));
     }
-    editor.sidebar_open = true;
+    editor.promote_right_pane(F::PANEL_KEY);
     cx.notify();
 }
 
@@ -254,6 +256,13 @@ pub fn send<F: CommentFormat>(editor: &mut BaseEditor, body: &str, window: &mut 
         if let Some(state) = F::state_mut(editor) {
             state.target = rest;
             state.input.update(cx, |i, cx| i.set_value("", window, cx));
+        }
+        // Where the panel still has a field (the answer to the thread of a workbook's cell), the keyboard stays in it: the next letters are not for the cell.
+        if target_of::<F>(editor).is_some()
+            && let Some(state) = F::state(editor)
+        {
+            let input = state.input.clone();
+            input.update(cx, |i, cx| i.focus(window, cx));
         }
     }
     cx.notify();
@@ -284,7 +293,7 @@ fn begin<F: CommentFormat>(editor: &mut BaseEditor, target: CommentTarget, initi
             i.focus(window, cx);
         });
     }
-    editor.sidebar_open = true;
+    editor.promote_right_pane(F::PANEL_KEY);
     cx.notify();
 }
 

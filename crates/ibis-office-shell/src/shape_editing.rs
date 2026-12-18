@@ -76,7 +76,7 @@ impl BaseEditor {
         slide
             .shown_shapes()
             .filter(|s| !matches!(s.kind, ShapeKind::Sheet(_) | ShapeKind::Page { .. }) && !selected.contains(&s.id) && editing != Some(s.id) && !slide.is_attached(s.id))
-            .map(|s| (s.id, s.frame, s.rotation, crate::selection_handles::Outline::of(s)))
+            .map(|s| (s.id, self.display_frame(s), s.rotation, crate::selection_handles::Outline::of(s)))
             .collect()
     }
 
@@ -105,17 +105,28 @@ impl BaseEditor {
         }
     }
 
-    /// Keep the selection to shapes on the current slide, and in step with
-    /// the shell's (which a slide change, a load or text editing may set).
+    /// Keep the selection to visible shapes on the current slide, and in step with
+    /// the shell's (which a slide change, a load, text editing, or collapsing rows/columns may set).
     pub fn sync_selection(&mut self) {
+        let slide = self.slide();
+        let live: Vec<ShapeId> = slide
+            .shapes
+            .iter()
+            .filter(|s| !slide.is_shape_collapsed(s))
+            .map(|s| s.id)
+            .collect();
+        if let Some(sel) = self.selection
+            && !live.contains(&sel)
+        {
+            self.selection = None;
+        }
         if !self.selects_several_shapes() {
             return;
         }
-        let on_slide: Vec<ShapeId> = self.slide().shapes.iter().map(|s| s.id).collect();
         let shell = self.selection;
-        self.shape_edit.selection.retain(|id| on_slide.contains(id));
+        self.shape_edit.selection.retain(|id| live.contains(id));
         if shell != self.shape_edit.selection.last().copied() {
-            self.shape_edit.selection = shell.into_iter().filter(|id| on_slide.contains(id)).collect();
+            self.shape_edit.selection = shell.into_iter().filter(|id| live.contains(id)).collect();
         }
     }
 
@@ -155,7 +166,27 @@ impl BaseEditor {
 
     /// The typing in a field ends (Enter, a spinner's step): the next change is an undo step of its own.
     pub fn end_typed(&mut self) {
-        self.shape_edit.typed = None;
+        if let Some((_, start, end)) = self.shape_edit.typed.take() {
+            self.shape_edit.typed_ended = Some((start, end));
+        }
+    }
+
+    /// The undo step the document is at: what a field that is about to be typed in remembers, for [`Self::take_back_typed`].
+    pub(crate) fn typing_starts_at(&self) -> usize {
+        self.document.undo_len()
+    }
+
+    /// What was typed in a field is no number after all (`10,5` where the comma is the separator of groups), but its first characters were, and a field that
+    /// applies each key has written them (`10`): the document gets the value back that it had, without a step to undo or redo (#454). `since` is the undo
+    /// step the field started at. `false` when the typing wrote nothing.
+    pub(crate) fn take_back_typed(&mut self, since: usize, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        self.end_typed();
+        let Some((start, end)) = self.shape_edit.typed_ended.take() else { return false };
+        if start < since || end != self.document.undo_len() || !self.document.retract_last() {
+            return false;
+        }
+        self.after_history(window, cx);
+        true
     }
 
     pub fn run(&mut self, commands: Vec<Command>, cx: &mut Context<Self>) {

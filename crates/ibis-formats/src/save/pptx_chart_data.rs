@@ -304,15 +304,63 @@ pub fn sheet_chart_from_data(chart: &Chart, workbook: &Presentation, refs: &[Ser
     chart_from_cells(chart, workbook, refs, true)
 }
 
+fn blank_series_for_group(kind: &ibis_doc_model::ChartType, workbook: &Presentation, ordinal: usize) -> ibis_doc_model::Series {
+    let key = format!("accent{}", ordinal % 6 + 1);
+    let color = workbook
+        .theme_colors
+        .iter()
+        .find(|(k, _)| k == &key)
+        .map(|(_, c)| ibis_doc_model::Color::opaque(*c))
+        .unwrap_or_else(|| crate::theme::Colors::new(&crate::theme::Theme::default(), None, &[]).named(&key));
+    let is_line = matches!(kind, ibis_doc_model::ChartType::Line | ibis_doc_model::ChartType::Radar { style: Some(ibis_doc_model::RadarStyle::Standard | ibis_doc_model::RadarStyle::Marker) | None });
+    let is_scatter = matches!(kind, ibis_doc_model::ChartType::Scatter { .. });
+    ibis_doc_model::Series {
+        name: String::new(),
+        categories: Vec::new(),
+        values: Vec::new(),
+        format: "General".into(),
+        fill: if is_line || is_scatter { ibis_doc_model::Fill::None } else { ibis_doc_model::Fill::Solid(color) },
+        stroke: if is_line { Some(ibis_doc_model::Stroke::solid(color, 28_575)) } else { None },
+        point_fills: Vec::new(),
+        point_strokes: Vec::new(),
+        explosion: 0,
+        inner_shadow: None,
+        point_explosions: Vec::new(),
+        marker: if is_scatter {
+            Some(ibis_doc_model::Marker { source: None, symbol: ibis_doc_model::MarkerSymbol::Circle, size: 5, fill: ibis_doc_model::Fill::Solid(color), edge: None })
+        } else {
+            None
+        },
+        labels: None,
+        trendline: None,
+        error_bars: None,
+        x_values: Vec::new(),
+        bubble_sizes: Vec::new(),
+        bubble_3d: false,
+        has_format: true,
+        has_outline: false,
+    }
+}
+
 fn chart_from_cells(chart: &Chart, workbook: &Presentation, refs: &[SeriesRefs], follow: bool) -> Chart {
     // A chartEx chart is drawn from its part as written: the model is read again after saving.
     if chart.ex.is_some() {
         return chart.clone();
     }
     let mut out = chart.clone();
+    if refs.is_empty() {
+        for group in &mut out.groups {
+            group.series.clear();
+        }
+        if follow {
+            out.cell_refs.clear();
+        }
+        return out;
+    }
     // The series each group keeps, ensuring multi-group charts preserve at least one series per group when possible.
     let mut left = refs.len();
     let groups = out.groups.len();
+    let mut ordinal = 0usize;
     for (i, group) in out.groups.iter_mut().enumerate() {
         let remaining_groups = groups.saturating_sub(1 + i);
         let max_for_this = if left > remaining_groups { left - remaining_groups } else { 1 };
@@ -322,20 +370,23 @@ fn chart_from_cells(chart: &Chart, workbook: &Presentation, refs: &[SeriesRefs],
             group.series.len().min(max_for_this).max(1)
         };
         left = left.saturating_sub(want);
-        if group.series.is_empty() {
-            continue;
-        }
         while group.series.len() < want {
-            let mut extra = group.series.last().cloned().expect("a series");
-            extra.point_fills.clear();
-            extra.point_strokes.clear();
-            extra.point_explosions.clear();
-            if let Some(labels) = extra.labels.as_mut() {
-                labels.points.clear();
-            }
+            let extra = if let Some(last) = group.series.last().cloned() {
+                let mut extra = last;
+                extra.point_fills.clear();
+                extra.point_strokes.clear();
+                extra.point_explosions.clear();
+                if let Some(labels) = extra.labels.as_mut() {
+                    labels.points.clear();
+                }
+                extra
+            } else {
+                blank_series_for_group(&group.kind, workbook, ordinal + group.series.len())
+            };
             group.series.push(extra);
         }
         group.series.truncate(want);
+        ordinal += group.series.len();
     }
     let scatter: Vec<bool> = out.groups.iter().flat_map(|g| g.series.iter().map(|_| matches!(g.kind, ibis_doc_model::ChartType::Scatter { .. } | ibis_doc_model::ChartType::Bubble { .. }))).collect();
     for (i, ((series, r), is_scatter)) in out.groups.iter_mut().flat_map(|g| g.series.iter_mut()).zip(refs).zip(scatter).enumerate() {
@@ -473,11 +524,33 @@ fn resize_series(doc: &mut XmlDocument, chart_part: &str, counts: &[usize], scat
             return Err(unsupported("散布図・バブル チャートのデータの編集"));
         }
         let mut sers: Vec<NodeId> = doc.elements(group).filter(|&s| doc.local_name(s) == "ser").collect();
-        if sers.is_empty() || want == 0 {
+        if !scatter_ok && (sers.is_empty() || want == 0) {
             return Err(unsupported("系列の無くなるグラフのデータ"));
         }
         while sers.len() > want {
             doc.detach(sers.pop().expect("a series"));
+        }
+        if sers.is_empty() && want > 0 {
+            // Blank worksheet chart gaining its first series (K0236): insert a minimal `<c:ser>` in schema order.
+            let p = prefix_of(doc, group);
+            let before = doc.elements(group).find(|&n| {
+                !matches!(
+                    doc.local_name(n),
+                    "barDir" | "grouping" | "varyColors" | "scatterStyle" | "wireframe" | "ofPieType" | "radarStyle" | "ser"
+                )
+            });
+            let ser = if let Some(b) = before {
+                let at = doc.children(group).iter().position(|&c| c == b).unwrap_or(0);
+                doc.insert_element(group, at, &format!("{p}ser"))
+            } else {
+                doc.append_element(group, &format!("{p}ser"))
+            };
+            let idx = doc.append_element(ser, &format!("{p}idx"));
+            doc.set_attr(idx, "val", &next_idx.to_string());
+            let order = doc.append_element(ser, &format!("{p}order"));
+            doc.set_attr(order, "val", &next_idx.to_string());
+            next_idx += 1;
+            sers.push(ser);
         }
         while sers.len() < want {
             let last = *sers.last().expect("a series");
@@ -951,7 +1024,14 @@ pub(crate) fn write_sheet_chart_series(package: &mut Package, chart_part: &str, 
     const AFTER_TX: &[&str] = &["spPr", "invertIfNegative", "pictureOptions", "marker", "dPt", "dLbls", "trendline", "errBars", "explosion", "cat", "val", "smooth", "shape", "extLst"];
     const AFTER_CAT: &[&str] = &["val", "smooth", "shape", "bubble3D", "extLst"];
     const AFTER_VAL: &[&str] = &["smooth", "shape", "bubble3D", "extLst"];
-    let series: Vec<&ibis_doc_model::Series> = after.groups.iter().flat_map(|g| g.series.iter()).collect();
+    let series: Vec<(bool, &ibis_doc_model::Series)> = after
+        .groups
+        .iter()
+        .flat_map(|g| {
+            let varies = g.varies_by_point();
+            g.series.iter().map(move |s| (varies, s))
+        })
+        .collect();
     let root=doc.root_element().ok_or_else(||unsupported("グラフのルート要素"))?;
     let drawing_prefix=doc.lookup_prefix(root,"http://schemas.openxmlformats.org/drawingml/2006/main").filter(|p|!p.is_empty()).unwrap_or_else(||{doc.set_attr(root,"xmlns:a","http://schemas.openxmlformats.org/drawingml/2006/main");"a".into()});
     // The series of `before`, one for one with the XML's, when the groups are the same
@@ -960,16 +1040,17 @@ pub(crate) fn write_sheet_chart_series(package: &mut Package, chart_part: &str, 
         Some(b) if b.groups.len() == after.groups.len() && b.groups.iter().zip(&after.groups).all(|(x, y)| x.kind == y.kind && x.series.len() == y.series.len()) => b.groups.iter().flat_map(|g| g.series.iter()).collect(),
         _ => Vec::new(),
     };
-    for (i, ((ser, r), model)) in all.into_iter().zip(refs).zip(series).enumerate() {
+    for (i, ((ser, r), (varies, model))) in all.into_iter().zip(refs).zip(series).enumerate() {
         let p = prefix_of(doc, ser);
         // Rebuilding references and caches must also retain each series' model appearance.
         // The caller's settings baseline already has these groups, so no later delta writes them.
-        // What did not change from `before` is left as the file has it.
+        // What did not change from `before` is left as the file has it; for `varyColors=1` groups
+        // (pie/doughnut/ofPie, K0160 R1), never emit a default series solidFill that overrides point colours.
         let old = old_series.get(i).copied();
-        if old.is_none_or(|o| o.fill != model.fill) {
+        if old.map_or(!varies, |o| o.fill != model.fill) {
             super::pptx_chart::write_series_fill(doc,ser,&model.fill,&p,&drawing_prefix)?;
         }
-        if old.is_none_or(|o| o.stroke != model.stroke) {
+        if old.map_or(!varies || model.stroke.is_some(), |o| o.stroke != model.stroke) {
             super::pptx_chart::write_series_stroke(doc,ser,model.stroke.as_ref(),&p,&drawing_prefix)?;
         }
         if old.is_none_or(|o| o.marker != model.marker) {
@@ -977,6 +1058,11 @@ pub(crate) fn write_sheet_chart_series(package: &mut Package, chart_part: &str, 
         }
         if old.is_none_or(|o| o.labels != model.labels) {
             super::pptx_chart::write_labels(doc,ser,None,model.labels.as_ref())?;
+            if let (Some(node), Some(labels)) = (doc.child(ser, "dLbls"), model.labels.as_ref())
+                && labels.style != ibis_doc_model::ChartText::default()
+            {
+                super::chart_format::text(doc, node, &labels.style, &p, &drawing_prefix);
+            }
         }
         if old.is_none_or(|o| o.trendline != model.trendline) {
             super::pptx_chart::write_trendline(doc,ser,model.trendline.as_ref())?;

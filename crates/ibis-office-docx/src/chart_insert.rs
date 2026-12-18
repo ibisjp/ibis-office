@@ -60,28 +60,40 @@ impl BaseEditor {
         })
     }
 
-    /// The chart selected (the one position of its paragraph the selection covers): where it is, its shape
-    /// id and the chart.
+    /// The chart selected (as the one selected shape—inline or floating—or as the one position of its paragraph
+    /// the selection covers): where it is, its shape id and the chart. None when multiple objects are selected (K0235).
     pub(crate) fn selected_doc_chart(&self) -> Option<(FlowPos, ShapeId, Chart)> {
-        let (a, b) = self.ordered_selection()?;
-        if a.para != b.para || b.offset != a.offset + 1 {
+        if self.doc_state().is_some_and(|s| s.box_edit.is_some()) {
             return None;
         }
-        let p = ibis_doc_model::flow_command::paragraph(self.flow()?, a.para)?;
-        let mut at = 0;
-        for run in &p.runs {
-            if at == a.offset && let FlowRunKind::Shape(shape) = &run.kind && let ShapeKind::Chart(chart) = &shape.kind {
-                return Some((a, shape.id, (**chart).clone()));
+        let selected = self.selected_flow_shapes();
+        if selected.len() > 1 {
+            return None;
+        }
+        let at = if let [only] = selected.as_slice() {
+            *only
+        } else {
+            let (a, b) = self.ordered_selection()?;
+            if a.para != b.para || b.offset != a.offset + 1 {
+                return None;
             }
-            at += run.len();
+            a
+        };
+        let p = self.paragraph_of(at.para)?;
+        let mut offset = 0;
+        for run in &p.runs {
+            if offset == at.offset && let FlowRunKind::Shape(shape) = &run.kind && let ShapeKind::Chart(chart) = &shape.kind {
+                return Some((at, shape.id, (**chart).clone()));
+            }
+            offset += run.len();
         }
         None
     }
 
-    /// Whether the selected chart can be edited here: not a chart of a new kind (chartEx), whose data
-    /// is edited in its workbook.
+    /// Whether データの編集… can open the selected chart (K0235): shared check with presentations
+    /// (not chartEx, at least one series, and its workbook opens cleanly).
     pub(crate) fn can_edit_doc_chart(&self) -> bool {
-        self.selected_doc_chart().is_some_and(|(_, _, chart)| chart.ex.is_none())
+        self.selected_doc_chart().is_some_and(|(_, id, chart)| self.can_open_chart_data(SlideId(0), id, &chart))
     }
 
     /// グラフの種類の変更: the selected chart made `preset` (one step of undo).
@@ -119,11 +131,10 @@ impl BaseEditor {
     pub(crate) fn doc_chart_type_entry(&self) -> crate::shell::chrome::MenuEntry {
         use crate::shell::chrome::{MenuItem, Submenu};
         let label = crate::shell::i18n::text("pptx.chrome.change-chart-type");
-        if !self.can_edit_doc_chart() {
+        let Some((_, _, chart)) = self.selected_doc_chart().filter(|(_, _, c)| c.ex.is_none()) else {
             return MenuItem::new("docx.chart.type-none", label).icon("bar_chart").disabled(true).into();
-        }
-        let chart = self.selected_doc_chart().map(|(_, _, c)| c);
-        let items = crate::shell::chart_panel::chart_type_items_for(chart.as_ref(), Self::set_doc_chart_type);
+        };
+        let items = crate::shell::chart_panel::chart_type_items_for(Some(&chart), Self::set_doc_chart_type);
         Submenu::new("docx.chart.type", "bar_chart", label, items).into()
     }
 

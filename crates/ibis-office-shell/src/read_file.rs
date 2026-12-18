@@ -103,7 +103,7 @@ fn positioned_read_from() -> u64 {
 
 /// Whether `path`'s extension is one of an Office package of the three kinds (the macro, template and show forms too).
 fn is_office_package_name(path: &std::path::Path) -> bool {
-    path.extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "docx" | "docm" | "dotx" | "dotm" | "xlsx" | "xlsm" | "xltx" | "xltm" | "pptx" | "pptm" | "ppsx" | "ppsm" | "potx" | "potm"))
+    path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::document_types::is_ooxml_package)
 }
 
 /// A big Office package opened by position (see `POSITIONED_READ_FROM`): `None` when the file is smaller, or not a package this reads that way (an encrypted file, a legacy one, a zip that is
@@ -173,8 +173,8 @@ fn read_file_unguarded(path: &std::path::Path, password: Option<&str>) -> Result
     }
     if let Some(format) = crate::foreign::ForeignFormat::detect(&path.to_string_lossy(), &data) {
         let (presentation, jtd_gallery) = format.read(&data)?;
-        let blank = ibis_formats::blank_file(ibis_formats::Kind::Document).map_err(|e| e.to_string())?;
-        let source = ibis_formats::open(blank).map_err(|e| e.to_string())?.source;
+        let blank = ibis_formats::blank_file_for_locale(ibis_formats::Kind::Document, crate::i18n::language().code()).map_err(|e| e.to_string())?;
+        let source = ibis_formats::open_blank_for_import(blank).map_err(|e| e.to_string())?.source;
         crate::render::preload::Preload::start_for_next(&presentation);
         return Ok(Loaded { presentation, source: std::sync::Arc::new(source), password: None, csv_stream: None, foreign_original: Some((format, data)), jtd_gallery, xml_view: false, rest: None });
     }
@@ -201,21 +201,23 @@ fn read_file_unguarded(path: &std::path::Path, password: Option<&str>) -> Result
     let external_document_format = external_document_format.filter(|f| *f != ibis_formats::docx_convert::DocxConvertFormat::Txt || !(ibis_formats::dpc::is_dpc_ef(&data) || ibis_formats::uke::is_uke(&data)));
     // An XML file that is not a law (the law XML above is a document): its fields as a read-only list, by a display definition when one fits (#293).
     let xml_view = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("xml")) && !ibis_formats::lawtext::is_law_xml(&data);
+    let ui_locale = crate::i18n::language().code();
     let open_result = if let Some(law_md) = ibis_formats::lawtext::path_input_to_markdown(path, &data).map_err(|e| {
         note_open_failed(path);
         e.to_string()
     })? {
-        ibis_formats::markdown::open_markdown_with_base_dir(law_md.into_bytes(), path.parent()).map(|opened| (opened, None))
+        // K0271 D5: generated Markdown uses data: URIs only; never resolve local relative image paths.
+        ibis_formats::markdown::open_markdown_with_base_dir_for_locale(law_md.into_bytes(), None, ui_locale).map(|opened| (opened, None))
     } else if let Some(dicom_md) = ibis_formats::dicom::input_to_markdown(&data).map_err(|e| {
         note_open_failed(path);
         e.to_string()
     })? {
-        ibis_formats::markdown::open_markdown_with_base_dir(dicom_md.into_bytes(), path.parent()).map(|opened| (opened, None))
+        ibis_formats::markdown::open_markdown_with_base_dir_for_locale(dicom_md.into_bytes(), None, ui_locale).map(|opened| (opened, None))
     } else if let Some(fhir_md) = ibis_formats::fhir::input_to_markdown(&data).map_err(|e| {
         note_open_failed(path);
         e.to_string()
     })? {
-        ibis_formats::markdown::open_markdown_with_base_dir(fhir_md.into_bytes(), path.parent()).map(|opened| (opened, None))
+        ibis_formats::markdown::open_markdown_with_base_dir_for_locale(fhir_md.into_bytes(), None, ui_locale).map(|opened| (opened, None))
     } else if let Some(opened) = if path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("json")) {
         // A CycloneDX SBOM or CBOM, or an OSV-Scanner result: opened as an editable review workbook (#279, #280).
         let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
@@ -232,21 +234,36 @@ fn read_file_unguarded(path: &std::path::Path, password: Option<&str>) -> Result
         crate::xml_preview::open(&data, definition.as_deref()).map(|opened| (opened, None)).map_err(ibis_formats::Error::new)
     } else if external_document_format == Some(ibis_formats::docx_convert::DocxConvertFormat::Markdown) {
         // A Marp deck opens as a presentation, other Markdown as a document (the one function every way of opening uses: GitHub #404).
-        ibis_formats::markdown::open_markdown_file(data, path.parent()).map(|opened| (opened, None))
+        ibis_formats::markdown::open_markdown_file_for_locale(data, path.parent(), ui_locale).map(|opened| (opened, None))
     } else if let Some(format) = ibis_formats::hwp::Format::detect(path.extension().and_then(|e| e.to_str()), &data) {
         // A Hancom document (HWP 5.0, HWPX): opened as a converted Word document (saved as a new .docx).
         format.open(&data).map(|opened| (opened, None))
+    } else if ibis_formats::wpd::detect(path.extension().and_then(|e| e.to_str()), &data) {
+        // A WordPerfect 6.x document (.wpd, .wp6): opened as an editable converted Word document (K0173 AskSaveAs .docx; #377).
+        ibis_formats::wpd::open(&data).map(|opened| (opened, None))
+    } else if ibis_formats::eml::detect(path.extension().and_then(|e| e.to_str()), &data) {
+        // An RFC 5322 / MIME email file (.eml): opened as an editable converted Word document with zero external network access (K0260).
+        ibis_formats::eml::open(&data).map(|opened| (opened, None))
     } else if let Some(format) = external_document_format {
-        (if format == ibis_formats::docx_convert::DocxConvertFormat::Odt { ibis_odf::import_odt(&data) } else { ibis_formats::docx_convert::import_docx_format(&data, format) }).map(|opened| (opened, None))
+        (if format == ibis_formats::docx_convert::DocxConvertFormat::Odt { ibis_odf::import_odt(&data) } else { ibis_formats::docx_convert::import_docx_format_for_locale(&data, format, ui_locale) }).map(|opened| (opened, None))
     } else {
+        // K0189 D5-B / T8: refuse files outside the openable/converted list unless recognized by binary/DPC/UKE content.
+        let ext = path.extension().and_then(|e| e.to_str());
+        let known_ext = ext.is_some_and(ibis_formats::document_types::is_known_openable_or_aux);
+        let known_content = is_legacy_binary || ibis_formats::dpc::is_dpc_ef(&data) || ibis_formats::uke::is_uke(&data);
+        if !known_ext && !known_content {
+            note_open_failed(path);
+            return Err(crate::fixed_layout::UNSUPPORTED_FORMAT_ERROR.to_string());
+        }
         // The volatile cells calculated again on open (CELL("filename") among them) need the file's path.
         // A file named as a table (`.csv`, `.tsv`, `.tab`) is a table whatever its text looks like (#368: Markdown marks in a cell opened it as a document).
-        let named_table = path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::Kind::is_text_table_extension);
+        let named_table = ext.is_some_and(ibis_formats::Kind::is_text_table_extension);
         ibis_calc::eval::convert::with_opening_file(Some(path.to_string_lossy().into_owned()), || {
             if named_table {
                 ibis_odf::open_progressive_table_with(data, 100_000, crate::settings_dialog::csv_font().as_ref())
             } else {
-                ibis_odf::open_progressive_with(data, 100_000, crate::settings_dialog::csv_font().as_ref())
+                // An ODP takes the theme of the UI language at opening (its typefaces stay those of that language until it is opened again).
+                ibis_odf::open_progressive_with_locale(data, 100_000, crate::settings_dialog::csv_font().as_ref(), ui_locale)
             }
         })
     };

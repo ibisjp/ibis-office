@@ -16,6 +16,7 @@ pub mod cache;
 pub mod cjk_fallback;
 mod entry;
 pub mod editor;
+pub mod redaction_dialog;
 pub mod render;
 pub mod markdown;
 pub mod svg;

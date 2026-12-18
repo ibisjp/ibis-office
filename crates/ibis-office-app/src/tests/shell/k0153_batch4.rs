@@ -310,11 +310,6 @@ fn touch_down_is_active() {
     for source in ["test/editing/docx-report.docx", "test/editing/xlsx-sales.xlsx", "test/editing/pptx-plan.pptx"] {
         let mut s = touch_scenario(source, 402.);
         for id in probe::all() {
-            // (The zoom buttons' fit toggle, when it is on, is already a layer of the content's colour on the status bar: its pressed colour is the next layer, 16 darker than its own idle one and 30
-            // darker than the bar; the ids are its box and its parts.)
-            if id == "undo" || id == "redo" || id.starts_with("zoom-fit") || id == "status-zoom-controls" {
-                continue;
-            }
             let Some(b) = probe::bounds(&id) else { continue };
             let (x, y, w, h) = (f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height));
             if w < 12. || h < 12. || x < 0. || y < 0. || x + w > 402. || y + h > 800. {

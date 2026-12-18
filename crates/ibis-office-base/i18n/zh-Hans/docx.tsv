@@ -256,6 +256,10 @@ docx.section	节
 docx.print-layout	页面视图
 docx.view.read-mode	阅读视图
 docx.view.web-layout	Web 版式视图
+docx.view.web-layout-width	Web 版式宽度
+docx.view.web-layout-width-standard	标准（A4 相当）
+docx.view.web-layout-width-wide	宽
+docx.view.web-layout-width-window	窗口宽度
 docx.view.outline	大纲视图
 docx.view.draft	草稿视图
 docx.view.focus	专注
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	灰色 50%
 docx.toolbar.quote	引用
 docx.toolbar.intense-quote	明显引用
 docx.toolbar.list-paragraph	列表段落
+docx.toolbar.style-strong	要点
+docx.toolbar.style-emphasis	强调
+docx.toolbar.style-subtle-emphasis	不明显强调
+docx.toolbar.style-intense-emphasis	明显强调
+docx.toolbar.style-subtle-reference	不明显参考
+docx.toolbar.style-intense-reference	明显参考
+docx.toolbar.style-book-title	书籍标题
 docx.help-panels.caption	题注
 docx.toolbar.no-spacing	无间隔
 docx.toolbar.toc-heading	目录标题
@@ -2405,8 +2416,8 @@ docx.style-panel.theme-body-east-asian	+正文（中文）
 docx.style-panel.theme-heading-east-asian	+标题（中文）
 docx.odt-unkept.shapes	形状和文本框
 docx.odt-unkept.row-lines	表格行内绘制的线条（来自一太郎文档）
-docx.odt-unkept.format-changes	段落、表格和页面格式的修订
 docx.print.comment-balloon	批注 [{mark}]:
+docx.print.format-balloon	带格式的:
 docx.show-borders-and-shading	边框和底纹…
 docx.borders-shading.title	边框和底纹
 docx.borders-shading.setting	设置

@@ -80,7 +80,7 @@ pub fn is_hwpx(data: &[u8]) -> bool {
 }
 
 pub fn is_extension(extension: &str) -> bool {
-    extension.eq_ignore_ascii_case("hwpx")
+    ibis_doc_model::document_types::is_hwpx(extension)
 }
 
 fn read_document(data: &[u8], presentation: &mut Presentation) -> Result<FlowDocument, Error> {

@@ -122,7 +122,7 @@ fn defaults_match_the_table() {
         for item in &items {
             let (id, icon, tip) = match item {
                 ToolItem::Button(b) => (b.id.to_string(), b.icon.unwrap_or("").to_string(), if let Some(t) = &b.text { t.to_string() } else { b.tooltip.to_string() }),
-                ToolItem::Select { id, tooltip, .. } => (id.to_string(), "arrow_drop_down".to_string(), tooltip.to_string()),
+                ToolItem::Select { id, tooltip, .. } | ToolItem::LazySelect { id, tooltip, .. } => (id.to_string(), "arrow_drop_down".to_string(), tooltip.to_string()),
                 ToolItem::FontSize { .. } => ("font-size".to_string(), "format_size".to_string(), "toolbar.customize.font-size".to_string()),
                 ToolItem::Separator => continue,
             };

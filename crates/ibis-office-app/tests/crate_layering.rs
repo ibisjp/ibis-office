@@ -36,8 +36,8 @@ const ALLOWED: &[(&str, &[&str])] = &[
     // The attribute macro `#[editor_ext]`: built for the compiler, it depends on no crate of ibisOffice.
     ("ibis-office-macros", &[]),
     ("ibis-office-updater", &[]),
-    // The drawing screen (VSDX, #292): a format on the shell, naming no other format.
-    ("ibis-office-vsdx", &["ibis-office-shell"]),
+    // The drawing screen (VSDX, #292; K0230 picture cache via `ibis-office-base`): a format on the shell and base, naming no other format.
+    ("ibis-office-vsdx", &["ibis-office-base", "ibis-office-shell"]),
     // The Windows Explorer thumbnail and preview handler (K0114): names no other ibis-office crate.
     ("ibis-office-shellext", &[]),
 ];

@@ -266,6 +266,7 @@ impl BaseEditor {
     /// The workspace of a document: the pages near the view (the others
     /// are not built, so a long document scrolls fast), each with a shadow.
     pub(crate) fn render_document_workspace(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
+        self.sync_web_layout_width();
         self.sync_docx_edited_box_resource();
         let entity = cx.entity();
         let content = self.workspace_content();
@@ -445,6 +446,9 @@ impl BaseEditor {
             .bg(muted)
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_docx_workspace_down))
             .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
+                if this.update_web_width_drag(f32::from(event.position.x), cx) {
+                    return;
+                }
                 if this.doc_state().is_some_and(|s| s.split_dragging) {
                     if let Some(ws) = this.workspace_bounds {
                         let rel_y = (f32::from(event.position.y - ws.origin.y) / f32::from(ws.size.height)).clamp(0.1, 0.9);
@@ -456,12 +460,18 @@ impl BaseEditor {
                 }
             }))
             .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| {
+                if this.end_web_width_drag(cx) {
+                    return;
+                }
                 if this.doc_state().is_some_and(|s| s.split_dragging) {
                     if let Some(state) = this.doc_state_mut() {
                         state.split_dragging = false;
                     }
                     cx.notify();
                 }
+            }))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| {
+                this.end_web_width_drag(cx);
             }))
             .child(content_view)
             .children(self.render_loading(cx))
@@ -471,6 +481,7 @@ impl BaseEditor {
                     let mut changed = false;
                     if this.workspace_bounds != Some(bounds) {
                         this.workspace_bounds = Some(bounds);
+                        this.sync_web_layout_width();
                         cx.notify();
                         changed = true;
                     }
@@ -542,7 +553,8 @@ impl BaseEditor {
         });
         let gridlines = self.gridlines_open;
         let (formatting_marks, formatting_marks_options) = self.marks_state();
-        let show_white_space = self.doc_prefs().show_white_space && !self.is_web_layout_mode() && !self.is_draft_mode();
+        let web_layout = self.is_web_layout_mode();
+        let show_white_space = self.doc_prefs().show_white_space && !web_layout && !self.is_draft_mode();
         let flow_doc = self.flow().cloned();
         let flow_setup = self.presentation().flow.as_ref().map(|doc| doc.page);
         let gap = if side_to_side {
@@ -580,7 +592,12 @@ impl BaseEditor {
                     Self::render_page_formatting_marks(&lines, index, flow_doc.as_deref(), formatting_marks, formatting_marks_options, w, h, k)
                 });
                 let insert_mode = self.doc_state().is_some_and(|s| s.draw_table_mode) || self.armed_kind().is_some();
-                let selection_bar = flow_setup.map_or(0.0, |p| (p.left + p.gutter) as f32 * scale);
+                let selection_bar = if web_layout {
+                    (crate::flow_layout::WEB_INNER_PAD_PT * k - 3.0).max(0.0)
+                } else {
+                    flow_setup.map_or(0.0, |p| (p.left + p.gutter) as f32 * scale)
+                };
+                let selection_bar_left = if web_layout { 3.0 } else { 0.0 };
                 let page_element = div()
                     .id(("page", index))
                     .absolute()
@@ -590,11 +607,12 @@ impl BaseEditor {
                     .h(px(h))
                     .bg(crate::shell::palette::doc(if self.resources.dark_page { 0x262626 } else { 0xffffff }))
                     .when(show_white_space, |d| d.shadow_md())
-                    .when(!show_white_space, |d| d.border_1().border_color(crate::shell::palette::doc(0xd0d0d0)))
+                    .when(!show_white_space && !web_layout, |d| d.border_1().border_color(crate::shell::palette::doc(0xd0d0d0)))
+                    .when(web_layout, |d| d.border_l_1().border_r_1().border_color(crate::shell::palette::doc(if self.resources.dark_page { 0x3a3a3a } else { 0xe2e4e8 })))
                     // The page is text to click into (Word's I beam over the body and the margins, K0142 T27); the left margin is the bar that
                     // selects lines. Shapes, links, a table's borders and the insert mode put their own place over it.
                     .cursor(CursorPlace::Text.cursor())
-                    .when(!insert_mode, |d| d.child(div().id(("page-selection-bar", index)).absolute().left_0().top_0().h_full().w(px(selection_bar)).cursor(CursorPlace::SelectionBar.cursor())))
+                    .when(!insert_mode, |d| d.child(div().id(("page-selection-bar", index)).absolute().left(px(selection_bar_left)).top_0().h_full().w(px(selection_bar)).cursor(CursorPlace::SelectionBar.cursor())))
                     .children(shapes)
                     .children(gridlines_element)
                     .children(formatting_marks_element)
@@ -634,6 +652,9 @@ impl BaseEditor {
                     .on_mouse_down(MouseButton::Left, cx.listener(move |this, event: &MouseDownEvent, window, cx| this.on_page_down(index, event, window, is_top, cx)))
                     .on_mouse_move(cx.listener(move |this, event: &MouseMoveEvent, _, cx| this.on_page_move(index, event, is_top, cx)))
                     .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, window, cx| {
+                        if this.end_web_width_drag(cx) {
+                            return;
+                        }
                         if this.crop_pointer_up(cx) {
                             return;
                         }
@@ -667,7 +688,7 @@ impl BaseEditor {
                     }))
                     .into_any_element();
 
-                let top_gap = (!side_to_side && index == 0).then(|| {
+                let top_gap = (!web_layout && !side_to_side && index == 0).then(|| {
                     div()
                         .id("page-gap-top")
                         .absolute()
@@ -685,7 +706,7 @@ impl BaseEditor {
                         .into_any_element()
                 });
 
-                let bottom_gap = (!side_to_side && index + 1 < pages.len()).then(|| {
+                let bottom_gap = (!web_layout && !side_to_side && index + 1 < pages.len()).then(|| {
                     div()
                         .id(("page-gap", index))
                         .absolute()
@@ -703,7 +724,47 @@ impl BaseEditor {
                         .into_any_element()
                 });
 
-                top_gap.into_iter().chain(std::iter::once(page_element)).chain(bottom_gap)
+                // K0261 (R16–R19, D7, D8): left & right edge drag handles for continuous Web Layout width adjustment.
+                // Placed outside the body text and selection bar (8 px outside, 2 px inside) and absent in Print/other layouts.
+                let make_web_edge = |side: crate::view_mode::WebResizeSide, id: &'static str, edge_x: f32, cx: &mut Context<Self>| {
+                    let dragging_this = self.doc_state().and_then(|s| s.web_width_drag).is_some_and(|d| d.side == side);
+                    let d = div()
+                        .id(id)
+                        .absolute()
+                        .left(px(edge_x))
+                        .top(px(page_top))
+                        .w(px(10.0))
+                        .h(px(h))
+                        .cursor(CursorPlace::DividerLeftRight.cursor())
+                        .when(dragging_this, |el| el.bg(crate::shell::palette::doc(0x3b82f6).opacity(0.28)))
+                        .hover(|s| s.bg(crate::shell::palette::doc(0x3b82f6).opacity(0.22)))
+                        .on_mouse_down(MouseButton::Left, cx.listener(move |this, event: &MouseDownEvent, window, cx| {
+                            cx.stop_propagation();
+                            if event.click_count == 2 {
+                                this.set_web_layout_width_preset(crate::shell::settings::WebLayoutWidth::Standard, window, cx);
+                            } else {
+                                this.begin_web_width_drag(side, f32::from(event.position.x), cx);
+                            }
+                        }));
+                    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+                    let d = d.child(crate::shell::scenario::button_probe::probe_child(id));
+                    d.into_any_element()
+                };
+                let web_left_id = if is_top { "web-layout-resize-left-top" } else { "web-layout-resize-left" };
+                let web_right_id = if is_top { "web-layout-resize-right-top" } else { "web-layout-resize-right" };
+                let web_left_handle = (web_layout && !insert_mode && index == 0).then(|| {
+                    make_web_edge(crate::view_mode::WebResizeSide::Left, web_left_id, (left - 8.0).max(0.0), cx)
+                });
+                let web_right_handle = (web_layout && !insert_mode && index == 0).then(|| {
+                    make_web_edge(crate::view_mode::WebResizeSide::Right, web_right_id, (left + w - 2.0).min((f32::from(content.size.width) - 10.0).max(0.0)), cx)
+                });
+
+                top_gap
+                    .into_iter()
+                    .chain(std::iter::once(page_element))
+                    .chain(bottom_gap)
+                    .chain(web_left_handle)
+                    .chain(web_right_handle)
             })
             .collect()
     }
@@ -743,6 +804,57 @@ impl BaseEditor {
 
     pub fn page_origin(&self, index: usize) -> Option<(Point<Pixels>, f32)> {
         self.page_origin_pane(index, false)
+    }
+
+    /// Nearest text position in the document for a window drop coordinate (including margins,
+    /// inter-page gaps, and points outside/below the pages, K0230 R2 / T1-T2).
+    pub fn doc_drop_pos_at(&self, position: Point<Pixels>) -> Option<ibis_doc_model::FlowPos> {
+        let sizes = self.page_sizes();
+        let is_top = self.doc_split().zip(self.workspace_bounds).is_some_and(|(ratio, ws)| {
+            let available_h = (f32::from(ws.size.height) - 6.0).max(80.0);
+            let top_h = (available_h * ratio).clamp(40.0, available_h - 40.0);
+            f32::from(position.y - ws.origin.y) < top_h
+        });
+        let points_per_emu = 72.0 / ibis_doc_model::EMU_PER_INCH as f32;
+        let (px_x, px_y) = (f32::from(position.x), f32::from(position.y));
+        let mut best: Option<(f32, usize, f32, f32)> = None;
+        for (index, size) in sizes.iter().enumerate() {
+            let Some((origin, k)) = self.page_origin_pane(index, is_top) else { continue };
+            let k = k.max(1e-6);
+            let (ox, oy) = (f32::from(origin.x), f32::from(origin.y));
+            let (pw, ph) = (size.width as f32 * points_per_emu * k, size.height as f32 * points_per_emu * k);
+            let dx = if px_x < ox { ox - px_x } else if px_x > ox + pw { px_x - (ox + pw) } else { 0.0 };
+            let dy = if px_y < oy { oy - px_y } else if px_y > oy + ph { px_y - (oy + ph) } else { 0.0 };
+            let dist2 = dx * dx + dy * dy;
+            if best.is_none_or(|b| dist2 < b.0) {
+                best = Some((dist2, index, (px_x - ox) / k, (px_y - oy) / k));
+            }
+        }
+        if let Some((_, page, x_pt, y_pt)) = best
+            && let Some(pos) = if self.is_header_footer_editing() {
+                self.position_at(page, x_pt, y_pt)
+            } else {
+                self.position_at_body(page, x_pt, y_pt)
+            }
+        {
+            return Some(pos);
+        }
+        self.text_selection().map(|(_, caret)| caret).or_else(|| {
+            self.flow().and_then(|d| {
+                d.body.iter().find_map(|b| match b {
+                    ibis_doc_model::Block::Paragraph(p) => Some(ibis_doc_model::FlowPos::new(p.id, 0)),
+                    _ => None,
+                })
+            })
+        })
+    }
+
+    /// Visible viewport size in EMU for capping dropped inline pictures (K0230 §2 / R4 / T5).
+    pub fn doc_visible_emu_size(&self) -> Option<(i64, i64)> {
+        let ws = self.workspace_bounds?;
+        let content = self.workspace_content()?;
+        let scale = content.scale.max(1e-9);
+        Some(((f32::from(ws.size.width) / scale) as i64, (f32::from(ws.size.height) / scale) as i64))
     }
 
     /// Scroll so the band `y`..`y + h` (points) of page `index` is in view.
@@ -796,6 +908,17 @@ impl BaseEditor {
     /// being edited) 図形の書式設定… first (K0027), which opens the 図形の書式 pane.
     pub fn doc_popup_entries(&self) -> Vec<crate::shell::chrome::MenuEntry> {
         let mut entries = self.doc_body_popup_entries();
+        if self.selected_doc_chart().is_some() {
+            entries.insert(0, crate::shell::chrome::MenuEntry::Separator);
+            entries.insert(
+                0,
+                crate::shell::chrome::MenuItem::tr("pptx.chart.data")
+                    .icon("edit_note")
+                    .disabled(!self.can_edit_doc_chart())
+                    .on(|e, w, cx| e.open_doc_chart_panel(w, cx))
+                    .into(),
+            );
+        }
         let on_shape = self.doc_state().is_some_and(|s| s.box_edit.is_some())
             || self.selected_document_objects().iter().any(|o| matches!(o, crate::shell::menu_context::ObjectKind::Shape | crate::shell::menu_context::ObjectKind::Picture));
         if on_shape {
@@ -836,11 +959,12 @@ impl BaseEditor {
     }
 
     pub(super) fn on_page_down(&mut self, index: usize, event: &MouseDownEvent, window: &mut Window, is_top: bool, cx: &mut Context<Self>) {
-        let adding = event.modifiers.platform && !event.modifiers.shift;
+        let adding = crate::shell::selection_handles::toggles_selection(event.modifiers) && !event.modifiers.shift;
         let kept = if adding { self.selection_ranges() } else { Vec::new() };
         let following = event.click_count == 1 && self.page_point_pane(index, event.position, is_top).and_then(|(x, y)| self.doc_link_position_at_point(index, x, y)).is_some();
         self.on_page_down_one(index, event, window, is_top, cx);
-        if adding && !following && !kept.is_empty() {
+        // (A press that follows a link goes there. One that left the selection where it was, on a table's border or a comment, adds nothing to it, and one that took a shape leaves the text.)
+        if !kept.is_empty() && !following && !self.shape_is_selected() && self.selection_ranges() != kept {
             if let Some(state) = self.doc_state_mut() {
                 state.extra_selections = kept;
             }
@@ -870,7 +994,8 @@ impl BaseEditor {
         if event.click_count == 1 && self.begin_docx_ink(index, x, y, cx) {
             return;
         }
-        // A press on a table's column or row border drags the border (#355); the press is not a selection.
+        // A press on a table's column or row border drags the border (#355); the press is not a selection. With Ctrl it does on Windows and Linux as well (the columns after it share the change,
+        // `BorderDragMode`); on a Mac ⌘ and ⌃ are not the drag's.
         if event.click_count == 1 && !event.modifiers.platform && !(cfg!(target_os = "macos") && event.modifiers.control) && self.begin_table_border_drag(index, is_top, x, y, crate::table_border::BorderDragMode::of(event.modifiers.shift, event.modifiers.control), cx) {
             return;
         }
@@ -890,12 +1015,12 @@ impl BaseEditor {
             return;
         }
         // Shift-click on a shape adds/toggles it in the multi-shape selection.
-        if event.click_count == 1 && crate::shell::selection_handles::additive(event.modifiers) && self.shift_click_shape(index, x, y, cx) {
+        if event.click_count == 1 && additive && self.shift_click_shape(index, x, y, cx) {
             self.sync_text_box_panel(window, cx);
             return;
         }
         // A press on a floating text box selects it and moves it with the mouse.
-        if event.click_count == 1 && !event.modifiers.platform && !event.modifiers.control && !event.modifiers.shift {
+        if event.click_count == 1 && !additive {
             // The frame of a selected shape takes a press on the test its hand cursor uses (`border_region`, K0015): a press 1 px
             // outside the rectangle drags it as one inside does; the drag keeps the point really pressed.
             let k = self.page_origin_pane(index, is_top).map_or(1.0, |(_, k)| k);
@@ -981,6 +1106,9 @@ impl BaseEditor {
     }
 
     fn on_page_move(&mut self, index: usize, event: &MouseMoveEvent, is_top: bool, cx: &mut Context<Self>) {
+        if self.update_web_width_drag(f32::from(event.position.x), cx) {
+            return;
+        }
         self.update_link_hover(event,cx);
         if let Some((x, y)) = self.page_point_pane(index, event.position, is_top)
             && self.table_border_moved(index, is_top, x, y, event.pressed_button == Some(MouseButton::Left), event.modifiers.alt, crate::table_border::BorderDragMode::of(event.modifiers.shift, event.modifiers.control), cx)
@@ -1256,6 +1384,7 @@ impl BaseEditor {
     pub(crate) fn render_ruler(&self, border: Hsla, font_family: SharedString) -> impl IntoElement + 'static {
         let font = font(font_family);
         let setup = self.presentation().flow.as_ref().map(|doc| doc.page);
+        let first_page_w = self.page_sizes().first().map(|p| p.width as f32);
         let (margins, gaps) = self.ruler_margins();
         let content = self.workspace_content();
         let scroll = self.workspace_scroll.clone();
@@ -1267,7 +1396,7 @@ impl BaseEditor {
                 v.into_iter()
                     .map(|(from, to, w)| {
                         let n = format!("{:.2}", w * 12_700.0 / unit.emu_per_unit());
-                        (from * 12_700.0, to * 12_700.0, SharedString::from(n.trim_end_matches('0').trim_end_matches('.').to_string()))
+                        (from * 12_700.0, to * 12_700.0, SharedString::from(crate::shell::chrome::number_text(n.trim_end_matches('0').trim_end_matches('.'))))
                     })
                     .collect()
             })
@@ -1281,7 +1410,7 @@ impl BaseEditor {
             let left = o.x + scroll.offset().x + content.slide_origin.x;
             let x = |emu: f32| left + px(emu * scale);
             let (top, height) = (o.y + px(4.0), px(RULER_HEIGHT - 8.0));
-            let width = setup.size.width as f32;
+            let width = first_page_w.unwrap_or(setup.size.width as f32);
             let (margin_l, margin_r) = margins;
             window.with_content_mask(Some(ContentMask { bounds }), |window| {
                 let bar = |window: &mut Window, from: f32, to: f32, color: u32| {

@@ -9,13 +9,13 @@ use roxmltree::Node;
 pub(crate) const M: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
 
 fn m_child<'a, 'i>(n: Node<'a, 'i>, name: &str) -> Option<Node<'a, 'i>> {
-    n.children().find(|c| c.is_element() && c.tag_name().namespace() == Some(M) && c.tag_name().name() == name)
+    n.children().find(|c| c.is_element() && crate::package::is_math_ns(c.tag_name().namespace()) && c.tag_name().name() == name)
 }
 
 /// The `m:val` of `m:<pr>/m:<name>`.
 fn pr_val<'a>(n: Node<'a, '_>, name: &str) -> Option<&'a str> {
-    let pr = n.children().find(|c| c.is_element() && c.tag_name().namespace() == Some(M) && c.tag_name().name().ends_with("Pr"))?;
-    m_child(pr, name)?.attribute((M, "val"))
+    let pr = n.children().find(|c| c.is_element() && crate::package::is_math_ns(c.tag_name().namespace()) && c.tag_name().name().ends_with("Pr"))?;
+    m_child(pr, name)?.attributes().find(|a| a.name() == "val" && crate::package::is_math_ns(a.namespace())).map(|a| a.value())
 }
 
 /// The content of a child such as `m:e` or `m:num`.
@@ -48,13 +48,18 @@ fn node(n: Node) -> Option<Math> {
 }
 
 fn node_plain(n: Node) -> Option<Math> {
-    if n.tag_name().namespace() != Some(M) {
+    if !crate::package::is_math_ns(n.tag_name().namespace()) {
         return None;
     }
     let boxed = |m: Math| Box::new(m);
     Some(match n.tag_name().name() {
         "r" => {
-            let text = Math::Text(n.children().filter(|c| c.is_element() && c.tag_name().name() == "t").filter_map(|t| t.text()).collect());
+            let raw: String = n.children().filter(|c| c.is_element() && c.tag_name().name() == "t").filter_map(|t| t.text()).collect();
+            let rendered = match pr_val(n, "scr") {
+                Some(scr) => apply_math_script(&raw, scr),
+                None => raw,
+            };
+            let text = Math::Text(rendered);
             // The run's own colour (`w:rPr/w:color`; `auto` and the like: the formula's).
             match run_color(n) {
                 Some(color) => Math::Colored { color, body: Box::new(text) },
@@ -98,7 +103,7 @@ fn node_plain(n: Node) -> Option<Math> {
             open: pr_val(n, "begChr").unwrap_or("(").to_string(),
             close: pr_val(n, "endChr").unwrap_or(")").to_string(),
             sep: pr_val(n, "sepChr").unwrap_or("|").to_string(),
-            items: n.children().filter(|c| c.is_element() && c.tag_name().namespace() == Some(M) && c.tag_name().name() == "e").map(row).collect(),
+            items: n.children().filter(|c| c.is_element() && crate::package::is_math_ns(c.tag_name().namespace()) && c.tag_name().name() == "e").map(row).collect(),
         },
         "func" => Math::Function { name: boxed(part(n, "fName")), arg: boxed(part(n, "e")) },
         "acc" => Math::Mark { base: boxed(part(n, "e")), mark: pr_val(n, "chr").unwrap_or("\u{302}").to_string(), over: true },
@@ -113,7 +118,7 @@ fn node_plain(n: Node) -> Option<Math> {
         "eqArr" => Math::EqArray(n.children().filter(|c| c.is_element() && c.tag_name().name() == "e").map(row).collect()),
         "m" => Math::Matrix(
             n.children()
-                .filter(|c| c.is_element() && c.tag_name().namespace() == Some(M) && c.tag_name().name() == "mr")
+                .filter(|c| c.is_element() && crate::package::is_math_ns(c.tag_name().namespace()) && c.tag_name().name() == "mr")
                 .map(|r| r.children().filter(|c| c.is_element() && c.tag_name().name() == "e").map(row).collect())
                 .collect(),
         ),
@@ -121,8 +126,56 @@ fn node_plain(n: Node) -> Option<Math> {
     })
 }
 
-const A: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
 const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+
+/// Map ASCII letters in an OMML `<m:r>` according to `<m:rPr><m:scr m:val="..."/>` (ECMA-376 22.1.2.94, #399 S15 `\ell`).
+fn apply_math_script(text: &str, scr: &str) -> String {
+    text.chars()
+        .map(|c| match scr {
+            "script" => match c {
+                'l' => 'ℓ', // Word saves `\ell` as `<m:scr m:val="script"/><m:t>l</m:t>` (U+2113).
+                'B' => '\u{212C}',
+                'E' => '\u{2130}',
+                'F' => '\u{2131}',
+                'H' => '\u{210B}',
+                'I' => '\u{2110}',
+                'L' => '\u{2112}',
+                'M' => '\u{2133}',
+                'R' => '\u{211B}',
+                'e' => '\u{212F}',
+                'g' => '\u{210A}',
+                'o' => '\u{2134}',
+                'A'..='Z' => char::from_u32(0x1D49C + (c as u32 - 'A' as u32)).unwrap_or(c),
+                'a'..='z' => char::from_u32(0x1D4B6 + (c as u32 - 'a' as u32)).unwrap_or(c),
+                _ => c,
+            },
+            "double-struck" => match c {
+                'C' => '\u{2102}',
+                'H' => '\u{210D}',
+                'N' => '\u{2115}',
+                'P' => '\u{2119}',
+                'Q' => '\u{211A}',
+                'R' => '\u{211D}',
+                'Z' => '\u{2124}',
+                'A'..='Z' => char::from_u32(0x1D538 + (c as u32 - 'A' as u32)).unwrap_or(c),
+                'a'..='z' => char::from_u32(0x1D552 + (c as u32 - 'a' as u32)).unwrap_or(c),
+                '0'..='9' => char::from_u32(0x1D7D8 + (c as u32 - '0' as u32)).unwrap_or(c),
+                _ => c,
+            },
+            "fraktur" => match c {
+                'C' => '\u{212D}',
+                'H' => '\u{210C}',
+                'I' => '\u{2111}',
+                'R' => '\u{211C}',
+                'Z' => '\u{2128}',
+                'A'..='Z' => char::from_u32(0x1D504 + (c as u32 - 'A' as u32)).unwrap_or(c),
+                'a'..='z' => char::from_u32(0x1D51E + (c as u32 - 'a' as u32)).unwrap_or(c),
+                _ => c,
+            },
+            _ => c,
+        })
+        .collect()
+}
 
 /// The colour a run (`m:r`) is given (`w:rPr/w:color/@w:val`): Word writes the colour of a formula's text on its runs, each its own (#171).
 /// `None`: none (or `auto`).
@@ -132,7 +185,7 @@ fn run_color(r: Node) -> Option<ibis_doc_model::drawing::Rgb> {
 
 /// The colour in the control properties of a structure `n` (`m:<x>Pr/m:ctrlPr/w:rPr/w:color/@w:val`); `None`: none (or `auto`).
 fn ctrl_color(n: Node) -> Option<ibis_doc_model::drawing::Rgb> {
-    let pr = n.children().find(|c| c.is_element() && c.tag_name().namespace() == Some(M) && c.tag_name().name().ends_with("Pr") && c.tag_name().name() != "rPr")?;
+    let pr = n.children().find(|c| c.is_element() && crate::package::is_math_ns(c.tag_name().namespace()) && c.tag_name().name().ends_with("Pr") && c.tag_name().name() != "rPr")?;
     let ctrl = m_child(pr, "ctrlPr")?;
     parse_color(run_color_value(ctrl)?)
 }
@@ -146,14 +199,14 @@ fn parse_color(value: &str) -> Option<ibis_doc_model::drawing::Rgb> {
 fn run_color_value<'a>(n: Node<'a, '_>) -> Option<&'a str> {
     let word = n
         .children()
-        .filter(|c| c.is_element() && c.tag_name().namespace() == Some(W) && c.tag_name().name() == "rPr")
-        .flat_map(|rpr| rpr.children().filter(|c| c.is_element() && c.tag_name().namespace() == Some(W) && c.tag_name().name() == "color"))
-        .find_map(|c| c.attribute((W, "val")));
+        .filter(|c| c.is_element() && crate::package::is_word_ns(c.tag_name().namespace()) && c.tag_name().name() == "rPr")
+        .flat_map(|rpr| rpr.children().filter(|c| c.is_element() && crate::package::is_word_ns(c.tag_name().namespace()) && c.tag_name().name() == "color"))
+        .find_map(|c| c.attributes().find(|a| a.name() == "val" && crate::package::is_word_ns(a.namespace())).map(|a| a.value()));
     word.or_else(|| {
         n.children()
-            .filter(|c| c.is_element() && c.tag_name().namespace() == Some(A) && c.tag_name().name() == "rPr")
-            .flat_map(|rpr| rpr.children().filter(|c| c.is_element() && c.tag_name().namespace() == Some(A) && c.tag_name().name() == "solidFill"))
-            .flat_map(|fill| fill.children().filter(|c| c.is_element() && c.tag_name().namespace() == Some(A) && c.tag_name().name() == "srgbClr"))
+            .filter(|c| c.is_element() && crate::package::is_drawing_ns(c.tag_name().namespace()) && c.tag_name().name() == "rPr")
+            .flat_map(|rpr| rpr.children().filter(|c| c.is_element() && crate::package::is_drawing_ns(c.tag_name().namespace()) && c.tag_name().name() == "solidFill"))
+            .flat_map(|fill| fill.children().filter(|c| c.is_element() && crate::package::is_drawing_ns(c.tag_name().namespace()) && c.tag_name().name() == "srgbClr"))
             .find_map(|c| c.attribute("val"))
     })
 }
@@ -277,7 +330,7 @@ fn content(m: &Math, upright: bool) -> String {
                 wrap("groupChr", format!("<m:groupChrPr><m:chr m:val=\"{}\"/>{place}</m:groupChrPr>{}", esc(mark), wrap("e", content(base, upright))))
             } else {
                 let tag = if *over { "limUpp" } else { "limLow" };
-                wrap(tag, format!("{}{}", wrap("e", content(base, upright)), wrap("lim", run(mark, true, None))))
+                wrap(tag, format!("{}{}", wrap("e", content(base, upright)), wrap("lim", run(mark, false, None))))
             }
         }
         Math::EqArray(rows) => wrap("eqArr", rows.iter().map(|r| wrap("e", content(r, upright))).collect::<String>()),

@@ -14,6 +14,15 @@ use roxmltree::{Document, Node};
 
 const W_NS: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const R_NS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const DOC_NS: &str = concat!(
+    r#"xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" "#,
+    r#"xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" "#,
+    r#"xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" "#,
+    r#"xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" "#,
+    r#"xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" "#,
+    r#"xmlns:wps="http://schemas.openxmlformats.org/office/word/2010/wordprocessingShape" "#,
+    r#"xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml""#,
+);
 
 fn esc(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
@@ -567,13 +576,33 @@ fn rpr(text: &Props, styles: &Styles) -> String {
         out.push_str(&f);
     }
     match text.get("font-weight").map(String::as_str) {
-        Some("bold") => out.push_str("<w:b/><w:bCs/>"),
-        Some("normal") => out.push_str(r#"<w:b w:val="0"/><w:bCs w:val="0"/>"#),
+        Some("bold") => out.push_str("<w:b/>"),
+        Some("normal") => out.push_str(r#"<w:b w:val="0"/>"#),
+        _ => {}
+    }
+    match text.get("font-weight-complex").map(String::as_str) {
+        Some("bold") => out.push_str("<w:bCs/>"),
+        Some("normal") => out.push_str(r#"<w:bCs w:val="0"/>"#),
         _ => {}
     }
     match text.get("font-style").map(String::as_str) {
-        Some("italic") | Some("oblique") => out.push_str("<w:i/><w:iCs/>"),
-        Some("normal") => out.push_str(r#"<w:i w:val="0"/><w:iCs w:val="0"/>"#),
+        Some("italic") | Some("oblique") => out.push_str("<w:i/>"),
+        Some("normal") => out.push_str(r#"<w:i w:val="0"/>"#),
+        _ => {}
+    }
+    match text.get("font-style-complex").map(String::as_str) {
+        Some("italic") | Some("oblique") => out.push_str("<w:iCs/>"),
+        Some("normal") => out.push_str(r#"<w:iCs w:val="0"/>"#),
+        _ => {}
+    }
+    match text.get("rtl").map(String::as_str) {
+        Some("true") => out.push_str("<w:rtl/>"),
+        Some("false") => out.push_str(r#"<w:rtl w:val="0"/>"#),
+        _ => {}
+    }
+    match text.get("complex-script").map(String::as_str) {
+        Some("true") => out.push_str("<w:cs/>"),
+        Some("false") => out.push_str(r#"<w:cs w:val="0"/>"#),
         _ => {}
     }
     match text.get("text-transform").map(String::as_str) {
@@ -703,6 +732,8 @@ fn rpr(text: &Props, styles: &Styles) -> String {
         Some("false") | Some("none") => out.push_str(&format!(r#"<w:{tag} w:val="0"/>"#)),
         _ => {}
     };
+    flag("spec-vanish", "specVanish", &mut out);
+    flag("web-hidden", "webHidden", &mut out);
     flag("text-outline", "outline", &mut out);
     match text.get("text-shadow").map(String::as_str) {
         Some("none") => out.push_str(r#"<w:shadow w:val="0"/>"#),
@@ -1081,6 +1112,7 @@ fn ppr(para: &Props, tabs: &[Tab], lists: bool, tab_origin: i64) -> String {
 // ---------------------------------------------------------------------------------------------------------------------------------
 // lists
 
+#[derive(Clone)]
 struct ListLevel {
     number: bool,
     format: String,
@@ -1089,7 +1121,7 @@ struct ListLevel {
     start: i64,
     display_levels: usize,
     bullet: String,
-    bullet_font: Option<String>,
+    rpr_xml: String,
     left: i64,
     hanging: i64,
     followed_by: String,
@@ -1102,9 +1134,9 @@ struct ListLevel {
 }
 
 fn list_levels(style: Node, styles: &Styles) -> Vec<ListLevel> {
-    let mut levels: Vec<(usize, ListLevel)> = Vec::new();
+    let mut parsed: Vec<(usize, ListLevel)> = Vec::new();
     for l in style.children().filter(|c| is(*c, "list-level-style-number") || is(*c, "list-level-style-bullet") || is(*c, "list-level-style-image")) {
-        let Some(level) = attr(l, "level").and_then(|v| v.parse::<usize>().ok()) else { continue };
+        let Some(level) = attr(l, "level").and_then(|v| v.parse::<usize>().ok()).filter(|v| *v >= 1) else { continue };
         let number = is(l, "list-level-style-number");
         let props = l.children().find(|c| is(*c, "list-level-properties"));
         let (mut left, mut hanging) = (0, 0);
@@ -1129,12 +1161,30 @@ fn list_levels(style: Node, styles: &Styles) -> Vec<ListLevel> {
             Some("center") => "center",
             _ => "left",
         };
-        let text = l.children().find(|c| is(*c, "text-properties")).map(|_| props_of(l, "text-properties"));
+        let mut tp = Props::new();
+        if let Some(sname) = attr(l, "style-name") {
+            let mut chain = Vec::new();
+            let mut cur = styles.get("text", sname);
+            while let Some(c) = cur.filter(|_| chain.len() < 16) {
+                chain.push(c);
+                cur = c.parent.as_deref().and_then(|p| styles.get("text", p));
+            }
+            for c in chain.into_iter().rev() {
+                tp.extend(c.text.iter().map(|(k, v)| (k.clone(), v.clone())));
+            }
+        }
+        if l.children().any(|c| is(c, "text-properties")) {
+            tp.extend(props_of(l, "text-properties"));
+        }
+        let mut rpr_xml = rpr(&tp, styles);
+        if !number && rpr_xml.contains("<w:rFonts ") && !rpr_xml.contains("w:hint=") {
+            rpr_xml = rpr_xml.replacen("<w:rFonts ", r#"<w:rFonts w:hint="default" "#, 1);
+        }
         let image = is(l, "list-level-style-image").then(|| attr(l, "href")).flatten().map(|href| {
             let size = props.and_then(|p| Some((attr(p, "width").and_then(emu)?, attr(p, "height").and_then(emu)?)));
             (href.trim_start_matches("./").to_string(), size)
         });
-        levels.push((
+        parsed.push((
             level,
             ListLevel {
                 number,
@@ -1146,7 +1196,7 @@ fn list_levels(style: Node, styles: &Styles) -> Vec<ListLevel> {
                 bullet: attr(l, "bullet-char").unwrap_or("\u{2022}").to_string(),
                 image,
                 pic_bullet: None,
-                bullet_font: text.as_ref().and_then(|t| t.get("font-name").map(|n| styles.font(n))),
+                rpr_xml,
                 left,
                 hanging,
                 followed_by,
@@ -1155,8 +1205,20 @@ fn list_levels(style: Node, styles: &Styles) -> Vec<ListLevel> {
             },
         ));
     }
-    levels.sort_by_key(|(l, _)| *l);
-    levels.into_iter().map(|(_, l)| l).collect()
+    parsed.sort_by_key(|(l, _)| *l);
+    let Some(first) = parsed.first().map(|(_, lv)| lv.clone()) else {
+        return Vec::new();
+    };
+    // Keep 1-based ODF `text:level` aligned to 0-based OOXML `w:ilvl` (capped to 9 levels) so sparse definitions like `text:level="2"` sit at `ilvl="1"`.
+    let max_idx = parsed.iter().filter_map(|(l, _)| l.checked_sub(1).filter(|i| *i < 9)).max().unwrap_or(0);
+    // limit-ok: max_idx < 9 (OOXML numbering has at most 9 list levels, w:ilvl 0..=8)
+    let mut out = vec![first; max_idx + 1];
+    for (l, lv) in parsed {
+        if let Some(idx) = l.checked_sub(1).filter(|i| *i < 9) {
+            out[idx] = lv;
+        }
+    }
+    out
 }
 
 fn num_fmt(format: &str) -> &'static str {
@@ -1168,15 +1230,16 @@ fn num_fmt(format: &str) -> &'static str {
         "I" => "upperRoman",
         "" => "none",
         f if f.contains('\u{4e00}') => "japaneseCounting",
-        f if f.contains('\u{3042}') => "aiueo",
-        f if f.contains('\u{30a2}') => "aiueo",
+        // Full-width kana as they are written (K0278: Word's `aiueo` is the half-width one).
+        f if f.contains('\u{3042}') || f.contains('\u{30a2}') => "aiueoFullWidth",
+        f if f.contains('\u{30ed}') => "irohaFullWidth",
         f if f.contains('\u{ff11}') => "decimalFullWidth",
         _ => "decimal",
     }
 }
 
-fn abstract_num(id: usize, levels: &[ListLevel]) -> String {
-    let mut s = format!(r#"<w:abstractNum w:abstractNumId="{id}"><w:multiLevelType w:val="multilevel"/>"#);
+fn abstract_num(id: usize, levels: &[ListLevel], link: &str) -> String {
+    let mut s = format!(r#"<w:abstractNum w:abstractNumId="{id}"><w:multiLevelType w:val="multilevel"/>{link}"#);
     for (i, l) in levels.iter().enumerate().take(9) {
         let text = if l.number {
             let mut t = esc(&l.prefix);
@@ -1204,15 +1267,20 @@ fn abstract_num(id: usize, levels: &[ListLevel]) -> String {
             s.push_str(&format!(r#"<w:tabs><w:tab w:val="num" w:pos="{tp}"/></w:tabs>"#));
         }
         s.push_str(&format!(r#"<w:ind w:left="{}" w:hanging="{}"/></w:pPr>"#, l.left, l.hanging.max(0)));
-        if !l.number {
-            if let Some(f) = &l.bullet_font {
-                s.push_str(&format!(r#"<w:rPr><w:rFonts w:ascii="{0}" w:hAnsi="{0}" w:hint="default"/></w:rPr>"#, esc(f)));
-            }
+        if !l.rpr_xml.is_empty() {
+            s.push_str(&format!("<w:rPr>{}</w:rPr>", l.rpr_xml));
         }
         s.push_str("</w:lvl>");
     }
     s.push_str("</w:abstractNum>");
     s
+}
+
+struct NumInstance {
+    abstract_id: usize,
+    style_name: String,
+    restart: bool,
+    start_overrides: Vec<(usize, i64)>,
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -1228,8 +1296,8 @@ struct Ctx<'a> {
     archive: &'a Archive<'a>,
     list_styles: HashMap<String, usize>,
     list_nodes: HashMap<String, Node<'a, 'a>>,
-    abstract_nums: Vec<String>,
-    nums: Vec<(usize, bool)>,
+    abstract_defs: Vec<(Vec<ListLevel>, String)>,
+    nums: Vec<NumInstance>,
     last_num: HashMap<String, usize>,
     links: Vec<(String, String)>,
     images: Vec<Image>,
@@ -1246,6 +1314,25 @@ struct Ctx<'a> {
     group_collect: Option<Vec<(i64, i64, i64, i64, String)>>,
     /// The tracked changes (`text:changed-region`): the id, and the kind (insertion or deletion), the author, the date and the deleted text of each.
     changes: HashMap<String, (u8, String, String, String)>,
+    /// Structured `<text:deletion>` nodes keyed by `text:id`, preserving headings, multiple paragraphs, and run formatting.
+    deletion_nodes: HashMap<String, (String, String, Node<'a, 'a>)>,
+    /// True while expanding a `<text:deletion>`: nested `<text:change/>` references are ignored to prevent deep-chain stack overflow,
+    /// exponential DAG expansion, cyclic recursion, and invalid nested `<w:del>` elements.
+    in_deletion: bool,
+    /// The part of a paragraph of the text that `paragraph_inner` writes as a paragraph of its own (`break_deletion`): its nodes, and the deletion of its mark.
+    segment: Option<Segment<'a>>,
+    /// Tracked paragraph formatting changes (`<ibis:before-para>` inside `<text:format-change>`): id -> `(author, date, inner_ppr_xml)`.
+    para_format_changes: HashMap<String, (String, String, String)>,
+    /// Tracked table formatting changes (`<ibis:before-table>` inside `<text:format-change>`): id -> `(author, date, before_table_node)`.
+    table_format_changes: HashMap<String, (String, String, Node<'a, 'a>)>,
+    /// Guard against nested `<ibis:before-table>` recursion.
+    in_table_format_change: bool,
+    /// Tracked page setup formatting changes (`<ibis:before-page>` inside `<text:format-change>`):
+    /// keyed by `section_idx` (consumed once per section in O(1)), plus `last_page_format_change` for `ibis:section-last="true"`.
+    page_format_changes: HashMap<usize, (String, String, Page)>,
+    last_page_format_change: Option<(String, String, Page)>,
+    /// Default body width (page width minus left and right margins, in twips) for relative-width tables without `style:width`.
+    default_body_width: i64,
     change_id: u32,
     /// The bodies of the footnotes (`w:footnote` paragraphs), in the order their references appear (id = index + 1).
     footnotes: Vec<String>,
@@ -1330,16 +1417,48 @@ impl<'a> Ctx<'a> {
                 self.pic_bullets.push((file, size));
                 l.pic_bullet = Some(k);
             }
-            let id = self.abstract_nums.len();
+            let id = self.abstract_defs.len();
             // A list that is a numbering style's (the writer's `ibis:num-style-link`): `w:numStyleLink`.
             let link = attr(node, "num-style-link").map(|l| format!(r#"<w:numStyleLink w:val="{}"/>"#, esc(l))).unwrap_or_default();
-            self.abstract_nums.push(abstract_num(id, &levels).replacen(r#"<w:multiLevelType w:val="multilevel"/>"#, &format!(r#"<w:multiLevelType w:val="multilevel"/>{link}"#), 1));
+            self.abstract_defs.push((levels, link));
             self.list_styles.insert(style.to_string(), id);
             id
         };
-        self.nums.push((abs, restart));
+        self.nums.push(NumInstance { abstract_id: abs, style_name: style.to_string(), restart, start_overrides: Vec::new() });
         let n = self.nums.len();
         self.last_num.insert(style.to_string(), n);
+        Some(n)
+    }
+
+    fn num_style_name(&self, num_id: usize) -> Option<&str> {
+        self.nums.get(num_id.checked_sub(1)?).map(|n| n.style_name.as_str())
+    }
+
+    fn ensure_level_depth(&mut self, num_id: usize, depth: usize) {
+        let Some(abs_id) = self.nums.get(num_id.wrapping_sub(1)).map(|n| n.abstract_id) else { return };
+        let Some((levels, _)) = self.abstract_defs.get_mut(abs_id) else { return };
+        let target = (depth + 1).min(9);
+        if levels.len() < target
+            && let Some(template) = levels.last().cloned()
+        {
+            while levels.len() < target {
+                levels.push(template.clone());
+            }
+        }
+    }
+
+    fn num_with_start_override(&mut self, base_num: usize, depth: usize, start: i64) -> Option<usize> {
+        let base = self.nums.get(base_num.checked_sub(1)?)?;
+        let abs = base.abstract_id;
+        let style = base.style_name.clone();
+        self.nums.push(NumInstance {
+            abstract_id: abs,
+            style_name: style.clone(),
+            restart: false,
+            start_overrides: vec![(depth.min(8), start)],
+        });
+        let n = self.nums.len();
+        self.last_num.insert(style, n);
         Some(n)
     }
 }
@@ -1426,11 +1545,86 @@ fn text_run(rb: &mut RunBuilder, style_id: Option<&str>, text: &str) {
     if text.is_empty() {
         return;
     }
-    run(rb, style_id, &format!(r#"<w:t xml:space="preserve">{}</w:t>"#, esc(text)));
+    // In ODF a letter takes the complex text properties by its script alone; in WordprocessingML it takes `w:bCs`, `w:iCs` and `w:szCs` in a run marked `w:rtl` (a right to left script) or `w:cs`.
+    let marked = ["<w:rtl", "<w:cs/", "<w:cs "].iter().any(|mark| rb.base_rpr.contains(mark));
+    for (part, mark) in if marked { vec![(text, "")] } else { by_script(text) } {
+        let body = format!(r#"<w:t xml:space="preserve">{}</w:t>"#, esc(part));
+        if mark.is_empty() {
+            run(rb, style_id, &body);
+        } else {
+            let base = rb.base_rpr.clone();
+            rb.base_rpr.insert_str(0, mark);
+            run(rb, style_id, &body);
+            rb.base_rpr = base;
+        }
+    }
+}
+
+/// `text` cut where its script changes between the right to left ones (`<w:rtl/>`), the other complex ones (Thai, Devanagari …: `<w:cs/>`) and the rest (nothing), with that mark; the signs and
+/// spaces between two letters go with the one before them.
+fn by_script(text: &str) -> Vec<(&str, &'static str)> {
+    let mut parts = Vec::new();
+    let (mut start, mut now) = (0, None);
+    for (i, c) in text.char_indices() {
+        let mark = if ibis_doc_model::is_right_to_left_script(c) {
+            "<w:rtl/>"
+        } else if ibis_doc_model::is_complex_script(c) {
+            "<w:cs/>"
+        } else if c.is_alphabetic() {
+            ""
+        } else {
+            continue;
+        };
+        if now.is_some_and(|now| now != mark) {
+            parts.push((&text[start..i], now.unwrap_or("")));
+            start = i;
+        }
+        now = Some(mark);
+    }
+    parts.push((&text[start..], now.unwrap_or("")));
+    parts
+}
+
+fn runs_to_del_text(xml: &str) -> String {
+    xml.replace("<w:t>", "<w:delText>").replace("<w:t ", "<w:delText ").replace("</w:t>", "</w:delText>")
+}
+
+fn deletion_blocks<'a>(del: Node<'a, 'a>) -> Vec<Node<'a, 'a>> {
+    del.children().filter(|c| c.is_element() && odf_element(*c) && !is(*c, "change-info")).collect()
+}
+
+/// A part of a paragraph of the text, between deleted breaks (`break_deletion`).
+struct Segment<'a> {
+    children: Vec<Node<'a, 'a>>,
+    /// The author and date of the deletion of its mark, `None` for the last part.
+    mark_deleted: Option<(String, String)>,
+}
+
+/// The deletion that `child` marks, if it deletes only breaks between paragraphs: its paragraphs are all empty (ODF 1.3 §5.5.4: a deletion of n paragraphs takes
+/// n - 1 breaks with it, the first joining the text before the change and the last the text after it). How the writer has a paragraph's mark deleted (#249 T21),
+/// and LibreOffice the join of two paragraphs. Its paragraphs (author, date, the empty paragraphs).
+fn break_deletion<'a>(child: Node<'a, 'a>, ctx: &Ctx<'a>) -> Option<(String, String, Vec<Node<'a, 'a>>)> {
+    if ctx.in_deletion || !is(child, "change") {
+        return None;
+    }
+    let (author, date, del) = ctx.deletion_nodes.get(attr(child, "change-id")?)?;
+    let blocks = deletion_blocks(*del);
+    let empty = |b: &Node| matches!(b.tag_name().name(), "p" | "h") && b.children().all(|c| c.is_text() && c.text().unwrap_or("").trim().is_empty());
+    (blocks.len() >= 2 && blocks.iter().all(empty)).then(|| (author.clone(), date.clone(), blocks))
+}
+
+fn is_block_deletion(del: Node<'_, '_>) -> bool {
+    let blocks = deletion_blocks(del);
+    blocks.len() > 1 || blocks.iter().any(|c| !is(*c, "p"))
 }
 
 fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder, style_id: Option<&str>) {
     for child in node.children() {
+        inline_child(child, ctx, rb, style_id);
+    }
+}
+
+fn inline_child<'a>(child: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder, style_id: Option<&str>) {
         if child.is_text() {
             let raw = child.text().unwrap_or("");
             let mut out = String::new();
@@ -1448,10 +1642,10 @@ fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder
             }
             rb.at_space = prev_space;
             text_run(rb, style_id, &out);
-            continue;
+            return;
         }
         if !child.is_element() {
-            continue;
+            return;
         }
         match child.tag_name().name() {
             "span" => {
@@ -1480,6 +1674,9 @@ fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder
                 if let Some(l) = ibis_attr("control-lock").filter(|l| l.chars().all(|c| c.is_ascii_alphabetic())) {
                     info.push_str(&format!(r#"<w:lock w:val="{l}"/>"#));
                 }
+                if ibis_attr("control-multi-line").as_deref() == Some("true") {
+                    info.push_str(r#"<w:text w:multiLine="1"/>"#);
+                }
                 let sdt = ibis_attr("sdt");
                 if let Some(kind) = &sdt {
                     if kind == "form" {
@@ -1488,7 +1685,16 @@ fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder
                         let calc = ibis_attr("form-calc").as_deref() == Some("true");
                         let on = |n: &str| ibis_attr(n).as_deref() == Some("true");
                         let (code, data) = match ibis_attr("form-kind").as_deref() {
-                            Some("check") => ("FORMCHECKBOX", format!(r#"<w:checkBox><w:default w:val="{}"/><w:checked w:val="{}"/>{}</w:checkBox>"#, on("form-default") as u8, on("checked") as u8, if on("form-size-auto") { "<w:sizeAuto/>" } else { "" })),
+                            Some("check") => {
+                                let size_xml = if on("form-size-auto") {
+                                    "<w:sizeAuto/>".to_string()
+                                } else if let Some(sz) = ibis_attr("form-size").filter(|s| !s.is_empty()) {
+                                    format!(r#"<w:size w:val="{}"/>"#, esc(&sz))
+                                } else {
+                                    String::new()
+                                };
+                                ("FORMCHECKBOX", format!(r#"<w:checkBox><w:default w:val="{}"/><w:checked w:val="{}"/>{size_xml}</w:checkBox>"#, on("form-default") as u8, on("checked") as u8))
+                            }
                             Some("drop") => (
                                 "FORMDROPDOWN",
                                 format!(
@@ -1689,17 +1895,45 @@ fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder
                 }
             }
             "change" => {
-                // A deletion: the text that was deleted is in the changed region, where the change was.
-                if let Some(id) = attr(child, "change-id")
-                    && let Some((1, author, date, text)) = ctx.changes.get(id).cloned()
+                // A deletion: render the deleted inline runs (preserving spans/formatting) inside `w:del` with `w:delText`.
+                // Nested `<text:change/>` encountered while already expanding a deletion is dropped (avoids chain/DAG blowup and nested `<w:del>`).
+                if !ctx.in_deletion
+                    && let Some(id) = attr(child, "change-id")
+                    && let Some((author, date, del_node)) = ctx.deletion_nodes.get(id).cloned()
                 {
-                    ctx.change_id += 1;
-                    let rpr = if rb.base_rpr.is_empty() { String::new() } else { format!("<w:rPr>{}</w:rPr>", rb.base_rpr) };
-                    rb.xml.push_str(&format!(r#"<w:del w:id="{}" w:author="{}" w:date="{}"><w:r>{rpr}<w:delText xml:space="preserve">{}</w:delText></w:r></w:del>"#, ctx.change_id, esc(&author), esc(&date), esc(&text)));
+                    ctx.in_deletion = true;
+                    let blocks = deletion_blocks(del_node);
+                    let mut del_rb = RunBuilder {
+                        xml: String::new(),
+                        at_space: rb.at_space,
+                        base_rpr: rb.base_rpr.clone(),
+                        para_style: rb.para_style.clone(),
+                        open_changes: Vec::new(),
+                    };
+                    for b in &blocks {
+                        let saved_base = del_rb.base_rpr.clone();
+                        if let Some(sname) = attr(*b, "style-name")
+                            && let Some(s) = ctx.styles.get("paragraph", sname)
+                            && s.automatic
+                            && !s.text.is_empty()
+                        {
+                            del_rb.base_rpr = rpr(&s.text, ctx.styles);
+                        }
+                        inline_content(*b, ctx, &mut del_rb, style_id);
+                        del_rb.base_rpr = saved_base;
+                    }
+                    ctx.in_deletion = false;
+                    if !del_rb.xml.is_empty() {
+                        ctx.change_id += 1;
+                        let del_xml = runs_to_del_text(&del_rb.xml);
+                        rb.xml.push_str(&format!(r#"<w:del w:id="{}" w:author="{}" w:date="{}">{del_xml}</w:del>"#, ctx.change_id, esc(&author), esc(&date)));
+                        // The white space of the text goes on collapsing past the deletion, as if it were not there (its text is in the region, not the
+                        // paragraph): "Inline <change/> tail" has one space between the words, as Word shows it (#249 T24), not two once the deletion is accepted.
+                    }
                 }
             }
             // A comment (ODF 1.3 14.1 `office:annotation`): Word's `w:comment`, its range from here to the `office:annotation-end` of its name (none: the comment is at a point), whether it is
-            // done and which it answers (the writer's `ibis:done`, `ibis:parent`) in commentsExtended.xml by the `w14:paraId` of its last paragraph, as Word keeps them.
+            // done and which it answers (the writer's `ibis:done`/`ibis:parent` and LibreOffice's `loext:resolved`/`loext:parent-name`) in commentsExtended.xml by the `w14:paraId` of its last paragraph.
             "annotation" => {
                 let id = ctx.comments.len() as u32;
                 let field = |name: &str| child.children().find(|c| is(*c, name)).and_then(|c| c.text()).unwrap_or("").to_string();
@@ -1715,8 +1949,11 @@ fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder
                 }
                 let date = if date.is_empty() { String::new() } else { format!(r#" w:date="{}""#, esc(&date)) };
                 ctx.comments.push(format!(r#"<w:comment w:id="{id}" w:author="{}" w:initials="{}"{date}>{body}</w:comment>"#, esc(&author), esc(&initials)));
-                let parent = attr(child, "parent").map(str::to_string);
-                ctx.comment_ex.push((para_id, parent, attr(child, "done") == Some("true")));
+                let parent = attr(child, "parent").or_else(|| attr(child, "parent-name")).map(str::to_string);
+                let resolved = attr(child, "done") == Some("true")
+                    || attr(child, "resolved") == Some("true")
+                    || child.children().any(|c| is(c, "resolved") && c.text().map(str::trim) == Some("true"));
+                ctx.comment_ex.push((para_id, parent, resolved));
                 let name = attr(child, "name");
                 if let Some(n) = name {
                     ctx.comment_names.insert(n.to_string(), id);
@@ -1799,7 +2036,6 @@ fn inline_content<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder
             }
             _ => inline_content(child, ctx, rb, style_id),
         }
-    }
 }
 
 fn field(rb: &mut RunBuilder, style_id: Option<&str>, instr: &str, node: Node) {
@@ -1915,29 +2151,45 @@ fn anchored(ctx: &mut Ctx, node: Node, g: &Props, x: i64, y: i64, cx: i64, cy: i
         Some("top") => "<wp:align>top</wp:align>".to_string(),
         _ => format!("<wp:posOffset>{y}</wp:posOffset>"),
     };
-    let square = matches!(g.get("wrap").map(String::as_str), Some("parallel") | Some("dynamic"));
-    // `style:wrap="none"` (no text beside the frame) is `wrapTopAndBottom` in the docx Word saves from the ODT (measured).
-    let wrap = if square {
-        r#"<wp:wrapSquare wrapText="bothSides"/>"#
-    } else if g.get("wrap").map(String::as_str) == Some("none") {
-        "<wp:wrapTopAndBottom/>"
-    } else {
-        "<wp:wrapNone/>"
+    let wrap_mode = g.get("wrap").map(String::as_str);
+    let square = matches!(wrap_mode, Some("left" | "right" | "biggest" | "parallel" | "dynamic"));
+    // ODF 1.3 §20.390 `style:wrap`: `left`/`right`/`biggest`/`parallel`/`dynamic` map to `wp:wrapSquare` with matching `wrapText`,
+    // `none` (no text beside the frame) maps to `wp:wrapTopAndBottom`, and `run-through` maps to `wp:wrapNone`.
+    let wrap = match wrap_mode {
+        Some("left") => r#"<wp:wrapSquare wrapText="left"/>"#,
+        Some("right") => r#"<wp:wrapSquare wrapText="right"/>"#,
+        Some("biggest") => r#"<wp:wrapSquare wrapText="largest"/>"#,
+        Some("parallel") | Some("dynamic") => r#"<wp:wrapSquare wrapText="bothSides"/>"#,
+        Some("none") => "<wp:wrapTopAndBottom/>",
+        _ => "<wp:wrapNone/>",
     };
     let behind = g.get("run-through").map(String::as_str) == Some("background") && !square;
+    // ODF 1.3 §20.198..201 `fo:margin-*` (with `fo:margin` shorthand fallback): distance from text in EMU (`distT`/`distB`/`distL`/`distR`).
+    let shorthand: Vec<i64> = g.get("margin").map(|v| v.split_whitespace().filter_map(emu).collect()).unwrap_or_default();
+    let (sh_t, sh_r, sh_b, sh_l) = match shorthand.as_slice() {
+        [all] => (Some(*all), Some(*all), Some(*all), Some(*all)),
+        [v, h] => (Some(*v), Some(*h), Some(*v), Some(*h)),
+        [t, h, b] => (Some(*t), Some(*h), Some(*b), Some(*h)),
+        [t, r, b, l, ..] => (Some(*t), Some(*r), Some(*b), Some(*l)),
+        _ => (None, None, None, None),
+    };
+    let dist_t = g.get("margin-top").and_then(|v| emu(v)).or(sh_t).unwrap_or(0).max(0);
+    let dist_b = g.get("margin-bottom").and_then(|v| emu(v)).or(sh_b).unwrap_or(0).max(0);
+    let dist_l = g.get("margin-left").and_then(|v| emu(v)).or(sh_l).unwrap_or(114_300).max(0);
+    let dist_r = g.get("margin-right").and_then(|v| emu(v)).or(sh_r).unwrap_or(114_300).max(0);
     let z = attr(node, "z-index").and_then(|v| v.parse::<i64>().ok()).unwrap_or(id as i64).rem_euclid(4_000_000_000);
     format!(
-        r#"<w:drawing><wp:anchor distT="0" distB="0" distL="114300" distR="114300" simplePos="0" relativeHeight="{z}" behindDoc="{}" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="{rel_h}">{pos_h}</wp:positionH><wp:positionV relativeFrom="{rel_v}">{pos_v}</wp:positionV><wp:extent cx="{cx}" cy="{cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>{wrap}<wp:docPr id="{id}" name="{name}"/><wp:cNvGraphicFramePr/>{graphic}</wp:anchor></w:drawing>"#,
+        r#"<w:drawing><wp:anchor distT="{dist_t}" distB="{dist_b}" distL="{dist_l}" distR="{dist_r}" simplePos="0" relativeHeight="{z}" behindDoc="{}" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="{rel_h}">{pos_h}</wp:positionH><wp:positionV relativeFrom="{rel_v}">{pos_v}</wp:positionV><wp:extent cx="{cx}" cy="{cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>{wrap}<wp:docPr id="{id}" name="{name}"/><wp:cNvGraphicFramePr/>{graphic}</wp:anchor></w:drawing>"#,
         if behind { 1 } else { 0 }
     )
 }
 
 /// The position and the `a:xfrm` attribute of the turn of an object of `cx` x `cy` whose `draw:transform` says where it is (Word writes
 /// `translate(-w/2 -h/2) rotate(a) translate(cx cy)` for a turned shape and takes `svg:x`/`svg:y` off).
-fn transformed(node: Node, x: i64, y: i64, cx: i64, cy: i64) -> (i64, i64, String) {
+fn transformed(node: Node, x: i64, y: i64, cx: i64, cy: i64, mirrored_once: bool) -> (i64, i64, String) {
     let Some(t) = attr(node, "transform") else { return (x, y, String::new()) };
     let (mx, my, angle) = crate::odp_shape::placed_box(t, cx as f64, cy as f64, emu);
-    let rot = crate::odp_shape::ooxml_rotation(angle);
+    let rot = crate::odp_shape::flip_ooxml_rotation(crate::odp_shape::ooxml_rotation(angle), mirrored_once);
     (((mx - cx as f64 / 2.0).round()) as i64, ((my - cy as f64 / 2.0).round()) as i64, if rot != 0 { format!(r#" rot="{rot}""#) } else { String::new() })
 }
 
@@ -1998,6 +2250,10 @@ fn formula_of(ctx: &Ctx, object: Node) -> Option<String> {
 
 // limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
 fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
+    // Only an object anchored as a character is part of the text (ODF 1.3 §6.1.2 collapses white space between characters). One anchored to the paragraph, the page or a
+    // character floats outside the line, so the white space around it in the XML (the line break and the indent after a frame at a paragraph's start) collapses as if it
+    // were not there: Word drops it (#249 T15), and a frame at the start leaves the paragraph's start without a space.
+    let as_char = attr(node, "anchor-type").or_else(|| ctx.group.as_ref().and_then(|(_, a)| a.as_deref())).unwrap_or("paragraph") == "as-char";
     let mut g = attr(node, "style-name").map(|n| ctx.styles.graphic(n)).unwrap_or_default();
     if let Some((group, _)) = &ctx.group {
         for k in ["horizontal-rel", "vertical-rel", "horizontal-pos", "vertical-pos", "wrap", "run-through"] {
@@ -2045,7 +2301,7 @@ fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
             let (Some(cx), Some(cy)) = (attr(node, "width").and_then(emu), attr(node, "height").and_then(emu)) else { return };
             let x = attr(node, "x").and_then(emu).unwrap_or(0);
             let y = attr(node, "y").and_then(emu).unwrap_or(0);
-            let (x, y, rot) = transformed(node, x, y, cx, cy);
+            let (x, y, rot) = transformed(node, x, y, cx, cy, false);
             if let Some(image) = node.children().find(|c| is(*c, "image")) {
                 let Some(href) = attr(image, "href") else { return };
                 let Ok(Some(bytes)) = ctx.archive.read(href) else { return };
@@ -2091,7 +2347,10 @@ fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
                     "" => r#"<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>"#.to_string(),
                     v => v.to_string(),
                 };
-                let rot = if xfrm_attrs.is_empty() { rot } else { format!(" {xfrm_attrs}") };
+                let (mirror_h, mirror_v) = crate::odp_style::parse_image_mirror(g.get("mirror").map(String::as_str));
+                let mirror = format!("{}{}", if mirror_h { r#" flipH="1""# } else { "" }, if mirror_v { r#" flipV="1""# } else { "" });
+                // When `ibis:look-xfrm` is present it already carries the full `rot`/`flipH`/`flipV` of `PictureLook`, so do not re-apply `style:mirror`.
+                let rot = if xfrm_attrs.is_empty() { format!("{rot}{mirror}") } else { format!(" {xfrm_attrs}") };
                 let graphic = format!(
                     r#"<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="{id}" name="{0}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>{blip}{src_rect}<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>{sp_pr}</pic:spPr></pic:pic></a:graphicData></a:graphic>"#,
                     esc(&name)
@@ -2173,14 +2432,12 @@ fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
             let (Some(cx), Some(cy)) = (attr(node, "width").and_then(emu), attr(node, "height").and_then(emu)) else { return };
             let x = attr(node, "x").and_then(emu).unwrap_or(0);
             let y = attr(node, "y").and_then(emu).unwrap_or(0);
-            let (x, y, rot) = transformed(node, x, y, cx, cy);
             let eg = node.children().find(|c| is(*c, "enhanced-geometry"));
             // The shape mirrored (`draw:mirror-horizontal`, `-vertical` of its geometry) is flipped.
-            let mirror = format!(
-                "{}{}",
-                if eg.and_then(|e| attr(e, "mirror-horizontal")) == Some("true") { r#" flipH="1""# } else { "" },
-                if eg.and_then(|e| attr(e, "mirror-vertical")) == Some("true") { r#" flipV="1""# } else { "" }
-            );
+            let mirror_h = eg.and_then(|e| attr(e, "mirror-horizontal")) == Some("true");
+            let mirror_v = eg.and_then(|e| attr(e, "mirror-vertical")) == Some("true");
+            let (x, y, rot) = transformed(node, x, y, cx, cy, mirror_h != mirror_v);
+            let mirror = format!("{}{}", if mirror_h { r#" flipH="1""# } else { "" }, if mirror_v { r#" flipV="1""# } else { "" });
             // The geometry as the equations and the path of the file give it for the shape's size (in 1/100 mm).
             let geometry = eg.and_then(|eg| crate::enhanced_geometry::evaluate_in(eg, (cx as f64 / 360.0, cy as f64 / 360.0), true));
             let (geom_xml, text_rect) = match &geometry {
@@ -2254,7 +2511,9 @@ fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
                 let gprops = own_group.map(|(p, _)| p).unwrap_or_default();
                 let xml = anchored(ctx, node, &gprops, x0, y0, w, h, &graphic, &name);
                 run(rb, None, &xml);
-                rb.at_space = false;
+                if as_char {
+                    rb.at_space = false;
+                }
             }
             return;
         }
@@ -2271,7 +2530,9 @@ fn drawing<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, rb: &mut RunBuilder) {
     if linked.is_some() {
         run(rb, None, r#"<w:fldChar w:fldCharType="end"/>"#);
     }
-    rb.at_space = false;
+    if as_char || linked.is_some() {
+        rb.at_space = false;
+    }
 }
 
 /// The code of an `EQ \o` field as the runs of `w:instrText` a .docx has it in, from the sizes of its enclosure and its character (`sizes`: hundredths of a point, the writer's
@@ -2307,6 +2568,40 @@ fn drawingml_fragment(xml: &str) -> bool {
 
 // limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
 fn paragraph<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usize)>, out: &mut String) {
+    paragraph_inner(node, ctx, list, None, out);
+}
+
+// limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
+fn paragraph_inner<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usize)>, deleted: Option<(&str, &str)>, out: &mut String) {
+    let segment = ctx.segment.take();
+    // A paragraph of the text with deleted breaks in it is the paragraphs it was. Each takes the kind and style of the deletion's paragraph that stands for it
+    // (the first, of the first deletion's first paragraph; a middle one, of the deletion's paragraph it starts with), and the last of the paragraph of the
+    // text itself: a deleted mark joins its paragraph to the next, which keeps its own mark, as Word has it (#249 T24). The marks of all but the last are deleted.
+    if segment.is_none() && deleted.is_none() && node.children().any(|c| break_deletion(c, ctx).is_some()) {
+        let mut parts: Vec<(Node<'a, 'a>, Segment<'a>)> = Vec::new();
+        let mut props: Option<Node<'a, 'a>> = None;
+        let mut children = Vec::new();
+        for child in node.children() {
+            let Some((author, date, blocks)) = break_deletion(child, ctx) else {
+                children.push(child);
+                continue;
+            };
+            let mark = Some((author, date));
+            // The first part: the deletion's first paragraph, if it has a style (LibreOffice's may not: the paragraph of the text then).
+            let first = props.unwrap_or_else(|| if attr(blocks[0], "style-name").is_some() { blocks[0] } else { node });
+            parts.push((first, Segment { children: std::mem::take(&mut children), mark_deleted: mark.clone() }));
+            for b in &blocks[1..blocks.len() - 1] {
+                parts.push((*b, Segment { children: Vec::new(), mark_deleted: mark.clone() }));
+            }
+            props = Some(blocks[blocks.len() - 1]);
+        }
+        parts.push((node, Segment { children, mark_deleted: None }));
+        for (props, part) in parts {
+            ctx.segment = Some(part);
+            paragraph_inner(props, ctx, list, None, out);
+        }
+        return;
+    }
     let style = attr(node, "style-name").and_then(|n| ctx.styles.get("paragraph", n));
     let heading = node.tag_name().name() == "h";
     let level = attr(node, "outline-level").and_then(|v| v.parse::<i64>().ok()).unwrap_or(1).clamp(1, 9);
@@ -2434,13 +2729,93 @@ fn paragraph<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usi
         direct.push_str(&format!(r#"<w:outlineLvl w:val="{}"/>"#, level - 1));
     }
     // The paragraph mark has the text properties too (an empty paragraph is as high as its mark's font).
-    // The mark deleted as a tracked change (the writer's `ibis:mark-deleted`): `w:del` in the mark's properties, last as `CT_ParaRPr` has it.
-    let mark_del = attr(node, "mark-deleted").map(|author| format!(r#"<w:del w:id="0" w:author="{}" w:date="{}"/>"#, esc(author), esc(attr(node, "mark-deleted-date").unwrap_or(""))));
+    // The mark deleted as a tracked change (the writer's `ibis:mark-deleted`, or a paragraph inside `<text:deletion>`): `w:del` in the mark's properties, last as `CT_ParaRPr` has it.
+    let mark_del = if let Some((author, date)) = deleted.or_else(|| segment.as_ref().and_then(|s| s.mark_deleted.as_ref()).map(|(a, d)| (a.as_str(), d.as_str()))) {
+        ctx.change_id += 1;
+        Some(format!(r#"<w:del w:id="{}" w:author="{}" w:date="{}"/>"#, ctx.change_id, esc(author), esc(date)))
+    } else {
+        attr(node, "mark-deleted").map(|author| format!(r#"<w:del w:id="0" w:author="{}" w:date="{}"/>"#, esc(author), esc(attr(node, "mark-deleted-date").unwrap_or(""))))
+    };
     let mark = match (base_rpr.is_empty(), &mark_del) {
         (true, None) => String::new(),
         _ => format!("<w:rPr>{base_rpr}{}</w:rPr>", mark_del.unwrap_or_default()),
     };
-    let ppr_all = format!("{head}{direct}{mark}");
+    let para_change = if deleted.is_none()
+        && let Some(cid) = attr(node, "para-format-change")
+        && let Some((author, date, inner_ppr)) = ctx.para_format_changes.remove(cid)
+    {
+        ctx.change_id += 1;
+        format!(r#"<w:pPrChange w:id="{}" w:author="{}" w:date="{}"><w:pPr>{inner_ppr}</w:pPr></w:pPrChange>"#, ctx.change_id, esc(&author), esc(&date))
+    } else {
+        String::new()
+    };
+    let ppr_all = format!("{head}{direct}{mark}{para_change}");
+    // If this paragraph directly contains a block-level `<text:change>` (a `<text:deletion>` with `<text:h>` or multiple `<text:p>`),
+    // split around it so each deleted heading/paragraph keeps its own `<w:p>` and formatting instead of collapsing into one line.
+    let has_block_del = deleted.is_none()
+        && segment.is_none()
+        && !ctx.in_deletion
+        && node.children().any(|c| {
+            is(c, "change")
+                && attr(c, "change-id")
+                    .and_then(|id| ctx.deletion_nodes.get(id))
+                    .is_some_and(|(_, _, dn)| is_block_deletion(*dn))
+        });
+    if has_block_del {
+        let mut rb = RunBuilder { xml: String::new(), at_space: true, base_rpr: base_rpr.clone(), para_style: style.map(|s| s.name.clone()), open_changes: Vec::new() };
+        let mut emitted_any = false;
+        let mut first_segment = true;
+        if column_break && ctx.in_cell == 0 && master_of(node, ctx.styles).is_none() {
+            run(&mut rb, None, r#"<w:br w:type="column"/>"#);
+        }
+        for child in node.children() {
+            if !ctx.in_deletion
+                && is(child, "change")
+                && let Some(id) = attr(child, "change-id")
+                && let Some((author, date, del_node)) = ctx.deletion_nodes.get(id).cloned()
+                && is_block_deletion(del_node)
+            {
+                if !rb.xml.is_empty() {
+                    ctx.change_id += 1;
+                    let seg_mark = format!(r#"<w:rPr>{base_rpr}<w:del w:id="{}" w:author="{}" w:date="{}"/></w:rPr>"#, ctx.change_id, esc(&author), esc(&date));
+                    let seg_ppr = format!("{head}{direct}{seg_mark}");
+                    out.push_str("<w:p>");
+                    if !seg_ppr.is_empty() {
+                        out.push_str(&format!("<w:pPr>{seg_ppr}</w:pPr>"));
+                    }
+                    out.push_str(&rb.xml);
+                    out.push_str("</w:p>");
+                    rb.xml.clear();
+                    rb.at_space = true;
+                    first_segment = false;
+                }
+                ctx.in_deletion = true;
+                emit_deleted_blocks(del_node, &author, &date, ctx, list, out);
+                ctx.in_deletion = false;
+                emitted_any = true;
+                continue;
+            }
+            inline_child(child, ctx, &mut rb, None);
+        }
+        if !rb.xml.is_empty() || !emitted_any {
+            out.push_str("<w:p>");
+            if !ppr_all.is_empty() {
+                out.push_str(&format!("<w:pPr>{ppr_all}</w:pPr>"));
+            }
+            if first_segment
+                && let Some(instr) = attr(node, "field-start")
+            {
+                let dirty = if attr(node, "field-dirty") == Some("true") { r#" w:dirty="1""# } else { "" };
+                out.push_str(&format!(r#"<w:r><w:fldChar w:fldCharType="begin"{dirty}/></w:r><w:r><w:instrText xml:space="preserve">{}</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>"#, esc(instr)));
+            }
+            out.push_str(&rb.xml);
+            if attr(node, "field-end") == Some("true") {
+                out.push_str(r#"<w:r><w:fldChar w:fldCharType="end"/></w:r>"#);
+            }
+            out.push_str("</w:p>");
+        }
+        return;
+    }
     let mut rb = RunBuilder { xml: String::new(), at_space: true, base_rpr, para_style: style.map(|s| s.name.clone()), open_changes: Vec::new() };
     // `fo:break-before="column"` is a column break as the first run of the paragraph (measured with todocx on 083: `<w:br w:type="column"/>`;
     // the section has one column, so Word breaks the page there). Table cells are left as they were (not measured).
@@ -2448,7 +2823,14 @@ fn paragraph<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usi
     if column_break && ctx.in_cell == 0 && master_of(node, ctx.styles).is_none() {
         run(&mut rb, None, r#"<w:br w:type="column"/>"#);
     }
-    inline_content(node, ctx, &mut rb, None);
+    match &segment {
+        Some(part) => {
+            for child in part.children.clone() {
+                inline_child(child, ctx, &mut rb, None);
+            }
+        }
+        None => inline_content(node, ctx, &mut rb, None),
+    }
     out.push_str("<w:p>");
     if !ppr_all.is_empty() {
         out.push_str(&format!("<w:pPr>{ppr_all}</w:pPr>"));
@@ -2466,50 +2848,104 @@ fn paragraph<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usi
         let dirty = if attr(node, "field-dirty") == Some("true") { r#" w:dirty="1""# } else { "" };
         out.push_str(&format!(r#"<w:r><w:fldChar w:fldCharType="begin"{dirty}/></w:r><w:r><w:instrText xml:space="preserve">{}</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>"#, esc(instr)));
     }
-    out.push_str(&rb.xml);
+    if let Some((author, date)) = deleted {
+        if !rb.xml.is_empty() {
+            ctx.change_id += 1;
+            let del_xml = runs_to_del_text(&rb.xml);
+            out.push_str(&format!(r#"<w:del w:id="{}" w:author="{}" w:date="{}">{del_xml}</w:del>"#, ctx.change_id, esc(author), esc(date)));
+        }
+    } else {
+        out.push_str(&rb.xml);
+    }
     if attr(node, "field-end") == Some("true") {
         out.push_str(r#"<w:r><w:fldChar w:fldCharType="end"/></w:r>"#);
     }
     out.push_str("</w:p>");
 }
 
+fn emit_deleted_blocks<'a>(del_node: Node<'a, 'a>, author: &str, date: &str, ctx: &mut Ctx<'a>, list: Option<(usize, usize)>, out: &mut String) {
+    blocks_inner(del_node, ctx, list, Some((author, date)), out);
+}
+
 fn blocks<'a>(parent: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usize)>, out: &mut String) {
+    blocks_inner(parent, ctx, list, None, out);
+}
+
+// limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
+fn blocks_inner<'a>(parent: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usize)>, deleted: Option<(&str, &str)>, out: &mut String) {
     for child in parent.children().filter(|c| c.is_element() && odf_element(*c)) {
         match child.tag_name().name() {
-            "p" | "h" => paragraph(child, ctx, list, out),
-            "list" => list_block(child, ctx, list, out),
+            "p" | "h" => paragraph_inner(child, ctx, list, deleted, out),
+            "change" => {
+                if !ctx.in_deletion
+                    && let Some(id) = attr(child, "change-id")
+                    && let Some((author, date, del_node)) = ctx.deletion_nodes.get(id).cloned()
+                {
+                    ctx.in_deletion = true;
+                    blocks_inner(del_node, ctx, list, Some((&author, &date)), out);
+                    ctx.in_deletion = false;
+                }
+            }
+            "list" => list_block_inner(child, ctx, list, deleted, out),
             // Past `MAX_TABLE_NESTING` (one limit for every format, GitHub issue #351): the table's paragraphs, in order, not the nest.
             "table" if child.ancestors().skip(1).filter(|n| n.is_element() && n.tag_name().name() == "table").count() >= ibis_doc_model::MAX_TABLE_NESTING => {
                 for p in child.descendants().filter(|n| n.is_element() && odf_element(*n) && matches!(n.tag_name().name(), "p" | "h")) {
-                    paragraph(p, ctx, list, out);
+                    paragraph_inner(p, ctx, list, deleted, out);
                 }
             }
             "table" => table(child, ctx, out),
             "section" if !is_shown(child) => {}
-            "numbered-paragraph" | "section" | "index-body" | "table-of-content" | "alphabetical-index" | "illustration-index" | "table-index" | "user-index" | "bibliography" | "index-title" => blocks(child, ctx, list, out),
+            "numbered-paragraph" | "section" | "index-body" | "table-of-content" | "alphabetical-index" | "illustration-index" | "table-index" | "user-index" | "bibliography" | "index-title" => {
+                blocks_inner(child, ctx, list, deleted, out);
+            }
             _ => {}
         }
     }
 }
 
 fn list_block<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, outer: Option<(usize, usize)>, out: &mut String) {
+    list_block_inner(node, ctx, outer, None, out);
+}
+
+fn list_block_inner<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, outer: Option<(usize, usize)>, deleted: Option<(&str, &str)>, out: &mut String) {
     let (depth, num) = match outer {
-        Some((d, n)) => (d + 1, Some(n)),
+        Some((d, n)) => {
+            let depth = (d + 1).min(8);
+            // Nested `<text:list text:style-name="S">` with a different list style switches to `S` at this depth instead of inheriting the outer list's style.
+            let outer_style = ctx.num_style_name(n).map(str::to_string);
+            if let Some(ns) = attr(node, "style-name")
+                && outer_style.as_deref() != Some(ns)
+                && ctx.list_nodes.contains_key(ns)
+            {
+                let cont = attr(node, "continue-numbering") == Some("true") || attr(node, "continue-list").is_some();
+                (depth, ctx.num_for(ns, !cont))
+            } else {
+                (depth, Some(n))
+            }
+        }
         None => {
             let style = attr(node, "style-name").unwrap_or("");
             let cont = attr(node, "continue-numbering") == Some("true") || attr(node, "continue-list").is_some();
             (0, ctx.num_for(style, !cont))
         }
     };
-    let Some(num) = num else {
+    let Some(mut cur_num) = num else {
         for item in node.children().filter(|c| is(*c, "list-item") || is(*c, "list-header")) {
-            blocks(item, ctx, None, out);
+            blocks_inner(item, ctx, None, deleted, out);
         }
         return;
     };
+    ctx.ensure_level_depth(cur_num, depth);
     for item in node.children().filter(|c| is(*c, "list-item") || is(*c, "list-header")) {
         let header = is(item, "list-header");
-        blocks(item, ctx, if header { None } else { Some((depth, num)) }, out);
+        // ODF 1.3 §19.869 `<text:list-item text:start-value="N">`: restart this level at `N` via a new `w:numId` with `w:startOverride` and carry it to following items.
+        if !header
+            && let Some(sv) = attr(item, "start-value").and_then(|v| v.parse::<i64>().ok())
+            && let Some(new_num) = ctx.num_with_start_override(cur_num, depth, sv)
+        {
+            cur_num = new_num;
+        }
+        blocks_inner(item, ctx, if header { None } else { Some((depth, cur_num)) }, deleted, out);
     }
 }
 
@@ -2535,34 +2971,86 @@ fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
     if tstyle.is_some_and(|t| t.table.get("break-before").map(String::as_str) == Some("page")) {
         ctx.pending_break = true;
     }
-    // Columns.
-    let mut cols: Vec<i64> = Vec::new();
+    // Columns: fixed `style:column-width` and/or proportional `style:rel-column-width` (`N*`, ODF 1.3 §19.512).
+    struct ColSpec {
+        fixed: Option<i64>,
+        rel: Option<f64>,
+    }
+    fn parse_rel_weight(s: &str) -> Option<f64> {
+        let v = s.trim().strip_suffix('*')?.trim().parse::<f64>().ok()?;
+        (v.is_finite() && v > 0.0).then_some(v)
+    }
+    let mut specs: Vec<ColSpec> = Vec::new();
     // Whether each column has `style:use-optimal-column-width` (its own style, else the default style of the family, else false).
     let mut optimal: Vec<bool> = Vec::new();
     // limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
-    fn collect_cols<'a>(n: Node<'a, 'a>, ctx: &Ctx<'a>, cols: &mut Vec<i64>, optimal: &mut Vec<bool>) {
+    fn collect_cols<'a>(n: Node<'a, 'a>, ctx: &Ctx<'a>, specs: &mut Vec<ColSpec>, optimal: &mut Vec<bool>) {
         for c in n.children().filter(|c| c.is_element()) {
             match c.tag_name().name() {
                 "table-column" => {
                     let repeat = attr(c, "number-columns-repeated").and_then(|v| v.parse::<usize>().ok()).unwrap_or(1).min(1024);
-                    let w = attr(c, "style-name").and_then(|s| ctx.styles.get("table-column", s)).and_then(|s| s.column.get("column-width")).and_then(|w| twips(w)).unwrap_or(2000);
-                    let opt = attr(c, "style-name")
-                        .and_then(|s| ctx.styles.get("table-column", s))
+                    let col_style = attr(c, "style-name").and_then(|s| ctx.styles.get("table-column", s));
+                    let fixed = col_style.and_then(|s| s.column.get("column-width")).and_then(|w| twips(w)).filter(|w| *w > 0);
+                    let rel = col_style.and_then(|s| s.column.get("rel-column-width")).and_then(|w| parse_rel_weight(w));
+                    let opt = col_style
                         .and_then(|s| s.column.get("use-optimal-column-width"))
                         .map(|v| v == "true")
                         .or(ctx.styles.default_optimal_column)
                         .unwrap_or(false);
                     for _ in 0..repeat {
-                        cols.push(w);
+                        specs.push(ColSpec { fixed, rel });
                         optimal.push(opt);
                     }
                 }
-                "table-columns" | "table-header-columns" => collect_cols(c, ctx, cols, optimal),
+                "table-columns" | "table-header-columns" => collect_cols(c, ctx, specs, optimal),
                 _ => {}
             }
         }
     }
-    collect_cols(node, ctx, &mut cols, &mut optimal);
+    collect_cols(node, ctx, &mut specs, &mut optimal);
+    let mut cols: Vec<i64> = Vec::with_capacity(specs.len());
+    let has_rel = specs.iter().any(|c| c.fixed.is_none() && c.rel.is_some());
+    if has_rel {
+        let target_width = tstyle
+            .and_then(|t| t.table.get("width"))
+            .and_then(|w| twips(w))
+            .filter(|w| *w > 0)
+            .or_else(|| {
+                tstyle
+                    .and_then(|t| t.table.get("rel-width"))
+                    .and_then(|w| w.trim().strip_suffix('%'))
+                    .and_then(|p| p.trim().parse::<f64>().ok())
+                    .filter(|p| p.is_finite() && *p > 0.0)
+                    .map(|p| (ctx.default_body_width as f64 * p / 100.0).round() as i64)
+            })
+            .unwrap_or(ctx.default_body_width)
+            .max(1);
+        let fixed_sum: i64 = specs
+            .iter()
+            .filter_map(|c| c.fixed.or_else(|| if c.rel.is_none() { Some(2000) } else { None }))
+            .sum();
+        let rel_sum: f64 = specs.iter().filter(|c| c.fixed.is_none()).filter_map(|c| c.rel).sum();
+        let rem = (target_width - fixed_sum).max(0);
+        let mut acc_w = 0.0_f64;
+        let mut assigned = 0_i64;
+        for c in &specs {
+            if let Some(f) = c.fixed {
+                cols.push(f);
+            } else if let Some(r) = c.rel {
+                acc_w += r;
+                let target_cum = if rel_sum > 0.0 { (rem as f64 * (acc_w / rel_sum)).round() as i64 } else { assigned };
+                let col_w = (target_cum - assigned).max(1);
+                cols.push(col_w);
+                assigned += col_w;
+            } else {
+                cols.push(2000);
+            }
+        }
+    } else {
+        for c in &specs {
+            cols.push(c.fixed.unwrap_or(2000));
+        }
+    }
     if cols.is_empty() {
         // No `table:table-column`: as many columns as the widest row has cells (a repeated cell or covered cell counts as many).
         fn widest(n: Node) -> usize {
@@ -2586,6 +3074,7 @@ fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
         }
     }
     let total: i64 = cols.iter().sum();
+    let tbl_start = out.len();
     out.push_str("<w:tbl><w:tblPr>");
     // The table's style (the writer's `ibis:table-style`: the id of a style of styles.xml), which parts of it the style formats apart and the bands' sizes.
     let table_style = attr(node, "table-style").map(|id| ctx.styles.id("table", &crate::odt_write::style_name(id)).unwrap_or_else(|| id.to_string()));
@@ -2618,6 +3107,9 @@ fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
         out.push_str(&format!(r#"<w:tblCellSpacing w:w="{sp}" w:type="dxa"/>"#));
     }
     let ind = tstyle.and_then(|t| t.table.get("margin-left")).and_then(|w| twips(w)).unwrap_or(0);
+    if matches!(tstyle.and_then(|t| t.table.get("writing-mode")).map(String::as_str), Some("rl-tb" | "rl")) {
+        out.push_str("<w:bidiVisual/>");
+    }
     match tstyle.and_then(|t| t.table.get("align")).map(String::as_str) {
         Some("center") => out.push_str(r#"<w:jc w:val="center"/>"#),
         Some("right") => out.push_str(r#"<w:jc w:val="right"/>"#),
@@ -2664,13 +3156,15 @@ fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
         out.push_str(&format!(r#"<w:gridCol w:w="{w}"/>"#));
     }
     out.push_str("</w:tblGrid>");
+    // ODF 1.3 §20.312 `style:may-break-between-rows="false"`: prevent row splitting across pages (`w:cantSplit` on every row).
+    let table_cant_split = tstyle.is_some_and(|t| t.table.get("may-break-between-rows").map(String::as_str) == Some("false"));
     // vertical spans still running: per column (rows left, width in columns).
     let mut vspan: Vec<(usize, usize, String)> = vec![(0, 1, String::new()); cols.len() + 1];
-    fn rows<'a>(n: Node<'a, 'a>, ctx: &mut Ctx<'a>, cols: &[i64], vspan: &mut Vec<(usize, usize, String)>, header: bool, out: &mut String) {
+    fn rows<'a>(n: Node<'a, 'a>, ctx: &mut Ctx<'a>, cols: &[i64], vspan: &mut Vec<(usize, usize, String)>, header: bool, table_cant_split: bool, out: &mut String) {
         for r in n.children().filter(|c| c.is_element()) {
             match r.tag_name().name() {
                 "table-header-rows" | "table-rows" | "table-row-group" if !is_shown(r) => {}
-                "table-header-rows" | "table-rows" | "table-row-group" => rows(r, ctx, cols, vspan, header || r.tag_name().name() == "table-header-rows", out),
+                "table-header-rows" | "table-rows" | "table-row-group" => rows(r, ctx, cols, vspan, header || r.tag_name().name() == "table-header-rows", table_cant_split, out),
                 "table-row" if !is_shown(r) => {}
                 "table-row" => {
                     let repeat = attr(r, "number-rows-repeated").and_then(|v| v.parse::<usize>().ok()).unwrap_or(1);
@@ -2679,15 +3173,16 @@ fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
                     }
                     let repeat = repeat.min(256);
                     for _ in 0..repeat {
-                        row(r, ctx, cols, vspan, header, out);
+                        row(r, ctx, cols, vspan, header, table_cant_split, out);
                     }
                 }
                 _ => {}
             }
         }
     }
-    fn row<'a>(r: Node<'a, 'a>, ctx: &mut Ctx<'a>, cols: &[i64], vspan: &mut Vec<(usize, usize, String)>, header: bool, out: &mut String) {
+    fn row<'a>(r: Node<'a, 'a>, ctx: &mut Ctx<'a>, cols: &[i64], vspan: &mut Vec<(usize, usize, String)>, header: bool, table_cant_split: bool, out: &mut String) {
         out.push_str("<w:tr><w:trPr>");
+        let mut cant_split = table_cant_split;
         if let Some(s) = attr(r, "style-name").and_then(|s| ctx.styles.get("table-row", s)) {
             if let Some(h) = s.row.get("row-height").and_then(|v| twips(v)) {
                 out.push_str(&format!(r#"<w:trHeight w:val="{h}" w:hRule="exact"/>"#));
@@ -2695,8 +3190,11 @@ fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
                 out.push_str(&format!(r#"<w:trHeight w:val="{h}" w:hRule="atLeast"/>"#));
             }
             if s.row.get("keep-together").map(String::as_str) == Some("always") {
-                out.push_str("<w:cantSplit/>");
+                cant_split = true;
             }
+        }
+        if cant_split {
+            out.push_str("<w:cantSplit/>");
         }
         if header {
             out.push_str("<w:tblHeader/>");
@@ -2785,6 +3283,9 @@ fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
                 if s.cell.get("wrap-option").map(String::as_str) == Some("no-wrap") {
                     out.push_str("<w:noWrap/>");
                 }
+                if s.cell.get("hide-mark").map(String::as_str) == Some("true") {
+                    out.push_str("<w:hideMark/>");
+                }
                 // The text's direction exactly (`ibis:direction`, Word's name); else `style:writing-mode="tb-rl"` of a cell is `w:textDirection tbRlV` (measured: Word saving an .odt as .docx).
                 let direction = s.cell.get("direction").filter(|d| !d.is_empty() && d.chars().all(|c| c.is_ascii_alphanumeric())).map(String::as_str).or((s.cell.get("writing-mode").map(String::as_str) == Some("tb-rl")).then_some("tbRlV"));
                 if let Some(d) = direction {
@@ -2833,12 +3334,144 @@ fn table<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String) {
         }
         out.push_str("</w:tr>");
     }
-    rows(node, ctx, &cols, &mut vspan, false, out);
+    rows(node, ctx, &cols, &mut vspan, false, table_cant_split, out);
     out.push_str("</w:tbl>");
+    if !ctx.in_table_format_change
+        && let Some(cid) = attr(node, "table-format-change")
+        && let Some((author, date, before_tbl_node)) = ctx.table_format_changes.remove(cid)
+    {
+        let mut before_xml = String::new();
+        ctx.in_table_format_change = true;
+        table(before_tbl_node, ctx, &mut before_xml);
+        ctx.in_table_format_change = false;
+        let now_xml = out.split_off(tbl_start);
+        out.push_str(&inject_table_format_changes(&now_xml, &before_xml, &author, &date, &mut ctx.change_id));
+    }
     // Two tables one after the other would be one table in the .docx: a paragraph keeps them apart.
-    if node.next_siblings().skip(1).find(|n| n.is_element()).is_some_and(|n| is(n, "table")) {
+    if !ctx.in_table_format_change && node.next_siblings().skip(1).find(|n| n.is_element()).is_some_and(|n| is(n, "table")) {
         out.push_str("<w:p/>");
     }
+}
+
+/// Inject `<w:tblPrChange>`, `<w:tblGridChange>`, `<w:trPrChange>`, and `<w:tcPrChange>` into `now_tbl_xml`
+/// using the rendered `<w:tbl>` of `<ibis:before-table>` (`#249` ODF-T5).
+fn inject_table_format_changes(now_tbl_xml: &str, before_tbl_xml: &str, author: &str, date: &str, change_id: &mut u32) -> String {
+    let wrap = |s: &str| format!(r#"<w:body {DOC_NS}>{s}</w:body>"#);
+    let now_wrapped = wrap(now_tbl_xml);
+    let before_wrapped = wrap(before_tbl_xml);
+    let (Some(now_doc), Some(before_doc)) = (crate::parse_lenient(&now_wrapped, false), crate::parse_lenient(&before_wrapped, false)) else {
+        return now_tbl_xml.to_string();
+    };
+    let prefix_len = now_wrapped.len() - now_tbl_xml.len() - "</w:body>".len();
+    fn child_el<'a, 'b>(n: Node<'a, 'b>, name: &str) -> Option<Node<'a, 'b>> {
+        n.children().find(|c| c.is_element() && c.tag_name().name() == name)
+    }
+    let after_open_tag = |n: Node| -> Option<usize> {
+        let s = &now_wrapped[n.range()];
+        let gt = s.find('>')?;
+        (!s[..gt].ends_with('/')).then_some(n.range().start + gt + 1 - prefix_len)
+    };
+    let Some(now_tbl) = child_el(now_doc.root_element(), "tbl") else { return now_tbl_xml.to_string() };
+    let Some(before_tbl) = child_el(before_doc.root_element(), "tbl") else { return now_tbl_xml.to_string() };
+
+    let mut inserts: Vec<(usize, String)> = Vec::new();
+    let author_esc = esc(author);
+    let date_esc = esc(date);
+
+    // 1. `<w:tblPrChange>` inside `<w:tblPr>` (always emitted so `author`/`date` are preserved even if only grid/row/cell changed).
+    if let (Some(now_pr), Some(before_pr)) = (child_el(now_tbl, "tblPr"), child_el(before_tbl, "tblPr"))
+        && let Some(pos) = now_wrapped[now_pr.range()].rfind("</w:tblPr>")
+    {
+        *change_id += 1;
+        let at = now_pr.range().start + pos - prefix_len;
+        let inner = &before_wrapped[before_pr.range()];
+        inserts.push((at, format!(r#"<w:tblPrChange w:id="{}" w:author="{author_esc}" w:date="{date_esc}">{inner}</w:tblPrChange>"#, *change_id)));
+    }
+    // 2. `<w:tblGridChange>` inside `<w:tblGrid>` when column widths changed.
+    if let (Some(now_grid), Some(before_grid)) = (child_el(now_tbl, "tblGrid"), child_el(before_tbl, "tblGrid"))
+        && now_wrapped[now_grid.range()] != before_wrapped[before_grid.range()]
+        && let Some(pos) = now_wrapped[now_grid.range()].rfind("</w:tblGrid>")
+    {
+        *change_id += 1;
+        let at = now_grid.range().start + pos - prefix_len;
+        let inner = &before_wrapped[before_grid.range()];
+        inserts.push((at, format!(r#"<w:tblGridChange w:id="{}">{inner}</w:tblGridChange>"#, *change_id)));
+    }
+    // 3. Per-row `<w:trPrChange>` and per-cell `<w:tcPrChange>` when row/cell properties differ (including added/removed `trPr`/`tcPr`).
+    let now_rows = now_tbl.children().filter(|c| c.is_element() && c.tag_name().name() == "tr");
+    let before_rows = before_tbl.children().filter(|c| c.is_element() && c.tag_name().name() == "tr");
+    for (nr, br) in now_rows.zip(before_rows) {
+        match (child_el(nr, "trPr"), child_el(br, "trPr")) {
+            (Some(npr), Some(bpr)) if now_wrapped[npr.range()] != before_wrapped[bpr.range()] => {
+                if let Some(pos) = now_wrapped[npr.range()].rfind("</w:trPr>") {
+                    *change_id += 1;
+                    let at = npr.range().start + pos - prefix_len;
+                    let inner = &before_wrapped[bpr.range()];
+                    inserts.push((at, format!(r#"<w:trPrChange w:id="{}" w:author="{author_esc}" w:date="{date_esc}">{inner}</w:trPrChange>"#, *change_id)));
+                }
+            }
+            (Some(npr), None) => {
+                if let Some(pos) = now_wrapped[npr.range()].rfind("</w:trPr>") {
+                    *change_id += 1;
+                    let at = npr.range().start + pos - prefix_len;
+                    inserts.push((at, format!(r#"<w:trPrChange w:id="{}" w:author="{author_esc}" w:date="{date_esc}"><w:trPr/></w:trPrChange>"#, *change_id)));
+                }
+            }
+            (None, Some(bpr)) => {
+                if let Some(at) = after_open_tag(nr) {
+                    *change_id += 1;
+                    let inner = &before_wrapped[bpr.range()];
+                    inserts.push((at, format!(r#"<w:trPr><w:trPrChange w:id="{}" w:author="{author_esc}" w:date="{date_esc}">{inner}</w:trPrChange></w:trPr>"#, *change_id)));
+                }
+            }
+            _ => {}
+        }
+        let now_cells = nr.children().filter(|c| c.is_element() && c.tag_name().name() == "tc");
+        let before_cells = br.children().filter(|c| c.is_element() && c.tag_name().name() == "tc");
+        for (nc, bc) in now_cells.zip(before_cells) {
+            match (child_el(nc, "tcPr"), child_el(bc, "tcPr")) {
+                (Some(ncpr), Some(bcpr)) if now_wrapped[ncpr.range()] != before_wrapped[bcpr.range()] => {
+                    if let Some(pos) = now_wrapped[ncpr.range()].rfind("</w:tcPr>") {
+                        *change_id += 1;
+                        let at = ncpr.range().start + pos - prefix_len;
+                        let inner = &before_wrapped[bcpr.range()];
+                        inserts.push((at, format!(r#"<w:tcPrChange w:id="{}" w:author="{author_esc}" w:date="{date_esc}">{inner}</w:tcPrChange>"#, *change_id)));
+                    }
+                }
+                (Some(ncpr), None) => {
+                    if let Some(pos) = now_wrapped[ncpr.range()].rfind("</w:tcPr>") {
+                        *change_id += 1;
+                        let at = ncpr.range().start + pos - prefix_len;
+                        inserts.push((at, format!(r#"<w:tcPrChange w:id="{}" w:author="{author_esc}" w:date="{date_esc}"><w:tcPr/></w:tcPrChange>"#, *change_id)));
+                    }
+                }
+                (None, Some(bcpr)) => {
+                    if let Some(at) = after_open_tag(nc) {
+                        *change_id += 1;
+                        let inner = &before_wrapped[bcpr.range()];
+                        inserts.push((at, format!(r#"<w:tcPr><w:tcPrChange w:id="{}" w:author="{author_esc}" w:date="{date_esc}">{inner}</w:tcPrChange></w:tcPr>"#, *change_id)));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    inserts.sort_by_key(|(at, _)| *at);
+    let extra: usize = inserts.iter().map(|(_, s)| s.len()).sum();
+    // limit-ok: `now_tbl_xml` and `inserts` are slices/fragments of already-parsed bounded ODT XML (and each `table-format-change` id is consumed once).
+    let mut out = String::with_capacity(now_tbl_xml.len().saturating_add(extra));
+    let mut cursor = 0usize;
+    for (at, xml) in inserts {
+        if at <= now_tbl_xml.len() && now_tbl_xml.is_char_boundary(at) {
+            if at > cursor {
+                out.push_str(&now_tbl_xml[cursor..at]);
+                cursor = at;
+            }
+            out.push_str(&xml);
+        }
+    }
+    out.push_str(&now_tbl_xml[cursor..]);
+    out
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -2853,6 +3486,8 @@ struct Page {
     right: i64,
     header_distance: i64,
     footer_distance: i64,
+    gutter: i64,
+    first_page: Option<u32>,
     grid: Option<(&'static str, i64, i64)>,
     /// `w:pgNumType` format of the page numbers (`style:num-format` of the page layout), none for the plain 1, 2, 3.
     num_fmt: Option<&'static str>,
@@ -2873,9 +3508,181 @@ struct Page {
     background: Option<String>,
 }
 
+fn default_page() -> Page {
+    Page {
+        width: 11906,
+        height: 16838,
+        landscape: false,
+        top: 1440,
+        bottom: 1440,
+        left: 1440,
+        right: 1440,
+        header_distance: 720,
+        footer_distance: 720,
+        gutter: 0,
+        first_page: None,
+        grid: None,
+        num_fmt: None,
+        cols: None,
+        vertical: false,
+        lines: None,
+        borders: String::new(),
+        v_align: None,
+        num_fmt_exact: None,
+        chapter: None,
+        background: None,
+    }
+}
+
+/// Populate `page` from a `<style:page-layout>` (or `<ibis:before-page>`) node containing `<style:page-layout-properties>`.
+fn read_page_layout(l: Node, page: &mut Page) {
+    let p = props_of(l, "page-layout-properties");
+    let tw = |k: &str| p.get(k).and_then(|v| twips(v));
+    page.width = tw("page-width").unwrap_or(page.width);
+    page.height = tw("page-height").unwrap_or(page.height);
+    page.landscape = p.get("print-orientation").map(String::as_str) == Some("landscape");
+    page.background = p.get("background-color").and_then(|c| c.strip_prefix('#')).filter(|c| c.len() == 6 && c.chars().all(|c| c.is_ascii_hexdigit())).map(str::to_ascii_uppercase);
+    page.vertical = p.get("writing-mode").map(String::as_str) == Some("tb-rl");
+    // A negative `fo:margin-top` / `fo:margin-bottom` (Word writes a docx's negative, "exact" margin so) is not a valid
+    // length for a margin: Word reads it as its default margin, 3.5 cm (1985 twips) at the top and 3.0 cm (1701) at the
+    // bottom, and the header and the footer at 720 (measured: margin-top -1.5, -0.709, -0.4, -0.2 and -0.05 in all give
+    // `w:pgMar w:top="1985" w:header="720"`; margin-bottom -1.5, -0.709 and -0.1 in give `w:bottom="1701"`; 0 gives 0).
+    let (mut top, mut bottom) = (tw("margin-top").unwrap_or(0), tw("margin-bottom").unwrap_or(0));
+    let (negative_top, negative_bottom) = (top < 0, bottom < 0);
+    if negative_top {
+        top = 1985;
+    }
+    if negative_bottom {
+        bottom = 1701;
+    }
+    page.left = tw("margin-left").unwrap_or(page.left);
+    page.right = tw("margin-right").unwrap_or(page.right);
+    page.top = top;
+    page.bottom = bottom;
+    page.header_distance = if negative_top { 720 } else { top };
+    page.footer_distance = if negative_bottom { 720 } else { bottom };
+    if let Some(c) = l.children().find(|c| is(*c, "page-layout-properties")).and_then(|pp| pp.children().find(|c| is(*c, "columns"))) {
+        let count = attr(c, "column-count").and_then(|v| v.parse::<usize>().ok()).unwrap_or(1);
+        if count > 1 {
+            let sep = if c.children().any(|x| is(x, "column-sep")) { r#" w:sep="1""# } else { "" };
+            let listed: Vec<Node> = c.children().filter(|x| is(*x, "column")).collect();
+            let body_width = (page.width - page.left - page.right).max(1);
+            if listed.len() == count && count > 0 {
+                // Columns of their own widths: the relative width (`n*`) includes the column's padding.
+                let rel = |x: &Node| attr(*x, "rel-width").and_then(|v| v.trim_end_matches('*').parse::<f64>().ok()).unwrap_or(1.0);
+                let total: f64 = listed.iter().map(rel).sum::<f64>().max(1.0);
+                let pad = |x: &Node, k: &str| attr(*x, k).and_then(twips).unwrap_or(0);
+                let mut cols = String::new();
+                for (i, x) in listed.iter().enumerate() {
+                    let share = (body_width as f64 * rel(x) / total).round() as i64;
+                    let width = (share - pad(x, "start-indent") - pad(x, "end-indent")).max(1);
+                    let space = pad(x, "end-indent") + listed.get(i + 1).map_or(0, |n| pad(n, "start-indent"));
+                    cols.push_str(&format!(r#"<w:col w:w="{width}" w:space="{space}"/>"#));
+                }
+                page.cols = Some(format!(r#"<w:cols w:num="{count}"{sep} w:equalWidth="0">{cols}</w:cols>"#));
+            } else {
+                let gap = attr(c, "column-gap").and_then(twips).unwrap_or(720);
+                page.cols = Some(format!(r#"<w:cols w:num="{count}" w:space="{gap}"{sep}/>"#));
+            }
+        }
+    }
+    let hf = |tag: &str| l.children().find(|c| is(*c, tag)).map(|h| props_of(h, "header-footer-properties"));
+    // A page layout without `style:header-style` (or `style:footer-style`) has Word's default header (footer) distance, 720
+    // twips, and the margin stays the body's own (measured with -SaveAs todocx: a layout with margin-top 0.7875in and neither
+    // style gives `w:top="1134" w:header="720"`; one with margin-top 0.5in, header-style min-height 0.0909in gives
+    // `w:top="851" w:header="720"`).
+    if hf("header-style").is_none() {
+        page.header_distance = 720;
+    }
+    if hf("footer-style").is_none() {
+        page.footer_distance = 720;
+    }
+    // Word writes the page's top and bottom margins as the distance of the header and of the footer from the page edge
+    // (`fo:margin-top`, `fo:margin-bottom`), and the rest of them as the height of the header and of the footer
+    // (`fo:min-height`, plus the gap `fo:margin-bottom` of the header and `fo:margin-top` of the footer), whether or not the
+    // master page has a header or a footer: Word reads them back as the margins (its PDF of the file shows it).
+    if let Some(h) = hf("header-style") {
+        let min = h.get("min-height").and_then(|v| twips(v)).unwrap_or(0);
+        let gap = h.get("margin-bottom").and_then(|v| twips(v)).unwrap_or(0);
+        page.top = top + min + gap;
+    }
+    if let Some(f) = hf("footer-style") {
+        let min = f.get("min-height").and_then(|v| twips(v)).unwrap_or(0);
+        let gap = f.get("margin-top").and_then(|v| twips(v)).unwrap_or(0);
+        page.bottom = bottom + min + gap;
+    }
+    // Exact distances / gutter / line-numbers carried on `<ibis:before-page>` (`#249` ODF-T5).
+    if let Some(h) = tw("header-dist") {
+        page.header_distance = h;
+    }
+    if let Some(f) = tw("footer-dist") {
+        page.footer_distance = f;
+    }
+    if let Some(g) = tw("gutter") {
+        page.gutter = g;
+    }
+    if let Some(fp) = p.get("first-page").and_then(|v| v.parse::<u32>().ok()) {
+        page.first_page = Some(fp);
+    }
+    if let Some(ln) = p.get("line-numbers") {
+        let t: Vec<&str> = ln.split_whitespace().collect();
+        if let [cb, st, dist, rst] = t[..]
+            && let (Ok(count_by), Ok(start), Ok(distance)) = (cb.parse::<u32>(), st.parse::<u32>(), dist.parse::<i64>())
+            && matches!(rst, "newPage" | "newSection" | "continuous")
+        {
+            page.lines = Some(format!(r#"<w:lnNumType w:countBy="{}" w:start="{}" w:distance="{distance}" w:restart="{rst}"/>"#, count_by.max(1), start.saturating_sub(1)));
+        }
+    }
+    // The page numbers' format is `w:pgNumType w:fmt` of the section (measured with -SaveAs todocx: `- 1 -, - 2 -, - 3 -, ...` of 47
+    // layouts is `numberInDash`, `１, ２, ３, ...` is `decimalFullWidth`, `1` is no `w:pgNumType` format).
+    if let Some(f) = p.get("num-format") {
+        page.num_fmt = if f.trim_start().starts_with('-') && f.contains('1') { Some("numberInDash") } else { Some(num_fmt(f)).filter(|n| *n != "decimal") };
+    }
+    // The page's borders (whose distance is from the text with `ibis:page-borders-from`), where the body sits, and the page numbers' format exactly and chapter number.
+    let b = borders(&p, "pgBorders");
+    page.borders = if p.get("page-borders-from").map(String::as_str) == Some("text") { b.replacen("<w:pgBorders>", r#"<w:pgBorders w:offsetFrom="text">"#, 1) } else { b };
+    page.v_align = p.get("v-align").filter(|v| matches!(v.as_str(), "center" | "bottom" | "both")).cloned();
+    page.num_fmt_exact = p.get("page-number-format").filter(|v| !v.is_empty() && v.chars().all(|c| c.is_ascii_alphanumeric())).cloned();
+    page.chapter = p.get("page-chapter").and_then(|v| v.split_once(' ')).filter(|(l, sep)| l.parse::<u32>().is_ok() && sep.chars().all(|c| c.is_ascii_alphabetic())).map(|(l, sep)| (l.to_string(), sep.to_string()));
+    // The layout grid: lines (`line`) or lines and characters (`both`), the lines' pitch the page's height inside the page
+    // layout's own margins (`fo:margin-top`, `fo:margin-bottom`; the header and the footer are inside them, ODF 1.3 20.219
+    // `style:layout-grid-lines`: the number of lines per page) over the number of lines. Word reads the file so: the pitch of a
+    // docx whose body is 38.77 lines of 18 pt is stored as 38 lines and comes back as 756.9 pt / 38 = 19.9 pt.
+    if let Some(lines) = p.get("layout-grid-lines").and_then(|v| v.parse::<i64>().ok()).filter(|n| *n > 0) {
+        let kind = match p.get("layout-grid-mode").map(String::as_str) {
+            Some("line") => Some("lines"),
+            Some("both") => Some("linesAndChars"),
+            _ => None,
+        };
+        if let Some(kind) = kind {
+            let height = page.height - top - bottom;
+            let char_space = if kind == "linesAndChars" {
+                p.get("layout-grid-base-width").and_then(|v| twips_f(v)).map(|t| (t * 635.0 + 1e-6).trunc() as i64).unwrap_or(0)
+            } else {
+                0
+            };
+            page.grid = Some((kind, height / lines, char_space));
+        }
+    }
+    // The grid exactly as the document had it (`ibis:doc-grid` "type pitch charSpace", the numbers of `w:docGrid`): ODF's lines per page cannot say the pitch to the twip.
+    if let Some(g) = p.get("doc-grid") {
+        let t: Vec<&str> = g.split_whitespace().collect();
+        if let [kind, pitch, cs] = t[..] {
+            let kind = match kind {
+                "lines" => "lines",
+                "linesAndChars" => "linesAndChars",
+                _ => "snapToChars",
+            };
+            if let (Ok(pitch), Ok(cs)) = (pitch.parse::<i64>(), cs.parse::<i64>()) {
+                page.grid = Some((kind, pitch, cs));
+            }
+        }
+    }
+}
+
 /// The page of a master page (the first one when `master_name` is none or unknown), and the master page's header and footer.
 fn read_page<'a>(styles_doc: Option<&'a Document<'a>>, master_name: Option<&str>) -> (Page, Option<Node<'a, 'a>>, Option<Node<'a, 'a>>) {
-    let mut page = Page { width: 11906, height: 16838, landscape: false, top: 1440, bottom: 1440, left: 1440, right: 1440, header_distance: 720, footer_distance: 720, grid: None, num_fmt: None, cols: None, vertical: false, lines: None, borders: String::new(), v_align: None, num_fmt_exact: None, chapter: None, background: None };
+    let mut page = default_page();
     let (mut header_node, mut footer_node): (Option<Node>, Option<Node>) = (None, None);
     if let Some(sd) = styles_doc {
         if let Some(n) = sd.descendants().find(|n| is(*n, "linenumbering-configuration")).filter(|n| attr(*n, "number-lines") != Some("false")) {
@@ -2895,137 +3702,56 @@ fn read_page<'a>(styles_doc: Option<&'a Document<'a>>, master_name: Option<&str>
             footer_node = m.children().find(|c| is(*c, "footer"));
             let layout = attr(m, "page-layout-name").and_then(|ln| sd.descendants().find(|n| is(*n, "page-layout") && attr(*n, "name") == Some(ln)));
             if let Some(l) = layout {
-                let p = props_of(l, "page-layout-properties");
-                let tw = |k: &str| p.get(k).and_then(|v| twips(v));
-                page.width = tw("page-width").unwrap_or(page.width);
-                page.height = tw("page-height").unwrap_or(page.height);
-                page.landscape = p.get("print-orientation").map(String::as_str) == Some("landscape");
-                page.background = p.get("background-color").and_then(|c| c.strip_prefix('#')).filter(|c| c.len() == 6 && c.chars().all(|c| c.is_ascii_hexdigit())).map(str::to_ascii_uppercase);
-                page.vertical = p.get("writing-mode").map(String::as_str) == Some("tb-rl");
-                // A negative `fo:margin-top` / `fo:margin-bottom` (Word writes a docx's negative, "exact" margin so) is not a valid
-                // length for a margin: Word reads it as its default margin, 3.5 cm (1985 twips) at the top and 3.0 cm (1701) at the
-                // bottom, and the header and the footer at 720 (measured: margin-top -1.5, -0.709, -0.4, -0.2 and -0.05 in all give
-                // `w:pgMar w:top="1985" w:header="720"`; margin-bottom -1.5, -0.709 and -0.1 in give `w:bottom="1701"`; 0 gives 0).
-                let (mut top, mut bottom) = (tw("margin-top").unwrap_or(0), tw("margin-bottom").unwrap_or(0));
-                let (negative_top, negative_bottom) = (top < 0, bottom < 0);
-                if negative_top {
-                    top = 1985;
-                }
-                if negative_bottom {
-                    bottom = 1701;
-                }
-                page.left = tw("margin-left").unwrap_or(page.left);
-                page.right = tw("margin-right").unwrap_or(page.right);
-                page.top = top;
-                page.bottom = bottom;
-                page.header_distance = if negative_top { 720 } else { top };
-                page.footer_distance = if negative_bottom { 720 } else { bottom };
-                if let Some(c) = l.children().find(|c| is(*c, "page-layout-properties")).and_then(|pp| pp.children().find(|c| is(*c, "columns"))) {
-                    let count = attr(c, "column-count").and_then(|v| v.parse::<usize>().ok()).unwrap_or(1);
-                    if count > 1 {
-                        let sep = if c.children().any(|x| is(x, "column-sep")) { r#" w:sep="1""# } else { "" };
-                        let listed: Vec<Node> = c.children().filter(|x| is(*x, "column")).collect();
-                        let body_width = (page.width - page.left - page.right).max(1);
-                        if listed.len() == count && count > 0 {
-                            // Columns of their own widths: the relative width (`n*`) includes the column's padding.
-                            let rel = |x: &Node| attr(*x, "rel-width").and_then(|v| v.trim_end_matches('*').parse::<f64>().ok()).unwrap_or(1.0);
-                            let total: f64 = listed.iter().map(rel).sum::<f64>().max(1.0);
-                            let pad = |x: &Node, k: &str| attr(*x, k).and_then(twips).unwrap_or(0);
-                            let mut cols = String::new();
-                            for (i, x) in listed.iter().enumerate() {
-                                let share = (body_width as f64 * rel(x) / total).round() as i64;
-                                let width = (share - pad(x, "start-indent") - pad(x, "end-indent")).max(1);
-                                let space = pad(x, "end-indent") + listed.get(i + 1).map_or(0, |n| pad(n, "start-indent"));
-                                cols.push_str(&format!(r#"<w:col w:w="{width}" w:space="{space}"/>"#));
-                            }
-                            page.cols = Some(format!(r#"<w:cols w:num="{count}"{sep} w:equalWidth="0">{cols}</w:cols>"#));
-                        } else {
-                            let gap = attr(c, "column-gap").and_then(twips).unwrap_or(720);
-                            page.cols = Some(format!(r#"<w:cols w:num="{count}" w:space="{gap}"{sep}/>"#));
-                        }
-                    }
-                }
-                let hf = |tag: &str| l.children().find(|c| is(*c, tag)).map(|h| props_of(h, "header-footer-properties"));
-                // A page layout without `style:header-style` (or `style:footer-style`) has Word's default header (footer) distance, 720
-                // twips, and the margin stays the body's own (measured with -SaveAs todocx: a layout with margin-top 0.7875in and neither
-                // style gives `w:top="1134" w:header="720"`; one with margin-top 0.5in, header-style min-height 0.0909in gives
-                // `w:top="851" w:header="720"`).
-                if hf("header-style").is_none() {
-                    page.header_distance = 720;
-                }
-                if hf("footer-style").is_none() {
-                    page.footer_distance = 720;
-                }
-                // Word writes the page's top and bottom margins as the distance of the header and of the footer from the page edge
-                // (`fo:margin-top`, `fo:margin-bottom`), and the rest of them as the height of the header and of the footer
-                // (`fo:min-height`, plus the gap `fo:margin-bottom` of the header and `fo:margin-top` of the footer), whether or not the
-                // master page has a header or a footer: Word reads them back as the margins (its PDF of the file shows it).
-                if let Some(h) = hf("header-style") {
-                    let min = h.get("min-height").and_then(|v| twips(v)).unwrap_or(0);
-                    let gap = h.get("margin-bottom").and_then(|v| twips(v)).unwrap_or(0);
-                    page.top = top + min + gap;
-                }
-                if let Some(f) = hf("footer-style") {
-                    let min = f.get("min-height").and_then(|v| twips(v)).unwrap_or(0);
-                    let gap = f.get("margin-top").and_then(|v| twips(v)).unwrap_or(0);
-                    page.bottom = bottom + min + gap;
-                }
-                // The page numbers' format is `w:pgNumType w:fmt` of the section (measured with -SaveAs todocx: `- 1 -, - 2 -, - 3 -, ...` of 47
-                // layouts is `numberInDash`, `１, ２, ３, ...` is `decimalFullWidth`, `1` is no `w:pgNumType` format).
-                if let Some(f) = p.get("num-format") {
-                    page.num_fmt = if f.trim_start().starts_with('-') && f.contains('1') { Some("numberInDash") } else { Some(num_fmt(f)).filter(|n| *n != "decimal") };
-                }
-                // The page's borders (whose distance is from the text with `ibis:page-borders-from`), where the body sits, and the page numbers' format exactly and chapter number.
-                let b = borders(&p, "pgBorders");
-                page.borders = if p.get("page-borders-from").map(String::as_str) == Some("text") { b.replacen("<w:pgBorders>", r#"<w:pgBorders w:offsetFrom="text">"#, 1) } else { b };
-                page.v_align = p.get("v-align").filter(|v| matches!(v.as_str(), "center" | "bottom" | "both")).cloned();
-                page.num_fmt_exact = p.get("page-number-format").filter(|v| !v.is_empty() && v.chars().all(|c| c.is_ascii_alphanumeric())).cloned();
-                page.chapter = p.get("page-chapter").and_then(|v| v.split_once(' ')).filter(|(l, sep)| l.parse::<u32>().is_ok() && sep.chars().all(|c| c.is_ascii_alphabetic())).map(|(l, sep)| (l.to_string(), sep.to_string()));
-                // The layout grid: lines (`line`) or lines and characters (`both`), the lines' pitch the page's height inside the page
-                // layout's own margins (`fo:margin-top`, `fo:margin-bottom`; the header and the footer are inside them, ODF 1.3 20.219
-                // `style:layout-grid-lines`: the number of lines per page) over the number of lines. Word reads the file so: the pitch of a
-                // docx whose body is 38.77 lines of 18 pt is stored as 38 lines and comes back as 756.9 pt / 38 = 19.9 pt.
-                if let Some(lines) = p.get("layout-grid-lines").and_then(|v| v.parse::<i64>().ok()).filter(|n| *n > 0) {
-                    let kind = match p.get("layout-grid-mode").map(String::as_str) {
-                        Some("line") => Some("lines"),
-                        Some("both") => Some("linesAndChars"),
-                        _ => None,
-                    };
-                    if let Some(kind) = kind {
-                        let height = page.height - top - bottom;
-                        // `style:layout-grid-base-width` (`both` only) is the docx's `w:docGrid/@w:charSpace`, the character pitch Word adds to
-                        // every character. Word converts between the two with the length in EMU: base width (in) x 914400, truncated
-                        // toward zero. Measured by saving 28 odt files with base widths -0.005..0.1 in as .docx in Word and reading
-                        // `charSpace` back (0.0002 in -> 182 (182.88), 0.0044 -> 4023 (4023.36), 0.01 -> 9144, 0.1 -> 91440, -0.001 -> -914;
-                        // the same in two documents with different default font sizes). It agrees with what Word wrote for 30 docx
-                        // files: charSpace 4096 -> 0.0044 in, 4290 -> 0.0046, 6651 -> 0.0072, -4292 -> -0.0046 (cs / 914400 truncated to
-                        // 4 decimals).
-                        let char_space = if kind == "linesAndChars" {
-                            p.get("layout-grid-base-width").and_then(|v| twips_f(v)).map(|t| (t * 635.0 + 1e-6).trunc() as i64).unwrap_or(0)
-                        } else {
-                            0
-                        };
-                        page.grid = Some((kind, height / lines, char_space));
-                    }
-                }
-                // The grid exactly as the document had it (`ibis:doc-grid` "type pitch charSpace", the numbers of `w:docGrid`): ODF's lines per page cannot say the pitch to the twip.
-                if let Some(g) = p.get("doc-grid") {
-                    let t: Vec<&str> = g.split_whitespace().collect();
-                    if let [kind, pitch, cs] = t[..] {
-                        let kind = match kind {
-                            "lines" => "lines",
-                            "linesAndChars" => "linesAndChars",
-                            _ => "snapToChars",
-                        };
-                        if let (Ok(pitch), Ok(cs)) = (pitch.parse::<i64>(), cs.parse::<i64>()) {
-                            page.grid = Some((kind, pitch, cs));
-                        }
-                    }
-                }
+                read_page_layout(l, &mut page);
             }
         }
     }
     (page, header_node, footer_node)
+}
+
+/// Shared inner XML of `<w:sectPr>` for both live sections and `<w:sectPrChange><w:sectPr>...</w:sectPr></w:sectPrChange>`.
+fn page_sect_body(page: &Page, extra_right: i64, extra_left: i64, extra_cols: Option<&str>, start: Option<&str>, title_pg: bool) -> String {
+    let pg_num = {
+        let lines = page.lines.clone().unwrap_or_default();
+        let fmt = page.num_fmt_exact.as_deref().or(page.num_fmt).map(|f| format!(r#" w:fmt="{f}""#)).unwrap_or_default();
+        let start = start
+            .map(|n| format!(r#" w:start="{n}""#))
+            .or_else(|| page.first_page.map(|n| format!(r#" w:start="{n}""#)))
+            .unwrap_or_default();
+        let chapter = page.chapter.as_ref().map(|(l, sep)| format!(r#" w:chapStyle="{l}" w:chapSep="{sep}""#)).unwrap_or_default();
+        if fmt.is_empty() && start.is_empty() && chapter.is_empty() { lines } else { format!("{lines}<w:pgNumType{fmt}{start}{chapter}/>") }
+    };
+    let cols = extra_cols.map(str::to_string).or_else(|| page.cols.clone()).unwrap_or_default();
+    let v_align = page.v_align.as_ref().map(|v| format!(r#"<w:vAlign w:val="{v}"/>"#)).unwrap_or_default();
+    let title = if title_pg { "<w:titlePg/>" } else { "" };
+    let dir = if page.vertical { r#"<w:textDirection w:val="tbRl"/>"# } else { "" };
+    let grid = page
+        .grid
+        .map(|(kind, pitch, cs)| {
+            let cs = if cs != 0 { format!(r#" w:charSpace="{cs}""#) } else { String::new() };
+            format!(r#"<w:docGrid w:type="{kind}" w:linePitch="{pitch}"{cs}/>"#)
+        })
+        .unwrap_or_default();
+    format!(
+        r#"<w:pgSz w:w="{}" w:h="{}"{}/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="{}"/>{}{}{}{}{}{}{}"#,
+        page.width,
+        page.height,
+        if page.landscape { r#" w:orient="landscape""# } else { "" },
+        page.top,
+        page.right + extra_right,
+        page.bottom,
+        page.left + extra_left,
+        page.header_distance,
+        page.footer_distance,
+        page.gutter,
+        page.borders,
+        pg_num,
+        cols,
+        v_align,
+        title,
+        dir,
+        grid
+    )
 }
 
 /// The master page that the style of a paragraph (or the style of a table) names, directly or through its parents.
@@ -3134,6 +3860,23 @@ fn body_blocks<'a>(parent: Node<'a, 'a>, ctx: &mut Ctx<'a>, out: &mut String, st
             body_blocks(child, ctx, out, st);
             continue;
         }
+        if name == "change" {
+            if !ctx.in_deletion
+                && let Some(id) = attr(child, "change-id")
+                && let Some((author, date, del_node)) = ctx.deletion_nodes.get(id).cloned()
+            {
+                if st.list.is_empty() {
+                    st.list.push((None, out.len(), None, None));
+                }
+                ctx.in_deletion = true;
+                emit_deleted_blocks(del_node, &author, &date, ctx, None, out);
+                ctx.in_deletion = false;
+                if let Some(last) = st.list.last_mut() {
+                    last.2 = None;
+                }
+            }
+            continue;
+        }
         if !matches!(name, "p" | "h" | "list" | "table") {
             continue;
         }
@@ -3207,12 +3950,14 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
     docs.push(&content);
     let styles = load_styles(&docs);
 
+    let (base_page, _, _) = read_page(styles_doc.as_ref(), None);
+    let default_body_width = (base_page.width - base_page.left - base_page.right).max(1);
     let mut ctx = Ctx {
         styles: &styles,
         archive: &archive,
         list_styles: HashMap::new(),
         list_nodes: HashMap::new(),
-        abstract_nums: Vec::new(),
+        abstract_defs: Vec::new(),
         nums: Vec::new(),
         last_num: HashMap::new(),
         links: Vec::new(),
@@ -3221,6 +3966,15 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         charts: Vec::new(),
         group_collect: None,
         changes: HashMap::new(),
+        deletion_nodes: HashMap::new(),
+        in_deletion: false,
+        segment: None,
+        para_format_changes: HashMap::new(),
+        table_format_changes: HashMap::new(),
+        in_table_format_change: false,
+        page_format_changes: HashMap::new(),
+        last_page_format_change: None,
+        default_body_width,
         change_id: 0,
         drawing_id: 0,
         group: None,
@@ -3266,7 +4020,53 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         } else {
             (1u8, text.join("\n"))
         };
-        ctx.changes.insert(id.to_string(), (code, field("creator"), field("date"), text));
+        let author = field("creator");
+        let date = field("date");
+        if is(kind, "format-change") {
+            if !ctx.para_format_changes.contains_key(id)
+                && let Some(bp) = kind.children().find(|c| is(*c, "before-para"))
+            {
+                let mut inner = String::new();
+                if let Some(st) = attr(bp, "style") {
+                    inner.push_str(&format!(r#"<w:pStyle w:val="{}"/>"#, esc(st)));
+                }
+                if attr(bp, "num-id").is_some() || attr(bp, "num-level").is_some() {
+                    let lvl = attr(bp, "num-level").and_then(|v| v.parse::<u32>().ok()).unwrap_or(0);
+                    let nid = attr(bp, "num-id").and_then(|v| v.parse::<u32>().ok()).unwrap_or(0);
+                    inner.push_str(&format!(r#"<w:numPr><w:ilvl w:val="{lvl}"/><w:numId w:val="{nid}"/></w:numPr>"#));
+                }
+                let para_props = props_of(bp, "paragraph-properties");
+                let para_tabs = read_tabs(bp);
+                let ml = para_props.get("margin-left").and_then(|v| twips(v)).unwrap_or(0);
+                inner.push_str(&ppr(&para_props, &para_tabs, false, ml));
+                ctx.para_format_changes.insert(id.to_string(), (author.clone(), date.clone(), inner));
+            }
+            if !ctx.table_format_changes.contains_key(id)
+                && let Some(bt) = kind.children().find(|c| is(*c, "before-table"))
+                && let Some(tbl_node) = bt.children().find(|c| is(*c, "table"))
+            {
+                ctx.table_format_changes.insert(id.to_string(), (author.clone(), date.clone(), tbl_node));
+            }
+            if let Some(bpg) = kind.children().find(|c| is(*c, "before-page")) {
+                let sec_idx = attr(bpg, "section").and_then(|v| v.parse::<usize>().ok()).unwrap_or(0);
+                let is_last = attr(bpg, "section-last") == Some("true");
+                if is_last {
+                    if ctx.last_page_format_change.is_none() {
+                        let mut before_page = default_page();
+                        read_page_layout(bpg, &mut before_page);
+                        ctx.last_page_format_change = Some((author.clone(), date.clone(), before_page));
+                    }
+                } else if !ctx.page_format_changes.contains_key(&sec_idx) {
+                    let mut before_page = default_page();
+                    read_page_layout(bpg, &mut before_page);
+                    ctx.page_format_changes.insert(sec_idx, (author.clone(), date.clone(), before_page));
+                }
+            }
+        }
+        if is(kind, "deletion") {
+            ctx.deletion_nodes.insert(id.to_string(), (author.clone(), date.clone(), kind));
+        }
+        ctx.changes.insert(id.to_string(), (code, author, date, text));
     }
 
     // The sections and their pages: one page layout, header and footer per master page in use.
@@ -3398,7 +4198,7 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         }
     });
     let standard = "<w:r><w:separator/></w:r>";
-    let sect_of = |k: usize| -> String {
+    let mut sect_of = |k: usize| -> String {
         let info = &infos[info_of[k]];
         let page = &info.page;
         let extra = sections.list[k].3.clone().unwrap_or_default();
@@ -3425,36 +4225,31 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         if extra.continuous {
             sect.push_str(r#"<w:type w:val="continuous"/>"#);
         }
-        sect.push_str(&format!(
-            r#"<w:pgSz w:w="{}" w:h="{}"{}/><w:pgMar w:top="{}" w:right="{}" w:bottom="{}" w:left="{}" w:header="{}" w:footer="{}" w:gutter="0"/>{}{}{}{}{}{}{}</w:sectPr>"#,
-            page.width,
-            page.height,
-            if page.landscape { r#" w:orient="landscape""# } else { "" },
-            page.top,
-            page.right + extra.right,
-            page.bottom,
-            page.left + extra.left,
-            page.header_distance,
-            page.footer_distance,
-            page.borders,
-            {
-                let lines = page.lines.clone().unwrap_or_default();
-                let fmt = page.num_fmt_exact.as_deref().or(page.num_fmt).map(|f| format!(r#" w:fmt="{f}""#)).unwrap_or_default();
-                let start = sections.starts.get(&sections.list[k].1).map(|n| format!(r#" w:start="{n}""#)).unwrap_or_default();
-                let chapter = page.chapter.as_ref().map(|(l, sep)| format!(r#" w:chapStyle="{l}" w:chapSep="{sep}""#)).unwrap_or_default();
-                if fmt.is_empty() && start.is_empty() && chapter.is_empty() { lines } else { format!("{lines}<w:pgNumType{fmt}{start}{chapter}/>") }
-            },
-            extra.cols.clone().or_else(|| page.cols.clone()).unwrap_or_default(),
-            page.v_align.as_ref().map(|v| format!(r#"<w:vAlign w:val="{v}"/>"#)).unwrap_or_default(),
-            if info.header_first.is_some() || info.footer_first.is_some() { "<w:titlePg/>" } else { "" },
-            if page.vertical { r#"<w:textDirection w:val="tbRl"/>"# } else { "" },
-            page.grid
-                .map(|(kind, pitch, cs)| {
-                    let cs = if cs != 0 { format!(r#" w:charSpace="{cs}""#) } else { String::new() };
-                    format!(r#"<w:docGrid w:type="{kind}" w:linePitch="{pitch}"{cs}/>"#)
-                })
-                .unwrap_or_default()
+        sect.push_str(&page_sect_body(
+            page,
+            extra.right,
+            extra.left,
+            extra.cols.as_deref(),
+            sections.starts.get(&sections.list[k].1).map(String::as_str),
+            info.header_first.is_some() || info.footer_first.is_some(),
         ));
+        let is_last_section = k + 1 == sections.list.len();
+        let page_change = if is_last_section {
+            ctx.last_page_format_change.take().or_else(|| ctx.page_format_changes.remove(&k))
+        } else {
+            ctx.page_format_changes.remove(&k)
+        };
+        if let Some((author, date, before_page)) = page_change {
+            ctx.change_id += 1;
+            let before_inner = page_sect_body(&before_page, 0, 0, None, None, false);
+            sect.push_str(&format!(
+                r#"<w:sectPrChange w:id="{}" w:author="{}" w:date="{}"><w:sectPr>{before_inner}</w:sectPr></w:sectPrChange>"#,
+                ctx.change_id,
+                esc(&author),
+                esc(&date)
+            ));
+        }
+        sect.push_str("</w:sectPr>");
         sect
     };
     // A section ends with a section break in its last paragraph's properties (a table or a list at the end gets a paragraph of its own).
@@ -3464,7 +4259,9 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
             Some(start) => {
                 if body_xml[start..].starts_with("<w:p><w:pPr>") {
                     let close = start + body_xml[start..].find("</w:pPr>").unwrap_or(0);
-                    body_xml.insert_str(close, &sect);
+                    // Keep `<w:sectPr>` before `<w:pPrChange>` per OOXML `CT_PPr` child order.
+                    let at = body_xml[start..close].find("<w:pPrChange ").map(|p| start + p).unwrap_or(close);
+                    body_xml.insert_str(at, &sect);
                 } else {
                     body_xml.insert_str(start + "<w:p>".len(), &format!("<w:pPr>{sect}</w:pPr>"));
                 }
@@ -3477,9 +4274,8 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
     }
     let sect = sect_of(sections.list.len() - 1);
 
-    let ns = format!(r#"xmlns:w="{W_NS}" xmlns:r="{R_NS}" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml""#);
     let background = infos.first().and_then(|i| i.page.background.as_deref()).map(|c| format!(r#"<w:background w:color="{c}"/>"#)).unwrap_or_default();
-    let document_xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document {ns}>{background}<w:body>{body_xml}{sect}</w:body></w:document>"#);
+    let document_xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document {DOC_NS}>{background}<w:body>{body_xml}{sect}</w:body></w:document>"#);
 
     // Styles.
     let mut styles_xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="{W_NS}" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"><w:docDefaults>"#);
@@ -3600,21 +4396,28 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         numbering_rels.push_str(&format!(r#"<Relationship Id="rIdPB{k}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/{}"/>"#, esc(file)));
     }
 
-    for a in &ctx.abstract_nums {
-        numbering_xml.push_str(a);
+    for (id, (levels, link)) in ctx.abstract_defs.iter().enumerate() {
+        numbering_xml.push_str(&abstract_num(id, levels, link));
     }
-    for (i, (abs, restart)) in ctx.nums.iter().enumerate() {
-        numbering_xml.push_str(&format!(r#"<w:num w:numId="{}"><w:abstractNumId w:val="{abs}"/>"#, i + 1));
-        if *restart {
+    for (i, inst) in ctx.nums.iter().enumerate() {
+        numbering_xml.push_str(&format!(r#"<w:num w:numId="{}"><w:abstractNumId w:val="{}"/>"#, i + 1, inst.abstract_id));
+        if inst.restart {
+            let level_starts = ctx.abstract_defs.get(inst.abstract_id).map(|(lvs, _)| lvs.as_slice()).unwrap_or(&[]);
             for l in 0..9 {
-                numbering_xml.push_str(&format!(r#"<w:lvlOverride w:ilvl="{l}"><w:startOverride w:val="1"/></w:lvlOverride>"#));
+                let default_start = level_starts.get(l).map_or(1, |lv| lv.start);
+                let val = inst.start_overrides.iter().find(|(lvl, _)| *lvl == l).map(|(_, v)| *v).unwrap_or(default_start);
+                numbering_xml.push_str(&format!(r#"<w:lvlOverride w:ilvl="{l}"><w:startOverride w:val="{val}"/></w:lvlOverride>"#));
+            }
+        } else {
+            for (l, val) in &inst.start_overrides {
+                numbering_xml.push_str(&format!(r#"<w:lvlOverride w:ilvl="{l}"><w:startOverride w:val="{val}"/></w:lvlOverride>"#));
             }
         }
         numbering_xml.push_str("</w:num>");
     }
     numbering_xml.push_str("</w:numbering>");
 
-    let part = |tag: &str, inner: &str| format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:{tag} {ns}>{inner}</w:{tag}>"#);
+    let part = |tag: &str, inner: &str| format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:{tag} {DOC_NS}>{inner}</w:{tag}>"#);
 
     // What the file keeps in the set `ibisOffice` of settings.xml (decision D1): the flags and numbers of the document's settings.
     let mut ibis_settings = String::new();
@@ -3918,7 +4721,14 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         }
         None => "",
     };
-    let settings_xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="{W_NS}" xmlns:r="{R_NS}" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml">{attached}{display_background}{even_odd}{ibis_settings}<w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="{compat_mode}"/></w:compat></w:settings>"#);
+    // The notes' separators, which Word takes only where the settings name them.
+    let named_separators: String = [("footnote", ctx.footnotes.is_empty()), ("endnote", ctx.endnotes.is_empty())]
+        .iter()
+        .zip(&separators)
+        .filter(|((_, no_notes), separator)| !no_notes || **separator != standard)
+        .map(|((class, _), _)| format!(r#"<w:{class}Pr><w:{class} w:id="-1"/><w:{class} w:id="0"/></w:{class}Pr>"#))
+        .collect();
+    let settings_xml = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="{W_NS}" xmlns:r="{R_NS}" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml">{attached}{display_background}{even_odd}{ibis_settings}{named_separators}<w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="{compat_mode}"/></w:compat></w:settings>"#);
     add("word/settings.xml", settings_xml.as_bytes())?;
     let part_rels = {
         let mut r = String::from(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">"#);
@@ -3969,8 +4779,10 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         ex.push_str("</w15:commentsEx>");
         add("word/commentsExtended.xml", ex.as_bytes())?;
     }
+    // (As Word writes them: the separator's line without the Normal style's spacing.)
+    const SINGLE: &str = r#"<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>"#;
     if !ctx.footnotes.is_empty() || separators[0] != standard {
-        let mut inner = format!(r#"<w:footnote w:type="separator" w:id="-1"><w:p>{}</w:p></w:footnote><w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>"#, separators[0]);
+        let mut inner = format!(r#"<w:footnote w:type="separator" w:id="-1"><w:p>{SINGLE}{}</w:p></w:footnote><w:footnote w:type="continuationSeparator" w:id="0"><w:p>{SINGLE}<w:r><w:continuationSeparator/></w:r></w:p></w:footnote>"#, separators[0]);
         for (i, f) in ctx.footnotes.iter().enumerate() {
             inner.push_str(&format!(r#"<w:footnote w:id="{}">{f}</w:footnote>"#, i + 1));
         }
@@ -3978,7 +4790,7 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         add("word/_rels/footnotes.xml.rels", part_rels.as_bytes())?;
     }
     if !ctx.endnotes.is_empty() || separators[1] != standard {
-        let mut inner = format!(r#"<w:endnote w:type="separator" w:id="-1"><w:p>{}</w:p></w:endnote><w:endnote w:type="continuationSeparator" w:id="0"><w:p><w:r><w:continuationSeparator/></w:r></w:p></w:endnote>"#, separators[1]);
+        let mut inner = format!(r#"<w:endnote w:type="separator" w:id="-1"><w:p>{SINGLE}{}</w:p></w:endnote><w:endnote w:type="continuationSeparator" w:id="0"><w:p>{SINGLE}<w:r><w:continuationSeparator/></w:r></w:p></w:endnote>"#, separators[1]);
         for (i, f) in ctx.endnotes.iter().enumerate() {
             inner.push_str(&format!(r#"<w:endnote w:id="{}">{f}</w:endnote>"#, i + 1));
         }
@@ -4030,4 +4842,25 @@ fn is_plain_rect_path(eg: Node) -> bool {
     let toks: Vec<&str> = path.split_whitespace().collect();
     let expect = ["M", "0", "0", "L", &w.to_string(), "0", &w.to_string(), &h.to_string(), "0", &h.to_string(), "Z", "N"];
     toks == expect
+}
+
+#[cfg(test)]
+mod by_script_tests {
+    /// A letter of a complex script is in a run that takes the complex formatting in WordprocessingML, the signs go with the letter before them, and other text has no mark.
+    #[test]
+    fn text_is_cut_where_its_script_changes() {
+        assert_eq!(super::by_script("abc, \u{5d0}\u{5d1}! \u{e01}\u{e34} 12 \u{3042}"), [("abc, ", ""), ("\u{5d0}\u{5d1}! ", "<w:rtl/>"), ("\u{e01}\u{e34} 12 ", "<w:cs/>"), ("\u{3042}", "")]);
+        assert_eq!(super::by_script("12 \u{627}"), [("12 \u{627}", "<w:rtl/>")]);
+        assert_eq!(super::by_script("12"), [("12", "")]);
+    }
+}
+
+#[cfg(test)]
+mod number_format_tests {
+    /// Kana numbers are the full-width ones they are written with (K0278).
+    #[test]
+    fn kana_numbers_are_full_width() {
+        assert_eq!(super::num_fmt("\u{30a2}, \u{30a4}, \u{30a6}, ..."), "aiueoFullWidth");
+        assert_eq!(super::num_fmt("\u{30a4}, \u{30ed}, \u{30cf}, ..."), "irohaFullWidth");
+    }
 }

@@ -35,6 +35,32 @@ pub(crate) fn attr_i64(node: Node, name: &str) -> Option<i64> {
     attr(node, name)?.trim().parse().ok()
 }
 
+/// A number of DrawingML as the Transitional form writes it: a percentage (`ST_Percentage`, `ST_PositiveFixedPercentage` ...) is in thousandths of a percent there
+/// (`90000`) and has a sign in the Strict form (`90%`, `-12.5%`; ISO/IEC 29500-1 22.9.2.9), which is 90000 here too. Not for a chart's own percentages (`c:gapWidth`),
+/// whose Transitional form is in whole percents.
+pub(crate) fn drawing_number(value: &str) -> Option<f64> {
+    let value = value.trim();
+    match value.strip_suffix('%') {
+        Some(percent) => percent.trim().parse::<f64>().ok().map(|p| p * 1000.0),
+        None => value.parse().ok(),
+    }
+    .filter(|n: &f64| n.is_finite())
+}
+
+/// `drawing_number` of a whole number.
+pub(crate) fn drawing_whole(value: &str) -> Option<i64> {
+    match value.trim().parse() {
+        Ok(n) => Some(n),
+        Err(_) if value.contains('%') => drawing_number(value).map(|n| n.round() as i64),
+        Err(_) => None,
+    }
+}
+
+/// `attr_i64` of a DrawingML attribute (`drawing_whole`).
+pub(crate) fn drawing_i64(node: Node, name: &str) -> Option<i64> {
+    drawing_whole(attr(node, name)?)
+}
+
 pub(crate) fn attr_bool(node: Node, name: &str) -> Option<bool> {
     match attr(node, name)? {
         "1" | "true" | "on" => Some(true),

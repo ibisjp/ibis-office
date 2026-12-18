@@ -12,16 +12,18 @@ use gpui_kit::*;
 use ibis_doc_model::{Command, Fill, MediaId, ShapeKind, TextBody};
 
 thread_local! {
-    /// The shapes of the last copy in a document, with the native bytes that went to the clipboard: 縦中横 (Word's, `w:eastAsianLayout`)
-    /// is not in those bytes, so a paste into a document that finds the same bytes takes it back from here. Pasted anywhere else
-    /// (a presentation, a workbook, another program) the text has none.
-    static TATE_SIDE: std::cell::RefCell<Option<(Vec<u8>, Vec<ibis_doc_model::Shape>)>> = const { std::cell::RefCell::new(None) };
+    /// The shapes of the last copy in a document, with the native bytes that went to the clipboard and the source document
+    /// (`(document_id, file_id)` — per-tab identity under K0214 rather than window `EntityId`):
+    /// Word-only details not carried by GVML (縦中横 `w:eastAsianLayout`, floating anchor & text wrap) are restored from here
+    /// when pasting into a document that finds the same bytes. Pasted anywhere else (a presentation, a workbook, another program)
+    /// they are ignored.
+    static TATE_SIDE: std::cell::RefCell<Option<(Vec<u8>, (u64, u64), Vec<ibis_doc_model::Shape>)>> = const { std::cell::RefCell::new(None) };
     /// Shapes Office's clipboard format cannot carry (a chart: its part and its references to the cells are not in GVML), kept with
     /// the stamp of what the copy put on the system clipboard (the picture, the text): pasted, in any document and on any screen,
     /// while the clipboard still holds that; anything copied since (here or in another program) ends it.
-    /// The editor copied in, too: a chart pasted in the same file is noted as a copy of its chart, for saving (`Source::note_chart_copy`).
-    /// A chart pasted in another file is saved from the part of the file it was copied from (`ForeignChart`, the file as saved at the copy).
-    static KEPT: std::cell::RefCell<Option<(u64, EntityId, Vec<ibis_doc_model::Shape>, Vec<(ibis_doc_model::ShapeId, ibis_formats::ForeignChart)>)>> = const { std::cell::RefCell::new(None) };
+    /// The source document (`(document_id, file_id)`), too: a chart pasted in the same file is noted as a copy of its chart, for saving (`Source::note_chart_copy`).
+    /// A chart pasted in another file (including another tab in the same window) is saved from the part of the file it was copied from (`ForeignChart`, the file as saved at the copy).
+    static KEPT: std::cell::RefCell<Option<(u64, (u64, u64), Vec<ibis_doc_model::Shape>, Vec<(ibis_doc_model::ShapeId, ibis_formats::ForeignChart)>)>> = const { std::cell::RefCell::new(None) };
 }
 
 /// The groups all of whose shapes are among `shapes` (outermost first; a group only partly copied gives its inner groups that are wholly).
@@ -61,6 +63,27 @@ fn table_text(table: &ibis_doc_model::Table) -> String {
 ")
 }
 
+/// When `shapes` is a single picture whose underlying media is a format GPUI's clipboard accepts directly,
+/// return that `Image` (shared by `copy_office_shapes` and `write_shapes_to_system_clipboard_only`).
+pub(crate) fn single_picture_clipboard_image(presentation: &ibis_doc_model::Presentation, shapes: &[ibis_doc_model::Shape]) -> Option<Image> {
+    let [one] = shapes else { return None };
+    let ShapeKind::Picture(pic) = &one.kind else { return None };
+    let m = presentation.media(pic.media)?;
+    let format = match m.format {
+        ibis_doc_model::MediaFormat::Png => ImageFormat::Png,
+        ibis_doc_model::MediaFormat::Jpeg => ImageFormat::Jpeg,
+        ibis_doc_model::MediaFormat::Gif => ImageFormat::Gif,
+        ibis_doc_model::MediaFormat::Bmp => ImageFormat::Bmp,
+        ibis_doc_model::MediaFormat::Svg => ImageFormat::Svg,
+        _ => return None,
+    };
+    // A CMYK JPEG goes as the RGB picture it is shown as: other programs, and the clipboard's own PNG of it, make plain colours of the inks (#450).
+    if let Some(png) = ibis_office_render::cmyk_jpeg::as_png(&m.data) {
+        return Some(Image::from_bytes(ImageFormat::Png, png));
+    }
+    Some(Image::from_bytes(format, m.data.to_vec()))
+}
+
 /// Gives the runs of `body` the 縦中横 the runs of `from` have (same paragraphs, same texts), or takes it away (`None`).
 fn carry_tate_chu_yoko(body: &mut TextBody, from: Option<&TextBody>) {
     for (i, p) in body.paragraphs.iter_mut().enumerate() {
@@ -72,10 +95,17 @@ fn carry_tate_chu_yoko(body: &mut TextBody, from: Option<&TextBody>) {
 }
 
 impl BaseEditor {
+    /// Per-document identity `(document_id, file_id)` used to tell same-document pastes apart from pastes into
+    /// another tab in the same window (K0214) or a newly opened file in the same tab.
+    fn clipboard_document_key(&self) -> (u64, u64) {
+        (self.active_document_id(), self.file_id)
+    }
+
     pub fn paste_office_shapes(&mut self, cx: &mut Context<Self>) -> bool {
         let now = Self::system_clipboard_stamp(cx);
+        let current_doc = self.clipboard_document_key();
         let local = KEPT.with(|k| k.borrow().clone()).filter(|(stamp, _, _, _)| *stamp == now);
-        let same_file = local.as_ref().is_some_and(|(_, editor, _, _)| *editor == cx.entity_id());
+        let same_file = local.as_ref().is_some_and(|(_, source_doc, _, _)| *source_doc == current_doc);
         let other_files: Vec<(ibis_doc_model::ShapeId, ibis_formats::ForeignChart)> = local.as_ref().filter(|_| !same_file).map(|l| l.3.clone()).unwrap_or_default();
         let mut own_kinds: Option<Vec<ShapeKind>> = None;
         let (bytes, foreign, mut shapes) = if let Some((stamp, _, kept, _)) = local {
@@ -135,10 +165,19 @@ impl BaseEditor {
                 }
             }
         };
-        // 縦中横 stays in the document it was copied in; anywhere else the text has none.
-        let side = TATE_SIDE.with(|t| t.borrow().clone()).filter(|(b, _)| self.presentation().flow.is_some() && *b == bytes);
+        // 縦中横 and Word floating anchor/wrap stay when pasting into a document; anywhere else they are omitted.
+        let side = TATE_SIDE.with(|t| t.borrow().clone()).filter(|(b, _, _)| self.presentation().flow.is_some() && *b == bytes);
+        let same_doc_side = side.as_ref().is_some_and(|(_, source_doc, _)| *source_doc == current_doc);
+        let has_groups = foreign.slides.first().is_some_and(|s| !s.groups.is_empty());
         for (i, shape) in shapes.iter_mut().enumerate() {
-            let from = side.as_ref().and_then(|(_, s)| s.get(i));
+            let from = side.as_ref().and_then(|(_, _, s)| s.get(i));
+            if !has_groups && let Some(from) = from {
+                shape.floating = from.floating.clone();
+                if same_doc_side && let Some(anchor) = &mut shape.floating {
+                    anchor.offset_x += crate::shape_items::PASTE_OFFSET;
+                    anchor.offset_y += crate::shape_items::PASTE_OFFSET;
+                }
+            }
             match &mut shape.kind {
                 ShapeKind::Auto(a) => {
                     if let Some(body) = &mut a.text {
@@ -151,6 +190,7 @@ impl BaseEditor {
         }
         let mut flow_shape_id = self.presentation().flow.as_ref().map(|doc| doc.new_shape_id());
         let mut new_ids = std::collections::HashMap::new();
+        let mut foreign_charts: Vec<(ibis_doc_model::ShapeId, ibis_formats::ForeignChart)> = Vec::new();
         for shape in &mut shapes {
             let original = shape.id;
             shape.id = if let Some(id) = flow_shape_id.as_mut() {
@@ -167,10 +207,8 @@ impl BaseEditor {
             {
                 source.note_chart_copy(original, shape.id);
             }
-            if let Some((_, chart)) = other_files.iter().find(|(id, _)| *id == original)
-                && let Some(source) = &self.source
-            {
-                source.note_foreign_chart(shape.id, chart.clone());
+            if let Some((_, chart)) = other_files.iter().find(|(id, _)| *id == original) {
+                foreign_charts.push((shape.id, chart.clone()));
             }
             match &mut shape.kind {
                 ShapeKind::Picture(p) => remap(&mut p.media),
@@ -195,13 +233,27 @@ impl BaseEditor {
                 shape.kind = kind;
             }
         } else if !same_file {
-            // A colour that follows the theme (`a:schemeClr` on the clipboard) is the theme's of the file pasted in, as its letters' theme font is (`read_gvml`): Office's
-            // paste keeps the reference (Use Destination Theme). Read, it was the clipboard's theme's (a blank presentation's accent 1, 156082).
+            // A colour or font that follows the theme (`a:schemeClr` / omitted `<a:latin>`/`<a:ea>` on the clipboard)
+            // adopts the destination file's theme (Use Destination Theme, matching Office). Directly specified
+            // colours and fonts (`ChartFontSource::Direct`) stay unchanged.
             let colors = self.presentation().theme_colors.clone();
-            if !colors.is_empty() {
-                for shape in &mut shapes {
+            let theme_fonts = self.presentation().effective_theme_fonts().cloned();
+            for shape in &mut shapes {
+                if !colors.is_empty() {
                     shape.retheme(&colors);
                 }
+                shape.retheme_fonts(theme_fonts.as_ref());
+            }
+            for (_, foreign) in &mut foreign_charts {
+                if !colors.is_empty() {
+                    foreign.chart.retheme(&colors);
+                }
+                foreign.chart.retheme_fonts(theme_fonts.as_ref());
+            }
+        }
+        if let Some(source) = &self.source {
+            for (id, foreign) in foreign_charts {
+                source.note_foreign_chart(id, foreign);
             }
         }
         // The groups among them, of the new ids (W4a: Office pastes a slide's group as a group; Word too, #367).
@@ -259,7 +311,7 @@ impl BaseEditor {
         if let Some(native) = &native
             && self.presentation().flow.is_some()
         {
-            TATE_SIDE.with(|t| *t.borrow_mut() = Some((native.clone(), shapes.to_vec())));
+            TATE_SIDE.with(|t| *t.borrow_mut() = Some((native.clone(), self.clipboard_document_key(), shapes.to_vec())));
         }
         // Without groups only: a group's shapes go to the clipboard in the group's order, not the selection's.
         let pictures = shapes.iter().any(|s| match &s.kind {
@@ -282,7 +334,12 @@ impl BaseEditor {
             .join("\n\n");
         let mut entries = Vec::new();
         #[cfg(headless_export)]
-        if let Some(image) = image_fallback(self.presentation(), shapes) {
+        if let Some(image) = image_fallback(self.presentation(), shapes, cx) {
+            entries.push(ClipboardEntry::Image(image));
+        }
+        if !entries.iter().any(|e| matches!(e, ClipboardEntry::Image(_)))
+            && let Some(image) = single_picture_clipboard_image(self.presentation(), shapes)
+        {
             entries.push(ClipboardEntry::Image(image));
         }
         if !text.is_empty() {
@@ -307,10 +364,11 @@ impl BaseEditor {
         } else {
             cx.write_to_clipboard(ClipboardItem { entries });
         }
-        match &native {
+        let paste_stamp = match &native {
             Some(native) => {
                 let _ = write(native, (!text.is_empty()).then_some(text.as_str()));
                 KEPT.with(|k| *k.borrow_mut() = None);
+                crate::paste_placement::stamp(native)
             }
             None => {
                 let stamp = Self::system_clipboard_stamp(cx);
@@ -322,9 +380,11 @@ impl BaseEditor {
                     shapes.iter().filter(|s| matches!(s.kind, ShapeKind::Chart(_))).filter_map(|s| Some((s.id, ibis_formats::ForeignChart { path: path.clone(), name: name.clone(), ..source.foreign_chart(self.presentation(), s.id)? }))).collect()
                 }
                 });
-                KEPT.with(|k| *k.borrow_mut() = Some((stamp, cx.entity_id(), shapes.to_vec(), charts)));
+                KEPT.with(|k| *k.borrow_mut() = Some((stamp, self.clipboard_document_key(), shapes.to_vec(), charts)));
+                crate::paste_placement::stamp(&stamp.to_le_bytes())
             }
-        }
+        };
+        crate::format::with_format!(self, note_copied_shapes(self, shapes, paste_stamp));
         // The shapes are what was copied last, on every screen (⌘V over a text being edited pastes them as shapes: `paste_edited_text`).
         self.stamp_shape_clipboard(cx);
         true

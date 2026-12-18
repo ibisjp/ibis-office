@@ -90,7 +90,7 @@ fn typed_chart_data() {
         .expect("a slide with a chart");
     s.page(page + 1);
     s.click_shape(shape);
-    s.menu("pptx.chart.data-quick");
+    s.menu("pptx.chart.data");
     s.update(|e, w, cx| e.open_chart_data(w, cx));
     let first = |s: &mut Scenario| -> Option<f64> {
         s.with(|e, _| match &e.presentation().slides[page].shapes[shape].kind {

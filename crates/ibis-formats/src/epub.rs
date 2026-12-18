@@ -10,7 +10,7 @@
 //! refused with messages the window translates; limits of the package (`MAX_PART`, `MAX_TOTAL`, `MAX_SPINE`, `MAX_NODES`). Test design:
 //! `tasks/doc/test-design/issue-376-epub.md`. The specification read: W3C EPUB 3.3 and EPUB Reading Systems 3.3.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -33,6 +33,8 @@ const MAX_NODES: u32 = 4_000_000;
 const MAX_DEPTH: usize = 1_000;
 /// The most pixels of a picture taken in (D7: 100 million, 400 MB as 32-bit pixels when drawn); a bigger one is left out, its alternative text kept.
 const MAX_PIXELS: u64 = 100_000_000;
+/// Maximum byte length accepted for the EPUB `mimetype` entry (shared by `is_epub` and `read_book`, #376 R02).
+const MAX_MIMETYPE: usize = 64;
 
 /// A WebP picture as PNG (a .docx holds no WebP), or `None` when it cannot be read or is larger than `MAX_PIXELS` (checked from its
 /// header before it is decoded).
@@ -56,7 +58,7 @@ pub const ENCRYPTED_ERROR: &str = "an encrypted (DRM-protected) EPUB";
 
 /// Whether `extension` (without the dot) is an EPUB's.
 pub fn is_extension(extension: &str) -> bool {
-    extension.eq_ignore_ascii_case("epub")
+    ibis_doc_model::document_types::is_epub(extension)
 }
 
 /// Whether `data` is an EPUB by its content, whatever its name (#376, D8): a ZIP whose `mimetype` says `application/epub+zip`. OCF puts it first and
@@ -66,66 +68,164 @@ pub fn is_epub(data: &[u8]) -> bool {
         return false;
     }
     data.get(30..58) == Some(b"mimetypeapplication/epub+zip")
-        || Archive::new(data).ok().and_then(|zip| zip.read_bounded("mimetype", 64).ok().flatten()).is_some_and(|m| m.trim_ascii() == b"application/epub+zip")
+        || Archive::new(data)
+            .ok()
+            .and_then(|zip| zip.read_bounded("mimetype", MAX_MIMETYPE).ok().flatten())
+            .is_some_and(|m| m.trim_ascii() == b"application/epub+zip")
 }
 
 pub fn open(data: &[u8]) -> Result<Opened, Error> {
-    // The editable source is DOCX, so Save As cannot overwrite the EPUB.
-    crate::open(to_docx(data)?)
-}
-
-pub fn to_docx(data: &[u8]) -> Result<Vec<u8>, Error> {
+    // The editable source is DOCX (from `open_markdown`'s blank DOCX base), so Save As cannot overwrite the EPUB.
+    // Returning `opened` directly avoids a redundant DOCX serialize + full re-parse cycle (#376 R06).
     let book = read_book(data)?;
     let mut opened = crate::markdown::open_markdown(book.markdown.into_bytes())?;
     apply_directions(&mut opened.presentation, &book.directions);
+    Ok(opened)
+}
+
+pub fn to_docx(data: &[u8]) -> Result<Vec<u8>, Error> {
+    let opened = open(data)?;
     opened.source.save(&opened.presentation, crate::SaveOptions::default())
 }
 
-/// The writing directions of the chapters: the bookmark at the start of each chapter, and whether it is vertical.
-type Directions = Vec<(String, bool)>;
+/// The layout direction of one chapter: its starting bookmark, whether it is vertical (`tbRl`), and whether its horizontal text is right-to-left (`w:bidi`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct ChapterDirection {
+    anchor: String,
+    vertical: bool,
+    bidi: bool,
+}
+
+type Directions = Vec<ChapterDirection>;
 
 struct Book {
     markdown: String,
     directions: Directions,
 }
 
+fn set_block_bidi(block: &mut ibis_doc_model::Block) {
+    let mut stack = vec![block];
+    while let Some(cur) = stack.pop() {
+        match cur {
+            ibis_doc_model::Block::Paragraph(p) => {
+                p.bidi = true;
+                p.direct.bidi = Some(true);
+            }
+            ibis_doc_model::Block::Table(t) => {
+                for row in &mut t.rows {
+                    for cell in &mut row.cells {
+                        for b in &mut cell.blocks {
+                            stack.push(b);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// The model the Markdown read, finished: the place of a chapter, a table or a block with an id (a paragraph of one zero-width space that holds its
 /// bookmark, as the Markdown has no bookmark without a paragraph) is the paragraph after it, its bookmark moved there, so that the book has no empty
 /// paragraph of its own; one before a table stays. Then a section for each run of chapters of one writing direction (the Markdown read has one
 /// direction for the whole document): the paragraph before the chapter that turns ends a section of the direction before, on its own page; the last
-/// run's direction is the document's.
+/// run's direction is the document's. Horizontal RTL chapters (`bidi == true`) mark their paragraphs with `w:bidi`. All passes run in O(N) (#376 R06).
 fn apply_directions(presentation: &mut ibis_doc_model::Presentation, directions: &Directions) {
     use ibis_doc_model::{Block, CellDirection, SectionBreak, SectionSetup};
     let Some(flow) = presentation.flow.as_mut() else { return };
     let doc = std::sync::Arc::make_mut(flow);
-    for i in (0..doc.body.len().saturating_sub(1)).rev() {
-        let is_place = matches!(&doc.body[i], Block::Paragraph(p) if !p.bookmarks.is_empty() && p.text() == "\u{200b}");
-        if is_place && matches!(doc.body[i + 1], Block::Paragraph(_)) {
-            // The paragraph after takes the place's id (the saving keeps the blocks by id: the first is the new document's own paragraph).
-            let Block::Paragraph(mut next) = doc.body.remove(i + 1) else { unreachable!() };
-            if let Block::Paragraph(place) = &mut doc.body[i] {
-                next.id = place.id;
-                next.bookmarks.splice(0..0, std::mem::take(&mut place.bookmarks));
+
+    // O(N) single-pass merge of zero-width-space bookmark placeholder paragraphs into the following paragraph.
+    let old_body = std::mem::take(&mut doc.body);
+    let mut merged: Vec<Block> = Vec::with_capacity(old_body.len());
+    let mut pending_places: Vec<ibis_doc_model::FlowParagraph> = Vec::new();
+    for block in old_body {
+        let is_place = matches!(&block, Block::Paragraph(p) if !p.bookmarks.is_empty() && p.text() == "\u{200b}");
+        if is_place {
+            if let Block::Paragraph(p) = block {
+                pending_places.push(p);
             }
-            doc.body[i] = Block::Paragraph(next);
-        }
-    }
-    let direction = |vertical: bool| if vertical { CellDirection::TbRl } else { CellDirection::LrTb };
-    let page = doc.page.clone();
-    let Some(first) = directions.first() else { return refresh_pages(presentation) };
-    let mut current = first.1;
-    for (anchor, vertical) in &directions[1..] {
-        if *vertical == current {
             continue;
         }
-        let Some(at) = doc.body.iter().position(|b| matches!(b, Block::Paragraph(p) if p.bookmarks.iter().any(|m| m == anchor))) else { continue };
+        if !pending_places.is_empty() {
+            match block {
+                Block::Paragraph(mut next) => {
+                    let first_id = pending_places[0].id;
+                    let mut marks = Vec::new();
+                    for mut place in pending_places.drain(..) {
+                        marks.append(&mut place.bookmarks);
+                    }
+                    next.id = first_id;
+                    next.bookmarks.splice(0..0, marks);
+                    merged.push(Block::Paragraph(next));
+                }
+                other => {
+                    let mut first = pending_places.remove(0);
+                    for mut extra in pending_places.drain(..) {
+                        first.bookmarks.append(&mut extra.bookmarks);
+                    }
+                    merged.push(Block::Paragraph(first));
+                    merged.push(other);
+                }
+            }
+        } else {
+            merged.push(block);
+        }
+    }
+    if !pending_places.is_empty() {
+        let mut first = pending_places.remove(0);
+        for mut extra in pending_places.drain(..) {
+            first.bookmarks.append(&mut extra.bookmarks);
+        }
+        merged.push(Block::Paragraph(first));
+    }
+    doc.body = merged;
+
+    let Some(first) = directions.first() else { return refresh_pages(presentation) };
+
+    // O(P) bookmark -> body index lookup so chapter boundary resolution is O(C) instead of O(C * P).
+    let mut bookmark_pos: HashMap<String, usize> = HashMap::new();
+    for (idx, block) in doc.body.iter().enumerate() {
+        if let Block::Paragraph(p) = block {
+            for mark in &p.bookmarks {
+                bookmark_pos.entry(mark.clone()).or_insert(idx);
+            }
+        }
+    }
+
+    let resolved: Vec<(usize, &ChapterDirection)> = directions
+        .iter()
+        .filter_map(|dir| bookmark_pos.get(&dir.anchor).map(|&pos| (pos, dir)))
+        .collect();
+
+    // Apply `w:bidi` to paragraphs belonging to horizontal RTL chapters (#376 R04).
+    if directions.iter().any(|d| d.bidi) && !resolved.is_empty() {
+        for (i, &(start, dir)) in resolved.iter().enumerate() {
+            if !dir.bidi || dir.vertical {
+                continue;
+            }
+            let end = resolved.get(i + 1).map_or(doc.body.len(), |&(next_start, _)| next_start);
+            let limit = end.min(doc.body.len());
+            for block in &mut doc.body[start..limit] {
+                set_block_bidi(block);
+            }
+        }
+    }
+
+    let direction = |vertical: bool| if vertical { CellDirection::TbRl } else { CellDirection::LrTb };
+    let page = doc.page.clone();
+    let mut current = first.vertical;
+    for dir in &directions[1..] {
+        if dir.vertical == current {
+            continue;
+        }
+        let Some(&at) = bookmark_pos.get(&dir.anchor) else { continue };
         if let Some(Block::Paragraph(end)) = at.checked_sub(1).and_then(|i| doc.body.get_mut(i)) {
             end.section_break = SectionBreak::NextPage;
             let mut setup = SectionSetup { page: page.clone(), ..Default::default() };
             setup.page.direction = direction(current);
             end.section = Some(std::sync::Arc::new(setup));
         }
-        current = *vertical;
+        current = dir.vertical;
     }
     doc.page.direction = direction(current);
     refresh_pages(presentation);
@@ -311,9 +411,40 @@ fn root_css_mode(mut css: &str) -> Option<bool> {
         .last()
 }
 
+fn media_matches_screen(media: Option<&str>) -> bool {
+    let Some(media) = media.map(str::trim).filter(|m| !m.is_empty()) else {
+        return true;
+    };
+    media.split(',').any(|query| {
+        let q = query.trim().to_ascii_lowercase();
+        let q = q.strip_prefix("only ").unwrap_or(&q).trim_start();
+        q == "all" || q == "screen" || q.starts_with("all ") || q.starts_with("screen ") || q.starts_with('(')
+    })
+}
+
+fn is_non_alternate_stylesheet(rel: Option<&str>) -> bool {
+    let Some(rel) = rel else { return false };
+    let mut has_stylesheet = false;
+    for token in rel.split_ascii_whitespace() {
+        if token.eq_ignore_ascii_case("alternate") {
+            return false;
+        }
+        if token.eq_ignore_ascii_case("stylesheet") {
+            has_stylesheet = true;
+        }
+    }
+    has_stylesheet
+}
+
+/// Evaluate each chapter's root CSS `writing-mode` following HTML / CSSOM and W3C EPUB 3 Alternate Style Tags (#376 R01):
+/// 1. `<link rel="alternate stylesheet">` is ignored by default.
+/// 2. Persistent stylesheets (no `title` or empty `title=""`) always apply.
+/// 3. Among preferred stylesheets (non-empty `title`), only the FIRST encountered `title` group applies; subsequent
+///    links with a different `title` (e.g. `title="横組"` after `title="縦組"`) are alternates and ignored by default.
+/// 4. Inline `style` on `<html>`/`<body>` takes final precedence.
 fn chapter_writing_modes(
     zip: &Archive<'_>,
-    chapters: &[(String, String)],
+    chapters: &[(String, SpineKind, String)],
     docs: &[Document<'_>],
     remaining: &mut usize,
 ) -> Vec<Option<bool>> {
@@ -321,30 +452,49 @@ fn chapter_writing_modes(
     chapters
         .iter()
         .zip(docs)
-        .map(|((path, _), doc)| {
+        .map(|((path, kind, _), doc)| {
+            if *kind != SpineKind::Xhtml {
+                return None;
+            }
             let mut mode = None;
+            let mut preferred_title: Option<&str> = None;
             for node in doc.descendants().filter(Node::is_element) {
                 let candidate = match node.tag_name().name() {
-                    "link"
-                        if node
-                            .attribute("rel")
-                            .is_some_and(|rel| rel.eq_ignore_ascii_case("stylesheet"))
-                            && node
-                                .attribute("media")
-                                .is_none_or(|media| matches!(media.trim(), "" | "all")) =>
-                    {
-                        node.attribute("href")
-                            .and_then(|href| local_target(path, href))
-                            .and_then(|(part_name, _)| {
-                                *styles.entry(part_name.clone()).or_insert_with(|| {
-                                    part(zip, &part_name, remaining)
-                                        .ok()
-                                        .and_then(|css| root_css_mode(&css))
+                    "link" if is_non_alternate_stylesheet(node.attribute("rel")) && media_matches_screen(node.attribute("media")) => {
+                        let title = node.attribute("title").map(str::trim).filter(|t| !t.is_empty());
+                        let active = match (title, preferred_title) {
+                            (None, _) => true,
+                            (Some(t), None) => {
+                                preferred_title = Some(t);
+                                true
+                            }
+                            (Some(t), Some(first)) => t == first,
+                        };
+                        if !active {
+                            None
+                        } else {
+                            node.attribute("href")
+                                .and_then(|href| local_target(path, href))
+                                .and_then(|(part_name, _)| {
+                                    *styles.entry(part_name.clone()).or_insert_with(|| {
+                                        part(zip, &part_name, remaining)
+                                            .ok()
+                                            .and_then(|css| root_css_mode(&css))
+                                    })
                                 })
-                            })
+                        }
                     }
-                    "style" if node.attribute("media").is_none() => {
-                        node.text().and_then(root_css_mode)
+                    "style" if media_matches_screen(node.attribute("media")) => {
+                        let title = node.attribute("title").map(str::trim).filter(|t| !t.is_empty());
+                        let active = match (title, preferred_title) {
+                            (None, _) => true,
+                            (Some(t), None) => {
+                                preferred_title = Some(t);
+                                true
+                            }
+                            (Some(t), Some(first)) => t == first,
+                        };
+                        if active { node.text().and_then(root_css_mode) } else { None }
                     }
                     _ => None,
                 };
@@ -359,6 +509,111 @@ fn chapter_writing_modes(
             mode
         })
         .collect()
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SpineKind {
+    Xhtml,
+    Svg,
+}
+
+/// Whether a BCP-47 language tag identifies a horizontal right-to-left script (Arabic, Hebrew, Persian, Urdu, etc., #376 R04).
+fn is_rtl_horizontal_lang(tag: &str) -> bool {
+    let primary = tag.trim().split(['-', '_']).next().unwrap_or("").to_ascii_lowercase();
+    matches!(
+        primary.as_str(),
+        "ar" | "he" | "iw" | "fa" | "ur" | "yi" | "ji" | "ps" | "sd" | "dv" | "ug" | "ku" | "ckb" | "syr" | "nqo"
+    )
+}
+
+fn doc_lang_and_dir<'a>(doc: &'a Document<'a>) -> (Option<&'a str>, Option<&'a str>) {
+    let mut lang: Option<&str> = None;
+    let mut dir: Option<&str> = None;
+    for tag in ["html", "body"] {
+        if let Some(el) = doc.descendants().find(|n| named(*n, tag)) {
+            if let Some(v) = el
+                .attribute(("http://www.w3.org/XML/1998/namespace", "lang"))
+                .or_else(|| el.attribute("lang"))
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                lang = Some(v);
+            }
+            if let Some(v) = el.attribute("dir").map(str::trim).filter(|s| !s.is_empty()) {
+                dir = Some(v);
+            }
+        }
+    }
+    (lang, dir)
+}
+
+fn package_languages(package: &Document<'_>) -> Vec<String> {
+    let mut langs = Vec::new();
+    for node in package.descendants().filter(Node::is_element) {
+        if node.tag_name().name() == "language"
+            || (node.tag_name().name() == "meta" && node.attribute("property") == Some("dcterms:language"))
+        {
+            let text = plain(node);
+            let trimmed = text.trim();
+            if !trimmed.is_empty() {
+                langs.push(trimmed.to_owned());
+            }
+        }
+    }
+    langs
+}
+
+fn contains_entity_declaration(text: &str) -> bool {
+    text.as_bytes()
+        .windows(8)
+        .any(|w| w.eq_ignore_ascii_case(b"<!entity"))
+}
+
+fn xml_svg(text: &str) -> Result<Document<'_>, Error> {
+    if contains_entity_declaration(text) {
+        return Err(Error::new("EPUB SVG must not declare XML entities"));
+    }
+    let doc = xml(text)?;
+    if !named(doc.root_element(), "svg") {
+        return Err(Error::new("Invalid EPUB SVG spine item: root element is not <svg>"));
+    }
+    Ok(doc)
+}
+
+fn svg_viewbox_size(svg_root: Node<'_, '_>) -> Option<(u32, u32)> {
+    let raw = svg_root.attribute("viewBox").or_else(|| svg_root.attribute("viewbox"))?;
+    let nums: Vec<f64> = raw
+        .split(|c: char| c.is_ascii_whitespace() || c == ',')
+        .filter(|s| !s.is_empty())
+        .filter_map(|s| s.parse::<f64>().ok())
+        .collect();
+    if nums.len() == 4 && nums[2].is_finite() && nums[3].is_finite() && nums[2] > 0.0 && nums[3] > 0.0 {
+        Some((nums[2].round().max(1.0) as u32, nums[3].round().max(1.0) as u32))
+    } else {
+        None
+    }
+}
+
+fn svg_alt_text(doc: &Document<'_>) -> String {
+    for tag in ["title", "desc"] {
+        if let Some(node) = doc.descendants().find(|n| named(*n, tag)) {
+            let text = plain(node);
+            if !text.trim().is_empty() {
+                return escaped(text.trim());
+            }
+        }
+    }
+    String::new()
+}
+
+fn render_svg_chapter(source: &str, doc: &Document<'_>, remaining: &mut usize) -> Option<String> {
+    let uri = format!("data:image/svg+xml;base64,{}", STANDARD.encode(source.as_bytes()));
+    *remaining = remaining.checked_sub(uri.len())?;
+    let root = doc.root_element();
+    let alt = svg_alt_text(doc);
+    let natural = svg_viewbox_size(root);
+    let attributes = picture_size(root, natural).map_or(String::new(), |(w, h)| format!("{{width={w:.2}px height={h:.2}px}}"));
+    Some(format!("![{alt}]({uri}){attributes}"))
 }
 
 // limit-ok: sized by text already read, within MAX_XML a part and MAX_TOTAL in all
@@ -665,8 +920,10 @@ impl Renderer<'_> {
                         .read_bounded(&image, MAX_XML.min(self.remaining))
                         .ok()??;
                     self.remaining -= data.len();
-                    let data = if ext == "webp" { webp_as_png(&data)? } else { data };
-                    let size = crate::markdown::infer_image_dimensions_px(&data, ibis_doc_model::MediaFormat::from_path(&image));
+                    let (data, format) = if ext == "webp" { (webp_as_png(&data)?, ibis_doc_model::MediaFormat::Png) } else { (data, ibis_doc_model::MediaFormat::from_path(&image)) };
+                    // One the Markdown reader would refuse leaves its alternative text here: refused there, its whole `data:` text would be a link in the document.
+                    crate::markdown::embedded_image_format(&data, format)?;
+                    let size = crate::markdown::infer_image_dimensions_px(&data, format);
                     Some((format!(
                         "data:image/{mime};base64,{}",
                         STANDARD.encode(data)
@@ -819,7 +1076,7 @@ fn package_path(zip: &Archive<'_>, remaining: &mut usize) -> Result<String, Erro
 
 /// Whether `META-INF/encryption.xml` encrypts a part of the text (`EncryptedData` whose `CipherReference` is one of `texts`). A font obfuscated
 /// by the IDPF's or Adobe's algorithm is not: it is a font, and the text is read without it.
-fn text_encrypted(zip: &Archive<'_>, texts: &[String], remaining: &mut usize) -> Result<bool, Error> {
+fn text_encrypted(zip: &Archive<'_>, texts: &HashSet<&str>, remaining: &mut usize) -> Result<bool, Error> {
     const FONT_OBFUSCATION: [&str; 2] = ["http://www.idpf.org/2008/embedding", "http://ns.adobe.com/pdf/enc#RC"];
     if !zip.contains("META-INF/encryption.xml") {
         return Ok(false);
@@ -833,13 +1090,13 @@ fn text_encrypted(zip: &Archive<'_>, texts: &[String], remaining: &mut usize) ->
             .and_then(|n| n.attribute("Algorithm"))
             .is_some_and(|algorithm| FONT_OBFUSCATION.contains(&algorithm));
         let target = data.descendants().find(|n| named(*n, "CipherReference")).and_then(|n| n.attribute("URI"));
-        !font && target.is_some_and(|uri| local_target("", uri).is_some_and(|(path, _)| texts.contains(&path)))
+        !font && target.is_some_and(|uri| local_target("", uri).is_some_and(|(path, _)| texts.contains(path.as_str())))
     }))
 }
 
 fn read_book(data: &[u8]) -> Result<Book, Error> {
     let zip = Archive::new(data)?;
-    if zip.read_bounded("mimetype", 20)?.as_deref().map(<[u8]>::trim_ascii) != Some(b"application/epub+zip") {
+    if zip.read_bounded("mimetype", MAX_MIMETYPE)?.as_deref().map(<[u8]>::trim_ascii) != Some(b"application/epub+zip") {
         return Err(Error::new("Not an EPUB package"));
     }
     let mut remaining = MAX_TOTAL;
@@ -883,7 +1140,7 @@ fn read_book(data: &[u8]) -> Result<Book, Error> {
     // has its place (#376, D3). The navigation document is not text (D4).
     let mut items: Vec<_> = spine.iter().filter(|item| item.attribute("linear") != Some("no")).collect();
     items.extend(spine.iter().filter(|item| item.attribute("linear") == Some("no")));
-    let mut chapters = Vec::new();
+    let mut spine_entries: Vec<(String, SpineKind)> = Vec::new();
     for item in items {
         let Some(entry) = item.attribute("idref").and_then(|id| manifest.get(id)) else {
             return Err(Error::new("EPUB spine refers to a missing manifest item"));
@@ -891,28 +1148,36 @@ fn read_book(data: &[u8]) -> Result<Book, Error> {
         if entry.attribute("properties").is_some_and(|p| p.split_whitespace().any(|p| p == "nav")) {
             continue;
         }
-        if entry.attribute("media-type") != Some("application/xhtml+xml") {
-            if item.attribute("linear") == Some("no") {
-                continue;
+        let kind = match entry.attribute("media-type") {
+            Some("application/xhtml+xml") => SpineKind::Xhtml,
+            Some("image/svg+xml") => SpineKind::Svg,
+            _ => {
+                if item.attribute("linear") == Some("no") {
+                    continue;
+                }
+                return Err(Error::new("EPUB spine item is not XHTML"));
             }
-            return Err(Error::new("EPUB spine item is not XHTML"));
-        }
+        };
         let (path, _) = entry
             .attribute("href")
             .and_then(|href| local_target(opf, href))
             .ok_or_else(|| Error::new("Invalid EPUB spine path"))?;
-        chapters.push(path);
+        spine_entries.push((path, kind));
     }
-    if text_encrypted(&zip, &chapters, &mut remaining)? {
+    let spine_path_set: HashSet<&str> = spine_entries.iter().map(|(p, _)| p.as_str()).collect();
+    if text_encrypted(&zip, &spine_path_set, &mut remaining)? {
         return Err(Error::new(format!("{ENCRYPTED_ERROR} cannot be opened")));
     }
-    let chapters: Vec<(String, String)> = chapters
+    let chapters: Vec<(String, SpineKind, String)> = spine_entries
         .into_iter()
-        .map(|path| part(&zip, &path, &mut remaining).map(|text| (path, text)))
+        .map(|(path, kind)| part(&zip, &path, &mut remaining).map(|text| (path, kind, text)))
         .collect::<Result<_, _>>()?;
     let docs: Vec<_> = chapters
         .iter()
-        .map(|(_, source)| xml(source))
+        .map(|(_, kind, source)| match kind {
+            SpineKind::Xhtml => xml(source),
+            SpineKind::Svg => xml_svg(source),
+        })
         .collect::<Result<_, _>>()?;
     let mut renderer = Renderer {
         zip: &zip,
@@ -924,7 +1189,10 @@ fn read_book(data: &[u8]) -> Result<Book, Error> {
     };
     let mut note_nodes = Vec::new();
     let mut legacy_notes = HashMap::new();
-    for ((path, _), doc) in chapters.iter().zip(&docs) {
+    for ((path, kind, _), doc) in chapters.iter().zip(&docs) {
+        if *kind != SpineKind::Xhtml {
+            continue;
+        }
         for node in doc.descendants().filter(|n| named(*n, "a")) {
             let legacy_ref = node
                 .attribute("class")
@@ -939,11 +1207,18 @@ fn read_book(data: &[u8]) -> Result<Book, Error> {
             }
         }
     }
-    for ((path, _), doc) in chapters.iter().zip(&docs) {
+    for ((path, kind, _), doc) in chapters.iter().zip(&docs) {
         let index = renderer.anchors.len() + 1;
-        renderer
-            .anchors
-            .insert((path.clone(), String::new()), format!("epub{index}"));
+        let chapter_anchor = format!("epub{index}");
+        renderer.anchors.insert((path.clone(), String::new()), chapter_anchor.clone());
+        if *kind == SpineKind::Svg {
+            for node in doc.descendants().filter(Node::is_element) {
+                if let Some(id) = node.attribute("id") {
+                    renderer.anchors.insert((path.clone(), id.into()), chapter_anchor.clone());
+                }
+            }
+            continue;
+        }
         for node in doc.descendants().filter(Node::is_element) {
             if let Some(id) = node.attribute("id") {
                 let key = (path.clone(), id.into());
@@ -1011,22 +1286,66 @@ fn read_book(data: &[u8]) -> Result<Book, Error> {
     }
     let modes = chapter_writing_modes(&zip, &chapters, &docs, &mut renderer.remaining);
     output.push_str("---\n\n");
-    // The writing direction of each chapter with text: its own, or the one before it (the first: vertical when the spine goes from right to left).
+
+    let ppd_rtl = package
+        .descendants()
+        .find(|n| named(*n, "spine"))
+        .and_then(|n| n.attribute("page-progression-direction"))
+        == Some("rtl");
+    let book_langs = package_languages(&package);
+    let book_is_rtl_horizontal = book_langs.iter().any(|l| is_rtl_horizontal_lang(l));
+    // Initial default vertical direction: explicit CSS first, otherwise `ppd="rtl"` ONLY when not a horizontal RTL language
+    // (preserving existing T10 behavior where unspecified `<dc:language>` + `ppd="rtl"` defaults to CJK vertical `TbRl`, #376 R04).
     let mut vertical = modes
         .iter()
         .flatten()
         .next()
         .copied()
-        .unwrap_or_else(|| package.descendants().find(|n| named(*n, "spine")).and_then(|n| n.attribute("page-progression-direction")) == Some("rtl"));
+        .unwrap_or(ppd_rtl && !book_is_rtl_horizontal);
     let mut directions = Directions::new();
-    for (((path, _), doc), mode) in chapters.iter().zip(&docs).zip(modes) {
-        if let Some(body) = doc.descendants().find(|n| named(*n, "body")) {
-            let content = renderer.children(body, path, 0);
-            if !content.trim().is_empty() {
-                vertical = mode.unwrap_or(vertical);
-                let anchor = &renderer.anchors[&(path.clone(), String::new())];
-                directions.push((anchor.clone(), vertical));
-                let _ = write!(output, "\u{200b} {{#{anchor}}}\n\n{}\n\n", content.trim());
+    for (((path, kind, source), doc), mode) in chapters.iter().zip(&docs).zip(modes) {
+        match kind {
+            SpineKind::Xhtml => {
+                if let Some(body) = doc.descendants().find(|n| named(*n, "body")) {
+                    let content = renderer.children(body, path, 0);
+                    if !content.trim().is_empty() {
+                        let (ch_lang, ch_dir) = doc_lang_and_dir(doc);
+                        let ch_lang_rtl = ch_lang.is_some_and(is_rtl_horizontal_lang);
+                        let ch_lang_explicit_ltr = ch_lang.is_some() && !ch_lang_rtl;
+                        let ch_dir_rtl = ch_dir.is_some_and(|d| d.eq_ignore_ascii_case("rtl"));
+                        let ch_dir_ltr = ch_dir.is_some_and(|d| d.eq_ignore_ascii_case("ltr"));
+                        let effective_rtl_lang = ch_lang_rtl || (ch_lang.is_none() && book_is_rtl_horizontal);
+                        let (ch_vertical, ch_bidi) = match mode {
+                            Some(true) => (true, false),
+                            Some(false) => {
+                                let bidi = !ch_dir_ltr && (ch_dir_rtl || effective_rtl_lang);
+                                (false, bidi)
+                            }
+                            None => {
+                                if effective_rtl_lang {
+                                    (false, !ch_dir_ltr)
+                                } else if ch_dir_rtl && !ppd_rtl {
+                                    (false, true)
+                                } else if book_is_rtl_horizontal && (ch_lang_explicit_ltr || ch_dir_ltr) {
+                                    (false, false)
+                                } else {
+                                    (vertical, false)
+                                }
+                            }
+                        };
+                        vertical = ch_vertical;
+                        let anchor = &renderer.anchors[&(path.clone(), String::new())];
+                        directions.push(ChapterDirection { anchor: anchor.clone(), vertical: ch_vertical, bidi: ch_bidi });
+                        let _ = write!(output, "\u{200b} {{#{anchor}}}\n\n{}\n\n", content.trim());
+                    }
+                }
+            }
+            SpineKind::Svg => {
+                if let Some(md) = render_svg_chapter(source, doc, &mut renderer.remaining) {
+                    let anchor = &renderer.anchors[&(path.clone(), String::new())];
+                    directions.push(ChapterDirection { anchor: anchor.clone(), vertical, bidi: false });
+                    let _ = write!(output, "\u{200b} {{#{anchor}}}\n\n{md}\n\n");
+                }
             }
         }
     }

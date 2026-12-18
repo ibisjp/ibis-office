@@ -241,7 +241,20 @@ pub(crate) fn paint_gradient(
     px_per_unit: f32,
     map: &dyn Fn(&[Pt]) -> Vec<Point<Pixels>>,
 ) {
-    paint_gradient_mode(window, fill, subpaths, (w, h), px_per_unit, true, map);
+    paint_gradient_color_mode(window, fill, subpaths, (w, h), px_per_unit, crate::shape_view::ColorMode::Color, map);
+}
+
+/// Paint `fill` (a gradient) with [`crate::shape_view::ColorMode`] applied (Color / Grayscale / HighContrast; K0265 T14).
+pub(crate) fn paint_gradient_color_mode(
+    window: &mut Window,
+    fill: &Fill,
+    subpaths: &[Vec<Pt>],
+    (w, h): (f32, f32),
+    px_per_unit: f32,
+    color_mode: crate::shape_view::ColorMode,
+    map: &dyn Fn(&[Pt]) -> Vec<Point<Pixels>>,
+) {
+    paint_gradient_inner(window, fill, subpaths, (w, h), px_per_unit, true, color_mode, map);
 }
 
 pub fn paint_gradient_mode(
@@ -253,8 +266,29 @@ pub fn paint_gradient_mode(
     powerpoint: bool,
     map: &dyn Fn(&[Pt]) -> Vec<Point<Pixels>>,
 ) {
+    paint_gradient_inner(window, fill, subpaths, (w, h), px_per_unit, powerpoint, crate::shape_view::ColorMode::Color, map);
+}
+
+fn paint_gradient_inner(
+    window: &mut Window,
+    fill: &Fill,
+    subpaths: &[Vec<Pt>],
+    (w, h): (f32, f32),
+    px_per_unit: f32,
+    powerpoint: bool,
+    color_mode: crate::shape_view::ColorMode,
+    map: &dyn Fn(&[Pt]) -> Vec<Point<Pixels>>,
+) {
     let cached = cached_gradient_bands(fill, subpaths, (w, h), px_per_unit, powerpoint);
     for (pieces, color) in cached.iter() {
+        let color = if color_mode == crate::shape_view::ColorMode::Color {
+            *color
+        } else {
+            crate::shape_view::apply_color_mode(Rgba::from(*color), color_mode)
+        };
+        if color.a <= 0.0 {
+            continue;
+        }
         let mut builder = PathBuilder::fill();
         let mut any = false;
         for piece in pieces.iter().filter(|p| p.len() >= 3) {
@@ -267,7 +301,7 @@ pub fn paint_gradient_mode(
             any = true;
         }
         if any && let Ok(path) = builder.build() {
-            window.paint_path(path, *color);
+            window.paint_path(path, color);
         }
     }
 }
@@ -479,6 +513,9 @@ pub(crate) fn gradient_pieces(
             let overlap = n.0.hypot(n.1) / px_per_unit.max(1e-6);
             for i in 0..bands {
                 let color = color_at_mode(stops, (i as f32 + 0.5) / bands as f32, powerpoint);
+                if color.a <= 0.0 {
+                    continue;
+                }
                 // (Not a see-through band: twice over, it would be darker.)
                 let overlap = if color.a >= 1.0 { overlap } else { 0.0 };
                 let lo = t0 + step * i as f32;
@@ -561,6 +598,9 @@ pub(crate) fn gradient_pieces(
                     let overlap = n.0.hypot(n.1) / px_per_unit.max(1e-6);
                     for i in 0..bands {
                         let color = color_at(stops, (i as f32 + 0.5) / bands as f32);
+                        if color.a <= 0.0 {
+                            continue;
+                        }
                         let overlap = if color.a >= 1.0 { overlap } else { 0.0 };
                         let lo = t0 + step * i as f32;
                         let hi = if i + 1 == bands { t1 + overlap } else { lo + step + overlap };
@@ -578,33 +618,43 @@ pub(crate) fn gradient_pieces(
             let lerp = |a: f32, b: f32, s: f32| a + (b - a) * s;
             let extent = w.max(h) / 2.0 * px_per_unit * if *path == GradientPath::Circle { std::f32::consts::SQRT_2 } else { 1.0 };
             let bands = (extent.ceil() as usize).clamp(1, 256);
-            // From the outside in: the band at `s` is what is inside the
-            // outline `s` of the way from the focus to the edge.
-            for i in (0..bands).rev() {
-                let s = (i + 1) as f32 / bands as f32;
-                let color = color_at_mode(stops, (i as f32 + 0.5) / bands as f32, powerpoint);
-                let pieces: Vec<Vec<Pt>> = match path {
+            let semi_transparent = stops.iter().any(|st| !st.color.alpha.is_opaque());
+            let signed_area = |p: &[Pt]| -> f32 {
+                p.iter().enumerate().map(|(i, a)| {
+                    let b = p[(i + 1) % p.len()];
+                    a.0 * b.1 - b.0 * a.1
+                }).sum::<f32>() / 2.0
+            };
+            let point_in_poly = |p: &[Pt], point: Pt| -> bool {
+                let mut inside = false;
+                for (i, a) in p.iter().enumerate() {
+                    let b = p[(i + 1) % p.len()];
+                    if (a.1 > point.1) != (b.1 > point.1) && point.0 < (b.0 - a.0) * (point.1 - a.1) / (b.1 - a.1) + a.0 {
+                        inside = !inside;
+                    }
+                }
+                inside
+            };
+            let with_winding = |mut p: Vec<Pt>, positive: bool| -> Vec<Pt> {
+                let a = signed_area(&p);
+                if (positive && a < 0.0) || (!positive && a > 0.0) {
+                    p.reverse();
+                }
+                p
+            };
+            let contours_at = |s: f32| -> Vec<Vec<Pt>> {
+                match path {
                     GradientPath::Shape => {
                         let scaled = |sub: &Vec<Pt>| -> Vec<Pt> { sub.iter().map(|&(x, y)| (centre.0 + (x - centre.0) * s, centre.1 + (y - centre.1) * s)).collect() };
                         // A hole (a part inside a bigger one, as a donut's) stays where it is, cut to the
                         // band's outline: scaled with the rest it would be filled with the bands.
-                        let area = |p: &Vec<Pt>| -> f32 { p.iter().enumerate().map(|(i, a)| { let b = p[(i + 1) % p.len()]; a.0 * b.1 - b.0 * a.1 }).sum::<f32>().abs() / 2.0 };
-                        let inside = |p: &Vec<Pt>, point: Pt| -> bool {
-                            let mut inside = false;
-                            for (i, a) in p.iter().enumerate() {
-                                let b = p[(i + 1) % p.len()];
-                                if (a.1 > point.1) != (b.1 > point.1) && point.0 < (b.0 - a.0) * (point.1 - a.1) / (b.1 - a.1) + a.0 {
-                                    inside = !inside;
-                                }
-                            }
-                            inside
-                        };
+                        let area = |p: &Vec<Pt>| -> f32 { signed_area(p).abs() };
                         subpaths
                             .iter()
                             .enumerate()
                             .map(|(j, sub)| {
                                 let first = sub.first().copied().unwrap_or((0.0, 0.0));
-                                let holder = subpaths.iter().enumerate().find(|(i, other)| *i != j && other.len() >= 3 && area(other) > area(sub) && inside(other, first));
+                                let holder = subpaths.iter().enumerate().find(|(i, other)| *i != j && other.len() >= 3 && area(other) > area(sub) && point_in_poly(other, first));
                                 match holder {
                                     Some((_, outer)) if sub.len() >= 3 => clip_convex(sub, &scaled(outer)),
                                     _ => scaled(sub),
@@ -636,8 +686,56 @@ pub(crate) fn gradient_pieces(
                             .collect();
                         clip_convex_multi(subpaths, &ellipse)
                     }
+                }
+            };
+            if semi_transparent {
+                // K0265 (R3 / T05 / T07): for semi-transparent path gradients, paint non-overlapping annular
+                // rings (outer + inner cutout under NonZero winding) so inner pixels are painted once instead
+                // of being over-composited up to `bands` times. Multi-contour holes (e.g. donuts) invert their
+                // winding polarity so true shape holes remain empty.
+                let orient_slice = |raw: Vec<Vec<Pt>>, outer_positive: bool| -> Vec<Vec<Pt>> {
+                    let valid: Vec<Vec<Pt>> = raw
+                        .into_iter()
+                        .filter(|p| p.len() >= 3 && signed_area(p).abs() > 1e-4)
+                        .collect();
+                    let areas: Vec<f32> = valid.iter().map(|p| signed_area(p).abs()).collect();
+                    valid
+                        .iter()
+                        .enumerate()
+                        .map(|(j, p)| {
+                            let sample = p[0];
+                            let depth = valid
+                                .iter()
+                                .enumerate()
+                                .filter(|(i, other)| *i != j && areas[*i] > areas[j] && point_in_poly(other, sample))
+                                .count();
+                            let is_hole = depth % 2 == 1;
+                            with_winding(p.clone(), if is_hole { !outer_positive } else { outer_positive })
+                        })
+                        .collect()
                 };
-                paint(pieces, color);
+                for i in 0..bands {
+                    let color = color_at_mode(stops, (i as f32 + 0.5) / bands as f32, powerpoint);
+                    if color.a <= 0.0 {
+                        continue;
+                    }
+                    let s_hi = (i + 1) as f32 / bands as f32;
+                    let mut pieces = orient_slice(contours_at(s_hi), true);
+                    if i > 0 {
+                        let s_lo = i as f32 / bands as f32;
+                        pieces.extend(orient_slice(contours_at(s_lo), false));
+                    }
+                    if !pieces.is_empty() {
+                        paint(pieces, color);
+                    }
+                }
+            } else {
+                // Opaque path gradients: paint nested solid contours from the outside in (no hairline seam between bands).
+                for i in (0..bands).rev() {
+                    let s = (i + 1) as f32 / bands as f32;
+                    let color = color_at_mode(stops, (i as f32 + 0.5) / bands as f32, powerpoint);
+                    paint(contours_at(s), color);
+                }
             }
         }
         _ => {}

@@ -16,6 +16,11 @@
     <comment>Hangul document (HWPX)</comment>
     <glob pattern="*.hwpx"/>
   </mime-type>
+  <mime-type type="application/vnd.wordperfect">
+    <comment>WordPerfect document</comment>
+    <glob pattern="*.wpd"/>
+    <glob pattern="*.wp6"/>
+  </mime-type>
   <mime-type type="application/x-ichitaro-jtd">
     <comment>Ichitaro document</comment>
     <glob pattern="*.jtd"/>

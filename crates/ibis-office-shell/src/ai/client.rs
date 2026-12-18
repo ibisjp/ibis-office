@@ -666,7 +666,7 @@ fn test_bedrock(target: &TestTarget, checked: &super::connection::CheckedUrl, st
 
 #[cfg(any(test, feature = "scenarios"))]
 #[allow(dead_code)]
-pub(crate) mod fake {
+pub mod fake {
     //! 127.0.0.1 の試験用のスタブ (a fake service): records what it is sent and answers from a script. Nothing leaves this computer.
     use std::io::{Read, Write};
     use std::net::{TcpListener, TcpStream};

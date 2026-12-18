@@ -204,7 +204,7 @@ fn field(label: &'static str, value: String) -> Div {
 /// The sidebar when no panel of the presentation's has anything to show: the selected shape's size and rotation (read from
 /// the model), or the slide's.
 pub(crate) fn size_sidebar(editor: &BaseEditor) -> Option<SidebarPanel> {
-    let cm = |emu: i64| format!("{:.2} cm", emu as f64 / 360_000.0);
+    let cm = |emu: i64| crate::shell::chrome::number_text(format!("{:.2} cm", emu as f64 / 360_000.0));
     let body = match editor.selected_shape() {
         Some(shape) => div()
             .px(px(18.))
@@ -212,7 +212,7 @@ pub(crate) fn size_sidebar(editor: &BaseEditor) -> Option<SidebarPanel> {
             .child(div().text_size(px(14.)).font_weight(FontWeight::MEDIUM).py(px(6.)).child(crate::shell::i18n::text("_shell.size-rotation")))
             .child(field("_shell.width", cm(shape.frame.width)))
             .child(field("_shell.height", cm(shape.frame.height)))
-            .child(field("_shell.rotate", format!("{}°", shape.rotation as f64 / 60_000.0)))
+            .child(field("_shell.rotate", crate::shell::chrome::number_text(format!("{}°", shape.rotation as f64 / 60_000.0))))
             .child(div().text_size(px(14.)).font_weight(FontWeight::MEDIUM).pt(px(14.)).pb(px(6.)).child(crate::shell::i18n::text("_shell.position")))
             .child(field("X", cm(shape.frame.x)))
             .child(field("Y", cm(shape.frame.y))),

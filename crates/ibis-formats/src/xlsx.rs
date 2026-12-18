@@ -558,6 +558,7 @@ pub(crate) fn read_styles(root: Option<Node>, colors: &SheetColors) -> Styles {
             style.wrap = attr_bool(a, "wrapText").unwrap_or(false);
             style.indent = attr_i64(a, "indent").unwrap_or(0).max(0) as u32;
             style.shrink = attr_bool(a, "shrinkToFit").unwrap_or(false);
+            style.reading_order = ibis_doc_model::ReadingOrder::from_number(attr_i64(a, "readingOrder").unwrap_or(0));
             style.rotation = attr_i64(a, "textRotation").unwrap_or(0).clamp(0, 255) as u8;
         }
         if let Some(p) = child(xf, "protection") {
@@ -1265,8 +1266,20 @@ pub(crate) struct SharedExtras {
     pub(crate) phonetics: Vec<Option<std::sync::Arc<str>>>,
     pub(crate) phonetic_parts: Vec<Option<RawPhonetic>>,
     pub(crate) runs: Vec<Option<std::sync::Arc<Vec<ibis_doc_model::CellRun>>>>,
-    /// The defined names (lower case) that stand for more than one cell, for where a plain formula shows `@` before a name (GitHub issue #345).
+    /// The defined names (lower case) that stand for more than one cell, for where a plain formula shows `@` before a name (GitHub issue #345), and the sheets with a `:` in their own name
+    /// ([`gives_many`] reads both).
     pub(crate) multi_names: HashSet<String>,
+}
+
+/// Whether a name of a formula is more than one cell: a defined name of `names`; asked with `First:Last` (one cell on the sheets from `First` to `Last`), yes unless `names` has it as one
+/// sheet's own name (an OpenDocument sheet may have a `:` in it; GitHub issue #249). No defined name has a `:`.
+pub(crate) fn gives_many(names: &HashSet<String>, name: &str) -> bool {
+    names.contains(&name.to_lowercase()) != name.contains(':')
+}
+
+/// The names of sheets that have a `:`, for the set [`gives_many`] reads.
+pub(crate) fn sheets_with_colon<'a>(sheets: impl Iterator<Item = &'a str>) -> impl Iterator<Item = String> {
+    sheets.filter(|name| name.contains(':')).map(str::to_lowercase)
 }
 
 pub(crate) fn read_shared_extras(root: Option<Node>, colors: &SheetColors) -> SharedExtras {
@@ -1756,17 +1769,19 @@ impl ExcelMetrics {
     }
 
     /// The width Excel for Windows breaks the text of a printed column `chars` characters wide in, in points: ECMA-376's formula (Part 1
-    /// 18.3.1.13) in the printer's pixels (1/600 inch) with the Normal font's widest digit measured on it, truncated to the pixel. Its column
-    /// is drawn narrower, at its screen pixels times the printed digit over the screen one (`print_column_factor`: the borders of its PDFs
-    /// of `cw-*.xlsx`, Calibri, ＭＳ Ｐゴシック and 游ゴシック 11, Arial 10, columns of 3 to 50 characters, and the numbers right aligned in them),
-    /// but the text of `colw-sweep.xlsx` (Calibri 11, columns of 85 to 95 characters by halves) breaks where this width less 21 pixels is
-    /// filled, at all 21 widths (GitHub issue #68). `None` on a Mac or where the font cannot be measured.
+    /// 18.3.1.13) first truncates `chars` to whole 96-dpi screen pixels (`column_pixels_in`), then scales by the printer's widest digit over
+    /// the screen's (`print_column_factor`) rounded to whole 600-dpi printer pixels (K0179 E3: 1,386/1,386 cells across 33 widths 22..26 by 0.125;
+    /// scaling `chars` directly by the 600-dpi digit was off by ±1..3 printer pixels at 22.5, 23.375, 23.875 and 24.25). `None` on a Mac or where
+    /// the font cannot be measured.
     pub fn printed_text_column_pt(self, font: Option<&str>, font_pt: f64, chars: f64) -> Option<f64> {
         if self != ExcelMetrics::Windows {
             return None;
         }
-        let digit = f64::from(crate::font_digit::max_digit_px(font.unwrap_or(DEFAULT_FONT), font_pt, 600.0)?);
-        let units = ((256.0 * chars + (128.0 / digit).floor()) / 256.0 * digit).floor();
+        let face = font.unwrap_or(DEFAULT_FONT);
+        let screen = f64::from(crate::font_digit::max_digit_px(face, font_pt, 96.0)?);
+        let printed = f64::from(crate::font_digit::max_digit_px(face, font_pt, 600.0)?);
+        let screen_px = ((256.0 * chars + (128.0 / screen).floor()) / 256.0 * screen).floor();
+        let units = (screen_px * printed / screen).round();
         Some(units * 72.0 / 600.0)
     }
 
@@ -1804,13 +1819,24 @@ pub(crate) fn default_row_rule(format: Option<Node>) -> ibis_doc_model::DefaultR
     }
 }
 
+/// Excel for Windows lays a row out on screen at a whole number of 96 dpi pixels (0.75 pt, floored;
+/// `+ 0.01` pixel tolerance keeps exact multiples from being cut by decimal-centimetre noise).
+/// Measured on Windows Excel 365 COM for both custom `<row ht=...>` (#189) and `<sheetFormatPr defaultRowHeight=... customHeight="1">` (K0231 M1: 19.00..21.00 pt).
+pub(crate) fn screen_row_height_pt(metrics: ExcelMetrics, h: f64) -> f64 {
+    if metrics == ExcelMetrics::Windows && h.is_finite() && h >= 0.0 {
+        (h / 0.75 + 0.01).floor() * 0.75
+    } else {
+        h
+    }
+}
+
 pub(crate) fn default_row_height_in(metrics: ExcelMetrics, format: Option<Node>, default_font: (&Option<String>, u32)) -> f64 {
-    // Windows: no `<sheetFormatPr>` is Excel's standard height; the rest is the file's value until the app measures the Normal font's row
-    // (`default_row_rule`). Mac: as it was.
+    // Windows: no `<sheetFormatPr>` is Excel's standard height; otherwise the file's height floored to whole 96 dpi
+    // screen pixels (until the app measures the Normal font's row for `ByFont`, `default_row_rule`). Mac: as it was.
     if metrics == ExcelMetrics::Windows && format.is_none() {
         return APP_DEFAULT_ROW_PT;
     }
-    default_row_height_stored_in(metrics, format, default_font)
+    screen_row_height_pt(metrics, default_row_height_stored_in(metrics, format, default_font))
 }
 
 pub(crate) fn default_row_height_stored_in(metrics: ExcelMetrics, format: Option<Node>, default_font: (&Option<String>, u32)) -> f64 {
@@ -2354,7 +2380,7 @@ pub(crate) async fn read_sheet_staged(root: Node<'_, '_>, styles: &Styles, strin
                     }
                 }
             })
-            .map(|text| if plain_formula { ibis_calc::formula::legacy_display(&text, &|n| extras.multi_names.contains(&n.to_lowercase())) } else { text });
+            .map(|text| if plain_formula { ibis_calc::formula::legacy_display(&text, &|n| gives_many(&extras.multi_names, n)) } else { text });
             let style = format.map(|f| f.style.clone()).unwrap_or_default();
             let visible = formula.is_some()
                 // Typed empty text and values hidden by number formats still
@@ -2433,7 +2459,7 @@ pub(crate) async fn read_sheet_staged(root: Node<'_, '_>, styles: &Styles, strin
             // 118's rows 1..32 (stored 1029 pt) at 1029 pt, not the 1008 pt of whole points, and 058's 150 rows of 5.85 pt on 1 page.
             // Elsewhere OOXML ht is a height in points, fractions included, and printing cuts it to whole points (`export::print_layout`).
             // Saving writes only the rows the person changed, as they set them (40 pt is written 40 pt; read again it is 39.75 pt).
-            let ht = declared_ht.filter(|h| h.is_finite() && *h >= 0.0).map(|h| if EXCEL_METRICS == ExcelMetrics::Windows { (h / 0.75 + 0.01).floor() * 0.75 } else { h }).unwrap_or(stored_row_pt);
+            let ht = declared_ht.filter(|h| h.is_finite() && *h >= 0.0).map(|h| screen_row_height_pt(EXCEL_METRICS, h)).unwrap_or(default_row_pt);
             heights.insert(r, pt(ht));
             if EXCEL_METRICS == ExcelMetrics::Windows && let Some(h) = declared_ht.filter(|h| h.is_finite() && *h > 0.0) {
                 declared_heights.insert(r, pt(h));
@@ -2444,7 +2470,7 @@ pub(crate) async fn read_sheet_staged(root: Node<'_, '_>, styles: &Styles, strin
             // (COM `Rows(i).Height` of the corpus's 156: 28.9 pt saved is 28.5 pt, 38 px; 102 and 103 equal to the ROW values). It is not
             // fixed (no `customHeight`: editing its text fits it again), only not measured when the file opens.
             let ht = declared_ht.unwrap_or(stored_row_pt);
-            heights.insert(r, pt(if EXCEL_METRICS == ExcelMetrics::Windows { (ht / 0.75 + 0.01).floor() * 0.75 } else { ht }));
+            heights.insert(r, pt(screen_row_height_pt(EXCEL_METRICS, ht)));
         } else {
             // Excel for Mac fits again a row holding wrapping text of Meiryo UI
             // or ＭＳ ゴシック when it opens the file (one private workbook's
@@ -2464,7 +2490,7 @@ pub(crate) async fn read_sheet_staged(root: Node<'_, '_>, styles: &Styles, strin
                 measured.insert(r);
             }
             let keeps_stored = (!wraps_text || EXCEL_METRICS == ExcelMetrics::Windows) && declared_ht.is_some();
-            heights.insert(r, pt(if keeps_stored { declared_ht.unwrap_or(auto_ht) } else if auto_ht > 0.0 { auto_ht } else { stored_row_pt }));
+            heights.insert(r, pt(if keeps_stored { declared_ht.unwrap_or(auto_ht) } else if auto_ht > 0.0 { auto_ht } else { default_row_pt }));
         }
     }
 
@@ -2592,12 +2618,13 @@ pub(crate) async fn read_sheet_staged(root: Node<'_, '_>, styles: &Styles, strin
     // only when the row has a cell: a `<row ht=.. customHeight/>` with no cell is not printed (Excel's PDF of a sheet whose
     // last rows, 647 and 648, are only a height has no page for them).
     let mut printed_rows = max_row;
-    if let Some(last) = heights.iter().filter(|(r, h)| **h != pt(stored_row_pt) && rows_with_cells.contains(r)).map(|(r, _)| *r).max() {
+    let is_default_h = |h: Emu| h == pt(default_row_pt) || h == pt(stored_row_pt);
+    if let Some(last) = heights.iter().filter(|(r, h)| !is_default_h(**h) && rows_with_cells.contains(r)).map(|(r, _)| *r).max() {
         max_row = max_row.max(last + 1);
         printed_rows = max_row;
     }
     // The rows of a height alone stay in the model (the person's edit of an empty row is kept), but print no page.
-    if let Some(last) = heights.iter().filter(|(_, h)| **h != pt(stored_row_pt)).map(|(r, _)| *r).max() {
+    if let Some(last) = heights.iter().filter(|(_, h)| !is_default_h(**h)).map(|(r, _)| *r).max() {
         max_row = max_row.max(last + 1);
     }
     let rows = (0..max_row).map(|r| heights.get(&r).copied().unwrap_or(pt(default_row_pt))).collect();
@@ -2615,6 +2642,12 @@ pub(crate) async fn read_sheet_staged(root: Node<'_, '_>, styles: &Styles, strin
         let alignment = attr(p, "alignment").and_then(ibis_doc_model::PhoneticAlignment::from_ooxml).unwrap_or_default();
         ibis_doc_model::PhoneticProperties { font_id, font_size: styles.font_sizes.get(font_id as usize).copied(), phonetic_type, alignment }
     });
+    let row_rule = default_row_rule(format);
+    let declared_default_row = if EXCEL_METRICS == ExcelMetrics::Windows && matches!(row_rule, ibis_doc_model::DefaultRowRule::CustomHeight | ibis_doc_model::DefaultRowRule::AsSaved) {
+        pt(stored_row_pt)
+    } else {
+        0
+    };
     let mut sheet = Sheet {
         columns,
         rows,
@@ -2665,10 +2698,11 @@ pub(crate) async fn read_sheet_staged(root: Node<'_, '_>, styles: &Styles, strin
         unread: Default::default(),
         calc_waiting: Default::default(),
         fitted_rows: Default::default(),
-        default_row_rule: ibis_doc_model::Unsaved(default_row_rule(format)),
+        default_row_rule: ibis_doc_model::Unsaved(row_rule),
         rows_as_saved: ibis_doc_model::Unsaved(rows_as_saved),
         printed_rows: ibis_doc_model::Unsaved(printed_rows),
         declared_rows: ibis_doc_model::Unsaved(if declared_heights.is_empty() { Vec::new() } else { (0..max_row).map(|r| declared_heights.get(&r).copied().unwrap_or(0)).collect() }),
+        declared_default_row: ibis_doc_model::Unsaved(declared_default_row),
         printed: Default::default(),
         column_chars: ibis_doc_model::Unsaved(col_chars.iter().filter(|(_, w)| **w > 0.0).map(|(c, w)| (*c, *w)).collect()),
         printed_text_extra: Default::default(),
@@ -3448,7 +3482,7 @@ fn csv_chunk(first_row: usize, records: &[Vec<String>], base: &CellStyle, defaul
 pub(crate) fn fill_csv_sheet(sheet: &mut Sheet, root: Node, styles: &Styles, digit: f64, records: &[Vec<String>]) {
     const CHUNK_ROWS: usize = 10_000;
     let format = child(root, "sheetFormatPr");
-    let default_row_pt = default_row_height_stored(format, (&styles.default_font.0, styles.default_font.1));
+    let default_row_pt = default_row_height(format, (&styles.default_font.0, styles.default_font.1));
     let default_width = default_column_width(format, digit);
     let col_chars = format.and_then(|f| column_chars_attr(f, "defaultColWidth")).unwrap_or(8.43);
     let pt = |v: f64| (v * EMU_PER_POINT as f64).round() as Emu;
@@ -3631,6 +3665,24 @@ mod tests {
         assert_eq!(px("8", 7.0), 64.0, "Calibri 11: 8 x 7 + 5, up to 64");
         assert_eq!(px("8", 8.0), 72.0, "ＭＳ Ｐゴシック 11: 8 x 8 + 5, up to 72");
         assert_eq!(px("10", 8.0), 88.0, "10 x 8 + 5, up to 88");
+    }
+
+    /// K0179 T9/T10: Excel for Windows computes a printed column's text width by truncating `chars` to whole 96-dpi
+    /// screen pixels first (ECMA-376 §18.3.1.13) and then scaling by `printed_digit / screen_digit` rounded to whole
+    /// 600-dpi printer pixels. For Calibri 11 (`screen=7`, `printed=47`), widths 22.5, 23.375, 23.875 and 24.25 yield
+    /// 157, 164, 167 and 170 screen px → 1054, 1101, 1121 and 1141 printer px (0.12 pt each).
+    #[test]
+    fn printed_text_column_pt_rounds_via_screen_pixels_first() {
+        let Some(screen) = crate::font_digit::max_digit_px("Calibri", 11.0, 96.0) else { return };
+        let Some(printed) = crate::font_digit::max_digit_px("Calibri", 11.0, 600.0) else { return };
+        if screen != 7 || printed != 47 {
+            return;
+        }
+        for (chars, expected_printer_px) in [(22.5, 1054.0), (23.375, 1101.0), (23.75, 1115.0), (23.875, 1121.0), (24.25, 1141.0)] {
+            let pt = ExcelMetrics::Windows.printed_text_column_pt(Some("Calibri"), 11.0, chars).unwrap();
+            let got_px = (pt / 0.12).round();
+            assert_eq!(got_px, expected_printer_px, "chars={chars}");
+        }
     }
 
     /// The family of a font is read per typeface, the first font of a name deciding; a font without one has none.

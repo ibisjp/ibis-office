@@ -5,6 +5,7 @@
 //! text box panel, 2026-11-12): gradient, shadow, glow, soft edge, reflection, and the text's outline, shadow and glow.
 //! A screen keeps the on/off flags and the model it edits; this module owns the fields, the sections and the arithmetic.
 //! It retains OOXML parameters the UI does not edit (skew, alignment, fade).
+use crate::chrome::TypedNumber as _;
 use crate::chrome::{
     self,
     collapsible_section::SectionState,
@@ -127,7 +128,7 @@ fn rgb(c: Color) -> String {
     format!("{:06X}", c.rgb.0 & 0xffffff)
 }
 fn num(v: f64) -> String {
-    format!("{v:.4}").trim_end_matches('0').trim_end_matches('.').to_string()
+    chrome::number_text(format!("{v:.4}").trim_end_matches('0').trim_end_matches('.'))
 }
 fn default_shadow() -> Shadow {
     Shadow::simple(Color { rgb: Rgb(0), alpha: ibis_doc_model::Alpha::from_u8(102), theme: None }, 50800, 38100, 2700000)
@@ -256,8 +257,8 @@ impl EffectEditor {
     }
 }
 fn number(s: &EffectEditor, key: &str, cx: &App, low: f64, high: f64) -> Option<f64> {
-    chrome::half_width_number(s.fields.get(key)?.read(cx).value().as_str())
-        .parse::<f64>()
+    s.fields.get(key)?.read(cx).value()
+        .parse_typed::<f64>()
         .ok()
         .filter(|n| n.is_finite() && *n >= low && *n <= high)
 }
@@ -446,7 +447,7 @@ pub fn panel(s: &EffectEditor, enabled: &[bool; SECTIONS], shown: &[usize], hook
                             s.selected = 0;
                             let stop = &s.stops[0];
                             s.fields["stop-color"].update(cx, |i, cx| i.set_value(rgb(stop.color), w, cx));
-                            s.fields["stop-position"].update(cx, |i, cx| i.set_value((stop.position as f64 / 1000.).to_string(), w, cx));
+                            s.fields["stop-position"].update(cx, |i, cx| i.set_value(num(stop.position as f64 / 1000.), w, cx));
                         }
                     }
                     (hooks.apply)(e, w, cx);

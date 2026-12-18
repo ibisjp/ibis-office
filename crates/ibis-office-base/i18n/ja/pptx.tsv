@@ -254,7 +254,6 @@ pptx.chart-actions	グラフのデータの入力
 pptx.chart.apply	適用
 pptx.chart.cancel	キャンセル
 pptx.chart.data	データの編集…
-pptx.chart.data-quick	データの編集（簡易）…
 pptx.insert-chart.column	集合縦棒
 pptx.insert-chart.stacked-column	積み上げ縦棒
 pptx.insert-chart.percent-stacked-column	100% 積み上げ縦棒
@@ -1665,16 +1664,6 @@ pptx.print-panel.frame-slides	スライドに枠を付けて印刷する
 pptx.print-panel.print	印刷
 pptx.print-panel.enter-slides-like-1-3	スライドの範囲は 1,3,5-8 のように、1〜{n} で指定してください
 pptx.notes-marks-panel.notes-header-footer	ノートのヘッダーとフッター
-pptx.compress.compression-options	圧縮のオプション
-pptx.compress.delete-cropped-areas-pictures	図のトリミングされた部分を削除する
-pptx.compress.apply-only-selected-pictures	選んだ図にだけ適用する
-pptx.compress.resolution	解像度
-pptx.compress.print-220-ppi	印刷用（220 ppi）
-pptx.compress.web-150-ppi	Web 用（150 ppi）
-pptx.compress.e-mail-96-ppi	電子メール用（96 ppi）
-pptx.compress.compress-pictures	図の圧縮
-pptx.compress.no-pictures-can-made-smaller	これ以上小さくできる図はありません
-pptx.compress.compressed-n-picture-s-before#other	{n} 枚の図を圧縮しました（{before} KB → {after} KB）
 pptx.clips.linked-file-was-not-found	リンク先のファイルが見つかりません：{path}
 pptx.clips.linking-file-not-available-here	この環境ではファイルにリンクできません
 pptx.spelling-panel.spelling	スペルチェック
@@ -2690,6 +2679,7 @@ pptx.sidebar.text-fill	文字の塗りつぶし
 shape.effects.panel-title	図形の書式
 shape.effects.text	文字
 pptx.export-html	Web ページ（.html）
+pptx.export-handout-docx	配布資料（.docx）
 pptx.html-label-chart	グラフ
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	図
@@ -2712,3 +2702,5 @@ pptx.marp-theme	Marp のテーマ…
 pptx.marp-theme.title	Marp のテーマ
 pptx.marp-theme.theme	テーマ
 pptx.marp-theme.custom	（独自の配色）
+pptx.odp-unkept.transitions	一部の画面切り替え
+pptx.odp-unkept.comments	コメント

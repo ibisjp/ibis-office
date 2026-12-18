@@ -109,6 +109,17 @@ impl<'s, 'a, 'i> Cx<'s, 'a, 'i> {
         }
         let content = String::from_utf8(self.archive.read(&format!("{dir}/content.xml")).ok().flatten()?).ok()?;
         let mut chart = crate::ods::chart::read_chart(&content, &[])?;
+        chart.plot_layout = chart.plot_layout.map(|l| crate::odp_chart_style::powerpoint_plot_layout(l, &content));
+        // PowerPoint reads an empty cell of the chart's table (no `office:value-type`) among a series' values as 0, not as a gap
+        // (measured with topptx: the 11 decks of the corpus whose chart tables have empty cells have no missing point in any
+        // `c:numLit`, and 153's empty rows are 0 with their data labels "0" in PowerPoint's PDF).
+        for s in &mut chart.series {
+            if let ibis_formats::xls_chart::Source::Lit(values) = &mut s.values {
+                for v in values.iter_mut().filter(|v| **v == ibis_formats::xls_chart::Cell::Empty) {
+                    *v = ibis_formats::xls_chart::Cell::Number(0.0);
+                }
+            }
+        }
         // PowerPoint ignores the `chart:gap-width` and `chart:overlap` of a chart that has a bar group and a line group (measured with
         // topptx on a bar + line chart whose y axis says gap 200 / overlap 0 and gap 80 / overlap -27: both give `c:gapWidth` 150 and no
         // `c:overlap`; the same bars alone keep their values). A stacked group's overlap is 100 either way.
@@ -309,6 +320,13 @@ fn duration_ms(text: &str) -> Option<u64> {
 
 /// The `.pptx` made from the presentation in `data`.
 pub fn to_pptx(data: &[u8]) -> Result<Vec<u8>, Error> {
+    to_pptx_for_locale(data, "ja")
+}
+
+/// [`to_pptx`] for the UI language `locale` (a code [`ibis_formats::LocaleDefaults::for_locale`] takes), which picks the theme's typefaces
+/// (see `odp_theme_for`); [`to_pptx`] is Japanese, as [`ibis_formats::blank_file`] is.
+pub fn to_pptx_for_locale(data: &[u8], locale: &str) -> Result<Vec<u8>, Error> {
+    let theme = odp_theme_for(&ibis_formats::LocaleDefaults::for_locale(locale));
     let archive = ibis_formats::zip::Archive::new(data)?;
     let read_xml = |name: &str| -> Result<Option<String>, Error> {
         match archive.read(name)? {
@@ -351,14 +369,18 @@ pub fn to_pptx(data: &[u8]) -> Result<Vec<u8>, Error> {
         }
     }
     // The slide size: the first master's page layout.
-    let (width, height) = masters
+    let layout_props = masters
         .first()
         .and_then(|m| master_node(m))
         .and_then(|m| attr(m, STYLE, "page-layout-name"))
         .and_then(|l| st.page_layouts.get(l).copied())
-        .and_then(|l| l.children().find(|c| is(*c, STYLE, "page-layout-properties")))
+        .and_then(|l| l.children().find(|c| is(*c, STYLE, "page-layout-properties")));
+    let (width, height) = layout_props
         .and_then(|p| Some((attr(p, FO, "page-width").and_then(emu)?, attr(p, FO, "page-height").and_then(emu)?)))
         .unwrap_or((9_144_000, 5_143_500));
+    // The number of the first slide (`style:first-page-number`, ODF 1.3 20.326) is `firstSlideNum` (topptx over the corpus: the 20 decks
+    // with one, 0, 2 or 33, have it as `firstSlideNum`; the others have none).
+    let first_slide = layout_props.and_then(|p| attr(p, STYLE, "first-page-number")).and_then(|v| v.parse::<u32>().ok()).filter(|n| *n != 1).map(|n| format!(r#" firstSlideNum="{n}""#)).unwrap_or_default();
 
     let media = std::cell::RefCell::new(MediaStore::default());
     let mut files: Vec<(String, Vec<u8>)> = Vec::new();
@@ -373,7 +395,7 @@ pub fn to_pptx(data: &[u8]) -> Result<Vec<u8>, Error> {
         let node = master_node(name);
         let mut cx = Cx::new(&st, &archive, &media, 5);
         let shapes = match node {
-            Some(m) => objects(&mut cx, m, true, &|_| None),
+            Some(m) => objects(&mut cx, m, true, &|_| None, false),
             None => String::new(),
         };
         let bg = background(&mut cx, node.and_then(|m| attr(m, DRAW, "style-name")));
@@ -402,7 +424,7 @@ pub fn to_pptx(data: &[u8]) -> Result<Vec<u8>, Error> {
         rels_of_master.extend(master_rels_extra);
         files.push((format!("ppt/slideMasters/slideMaster{n}.xml"), master_xml.into_bytes()));
         files.push((format!("ppt/slideMasters/_rels/slideMaster{n}.xml.rels"), rels_xml(&rels_of_master).into_bytes()));
-        files.push((format!("ppt/theme/theme{n}.xml"), ibis_formats::new_file::theme().into_bytes()));
+        files.push((format!("ppt/theme/theme{n}.xml"), theme.clone().into_bytes()));
         let _ = write!(overrides, r#"<Override PartName="/ppt/slideMasters/slideMaster{n}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/><Override PartName="/ppt/theme/theme{n}.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>"#);
         for (k, (layout_name, kind)) in layout_names.iter().enumerate() {
             let ln = i * 3 + k + 1;
@@ -434,7 +456,7 @@ pub fn to_pptx(data: &[u8]) -> Result<Vec<u8>, Error> {
         let node = master_node(master_name);
         let mut cx = Cx::new(&st, &archive, &media, 2);
         cx.page_numbers = page_numbers.clone();
-        let shapes = objects(&mut cx, *page, false, &|class| master_box(node, class));
+        let shapes = objects(&mut cx, *page, false, &|class| master_box(node, class), i == 0);
         let has = |class: &str| page.children().any(|c| is(c, DRAW, "frame") && attr(c, PRESENTATION, "class") == Some(class));
         let layout = if has("subtitle") { 0 } else if has("title") || has("outline") { 1 } else { 2 };
         let slide_style = attr(*page, DRAW, "style-name");
@@ -505,6 +527,11 @@ pub fn to_pptx(data: &[u8]) -> Result<Vec<u8>, Error> {
     pres_rels.push(rel(&format!("rId{}", extra + 1), "presProps", "presProps.xml"));
     pres_rels.push(rel(&format!("rId{}", extra + 2), "viewProps", "viewProps.xml"));
     pres_rels.push(rel(&format!("rId{}", extra + 3), "theme", "theme/theme1.xml"));
+    if let Some(xml) = styles_doc.as_ref().and_then(|d| crate::odp_shape::table_styles(&st, d.root_element())) {
+        pres_rels.push(rel(&format!("rId{}", extra + 5), "tableStyles", "tableStyles.xml"));
+        files.push(("ppt/tableStyles.xml".to_string(), xml.into_bytes()));
+        overrides += r#"<Override PartName="/ppt/tableStyles.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"/>"#;
+    }
     let mut notes_master_list = String::new();
     if have_notes {
         let g = notes_box.unwrap_or(Geom { x: 685_800, y: 4_400_550, w: 5_486_400, h: 3_600_450, ..Default::default() });
@@ -519,13 +546,13 @@ pub fn to_pptx(data: &[u8]) -> Result<Vec<u8>, Error> {
         let theme_n = masters.len() + 1;
         files.push(("ppt/notesMasters/notesMaster1.xml".to_string(), notes_master.into_bytes()));
         files.push(("ppt/notesMasters/_rels/notesMaster1.xml.rels".to_string(), rels_xml(&[rel("rId1", "theme", &format!("../theme/theme{theme_n}.xml"))]).into_bytes()));
-        files.push((format!("ppt/theme/theme{theme_n}.xml"), ibis_formats::new_file::theme().into_bytes()));
+        files.push((format!("ppt/theme/theme{theme_n}.xml"), theme.clone().into_bytes()));
         let _ = write!(overrides, r#"<Override PartName="/ppt/notesMasters/notesMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml"/><Override PartName="/ppt/theme/theme{theme_n}.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>"#);
         pres_rels.push(rel(&format!("rId{}", extra + 4), "notesMaster", "notesMasters/notesMaster1.xml"));
         notes_master_list = format!(r#"<p:notesMasterIdLst><p:notesMasterId r:id="rId{}"/></p:notesMasterIdLst>"#, extra + 4);
     }
     let presentation_xml = format!(
-        r#"{HEAD}<p:presentation xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}" saveSubsetFonts="1"><p:sldMasterIdLst>{master_ids}</p:sldMasterIdLst>{notes_master_list}<p:sldIdLst>{slide_ids}</p:sldIdLst><p:sldSz cx="{width}" cy="{height}"/><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle><a:defPPr><a:defRPr lang="en-US"/></a:defPPr>{DEFAULT_LEVELS}</p:defaultTextStyle></p:presentation>"#
+        r#"{HEAD}<p:presentation xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}"{first_slide} saveSubsetFonts="1"><p:sldMasterIdLst>{master_ids}</p:sldMasterIdLst>{notes_master_list}<p:sldIdLst>{slide_ids}</p:sldIdLst><p:sldSz cx="{width}" cy="{height}"/><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle><a:defPPr><a:defRPr lang="en-US"/></a:defPPr>{DEFAULT_LEVELS}</p:defaultTextStyle></p:presentation>"#
     );
     let mut defaults = String::from(r#"<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>"#);
     for ext in &media.borrow().extensions {
@@ -591,5 +618,52 @@ fn sniff_image(data: &[u8]) -> Option<&'static str> {
         Some("wmf")
     } else {
         None
+    }
+}
+
+/// The theme of the PPTX an ODP is read as, for the UI language `d`. An ODP has no theme, but PowerPoint's ODP names theme fonts (`+mn-lt`,
+/// `+mj-lt`: 84 of the 155 PowerPoint ODPs of the corpus) and PowerPoint resolves them with the theme it gives every ODP it opens. That theme
+/// follows PowerPoint's own language, not the document's (the corpus's ODPs say `fo:language="en"` for their Latin text, yet the Japanese
+/// PowerPoint draws it in 游ゴシック), so an ODP is read for the UI language, as a new file is made for it ([`ibis_formats::blank_file_for_locale`]).
+/// - Japanese, measured: in all 154 ODPs of the corpus the Japanese PowerPoint saved back as PPTX (`office_truth_win.ps1 -Format odp -SaveAs
+///   topptx`, PowerPoint 16.0.20625), the colours of Microsoft 365's "Office" theme (`theme_365`) and the typefaces 游ゴシック Light and 游ゴシック
+///   for Latin text as well as Japanese.
+/// - Other languages, not measured (no PowerPoint in another language here): the theme of a new presentation in that language
+///   ([`ibis_formats::new_file::theme_365_for_locale`]), the same colours with that language's typefaces.
+fn odp_theme_for(d: &ibis_formats::LocaleDefaults) -> String {
+    if !d.is_japanese {
+        return ibis_formats::new_file::theme_365_for_locale(d);
+    }
+    ibis_formats::new_file::theme_365().replacen(r#"<a:latin typeface="Aptos Display""#, r#"<a:latin typeface="游ゴシック Light""#, 1).replacen(r#"<a:latin typeface="Aptos""#, r#"<a:latin typeface="游ゴシック""#, 1)
+}
+
+#[cfg(test)]
+mod theme_tests {
+    /// The theme an ODP is read with is the one PowerPoint gives every ODP it opens: Microsoft 365's colours (accent1 156082) and 游ゴシック Light
+    /// and 游ゴシック for Latin text, so `+mj-lt` and `+mn-lt` are drawn in them.
+    #[test]
+    fn an_odp_is_read_with_powerpoints_theme_for_odp() {
+        let theme = super::odp_theme_for(&ibis_formats::LocaleDefaults::for_locale("ja"));
+        let major = &theme[theme.find("<a:majorFont>").unwrap()..theme.find("</a:majorFont>").unwrap()];
+        let minor = &theme[theme.find("<a:minorFont>").unwrap()..theme.find("</a:minorFont>").unwrap()];
+        assert!(major.contains(r#"<a:latin typeface="游ゴシック Light""#), "{major}");
+        assert!(minor.contains(r#"<a:latin typeface="游ゴシック""#), "{minor}");
+        assert!(theme.contains("156082"), "Microsoft 365's accent1: {theme}");
+    }
+
+    /// In another UI language an ODP is read with the theme of a new presentation in that language: Polish and English have Calibri, not 游ゴシック, for
+    /// their Latin text, Simplified Chinese has its own East Asian typeface; all keep Microsoft 365's colours.
+    #[test]
+    fn an_odp_is_read_with_the_theme_of_the_ui_language() {
+        for (locale, latin, ea) in [("pl", "Calibri", ""), ("en-US", "Calibri", ""), ("zh-CN", "Calibri", "DengXian")] {
+            let d = ibis_formats::LocaleDefaults::for_locale(locale);
+            let theme = super::odp_theme_for(&d);
+            assert_eq!(theme, ibis_formats::new_file::theme_365_for_locale(&d), "{locale}");
+            let minor = &theme[theme.find("<a:minorFont>").unwrap()..theme.find("</a:minorFont>").unwrap()];
+            assert!(minor.contains(&format!(r#"<a:latin typeface="{latin}""#)) && minor.contains(&format!(r#"<a:ea typeface="{ea}""#)), "{locale}: {minor}");
+            assert!(theme.contains("156082"), "{locale}: {theme}");
+        }
+        let ja = super::odp_theme_for(&ibis_formats::LocaleDefaults::for_locale("ja"));
+        assert!(ja.contains(r#"<a:latin typeface="游ゴシック""#), "{ja}");
     }
 }

@@ -51,6 +51,18 @@ fn keep_refreshing(window: &mut Window, cx: &mut App) {
     });
 }
 
+#[cfg(feature = "scenarios")]
+thread_local! {
+    static HELD: Cell<Option<bool>> = const { Cell::new(None) };
+}
+
+/// For the scenarios that take a picture of the caret or compare two pictures of a page with one: it is drawn in every frame (`Some(true)`) or in none (`Some(false)`), where the phase of its blink would be the machine's speed's
+/// (`issue245_docx`, `issue383_t12`: 2026-12-16). The runner puts it back before each scenario.
+#[cfg(feature = "scenarios")]
+pub fn hold(shown: Option<bool>) {
+    HELD.set(shown);
+}
+
 pub fn visible(activity: impl Into<String>, window: &mut Window, cx: &mut App) -> bool {
     let activity = activity.into();
     let state = window.use_keyed_state("editing-caret-clock", cx, |_, _| {
@@ -64,6 +76,10 @@ pub fn visible(activity: impl Into<String>, window: &mut Window, cx: &mut App) -
     if state.activity != activity {
         state.activity = activity;
         state.changed = crate::clock::Instant::now();
+    }
+    #[cfg(feature = "scenarios")]
+    if let Some(shown) = HELD.get() {
+        return shown;
     }
     state.changed.elapsed().as_millis() % 1000 < 500
 }

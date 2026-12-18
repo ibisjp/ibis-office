@@ -32,7 +32,7 @@ fn listed(s: &mut Scenario) -> Vec<String> {
 }
 
 fn buttons(s: &mut Scenario) -> usize {
-    s.update(|e, _, cx| e.quick_access_buttons(&cx.entity().downgrade()).len())
+    s.with_weak(|e, weak| e.quick_access_buttons(&weak).len())
 }
 
 /// T1, T2, T8: in a window of each format, every command of the list is put in the row alone and a button is drawn for it.
@@ -285,12 +285,11 @@ fn submenu_button_opens_the_list() {
         let mut weak = 0;
         for (id, first_label) in &submenus {
             crate::shell::qat::set(&[id.clone()]);
-            s.update(|_, _, cx| cx.notify());
-            s.settle();
-            // What the window shows without the list, to tell the list's own words from the rest.
+            buttons::clear();
+            // One frame collects both the button probe and the baseline drawn texts without the list.
             crate::shell::scenario::forget_drawn_texts();
-            s.update(|_, _, cx| cx.notify());
-            s.settle();
+            s.update_without_settle(|_, _, cx| cx.notify());
+            s.draw_once();
             let baseline = crate::shell::scenario::drawn_texts();
             crate::shell::scenario::forget_drawn_texts();
             let Some(button) = buttons::all().into_iter().find(|b| b.contains(id.as_str())) else {
@@ -298,7 +297,6 @@ fn submenu_button_opens_the_list() {
                 continue;
             };
             buttons::click(&mut s, &button);
-            s.settle();
             if baseline.iter().any(|t| t.contains(first_label.as_str())) {
                 weak += 1;
             }
@@ -306,8 +304,8 @@ fn submenu_button_opens_the_list() {
                 failed.push(format!("{id}: the list does not show \"{first_label}\""));
             }
             // Close it for the next.
-            s.key("escape");
-            s.settle();
+            s.key_without_settle("escape");
+            s.draw_once();
         }
         crate::shell::qat::reset();
         eprintln!("ISSUE205-T5 {ext}: {} submenu buttons pressed, {weak} had the first item's words on the screen already", submenus.len());

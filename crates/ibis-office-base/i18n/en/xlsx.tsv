@@ -1715,6 +1715,7 @@ xlsx.solver.goal-value	Value Of
 xlsx.solver.variables	By Changing Variable Cells
 xlsx.solver.constraints	Subject to the Constraints
 xlsx.solver.cell-reference	Cell Reference
+xlsx.solver.relation	Relation
 xlsx.solver.constraint-value	Constraint (number or cell)
 xlsx.solver.add	Add
 xlsx.solver.change	Change
@@ -2466,6 +2467,7 @@ _xlsx.col-headers-enabled	Column headers enabled
 _xlsx.col-headers-disabled	Column headers disabled
 _xlsx.pivot-style-applied	Applied PivotTable style "{style}"
 _xlsx.cannot-use-on-multiple-selections	That command cannot be used on multiple selections
+xlsx.selection.overlapping	That command cannot be used on selections that overlap
 xlsx.match-entire-cell	Match entire cell contents
 xlsx.find-all	Find All
 _xlsx.find-matches-count#one	{n} cell found
@@ -3232,11 +3234,11 @@ xlsx.verifiable-credential.import-unverified	Import even if not verified
 xlsx.verifiable-credential.imported	Imported into the sheet.
 xlsx.verifiable-credential.failure.no-issuer-key	There is no issuer's public key, so the signature was not checked.
 xlsx.verifiable-credential.failure.issuer-signature	The issuer's signature does not match.
-xlsx.verifiable-credential.failure.hash-algorithm	The hash algorithm (_sd_alg) is not supported.
+xlsx.verifiable-credential.failure.hash-algorithm	The hash algorithm is not supported.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	A disclosure is not referenced by the signed payload.
 xlsx.verifiable-credential.failure.repeated-disclosure	A disclosure appears twice.
-xlsx.verifiable-credential.failure.expired	It has expired (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	It is not valid yet (nbf).
+xlsx.verifiable-credential.failure.expired	It has expired.
+xlsx.verifiable-credential.failure.not-yet-valid	It is not valid yet.
 xlsx.verifiable-credential.failure.key-binding-missing	The holder's signature (Key Binding JWT) is missing.
 xlsx.verifiable-credential.failure.key-binding-form	The holder's signature (Key Binding JWT) is malformed.
 xlsx.verifiable-credential.failure.key-binding-signature	The holder's signature (Key Binding JWT) does not match the key in cnf.
@@ -3244,6 +3246,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	The holder's signature is no
 xlsx.verifiable-credential.failure.audience	The audience (aud) differs.
 xlsx.verifiable-credential.failure.nonce	The nonce differs.
 xlsx.verifiable-credential.failure.digests	The digests of the mdoc's items do not match.
+xlsx.verifiable-credential.failure.validity-form	Its validity period cannot be read.
+xlsx.verifiable-credential.failure.document-type	The document type (docType) is not the signed one.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Claim (PID)
 xlsx.verifiable-credential.template.header-element	Element (ISO 18013-5)
@@ -3276,3 +3280,10 @@ xlsx.verifiable-credential.template.sample-authority	Tokyo Public Safety Commiss
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Enter a number of 0 or more for the margins.
 xlsx.cell.calculating	Calculating…
+xlsx.verifiable-credential.delete-key-confirm	Delete this key? This cannot be undone.
+xlsx.verifiable-credential.claims-truncated	Showing first {shown} of {total} (use sheet or request for the rest).
+xlsx.ods-unkept.sparklines	sparklines
+xlsx.ods-unkept.pivot-tables	PivotTables
+xlsx.xls-unkept.cells-out-of-range	cells past 65,536 rows or 256 columns
+xlsx.xls-unkept.sparklines	sparklines
+xlsx.xls-unkept.tables	tables

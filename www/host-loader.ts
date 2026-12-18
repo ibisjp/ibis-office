@@ -314,8 +314,9 @@ export function installHostLoader(win: LoaderWindow, search: string, tuning: Loa
   };
 
   // Unsaved changes: closing the tab (⌘W and Ctrl+W are the browser's, a page does not get them) or leaving the page asks the browser's own question (K0037).
-  // The listener is added when a host connects.
-  let unsaved = false;
+  // K0213 R10: aggregate per document (`fileId`, or `'__primary__'` when omitted) so a clean primary document does not cancel protection for an unsaved secondary tab.
+  const PRIMARY_DOC = '__primary__';
+  const dirtyDocs = new Set<string>();
   let guardInstalled = false;
   const installUnloadGuard = (): void => {
     if (guardInstalled) {
@@ -323,7 +324,7 @@ export function installHostLoader(win: LoaderWindow, search: string, tuning: Loa
     }
     guardInstalled = true;
     win.addEventListener('beforeunload', (event) => {
-      if (unsaved && typeof event.preventDefault === 'function') {
+      if (dirtyDocs.size > 0 && typeof event.preventDefault === 'function') {
         event.preventDefault();
         event.returnValue = '';
       }
@@ -331,7 +332,16 @@ export function installHostLoader(win: LoaderWindow, search: string, tuning: Loa
   };
   const noteDirty = (event: IbisOfficeEvent): void => {
     if (event.type === 'dirty') {
-      unsaved = event.dirty;
+      const key = event.fileId ?? PRIMARY_DOC;
+      if (event.dirty) {
+        dirtyDocs.add(key);
+      } else {
+        dirtyDocs.delete(key);
+      }
+    } else if (event.type === 'documentClosed') {
+      dirtyDocs.delete(event.fileId);
+    } else if (event.type === 'documentChanged') {
+      dirtyDocs.delete(PRIMARY_DOC);
     }
   };
 

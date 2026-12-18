@@ -39,24 +39,48 @@ impl BaseEditor {
         }
         self.sidebar_open=true;cx.notify();
     }
-    pub fn apply_color_edit(&mut self,window:&mut Window,cx:&mut Context<Self>) {
-        let Some(edit)=self.doc_state().and_then(|s|s.color_edit.as_ref()) else{return};
-        let value=edit.field.read(cx).value().trim().strip_prefix('#').unwrap_or(edit.field.read(cx).value().trim()).to_string();
-        let target=edit.target;let underline=edit.underline;
-        let color=(value.len()==6 && value.bytes().all(|b|b.is_ascii_hexdigit())).then(||u32::from_str_radix(&value,16).ok()).flatten();
-        if color.is_none() || (0..6).any(|i| edit.picker.number_value(i,cx).is_none()) || self.ordered_selection()!=Some(target) {
-            if let Some(edit)=self.doc_state_mut().and_then(|s|s.color_edit.as_mut()) {edit.error=Some(crate::shell::i18n::text("docx.color-panel.check-6-digit-rgb-value").into());}
-            cx.notify();return;
+    pub fn apply_color_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.apply_color_edit_keep(window, cx) {
+            if let Some(state) = self.doc_state_mut() {
+                state.color_edit = None;
+            }
+            self.close_dialog(window, cx);
         }
-        let normalized=format!("{:06X}",color.unwrap());
-        if !edit.applied.as_ref().is_some_and(|(value,doc)| value==&normalized && self.flow()==Some(doc)) {
-            if underline {self.set_underline_color(Some(Rgb(color.unwrap())),cx);} else {self.set_text_color(Rgb(color.unwrap()),cx);}
+    }
+
+    pub(crate) fn apply_color_edit_keep(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(edit) = self.doc_state().and_then(|s| s.color_edit.as_ref()) else { return false };
+        let value = edit.field.read(cx).value().trim().strip_prefix('#').unwrap_or(edit.field.read(cx).value().trim()).to_string();
+        let target = edit.target;
+        let underline = edit.underline;
+        let color = (value.len() == 6 && value.bytes().all(|b| b.is_ascii_hexdigit())).then(|| u32::from_str_radix(&value, 16).ok()).flatten();
+        if color.is_none() || (0..6).any(|i| edit.picker.number_value(i, cx).is_none()) || self.ordered_selection() != Some(target) {
+            if let Some(edit) = self.doc_state_mut().and_then(|s| s.color_edit.as_mut()) {
+                edit.error = Some(crate::shell::i18n::text("docx.color-panel.check-6-digit-rgb-value").into());
+            }
+            cx.notify();
+            return false;
+        }
+        let normalized = format!("{:06X}", color.unwrap());
+        // D3: skip adding another undo step when the value matches what was already applied.
+        if !edit.applied.as_ref().is_some_and(|(value, doc)| value == &normalized && self.flow() == Some(doc)) {
+            if underline {
+                self.set_underline_color(Some(Rgb(color.unwrap())), cx);
+            } else {
+                self.set_text_color(Rgb(color.unwrap()), cx);
+            }
         }
         self.note_recent_color(Rgb(color.unwrap()));
-        let applied=self.flow().cloned().map(|doc|(normalized,doc));
-        if let Some(edit)=self.doc_state_mut().and_then(|s|s.color_edit.as_mut()) {edit.applied=applied;edit.error=None;}
-        if !self.dialog_is_modal() { self.focus_handle.focus(window,cx); }
+        let applied = self.flow().cloned().map(|doc| (normalized, doc));
+        if let Some(edit) = self.doc_state_mut().and_then(|s| s.color_edit.as_mut()) {
+            edit.applied = applied;
+            edit.error = None;
+        }
+        if !self.dialog_is_modal() {
+            self.focus_handle.focus(window, cx);
+        }
         cx.notify();
+        true
     }
     pub fn edit_color_picker(&mut self, action: crate::shell::color_editor::ColorAction, window: &mut Window, cx: &mut Context<Self>) {
         let Some(edit) = self.doc_state_mut().and_then(|s| s.color_edit.as_mut()) else { return; };
@@ -65,17 +89,26 @@ impl BaseEditor {
 
     pub fn color_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let edit = self.doc_state()?.color_edit.as_ref()?;
+        let applied = edit.applied.is_some();
         let body = v_flex().gap_2().px(px(18.)).py(px(8.))
             .p_0().child(crate::shell::color_editor::color_editor(&edit.picker, &edit.field, &self.recent_colors, Self::edit_color_picker, cx))
             .children(edit.error.clone().map(|error| div().text_sm().child(error)));
-        let footer = crate::shell::chrome::action_bar()
-            .action(crate::shell::chrome::ActionDefinition::new("docx-color-apply", crate::shell::i18n::text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary)
-                .on_click(cx.listener(|this, _, window, cx| this.apply_color_edit(window, cx))))
-            .action(crate::shell::chrome::ActionDefinition::new("docx-color-cancel", crate::shell::i18n::text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal)
-                .on_click(cx.listener(|this, _, window, cx| {
-                    if let Some(state) = this.doc_state_mut() { state.color_edit = None; }
-                    this.close_dialog(window, cx);
-                })));
+        let footer = crate::shell::chrome::ActionBar::ok_close_apply(
+            "docx-color",
+            applied,
+            cx.listener(|this, _, window, cx| this.apply_color_edit(window, cx)),
+            cx.listener(|this, _, window, cx| {
+                if let Some(state) = this.doc_state_mut() {
+                    state.color_edit = None;
+                }
+                this.close_dialog(window, cx);
+            }),
+            cx.listener(|this, _, window, cx| {
+                this.apply_color_edit_keep(window, cx);
+            }),
+        )
+        .ok_id("docx-color-apply")
+        .apply_id("docx-color-apply-keep");
         Some(SidebarPanel::with_footer(crate::shell::i18n::text(if edit.underline { "docx.color-panel.underline-color" } else { "docx.color-panel.text-color" }), body.into_any_element(), footer))
     }
 }

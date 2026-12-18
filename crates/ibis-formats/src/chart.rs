@@ -7,11 +7,12 @@
 //! embedded workbook is not read.
 
 use ibis_doc_model::{
-    Axis, AxisCrosses, AxisKind, AxisSourceKind, Chart, ChartDataTable, TimeScale, TimeUnit, ChartGroup, ChartText, ChartTitle, ChartType, Color, DataLabels, Fill,
+    Axis, AxisCrosses, AxisKind, AxisSourceKind, Chart, ChartDataTable, ChartFontSource, TimeScale, TimeUnit, ChartGroup, ChartText, ChartTitle, ChartType, Color, DataLabels, Fill,
     FractionRect, GradientStop, Grouping, LabelPiece, LabelPosition, Legend, LegendPosition, LineEnd, Marker,
     MarkerSource, MarkerSourceSymbol, MarkerSymbol, Number, OfPieKind, OfPieSettings, OfPieSplit, PointLabel, RadarStyle, Series, Side, Stroke,
     Trendline, TrendlineType,
     ErrorBarDirection, ErrorBarType, ErrorBarValueType, ErrorBars,
+    chart::{default_chart_fonts, resolve_chart_font_slot},
 };
 use roxmltree::Node;
 
@@ -24,14 +25,16 @@ fn val<'a>(node: Node<'a, '_>, name: &str) -> Option<&'a str> {
     child(node, name).and_then(|n| attr(n, "val"))
 }
 
-// Crossing metadata is chart-namespace specific. Foreign same-name nodes
-// remain opaque in original XML and must never supply typed values.
-const CHART_NS: &str = "http://schemas.openxmlformats.org/drawingml/2006/chart";
+// Crossing metadata is chart-namespace specific (Transitional or Strict, #400).
+// Foreign same-name nodes remain opaque in original XML and must never supply typed values.
+fn is_chart_tag(node: Node, name: &str) -> bool {
+    crate::package::is_chart_ns(node.tag_name().namespace()) && node.tag_name().name() == name
+}
 fn unqualified_val<'a>(node: Node<'a, '_>) -> Option<&'a str> {
     node.attributes().find(|a| a.name() == "val" && a.namespace().is_none()).map(|a| a.value())
 }
 fn axis_val<'a>(node: Node<'a, '_>, name: &str) -> Option<&'a str> {
-    elements(node).find(|n| n.has_tag_name((CHART_NS, name)))
+    elements(node).find(|n| is_chart_tag(*n, name))
         .and_then(unqualified_val)
 }
 
@@ -70,19 +73,21 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
     // A slide's chart that names its style (PowerPoint's `c14:style` 102 / `c:style` 2) has that style's formats: lines of the theme's text colour tinted 75%, bold titles
     // (PowerPoint 16.0.20527.20088's PDF of a chart with no `c:spPr` anywhere; one that names no style has black lines and titles of regular weight).
     let powerpoint_styled = legacy && !legacy_border && excel_wrote;
-    // Its text is in the theme's body fonts (MS P Gothic for Japanese when
-    // the theme names no East Asian font).
-    let default_text = if legacy {
-        let theme = colors.theme();
-        let latin = theme.typeface("+mn-lt");
-        let east_asian = theme.typeface("+mn-ea").filter(|f| Some(f) != latin.as_ref()).or_else(|| {
-            val(space, "lang").is_some_and(|l| l.starts_with("ja")).then(|| "ＭＳ Ｐゴシック".to_string())
-        });
-        ChartText { color: Some(Color::opaque(ibis_doc_model::Rgb::BLACK)), font: latin, east_asian_font: east_asian, ..ChartText::default() }
-    } else {
-        ChartText::default()
+    // Chart text defaults to the theme's minor (body) fonts whether or not `c:spPr` is present,
+    // resolved via the single decision source `default_chart_fonts` and marked `ChartFontSource::Default`
+    // so saving omits `<a:latin>`/`<a:ea>` and the chart follows theme changes like Office.
+    let lang_is_ja = val(space, "lang").is_some_and(|l| l.starts_with("ja"));
+    let theme_fonts = colors.theme().fonts();
+    let (latin, east_asian) = default_chart_fonts(Some(&theme_fonts), lang_is_ja);
+    let default_text = ChartText {
+        color: if legacy { Some(Color::opaque(ibis_doc_model::Rgb::BLACK)) } else { ChartText::default().color },
+        font: latin,
+        east_asian_font: east_asian,
+        font_source: ChartFontSource::Default,
+        east_asian_font_source: ChartFontSource::Default,
+        ..ChartText::default()
     };
-    let base = text_style(child(space, "txPr"), &default_text, colors);
+    let base = text_style(child(space, "txPr"), &default_text, colors, lang_is_ja);
     let style = child(space, "style")
         .or_else(|| path(space, &["AlternateContent", "Fallback", "style"]))
         .or_else(|| path(space, &["AlternateContent", "Choice", "style"]))
@@ -164,7 +169,7 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
                 let index = val_f64(ser, "idx").map(|v| v as usize).unwrap_or(if retained_only { retained_index } else { series_index });
                 retained_index += 1;
                 if !retained_only { series_index += 1; }
-                let mut series = read_series(ser, index, line_like, vary, &base, colors, mono_accent, &mut last_categories);
+                let mut series = read_series(ser, index, line_like, vary, &base, colors, mono_accent, &mut last_categories, lang_is_ja);
                 // Excel for Mac draws no marker for a series of an unformatted
                 // chart whose `c:marker` names a symbol but gives it no `spPr`
                 // (measured on a user's private workbook: four line
@@ -213,7 +218,7 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
                 series
             })
             .collect();
-        let axes = children(node, "axId").filter(|a| a.tag_name().namespace() == Some(CHART_NS)).filter_map(|a| unqualified_val(a).and_then(|v| v.parse::<u32>().ok())).collect();
+        let axes = children(node, "axId").filter(|a| crate::package::is_chart_ns(a.tag_name().namespace())).filter_map(|a| unqualified_val(a).and_then(|v| v.parse::<u32>().ok())).collect();
         let of_pie = if node.has_tag_name("ofPieChart") {
             Some(OfPieSettings {
                 split: match val(node, "splitType") {
@@ -259,8 +264,8 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
     }
 
     let mut axes: Vec<Axis> = elements(plot)
-        .filter(|n| n.tag_name().namespace() == Some(CHART_NS) && matches!(n.tag_name().name(), "catAx" | "valAx" | "dateAx" | "serAx"))
-        .map(|n| read_axis(n, &base, colors, legacy, legacy_border && excel_wrote, powerpoint_styled))
+        .filter(|n| crate::package::is_chart_ns(n.tag_name().namespace()) && matches!(n.tag_name().name(), "catAx" | "valAx" | "dateAx" | "serAx"))
+        .map(|n| read_axis(n, &base, colors, legacy, legacy_border && excel_wrote, powerpoint_styled, lang_is_ja))
         .collect();
     // A category axis of several levels (`c:multiLvlStrRef`): the outer levels, over the labels of the innermost.
     if let Some(axis) = axes.iter_mut().find(|a| a.kind == AxisKind::Category && !a.deleted) {
@@ -269,7 +274,7 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
 
     // A category axis with a minimum or maximum (1-based category numbers)
     // shows only those categories.
-    for axis in elements(plot).filter(|n| n.has_tag_name((CHART_NS, "catAx"))) {
+    for axis in elements(plot).filter(|n| is_chart_tag(*n, "catAx")) {
         let scaling = child(axis, "scaling");
         let min = scaling.and_then(|s| val_f64(s, "min")).map(|v| (v.max(1.0) as usize) - 1);
         let max = scaling.and_then(|s| val_f64(s, "max")).map(|v| v.max(1.0) as usize);
@@ -279,7 +284,7 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
         // Groups on a deleted secondary category axis follow the shown one.
         let id = axis_val(axis, "axId").and_then(|v| v.trim().parse::<f64>().ok()).unwrap_or(0.0) as u32;
         let hidden: Vec<u32> = elements(plot)
-            .filter(|n| n.has_tag_name((CHART_NS, "catAx")) && val_bool(*n, "delete").unwrap_or(false))
+            .filter(|n| is_chart_tag(*n, "catAx") && val_bool(*n, "delete").unwrap_or(false))
             .filter_map(|n| axis_val(n, "axId").and_then(|v| v.trim().parse::<f64>().ok()).map(|v| v as u32))
             .collect();
         for group in groups.iter_mut().filter(|g| !matches!(g.kind, ChartType::Radar { .. } | ChartType::OfPie { .. }) && (g.axes.contains(&id) || g.axes.iter().any(|a| hidden.contains(a)))) {
@@ -306,11 +311,11 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
     // date (rows past the data) and those outside its minimum and maximum
     // are not shown.
     let deleted_dates: Vec<u32> = elements(plot)
-        .filter(|n| n.has_tag_name((CHART_NS, "dateAx")) && val_bool(*n, "delete").unwrap_or(false))
+        .filter(|n| is_chart_tag(*n, "dateAx") && val_bool(*n, "delete").unwrap_or(false))
         .filter_map(|n| axis_val(n, "axId").and_then(|v| v.trim().parse::<f64>().ok()).map(|v| v as u32))
         .collect();
-    let shown_date = elements(plot).any(|n| n.has_tag_name((CHART_NS, "dateAx")) && !val_bool(n, "delete").unwrap_or(false));
-    for axis in elements(plot).filter(|n| n.has_tag_name((CHART_NS, "dateAx"))) {
+    let shown_date = elements(plot).any(|n| is_chart_tag(n, "dateAx") && !val_bool(n, "delete").unwrap_or(false));
+    for axis in elements(plot).filter(|n| is_chart_tag(*n, "dateAx")) {
         let id = axis_val(axis, "axId").and_then(|v| v.trim().parse::<f64>().ok()).unwrap_or(0.0) as u32;
         // Groups on a deleted secondary date axis follow the shown one.
         if shown_date && deleted_dates.contains(&id) {
@@ -320,7 +325,7 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
         let scaling = child(axis, "scaling");
         let (min, max) = (scaling.and_then(|s| val_f64(s, "min")), scaling.and_then(|s| val_f64(s, "max")));
         let dates: Option<Vec<Option<f64>>> = elements(plot)
-            .filter(|n| children(*n, "axId").filter(|a| a.tag_name().namespace() == Some(CHART_NS)).any(|a| unqualified_val(a).and_then(|v| v.parse::<f64>().ok()) == Some(id as f64)))
+            .filter(|n| children(*n, "axId").filter(|a| crate::package::is_chart_ns(a.tag_name().namespace())).any(|a| unqualified_val(a).and_then(|v| v.parse::<f64>().ok()) == Some(id as f64)))
             .flat_map(|n| children(n, "ser"))
             .find_map(|ser| child(ser, "cat"))
             .map(|cat| cache_points(cat).0.into_iter().map(|p| p.and_then(|v| v.trim().parse::<f64>().ok())).collect());
@@ -407,7 +412,7 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
         }
     }
 
-    let legend = elements(chart).find(|n| n.has_tag_name((CHART_NS, "legend"))).map(|l| Legend {
+    let legend = elements(chart).find(|n| is_chart_tag(*n, "legend")).map(|l| Legend {
         source_position: match axis_val(l, "legendPos") {
             Some("b") => Some(LegendPosition::Bottom),
             Some("l") => Some(LegendPosition::Left),
@@ -421,7 +426,7 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
         // invalid values stay unsupported, not silently converted to true.
         overlay: child(l, "overlay").and_then(|n| attr_bool(n, "val").or_else(|| attr(n, "val").is_none().then_some(true))),
         layout: path(l, &["layout", "manualLayout"]).and_then(manual_rect),
-        text: text_style(child(l, "txPr"), &base, colors),
+        text: text_style(child(l, "txPr"), &base, colors, lang_is_ja),
         hidden: children(l, "legendEntry")
             .filter(|e| val_bool(*e, "delete").unwrap_or(false))
             .filter_map(|e| val_f64(e, "idx").map(|v| v as usize))
@@ -431,13 +436,13 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
     // The title: its own text, or the only series' name.
     let title = child(chart, "title").filter(|_| !val_bool(chart, "autoTitleDeleted").unwrap_or(false)).and_then(|t| {
         let title_default = if legacy { ChartText { size: 1800, bold: legacy_border || excel_wrote, ..base.clone() } } else { ChartText { size: 1400, ..base.clone() } };
-        let mut style = text_style(child(t, "txPr"), &title_default, colors);
+        let mut style = text_style(child(t, "txPr"), &title_default, colors, lang_is_ja);
         let rich = path(t, &["tx", "rich"]);
         if let Some(def) = rich.and_then(|r| r.descendants().find(|n| n.is_element() && n.tag_name().name() == "defRPr")) {
-            style = run_style(def, &style, colors);
+            style = run_style(def, &style, colors, lang_is_ja);
         }
         if let Some(rpr) = rich.and_then(|r| r.descendants().find(|n| n.is_element() && n.tag_name().name() == "rPr")) {
-            style = run_style(rpr, &style, colors);
+            style = run_style(rpr, &style, colors, lang_is_ja);
         }
         // A title of text of its own, with no size stated, is in the body's
         // size in the old defaults (Excel draws openpyxl's titles so: 10 pt
@@ -469,9 +474,7 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
         (!text.trim().is_empty()).then_some(ChartTitle { text, style, at })
     });
 
-    let plot_area = path(plot, &["layout", "manualLayout"])
-        .filter(|m| val(*m, "layoutTarget") == Some("inner"))
-        .and_then(manual_rect);
+    let plot_area = path(plot, &["layout", "manualLayout"]).and_then(manual_plot_layout);
     let (background, border) = shape_props(child(space, "spPr"), colors);
     let border = match (legacy, border) {
         (true, None) if legacy_border => Some(Some(Stroke::solid(Color::opaque(ibis_doc_model::Rgb(0x868686)), 9_525))),
@@ -537,6 +540,7 @@ pub(crate) fn read_in(space: Node, colors: &Colors, legacy_border: bool) -> Opti
         ex_format: None,
         excel_layout: false,
         word_layout: false,
+        lang_is_ja,
         cell_refs: cell_refs(plot, &groups_len),
         ex_source: None,
     })
@@ -589,6 +593,42 @@ fn manual_rect(layout: Node) -> Option<FractionRect> {
     })
 }
 
+fn layout_mode(layout: Node, name: &str) -> ibis_doc_model::LayoutMode {
+    match val(layout, name) {
+        Some("edge") => ibis_doc_model::LayoutMode::Edge,
+        _ => ibis_doc_model::LayoutMode::Factor,
+    }
+}
+
+/// Parse `c:plotArea/c:layout/c:manualLayout` (#249).
+/// - `layoutTarget`: `"inner"` -> `Inner`; `"outer"` or omitted -> `Outer` (ECMA-376 21.2.3.19 default).
+/// - `xMode` / `yMode` / `wMode` / `hMode`: `"edge"` -> `Edge`; `"factor"` or omitted -> `Factor` (ECMA-376 default).
+/// - An empty `<c:manualLayout/>` (none of `x`, `y`, `w`, `h` present) returns `None` (automatic layout).
+fn manual_plot_layout(layout: Node) -> Option<ibis_doc_model::ManualPlotLayout> {
+    let x = val_f64(layout, "x").filter(|v| v.is_finite()).map(fraction);
+    let y = val_f64(layout, "y").filter(|v| v.is_finite()).map(fraction);
+    let w = val_f64(layout, "w").filter(|v| v.is_finite()).map(fraction);
+    let h = val_f64(layout, "h").filter(|v| v.is_finite()).map(fraction);
+    if x.is_none() && y.is_none() && w.is_none() && h.is_none() {
+        return None;
+    }
+    let target = match val(layout, "layoutTarget") {
+        Some("inner") => ibis_doc_model::LayoutTarget::Inner,
+        _ => ibis_doc_model::LayoutTarget::Outer,
+    };
+    Some(ibis_doc_model::ManualPlotLayout {
+        target,
+        x_mode: layout_mode(layout, "xMode"),
+        y_mode: layout_mode(layout, "yMode"),
+        w_mode: layout_mode(layout, "wMode"),
+        h_mode: layout_mode(layout, "hMode"),
+        x,
+        y,
+        w,
+        h,
+    })
+}
+
 /// Fill and outline from `c:spPr`. The outer `None`s mean "not stated".
 pub(crate) fn shape_props(sp_pr: Option<Node>, colors: &Colors) -> (Option<Fill>, Option<Option<Stroke>>) {
     let Some(sp_pr) = sp_pr else { return (None, None) };
@@ -607,7 +647,7 @@ fn fill(node: Node, colors: &Colors) -> Option<Fill> {
                 .flat_map(|l| children(l, "gs"))
                 .filter_map(|gs| {
                     Some(GradientStop {
-                        position: attr_i64(gs, "pos").unwrap_or(0).clamp(0, 100_000) as u32,
+                        position: crate::xml::drawing_i64(gs, "pos").unwrap_or(0).clamp(0, 100_000) as u32,
                         color: colors.in_parent(gs, None)?,
                     })
                 })
@@ -662,23 +702,50 @@ fn stroke(ln: Node, colors: &Colors) -> Option<Stroke> {
 }
 
 /// Text formatting from a `c:txPr` (its first paragraph's `a:defRPr`), over `base`.
-fn text_style(tx_pr: Option<Node>, base: &ChartText, colors: &Colors) -> ChartText {
+fn text_style(tx_pr: Option<Node>, base: &ChartText, colors: &Colors, lang_is_ja: bool) -> ChartText {
     let Some(def) = tx_pr.and_then(|t| path(t, &["p", "pPr", "defRPr"])) else { return base.clone() };
-    run_style(def, base, colors)
+    run_style(def, base, colors, lang_is_ja)
 }
 
-fn run_style(rpr: Node, base: &ChartText, colors: &Colors) -> ChartText {
+fn run_style(rpr: Node, base: &ChartText, colors: &Colors, lang_is_ja: bool) -> ChartText {
     let mut run = RunProps::default();
     run.merge(rpr, colors);
     let hidden = child(rpr, "noFill").is_some();
+    let theme_fonts = colors.theme().fonts();
+    let latin_attr = child(rpr, "latin").and_then(|n| attr(n, "typeface")).filter(|t| !t.is_empty());
+    let ea_attr = child(rpr, "ea").and_then(|n| attr(n, "typeface")).filter(|t| !t.is_empty());
+    let (font, font_source) = match latin_attr {
+        Some(raw) => {
+            let source = ChartFontSource::from_typeface(raw);
+            let resolved = if source.is_theme() {
+                resolve_chart_font_slot(source, Some(&theme_fonts), lang_is_ja)
+            } else {
+                run.latin.clone().or_else(|| Some(raw.to_string()))
+            };
+            (resolved.or_else(|| base.font.clone()), source)
+        }
+        None => (base.font.clone(), base.font_source),
+    };
+    let (east_asian_font, east_asian_font_source) = match ea_attr {
+        Some(raw) => {
+            let source = ChartFontSource::from_typeface(raw);
+            let resolved = if source.is_theme() {
+                resolve_chart_font_slot(source, Some(&theme_fonts), lang_is_ja)
+            } else {
+                run.east_asian.clone().or_else(|| Some(raw.to_string()))
+            };
+            (resolved.or_else(|| base.east_asian_font.clone()), source)
+        }
+        None => (base.east_asian_font.clone(), base.east_asian_font_source),
+    };
     ChartText {
         size: run.size.unwrap_or(base.size),
         bold: run.bold.unwrap_or(base.bold),
         color: if hidden { None } else { run.color.or(base.color) },
-        // Each script's typeface falls back to the inherited one, not to the
-        // other script's.
-        font: run.latin.clone().or_else(|| base.font.clone()),
-        east_asian_font: run.east_asian.clone().or_else(|| base.east_asian_font.clone()),
+        font,
+        east_asian_font,
+        font_source,
+        east_asian_font_source,
         spacing: run.spacing.unwrap_or(base.spacing),
     }
 }
@@ -769,7 +836,7 @@ fn varied_color(index: usize, colors: &Colors) -> Color {
 /// formatting thousands of dates for each takes long).
 type LastCategories = Option<((Vec<Option<String>>, Option<String>, bool), Vec<String>)>;
 
-fn read_series(ser: Node, index: usize, line_like: bool, vary: bool, base: &ChartText, colors: &Colors, mono_accent: Option<usize>, last: &mut LastCategories) -> Series {
+fn read_series(ser: Node, index: usize, line_like: bool, vary: bool, base: &ChartText, colors: &Colors, mono_accent: Option<usize>, last: &mut LastCategories, lang_is_ja: bool) -> Series {
     let name = child(ser, "tx").map(|t| cache_points(t).0.into_iter().flatten().collect::<Vec<_>>().join(" ")).unwrap_or_default();
     // Numeric categories (such as dates) are shown with their format code.
     let categories = child(ser, "cat")
@@ -856,7 +923,7 @@ fn read_series(ser: Node, index: usize, line_like: bool, vary: bool, base: &Char
         }
     }
 
-    let marker = elements(ser).find(|n| n.has_tag_name((CHART_NS, "marker"))).map(|m| {
+    let marker = elements(ser).find(|n| is_chart_tag(*n, "marker")).map(|m| {
         let symbol = match axis_val(m, "symbol") {
             Some("none") => MarkerSymbol::None,
             Some("square") => MarkerSymbol::Square,
@@ -886,7 +953,7 @@ fn read_series(ser: Node, index: usize, line_like: bool, vary: bool, base: &Char
         Marker { source: Some(source), symbol, size: axis_val(m, "size").and_then(|v| v.trim().parse::<f64>().ok()).unwrap_or(5.0).clamp(2.0, 72.0) as u32, fill, edge: None }
     });
     let cell_range = dlbl_range_cache(ser);
-    let labels = child(ser, "dLbls").and_then(|d| read_labels_with_range(d, base, colors, &cell_range));
+    let labels = child(ser, "dLbls").and_then(|d| read_labels_with_range(d, base, colors, &cell_range, lang_is_ja));
     let trendline = child(ser, "trendline").map(|t| {
         let kind = axis_val(t, "trendlineType")
             .and_then(TrendlineType::from_ooxml_str)
@@ -1017,14 +1084,14 @@ fn dlbl_range_cache(ser: Node) -> std::collections::HashMap<usize, String> {
 
 #[cfg(test)]
 fn read_labels(node: Node, base: &ChartText, colors: &Colors) -> Option<DataLabels> {
-    read_labels_with_range(node, base, colors, &std::collections::HashMap::new())
+    read_labels_with_range(node, base, colors, &std::collections::HashMap::new(), false)
 }
 
-fn read_labels_with_range(node: Node, base: &ChartText, colors: &Colors, cell_range: &std::collections::HashMap<usize, String>) -> Option<DataLabels> {
+fn read_labels_with_range(node: Node, base: &ChartText, colors: &Colors, cell_range: &std::collections::HashMap<usize, String>, lang_is_ja: bool) -> Option<DataLabels> {
     if val_bool(node, "delete").unwrap_or(false) {
         return None;
     }
-    let style = text_style(child(node, "txPr"), base, colors);
+    let style = text_style(child(node, "txPr"), base, colors, lang_is_ja);
     let (fill, border) = shape_props(child(node, "spPr"), colors);
     let fill = fill.unwrap_or_default();
     let border = border.flatten();
@@ -1049,8 +1116,8 @@ fn read_labels_with_range(node: Node, base: &ChartText, colors: &Colors, cell_ra
             let text = rich.map(|r| rich_pieces(r, cell_range.get(&index).map(String::as_str)));
             let first_run = rich.and_then(|r| r.descendants().find(|n| n.is_element() && n.tag_name().name() == "rPr"));
             let point_style = first_run
-                .map(|rpr| run_style(rpr, &text_style(child(d, "txPr"), &style, colors), colors))
-                .or_else(|| child(d, "txPr").map(|t| text_style(Some(t), &style, colors)));
+                .map(|rpr| run_style(rpr, &text_style(child(d, "txPr"), &style, colors, lang_is_ja), colors, lang_is_ja))
+                .or_else(|| child(d, "txPr").map(|t| text_style(Some(t), &style, colors, lang_is_ja)));
             let (point_fill, point_border) = shape_props(child(d, "spPr"), colors);
             let show_value = val_bool(d, "showVal");
             let show_percent = val_bool(d, "showPercent");
@@ -1147,7 +1214,7 @@ fn label_skip(node: Node) -> u32 {
     if let Some(skip) = val_f64(node, "tickLblSkip") {
         return skip.max(1.0) as u32;
     }
-    if node.has_tag_name((CHART_NS, "dateAx")) {
+    if is_chart_tag(node, "dateAx") {
         let base = val(node, "baseTimeUnit").unwrap_or("days");
         let major = val(node, "majorTimeUnit").unwrap_or(base);
         if let Some(unit) = val_f64(node, "majorUnit") {
@@ -1175,7 +1242,7 @@ fn styled_line_color(colors: &Colors) -> Color {
     roxmltree::Document::parse(xml).ok().and_then(|doc| colors.resolve(doc.root_element(), None)).unwrap_or(Color::opaque(ibis_doc_model::Rgb(0x898989)))
 }
 
-fn read_axis(node: Node, base: &ChartText, colors: &Colors, legacy: bool, legacy_border: bool, powerpoint_styled: bool) -> Axis {
+fn read_axis(node: Node, base: &ChartText, colors: &Colors, legacy: bool, legacy_border: bool, powerpoint_styled: bool, lang_is_ja: bool) -> Axis {
     let scaling = child(node, "scaling");
     // Lines with no format: black in a chart of the old defaults.
     // Excel draws them grey (measured on the same file: gridlines and axis
@@ -1209,7 +1276,7 @@ fn read_axis(node: Node, base: &ChartText, colors: &Colors, legacy: bool, legacy
         },
         crosses_at: axis_val(node, "crossesAt").and_then(|v| v.trim().parse::<f64>().ok()).filter(|v| v.is_finite()).map(Number),
         cross_axis_id: axis_val(node, "crossAx").and_then(|v| v.parse().ok()),
-        kind: if node.has_tag_name((CHART_NS, "valAx")) { AxisKind::Value } else if node.has_tag_name((CHART_NS, "serAx")) { AxisKind::Series } else { AxisKind::Category },
+        kind: if is_chart_tag(node, "valAx") { AxisKind::Value } else if is_chart_tag(node, "serAx") { AxisKind::Series } else { AxisKind::Category },
         side: side(val(node, "axPos").unwrap_or("b")),
         deleted: val_bool(node, "delete").unwrap_or(false),
         reversed: scaling.and_then(|s| val(s, "orientation")) == Some("maxMin"),
@@ -1233,29 +1300,29 @@ fn read_axis(node: Node, base: &ChartText, colors: &Colors, legacy: bool, legacy
             .and_then(|b| attr_i64(b, "rot"))
             .is_some_and(|r| r != -60_000_000),
         label_skip: label_skip(node),
-        date: node.has_tag_name((CHART_NS, "dateAx")),
+        date: is_chart_tag(node, "dateAx"),
         time: None,
         ticks_outside: matches!(val(node, "majorTickMark"), Some("out" | "cross")),
         line: match child(node, "spPr") {
             // (A vertical value axis of the old defaults has no line of its own; Word and Excel draw the
             // horizontal axis only: measured against Word with DCHT.)
-            None if legacy && !powerpoint_styled && node.has_tag_name((CHART_NS, "valAx")) && matches!(val(node, "axPos"), Some("l" | "r")) => None,
+            None if legacy && !powerpoint_styled && is_chart_tag(node, "valAx") && matches!(val(node, "axPos"), Some("l" | "r")) => None,
             None if legacy => Some(Stroke::solid(if powerpoint_styled { plain_color } else { Color::opaque(if legacy_border { ibis_doc_model::Rgb(0x868686) } else { ibis_doc_model::Rgb::BLACK }) }, 9_525)),
             sp => shape_props(sp, colors).1.flatten(),
         },
         gridlines: gridlines.flatten(),
         minor_gridlines: minor_gridlines.flatten(),
         minor_unit: val_f64(node, "minorUnit").filter(|u| *u > 0.0).map(Number),
-        text: text_style(child(node, "txPr"), base, colors),
+        text: text_style(child(node, "txPr"), base, colors, lang_is_ja),
         title: child(node, "title").and_then(|t| {
             let title_default = ChartText { size: 1000, bold: powerpoint_styled, ..base.clone() };
-            let mut style = text_style(child(t, "txPr"), &title_default, colors);
+            let mut style = text_style(child(t, "txPr"), &title_default, colors, lang_is_ja);
             let rich = path(t, &["tx", "rich"]);
             if let Some(def) = rich.and_then(|r| r.descendants().find(|n| n.is_element() && n.tag_name().name() == "defRPr")) {
-                style = run_style(def, &style, colors);
+                style = run_style(def, &style, colors, lang_is_ja);
             }
             if let Some(rpr) = rich.and_then(|r| r.descendants().find(|n| n.is_element() && n.tag_name().name() == "rPr")) {
-                style = run_style(rpr, &style, colors);
+                style = run_style(rpr, &style, colors, lang_is_ja);
             }
             let text = match rich {
                 Some(r) => children(r, "p")

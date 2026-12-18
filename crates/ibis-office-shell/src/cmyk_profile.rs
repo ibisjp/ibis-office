@@ -380,7 +380,7 @@ impl BaseEditor {
     fn choose_icc_file(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: vec!["icc".into(), "icm".into()], multiple: false, prompt: None });
+            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: crate::open_filters::extensions_filters("file.open-filter.subset.icc", &["icc", "icm"]), multiple: false, prompt: None });
             cx.spawn_in(w, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };

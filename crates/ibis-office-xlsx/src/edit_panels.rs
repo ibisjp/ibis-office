@@ -139,7 +139,6 @@ pub struct EditPanels {
     /// ツール > 機械可読性チェック…
     pub machine_readability: Option<super::machine_readability_panel::MachineReadabilityPanel>,
     /// データ > 検証可能な資格情報… (K0072).
-    #[cfg(not(target_family = "wasm"))]
     pub verifiable_credentials: Option<super::verifiable_credentials::VerifiableCredentialsPanel>,
     /// ツール > 互換性チェック…
     pub(crate) compatibility: Option<super::compatibility_panel::CompatibilityPanel>,
@@ -233,10 +232,7 @@ impl EditPanels {
         self.threaded_comment = None;
         self.accessibility = None;
         self.machine_readability = None;
-        #[cfg(not(target_family = "wasm"))]
-        {
-            self.verifiable_credentials = None;
-        }
+        self.verifiable_credentials = None;
         self.compatibility = None;
         self.selection_pane = None;
         self.frame = None;
@@ -259,19 +255,8 @@ impl EditPanels {
 
 #[ibis_office_macros::editor_ext(EditPanelsExt)]
 impl crate::shell::editor::BaseEditor {
-    /// データ > 検証可能な資格情報… (K0072; the browser has none yet).
-    pub(crate) fn verifiable_credentials_sidebar_panel(&mut self, cx: &mut gpui_kit::Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
-        #[cfg(not(target_family = "wasm"))]
-        return self.verifiable_credentials_panel(cx);
-        #[cfg(target_family = "wasm")]
-        {
-            let _ = cx;
-            None
-        }
-    }
-
-    /// The editing basics' panel open, for the sidebar.
-    pub(crate) fn edit_panel(&mut self, cx: &mut gpui_kit::Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
+    /// Modal and modeless dialogs of the editing basics (`modal_named` / `modeless_named`): evaluated ahead of the right pane (K0247).
+    pub(crate) fn edit_dialog_panel(&mut self, cx: &mut gpui_kit::Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
         #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
         if let Some(panel) = self.parquet_columns_panel(cx) {
             return Some(panel.modal_named("parquet_columns_panel"));
@@ -292,7 +277,6 @@ impl crate::shell::editor::BaseEditor {
             .or_else(|| self.cells_dialog_panel(cx).map(|panel| panel.modal_named("cells_dialog_panel")))
             .or_else(|| self.external_links_panel(cx).map(|panel| panel.modal_named("external_links_panel")))
             .or_else(|| self.goto_special_panel(cx).map(|panel| panel.modal_named("goto_special_panel")))
-            .or_else(|| self.threaded_comment_panel(cx))
             .or_else(|| self.paste_names_panel(cx).map(|panel| panel.modal_named("paste_names_panel")))
             .or_else(|| self.sheet_transfer_panel(cx).map(|panel| panel.modal_named("sheet_transfer_panel")))
             .or_else(|| self.protect_panel(cx).map(|panel| panel.modal_named("protect_panel")))
@@ -302,7 +286,6 @@ impl crate::shell::editor::BaseEditor {
             .or_else(|| self.goal_seek_panel(cx).map(|panel| panel.modal_named("goal_seek_panel")))
             .or_else(|| self.function_panel(cx).map(|panel| panel.modeless_named("function_panel")))
             .or_else(|| self.sheet_word_count_panel(cx).map(|panel| panel.modal_named("sheet_word_count_panel")))
-            .or_else(|| self.sheet_thesaurus_panel(cx))
             .or_else(|| self.data_table_panel(cx).map(|panel| panel.modal_named("data_table_panel")))
             .or_else(|| self.scenario_manager_panel(cx).map(|panel| panel.modal_named("scenario_manager_panel")))
             .or_else(|| self.sparkline_panel(cx).map(|panel| panel.modal_named("sparkline_panel")))
@@ -311,17 +294,13 @@ impl crate::shell::editor::BaseEditor {
             .or_else(|| self.pivot_options_panel(cx).map(|panel| panel.modal_named("pivot_options_panel")))
             .or_else(|| self.pivot_calc_field_panel(cx).map(|panel| panel.modal_named("pivot_calc_field_panel")))
             .or_else(|| self.pivot_calc_item_panel(cx).map(|panel| panel.modal_named("pivot_calc_item_panel")))
-            .or_else(|| self.pivot_panel(cx))
-            // The slicer and the timeline of a table are children of the table design pane (K0134 P-18): they come before it in the chain.
+            // The slicer and the timeline of a table are children of the table design pane (K0134 P-18).
             .or_else(|| self.slicer_insert_panel(cx).map(|panel| panel.modal_named("slicer_insert_panel")))
             .or_else(|| self.timeline_insert_panel(cx).map(|panel| panel.modal_named("timeline_insert_panel")))
-            .or_else(|| self.table_design_panel(cx))
             .or_else(|| self.advanced_filter_panel(cx).map(|panel| panel.modal_named("advanced_filter_panel")))
-            .or_else(|| self.filter_dialog_panel(cx))
             .or_else(|| self.consolidate_panel(cx).map(|panel| panel.modal_named("consolidate_panel")))
             .or_else(|| self.analysis_panel(cx).map(|panel| panel.modal_named("analysis_panel")))
             .or_else(|| self.solver_panel(cx).map(|panel| panel.modal_named(if self.wb().panels.solver.as_ref().is_some_and(|p|p.editor.is_some()){"solver_constraint_editor"}else{"solver_panel"})))
-            .or_else(|| self.ink_panel(cx))
             .or_else(|| self.control_properties_panel(cx).map(|panel| panel.modal_named("control_properties_panel")))
             .or_else(|| self.slicer_settings_panel(cx).map(|panel| panel.modal_named("slicer_settings_panel")))
             .or_else(|| self.error_options_panel(cx).map(|panel| panel.modal_named("error_options_panel")))
@@ -329,18 +308,11 @@ impl crate::shell::editor::BaseEditor {
             .or_else(|| self.forecast_panel(cx).map(|panel| panel.modal_named("forecast_panel")))
             .or_else(|| self.new_cell_style_panel(cx).map(|panel| panel.modal_named("new_cell_style_panel")))
             .or_else(|| self.new_table_style_panel(cx).map(|panel| panel.modal_named("new_table_style_panel")))
-            .or_else(|| self.xml_source_panel(cx))
             .or_else(|| self.xml_map_properties_panel(cx).map(|panel| panel.modal_named("xml_map_properties_panel")))
             .or_else(|| self.evaluate_formula_panel(cx).map(|panel| panel.modeless_named("evaluate_formula_panel")))
-            .or_else(|| self.watch_window_panel(cx))
             .or_else(|| self.sheet_doc_properties_panel(cx).map(|panel| panel.modal_named("sheet_doc_properties_panel")))
             .or_else(|| self.sheet_alt_text_panel(cx).map(|panel|panel.modal_named("sheet_alt_text_panel")))
-            .or_else(|| self.xlsx_accessibility_panel(cx))
-            .or_else(|| self.machine_readability_panel(cx))
-            .or_else(|| self.verifiable_credentials_sidebar_panel(cx))
             .or_else(|| self.xlsx_compatibility_panel(cx).map(|panel| panel.modal_named("xlsx_compatibility_panel")))
-            .or_else(|| self.xlsx_selection_pane_panel(cx))
-            .or_else(|| self.sheet_frame_panel(cx))
             .or_else(|| self.xlsx_theme_panel(cx).map(|panel| panel.modal_named("xlsx_theme_panel")))
             .or_else(|| self.custom_views_panel(cx).map(|panel| panel.modal_named(self.custom_views_dialog_key())))
             .or_else(|| self.unhide_window_panel(cx).map(|panel| panel.modal_named("unhide_window_panel")))
@@ -354,5 +326,22 @@ impl crate::shell::editor::BaseEditor {
             .or_else(|| self.phonetic_panel(cx).map(|panel| panel.modal_named("phonetic_panel")))
             .or_else(|| self.row_col_size_panel(cx).map(|panel| panel.modal_named("row_col_size_panel")))
             .or_else(|| self.paste_special_panel(cx).map(|panel| panel.modal_named("paste_special_panel")))
+    }
+
+    /// Resident right-pane panels of the editing basics (checked by `sidebars_cover_pane_chain`).
+    pub(crate) fn edit_panel(&mut self, cx: &mut gpui_kit::Context<Self>) -> Option<crate::shell::chrome::SidebarPanel> {
+        self.threaded_comment_panel(cx)
+            .or_else(|| self.sheet_thesaurus_panel(cx))
+            .or_else(|| self.pivot_panel(cx))
+            .or_else(|| self.table_design_panel(cx))
+            .or_else(|| self.filter_dialog_panel(cx))
+            .or_else(|| self.ink_panel(cx))
+            .or_else(|| self.xml_source_panel(cx))
+            .or_else(|| self.watch_window_panel(cx))
+            .or_else(|| self.xlsx_accessibility_panel(cx))
+            .or_else(|| self.machine_readability_panel(cx))
+            .or_else(|| self.verifiable_credentials_panel(cx))
+            .or_else(|| self.xlsx_selection_pane_panel(cx))
+            .or_else(|| self.sheet_frame_panel(cx))
     }
 }

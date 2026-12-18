@@ -159,7 +159,7 @@ impl BaseEditor {
     pub(crate) fn pick_parquet_query(&mut self, folder: bool, existing: Option<Query>, refresh: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         let picked = cx.prompt_for_paths(gpui_kit::PathPromptOptions {
-            files: !folder, directories: folder, extensions: if folder { Vec::new() } else { vec!["parquet".into()] },
+            files: !folder, directories: folder, filters: if folder { Vec::new() } else { crate::shell::open_filters::extensions_filters("file.open-filter.subset.parquet", ibis_formats::document_types::sql_source_extensions("parquet")) },
             multiple: !folder, prompt: Some(crate::shell::i18n::text(if folder { "xlsx.query-from-parquet-folder" } else { "query.parquet-pick-files" })),
         });
         let document_id = self.file_id;
@@ -282,14 +282,14 @@ impl BaseEditor {
     #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
     pub(crate) fn pick_single_file_query(&mut self, format: SingleFileQuery, existing: Option<Query>, refresh: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
-        let extensions: &[&str] = match format {
-            SingleFileQuery::JsonLines => &["jsonl", "ndjson"],
-            SingleFileQuery::ArrowIpc => &["arrow", "ipc", "feather"],
-            SingleFileQuery::Avro => &["avro"],
-            SingleFileQuery::Delimited => &["csv", "tsv", "txt"],
+        let filters = match format {
+            SingleFileQuery::JsonLines => crate::shell::open_filters::extensions_filters("file.open-filter.subset.jsonl", ibis_formats::document_types::sql_source_extensions("json-lines")),
+            SingleFileQuery::ArrowIpc => crate::shell::open_filters::extensions_filters("file.open-filter.subset.arrow", ibis_formats::document_types::sql_source_extensions("arrow")),
+            SingleFileQuery::Avro => crate::shell::open_filters::extensions_filters("file.open-filter.subset.avro", ibis_formats::document_types::sql_source_extensions("avro")),
+            SingleFileQuery::Delimited => crate::shell::open_filters::subset_filters("file.open-filter.subset.delimited-text", ibis_formats::document_types::PickerSubset::DelimitedText),
         };
         let picked = cx.prompt_for_paths(gpui_kit::PathPromptOptions {
-            files: true, directories: false, extensions: extensions.iter().map(|extension| (*extension).into()).collect(),
+            files: true, directories: false, filters,
             multiple: false, prompt: None,
         });
         let document_id = self.file_id;
@@ -390,7 +390,11 @@ impl BaseEditor {
         self.commit_cell_edit(cx);
         let picked = cx.prompt_for_paths(gpui_kit::PathPromptOptions {
             files: true, directories: false,
-            extensions: if json { vec!["json".into()] } else { ["sqlite", "sqlite3", "db"].map(String::from).to_vec() },
+            filters: if json {
+                crate::shell::open_filters::extensions_filters("file.open-filter.subset.json", &[ibis_formats::document_types::EXT_JSON])
+            } else {
+                crate::shell::open_filters::extensions_filters("file.open-filter.subset.sqlite", ibis_formats::document_types::sql_source_extensions("sqlite"))
+            },
             multiple: false, prompt: None,
         });
         let document_id = self.file_id;
@@ -1232,7 +1236,7 @@ impl BaseEditor {
                 side = side
                     .child(div().font_weight(FontWeight::BOLD).child(text("query.advanced-editor")))
                     .child(div().text_size(px(12.)).child(text("query.code-note")))
-                    .child(div().flex_1().min_h_0().flex().flex_col().child(mark_div("code-text".into(), crate::shell::chrome::text_area_field_fill(&ed.code).into_any_element()).flex_1().min_h_0().flex().flex_col()));
+                    .child(div().flex_1().min_h_0().flex().flex_col().child(mark_div("code-text".into(), crate::shell::chrome::text_area_field_fill(&ed.code).tab_indents().into_any_element()).flex_1().min_h_0().flex().flex_col()));
                 side_footer = Some(
                     crate::shell::chrome::action_bar_host(crate::shell::chrome::action_bar().action(mark_action(
                         "code-apply".into(),

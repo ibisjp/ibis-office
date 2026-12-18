@@ -346,8 +346,16 @@ fn web_coarse_pointer() -> bool {
 // differ between windows): the last kind of input that came to any window. 0 nothing, 1 a finger (lifted), 2 a mouse.
 static APP_EVIDENCE: AtomicU8 = AtomicU8::new(0);
 
+#[cfg(not(target_family = "wasm"))]
+fn touch_log_enabled() -> bool {
+    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ENABLED.get_or_init(|| std::env::var_os("IBIS_TOUCH_LOG").is_some_and(|v| !v.is_empty() && v != "0"))
+}
+
 /// A window saw a finger lifted (`Finger`) or a mouse used (`Mouse`).
 pub fn note_evidence(evidence: Evidence) {
+    #[cfg(not(target_family = "wasm"))]
+    let prev = if touch_log_enabled() { Some(app_evidence()) } else { None };
     APP_EVIDENCE.store(
         match evidence {
             Evidence::None => 0,
@@ -356,6 +364,16 @@ pub fn note_evidence(evidence: Evidence) {
         },
         Ordering::Relaxed,
     );
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(prev) = prev {
+        eprintln!(
+            "[ibis-touch base] note_evidence {:?} -> {:?} setting={:?} now={}",
+            prev,
+            evidence,
+            setting(),
+            current(evidence),
+        );
+    }
 }
 
 /// What the use of the application says now.

@@ -33,10 +33,10 @@ impl BaseEditor {
             .or_else(|| crate::shell::icons::icon_svg_bytes("auto_awesome"))
             .or_else(|| crate::shell::icons::icon_svg_bytes("description"));
         let Some(raw) = bytes else { return false };
-        let data = raw.to_vec();
+        let data: Arc<[u8]> = Arc::from(&raw[..]);
         let format = ibis_doc_model::MediaFormat::Svg;
         let media = self.document.ids().add_media(format, data.clone());
-        self.resources.images.insert(media, Arc::new(Image::from_bytes(ImageFormat::Svg, data)));
+        self.resources.add_shared_picture(media, format, &data);
         // Default size: 1 inch square (914_400 EMU = 72 pt)
         let size = EmuSize::new(914_400, 914_400);
         if self.run_flow(vec![FlowCommand::InsertPicture { at: caret, media, size }], cx) {

@@ -506,6 +506,19 @@ pub fn reset_keys_for_tests() {
 #[cfg(feature = "scenarios")]
 pub fn replace_vault_for_scenarios() {
     reset_keys_for_tests();
+    set_fixed_url_override_for_scenarios(None);
+}
+
+#[cfg(feature = "scenarios")]
+fn scenario_fixed_url_override() -> &'static Mutex<Option<String>> {
+    static OVERRIDE: OnceLock<Mutex<Option<String>>> = OnceLock::new();
+    OVERRIDE.get_or_init(|| Mutex::new(None))
+}
+
+/// Scenarios only: redirect fixed-URL providers (OpenAI / Claude / Gemini) to a local `FakeAi` address.
+#[cfg(feature = "scenarios")]
+pub fn set_fixed_url_override_for_scenarios(url: Option<String>) {
+    *scenario_fixed_url_override().lock().unwrap_or_else(|e| e.into_inner()) = url;
 }
 
 /// How many times a sealed key was opened (read from the settings file and decrypted) in this process: the scenarios count it to see that drawing does not.
@@ -711,7 +724,13 @@ fn read(id: &str) -> Option<Connection> {
         Some(var) => var.service(),
         None => Service::from_id(&get("service")?)?,
     };
-    let base_url = service.fixed_url().map(str::to_string).or_else(|| get("base-url")).unwrap_or_default();
+    let base_url = {
+        #[cfg(feature = "scenarios")]
+        let overridden = service.fixed_url().and_then(|_| scenario_fixed_url_override().lock().unwrap_or_else(|e| e.into_inner()).clone());
+        #[cfg(not(feature = "scenarios"))]
+        let overridden: Option<String> = None;
+        overridden.or_else(|| service.fixed_url().map(str::to_string)).or_else(|| get("base-url")).unwrap_or_default()
+    };
     Some(Connection { id: id.to_string(), name: get("name").unwrap_or_default(), service, base_url, env, status: Status::from_id(&get("status").unwrap_or_default()), region: get("region").unwrap_or_default(), api_format: ApiFormat::from_id(&get("api-format").unwrap_or_default()), reasoning: get("reasoning").unwrap_or_default() })
 }
 

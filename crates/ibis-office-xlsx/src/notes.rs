@@ -517,8 +517,9 @@ impl BaseEditor {
                             for l in painted.lines.iter() {
                                 let (a, b) = (b0.max(l.start), b1.min(l.end));
                                 if a < b {
-                                    let (xa, xb) = (l.x_at(a), l.x_at(b));
+                                    for (xa, xb) in l.spans(a, b) {
                                     window.paint_quad(fill(Bounds::new(point(o.x + px(xa), o.y + px(l.baseline - l.ascent)), gpui_kit::size(px(xb - xa), px(l.ascent + l.descent))), rgba(0x3390ff55)));
+                                    }
                                 }
                             }
                         }

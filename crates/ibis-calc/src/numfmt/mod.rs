@@ -26,6 +26,12 @@ use crate::eval::convert::{date_from_serial, days_in_month};
 use crate::value::CellValue;
 pub use parse::{Condition, DatePart, Section, Token, parse};
 
+/// The day names (short and long) and the short month names of the language of Windows language ID `lcid`, as its calendar has them (the names `ddd`, `dddd` and `mmm`
+/// show in it): `None` for English and the languages this does not name. The custom lists of the sort (#437) are made of them.
+pub fn calendar_names(lcid: u16) -> Option<(&'static [&'static str; 7], &'static [&'static str; 7], &'static [&'static str; 12])> {
+    locale::names(lcid).map(|n| (&n.days_short, &n.days, &n.months_short))
+}
+
 /// A colour a format names (`[Red]`, `[Color10]`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FormatColor {
@@ -1246,6 +1252,15 @@ fn date_section(value: f64, section: &Section, date1904: bool, mut out: Formatte
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// #437: the custom lists of the sort in a Polish screen are Polish days and months; English has none of its own (the engine's).
+    #[test]
+    fn calendar_names_of_a_language() {
+        let (short, days, months) = calendar_names(0x0415).expect("Polish");
+        assert_eq!((days[0], days[6], months[0]), ("niedziela", "sobota", "sty"));
+        assert_eq!(short.len(), 7);
+        assert!(calendar_names(0x0409).is_none());
+    }
 
     /// The digits by the standard library's formatting, to check `Decimal::of_exact`.
     fn digits_by_format(v: f64) -> Decimal {

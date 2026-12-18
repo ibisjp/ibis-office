@@ -23,12 +23,19 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::justify164r_t11_every_first_line_keeps_its_characters", every_first_line_keeps_its_characters),
         ("docx::justify164r_t13_a_line_both_modes_break_alike_is_set_alike", a_line_both_modes_break_alike_is_set_alike),
         ("docx::justify164r_t24_mode14_the_space_after_the_last_character_is_not_on_the_line", mode14_the_space_after_the_last_character_is_not_on_the_line),
+        ("docx::justify164v_t06_mode14_one_stop_gives_what_the_line_needs", || variants_pass("g1-", 14)),
+        ("docx::justify164v_t07_mode14_several_stops_share_what_the_line_needs", || variants_pass("g2-", 14)),
+        ("docx::justify164v_t08_mode14_stops_of_other_kinds_and_spaces", || variants_pass("g3-|g4-", 14)),
+        ("docx::justify164v_t09_mode14_a_line_that_ends_on_a_stop_or_a_bracket", || variants_pass("g5-", 14)),
+        ("docx::justify164v_t10_mode14_other_typefaces_and_sizes", || variants_pass("face-", 14)),
+        ("docx::justify164v_t11_mode15_the_same_lines", || variants_pass("", 15)),
+        ("docx::justify164v_edge_and_settings", edge_and_settings),
     ]
 }
 
 /// Tools (not checks): `--ignored`.
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![("docx::justify164_dump", dump), ("docx::justify164r_t03_mode14_p3_spread", mode14_p3_spread)]
+    vec![("docx::justify164v_dump", variants_dump), ("docx::justify164_dump", dump), ("docx::justify164r_t03_mode14_p3_spread", mode14_p3_spread)]
 }
 
 /// The first line of each of the paragraphs of `file`: each character with its x and its advance.
@@ -287,4 +294,226 @@ fn mode14_the_space_after_the_last_character_is_not_on_the_line() {
     let word = [46usize, 46, 45, 46, 46, 46, 45, 44, 44, 46, 45];
     let ours: Vec<usize> = lines.iter().map(|l| l.len()).collect();
     assert_eq!(ours, word, "the first lines' characters");
+}
+
+/// The first lines of the variants' paragraphs (`scripts/corpus/gen_164_compat14_squeeze_variants.py`): for each, the name, Word's characters and x (the table
+/// `justify-compat<mode>-squeeze-variants.tsv`, Windows Word's PDF of this PC) and this layout's, matched by the paragraph's text.
+fn variant_lines(mode: u32) -> Vec<(String, Vec<(char, f32)>, Vec<(char, f32)>)> {
+    let base = format!("test/editing/justify-compat{mode}-squeeze-variants");
+    let mut s = Scenario::open(&format!("{base}.docx"));
+    let mut lines: Vec<Vec<(char, f32)>> = Vec::new();
+    s.with(|e, _| {
+        let pages = super::flow_layout::pages(e.flow().expect("a document"), &e.resources);
+        for page in &pages.pages {
+            let mut glyphs: Vec<(f32, f32, char)> = Vec::new();
+            for it in &page.items {
+                if let Item::Text { x, y, text, offsets, .. } = it {
+                    for (k, c) in text.chars().enumerate() {
+                        if !c.is_whitespace() {
+                            glyphs.push((*y, x + offsets[k], c));
+                        }
+                    }
+                }
+            }
+            glyphs.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+            let mut page_lines: Vec<(f32, Vec<(char, f32)>)> = Vec::new();
+            for (y, x, c) in glyphs {
+                if page_lines.last().is_none_or(|l| (y - l.0).abs() > 1.0) {
+                    page_lines.push((y, Vec::new()));
+                }
+                page_lines.last_mut().unwrap().1.push((c, x));
+            }
+            lines.extend(page_lines.into_iter().map(|l| l.1));
+        }
+    });
+    let root = crate::shell::scenario::repo_root();
+    let word = std::fs::read_to_string(root.join(format!("{base}.tsv"))).expect("Word's table");
+    let names = std::fs::read_to_string(root.join(format!("{base}.names.txt"))).expect("the names");
+    let mut out = Vec::new();
+    let mut at = 0;
+    for (w, n) in word.lines().zip(names.lines()) {
+        let (w, n) = (w.split('\t').collect::<Vec<_>>(), n.split('\t').collect::<Vec<_>>());
+        let wx: Vec<(char, f32)> = w[1].chars().zip(w[2].split(',').filter_map(|x| x.parse::<f32>().ok())).collect();
+        let want: String = n[1].chars().filter(|c| !c.is_whitespace()).collect();
+        while at < lines.len() && !want.starts_with(&lines[at].iter().map(|g| g.0).collect::<String>()) {
+            at += 1;
+        }
+        out.push((n[0].to_string(), wx, lines.get(at).cloned().unwrap_or_default()));
+        at += 2;
+    }
+    out
+}
+
+/// One line: how it differs from Word's (`tasks/doc/test-design/issue-164-mode14.md` §4: same characters, every step `k -> k+1` and every
+/// span across a character `k-1 -> k+1` within 0.25 pt of Word's PDF so Word's 0.12 pt PDF quantization over 45+ characters does not mask
+/// real squeezing errors or cause false failures).
+fn variant_difference(word: &[(char, f32)], ours: &[(char, f32)]) -> Option<String> {
+    let (a, b): (String, String) = (word.iter().map(|g| g.0).collect(), ours.iter().map(|g| g.0).collect());
+    if a != b {
+        return Some(format!("{} characters, Word has {}", b.chars().count(), a.chars().count()));
+    }
+    let mut worst: Option<(f32, String)> = None;
+    for k in 0..word.len().saturating_sub(1) {
+        let ws = word[k + 1].1 - word[k].1;
+        let os = ours[k + 1].1 - ours[k].1;
+        let d = os - ws;
+        if d.abs() > 0.25 && worst.as_ref().is_none_or(|w| d.abs() > w.0) {
+            worst = Some((d.abs(), format!("step {}{}({k}) is {:.2} vs Word {:.2} ({d:+.2} pt)", word[k].0, word[k + 1].0, os, ws)));
+        }
+    }
+    for k in 1..word.len().saturating_sub(1) {
+        let ws = word[k + 1].1 - word[k - 1].1;
+        let os = ours[k + 1].1 - ours[k - 1].1;
+        let d = os - ws;
+        if d.abs() > 0.25 && worst.as_ref().is_none_or(|w| d.abs() > w.0) {
+            worst = Some((d.abs(), format!("span {}{}({k}) is {:.2} vs Word {:.2} ({d:+.2} pt)", word[k - 1].0, word[k + 1].0, os, ws)));
+        }
+    }
+    worst.map(|w| w.1)
+}
+
+/// Spread-only space variants in `justify-compat{14,15}-squeeze-variants.docx` (`tasks/doc/test-design/issue-164-mode14.md` §4・§9):
+/// these crossed `o > S` and broke before the overflowing character, so Word **spreads** positive slack into `' '` / `　` rather than squeezing.
+/// Their break point (character count) is still verified strictly; only the spread-line space-widening step is excluded (out of scope of #164 squeezing).
+fn is_spread_space_exception(mode: u32, name: &str) -> bool {
+    match mode {
+        14 => matches!(
+            name,
+            "g4-full-width-space-and-stop-130"
+                | "g4-half-width-space-and-stop-70"
+                | "g4-half-width-space-and-stop-90"
+                | "g4-half-width-space-and-stop-110"
+                | "g4-half-width-space-and-stop-130"
+        ),
+        15 => matches!(
+            name,
+            "g4-half-width-space-and-stop-50"
+                | "g4-half-width-space-and-stop-70"
+                | "g4-half-width-space-and-stop-90"
+                | "g4-half-width-space-and-stop-110"
+                | "g4-half-width-space-and-stop-130"
+        ),
+        _ => false,
+    }
+}
+
+fn has_windows_cjk_fonts() -> bool {
+    let mut s = Scenario::new_document(ibis_formats::Kind::Document);
+    let installed: Vec<String> = s.update(|_, _, cx| cx.text_system().all_font_names());
+    ["Yu Gothic", "MS Mincho", "Meiryo", "MS Gothic"].iter().all(|need| {
+        installed.iter().any(|f| {
+            f.eq_ignore_ascii_case(need)
+                || (*need == "Yu Gothic" && f.contains("游ゴシック"))
+                || (*need == "MS Mincho" && f.contains("ＭＳ 明朝"))
+                || (*need == "Meiryo" && f.contains("メイリオ"))
+                || (*need == "MS Gothic" && f.contains("ＭＳ ゴシック"))
+        })
+    })
+}
+
+fn variants_pass(groups: &str, mode: u32) {
+    if !has_windows_cjk_fonts() {
+        // Test design §7: Windows CJK fonts are required for these Word-PDF metrics; skip on macOS/Linux without them.
+        return;
+    }
+    let mut bad = Vec::new();
+    let mut seen = 0;
+    for (name, word, ours) in variant_lines(mode) {
+        if !groups.split('|').any(|g| name.starts_with(g)) {
+            continue;
+        }
+        seen += 1;
+        if is_spread_space_exception(mode, &name) {
+            // Still enforce exact break point (same characters on line 1).
+            let (a, b): (String, String) = (word.iter().map(|g| g.0).collect(), ours.iter().map(|g| g.0).collect());
+            if a != b {
+                bad.push(format!("{name}: {} characters, Word has {}", b.chars().count(), a.chars().count()));
+            }
+            continue;
+        }
+        if let Some(d) = variant_difference(&word, &ours) {
+            bad.push(format!("{name}: {d}"));
+        }
+    }
+    assert!(seen > 0, "no variant of {groups}");
+    assert!(bad.is_empty(), "{} of {seen} variants differ from Word's PDF (mode {mode}):\n{}", bad.len(), bad.join("\n"));
+}
+
+/// #164 mode 14 test design §5 (`doNotCompress`, Left/Center/Right alignments), §6 (G7/P10 edge cases: empty, 1-char, no stops, o=0, o>em/2),
+/// and §8 (compatibilityMode 12 matches compatibilityMode 14).
+fn edge_and_settings() {
+    use ibis_doc_model::{Block, FlowAlign, FlowDocument, FlowRun, FlowRunKind};
+    let mut s = Scenario::open(MODE14);
+    s.with(|e, _| {
+        let base_doc = e.flow().expect("a document");
+        let res = &e.resources;
+        let p1 = base_doc.body.iter().find_map(|b| match b { Block::Paragraph(p) => Some(p.clone()), _ => None }).expect("paragraph 1");
+        let make_doc = |compat: Option<u32>, compress: bool, align: FlowAlign, right_emu: i64, text: &str| -> std::sync::Arc<FlowDocument> {
+            let mut doc = (**base_doc).clone();
+            doc.compat_mode = compat;
+            doc.compress_punctuation = compress;
+            let mut p = p1.clone();
+            p.align = align;
+            p.right = right_emu;
+            let style = p.runs.first().map(|r| r.style.clone()).unwrap_or_default();
+            p.runs = vec![FlowRun { kind: FlowRunKind::Text(text.to_string()), style, ..Default::default() }];
+            doc.body = vec![Block::Paragraph(p)];
+            std::sync::Arc::new(doc)
+        };
+        let first_line_of = |doc: &std::sync::Arc<FlowDocument>| -> Vec<(char, f32)> {
+            let pages = super::flow_layout::pages(doc, res);
+            let mut glyphs: Vec<(f32, f32, char)> = Vec::new();
+            for page in &pages.pages {
+                for it in &page.items {
+                    if let Item::Text { x, y, text, offsets, .. } = it {
+                        for (k, c) in text.chars().enumerate() {
+                            glyphs.push((*y, x + offsets[k], c));
+                        }
+                    }
+                }
+            }
+            glyphs.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+            let Some(y0) = glyphs.first().map(|g| g.0) else { return Vec::new() };
+            glyphs.into_iter().filter(|g| (g.0 - y0).abs() <= 1.0).map(|g| (g.2, g.1)).collect()
+        };
+
+        // §5: `doNotCompress` does not squeeze punctuation on an overflowing justified line (breaks at 45 instead of squeezing to 46).
+        let fill = "あいうえおかきくけこ、しすせそたちつてとなにぬねのはひふへほ、みむめもやゆよらりるれろわをんあいうえお";
+        let d_compress = make_doc(Some(14), true, FlowAlign::Justify, 90 * 635, fill);
+        let d_nocompress = make_doc(Some(14), false, FlowAlign::Justify, 90 * 635, fill);
+        let l_c = first_line_of(&d_compress);
+        let l_nc = first_line_of(&d_nocompress);
+        assert_eq!(l_c.len(), 46, "§5: compressPunctuation takes 46 chars");
+        assert_eq!(l_nc.len(), 45, "§5: doNotCompress breaks at 45 chars without squeezing stops");
+        // §5: Left/Center/Right alignments lay out cleanly without panic and keep all non-empty lines.
+        for align in [FlowAlign::Left, FlowAlign::Center, FlowAlign::Right] {
+            let l = first_line_of(&make_doc(Some(14), true, align, 90 * 635, fill));
+            assert!(l.len() >= 45 && l.len() <= 46, "§5: {align:?} laid out {} chars", l.len());
+        }
+
+        // §6 (G7/P10): empty paragraph, 1-char paragraph, no-stops line, o > em/2 breaks before.
+        assert!(first_line_of(&make_doc(Some(14), true, FlowAlign::Justify, 0, "")).is_empty(), "§6: empty paragraph");
+        assert_eq!(first_line_of(&make_doc(Some(14), true, FlowAlign::Justify, 0, "あ")).len(), 1, "§6: single-char paragraph");
+        let no_stops = "あ".repeat(60);
+        assert_eq!(first_line_of(&make_doc(Some(14), true, FlowAlign::Justify, 90 * 635, &no_stops)).len(), 45, "§6: no-stops line breaks at 45");
+        assert_eq!(first_line_of(&make_doc(Some(14), true, FlowAlign::Justify, 130 * 635, fill)).len(), 45, "§6: o > em/2 breaks before");
+
+        // §8: compatibilityMode 12 sets the exact same character x positions as compatibilityMode 14 (two stops share equally).
+        let d14 = make_doc(Some(14), true, FlowAlign::Justify, 90 * 635, fill);
+        let d12 = make_doc(Some(12), true, FlowAlign::Justify, 90 * 635, fill);
+        let (l14, l12) = (first_line_of(&d14), first_line_of(&d12));
+        assert_eq!(l14.len(), l12.len(), "§8: compat 12 and 14 break identically");
+        for (k, (a, b)) in l14.iter().zip(&l12).enumerate() {
+            assert!(a.0 == b.0 && (a.1 - b.1).abs() <= 0.01, "§8: compat 12 vs 14 differ at {k}: {a:?} vs {b:?}");
+        }
+    });
+}
+
+/// Tool: every variant's difference from Word, both modes (`--ignored`).
+fn variants_dump() {
+    for mode in [14, 15] {
+        for (name, word, ours) in variant_lines(mode) {
+            println!("V{mode} {name}: {}", variant_difference(&word, &ours).unwrap_or_else(|| "same".into()));
+        }
+    }
 }

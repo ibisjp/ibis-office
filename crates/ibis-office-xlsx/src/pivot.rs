@@ -4,6 +4,7 @@
 //! Pivot tables (ピボットテーブル) in the editor: the columns of a table
 //! built on opening fitted to it, as Excel fits them when it builds one.
 
+use crate::shell::chrome::TypedNumber as _;
 use std::sync::Arc;
 
 use gpui_kit::{Context, TextSystem};
@@ -1433,6 +1434,7 @@ impl BaseEditor {
             return Vec::new();
         };
         let built = pivot.build(&data);
+        let theme_fonts = self.presentation().effective_theme_fonts().cloned();
         let mut commands = Vec::new();
         for s in &self.presentation().slides {
             for sh in &s.shapes {
@@ -1440,6 +1442,7 @@ impl BaseEditor {
                     if ibis_doc_model::pivot::pivot_source_matches(c.pivot_source.as_deref(), pivot_sheet_name.as_deref(), &pivot.name) {
                         let mut updated_chart = (**c).clone();
                         ibis_doc_model::pivot::update_chart_from_pivot(&mut updated_chart, pivot, &built);
+                        updated_chart.retheme_fonts(theme_fonts.as_ref());
                         if &updated_chart != c.as_ref() {
                             commands.push(Command::SetShapeKind {
                                 slide: s.id,
@@ -1462,7 +1465,9 @@ impl BaseEditor {
         let sheet = s.shapes.iter().find_map(|sh| if let ShapeKind::Sheet(s) = &sh.kind { Some(s) } else { None })?;
         let data = ibis_formats::pivot_source(self.presentation(), sheet, &pivot)?;
         let built = pivot.build(&data);
-        let chart = ibis_doc_model::pivot::chart_from_pivot(&pivot, &built);
+        let mut chart = ibis_doc_model::pivot::chart_from_pivot(&pivot, &built);
+        let theme_fonts = self.presentation().effective_theme_fonts().cloned();
+        chart.retheme_fonts(theme_fonts.as_ref());
 
         let (x, y) = self.sheet_insertion_origin();
         let frame = ibis_doc_model::EmuRect::new(x, y, 4_500_000, 3_000_000);
@@ -1955,10 +1960,10 @@ impl BaseEditor {
         }
         let between = kind.ends_with("Between") || kind.ends_with("NotBetween");
         let numeric = !label || matches!(kind, "count" | "percent" | "sum");
-        let bad = |t: &str| t.is_empty() || (numeric && t.parse::<f64>().is_err());
+        let bad = |t: &str| t.is_empty() || (numeric && t.parse_typed::<f64>().is_err());
         let error = if bad(&a) || (between && bad(&b)) {
             Some(text(if numeric { "_xlsx.enter-a-number" } else { "_xlsx.enter-a-value" }))
-        } else if matches!(kind, "count" | "percent" | "sum") && a.parse::<f64>().is_ok_and(|n| n <= 0.0) {
+        } else if matches!(kind, "count" | "percent" | "sum") && a.parse_typed::<f64>().is_ok_and(|n| n <= 0.0) {
             Some(text("_xlsx.enter-a-number-greater-than-0"))
         } else {
             None
@@ -1967,6 +1972,8 @@ impl BaseEditor {
             return self.with_pivot_dialog(cx, |d| d.error = Some(e));
         }
         self.close_pivot_popup(cx);
+        // The filter of a value keeps the number as the file writes it, whatever the region's separator.
+        let (a, b) = if numeric { (crate::shell::chrome::half_width_number(&a), crate::shell::chrome::half_width_number(&b)) } else { (a, b) };
         let filter = ibis_doc_model::PivotFilter { field, kind: kind.to_string(), measure, value: a, value2: between.then_some(b), top };
         self.change_pivot(target, move |p| {
             p.filters.retain(|f| !(f.field == field && f.is_label() == label));

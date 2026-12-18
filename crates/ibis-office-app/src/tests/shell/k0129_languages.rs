@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! K0129 (`tasks/doc/test-design/K0129-ui-languages.md`): the UI in 19 languages. T4 the list of languages of 設定, T5 a choice changes every window at once, T6 the choice is kept, T8 no
+//! K0129 (`tasks/doc/test-design/K0129-ui-languages.md`): the UI in 20 languages. T4 the list of languages of 設定, T5 a choice changes every window at once, T6 the choice is kept, T8 no
 //! Japanese in the other languages' screens, T10 a language does not change the region.
 use crate::shell::i18n::{self, Language, LanguageSetting};
 use crate::shell::scenario::{Scenario, drawn_texts, forget_drawn_texts};
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
-        ("shell::k0129_t4_settings_lists_19_languages_by_their_own_names", t4_the_list as fn()),
+        ("shell::k0129_t4_settings_lists_20_languages_by_their_own_names", t4_the_list as fn()),
         ("shell::k0129_t5_choosing_a_language_changes_every_window_at_once", t5_choosing as fn()),
         ("shell::k0129_t6_the_language_is_kept_after_a_restart", t6_kept as fn()),
         ("shell::k0129_t8_no_japanese_leaks_into_other_languages", t8_no_japanese as fn()),
@@ -42,17 +42,21 @@ pub(super) fn end_settings() {
     i18n::show(Language::Japanese);
 }
 
-/// T4: the list of 設定 > 一般 > 言語: the system's choice and the 19 languages by their own names (the same words in every UI language), the one chosen marked.
+/// T4: the list of 設定 > 一般 > 言語: the system's choice and the 20 languages by their own names (the same words in every UI language), the one chosen marked.
 fn t4_the_list() {
     let languages = include_str!("../../../../ibis-office-base/i18n/languages.tsv");
     let own: Vec<&str> = languages.lines().filter(|l| !l.starts_with('#') && !l.is_empty()).filter_map(|l| l.split_once('\t').map(|(_, name)| name)).collect();
-    assert_eq!(own.len(), 19);
+    assert_eq!(own.len(), Language::ALL.len());
+    assert_eq!(own.len(), 20);
+    let nl_pos = own.iter().position(|n| *n == "Nederlands").expect("Nederlands");
+    assert_eq!(own.get(nl_pos + 1).copied(), Some("Polski"), "Polski right after Nederlands");
+    assert_eq!(own.get(nl_pos + 2).copied(), Some("Português"), "Português right after Polski");
     let dir = settings_folder("k0129-t4");
     let _ = dir;
-    for ui in [Language::Japanese, Language::English, Language::Arabic, Language::German] {
+    for ui in [Language::Japanese, Language::English, Language::Arabic, Language::German, Language::Polish] {
         i18n::show(ui);
         let choices = crate::shell::settings_dialog::language_choices();
-        assert_eq!(choices.len(), 20, "the system's and the 19");
+        assert_eq!(choices.len(), Language::ALL.len() + 1, "the system's and the 20");
         assert_eq!(choices[0].0, LanguageSetting::System);
         assert_eq!(choices[0].1.to_string(), i18n::text("settings.language.system").to_string());
         let names: Vec<String> = choices[1..].iter().map(|(_, name)| name.to_string()).collect();
@@ -89,7 +93,7 @@ fn t5_choosing() {
 fn t6_kept() {
     let dir = settings_folder("k0129-t6");
     let mut s = Scenario::new_document(ibis_formats::Kind::Workbook);
-    for language in [Language::German, Language::Arabic, Language::TraditionalChinese] {
+    for language in [Language::German, Language::Polish, Language::Arabic, Language::TraditionalChinese] {
         s.update(move |_, _, cx| crate::shell::settings_dialog::choose_language(LanguageSetting::Fixed(language), cx));
         i18n::forget();
         assert_eq!(i18n::setting(), LanguageSetting::Fixed(language));
@@ -171,7 +175,7 @@ fn t10_region() {
     crate::shell::settings::set(crate::shell::region_setting::KEY, "ja-JP");
     crate::shell::region_setting::apply();
     let before = ibis_calc::region::current().date_order;
-    for language in [Language::English, Language::German, Language::Arabic] {
+    for language in [Language::English, Language::German, Language::Polish, Language::Arabic] {
         i18n::show(language);
         assert_eq!(ibis_calc::region::current().date_order, before, "{}: the region is the setting's", language.code());
         assert_eq!(ibis_calc::region::current().name, "ja-JP");
@@ -190,6 +194,7 @@ fn t9_dates() {
         (Language::Japanese, "system", "2026/10/17 01:45"),
         (Language::English, "system", "10/17/2026 01:45"),
         (Language::German, "de-DE", "17/10/2026 01:45"),
+        (Language::Polish, "de-DE", "17/10/2026 01:45"),
         (Language::Arabic, "ja-JP", "2026/10/17 01:45"),
         (Language::Korean, "en-US", "10/17/2026 01:45"),
     ] {

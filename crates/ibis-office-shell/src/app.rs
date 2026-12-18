@@ -37,7 +37,7 @@ pub fn open_file_dialog(cx: &mut App) {
     let picked = cx.prompt_for_paths(PathPromptOptions {
         files: true,
         directories: false,
-        extensions: ibis_formats::Kind::OPENABLE_EXTENSIONS.iter().map(|e| e.to_string()).collect(),
+        filters: crate::open_filters::open_document_filters(),
         multiple: false,
         prompt: Some(crate::i18n::text("_shell.open").into()),
     });
@@ -52,10 +52,19 @@ pub fn open_file_dialog(cx: &mut App) {
 /// The last window has closed (⌘W / ファイル > 閉じる on the start window, or the red button): the app ends with it, except on a Mac (`last_window_closed_ends_the_app`).
 /// The scenarios record the request in `QUIT_REQUESTED` instead of ending.
 pub fn quit_if_last_window_closed(cx: &mut App) {
-    // A Mac's app stays with its last window, unless ⌘Q (or the Dock's 終了) was waiting for the answers to the questions about unsaved work: the last answer ends it (`QUIT_PENDING`).
-    if !cx.windows().is_empty() || !(last_window_closed_ends_the_app() || QUIT_PENDING.load(std::sync::atomic::Ordering::Relaxed)) {
+    if !cx.windows().is_empty() {
+        // K0214 Q9: if a quit sequence (`QUIT_PENDING`) just finished closing an unsaved window,
+        // continue the quit flow so remaining clean windows close once all prompts are answered.
+        if QUIT_PENDING.load(std::sync::atomic::Ordering::Relaxed) {
+            cx.defer(quit_asking_to_save_now);
+        }
         return;
     }
+    // A Mac's app stays with its last window, unless ⌘Q (or the Dock's 終了) was waiting for the answers to the questions about unsaved work: the last answer ends it (`QUIT_PENDING`).
+    if !(last_window_closed_ends_the_app() || QUIT_PENDING.load(std::sync::atomic::Ordering::Relaxed)) {
+        return;
+    }
+    QUIT_PENDING.store(false, std::sync::atomic::Ordering::Relaxed);
     #[cfg(feature = "scenarios")]
     QUIT_REQUESTED.store(true, std::sync::atomic::Ordering::Relaxed);
     #[cfg(not(feature = "scenarios"))]
@@ -81,7 +90,7 @@ pub fn native_quit_allowed(cx: &mut App) -> bool {
         let Some(root) = handle.downcast::<Root>() else { continue };
         let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok());
         match editor {
-            Ok(Some(editor)) => unsaved |= editor.read(cx).is_dirty(),
+            Ok(Some(editor)) => unsaved |= editor.read(cx).has_any_dirty_tab(),
             Ok(None) => {},
             // A borrowed window must never be mistaken for a clean window.
             Err(_) => unsaved = true,
@@ -114,28 +123,50 @@ fn quit_asking_to_save_now(cx: &mut App) {
     // The size and place last changed are kept (K0191 D7).
     #[cfg(not(target_family = "wasm"))]
     flush_pending_bounds();
-    let mut asking = false;
+    // K0214 Q9 / D33: check whether any window has unsaved tabs before closing any clean window,
+    // so cancelling partway leaves clean windows/tabs untouched too.
+    let mut windows_with_editors = Vec::new();
+    let mut any_needs_confirm = false;
     for handle in cx.windows() {
         let Some(root) = handle.downcast::<Root>() else { continue };
         let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()).ok().flatten();
         let Some(editor) = editor else { continue };
-        // A window that may close goes now; one that may not has opened the question.
-        // (a window with the question is brought to the front, one after another, issue #201)
-        let close = handle.update(cx, |_, window, cx| editor.update(cx, |editor, cx| editor.window_should_close(window, cx))).unwrap_or(true);
-        if close {
-            let _ = handle.update(cx, |_, window, cx| close_editor_window(editor.read(cx).has_document, window, cx));
-        } else {
-            asking = true;
+        let needs = editor.read(cx).has_any_tab_needing_close_confirm();
+        any_needs_confirm |= needs;
+        windows_with_editors.push((handle, editor, needs));
+    }
+    if any_needs_confirm {
+        let mut asking = false;
+        for (handle, editor, needs) in windows_with_editors {
+            if !needs {
+                continue;
+            }
+            let close = handle.update(cx, |_, window, cx| editor.update(cx, |editor, cx| editor.window_should_close(window, cx))).unwrap_or(true);
+            if !close {
+                asking = true;
+                break;
+            }
         }
+        QUIT_PENDING.store(asking, std::sync::atomic::Ordering::Relaxed);
+        if asking {
+            return;
+        }
+        // All previously dirty windows turned out closable (e.g. shared views): re-run to close all cleanly.
+        cx.defer(quit_asking_to_save_now);
+        return;
     }
-    // A window that asks goes on asking: the app ends when the last one has closed (a Mac's app would otherwise stay, K0150).
-    QUIT_PENDING.store(asking, std::sync::atomic::Ordering::Relaxed);
-    if !asking {
-        #[cfg(feature = "scenarios")]
-        QUIT_REQUESTED.store(true, std::sync::atomic::Ordering::Relaxed);
-        #[cfg(not(feature = "scenarios"))]
-        cx.quit();
+    for (handle, editor, _) in windows_with_editors {
+        let (has_doc, last_state) = {
+            let e = editor.read(cx);
+            (e.has_document, e.last_visible_window_state)
+        };
+        let _ = handle.update(cx, |_, window, cx| close_editor_window(has_doc, last_state, window, cx));
     }
+    QUIT_PENDING.store(false, std::sync::atomic::Ordering::Relaxed);
+    #[cfg(feature = "scenarios")]
+    QUIT_REQUESTED.store(true, std::sync::atomic::Ordering::Relaxed);
+    #[cfg(not(feature = "scenarios"))]
+    cx.quit();
 }
 
 /// The app's menu bar (macOS's), in the UI's language: set again when the language changes and when the list of recent files does.
@@ -229,7 +260,7 @@ pub fn open_editor(document: Option<(ibis_doc_model::Presentation, SharedString)
         let alive=cx.windows();
         if cx.try_global::<StartWindows>().is_some(){cx.update_global::<StartWindows,_>(|s,_|s.0.retain(|_,(w,_)|alive.contains(w)));}
         let existing=cx.try_global::<StartWindows>().and_then(|s|s.0.values().find(|(w,start)|*start&&alive.contains(w)).map(|(w,_)|*w));
-        if let Some(handle)=existing{crate::front::bring_to_front(cx,Some(handle));return;}
+        if let Some(handle)=existing{crate::front::bring_to_front(cx,handle);return;}
     }
     // A start window looks for a newer version (its 「ibisOffice を更新する」 button), whatever the setting says.
     #[cfg(not(target_family = "wasm"))]
@@ -272,7 +303,7 @@ enum FrontBounds {
     Busy,
 }
 
-/// Where a new document window opens from the window in front: a step right of and below it, `new_size` large (the settings' size, K0191) and shown as it is (a maximised one gives a maximised one); `Absent` when no window is in
+/// Where a new document window opens from the window in front: a step right of and below it, `new_size` large (the settings' size, K0191) and shown maximised when the window in front is maximised or full screen (never full screen: K0233 Q2=(a), R9); `Absent` when no window is in
 /// front, or the one in front is a start window (those open where the last document window was, GitHub issue #353); `Busy` when the window in front cannot be asked now (see `FrontBounds::Busy`).
 #[cfg(not(target_family = "wasm"))]
 fn bounds_from_front_window(cx: &mut App, new_size: (f32, f32)) -> FrontBounds {
@@ -282,10 +313,13 @@ fn bounds_from_front_window(cx: &mut App, new_size: (f32, f32)) -> FrontBounds {
         return FrontBounds::Absent;
     }
     let Ok((base, state, scale, on)) = front.update(cx, |_, window, cx| {
-        let (bounds, state) = match window.inner_window_bounds() {
-            WindowBounds::Windowed(b) => (b, BaseState::Windowed),
-            WindowBounds::Maximized(b) => (b, BaseState::Maximized),
+        let inner_wb = window.inner_window_bounds();
+        let (bounds, state) = match inner_wb {
             WindowBounds::Fullscreen(b) => (b, BaseState::Fullscreen),
+            WindowBounds::Maximized(b) => (b, BaseState::Maximized),
+            WindowBounds::Windowed(b) if window.is_fullscreen() => (b, BaseState::Fullscreen),
+            WindowBounds::Windowed(b) if window.is_maximized() => (b, BaseState::Maximized),
+            WindowBounds::Windowed(b) => (b, BaseState::Windowed),
         };
         (bounds, state, window.scale_factor(), window.display(cx))
     }) else {
@@ -299,7 +333,6 @@ fn bounds_from_front_window(cx: &mut App, new_size: (f32, f32)) -> FrontBounds {
     let bounds = match crate::window_cascade::cascaded((x, y, w, h), new_size, state, work, crate::window_cascade::step_logical(scale)) {
         Placement::Windowed(r) => WindowBounds::Windowed(make(r)),
         Placement::Maximized(r) => WindowBounds::Maximized(make(r)),
-        Placement::Fullscreen(r) => WindowBounds::Fullscreen(make(r)),
     };
     FrontBounds::Placed(bounds, Some(display.id()))
 }
@@ -309,6 +342,118 @@ pub const WINDOW_BOUNDS_KEY: &str = "app.window-bounds";
 /// The key of the display that window was on (`PlatformDisplay::uuid`: on Windows made from the display's name, `\\.\DISPLAY2`). It is kept beside the four numbers and not in them: the numbers alone do not say the
 /// display (a Mac counts from the corner of the window's own display, and Windows divides by its display's scale), and an older version reads exactly four (GitHub issue #424).
 pub const WINDOW_DISPLAY_KEY: &str = "app.window-display";
+/// The key of the presentation state of the last window that showed a file: `"normal"` or `"maximized"` (K0233, GitHub issue #353).
+/// Kept beside `app.window-bounds` (restore bounds) so older versions still read the four restore numbers unchanged.
+pub const WINDOW_STATE_KEY: &str = "app.window-state";
+
+/// Persisted presentation state of the last document window (K0233).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum WindowState {
+    #[default]
+    Normal,
+    Maximized,
+}
+
+impl WindowState {
+    /// Parse the setting value strictly: only exact `"maximized"` opens maximized; missing or unknown values are `Normal` (K0233 R10, T3).
+    pub fn parse(value: Option<&str>) -> Self {
+        match value {
+            Some("maximized") => Self::Maximized,
+            _ => Self::Normal,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Normal => "normal",
+            Self::Maximized => "maximized",
+        }
+    }
+}
+
+/// Live presentation observed from a window before mapping to `WindowState` (K0233 T1).
+#[cfg(not(target_family = "wasm"))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ObservedWindow {
+    Normal,
+    Maximized,
+    Fullscreen,
+    Minimized,
+}
+
+/// OS family argument for `window_bounds_for_state` so every OS branch can be tested on any host (K0233 T2).
+#[cfg(not(target_family = "wasm"))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum WindowOs {
+    Windows,
+    Mac,
+    Linux,
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn current_window_os() -> WindowOs {
+    if cfg!(windows) {
+        WindowOs::Windows
+    } else if cfg!(target_os = "macos") {
+        WindowOs::Mac
+    } else {
+        WindowOs::Linux
+    }
+}
+
+/// Classify a window's current presentation from its `inner_window_bounds()` and platform flags.
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn observe_window_state(inner_wb: WindowBounds, is_maximized: bool, is_fullscreen: bool, is_visible: bool) -> ObservedWindow {
+    if !is_visible {
+        return ObservedWindow::Minimized;
+    }
+    if is_fullscreen || matches!(inner_wb, WindowBounds::Fullscreen(_)) {
+        return ObservedWindow::Fullscreen;
+    }
+    if is_maximized || matches!(inner_wb, WindowBounds::Maximized(_)) {
+        return ObservedWindow::Maximized;
+    }
+    ObservedWindow::Normal
+}
+
+/// Decide the `WindowState` to persist for `observed`: maximized and fullscreen (macOS) both persist `Maximized`;
+/// normal and tiled/snapped persist `Normal`; minimized preserves `last_visible` so minimizing before close never saves minimized or erases maximized (K0233 R1, R3, R4, R5, R13, R13b).
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn state_to_keep(observed: ObservedWindow, last_visible: WindowState) -> WindowState {
+    match observed {
+        ObservedWindow::Normal => WindowState::Normal,
+        ObservedWindow::Maximized | ObservedWindow::Fullscreen => WindowState::Maximized,
+        ObservedWindow::Minimized => last_visible,
+    }
+}
+
+/// Convert fitted restore bounds and persisted `WindowState` to the `WindowBounds` passed to `open_window`.
+/// Never returns `WindowBounds::Fullscreen` on any OS: on macOS `Maximized` zooms to the work area (menu bar and Dock visible, restorable to `restore`: K0233 Q1=(a), R4, T2).
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn window_bounds_for_state(restore: Bounds<Pixels>, state: WindowState, _os: WindowOs) -> WindowBounds {
+    match state {
+        WindowState::Normal => WindowBounds::Windowed(restore),
+        WindowState::Maximized => WindowBounds::Maximized(restore),
+    }
+}
+
+/// The ONE reader of `WINDOW_STATE_KEY` (K0233 T13). Mobile / single-window OSes always return `Normal` (R16).
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn remembered_window_state() -> WindowState {
+    if crate::mobile_os::is_single_window() {
+        return WindowState::Normal;
+    }
+    WindowState::parse(crate::settings::get(WINDOW_STATE_KEY).as_deref())
+}
+
+/// The ONE writer of `WINDOW_STATE_KEY` (K0233 T13). Leaves `app.window-bounds`, `app.window-display`, and all other settings untouched (R11, T12).
+#[cfg(not(target_family = "wasm"))]
+fn write_window_state(state: WindowState) {
+    if crate::mobile_os::is_single_window() {
+        return;
+    }
+    crate::settings::set(WINDOW_STATE_KEY, state.as_str());
+}
 /// The smallest a remembered window is made.
 const MIN_WINDOW: (f32, f32) = (480., 320.);
 
@@ -321,6 +466,55 @@ pub(crate) fn fit_to_display(saved: (f32, f32, f32, f32), visible: (f32, f32, f3
     let x = saved.0.min(vx + vw - w).max(vx);
     let y = saved.1.min(vy + vh - h).max(vy);
     (x, y, w, h)
+}
+
+/// Squared Euclidean distance from point `(px, py)` to rectangle `(rx, ry, rw, rh)` (0 when inside).
+fn point_to_rect_dist_sq((px, py): (f32, f32), (rx, ry, rw, rh): (f32, f32, f32, f32)) -> f32 {
+    let cx = px.clamp(rx, rx + rw);
+    let cy = py.clamp(ry, ry + rh);
+    let dx = px - cx;
+    let dy = py - cy;
+    dx * dx + dy * dy
+}
+
+/// Compute `(clamped_bounds, display_index)` for a tab-detached window (or moved 1-tab window, D44)
+/// dropped at global logical point `drop_pos` with pointer grab offset `grab_offset` and desired
+/// `window_size`, fitted inside the usable work area of the display containing `drop_pos` (or the
+/// nearest display when dropped outside all displays; `K0214` Q28 / Q29 / Q32).
+pub(crate) fn place_detached_window(
+    drop_pos: (f32, f32),
+    grab_offset: (f32, f32),
+    window_size: (f32, f32),
+    displays: &[(f32, f32, f32, f32)],
+) -> Option<((f32, f32, f32, f32), usize)> {
+    if displays.is_empty()
+        || !drop_pos.0.is_finite()
+        || !drop_pos.1.is_finite()
+        || !window_size.0.is_finite()
+        || !window_size.1.is_finite()
+    {
+        return None;
+    }
+    let idx = displays
+        .iter()
+        .position(|&(dx, dy, dw, dh)| {
+            drop_pos.0 >= dx && drop_pos.0 < dx + dw && drop_pos.1 >= dy && drop_pos.1 < dy + dh
+        })
+        .unwrap_or_else(|| {
+            displays
+                .iter()
+                .enumerate()
+                .min_by(|(_, a), (_, b)| {
+                    point_to_rect_dist_sq(drop_pos, **a)
+                        .total_cmp(&point_to_rect_dist_sq(drop_pos, **b))
+                })
+                .map(|(i, _)| i)
+                .unwrap_or(0)
+        });
+    let gx = if grab_offset.0.is_finite() { grab_offset.0.max(0.0) } else { 0.0 };
+    let gy = if grab_offset.1.is_finite() { grab_offset.1.max(0.0) } else { 0.0 };
+    let desired = (drop_pos.0 - gx, drop_pos.1 - gy, window_size.0, window_size.1);
+    Some((fit_to_display(desired, displays[idx]), idx))
 }
 
 /// Which of `displays` (each its uuid and usable area) a remembered window opens on: the one it was on, else (it is gone, or a version before #424 kept the bounds) the one that holds the window's middle.
@@ -373,6 +567,9 @@ static PENDING_BOUNDS: std::sync::Mutex<Option<PendingBounds>> = std::sync::Mute
 /// The rounded bounds and the display's uuid.
 #[cfg(not(target_family = "wasm"))]
 type PendingBounds = ((i32, i32, i32, i32), Option<String>);
+/// Pending presentation state change (independent of `PENDING_BOUNDS` so maximizing never overwrites restore bounds, K0233 R2, R3, R15, T5).
+#[cfg(not(target_family = "wasm"))]
+static PENDING_STATE: std::sync::Mutex<Option<(WindowState, Option<String>)>> = std::sync::Mutex::new(None);
 #[cfg(not(target_family = "wasm"))]
 static BOUNDS_CHANGES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 /// The size a window was just put to by the program (a start window that became a document): its bounds event is not the person's change.
@@ -412,10 +609,58 @@ fn record_bounds_change(bounds: Bounds<Pixels>, initial: Bounds<Pixels>, display
     true
 }
 
-/// A document window's size or place changed to `bounds`: the window's first place (`initial`) and the program's own resize (`PROGRAM_SIZE`) are not the person's change; any other is kept for the next window once it has stopped.
+/// Record a presentation state transition in `PENDING_STATE` (independent of `PENDING_BOUNDS`, K0233 T5).
+/// Returns `true` when `last_visible` changed and a debounced save should be scheduled.
 #[cfg(not(target_family = "wasm"))]
-fn note_bounds_changed(bounds: Bounds<Pixels>, initial: Bounds<Pixels>, display: Option<String>, cx: &mut Context<BaseEditor>) {
-    if !record_bounds_change(bounds, initial, display) {
+fn record_state_change(observed: ObservedWindow, last_visible: &mut WindowState, display: Option<String>) -> bool {
+    if observed == ObservedWindow::Minimized {
+        return false;
+    }
+    let next = state_to_keep(observed, *last_visible);
+    if next == *last_visible {
+        return false;
+    }
+    *last_visible = next;
+    if let Ok(mut pending) = PENDING_STATE.lock() {
+        *pending = Some((next, display));
+    }
+    true
+}
+
+/// A document window's size, place, or presentation state changed: normal-state bounds changes queue `PENDING_BOUNDS` (ignoring the window's initial place and `PROGRAM_SIZE`),
+/// while maximize/fullscreen/restore transitions queue `PENDING_STATE` without overwriting restore bounds (K0191 D7, K0233 R2, R3, R15).
+#[cfg(not(target_family = "wasm"))]
+fn note_bounds_changed(
+    inner_wb: WindowBounds,
+    observed: ObservedWindow,
+    initial: Bounds<Pixels>,
+    display: Option<String>,
+    last_visible: &mut WindowState,
+    awaiting_maximize: &mut bool,
+    cx: &mut Context<BaseEditor>,
+) {
+    let bounds = plain_bounds(inner_wb);
+    let mut dirty = false;
+    match observed {
+        ObservedWindow::Minimized => return,
+        ObservedWindow::Maximized | ObservedWindow::Fullscreen => {
+            *awaiting_maximize = false;
+            dirty |= record_state_change(observed, last_visible, display);
+        }
+        ObservedWindow::Normal => {
+            if *awaiting_maximize {
+                let now = rounded(bounds);
+                let matches_program = PROGRAM_SIZE.lock().ok().is_some_and(|p| *p == Some((now.2, now.3)));
+                if now == rounded(initial) || matches_program {
+                    return;
+                }
+                *awaiting_maximize = false;
+            }
+            dirty |= record_bounds_change(bounds, initial, display.clone());
+            dirty |= record_state_change(observed, last_visible, display);
+        }
+    }
+    if !dirty {
         return;
     }
     let change = BOUNDS_CHANGES.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
@@ -428,18 +673,32 @@ fn note_bounds_changed(bounds: Bounds<Pixels>, initial: Bounds<Pixels>, display:
     .detach();
 }
 
-/// Keep the size and place last changed, if one is waiting (the app quits, or the changing has stopped).
+/// Keep the size, place and presentation state last changed, if one is waiting (the app quits, or the changing has stopped).
 #[cfg(not(target_family = "wasm"))]
 pub fn flush_pending_bounds() {
-    let pending = PENDING_BOUNDS.lock().ok().and_then(|mut p| p.take());
-    if let Some((bounds, display)) = pending {
+    let pending_bounds = PENDING_BOUNDS.lock().ok().and_then(|mut p| p.take());
+    if let Some((bounds, display)) = pending_bounds {
         write_bounds(bounds, display);
+    }
+    let pending_state = PENDING_STATE.lock().ok().and_then(|mut p| p.take());
+    if let Some((state, display)) = pending_state {
+        if let Some(display) = display {
+            crate::settings::set(WINDOW_DISPLAY_KEY, &display);
+        }
+        write_window_state(state);
     }
 }
 
 #[cfg(not(target_family = "wasm"))]
 fn clear_pending_bounds() {
     if let Ok(mut pending) = PENDING_BOUNDS.lock() {
+        *pending = None;
+    }
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn clear_pending_state() {
+    if let Ok(mut pending) = PENDING_STATE.lock() {
         *pending = None;
     }
 }
@@ -464,11 +723,18 @@ fn outer_target_for_window(window: &Window, target_inner: (f32, f32, f32, f32)) 
 
 /// A window that showed the start view and now shows a document (a file made, opened, dropped, a template) becomes the size of any other document window (K0191): the settings' size from its own top left, and
 /// moved only as far as the work area needs to hold it (the size stays the settings'; a work area smaller than that size gets its own). One call, when the window turns into a document.
+/// When the saved state is `Maximized` and the window is not already maximized/fullscreen, maximizes it once after setting its restore size (K0233 R12, T9).
+/// Returns `(current_visible_state, awaiting_maximize)`.
 #[cfg(not(target_family = "wasm"))]
-pub(crate) fn resize_to_document_size(window: &mut Window, cx: &mut App) {
+pub(crate) fn resize_to_document_size(window: &mut Window, cx: &mut App) -> (WindowState, bool) {
     let inner_wb = window.inner_window_bounds();
-    if crate::mobile_os::is_mobile_os() || !matches!(inner_wb, WindowBounds::Windowed(_)) {
-        return;
+    if crate::mobile_os::is_mobile_os() {
+        return (WindowState::Normal, false);
+    }
+    let observed = observe_window_state(inner_wb, window.is_maximized(), window.is_fullscreen(), window.is_visible());
+    if !matches!(inner_wb, WindowBounds::Windowed(_)) || matches!(observed, ObservedWindow::Maximized | ObservedWindow::Fullscreen) {
+        // Already maximized or fullscreen: keep it as is without toggling zoom (K0233 R12, T9).
+        return (state_to_keep(observed, WindowState::Normal), false);
     }
     let (w, h) = document_size(cx);
     let own = plain_bounds(inner_wb);
@@ -478,17 +744,26 @@ pub(crate) fn resize_to_document_size(window: &mut Window, cx: &mut App) {
         Some(work) => fit_to_display((f32::from(own.origin.x), f32::from(own.origin.y), w, h), rect(work)),
         None => (f32::from(own.origin.x), f32::from(own.origin.y), w, h),
     };
-    if (f32::from(own.size.width) - w).abs() < 0.5 && (f32::from(own.size.height) - h).abs() < 0.5 && (f32::from(own.origin.x) - x).abs() < 0.5 && (f32::from(own.origin.y) - y).abs() < 0.5 {
-        return;
+    let need_resize = (f32::from(own.size.width) - w).abs() >= 0.5
+        || (f32::from(own.size.height) - h).abs() >= 0.5
+        || (f32::from(own.origin.x) - x).abs() >= 0.5
+        || (f32::from(own.origin.y) - y).abs() >= 0.5;
+    if need_resize {
+        if let Ok(mut program) = PROGRAM_SIZE.lock() {
+            *program = Some((w.round() as i32, h.round() as i32));
+        }
+        let (outer_x, outer_y, outer_w, outer_h) = outer_target_for_window(window, (x, y, w, h));
+        window.resize(size(px(outer_w), px(outer_h)));
+        if (f32::from(own.origin.x) - x).abs() >= 0.5 || (f32::from(own.origin.y) - y).abs() >= 0.5 {
+            window.move_to(point(px(outer_x), px(outer_y)));
+        }
     }
-    if let Ok(mut program) = PROGRAM_SIZE.lock() {
-        *program = Some((w.round() as i32, h.round() as i32));
+    if remembered_window_state() == WindowState::Maximized {
+        window.zoom_window();
+        let awaiting = !window.is_maximized();
+        return (WindowState::Maximized, awaiting);
     }
-    let (outer_x, outer_y, outer_w, outer_h) = outer_target_for_window(window, (x, y, w, h));
-    window.resize(size(px(outer_w), px(outer_h)));
-    if (f32::from(own.origin.x) - x).abs() >= 0.5 || (f32::from(own.origin.y) - y).abs() >= 0.5 {
-        window.move_to(point(px(outer_x), px(outer_y)));
-    }
+    (WindowState::Normal, false)
 }
 
 /// Keep `bounds` on `display` as the size and place of the next window.
@@ -506,22 +781,50 @@ fn write_bounds((x, y, w, h): (i32, i32, i32, i32), display: Option<String>) {
     }
 }
 
-/// The size, place and display of a window that is about to go are kept for the next one, when it shows a document (not the start window; a maximised or full screen window's are what it returns to).
+/// The size, place, display and presentation state of a window that is about to go are kept for the next one, when it shows a document (not the start window; a maximised or full screen window keeps its restore bounds untouched and records `maximized`, and a minimized window keeps its last visible state: K0233 R1, R3, R4, R13b).
 /// Every way a window closes comes here: the system's close (`on_window_should_close`) and `close_editor_window`.
-fn keep_place_of_closing_window(has_document: bool, window: &Window, cx: &App) {
+fn keep_place_of_closing_window(has_document: bool, last_visible_state: WindowState, window: &Window, cx: &App) {
     #[cfg(not(target_family = "wasm"))]
     if has_document && !crate::mobile_os::is_single_window() {
-        keep_bounds(plain_bounds(window.inner_window_bounds()), window.display(cx).and_then(|d| display_name(d.as_ref())));
+        let inner_wb = window.inner_window_bounds();
+        let observed = observe_window_state(inner_wb, window.is_maximized(), window.is_fullscreen(), window.is_visible());
+        let state = state_to_keep(observed, last_visible_state);
+        let display = window.display(cx).and_then(|d| display_name(d.as_ref()));
+        match observed {
+            ObservedWindow::Normal => {
+                keep_bounds(plain_bounds(inner_wb), display);
+                write_window_state(WindowState::Normal);
+            }
+            ObservedWindow::Maximized | ObservedWindow::Fullscreen => {
+                // Flush any unsaved normal-state resize/move made just before maximizing, then preserve restore bounds without overwriting them with the work area.
+                let pending_bounds = PENDING_BOUNDS.lock().ok().and_then(|mut p| p.take());
+                if let Some((bounds, pending_display)) = pending_bounds {
+                    write_bounds(bounds, display.clone().or(pending_display));
+                } else if let Some(display) = display {
+                    crate::settings::set(WINDOW_DISPLAY_KEY, &display);
+                }
+                write_window_state(WindowState::Maximized);
+            }
+            ObservedWindow::Minimized => {
+                // Keep any pending normal-state resize/move, do not overwrite bounds with minimized coordinates, and preserve pre-minimize state (R13b).
+                let pending_bounds = PENDING_BOUNDS.lock().ok().and_then(|mut p| p.take());
+                if let Some((bounds, pending_display)) = pending_bounds {
+                    write_bounds(bounds, pending_display);
+                }
+                write_window_state(state);
+            }
+        }
         clear_pending_bounds();
+        clear_pending_state();
     }
     #[cfg(target_family = "wasm")]
-    let _ = (has_document, window, cx);
+    let _ = (has_document, last_visible_state, window, cx);
 }
 
 /// The program itself closes an editor's window (the × it draws, ファイル > 閉じる, the answer to the save question, 終了). `Window::remove_window` alone does not call `on_window_should_close`: the × of 0.8.11
 /// never kept the window's size (GitHub issue #424). `has_document`: whether the window showed a document (asked before the document was let go).
-pub(crate) fn close_editor_window(has_document: bool, window: &mut Window, cx: &App) {
-    keep_place_of_closing_window(has_document, window, cx);
+pub(crate) fn close_editor_window(has_document: bool, last_visible_state: WindowState, window: &mut Window, cx: &App) {
+    keep_place_of_closing_window(has_document, last_visible_state, window, cx);
     window.remove_window();
 }
 
@@ -595,7 +898,32 @@ fn open_window_at(remember: bool, cascade: bool, deferred: bool, cx: &mut App, s
     };
     // The browser's window is the page's: the default size, nothing remembered (`document_bounds`).
     let own = if remember { document_bounds(cx) } else { start_window_bounds(cx) };
-    let (first_bounds, display_id) = from_front.unwrap_or((WindowBounds::Windowed(own.0), own.1));
+    #[cfg(not(target_family = "wasm"))]
+    let own_bounds = if remember {
+        window_bounds_for_state(own.0, remembered_window_state(), current_window_os())
+    } else {
+        WindowBounds::Windowed(own.0)
+    };
+    #[cfg(target_family = "wasm")]
+    let own_bounds = WindowBounds::Windowed(own.0);
+    let (first_bounds, display_id) = from_front.unwrap_or((own_bounds, own.1));
+    spawn_editor_window(remember, first_bounds, display_id, cx, setup);
+}
+
+/// Shared window creation routine used by [`open_window_at`] and detached-tab placement
+/// ([`open_window_with_tab_at`]), keeping bounds observation, close confirmation, and `Root` setup in one place.
+fn spawn_editor_window(
+    remember: bool,
+    first_bounds: WindowBounds,
+    display_id: Option<DisplayId>,
+    cx: &mut App,
+    setup: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static,
+) {
+    let initial_window_state = match first_bounds {
+        WindowBounds::Maximized(_) | WindowBounds::Fullscreen(_) => WindowState::Maximized,
+        WindowBounds::Windowed(_) => WindowState::Normal,
+    };
+    let opened_maximized = matches!(first_bounds, WindowBounds::Maximized(_));
     let mut options = WindowOptions {
         window_bounds: Some(first_bounds),
         // The bounds are counted on this display. Without it the window goes to the main one, and on Windows bounds outside that one are dropped for the default size too (#424).
@@ -604,25 +932,39 @@ fn open_window_at(remember: bool, cascade: bool, deferred: bool, cx: &mut App, s
             appears_transparent: true,
             ..Default::default()
         }),
+        // K0214 Q20: the chrome title row hosts interactive tabs alongside empty drag spacers,
+        // so macOS must not hijack drags across the whole transparent titlebar; empty areas call
+        // `window.start_window_move()` explicitly via `chrome::apply_title_drag`.
+        app_owns_titlebar_drag: true,
         // `--background`: the window opens behind, and is not the key window (front.rs).
         focus: !crate::front::background(),
         ..Default::default()
     };
     linux_desktop::identify(&mut options);
-    cx.open_window(options, |window, cx| {
+    let window = cx.open_window(options, |window, cx| {
         crate::palette::watch(window, cx);
         let view = cx.new(|cx| {
             let mut editor = BaseEditor::new(ibis_doc_model::Presentation::new(), window, cx);
             // A start window takes a document window's size when a document is first shown in it.
             editor.resize_when_loaded = !remember;
+            editor.last_visible_window_state = initial_window_state;
+            editor.awaiting_maximize = opened_maximized && !window.is_maximized();
             setup(&mut editor, window, cx);
             #[cfg(not(target_family = "wasm"))]
             if !crate::mobile_os::is_mobile_os() {
                 let initial = plain_bounds(window.inner_window_bounds());
                 cx.observe_window_bounds(window, move |editor, window, cx| {
+                    let inner_wb = window.inner_window_bounds();
+                    let observed = observe_window_state(inner_wb, window.is_maximized(), window.is_fullscreen(), window.is_visible());
                     if editor.has_document {
                         let display = window.display(cx).and_then(|d| display_name(d.as_ref()));
-                        note_bounds_changed(plain_bounds(window.inner_window_bounds()), initial, display, cx);
+                        let mut last_visible = editor.last_visible_window_state;
+                        let mut awaiting = editor.awaiting_maximize;
+                        note_bounds_changed(inner_wb, observed, initial, display, &mut last_visible, &mut awaiting, cx);
+                        editor.last_visible_window_state = last_visible;
+                        editor.awaiting_maximize = awaiting;
+                    } else if observed != ObservedWindow::Minimized {
+                        editor.last_visible_window_state = state_to_keep(observed, editor.last_visible_window_state);
                     }
                 })
                 .detach();
@@ -633,12 +975,13 @@ fn open_window_at(remember: bool, cascade: bool, deferred: bool, cx: &mut App, s
         focus.focus(window, cx);
         // The window's close button asks whether to save edits not saved (GitHub issue #27).
         let editor = view.downgrade();
-        // The window's size and place (not maximized or full screen: the bounds it returns to) are kept for the next one when it closes (a window that shows a document, whether it began as the start window or not),
-        // and while it is open when its size or place is changed (`note_bounds_changed`).
+        // The window's size, place, display and presentation state are kept for the next one when it closes (a window that shows a document, whether it began as the start window or not),
+        // and while it is open when its size, place or maximize state is changed (`note_bounds_changed`).
         window.on_window_should_close(cx, move |window, cx| {
             let closing = editor.update(cx, |editor, cx| editor.window_should_close(window, cx)).unwrap_or(true);
             if closing {
-                keep_place_of_closing_window(editor.update(cx, |editor, _| editor.has_document).unwrap_or(false), window, cx);
+                let (has_doc, last_state) = editor.update(cx, |editor, _| (editor.has_document, editor.last_visible_window_state)).unwrap_or((false, WindowState::Normal));
+                keep_place_of_closing_window(has_doc, last_state, window, cx);
             }
             closing
         });
@@ -646,7 +989,7 @@ fn open_window_at(remember: bool, cascade: bool, deferred: bool, cx: &mut App, s
         cx.new(|cx| Root::new(view, window, cx))
     })
     .expect("failed to open the editor window");
-    crate::front::bring_to_front(cx, None);
+    crate::front::bring_to_front(cx, window.into());
 }
 
 /// Open `path` in the app: in the editor window if it shows no document
@@ -665,10 +1008,92 @@ pub fn open_path_from_launch(path: std::path::PathBuf, cx: &mut App) {
     open_path_with(path, true, cx);
 }
 
+/// Open a new document window seeded with an existing detached [`TabDocument`] (K0214 D36 / T20 / T28).
+/// When `drop_placement` is `Some((drop_screen_pos, grab_offset, source_size))` and the platform allows
+/// explicit window positioning (not Wayland), opens the new window at the clamped drop position with the
+/// source window's size (`Q28` / `Q29`); otherwise falls back to standard cascaded document placement (`D47`).
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn open_window_with_tab_at(
+    tab: crate::tab_document::TabDocument,
+    drop_placement: Option<(Point<Pixels>, Point<Pixels>, Size<Pixels>)>,
+    cx: &mut App,
+) {
+    if let Some((drop_pos, grab_offset, source_size)) = drop_placement
+        && !crate::mobile_os::is_wayland_compositor()
+    {
+        let displays = cx.displays();
+        let rect = |b: Bounds<Pixels>| (f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height));
+        let areas: Vec<_> = displays.iter().map(|d| rect(d.visible_bounds())).collect();
+        if let Some(((x, y, w, h), idx)) = place_detached_window(
+            (f32::from(drop_pos.x), f32::from(drop_pos.y)),
+            (f32::from(grab_offset.x), f32::from(grab_offset.y)),
+            (f32::from(source_size.width), f32::from(source_size.height)),
+            &areas,
+        ) {
+            let bounds = Bounds::new(point(px(x), px(y)), size(px(w), px(h)));
+            let display_id = displays.get(idx).map(|d| d.id());
+            spawn_editor_window(true, WindowBounds::Windowed(bounds), display_id, cx, move |editor, window, cx| {
+                editor.replace_initial_tab_with(tab, window, cx);
+            });
+            return;
+        }
+    }
+    open_window_sized(true, true, cx, move |editor, window, cx| {
+        editor.replace_initial_tab_with(tab, window, cx);
+    });
+}
+
+/// Move an existing 1-tab window directly to the clamped drop position instead of creating a new window (`K0214` D44 / Q32).
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn move_window_to_drop_position(
+    window: &mut Window,
+    drop_pos: Point<Pixels>,
+    grab_offset: Point<Pixels>,
+    cx: &App,
+) -> bool {
+    if crate::mobile_os::is_wayland_compositor() {
+        return false;
+    }
+    let inner = plain_bounds(window.inner_window_bounds());
+    let displays = cx.displays();
+    let rect = |b: Bounds<Pixels>| (f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height));
+    let areas: Vec<_> = displays.iter().map(|d| rect(d.visible_bounds())).collect();
+    let Some(((x, y, w, h), _)) = place_detached_window(
+        (f32::from(drop_pos.x), f32::from(drop_pos.y)),
+        (f32::from(grab_offset.x), f32::from(grab_offset.y)),
+        (f32::from(inner.size.width), f32::from(inner.size.height)),
+        &areas,
+    ) else {
+        return false;
+    };
+    let (outer_x, outer_y, _, _) = outer_target_for_window(window, (x, y, w, h));
+    window.move_to(point(px(outer_x), px(outer_y)));
+    true
+}
+
+/// Find the frontmost [`BaseEditor`] window (active window if it is an editor, else MRU document window, else any editor window).
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn front_editor_window(cx: &mut App) -> Option<(AnyWindowHandle, Entity<BaseEditor>)> {
+    let extract = |handle: AnyWindowHandle, cx: &mut App| -> Option<(AnyWindowHandle, Entity<BaseEditor>)> {
+        let root = handle.downcast::<Root>()?;
+        let editor = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()).ok().flatten()?;
+        Some((handle, editor))
+    };
+    if let Some(found) = cx.active_window().and_then(|w| extract(w, cx)) {
+        return Some(found);
+    }
+    if let Some(mru) = crate::open_documents::OpenDocuments::mru(cx).into_iter().next()
+        && let Some(editor) = mru.editor.upgrade()
+    {
+        return Some((mru.window, editor));
+    }
+    cx.windows().into_iter().find_map(|w| extract(w, cx))
+}
+
 #[cfg(not(target_family = "wasm"))]
 fn open_path_with(path: std::path::PathBuf, cascade: bool, cx: &mut App) {
-    // A file already open is not opened again (each window edits its own copy in memory, and saving one would
-    // overwrite the other): its window comes to the front.
+    // A file already open is not opened again (each tab edits its own copy in memory, and saving one would
+    // overwrite the other): its window comes to the front and its tab becomes active (K0214 Q45).
     if crate::open_guard::raise_if_open(&path, None, cx) {
         return;
     }
@@ -681,6 +1106,22 @@ fn open_path_with(path: std::path::PathBuf, cascade: bool, cx: &mut App) {
             window
                 .update(cx, |_, window, cx| editor.update(cx, |e, cx| e.open_path(path.clone(), None, window, cx)))
                 .ok();
+            // The start window may be behind another program, or minimized (#445).
+            crate::front::bring_to_front(cx, window);
+            return;
+        }
+    }
+    // K0214 T2: in tab mode, open in a new tab of the frontmost editor window if one exists.
+    if crate::settings::open_multiple_files_in_tabs()
+        && let Some((window, editor)) = front_editor_window(cx)
+    {
+        let opened = window.update(cx, |_, window, cx| {
+            editor.update(cx, |e, cx| {
+                e.open_path_in_new_tab(path.clone(), None, window, cx);
+            });
+        });
+        if opened.is_ok() {
+            crate::front::bring_to_front(cx, window);
             return;
         }
     }
@@ -714,10 +1155,28 @@ pub fn open_editor_for(path: std::path::PathBuf, slide: Option<usize>, cx: &mut 
 #[cfg(all(test, not(target_family = "wasm")))]
 mod tests {
     use super::{
-        PENDING_BOUNDS, PROGRAM_SIZE, clear_pending_bounds, display_for, fit_to_display, outer_target_for_inner_bounds,
-        record_bounds_change,
+        ObservedWindow, PENDING_BOUNDS, PENDING_STATE, PROGRAM_SIZE, WINDOW_BOUNDS_KEY, WINDOW_DISPLAY_KEY, WINDOW_STATE_KEY,
+        WindowOs, WindowState, clear_pending_bounds, clear_pending_state, display_for, fit_to_display, observe_window_state,
+        outer_target_for_inner_bounds, record_bounds_change, record_state_change,
+        remembered_window_state, state_to_keep, window_bounds_for_state, write_window_state,
     };
-    use gpui_kit::{Bounds, Pixels, point, px, size};
+    use gpui_kit::{Bounds, Pixels, WindowBounds, point, px, size};
+
+    static PENDING_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    /// Pure display-selection + restore-bounds + state placement helper (K0233 R6, R7, T4).
+    fn place_remembered_window(
+        kept_display: Option<&str>,
+        saved: (f32, f32, f32, f32),
+        state: WindowState,
+        os: WindowOs,
+        displays: &[(Option<String>, (f32, f32, f32, f32))],
+    ) -> Option<(WindowBounds, usize)> {
+        let idx = display_for(kept_display, saved, displays).or_else(|| (!displays.is_empty()).then_some(0))?;
+        let (x, y, w, h) = fit_to_display(saved, displays[idx].1);
+        let restore = Bounds::new(point(px(x), px(y)), size(px(w), px(h)));
+        Some((window_bounds_for_state(restore, state, os), idx))
+    }
 
     fn rect(x: f32, y: f32, w: f32, h: f32) -> Bounds<Pixels> {
         Bounds::new(point(px(x), px(y)), size(px(w), px(h)))
@@ -777,7 +1236,9 @@ mod tests {
     /// and a genuine user resize queues `PENDING_BOUNDS`.
     #[test]
     fn k0191_bounds_observation_ignores_csd_expansion_and_matches_inner_program_size() {
+        let _guard = PENDING_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         clear_pending_bounds();
+        clear_pending_state();
         if let Ok(mut p) = PROGRAM_SIZE.lock() {
             *p = None;
         }
@@ -806,5 +1267,204 @@ mod tests {
         assert_eq!(*PENDING_BOUNDS.lock().unwrap(), Some(((100, 80, 1100, 750), None)));
 
         clear_pending_bounds();
+    }
+
+    /// K0233 T1 (R1, R3, R4, R5, R13, R13b): every window presentation state maps to the expected persisted `WindowState`.
+    #[test]
+    fn k0233_state_kept_for_every_window_state() {
+        let b = rect(100., 80., 1000., 700.);
+        // (label, inner_wb, is_maximized, is_fullscreen, is_visible, last_visible, want_observed, want_state)
+        let table = [
+            ("normal", WindowBounds::Windowed(b), false, false, true, WindowState::Normal, ObservedWindow::Normal, WindowState::Normal),
+            ("unmaximize -> normal", WindowBounds::Windowed(b), false, false, true, WindowState::Maximized, ObservedWindow::Normal, WindowState::Normal),
+            ("win/linux maximize", WindowBounds::Maximized(b), true, false, true, WindowState::Normal, ObservedWindow::Maximized, WindowState::Maximized),
+            ("macOS zoom (Windowed + is_maximized)", WindowBounds::Windowed(b), true, false, true, WindowState::Normal, ObservedWindow::Maximized, WindowState::Maximized),
+            ("macOS fullscreen", WindowBounds::Fullscreen(b), false, true, true, WindowState::Normal, ObservedWindow::Fullscreen, WindowState::Maximized),
+            ("fullscreen flag only", WindowBounds::Windowed(b), false, true, true, WindowState::Normal, ObservedWindow::Fullscreen, WindowState::Maximized),
+            ("snapped / tiled -> normal", WindowBounds::Windowed(rect(0., 0., 960., 1032.)), false, false, true, WindowState::Maximized, ObservedWindow::Normal, WindowState::Normal),
+            ("minimized after maximized -> keep maximized (R13b)", WindowBounds::Windowed(b), false, false, false, WindowState::Maximized, ObservedWindow::Minimized, WindowState::Maximized),
+            ("minimized after normal -> keep normal (R13b)", WindowBounds::Windowed(b), false, false, false, WindowState::Normal, ObservedWindow::Minimized, WindowState::Normal),
+        ];
+        for (label, wb, max, fs, vis, last, want_obs, want_state) in table {
+            let obs = observe_window_state(wb, max, fs, vis);
+            assert_eq!(obs, want_obs, "{label}: observed");
+            assert_eq!(state_to_keep(obs, last), want_state, "{label}: state_to_keep");
+        }
+    }
+
+    /// K0233 T2 (R4, Q1=(a)): persisted `Maximized` opens as `WindowBounds::Maximized` on every OS and never `Fullscreen`.
+    #[test]
+    fn k0233_next_window_is_maximized_never_fullscreen() {
+        let restore = rect(120., 90., 1000., 700.);
+        for os in [WindowOs::Windows, WindowOs::Mac, WindowOs::Linux] {
+            let max_wb = window_bounds_for_state(restore, WindowState::Maximized, os);
+            assert_eq!(max_wb, WindowBounds::Maximized(restore), "{os:?}: maximized");
+            assert!(!matches!(max_wb, WindowBounds::Fullscreen(_)), "{os:?}: never fullscreen");
+            let norm_wb = window_bounds_for_state(restore, WindowState::Normal, os);
+            assert_eq!(norm_wb, WindowBounds::Windowed(restore), "{os:?}: normal");
+        }
+    }
+
+    /// K0233 T3 (R10, R16): missing or malformed `app.window-state` values fall back to `Normal`.
+    #[test]
+    fn k0233_state_setting_broken_values_are_normal() {
+        assert_eq!(WindowState::parse(None), WindowState::Normal);
+        assert_eq!(WindowState::parse(Some("normal")), WindowState::Normal);
+        assert_eq!(WindowState::parse(Some("maximized")), WindowState::Maximized);
+        for broken in ["Maximized", "", "2", "maximized ", " maximized", "fullscreen", "minimized"] {
+            assert_eq!(WindowState::parse(Some(broken)), WindowState::Normal, "broken {broken:?}");
+        }
+        assert_eq!(WindowState::Normal.as_str(), "normal");
+        assert_eq!(WindowState::Maximized.as_str(), "maximized");
+    }
+
+    /// K0233 T4 (R6, R7): maximized window opens on the remembered display (or primary when disconnected),
+    /// with restore bounds fitted to that display's work area.
+    #[test]
+    fn k0233_maximized_on_the_kept_display() {
+        let one = |name: &str, r| (Some(name.to_string()), r);
+        let displays = [one("disp-1", (0., 0., 1920., 1040.)), one("disp-2", (1920., 0., 1360., 720.))];
+        // 1. Primary display kept.
+        let (wb, idx) = place_remembered_window(Some("disp-1"), (100., 80., 1000., 700.), WindowState::Maximized, WindowOs::Windows, &displays).unwrap();
+        assert_eq!(idx, 0);
+        assert_eq!(wb, WindowBounds::Maximized(rect(100., 80., 1000., 700.)));
+        // 2. Second (smaller) display kept: restore bounds are fitted into disp-2's work area (1360x720).
+        let (wb, idx) = place_remembered_window(Some("disp-2"), (2000., 50., 1500., 900.), WindowState::Maximized, WindowOs::Mac, &displays).unwrap();
+        assert_eq!(idx, 1);
+        assert_eq!(wb, WindowBounds::Maximized(rect(1920., 0., 1360., 720.)));
+        // 3. Kept display disconnected (only disp-1 remains): falls back to primary (index 0) and fits restore bounds.
+        let single = [one("disp-1", (0., 0., 1600., 900.))];
+        let (wb, idx) = place_remembered_window(Some("disp-2"), (2000., 50., 1000., 700.), WindowState::Maximized, WindowOs::Windows, &single).unwrap();
+        assert_eq!(idx, 0);
+        assert_eq!(wb, WindowBounds::Maximized(rect(600., 50., 1000., 700.)));
+        // 4. No displays -> None.
+        assert!(place_remembered_window(Some("disp-1"), (100., 80., 1000., 700.), WindowState::Maximized, WindowOs::Linux, &[]).is_none());
+    }
+
+    /// K0233 T5 (R3, R15): maximizing queues `PENDING_STATE` without disturbing `PENDING_BOUNDS` or restore bounds,
+    /// and minimizing queues neither.
+    #[test]
+    fn k0233_maximize_keeps_the_restore_bounds() {
+        let _guard = PENDING_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        clear_pending_bounds();
+        clear_pending_state();
+        let initial = rect(100., 80., 1000., 700.);
+        let mut last_visible = WindowState::Normal;
+
+        // Maximizing without moving normal bounds leaves PENDING_BOUNDS empty and queues Maximized in PENDING_STATE.
+        assert!(!record_bounds_change(initial, initial, Some("d1".into())));
+        assert!(record_state_change(ObservedWindow::Maximized, &mut last_visible, Some("d1".into())));
+        assert_eq!(last_visible, WindowState::Maximized);
+        assert!(PENDING_BOUNDS.lock().unwrap().is_none());
+        assert_eq!(*PENDING_STATE.lock().unwrap(), Some((WindowState::Maximized, Some("d1".into()))));
+
+        // Duplicate Maximized notification does not re-dirty.
+        assert!(!record_state_change(ObservedWindow::Maximized, &mut last_visible, Some("d1".into())));
+
+        // Minimizing from Maximized does not change `last_visible` or overwrite PENDING_STATE (R13b).
+        assert!(!record_state_change(ObservedWindow::Minimized, &mut last_visible, Some("d1".into())));
+        assert_eq!(last_visible, WindowState::Maximized);
+        assert_eq!(*PENDING_STATE.lock().unwrap(), Some((WindowState::Maximized, Some("d1".into()))));
+
+        // Restoring to Normal queues Normal while PENDING_BOUNDS stays untouched if bounds == initial.
+        assert!(record_state_change(ObservedWindow::Normal, &mut last_visible, Some("d1".into())));
+        assert_eq!(last_visible, WindowState::Normal);
+        assert!(PENDING_BOUNDS.lock().unwrap().is_none());
+        assert_eq!(*PENDING_STATE.lock().unwrap(), Some((WindowState::Normal, Some("d1".into()))));
+
+        clear_pending_bounds();
+        clear_pending_state();
+    }
+
+    /// K0233 T6 (R14): with two windows A (Normal) and B (Maximized), whichever closes last determines the saved state.
+    #[test]
+    fn k0233_last_closed_window_decides_the_state() {
+        let _guard = PENDING_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        ibis_office_base::settings::use_memory_only();
+        // Close B (Maximized), then A (Normal) -> Normal wins.
+        write_window_state(state_to_keep(ObservedWindow::Maximized, WindowState::Maximized));
+        write_window_state(state_to_keep(ObservedWindow::Normal, WindowState::Normal));
+        assert_eq!(remembered_window_state(), WindowState::Normal);
+
+        // Close A (Normal), then B (Maximized) -> Maximized wins.
+        write_window_state(state_to_keep(ObservedWindow::Normal, WindowState::Normal));
+        write_window_state(state_to_keep(ObservedWindow::Maximized, WindowState::Maximized));
+        assert_eq!(remembered_window_state(), WindowState::Maximized);
+
+        crate::settings::remove(WINDOW_STATE_KEY);
+    }
+
+    /// K0233 T12 (R10, R11): writing `app.window-state` leaves `app.window-bounds`, `app.window-display`,
+    /// and unrelated settings completely untouched.
+    #[test]
+    fn k0233_state_write_leaves_other_settings() {
+        let _guard = PENDING_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        ibis_office_base::settings::use_memory_only();
+        crate::settings::set(WINDOW_BOUNDS_KEY, "110,90,1111,777");
+        crate::settings::set(WINDOW_DISPLAY_KEY, "disp-keep");
+        crate::settings::set("app.language", "ja");
+        crate::settings::remove(WINDOW_STATE_KEY);
+
+        // Missing state key (0.8.11 settings) reads as Normal.
+        assert_eq!(remembered_window_state(), WindowState::Normal);
+
+        write_window_state(WindowState::Maximized);
+        assert_eq!(remembered_window_state(), WindowState::Maximized);
+        assert_eq!(crate::settings::get(WINDOW_BOUNDS_KEY).as_deref(), Some("110,90,1111,777"));
+        assert_eq!(crate::settings::get(WINDOW_DISPLAY_KEY).as_deref(), Some("disp-keep"));
+        assert_eq!(crate::settings::get("app.language").as_deref(), Some("ja"));
+
+        write_window_state(WindowState::Normal);
+        assert_eq!(remembered_window_state(), WindowState::Normal);
+        assert_eq!(crate::settings::get(WINDOW_BOUNDS_KEY).as_deref(), Some("110,90,1111,777"));
+        assert_eq!(crate::settings::get(WINDOW_DISPLAY_KEY).as_deref(), Some("disp-keep"));
+        assert_eq!(crate::settings::get("app.language").as_deref(), Some("ja"));
+
+        crate::settings::remove(WINDOW_STATE_KEY);
+    }
+
+    /// K0214 Q28 / Q29 (T20 / T21): detached window placement keeps source size, respects grab offset,
+    /// clamps corners and off-screen drops inside the usable work area, and picks the target display
+    /// on multi-display setups (including different scales / origins).
+    #[test]
+    fn k0214_q28_q29_place_detached_window_clamps_single_and_multi_display() {
+        use super::place_detached_window;
+
+        // Single display with top menu bar / bottom taskbar (usable 0, 30, 1920, 1010).
+        let single = [(0., 30., 1920., 1010.)];
+        // Center drop: placed at drop - grab_offset, preserving source size 900x650.
+        let (placed, idx) = place_detached_window((500., 300.), (80., 16.), (900., 650.), &single).unwrap();
+        assert_eq!(idx, 0);
+        assert_eq!(placed, (420., 284., 900., 650.));
+
+        // Bottom-right corner drop (Q28): right/bottom stay inside usable work area.
+        let (corner, idx) = place_detached_window((1910., 1030.), (40., 16.), (900., 650.), &single).unwrap();
+        assert_eq!(idx, 0);
+        assert_eq!(corner, (1020., 390., 900., 650.));
+        assert!(corner.0 + corner.2 <= 1920. && corner.1 + corner.3 <= 1040.);
+
+        // Off-screen negative & far-right drops (Q28): clamped inside visible area.
+        let (neg, idx) = place_detached_window((-200., -50.), (40., 16.), (900., 650.), &single).unwrap();
+        assert_eq!(idx, 0);
+        assert_eq!(neg, (0., 30., 900., 650.));
+        let (far, idx) = place_detached_window((4000., 2000.), (40., 16.), (900., 650.), &single).unwrap();
+        assert_eq!(idx, 0);
+        assert_eq!(far, (1020., 390., 900., 650.));
+
+        // Multi-display (Q29): primary 100% (0..1920x1040) + secondary 150% logical (1920..3200 x 0..720).
+        let dual = [(0., 0., 1920., 1040.), (1920., 0., 1280., 720.)];
+        // Drop onto secondary display: picks display 1 and fits oversized 1400x800 source window into 1280x720.
+        let (on_second, idx) = place_detached_window((2400., 200.), (100., 16.), (1400., 800.), &dual).unwrap();
+        assert_eq!(idx, 1);
+        assert_eq!(on_second, (1920., 0., 1280., 720.));
+
+        // Drop right of secondary display: nearest display is display 1, x clamped to 2400 and y = 100 - 16 = 84.
+        let (near_second, idx) = place_detached_window((3500., 100.), (50., 16.), (800., 500.), &dual).unwrap();
+        assert_eq!(idx, 1);
+        assert_eq!(near_second, (2400., 84., 800., 500.));
+
+        // Empty displays or non-finite inputs safely return None.
+        assert!(place_detached_window((100., 100.), (0., 0.), (800., 600.), &[]).is_none());
+        assert!(place_detached_window((f32::NAN, 100.), (0., 0.), (800., 600.), &single).is_none());
     }
 }

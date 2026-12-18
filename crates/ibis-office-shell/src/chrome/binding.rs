@@ -556,6 +556,16 @@ impl<A: 'static> DocumentTry<A> {
 
 /// A group of radio buttons of the settings window (`choices`: the id, the value and the label of each); the one chosen is given back to the binding.
 pub fn settings_radios<T: Clone + PartialEq + 'static>(choices: Vec<(&'static str, T, SharedString)>, binding: Binding<T, Saved>, cx: &Context<BaseEditor>) -> impl IntoElement {
+    settings_radios_row("", choices, binding, cx)
+}
+
+/// A labelled row of radio buttons of the settings window (`radio_group_row` wrapper; uiDesignRule §1).
+pub fn settings_radios_row<T: Clone + PartialEq + 'static>(
+    label: impl Into<SharedString>,
+    choices: Vec<(&'static str, T, SharedString)>,
+    binding: Binding<T, Saved>,
+    cx: &Context<BaseEditor>,
+) -> impl IntoElement {
     let now = binding.get(cx);
     let radios: Vec<AnyElement> = choices
         .into_iter()
@@ -569,7 +579,7 @@ pub fn settings_radios<T: Clone + PartialEq + 'static>(choices: Vec<(&'static st
             .into_any_element()
         })
         .collect();
-    crate::chrome::radio_group_row("", radios)
+    crate::chrome::radio_group_row(label, radios)
 }
 
 /// One check box row of an OK / Cancel dialog.

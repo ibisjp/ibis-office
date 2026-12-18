@@ -89,7 +89,7 @@ fn make(name: &str, d: &Doc) -> String {
     z.add("word/settings.xml", EntryMeta::new(), settings.as_bytes()).unwrap();
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("issue381-{name}.docx")), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("issue381-{name}.docx")), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/issue381-{name}.docx")
 }
 
@@ -484,8 +484,7 @@ fn box_paragraph(id: u32, left: f32, text: &str) -> String {
     )
 }
 
-/// T60 (what else read the text area, #381): with two columns across, a text box that fits its text keeps within the right edge of
-/// the column it is in (the first column's as before; the second's, where it was the first column's right edge, left of the box), and
+/// T60 (what else read the text area, #381): with two columns across, a text box that fits its text is no wider than the column it is in, and
 /// a table's last column is dragged up to its own column's right edge at most (the first column's as before, the second's).
 fn in_columns() {
     let m = (mm(20.0), mm(20.0), mm(20.0), mm(20.0), 0);
@@ -506,9 +505,11 @@ fn in_columns() {
         (boxes, cells)
     });
     assert_eq!(boxes.len(), 2, "two boxes: {boxes:?}");
-    for (x, w) in &boxes {
-        let right = if *x < second_left { first_right } else { second_right };
-        assert!(x + w <= right + 0.5 && *w > 100.0, "the box at {x:.1} is {w:.1} wide: it keeps within its column's right edge {right:.1}, broken there");
+    // Its text breaks at the column's width, wherever the box begins: 40 pt in, it goes 40 pt over the column's right edge (Windows Word's PDFs of 2026-12-16: boxes 0, 40 and 100 pt
+    // in from the edge of columns of 225 pt are 225 pt wide and the outline; it was held within the column's right edge before).
+    for (k, (x, w)) in boxes.iter().enumerate() {
+        let left = if k == 0 { 56.7 } else { second_left };
+        assert!((x - left - 40.0).abs() < 0.5 && *w <= 231.95 + 0.5 && *w > 200.0, "the box at {x:.1} is {w:.1} wide: no wider than its column, 231.95");
     }
     let mut tables: Vec<u32> = cells.iter().map(|c| c.0).collect();
     tables.dedup();

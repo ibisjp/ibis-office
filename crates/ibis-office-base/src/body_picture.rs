@@ -155,6 +155,9 @@ fn body_took(bytes: usize) {
 /// The picture to draw in the place of `image`: itself when the frame has room for it after the pictures asked for before, otherwise the grey box. A grey box (or the one pixel
 /// that stands for a picture being read again) is drawn as it is, and costs nothing.
 fn admit(image: Arc<RenderImage>, place: Option<Bounds<Pixels>>) -> Arc<RenderImage> {
+    if Arc::ptr_eq(&image, &empty()) {
+        return image;
+    }
     if let Some(label) = image.placeholder_label() {
         // The grey box with a label is a picture that did not fit; the one without is a picture that is being read again (`reading`), which nothing counts.
         if !label.is_empty() {
@@ -206,6 +209,19 @@ pub fn reading() -> Arc<RenderImage> {
     READING.get_or_init(|| Arc::new(RenderImage::new_placeholder(String::new().into()))).clone()
 }
 
+/// A 1x1 transparent picture used to keep an unallowed progressive-step picture invisible until its step arrives (never counted against graphics memory).
+pub fn empty() -> Arc<RenderImage> {
+    static EMPTY: std::sync::OnceLock<Arc<RenderImage>> = std::sync::OnceLock::new();
+    EMPTY
+        .get_or_init(|| {
+            let buffer = image::RgbaImage::from_pixel(1, 1, image::Rgba([0, 0, 0, 0]));
+            // picture-source-ok: one 1x1 transparent pixel shared across progressive steps, never dropped.
+            // decode-ok: static 1x1 transparent placeholder, not a document picture decode.
+            Arc::new(RenderImage::new([image::Frame::new(buffer)]))
+        })
+        .clone()
+}
+
 /// A picture of the body that is already decoded, as GPUI's source of an image.
 pub fn render(image: Arc<RenderImage>) -> ImageSource {
     ImageSource::Render(image)
@@ -219,6 +235,22 @@ pub fn file(image: Arc<gpui_kit::Image>) -> ImageSource {
 thread_local! {
     /// The pictures built now are a worksheet's: asked for as they are painted, and only the ones in view (`seen_only`).
     static SEEN_ONLY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    /// True while probing picture readiness without drawing a frame: skips memory admission and frame stats.
+    static PROBING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Held while probing which pictures a page requires without mutating frame admission stats.
+pub fn probing() -> Probing {
+    Probing(PROBING.with(|p| p.replace(true)))
+}
+
+/// Guard returned by [`probing`].
+pub struct Probing(bool);
+
+impl Drop for Probing {
+    fn drop(&mut self) {
+        PROBING.with(|p| p.set(self.0));
+    }
 }
 
 /// Held while the elements of a worksheet's pictures are built (#323 (b)): a sheet builds every picture it has at once and paints only the ones that scroll into view, so a picture
@@ -239,6 +271,9 @@ impl Drop for SeenOnly {
 
 /// The element that shows a picture of the body (GPUI's `img`), as the grey box when the frame has no room for it.
 pub fn img(source: impl Into<ImageSource>) -> Img {
+    if PROBING.with(|p| p.get()) {
+        return gpui_kit::img(source.into());
+    }
     if SEEN_ONLY.with(|s| s.get()) {
         // Admitted as it is painted, by the part of it in view (the fork's `Img::filter_at_paint`, which does not paint what is wholly out of view).
         return gpui_kit::img(source.into()).filter_at_paint(|image, seen| admit(image, Some(seen)));

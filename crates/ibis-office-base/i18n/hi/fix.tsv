@@ -493,7 +493,25 @@ fix.update.latest.detail	आपके पास संस्करण {current} 
 fix.update.check-failed	अपडेट नहीं जाँचे जा सके।
 fix.update.check-failed.detail	जाँचें कि इंटरनेट से जुड़े हैं, फिर से कोशिश करें।
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	f
+access.menu.edit	e
+access.menu.insert	n
+access.menu.design	g
+access.menu.layout	p
+access.menu.page-layout	p
+access.menu.references	s
+access.menu.mailings	m
+access.menu.formulas	m
+access.menu.data	a
+access.menu.transitions	k
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	r
+access.menu.view	w
+access.menu.window	o
+access.menu.help	h
+access.menu.tools	t
 access.file.new	n
 access.file.open	o
 access.file.recent	r
@@ -520,7 +538,7 @@ access.edit.duplicate	i
 access.edit.find-replace	f
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
 access.insert.image	p
 access.insert.shape	s
@@ -532,7 +550,7 @@ access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
@@ -598,7 +616,7 @@ docx.form-fill.definition-loaded#one	{count} फ़ील्ड की परि
 docx.form-fill.definition-loaded#other	{count} फ़ील्ड की परिभाषा पढ़ी गई (type, maxChars, format)।
 docx.form-fill.too-long#one	{chars} वर्ण; सीमा {max} है।
 docx.form-fill.too-long#other	{chars} वर्ण; सीमा {max} है।
-docx.form-fill.not-number	संख्या लिखें (अंक और दशमलव बिंदु, कॉमा या इकाइयाँ नहीं)।
+docx.form-fill.not-number	संख्या लिखें (अंक और दशमलव विभाजक, हज़ार विभाजक या इकाइयाँ नहीं)।
 docx.form-fill.export-refused	नहीं लिखा गया: पहले ये फ़ील्ड सुधारें: {fields}
 fix.update.log-none	अभी तक कोई अपडेट लॉग नहीं है।
 fix.update.log-unreadable	अपडेट लॉग पढ़ा नहीं जा सका: {reason}

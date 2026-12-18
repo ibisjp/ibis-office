@@ -136,3 +136,21 @@ fn issue399_commands_written_as_word_writes_them() {
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
+
+/// #399 T8 S15 & T3d1–d4: Word's `<m:r><m:rPr><m:scr m:val="script"/></m:rPr><m:t>l</m:t></m:r>` reads as `ℓ` (U+2113),
+/// and written `<m:lim>` leaves variables italic (no `<m:sty m:val="p"/>`).
+#[test]
+fn issue399_t8_word_script_ell_and_italic_lim() {
+    let word_ell = omml("<m:r><m:rPr><m:scr m:val=\"script\"/></m:rPr><m:t>l</m:t></m:r>");
+    assert_eq!(flat(&word_ell), flat(&parse_latex(r"\ell")));
+    assert_eq!(word_ell, Math::Text("ℓ".into()));
+
+    let word_bb = omml("<m:r><m:rPr><m:scr m:val=\"double-struck\"/></m:rPr><m:t>R</m:t></m:r>");
+    assert_eq!(word_bb, Math::Text("ℝ".into()));
+
+    let lim_xml = write_math(&parse_latex(r"\lim_{n\to\infty} a_n"));
+    let lim_start = lim_xml.find("<m:lim>").expect("m:lim");
+    let lim_end = lim_xml[lim_start..].find("</m:lim>").expect("/m:lim") + lim_start;
+    let lim_part = &lim_xml[lim_start..lim_end];
+    assert!(!lim_part.contains("m:sty"), "<m:lim> variables should stay italic (no m:sty=p): {lim_part}");
+}

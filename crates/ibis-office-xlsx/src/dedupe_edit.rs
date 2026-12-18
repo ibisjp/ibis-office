@@ -9,7 +9,6 @@
 use crate::shell::chrome::SidebarPanel;
 use crate::shell::editor::BaseEditor;
 use gpui_kit::component::input::InputState;
-use gpui_kit::component::v_flex;
 use gpui_kit::*;
 use ibis_doc_model::{CellRange, Command, SheetCommand, SlideId};
 use crate::ext::*;
@@ -22,7 +21,8 @@ pub struct DedupePanel {
     /// What happened, or what is wrong.
     pub(crate) message: String,
     pub(crate) ui: std::rc::Rc<std::cell::RefCell<std::collections::BTreeMap<String, Bounds<Pixels>>>>,
-    scroll:ScrollHandle,
+    /// The table of the columns to compare (#456: the shared table).
+    table:crate::shell::chrome::virtual_table::TableState,
     slide: SlideId,
 }
 
@@ -56,7 +56,7 @@ impl BaseEditor {
             i.set_value(format!("{}:{}", ibis_doc_model::cell_name(r.first_column, r.first_row), ibis_doc_model::cell_name(r.last_column, r.last_row)), window, cx);
         });
         let panel = DedupePanel {
-            scroll:ScrollHandle::new(),
+            table:Default::default(),
             range: input,
             columns: (r.first_column..=r.last_column).collect(),
             header,
@@ -187,13 +187,22 @@ impl BaseEditor {
         if let Some(r)=r {
             let all=(r.first_column..=r.last_column).all(|c|p.columns.contains(&c));
             let heading=crate::shell::chrome::checkbox_row("", [chrome::checkbox_button("dedupe-all",crate::shell::i18n::text("fix.dedupe-edit.columns-compare"),all,false,cx.listener(move |e,_,_,cx|{if let Some(p)=e.wb_mut().panels.dedupe.as_mut(){p.columns=if all{vec![]}else{(r.first_column..=r.last_column).collect()};}cx.notify();}))]);
-            let header=div().px_2().h(px(36.)).flex().items_center().child(heading);
-            let sheet=self.current_sheet().map(|(_,s)|s);let mut rows=v_flex().w_full();
-            for column in r.first_column..=r.last_column {
-                let name=sheet.filter(|_|p.header).and_then(|s|s.cell(r.first_row,column)).map(|c|c.text.clone()).filter(|t|!t.is_empty()).unwrap_or_else(||column_name(column));
-                rows=rows.child(div().h(px(36.)).flex_none().px_2().flex().items_center().child(crate::shell::chrome::checkbox_row("", [mark(&format!("column-{}",column_name(column)),chrome::checkbox_button(("dedupe-column",column as usize),name,p.columns.contains(&column),false,cx.listener(move |e,_,_,cx|{if let Some(p)=e.wb_mut().panels.dedupe.as_mut(){if let Some(i)=p.columns.iter().position(|c|*c==column){p.columns.remove(i);}else{p.columns.push(column);}}cx.notify();})).into_any_element())])));
-            }
-            body=body.child(chrome::table_fill("dedupe-columns",header.into_any_element(),rows.into_any_element(),p.scroll.clone()));
+            // The shared table (#456). Its cells are check boxes (fields: no tooltip); the heading checks all of them.
+            use crate::shell::chrome::virtual_table::{TableCell, TableColumn, TableRow};
+            let sheet=self.current_sheet().map(|(_,s)|s);
+            let names:Vec<(u32,String)>=(r.first_column..=r.last_column).map(|column|(column,sheet.filter(|_|p.header).and_then(|s|s.cell(r.first_row,column)).map(|c|c.text.clone()).filter(|t|!t.is_empty()).unwrap_or_else(||column_name(column)))).collect();
+            let (count,checked,ui,editor)=(names.len(),p.columns.clone(),p.ui.clone(),cx.weak_entity());
+            let build=move|range:std::ops::Range<usize>,_:&mut Window,_:&mut App|->Vec<TableRow>{
+                range.filter_map(|i|names.get(i).cloned()).map(|(column,name)|{
+                    let (ui,id,ed)=(ui.clone(),format!("column-{}",column_name(column)),editor.clone());
+                    // ui-row-ok: a check box in a cell of the shared table (#456), put in checkbox_row below; its row is the table's row
+                    let check=chrome::checkbox_button(("dedupe-column",column as usize),name,checked.contains(&column),false,move|_,_,cx|{let _=ed.update(cx,|e,cx|{if let Some(p)=e.wb_mut().panels.dedupe.as_mut(){if let Some(i)=p.columns.iter().position(|c|*c==column){p.columns.remove(i);}else{p.columns.push(column);}}cx.notify();});});
+                    let cell=div().relative().child(check).child(canvas(|_,_,_|{},move|bounds,_,_,_|{ui.borrow_mut().insert(id.clone(),bounds);}).absolute().top_0().left_0().size_full());
+                    TableRow::new(vec![TableCell::element(chrome::checkbox_row("",[cell.into_any_element()]))])
+                }).collect()
+            };
+            let table=crate::shell::chrome::data_table::DataTable::virtualized("dedupe-columns",vec![TableColumn::flex("column")],vec![TableCell::element(heading.into_any_element())],p.table.clone(),count,build,cx);
+            body=body.child(div().flex_1().min_h_0().child(table));
         }
         body=body.children(chrome::panel_message(&p.message));
         let panel_terminal_actions=chrome::action_bar().action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("dedupe-apply", "", crate::shell::chrome::ActionButtonKind::Primary).label(crate::shell::i18n::text("fix.dedupe-edit.remove-duplicates")).on_click(cx.listener(|e,_,_,cx|e.apply_dedupe_panel(cx)))))

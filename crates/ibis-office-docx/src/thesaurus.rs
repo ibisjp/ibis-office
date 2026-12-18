@@ -125,16 +125,6 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// 類義語辞典パネルを閉じる
-    pub(crate) fn close_thesaurus_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(s) = self.doc_state_mut() {
-            s.thesaurus = None;
-        }
-        self.sidebar_open = false;
-        self.focus_handle.focus(window, cx);
-        cx.notify();
-    }
-
     /// 指定されたクエリで検索を実行
     pub(crate) fn thesaurus_search(&mut self, query: &str, window: &mut Window, cx: &mut Context<Self>) {
         let q = query.trim().to_string();
@@ -257,7 +247,7 @@ impl BaseEditor {
         let border_color = theme.border;
         let surface_color = theme.background;
 
-        // ヘッダー（タイトル・戻るボタン・閉じるボタン）
+        // ヘッダー（戻るボタン・見出し。パネル自体は右上の × だけで閉じる：K0229）
         let header = h_flex()
             .justify_between()
             .items_center()
@@ -284,14 +274,6 @@ impl BaseEditor {
                             .font_weight(FontWeight::BOLD)
                             .child(text("docx.thesaurus.title")),
                     ),
-            )
-            .child(
-                crate::shell::chrome::action_button("thesaurus-close")
-                    .xsmall()
-                    .label("✕")
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.close_thesaurus_panel(window, cx);
-                    })),
             );
 
         // 検索バー

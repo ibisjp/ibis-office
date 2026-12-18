@@ -4,6 +4,7 @@
   <name>ibisOffice</name>
   <summary>Open and edit Word, Excel and PowerPoint documents</summary>
   <summary xml:lang="ja">Word・Excel・PowerPoint の文書を開いて編集する</summary>
+  <summary xml:lang="pl">Otwieraj i edytuj dokumenty Word, Excel i PowerPoint</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-only</project_license>
   <developer id="jp.ne.ibis">
@@ -16,6 +17,9 @@
     </p>
     <p xml:lang="ja">
       ibisOffice は、Word（.docx）・Excel（.xlsx）・PowerPoint（.pptx）の文書を表示・編集・保存するための、Rust と GPU で作られたオフィス スイートです。
+    </p>
+    <p xml:lang="pl">
+      ibisOffice to pakiet biurowy napisany w języku Rust z renderowaniem na GPU, służący do przeglądania, edytowania i zapisywania dokumentów Word (.docx), Excel (.xlsx) i PowerPoint (.pptx).
     </p>
   </description>
   <launchable type="desktop-id">jp.ne.ibis.ibisOffice.desktop</launchable>

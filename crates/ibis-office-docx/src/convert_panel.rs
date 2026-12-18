@@ -22,7 +22,7 @@ fn export_docx_format(presentation: &ibis_doc_model::Presentation, format: DocxC
 fn import_docx_format(data: &[u8], format: DocxConvertFormat) -> Result<ibis_formats::Opened, ibis_formats::Error> {
     match format {
         DocxConvertFormat::Odt => ibis_odf::import_odt(data),
-        _ => ibis_formats::docx_convert::import_docx_format(data, format),
+        _ => ibis_formats::docx_convert::import_docx_format_for_locale(data, format, crate::shell::i18n::language().code()),
     }
 }
 
@@ -136,7 +136,7 @@ impl BaseEditor {
         let doc_name: SharedString = format!("{stem}.docx").into();
         self.load(opened.presentation, doc_name, window, cx);
         self.source = Some(std::sync::Arc::new(opened.source));
-        self.set_file_path(Some(path.with_extension("docx")));
+        self.set_file_path(Some(path.with_extension(ibis_formats::document_types::EXT_DOCX)));
         self.set_status(
             format!("{}: {}", text("docx.convert.imported"), path.display()),
             cx,

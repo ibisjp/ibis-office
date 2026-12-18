@@ -51,7 +51,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "docx_set_page_setup",
-            description: "Set the page setup of the document's last (or only) section: paper ({ width, height } in points, or a name a4|a3|a5|b4|b5|letter|legal), orientation, margins ({ top, bottom, left, right } points), header_distance and footer_distance (points), columns ({ count, space }), text_direction (horizontal|vertical), grid ({ type: none|lines|lines_and_chars|chars, line_pitch?, char_space? } points). What is not given is not changed. Read it back with docx_get_page_setup.",
+            description: "Set the page setup of the document's last (or only) section: paper ({ width, height } in points, or a name a4|a3|a5|b4|b5|letter|legal), orientation, margins ({ top, bottom, left, right } points), header_distance and footer_distance (points), columns ({ count, space }), text_direction (horizontal|vertical), grid ({ type: none|lines|lines_and_chars|chars, line_pitch?, char_space?, lines_per_page?, chars_per_line? }). line_pitch and char_space are in points; lines_per_page and chars_per_line are positive integers (1..=200) converted to twips with floor so N lines always fit on 1 page. What is not given is not changed. Read it back with docx_get_page_setup.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
@@ -66,7 +66,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("footer_distance", json!({ "type": "number", "minimum": 0 })),
                         ("columns", json!({ "type": "object", "properties": { "count": { "type": "integer", "minimum": 1, "maximum": 12 }, "space": { "type": "number", "minimum": 0 }, "separator": { "type": "boolean" } } })),
                         ("text_direction", json!({ "enum": ["horizontal", "vertical"] })),
-                        ("grid", json!({ "type": "object", "properties": { "type": { "enum": ["none", "lines", "lines_and_chars", "chars"] }, "line_pitch": { "type": "number", "exclusiveMinimum": 0 }, "char_space": { "type": "number" } } })),
+                        ("grid", json!({ "type": "object", "properties": { "type": { "enum": ["none", "lines", "lines_and_chars", "chars"] }, "line_pitch": { "type": "number", "exclusiveMinimum": 0 }, "char_space": { "type": "number" }, "lines_per_page": { "type": "integer", "minimum": 1, "maximum": 200 }, "chars_per_line": { "type": "integer", "minimum": 1, "maximum": 200 } } })),
                         ("author", string("Who a tracked change is written by while changes are tracked (default Assistant).")),
                     ],
                     &["document_id"],
@@ -302,23 +302,68 @@ fn set_page_setup(service: &mut Service, args: &Value) -> Result<Value, ToolErro
         Some(other) => return Err(ToolError::invalid(format!("text_direction {other} is not horizontal or vertical"))),
     }
     if let Some(g) = args.get("grid").filter(|v| !v.is_null()) {
-        if let Some(kind) = g.get("type").and_then(Value::as_str) {
-            page.doc_grid_type = match kind {
-                "none" => DocGridType::Default,
-                "lines" => DocGridType::Lines,
-                "lines_and_chars" => DocGridType::LinesAndChars,
-                "chars" => DocGridType::SnapToChars,
-                other => return Err(ToolError::invalid(format!("grid.type {other} is not none, lines, lines_and_chars or chars"))),
+        only_known(g, &["type", "line_pitch", "char_space", "lines_per_page", "chars_per_line"])?;
+        let explicit_type = match g.get("type").filter(|v| !v.is_null()) {
+            None => None,
+            Some(v) => Some(match v.as_str() {
+                Some("none") => DocGridType::Default,
+                Some("lines") => DocGridType::Lines,
+                Some("lines_and_chars") => DocGridType::LinesAndChars,
+                Some("chars") => DocGridType::SnapToChars,
+                Some(other) => return Err(ToolError::invalid(format!("grid.type {other} is not none, lines, lines_and_chars or chars"))),
+                None => return Err(ToolError::invalid("grid.type is a string")),
+            }),
+        };
+        let grid_count = |name: &str| -> Result<Option<u32>, ToolError> {
+            match g.get(name) {
+                None | Some(Value::Null) => Ok(None),
+                Some(v) => {
+                    let n = v.as_i64().ok_or_else(|| ToolError::invalid(format!("grid.{name} is an integer from 1 to 200")))?;
+                    if !(1..=200).contains(&n) {
+                        return Err(ToolError::invalid(format!("grid.{name} is from 1 to 200")));
+                    }
+                    Ok(Some(n as u32))
+                }
+            }
+        };
+        let line_pitch_arg = points(g, "line_pitch")?;
+        let char_space_arg = points(g, "char_space")?;
+        let lines_per_page = grid_count("lines_per_page")?;
+        let chars_per_line = grid_count("chars_per_line")?;
+        if lines_per_page.is_some() && line_pitch_arg.is_some() {
+            return Err(ToolError::invalid("give grid.lines_per_page or grid.line_pitch, not both"));
+        }
+        if chars_per_line.is_some() && char_space_arg.is_some() {
+            return Err(ToolError::invalid("give grid.chars_per_line or grid.char_space, not both"));
+        }
+        if let Some(kind) = explicit_type {
+            page.doc_grid_type = kind;
+        } else if lines_per_page.is_some() || chars_per_line.is_some() {
+            page.doc_grid_type = if chars_per_line.is_some() || char_space_arg.is_some() {
+                DocGridType::LinesAndChars
+            } else {
+                DocGridType::Lines
             };
         }
-        if let Some(v) = points(g, "line_pitch")? {
+        if let Some(v) = line_pitch_arg {
             if v <= 0 {
                 return Err(ToolError::invalid("grid.line_pitch is positive"));
             }
             page.line_pitch = Some(v);
+        } else if let Some(n) = lines_per_page {
+            let pitch = page
+                .line_pitch_for_lines(n)
+                .ok_or_else(|| ToolError::invalid("margins leave no room on the page for grid.lines_per_page"))?;
+            page.line_pitch = Some(pitch);
         }
-        if let Some(v) = points(g, "char_space")? {
+        if let Some(v) = char_space_arg {
             page.char_space = Some(v);
+        } else if let Some(n) = chars_per_line {
+            let base_pitch = flow.styles.paragraph_base(None, None).1.size.unwrap_or(1000) as i64 * (ibis_doc_model::EMU_PER_POINT / 100);
+            let space = page
+                .char_space_for_chars(n, base_pitch)
+                .ok_or_else(|| ToolError::invalid("margins leave no room on the page for grid.chars_per_line"))?;
+            page.char_space = Some(space);
         }
         if page.doc_grid_type == DocGridType::Default {
             page.line_pitch = None;

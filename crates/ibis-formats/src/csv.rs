@@ -382,25 +382,49 @@ pub fn workbook_from_with_delimiter(text: &str, name: &str, delimiter: char) -> 
 
 /// As `workbook_from_with_delimiter`, with the default font `font` (None: 游ゴシック 12 pt, the usual).
 pub fn workbook_from_with_font(text: &str, name: &str, delimiter: char, font: Option<&CsvFont>) -> Result<Vec<u8>, Error> {
-    workbook_build(text, name, delimiter, font, None, false, ibis_calc::input::CsvTyping::EXCEL)
+    workbook_build(text, name, delimiter, font, None, None, false, ibis_calc::input::CsvTyping::EXCEL)
 }
 
 /// As `workbook_from_with_delimiter`, for a CSV or TSV a user's file holds: its fields are typed as the setting says (K0149: `xlsx.csv.excel-compat`, off by default: every field stays text).
 pub fn workbook_from_file(text: &str, name: &str, delimiter: char) -> Result<Vec<u8>, Error> {
-    workbook_build(text, name, delimiter, None, None, false, ibis_calc::input::CsvTyping::current())
+    workbook_build(text, name, delimiter, None, None, None, false, ibis_calc::input::CsvTyping::current())
 }
 
-/// A new, empty workbook (ファイル > 新規作成) with Microsoft 365's "Office" theme (GitHub issue #290).
+/// A new, empty workbook (ファイル > 新規作成) with Microsoft 365's "Office" theme (GitHub issue #290, Japanese defaults).
 pub fn blank_workbook() -> Result<Vec<u8>, Error> {
-    blank_workbook_for(false)
+    blank_workbook_for_locale("ja")
 }
 
 /// As `blank_workbook`; with `right_to_left` its sheet runs right to left (a new workbook of a Hebrew or Arabic UI, K0129 Q2).
 pub fn blank_workbook_for(right_to_left: bool) -> Result<Vec<u8>, Error> {
-    workbook_build("", &crate::sheet_name(1), ',', None, Some(crate::new_file::theme_365()), right_to_left, ibis_calc::input::CsvTyping::EXCEL)
+    blank_workbook_for_locale(if right_to_left { "ar" } else { "ja" })
 }
 
-fn workbook_build(text: &str, name: &str, delimiter: char, font: Option<&CsvFont>, theme: Option<String>, right_to_left: bool, typing: ibis_calc::input::CsvTyping) -> Result<Vec<u8>, Error> {
+/// A new, empty workbook tailored to the UI `locale` (19 languages + future `pl` + non-CJK fallback; #434).
+pub fn blank_workbook_for_locale(locale: &str) -> Result<Vec<u8>, Error> {
+    let d = crate::LocaleDefaults::for_locale(locale);
+    workbook_build(
+        "",
+        &crate::sheet_name(1),
+        ',',
+        None,
+        Some(d),
+        Some(crate::new_file::theme_365_for_locale(&d)),
+        d.right_to_left,
+        ibis_calc::input::CsvTyping::EXCEL,
+    )
+}
+
+fn workbook_build(
+    text: &str,
+    name: &str,
+    delimiter: char,
+    font: Option<&CsvFont>,
+    locale: Option<crate::LocaleDefaults>,
+    theme: Option<String>,
+    right_to_left: bool,
+    typing: ibis_calc::input::CsvTyping,
+) -> Result<Vec<u8>, Error> {
     let records = parse_with_delimiter(text, delimiter);
     // Number formats the values take (as typing them gives), by code.
     let mut formats: Vec<String> = Vec::new();
@@ -439,17 +463,33 @@ fn workbook_build(text: &str, name: &str, delimiter: char, font: Option<&CsvFont
     }
     let num_fmts: String = formats.iter().enumerate().map(|(i, f)| format!(r#"<numFmt numFmtId="{}" formatCode="{}"/>"#, 164 + i, escape(f))).collect();
     let xfs: String = (0..formats.len()).map(|i| format!(r#"<xf numFmtId="{}" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center"/></xf>"#, 164 + i)).collect();
-    // The usual font, or the one chosen (#243). A chosen family is not the theme's minor font, so it has no `scheme`. The stored
-    // default row height keeps the usual pair (12 pt in a 20 pt row) in proportion to the size.
-    let (font_xml, row_height) = match font {
-        None => (r#"<font><sz val="12"/><color theme="1"/><name val="游ゴシック"/><family val="2"/><charset val="128"/><scheme val="minor"/></font>"#.to_string(), "20".to_string()),
-        Some(f) => (
+    // The usual font, or the one chosen (#243), or the UI locale's default (#434). Non-Japanese
+    // locale defaults omit `<scheme val="minor"/>` so `xlsx.rs`'s Japanese scheme resolver never
+    // overrides `Calibri` / `DengXian` / `Microsoft JhengHei` / `Malgun Gothic` with `游ゴシック`.
+    let (font_xml, row_height, normal_style_name) = match (font, locale) {
+        (Some(f), _) => (
             format!(r#"<font><sz val="{}"/><color theme="1"/><name val="{}"/><family val="2"/><charset val="128"/></font>"#, f.size_pt, escape(&f.name)),
             format!("{}", (f.size_pt as f64 * 20.0 / 12.0 * 4.0).ceil() / 4.0),
+            "標準", // i18n-ok（日本語 Excel 既定のセルスタイル名）
+        ),
+        (None, Some(d)) if !d.is_japanese => (
+            format!(
+                r#"<font><sz val="{}"/><color theme="1"/><name val="{}"/><family val="2"/><charset val="{}"/></font>"#,
+                d.xlsx_size_pt,
+                escape(d.xlsx_font),
+                d.xlsx_charset,
+            ),
+            d.xlsx_row_height.to_string(),
+            d.xlsx_normal_style_name,
+        ),
+        (None, _) => (
+            r#"<font><sz val="12"/><color theme="1"/><name val="游ゴシック"/><family val="2"/><charset val="128"/><scheme val="minor"/></font>"#.to_string(),
+            "20".to_string(),
+            "標準", // i18n-ok（日本語 Excel 既定のセルスタイル名）
         ),
     };
     let styles = format!(
-        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">{}<fonts count="1">{font_xml}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"><alignment vertical="center"/></xf></cellStyleXfs><cellXfs count="{}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment vertical="center"/></xf>{xfs}</cellXfs><cellStyles count="1"><cellStyle name="標準" xfId="0" builtinId="0"/></cellStyles></styleSheet>"#,
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">{}<fonts count="1">{font_xml}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"><alignment vertical="center"/></xf></cellStyleXfs><cellXfs count="{}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment vertical="center"/></xf>{xfs}</cellXfs><cellStyles count="1"><cellStyle name="{normal_style_name}" xfId="0" builtinId="0"/></cellStyles></styleSheet>"#,
         if formats.is_empty() { String::new() } else { format!(r#"<numFmts count="{}">{num_fmts}</numFmts>"#, formats.len()) },
         formats.len() + 1
     );

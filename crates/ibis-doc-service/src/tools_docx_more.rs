@@ -6,8 +6,8 @@
 //! `add_comment`, `delete_comment`, `resolve_revisions` of `flow_command`), which the screen uses too. Read back with `docx_get_paragraph`, `docx_get_page_setup`,
 //! `docx_list_comments`, `docx_list_revisions` and `docx_list_content_controls`.
 
-use ibis_doc_model::flow::{Block, FlowRunKind};
-use ibis_doc_model::flow_command::{self, CommentAuthor, FlowCommand, FlowPos};
+use ibis_doc_model::flow::{Block, FlowAlign, FlowRunKind};
+use ibis_doc_model::flow_command::{self, CommentAuthor, FlowCommand, FlowPos, ParaChange};
 use ibis_doc_model::Command;
 use serde_json::{Value, json};
 
@@ -29,10 +29,20 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "docx_insert_page_number",
-            description: "Insert the page number (a PAGE field) at a position.",
+            description: "Insert the page number (a PAGE field) at a body position, or into the document's header or footer (target: \"body\" [default], \"header\", or \"footer\"; alignment: \"left\"|\"center\"|\"right\" for header/footer).",
             access: Access::Edit,
             returns_content: false,
-            schema: &|| object(&[document_id(), ("at", position_schema())], &["document_id", "at"]),
+            schema: &|| {
+                object(
+                    &[
+                        document_id(),
+                        ("at", position_schema()),
+                        ("target", json!({ "enum": ["body", "header", "footer"], "description": "Where to place the PAGE field (default body)." })),
+                        ("alignment", json!({ "enum": ["left", "center", "right"], "description": "Paragraph alignment when target is header or footer." })),
+                    ],
+                    &["document_id"],
+                )
+            },
             run: insert_page_number,
         },
         Tool {
@@ -67,18 +77,18 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "docx_set_header",
-            description: "Set the text of the document's header (the last section's default one; it is made if the document has none). One paragraph of text (no line breaks); a header of several paragraphs is not changed.",
+            description: "Set the document's header (the last section's default one; created if absent). Give text (and optionally page_number: true), or parts (a list of {\"text\": \"...\"} and {\"field\": \"page\"|\"numpages\"} items), and optionally alignment (left|center|right). Empty text or empty parts clears it. Read back with docx_get_page_setup.",
             access: Access::Edit,
             returns_content: false,
-            schema: &|| object(&[document_id(), ("text", string("The header's text (empty clears it)."))], &["document_id", "text"]),
+            schema: &|| header_footer_schema("header"),
             run: |service, args| set_header_or_footer(service, args, false),
         },
         Tool {
             name: "docx_set_footer",
-            description: "Set the text of the document's footer (the last section's default one; it is made if the document has none). One paragraph of text (no line breaks); a footer of several paragraphs is not changed.",
+            description: "Set the document's footer (the last section's default one; created if absent). Give text (and optionally page_number: true), or parts (a list of {\"text\": \"...\"} and {\"field\": \"page\"|\"numpages\"} items), and optionally alignment (left|center|right). Empty text or empty parts clears it. Read back with docx_get_page_setup.",
             access: Access::Edit,
             returns_content: false,
-            schema: &|| object(&[document_id(), ("text", string("The footer's text (empty clears it)."))], &["document_id", "text"]),
+            schema: &|| header_footer_schema("footer"),
             run: |service, args| set_header_or_footer(service, args, true),
         },
         Tool {
@@ -125,10 +135,85 @@ fn insert_page_break(service: &mut Service, args: &Value) -> Result<Value, ToolE
     run_commands(service, args.str_arg("document_id")?, vec![FlowCommand::InsertField { at, kind: FlowRunKind::PageBreak }], json!({}))
 }
 
+fn header_footer_schema(kind: &str) -> Value {
+    object(
+        &[
+            document_id(),
+            ("text", string(&format!("The {kind}'s plain text (empty clears it). Do not combine with parts."))),
+            ("page_number", boolean(&format!("Append a dynamic PAGE field to the {kind}. Do not combine with parts."))),
+            (
+                "parts",
+                json!({
+                    "type": "array",
+                    "description": format!("Ordered text and dynamic field runs for the {kind} (empty clears it)."),
+                    "items": {
+                        "oneOf": [
+                            { "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] },
+                            { "type": "object", "properties": { "field": { "enum": ["page", "numpages"] } }, "required": ["field"] }
+                        ]
+                    }
+                }),
+            ),
+            ("alignment", json!({ "enum": ["left", "center", "right"], "description": format!("Paragraph alignment of the {kind}.") })),
+        ],
+        &["document_id"],
+    )
+}
+
+fn parse_header_alignment(args: &Value) -> Result<Option<FlowAlign>, ToolError> {
+    match args.opt_str("alignment")? {
+        None => Ok(None),
+        Some("left") => Ok(Some(FlowAlign::Left)),
+        Some("center") => Ok(Some(FlowAlign::Center)),
+        Some("right") => Ok(Some(FlowAlign::Right)),
+        Some(other) => Err(ToolError::invalid(format!("alignment {other} is not left, center or right"))),
+    }
+}
+
 fn insert_page_number(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "at"])?;
-    let at = at_of(service, args)?;
-    run_commands(service, args.str_arg("document_id")?, vec![FlowCommand::InsertPageNumber { at }], json!({}))
+    only_known(args, &["document_id", "at", "target", "alignment"])?;
+    let target = args.opt_str("target")?.unwrap_or("body");
+    let alignment = parse_header_alignment(args)?;
+    match target {
+        "body" => {
+            if alignment.is_some() {
+                return Err(ToolError::invalid("alignment is only for header or footer target"));
+            }
+            let at = at_of(service, args)?;
+            run_commands(service, args.str_arg("document_id")?, vec![FlowCommand::InsertPageNumber { at }], json!({}))
+        }
+        "header" | "footer" => {
+            if args.get("at").is_some_and(|v| !v.is_null()) {
+                return Err(ToolError::invalid("at is not used when target is header or footer"));
+            }
+            let footer = target == "footer";
+            let id = args.str_arg("document_id")?;
+            let open = service.open_document(id)?;
+            let flow = flow_of(open)?;
+            let blocks = if footer { &flow.footer } else { &flow.header };
+            let mut commands = Vec::new();
+            let (paragraph, offset) = match blocks.as_slice() {
+                [] => {
+                    let new = flow.new_id();
+                    commands.push(FlowCommand::AddHeader { footer });
+                    (new, 0usize)
+                }
+                _ => {
+                    let Some(Block::Paragraph(p)) = blocks.iter().rev().find(|b| matches!(b, Block::Paragraph(_))) else {
+                        return Err(ToolError::new("unsupported_operation", "the header or footer has no paragraph"));
+                    };
+                    (p.id, p.runs.iter().map(|r| r.len()).sum())
+                }
+            };
+            commands.push(FlowCommand::InsertPageNumber { at: FlowPos::new(paragraph, offset) });
+            if let Some(align) = alignment {
+                commands.push(FlowCommand::SetParagraphFormat { first: paragraph, last: paragraph, change: ParaChange::Alignment(align) });
+            }
+            execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
+            Ok(edited(id, open, json!({ "changed": true }), Vec::new()))
+        }
+        other => Err(ToolError::invalid(format!("target {other} is not body, header or footer"))),
+    }
 }
 
 fn insert_field(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
@@ -198,12 +283,77 @@ fn insert_content_control(service: &mut Service, args: &Value) -> Result<Value, 
     run_commands(service, args.str_arg("document_id")?, vec![FlowCommand::InsertField { at, kind: run }], json!({}))
 }
 
+enum HeaderPart {
+    Text(String),
+    Page,
+    NumPages,
+}
+
+const MAX_HEADER_PARTS: usize = 64;
+
+fn parse_header_parts(args: &Value) -> Result<Option<Vec<HeaderPart>>, ToolError> {
+    let has_text = args.get("text").is_some_and(|v| !v.is_null());
+    let has_page = args.get("page_number").is_some_and(|v| !v.is_null());
+    let has_parts = args.get("parts").is_some_and(|v| !v.is_null());
+    if has_parts && (has_text || has_page) {
+        return Err(ToolError::invalid("give parts or text/page_number, not both"));
+    }
+    if has_parts {
+        let arr = args.get("parts").and_then(Value::as_array).ok_or_else(|| ToolError::invalid("parts is an array"))?;
+        if arr.len() > MAX_HEADER_PARTS {
+            return Err(ToolError::invalid(format!("parts has {} items; at most {MAX_HEADER_PARTS} are allowed", arr.len())));
+        }
+        let mut out = Vec::new();
+        for item in arr {
+            only_known(item, &["text", "field"])?;
+            let t = item.get("text").filter(|v| !v.is_null());
+            let f = item.get("field").filter(|v| !v.is_null());
+            match (t, f) {
+                (Some(tv), None) => {
+                    let s = tv.as_str().ok_or_else(|| ToolError::invalid("parts[].text is a string"))?;
+                    if s.contains(['\n', '\r']) {
+                        return Err(ToolError::invalid("text has a line break: a header or footer is set one paragraph at a time"));
+                    }
+                    if !s.is_empty() {
+                        out.push(HeaderPart::Text(s.to_string()));
+                    }
+                }
+                (None, Some(fv)) => match fv.as_str() {
+                    Some("page") => out.push(HeaderPart::Page),
+                    Some("numpages") => out.push(HeaderPart::NumPages),
+                    Some(other) => return Err(ToolError::invalid(format!("parts[].field {other} is not page or numpages"))),
+                    None => return Err(ToolError::invalid("parts[].field is a string")),
+                },
+                _ => return Err(ToolError::invalid("each parts entry has either text or field")),
+            }
+        }
+        return Ok(Some(out));
+    }
+    if !has_text && !has_page {
+        return Ok(None);
+    }
+    let mut out = Vec::new();
+    if let Some(text) = args.opt_str("text")? {
+        if text.contains(['\n', '\r']) {
+            return Err(ToolError::invalid("text has a line break: a header or footer is set one paragraph at a time"));
+        }
+        if !text.is_empty() {
+            out.push(HeaderPart::Text(text.to_string()));
+        }
+    }
+    if args.opt_bool("page_number")?.unwrap_or(false) {
+        out.push(HeaderPart::Page);
+    }
+    Ok(Some(out))
+}
+
 fn set_header_or_footer(service: &mut Service, args: &Value, footer: bool) -> Result<Value, ToolError> {
-    only_known(args, &["document_id", "text"])?;
+    only_known(args, &["document_id", "text", "page_number", "parts", "alignment"])?;
     let id = args.str_arg("document_id")?;
-    let text = args.str_arg("text")?;
-    if text.contains(['\n', '\r']) {
-        return Err(ToolError::invalid("text has a line break: a header or footer is set one paragraph at a time"));
+    let parts = parse_header_parts(args)?;
+    let alignment = parse_header_alignment(args)?;
+    if parts.is_none() && alignment.is_none() {
+        return Err(ToolError::invalid("give text, page_number, parts or alignment"));
     }
     let open = service.open_document(id)?;
     let flow = flow_of(open)?;
@@ -217,16 +367,41 @@ fn set_header_or_footer(service: &mut Service, args: &Value, footer: bool) -> Re
             new
         }
         [Block::Paragraph(p)] => {
-            let length = p.runs.iter().map(|r| r.len()).sum::<usize>();
-            if length > 0 {
-                commands.push(FlowCommand::Delete { from: FlowPos::new(p.id, 0), to: FlowPos::new(p.id, length) });
+            if parts.is_some() {
+                let length = p.runs.iter().map(|r| r.len()).sum::<usize>();
+                if length > 0 {
+                    commands.push(FlowCommand::Delete { from: FlowPos::new(p.id, 0), to: FlowPos::new(p.id, length) });
+                }
             }
             p.id
         }
         _ => return Err(ToolError::new("unsupported_operation", "the header or footer has more than one paragraph or something else in it")),
     };
-    if !text.is_empty() {
-        commands.push(FlowCommand::InsertText { at: FlowPos::new(paragraph, 0), text: text.to_string(), format: None });
+    if let Some(parts) = parts {
+        let mut offset = 0usize;
+        for part in parts {
+            match part {
+                HeaderPart::Text(s) => {
+                    let count = s.chars().count();
+                    commands.push(FlowCommand::InsertText { at: FlowPos::new(paragraph, offset), text: s, format: None });
+                    offset += count;
+                }
+                HeaderPart::Page => {
+                    commands.push(FlowCommand::InsertPageNumber { at: FlowPos::new(paragraph, offset) });
+                    offset += 1;
+                }
+                HeaderPart::NumPages => {
+                    commands.push(FlowCommand::InsertField {
+                        at: FlowPos::new(paragraph, offset),
+                        kind: FlowRunKind::Field { instruction: "NUMPAGES".to_string(), shown: "1".to_string() },
+                    });
+                    offset += 1;
+                }
+            }
+        }
+    }
+    if let Some(align) = alignment {
+        commands.push(FlowCommand::SetParagraphFormat { first: paragraph, last: paragraph, change: ParaChange::Alignment(align) });
     }
     if commands.is_empty() {
         return Ok(edited(id, open, json!({ "changed": false }), Vec::new()));

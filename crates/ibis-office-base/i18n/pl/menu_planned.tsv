@@ -1,0 +1,268 @@
+# WYGENEROWANO przez scripts/gen-menu-layout.py: pozycje projektu menu jeszcze niezaimplementowane (wyszarzone, z tekstem projektu i adnotacją).
+menu.planned.doc.file.1	Wyczyść ostatnie pliki (w przygotowaniu)
+menu.planned.doc.file.2	Okno startowe (w przygotowaniu)
+menu.planned.doc.file.3	PDF (.pdf) (w przygotowaniu)
+menu.planned.doc.file.4	Obraz SVG (.svg) (w przygotowaniu)
+menu.planned.doc.file.5	Animowany GIF (.gif) (w przygotowaniu)
+menu.planned.doc.file.6	Szablon (.dotx)… (w przygotowaniu)
+menu.planned.doc.file.7	Otwórz w programie Microsoft Word (w przygotowaniu)
+menu.planned.doc.file.8	Rozmiar i jakość obrazów… (w przygotowaniu)
+menu.planned.doc.file.9	Osadź czcionki w pliku… (w przygotowaniu)
+menu.planned.doc.file.10	Szablony i dodatki… (w przygotowaniu)
+menu.planned.doc.edit.1	Zaznacz obiekty (w przygotowaniu)
+menu.planned.doc.edit.2	Zaznacz tekst o podobnym formatowaniu (w przygotowaniu)
+menu.planned.doc.insert.1	Wstaw tabelę… (w przygotowaniu)
+menu.planned.doc.insert.2	Konwertuj tekst na tabelę (tabulatory) (w przygotowaniu)
+menu.planned.doc.insert.3	Arkusz kalkulacyjny programu Excel (w przygotowaniu)
+menu.planned.doc.insert.4	Modele 3D… (w przygotowaniu)
+menu.planned.doc.insert.5	Zrzut ekranu (w przygotowaniu)
+menu.planned.doc.insert.6	Kształt (w przygotowaniu)
+menu.planned.doc.insert.7	Nowa kanwa rysunku (w przygotowaniu)
+menu.planned.doc.insert.8	Nagłówek… (w przygotowaniu)
+menu.planned.doc.insert.9	Stopka… (w przygotowaniu)
+menu.planned.doc.insert.10	Pole tekstowe (w przygotowaniu)
+menu.planned.doc.insert.11	Pionowe pole tekstowe (w przygotowaniu)
+menu.planned.doc.insert.12	Obiekt… (w przygotowaniu)
+menu.planned.doc.insert.13	Wbudowane równania (w przygotowaniu)
+menu.planned.doc.insert.14	Wstaw nowe równanie (w przygotowaniu)
+menu.planned.doc.insert.15	Równanie odręczne (w przygotowaniu)
+menu.planned.doc.insert.16	Sekcja powtarzana (w przygotowaniu)
+menu.planned.doc.insert.17	Grupuj formanty (w przygotowaniu)
+menu.planned.doc.design.1	Motywy (w przygotowaniu)
+menu.planned.doc.layout.1	Marginesy: Normalne (w przygotowaniu)
+menu.planned.doc.layout.2	Wąskie (w przygotowaniu)
+menu.planned.doc.layout.3	Umiarkowane (w przygotowaniu)
+menu.planned.doc.layout.4	Marginesy: Szerokie (w przygotowaniu)
+menu.planned.doc.layout.5	Ustawienia strony… (w przygotowaniu)
+menu.planned.doc.layout.6	Pionowa (w przygotowaniu)
+menu.planned.doc.layout.7	Letter (w przygotowaniu)
+menu.planned.doc.layout.8	Nie dziel wyrazów (w przygotowaniu)
+menu.planned.doc.layout.9	Ustawienia papieru manuskryptowego… (w przygotowaniu)
+menu.planned.doc.layout.10	Szczegóły akapitu… (w przygotowaniu)
+menu.planned.doc.references.1	Wbudowany 1 (w przygotowaniu)
+menu.planned.doc.references.2	Wbudowany 2 (w przygotowaniu)
+menu.planned.doc.references.3	Spis treści (w przygotowaniu)
+menu.planned.doc.references.4	Usuń spis treści (w przygotowaniu)
+menu.planned.doc.references.5	Wstaw przypis dolny (w przygotowaniu)
+menu.planned.doc.references.6	Następny przypis końcowy (w przygotowaniu)
+menu.planned.doc.references.7	Poprzedni przypis końcowy (w przygotowaniu)
+menu.planned.doc.references.8	Dodaj nowe źródło… (w przygotowaniu)
+menu.planned.doc.references.9	Dodaj nowy symbol zastępczy… (w przygotowaniu)
+menu.planned.doc.references.10	Spis ilustracji (w przygotowaniu)
+menu.planned.doc.references.11	Aktualizuj indeks (w przygotowaniu)
+menu.planned.doc.references.12	Aktualizuj spis (w przygotowaniu)
+menu.planned.doc.mailings.1	Koperty… (w przygotowaniu)
+menu.planned.doc.mailings.2	Etykiety… (w przygotowaniu)
+menu.planned.doc.mailings.3	Wybierz adresatów… (w przygotowaniu)
+menu.planned.doc.mailings.4	Wstaw pole scalania (w przygotowaniu)
+menu.planned.doc.mailings.5	Podgląd wyników (w przygotowaniu)
+menu.planned.doc.mailings.6	Drukuj scalone dokumenty… (w przygotowaniu)
+menu.planned.doc.review.1	Słowniki niestandardowe… (w przygotowaniu)
+menu.planned.doc.review.2	Przeprowadź inspekcję dokumentu… (w przygotowaniu)
+menu.planned.doc.review.3	Ustaw jako język domyślny… (w przygotowaniu)
+menu.planned.doc.review.4	Angielski (Stany Zjednoczone) (w przygotowaniu)
+menu.planned.doc.review.5	Język (w przygotowaniu)
+menu.planned.doc.review.6	Usuń komentarz (w przygotowaniu)
+menu.planned.doc.review.7	Proste znaczniki (w przygotowaniu)
+menu.planned.doc.review.8	Wszystkie znaczniki (w przygotowaniu)
+menu.planned.doc.review.9	Oryginalny (w przygotowaniu)
+menu.planned.doc.review.10	Pokaż znaczniki (w przygotowaniu)
+menu.planned.doc.review.11	Zaakceptuj zaznaczoną zmianę (w przygotowaniu)
+menu.planned.doc.review.12	Odrzuć zaznaczoną zmianę (w przygotowaniu)
+menu.planned.doc.review.13	Poprzednia zmiana (w przygotowaniu)
+menu.planned.doc.review.14	Następna zmiana (w przygotowaniu)
+menu.planned.doc.review.15	Porównaj dokumenty… (w przygotowaniu)
+menu.planned.doc.review.16	Połącz dokumenty… (w przygotowaniu)
+menu.planned.doc.review.17	Zablokuj autorów (w przygotowaniu)
+menu.planned.doc.review.18	Ukryj pismo odręczne (w przygotowaniu)
+menu.planned.doc.view.1	Recenzowanie (w przygotowaniu)
+menu.planned.doc.window.1	Wyświetl obok siebie (w przygotowaniu)
+menu.planned.doc.window.2	Przewijanie synchroniczne (w przygotowaniu)
+menu.planned.doc.window.3	Resetuj położenie okna (w przygotowaniu)
+menu.planned.sheet.file.1	Wyczyść ostatnie pliki (w przygotowaniu)
+menu.planned.sheet.file.2	PDF (.pdf) (w przygotowaniu)
+menu.planned.sheet.file.3	CSV UTF-8 (.csv, bieżący arkusz) (w przygotowaniu)
+menu.planned.sheet.file.4	Tekst TSV (.tsv, bieżący arkusz) (w przygotowaniu)
+menu.planned.sheet.file.5	Otwórz w programie Microsoft Excel (w przygotowaniu)
+menu.planned.sheet.file.6	Chroń arkusz… (w przygotowaniu)
+menu.planned.sheet.file.7	Chroń skoroszyt… (w przygotowaniu)
+menu.planned.sheet.file.8	Ustawienia autoodzyskiwania… (w przygotowaniu)
+menu.planned.sheet.file.9	Ustawienia kopii zapasowej i zapisywania… (w przygotowaniu)
+menu.planned.sheet.file.10	Opcje równań… (w przygotowaniu)
+menu.planned.sheet.file.11	Opcje zgodności… (w przygotowaniu)
+menu.planned.sheet.edit.1	Zaznacz obiekty (w przygotowaniu)
+menu.planned.sheet.edit.2	Wyczyść zawartość (w przygotowaniu)
+menu.planned.sheet.edit.3	Autodopasowanie wysokości wiersza (w przygotowaniu)
+menu.planned.sheet.edit.4	Autodopasowanie szerokości kolumny (w przygotowaniu)
+menu.planned.sheet.edit.5	Ukryj wiersze (w przygotowaniu)
+menu.planned.sheet.edit.6	Ukryj kolumny (w przygotowaniu)
+menu.planned.sheet.edit.7	Odkryj arkusz (w przygotowaniu)
+menu.planned.sheet.edit.8	Kolor karty (w przygotowaniu)
+menu.planned.sheet.edit.9	Usuń arkusz (w przygotowaniu)
+menu.planned.sheet.insert.1	Połącz (w przygotowaniu)
+menu.planned.sheet.insert.2	Umieść na komórkach (w przygotowaniu)
+menu.planned.sheet.insert.3	Ikony… (w przygotowaniu)
+menu.planned.sheet.insert.4	Kształt (w przygotowaniu)
+menu.planned.sheet.insert.5	Równanie (w przygotowaniu)
+menu.planned.sheet.insert.6	Obiekt… (w przygotowaniu)
+menu.planned.sheet.pagelayout.1	A4 (210 x 297 mm) (w przygotowaniu)
+menu.planned.sheet.pagelayout.2	A3 (297 x 420 mm) (w przygotowaniu)
+menu.planned.sheet.pagelayout.3	B5 (182 x 257 mm) (w przygotowaniu)
+menu.planned.sheet.pagelayout.4	Letter (w przygotowaniu)
+menu.planned.sheet.pagelayout.5	Usuń podział strony (w przygotowaniu)
+menu.planned.sheet.pagelayout.6	Resetuj wszystkie podziały stron (w przygotowaniu)
+menu.planned.sheet.pagelayout.7	Tło… (w przygotowaniu)
+menu.planned.sheet.pagelayout.8	Pokaż (w przygotowaniu)
+menu.planned.sheet.pagelayout.9	Drukuj (w przygotowaniu)
+menu.planned.sheet.pagelayout.10	Pokaż (w przygotowaniu)
+menu.planned.sheet.pagelayout.11	Drukuj (w przygotowaniu)
+menu.planned.sheet.formulas.1	Ostatnio używane (w przygotowaniu)
+menu.planned.sheet.formulas.2	Finansowe (w przygotowaniu)
+menu.planned.sheet.formulas.3	Funkcje logiczne (w przygotowaniu)
+menu.planned.sheet.formulas.4	Tekstowe (w przygotowaniu)
+menu.planned.sheet.formulas.5	Daty i godziny (w przygotowaniu)
+menu.planned.sheet.formulas.6	Wyszukiwania i adresu (w przygotowaniu)
+menu.planned.sheet.formulas.7	Matematyczne i trygonometryczne (w przygotowaniu)
+menu.planned.sheet.formulas.8	Dokładność zgodna z wyświetlaną (w przygotowaniu)
+menu.planned.sheet.data.1	Z sieci Web… (w przygotowaniu)
+menu.planned.sheet.data.2	Istniejące połączenia (w przygotowaniu)
+menu.planned.sheet.data.3	Odśwież tabelę przestawną (w przygotowaniu)
+menu.planned.sheet.data.4	Właściwości połączenia… (w przygotowaniu)
+menu.planned.sheet.data.5	Sortuj zakres (w przygotowaniu)
+menu.planned.sheet.data.6	Sortuj zakres (malejąco) (w przygotowaniu)
+menu.planned.sheet.data.7	Zakreśl nieprawidłowe dane (w przygotowaniu)
+menu.planned.sheet.data.8	Wyczyść kółka sprawdzania poprawności (w przygotowaniu)
+menu.planned.sheet.review.1	Statystyka skoroszytu (w przygotowaniu)
+menu.planned.sheet.review.2	Słowniki niestandardowe… (w przygotowaniu)
+menu.planned.sheet.review.3	Nowa notatka (w przygotowaniu)
+menu.planned.sheet.review.4	Poprzedni komentarz (w przygotowaniu)
+menu.planned.sheet.review.5	Następny komentarz (w przygotowaniu)
+menu.planned.sheet.review.6	Konwertuj na komentarz (w przygotowaniu)
+menu.planned.sheet.view.1	Wiele stron (w przygotowaniu)
+menu.planned.sheet.view.2	Szerokość strony (w przygotowaniu)
+menu.planned.sheet.window.1	Wyświetl obok siebie (w przygotowaniu)
+menu.planned.sheet.window.2	Przewijanie synchroniczne (w przygotowaniu)
+menu.planned.sheet.window.3	Resetuj położenie okna (w przygotowaniu)
+menu.planned.sheet.window.4	Ukryj okno (w przygotowaniu)
+menu.planned.sheet.window.5	Odkryj okno… (w przygotowaniu)
+menu.planned.slide.file.1	Wyczyść ostatnie pliki (w przygotowaniu)
+menu.planned.slide.file.2	PDF (.pdf) (w przygotowaniu)
+menu.planned.slide.file.3	Eksportuj bieżący slajd jako obraz… (w przygotowaniu)
+menu.planned.slide.file.4	Eksportuj wszystkie slajdy jako obrazy… (w przygotowaniu)
+menu.planned.slide.file.5	Eksportuj jako animowany GIF… (w przygotowaniu)
+menu.planned.slide.file.6	Obraz SVG (.svg) (w przygotowaniu)
+menu.planned.slide.file.7	Otwórz w programie Microsoft PowerPoint (w przygotowaniu)
+menu.planned.slide.file.8	Osadź czcionki w pliku… (w przygotowaniu)
+menu.planned.slide.file.9	Opcje zgodności… (w przygotowaniu)
+menu.planned.slide.edit.1	Zachowaj formatowanie źródłowe (w przygotowaniu)
+menu.planned.slide.edit.2	Wklej i dopasuj styl (w przygotowaniu)
+menu.planned.slide.edit.3	Wklej jako zwykły tekst (w przygotowaniu)
+menu.planned.slide.edit.4	Wklej specjalnie… (w przygotowaniu)
+menu.planned.slide.edit.5	Zaznacz obiekty (w przygotowaniu)
+menu.planned.slide.edit.6	Zaznacz obiekty o podobnym formatowaniu (w przygotowaniu)
+menu.planned.slide.edit.7	Duplikuj slajd (w przygotowaniu)
+menu.planned.slide.edit.8	Usuń slajd (w przygotowaniu)
+menu.planned.slide.edit.9	Zastosuj układ (w przygotowaniu)
+menu.planned.slide.edit.10	Resetuj slajd (w przygotowaniu)
+menu.planned.slide.insert.1	Użyj ponownie slajdów… (w przygotowaniu)
+menu.planned.slide.insert.2	Tabela 5×3 (w przygotowaniu)
+menu.planned.slide.insert.3	Wstaw tabelę… (w przygotowaniu)
+menu.planned.slide.insert.4	Rysuj obramowania (w przygotowaniu)
+menu.planned.slide.insert.5	Arkusz kalkulacyjny programu Excel (w przygotowaniu)
+menu.planned.slide.insert.6	Przekaż z komputera (w przygotowaniu)
+menu.planned.slide.insert.7	Kształt (w przygotowaniu)
+menu.planned.slide.insert.8	Przyciski akcji (w przygotowaniu)
+menu.planned.slide.insert.9	Akcja… (w przygotowaniu)
+menu.planned.slide.insert.10	Data i godzina… (w przygotowaniu)
+menu.planned.slide.insert.11	Numer slajdu (w przygotowaniu)
+menu.planned.slide.insert.12	Nagraj dźwięk… (w przygotowaniu)
+menu.planned.slide.design.1	Paleta kolorów motywu (w przygotowaniu)
+menu.planned.slide.design.2	Kolory i czcionki motywu… (w przygotowaniu)
+menu.planned.slide.design.3	Efekty motywu (w przygotowaniu)
+menu.planned.slide.design.4	Style tła (w przygotowaniu)
+menu.planned.slide.design.5	Niestandardowy rozmiar slajdu… (w przygotowaniu)
+menu.planned.slide.review.1	Usuń komentarz (w przygotowaniu)
+menu.planned.slide.review.2	Poprzedni komentarz (w przygotowaniu)
+menu.planned.slide.review.3	Następny komentarz (w przygotowaniu)
+menu.planned.slide.review.4	Porównaj prezentacje… (w przygotowaniu)
+menu.planned.slide.review.5	Akceptuj (w przygotowaniu)
+menu.planned.slide.review.6	Cofnij (w przygotowaniu)
+menu.planned.slide.review.7	Poprzednia zmiana (w przygotowaniu)
+menu.planned.slide.review.8	Następna zmiana (w przygotowaniu)
+menu.planned.slide.review.9	Zakończ recenzję (w przygotowaniu)
+menu.planned.slide.review.10	Ukryj pismo odręczne (w przygotowaniu)
+menu.planned.slide.view.1	Strona notatek (w przygotowaniu)
+menu.planned.slide.view.2	Linijka (w przygotowaniu)
+menu.planned.slide.view.3	Prowadnice (w przygotowaniu)
+menu.planned.slide.view.4	Dodaj prowadnicę pionową (w przygotowaniu)
+menu.planned.slide.view.5	Dodaj prowadnicę poziomą (w przygotowaniu)
+menu.planned.slide.view.6	Usuń wszystkie prowadnice (w przygotowaniu)
+menu.planned.slide.view.7	Dopasuj do okna (w przygotowaniu)
+menu.planned.slide.view.8	Czarno-białe (w przygotowaniu)
+menu.planned.slide.view.9	Duży kontrast (w przygotowaniu)
+menu.group.data-validation	Poprawność danych
+menu.group.equation-group	Równanie
+menu.group.guides	Prowadnice
+menu.group.protect-workbook	Chroń skoroszyt
+menu.group.shapes	Kształty
+menu.group.table-of-contents	Spis treści
+menu.group.text-box	Pole tekstowe
+menu.group.view-side-by-side	Wyświetl obok siebie
+menu.group.zoom	Powiększenie
+menu.as.doc.docx.arrange-all	Rozmieść wszystko
+menu.as.doc.docx.combine	Połącz…
+menu.as.doc.docx.insert.draw-table	Rysuj tabelę
+menu.as.doc.docx.inspect-document	Przeprowadź inspekcję dokumentu…
+menu.as.doc.docx.interaction.reviewing	Recenzowanie
+menu.as.doc.docx.math.builtin	Wbudowane równania
+menu.as.doc.docx.merge.print	Drukuj dokumenty…
+menu.as.doc.docx.page.margins-normal	Normalne
+menu.as.doc.docx.page.margins-wide	Szerokie
+menu.as.doc.docx.paragraph.details	Ustawienia akapitu…
+menu.as.doc.docx.reset-window-position	Resetuj położenie okna
+menu.as.doc.docx.sync-scrolling	Przewijanie synchroniczne
+menu.as.doc.docx.track.display.all	Wszystkie znaczniki
+menu.as.doc.docx.track.display.original	Oryginalny
+menu.as.doc.docx.track.display.simple	Proste znaczniki
+menu.as.doc.insert.audio	Dźwięk…
+menu.as.doc.insert.repeating-section	Sekcja powtarzana
+menu.as.doc.insert.video	Wideo…
+menu.as.sheet.insert.audio	Dźwięk…
+menu.as.sheet.insert.video	Wideo…
+menu.as.sheet.xlsx.autorecover-settings	Opcje autoodzyskiwania i zapisywania…
+menu.as.sheet.xlsx.financial-functions	Finansowe
+menu.as.sheet.xlsx.gridlines	Pokaż
+menu.as.sheet.xlsx.hide-columns	Ukryj kolumny
+menu.as.sheet.xlsx.hide-rows	Ukryj wiersze
+menu.as.sheet.xlsx.hide-window	Ukryj
+menu.as.sheet.xlsx.insert-sheet	Wstaw arkusz
+menu.as.sheet.xlsx.logical-functions	Logiczne
+menu.as.sheet.xlsx.lookup-functions	Wyszukiwania i adresu
+menu.as.sheet.xlsx.math-functions	Matematyczne i trygonometryczne
+menu.as.sheet.xlsx.open-and-repair	Otwórz i napraw…
+menu.as.sheet.xlsx.precision-as-displayed	Ustaw dokładność zgodnie z wyświetlaną
+menu.as.sheet.xlsx.recent-functions	Ostatnio używane
+menu.as.sheet.xlsx.reset-window-position	Resetuj położenie okna
+menu.as.sheet.xlsx.sort-descending	Sortuj malejąco
+menu.as.sheet.xlsx.sync-scrolling	Przewijanie synchroniczne
+menu.as.sheet.xlsx.text-functions	Tekstowe
+menu.as.sheet.xlsx.theme-effects	Efekty
+menu.as.sheet.xlsx.theme-palette	Kolory
+menu.as.sheet.xlsx.unhide-window	Odkryj…
+menu.as.slide.edit.paste-plain	Zachowaj tylko tekst
+menu.as.slide.image.file	Z pliku…
+menu.as.slide.insert.audio	Dźwięk…
+menu.as.slide.insert.video	Wideo…
+menu.as.slide.pptx.action-buttons	Przyciski akcji
+menu.as.slide.pptx.autorecover-settings	Opcje autoodzyskiwania i zapisywania…
+menu.as.slide.pptx.delete-slide	Usuń slajd
+menu.as.slide.pptx.duplicate-slide	Duplikuj slajd
+menu.as.slide.pptx.grid-view	Sortowanie slajdów
+menu.as.slide.pptx.notes-page-view	Strona notatek
+menu.as.slide.pptx.reset-slide	Resetuj slajd
+menu.as.slide.pptx.skip-slide	Ukryj slajd
+menu.as.slide.pptx.slide-size	Rozmiar slajdu
+menu.as.slide.pptx.slide-size.custom	Niestandardowy rozmiar slajdu…
+menu.as.slide.pptx.theme.effects	Efekty
+menu.as.slide.pptx.theme.palette	Kolory
+menu.as.slide.pptx.transition	Przejścia

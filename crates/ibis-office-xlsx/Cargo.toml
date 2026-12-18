@@ -18,15 +18,18 @@ ibis-formats.workspace = true
 ibis-odf.workspace = true
 gpui-kit.workspace = true
 log = "0.4"
+# The verifiable credentials pane (K0072): masanork's SD-JWT VC, mdoc and OpenID4VP code (native sealed keys and browser WebCrypto non-extractable keys).
+ibis-vc = { path = "../ibis-vc" }
+zeroize = "1"
 
 # The pictures the checks make and read (src/tests/): the same declaration as ibis-office-app's.
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "tiff"], optional = true }
 
-# The verifiable credentials pane (K0072): masanork's SD-JWT VC, mdoc and OpenID4VP code. Not in the browser yet (its keys are to be WebCrypto's).
-[target.'cfg(not(target_family = "wasm"))'.dependencies]
-ibis-vc = { path = "../ibis-vc" }
-zeroize = "1"
+[target.'cfg(target_family = "wasm")'.dependencies]
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
 
 [features]
 # As ibis-office-shell's (the code that reads and writes pictures through the export's libraries; build.rs sets

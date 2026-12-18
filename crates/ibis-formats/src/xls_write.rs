@@ -298,7 +298,7 @@ impl Book {
         };
         x.push(alc | u8::from(st.wrap) << 3 | alc_v << 4);
         x.push(st.rotation);
-        x.push((st.indent.min(15) as u8) | u8::from(st.shrink) << 4);
+        x.push((st.indent.min(15) as u8) | u8::from(st.shrink) << 4 | st.reading_order.number() << 6);
         // All attributes are this format's own (number, font, alignment, borders, pattern, protection).
         x.push(0xFC);
         let side = |b: &Option<ibis_doc_model::Border>| b.as_ref().map(|b| border_style(b.line)).unwrap_or(0);
@@ -1161,4 +1161,35 @@ fn presentation_drawings(presentation: &Presentation, _sheet: &Sheet, slide: Opt
         }
     }
     (pictures, left_out)
+}
+
+/// What a workbook has that BIFF8 (`.xls`) does not keep, as keys (`xlsx.xls-unkept.<key>`), for the save-loss confirmation (K0173 R3).
+pub(crate) fn unkept(presentation: &Presentation) -> Vec<&'static str> {
+    let mut keys = Vec::new();
+    let mut out_of_range = false;
+    let mut sparklines = false;
+    let mut tables = false;
+    for slide in &presentation.slides {
+        if let Some(sheet) = sheet_of_slide(slide) {
+            if !out_of_range && sheet.cells.iter().any(|c| c.row >= 65_536 || c.column >= 256) {
+                out_of_range = true;
+            }
+            if !sparklines && !sheet.sparklines.is_empty() {
+                sparklines = true;
+            }
+            if !tables && !sheet.tables.is_empty() {
+                tables = true;
+            }
+        }
+    }
+    if out_of_range {
+        keys.push("cells-out-of-range");
+    }
+    if sparklines {
+        keys.push("sparklines");
+    }
+    if tables {
+        keys.push("tables");
+    }
+    keys
 }

@@ -48,10 +48,7 @@ impl BaseEditor {
         let picked = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
-            extensions: ["xml", "lawtext", "txt", "md"]
-                .into_iter()
-                .map(str::to_owned)
-                .collect(),
+            filters: crate::open_filters::subset_filters("file.open-filter.subset.compare-text", ibis_formats::document_types::PickerSubset::CompareText),
             multiple: false,
             prompt: Some(text("compare.pick-baseline")),
         });
@@ -87,7 +84,7 @@ impl BaseEditor {
         if name.ends_with(".lawtext") || name.ends_with(".law.txt") {
             return true;
         }
-        if ![".xml", ".md", ".txt"]
+        if !ibis_formats::document_types::subset_extensions(ibis_formats::document_types::PickerSubset::CompareReadable)
             .iter()
             .any(|ext| name.ends_with(ext))
         {
@@ -111,7 +108,7 @@ impl BaseEditor {
         if name.ends_with(".xml") {
             return ibis_formats::lawtext::is_law_xml(&data);
         }
-        if name.ends_with(".txt") {
+        if ibis_formats::document_types::name_has_ext(&name, ibis_formats::document_types::EXT_TXT) {
             return ibis_formats::lawtext::is_lawtext(&data);
         }
         std::str::from_utf8(&data).is_ok_and(|head| {

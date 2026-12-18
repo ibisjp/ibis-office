@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! GitHub issue #310: Escape in the find field is what the screen's real Office does (measured on Windows with Word, PowerPoint and Excel, `tasks/doc/test-design/issue-310.md`):
-//! the document screen (Word) first empties the field and then gives the keys back to the document, the panel staying open; the presentation screen (PowerPoint) gives the keys back to the slide at
-//! once, the field keeping its text; the spreadsheet screen (Excel, whose find is a window) closes the panel. The behaviour is `FormatEditor::FIND_ESCAPE`, one place for the three screens.
-use super::Scenario;
+//! GitHub issue #310 & K0229 (2026-12-11 user decision): Escape in the find field never closes the panel:
+//! the document screen first empties the field and then returns focus to the document (panel stays open);
+//! the spreadsheet and presentation screens return focus to the document at once while keeping the panel open.
+//! The behaviour is `FormatEditor::FIND_ESCAPE`, one place for the three screens.
+use super::{Scenario, button_probe as buttons};
 use crate::docx::ext::*;
 use crate::xlsx::ext::*;
 use crate::xlsx::scenarios::SheetSteps;
@@ -53,11 +54,16 @@ fn xlsx() {
     assert_eq!(state(&mut s, find), (true, "abc".to_string(), true));
     s.key("escape");
     let (open, _, focused) = state(&mut s, find);
-    assert!(!open && !focused, "Escape closes the find panel (Excel's find window)");
+    assert!(open && !focused, "K0229: Escape returns focus to the sheet without closing the find panel");
     // The keys are the sheet's again: an arrow key moves the cell.
     s.key("down");
     assert_eq!(s.selected(), "A2");
-    // Ctrl+F opens it again.
+    // The top-right × closes the panel, and Ctrl+F opens it again.
+    let _probe = buttons::Probe::new();
+    s.update(|_, _, cx| cx.notify());
+    buttons::click(&mut s, crate::shell::chrome::PANEL_CLOSE_ID);
+    s.settle();
+    assert!(!state(&mut s, find).0, "top-right × closes the find panel");
     s.key("secondary-f");
     assert!(state(&mut s, find).0);
 }

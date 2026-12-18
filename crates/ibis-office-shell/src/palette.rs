@@ -51,9 +51,14 @@ pub fn shade(light: f32, alpha: f32) -> Hsla {
     hsla(0.0, 0.0, if is_dark() { 1.0 } else { light }, alpha)
 }
 
-/// The colour of a button or a line that a finger is down on (K0153 item 3), over the surface: the content's colour at 12 % (Material 3's pressed state layer), as the theme's `button_active`.
-pub fn pressed() -> Hsla {
-    hsla(0.0, 0.0, if is_dark() { 1.0 } else { 0.0 }, 0.12)
+/// The opacity of the pressed state layer (Material 3: 12 % of the content colour over the surface), the one place that
+/// decides `theme.tokens.button_active` for both light and dark appearances (K0152 / K0153 item 3).
+const PRESSED_LAYER_ALPHA: f32 = 0.12;
+
+/// The single pressed-button / pressed-row colour written to `theme.tokens.button_active` in [`apply_theme`]:
+/// black at 12 % over light surfaces, white at 12 % over dark surfaces (no OS branch).
+fn button_active_color() -> Hsla {
+    hsla(0.0, 0.0, if is_dark() { 1.0 } else { 0.0 }, PRESSED_LAYER_ALPHA)
 }
 
 /// `top` (with its alpha) laid over the opaque `base`: the colour that shows, as the alpha compositing of a translucent cover.
@@ -133,6 +138,14 @@ pub fn apply_theme(window: Option<&mut Window>, cx: &mut App) {
     theme.sidebar = rgb(crate::chrome::APP_BG).into();
     // The selected text of a TextField: the theme's own dark blue (0x1d4ed8 at 30%) is nearly the surface; the light one is kept.
     if is_dark() { theme.selection = gpui::rgb(DARK_SELECTION_BG).into(); }
+    // Success text/badges (docx/template.rs, xlsx/verifiable_credentials.rs): gpui-component's light green (#22c55e) is 2.28:1 on white,
+    // below WCAG 3:1/4.5:1. #15803d is 5.02:1 on white, and its darker() counterpart is >10:1 on the dark surface (K0072 U6).
+    theme.success = rgb(0x15803d).into();
+    // Single pressed-state theme token for every button, menu row, sheet tab, status bar control and panel close button (K0152).
+    // In dark mode, align the default button surface with the chrome surface (`white()` = 0x1c1c1c, mirroring light mode's 0xffffff)
+    // so pressing a normal dialog button shifts by the full 12 % pressed layer (+28 >= 24) rather than losing contrast to gpui-component's lighter dark fill.
+    if is_dark() { theme.tokens.button = white().into(); }
+    theme.tokens.button_active = button_active_color().into();
     crate::chrome::apply_primary_button_colors(theme);
 }
 

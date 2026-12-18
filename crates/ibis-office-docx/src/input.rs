@@ -200,6 +200,9 @@ impl BaseEditor {
         let edit = self.doc_state()?.box_edit.as_ref()?;
         let frame = self.floating_text_box_frame_of(edit.at).map(|(_, f, _)| f).unwrap_or(edit.frame);
         let (origin, k) = self.page_origin(edit.page)?;
+        // The text is drawn beside the inner half of the outline: the frame without it (its insets are added by who asks).
+        let half = self.shape_at(edit.at).map_or(0.0, super::flow_layout::outline_beside_text);
+        let frame = (frame.0 + half, frame.1 + half, frame.2 - 2.0 * half, frame.3 - 2.0 * half);
         // The frame is in points (a page is drawn at `k` pixels a point).
         Some((Bounds::new(point(origin.x + px(frame.0 * k), origin.y + px(frame.1 * k)), size(px(frame.2 * k), px(frame.3 * k))), k / ibis_doc_model::EMU_PER_POINT as f32))
     }

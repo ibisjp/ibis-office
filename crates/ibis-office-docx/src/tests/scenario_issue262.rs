@@ -28,11 +28,21 @@ fn set_all(value: Option<&str>) {
     }
 }
 
-/// Settings put back when the test ends (a failed assertion too).
-struct Restore;
+/// Settings and UI language put back when the test ends (a failed assertion too).
+struct Restore {
+    language: crate::shell::i18n::Language,
+}
+impl Restore {
+    fn japanese() -> Self {
+        let prev = crate::shell::i18n::language();
+        crate::shell::i18n::show(crate::shell::i18n::Language::Japanese);
+        Self { language: prev }
+    }
+}
 impl Drop for Restore {
     fn drop(&mut self) {
         set_all(None);
+        crate::shell::i18n::show(self.language);
     }
 }
 
@@ -45,7 +55,7 @@ fn flags_of(o: &crate::prefs::FormattingMarksOptions) -> [bool; 7] {
 }
 
 fn defaults_and_items() {
-    let _restore = Restore;
+    let _restore = Restore::japanese();
     set_all(None);
     // T25, T30: a new window with no setting has Word's defaults, from the table apart from `DOCX_MARKS`, and the button is off.
     let o = {
@@ -76,7 +86,7 @@ fn defaults_and_items() {
 }
 
 fn change_reaches_open_window() {
-    let _restore = Restore;
+    let _restore = Restore::japanese();
     set_all(None);
     crate::shell::settings::set("docx.marks.paragraph", "1");
     let mut s = Scenario::open("test/editing/docx-report.docx");
@@ -118,7 +128,7 @@ fn mark_pixels(path: &std::path::Path) -> usize {
 }
 
 fn painted() {
-    let _restore = Restore;
+    let _restore = Restore::japanese();
     // The colour itself: a bright light blue (blue full, green high, red low).
     let c = crate::prefs::MARK_COLOR;
     assert!((c & 0xff) >= 0xe0 && ((c >> 8) & 0xff) >= 0xa0 && ((c >> 16) & 0xff) <= 0x80, "{c:06x} is a bright light blue");

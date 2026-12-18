@@ -16,13 +16,13 @@ ibisOffice のブラウザー版は、静的なファイルの集まり（ロー
 
 いちばん手軽なのは `npm install @ibisjp/ibis-office` です（[npm から入れる](#npm-から入れる)）。同じファイルを、各リリースにアーカイブとしても付けています。
 
-リリースごとに、ブラウザー版をアーカイブにして添付しています。[v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12) のブラウザー版は、次の 3 つです。
+リリースごとに、ブラウザー版をアーカイブにして添付しています。[v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13) のブラウザー版は、次の 3 つです。
 
 | ファイル | 内容 |
 |---|---|
-| [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) | ブラウザー版 |
-| [`ibisOffice-0.8.12-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) | アーカイブの SHA-256 |
-| [`ibisOffice-0.8.12-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.files.sha256) | アーカイブの中の各ファイルのパスと SHA-256 |
+| [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) | ブラウザー版 |
+| [`ibisOffice-0.8.13-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256) | アーカイブの SHA-256 |
+| [`ibisOffice-0.8.13-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.files.sha256) | アーカイブの中の各ファイルのパスと SHA-256 |
 
 各版のファイルは `https://github.com/ibisjp/ibis-office/releases/download/v<版>/<ファイル名>` にあります。公開したリリースのファイルは、後から変わりません。
 
@@ -46,10 +46,10 @@ Windows の PowerShell では、`(Get-FileHash ibisOffice-$V-Web.zip -Algorithm 
 
 ## npm から入れる
 
-同じファイルを npm の [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) でも配っています。パッケージの版はリリースの版と同じです（`0.8.12` は v0.8.12 のブラウザー版）。ホストのローダー（ページが import するもの）と、エディターのファイル（`editor/`）が入っています。
+同じファイルを npm の [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) でも配っています。パッケージの版はリリースの版と同じです（`0.8.13` は v0.8.13 のブラウザー版）。ホストのローダー（ページが import するもの）と、エディターのファイル（`editor/`）が入っています。
 
 ```sh
-npm install @ibisjp/ibis-office          # package.json に 1 行でも可："@ibisjp/ibis-office": "^0.8.12"
+npm install @ibisjp/ibis-office          # package.json に 1 行でも可："@ibisjp/ibis-office": "^0.8.13"
 npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/<版>/ に写す
 ```
 
@@ -75,10 +75,10 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 展開したフォルダーを、Web サーバーが静的ファイルとして配る場所に置き、**中のファイルは動かさずそのまま配ってください**。版ごとにフォルダーを分けるのがいちばん簡単です。
 
 ```text
-/ibisoffice/0.8.12/index.html
-/ibisoffice/0.8.12/main.js
-/ibisoffice/0.8.12/ibisoffice-host.js
-/ibisoffice/0.8.12/pkg/ibis_office_app_bg.wasm
+/ibisoffice/0.8.13/index.html
+/ibisoffice/0.8.13/main.js
+/ibisoffice/0.8.13/ibisoffice-host.js
+/ibisoffice/0.8.13/pkg/ibis_office_app_bg.wasm
 ...
 ```
 
@@ -101,22 +101,63 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 
 アーカイブに入っていないものが 2 種類あります。文書が必要としたときだけ取ります。
 
-- **画面切り替えの音**（`resource-list.txt` と、そこに書かれた音）。既定では、`https://raw.githubusercontent.com/ibisjp/ibis-office/main/docs/resource-list.txt` と、`https://ibisjp.github.io/ibis-office/sounds/` の音を読みます。自分のサーバーで配るには、`docs/resource-list.txt` と `sounds/<id>/` のフォルダー（それぞれの `LICENSE` を含む）を自分のサーバーに写し、各行の `url` と `license_url` を、一覧と同じディレクトリを基準にした相対パス（例：`sounds/applause/applause.ogg`）に直し、一覧のアドレスをオプションの `resources.listUrl` に渡します（相対アドレスは、ローダーのページを基準に解決します）。取ったあと、行の `size`（と、あれば `sha256`）で確かめます。
-- **書体**。セットアップがダウンロードを案内する書体（と、そこへ導く案内）です。既定の一覧は `https://raw.githubusercontent.com/ibisjp/ibis-office/main/docs/font-list.txt` です。自分のサーバーで配るには、`docs/font-list.txt` と、そこに書かれた書体のファイル（それぞれのフォルダーにライセンスのファイルを添えて）を自分のサーバーに写し、各行の `url` と `license_url` を一覧と同じディレクトリを基準にした相対パス（例：`fonts/ACGJMincho/acgjm.ttf`）に直し、一覧のアドレスを `resources.fontListUrl` に渡します。配る前に、各書体のライセンスを確かめてください（フォルダーにあります）。取ったあと、行の `size`（と、あれば `sha256`）で確かめます。案内は `ui.fontSetupPrompt: false`、ダウンロードは `features.fontDownload: false` で止めます。SIL Open Font License の書体をチャンクで配るには、[書体をチャンクで配る](#書体をチャンクで配るブラウザー版は文書に要るものだけ取る)をご覧ください。`features.fontDownload: false` のページは、チャンクも取りません。
+- **画面切り替えの音**（`resource-list.txt` と、そこに書かれた音）。既定では、`https://raw.githubusercontent.com/ibisjp/ibis-office/main/docs/resource-list.txt` と、`https://ibisjp.github.io/ibis-office/sounds/<id>/` の音を読みます。
+- **書体**。セットアップがダウンロードを案内する書体（と、そこへ導く案内）です。既定の一覧は `https://raw.githubusercontent.com/ibisjp/ibis-office/main/docs/font-list.txt`、実ファイルは `https://ibisjp.github.io/ibis-office/fonts/<id>/` です。案内は `ui.fontSetupPrompt: false`、ダウンロードは `features.fontDownload: false` で止めます。SIL Open Font License の書体をチャンクで配るには、[書体をチャンクで配る](#書体をチャンクで配るブラウザー版は文書に要るものだけ取る)をご覧ください。`features.fontDownload: false` のページは、チャンクも取りません。
 
-音や書体が取れなくても、エディターはそれなしで動き続けます。
+GitHub Pages はディレクトリ一覧を返さないため、`https://ibisjp.github.io/ibis-office/sounds/` や `https://ibisjp.github.io/ibis-office/fonts/` を直接開くと **404** になります。各ファイルは `resource-list.txt`・`font-list.txt` に書かれた個別 URL から取得します。
+
+#### 自分のサーバー向けに音・書体を一括取得する
+
+Node.js 標準ライブラリだけで動く `scripts/fetch-web-resources.mjs` を使うと、各ファイルと `LICENSE` を一覧のフォルダー構成のまま一括ダウンロードし、`size` と `sha256` を照合したうえで、`url`・`license_url` を相対パス（`sounds/<id>/<file>`・`fonts/<id>/<file>`）に書き換えた `resource-list.txt`・`font-list.txt` を自動生成できます。
+
+```sh
+# スクリプトを取得（リポジトリ内の scripts/fetch-web-resources.mjs をそのまま使っても可）
+curl -LO https://raw.githubusercontent.com/ibisjp/ibis-office/main/scripts/fetch-web-resources.mjs
+
+# 音と書体をまとめて public/ibisoffice/resources/ に取得
+node fetch-web-resources.mjs --out public/ibisoffice/resources
+
+# 音だけ・書体だけ・特定の ID だけに絞って取得することも可能
+node fetch-web-resources.mjs --out public/ibisoffice/resources --sounds
+node fetch-web-resources.mjs --out public/ibisoffice/resources --fonts --ids BIZUDGothic,BIZUDMincho
+```
+
+出力されるフォルダー構成は次のとおりです。
+
+```text
+public/ibisoffice/resources/
+  resource-list.txt
+  sounds/<id>/<file>
+  sounds/<id>/LICENSE
+  font-list.txt
+  fonts/<id>/<file>
+  fonts/<id>/LICENSE
+```
+
+配る前に各ファイルのライセンスを確かめてください（各フォルダーに `LICENSE` が保存されます。特に IPA フォントライセンス v1.0 の `IPAmjMincho` は、改変せず元のファイル名のまま `LICENSE` を添えて配信してください）。配置後、`attachIframe` の `options` に一覧のアドレスを渡します。
+
+```js
+options: {
+  resources: {
+    listUrl: '/ibisoffice/resources/resource-list.txt',
+    fontListUrl: '/ibisoffice/resources/font-list.txt',
+  },
+}
+```
+
+相対アドレスはローダーのページを基準に、一覧の各行の `url`・`license_url` は一覧のアドレスを基準に解決されます。エディターは取得後に各行の `size`（と、あれば `sha256`）で確かめます。音や書体が取れなくても、エディターはそれなしで動き続けます。
 
 ### 文書を開く最小のページ
 
-ご自身のページがエディターを `iframe` に入れ、`attachIframe` でつなぎ、`load` に文書を渡します。次の例では、ページのサーバーがファイルを `/api/files/42`（例です。どんな保存先でもかまいません）に持ち、エディターは `/ibisoffice/0.8.12/` から配っています。
+ご自身のページがエディターを `iframe` に入れ、`attachIframe` でつなぎ、`load` に文書を渡します。次の例では、ページのサーバーがファイルを `/api/files/42`（例です。どんな保存先でもかまいません）に持ち、エディターは `/ibisoffice/0.8.13/` から配っています。
 
 ```html
 <!doctype html>
 <meta charset="utf-8">
-<iframe id="office" src="/ibisoffice/0.8.12/index.html?host=1"
+<iframe id="office" src="/ibisoffice/0.8.13/index.html?host=1"
         style="width:100%; height:100vh; border:0"></iframe>
 <script type="module">
-  import { attachIframe } from '/ibisoffice/0.8.12/ibisoffice-host.js';
+  import { attachIframe } from '/ibisoffice/0.8.13/ibisoffice-host.js';
 
   const handle = await attachIframe(document.getElementById('office'), {
     options: { locale: 'ja', user: { name: '山田太郎' }, ui: { closeButton: true, startWindow: false } },
@@ -152,7 +193,7 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 
 | オプション | 型 | 既定値 | 意味 | 例 |
 |---|---|---|---|---|
-| `locale` | `'en'` \| `'ja'` \| `'id'` \| `'de'` \| `'es'` \| `'fr'` \| `'it'` \| `'nl'` \| `'pt'` \| `'ru'` \| `'vi'` \| `'tr'` \| `'he'` \| `'ar'` \| `'hi'` \| `'th'` \| `'zh-Hans'` \| `'zh-Hant'` \| `'ko'` \| `'auto'` | `'auto'`（ブラウザーの言語） | エディターの表示言語。ibisOffice の 19 の言語のどれか、または `'auto'`。ページにまだ無い言語は取りに行く（`i18n/<code>.tsv`）。 | `locale: 'ja'` |
+| `locale` | `'en'` \| `'ja'` \| `'id'` \| `'de'` \| `'es'` \| `'fr'` \| `'it'` \| `'nl'` \| `'pl'` \| `'pt'` \| `'ru'` \| `'vi'` \| `'tr'` \| `'he'` \| `'ar'` \| `'hi'` \| `'th'` \| `'zh-Hans'` \| `'zh-Hant'` \| `'ko'` \| `'auto'` | `'auto'`（ブラウザーの言語） | エディターの表示言語。ibisOffice の 20 の言語のどれか、または `'auto'`。ページにまだ無い言語は取りに行く（`i18n/<code>.tsv`）。 | `locale: 'ja'` |
 | `theme` | `'light'` \| `'dark'` \| `'auto'` | `'auto'`（OS の設定） | 配色。 | `theme: 'dark'` |
 | `ui.menuBar` | boolean | `true` | メニューバーを出す。 | `ui: { menuBar: false }` |
 | `ui.toolBar` | boolean | `true` | ツールバーを出す。 | `ui: { toolBar: false }` |
@@ -212,10 +253,13 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 | `checkSaveTarget` | 名前を付けて保存・書き出しの前に、フォルダーに書けるか、同じ名前があるかを尋ねる。無ければ、フォルダーの残りのページを読んで名前を比べます。 | `{ folderId, name, purpose }` | `{ ok: true, canWrite, existing? }` |
 | `openFile` | ファイル選択ウィンドウでファイルが選ばれたとき。ホストが開き、`load` を呼びます。 | `{ fileId }` | `{ ok: true }` |
 | `readFile` | AIアシスタントのフォルダーの道具（`app_list_folder_files`・`app_get_folder_file`）が、開いている文書のフォルダー（`load` の `folderId`。一覧は `listFolder` に `purpose: 'ai'`）のファイルを読むとき。読むだけで、開いている文書の置き換え・ロックの移動・最近使ったファイルへの追加をしません。`maxBytes`（4 MiB）を超えるファイルは送らずに `tooLarge`、読む権限は利用者の権限で判断（`noPermission`）。30 秒待ちます。読んだ中身は残さず、AI に渡すのは文書のフォルダーからの経路と本文だけ（id・フォルダーの名前・人は渡しません）。無いとき（`listFolder`・`folderId` が無いときも）、フォルダーの道具は「読めない」と答えます。 | `{ fileId, maxBytes, purpose: 'ai' }` | `{ ok: true, bytes: ArrayBuffer }` |
-| `saveFile` | 保存（自動のときもあります。`trigger` は `'user'`・`'auto'`・`'close'`）。 | `{ bytes, baseVersion, trigger }` | `{ ok: true, version }` |
-| `saveFileAs` | 名前を付けて保存・書き出し・コピーの保存。`'saveAs'` は文書が新しいファイルに結びつき、`'export'`・`'copy'` は結びつきません。 | `{ kind: 'saveAs' \| 'export' \| 'copy', folderId, name, bytes, overwriteFileId? }` | `{ ok: true, file: { id, name }, version }` |
-| `renameFile` | ファイル名のメニューの「名前の変更」（拡張子は変わりません）。 | `{ name, baseVersion }` | `{ ok: true, name, version }` |
-| `getFileLocation` | ファイル名のメニューの「パスを取得」。返したものを、ibisOffice はクリップボードに写すだけです。 | なし | `{ ok: true, url }` |
+| `saveFile` | 保存（自動のときもあります。`trigger` は `'user'`・`'auto'`・`'close'`）。 | `{ fileId?, bytes, baseVersion, trigger }`（`fileId`：タブに足した文書。[タブに足した文書](#タブに足した文書)を参照。`load` した文書では省きます） | `{ ok: true, version }` |
+| `saveFileAs` | 名前を付けて保存・書き出し・コピーの保存・新しい白紙の文書を置く（`'new'`。既存のファイルの上には置かず、`overwriteFileId` は渡しません）。`'saveAs'` は文書が新しいファイルに結びつき、`'export'`・`'copy'`・`'new'` では開いている文書の結びつきは変わりません。 | `{ kind: 'saveAs' \| 'export' \| 'copy' \| 'new', folderId, name, bytes, overwriteFileId? }` | `{ ok: true, file: { id, name }, version }` |
+| `renameFile` | ファイル名のメニューの「名前の変更」（拡張子は変わりません）。 | `{ fileId?, name, baseVersion }` | `{ ok: true, name, version }` |
+| `getFileLocation` | ファイル名のメニューの「パスを取得」。返したものを、ibisOffice はクリップボードに写すだけです。 | `{ fileId? }` またはなし | `{ ok: true, url }` |
+| `lockFile` | 文書をタブに足した：そのファイルの編集のロックを取る（その文書には `openFile` は呼びません）。 | `{ fileId }` | `{ ok: true, version }` |
+| `releaseFile` | タブに足した文書のタブを閉じた：ロックを外す。 | `{ fileId }` | `{ ok: true }` |
+| `deleteFile` | 任意。一度も保存していない、タブに足した文書のタブを閉じた：`kind: 'new'` で作った白紙のファイルを、`ifVersion` のままのときだけ消す。無いときはファイルが残り、利用者に 1 行で知らせます。保存した文書には呼びません。 | `{ fileId, ifVersion }` | `{ ok: true }` |
 | `listRecentFiles` | ファイル > 最近使ったファイル（新しい順、20 件まで）。一覧はホストが好きな場所に持ちます。 | なし | `{ ok: true, files: [{ name, url }] }` |
 | `addRecentFile` | ファイルを開いた、または別の名前で保存したとき。`getFileLocation` も渡したときだけ呼ばれ、同じ `url` は 2 度並びません。 | `{ name, url }` | `{ ok: true }` |
 | `openUrl` | 文書の中のリンクや、ヘルプ > ソースコードのとき。ホストが新しいタブで開き、アドレスを確かめます（渡すのは `https:`・`http:`・`mailto:` だけ）。 | `{ url }` | `{ ok: true }` |
@@ -226,15 +270,21 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 
 `listFolder` が扱うフォルダーとファイルの形（`HostFolder`・`HostFileEntry`・`rootKind`）は `ibisoffice-host.d.ts` にあります。
 
+#### タブに足した文書
+
+AIアシスタントの `app_add_document` は、`load` した文書のフォルダー（`load` の `folderId`）に新しい文書を作り、同じページの別のタブで開きます。同時に開ける文書は 8 つまでです。`saveFileAs`・`saveFile`・`lockFile`・`releaseFile` が要り（`folderId` があり、読み取り専用でないことも）、無いときは断ります。ibisOffice は空いている名前を選び（`checkSaveTarget`、無ければ `listFolder` でフォルダーを読んで）、`saveFileAs({ kind: 'new' })` で白紙のファイルを置き、`lockFile` でロックを取り（失敗したら `deleteFile` でファイルを消します）、`documentAdded` を送ります。そのタブの保存・名前の変更・パスの取得には、その `fileId` が付きます。タブを閉じると `releaseFile` を呼び（一度も保存していなければ `deleteFile` も）、`documentClosed` を送ります。AI には `folderId`・フォルダー名・`fileId`・版・ホストのエラーメッセージを伝えません。
+
 ### イベント（`onEvent`）
 
 | `type` | いつ | 項目 |
 |---|---|---|
 | `ready` | エディターが起動した（`load` を受け付ける）。 | |
-| `loaded` | 文書を開いた。 | `name`、`kind`（`'docx'`・`'xlsx'`・`'pptx'`） |
-| `dirty` | 未保存の変更があるかどうかが変わった。 | `dirty`（boolean） |
+| `loaded` | 文書を開いた。 | `name`、`kind`（形式の拡張子。`'docx'`・`'xlsx'`・`'pptx'` など） |
+| `dirty` | 未保存の変更があるかどうかが変わった。 | `dirty`（boolean）、`fileId`（タブに足した文書のときだけ） |
 | `documentChanged` | 文書が入れ替わった。 | `source`（`'local'`・`'host'`・`'new'`） |
-| `saved` | 保存が終わった（`saveFile` が `ok` を返した）。 | `trigger`（`'user'`・`'auto'`・`'close'`） |
+| `saved` | 保存が終わった（`saveFile` が `ok` を返した）。 | `trigger`（`'user'`・`'auto'`・`'close'`）、`fileId`（タブに足した文書のときだけ） |
+| `documentAdded` | 新しい文書をタブに足した（`documentChanged` は送りません）。 | `fileId`、`name`、`kind` |
+| `documentClosed` | タブに足した文書のタブを閉じた。 | `fileId` |
 | `openFailed` | 渡した文書を開けなかった。 | `name`（渡した名前）、`error`（理由） |
 | `rendered` | 文書の最初の画面が描かれた（ブックは最初のシート）。 | `name`、`kind` |
 | `loadProgress` | 文書の一部を読み終えた。 | `name`、`done`、`total`、`unit`（`'sheet'`） |

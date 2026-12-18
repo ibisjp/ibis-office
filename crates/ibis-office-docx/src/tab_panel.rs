@@ -3,11 +3,11 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Tab stops and leader settings panel for docx paragraphs.
 
+use crate::shell::chrome::TypedNumber as _;
 use std::sync::Arc;
 
-use gpui_kit::component::button::{ButtonVariants as _};
 use gpui_kit::component::input::InputState;
-use gpui_kit::component::{Sizable as _, h_flex, v_flex};
+use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
@@ -41,7 +41,7 @@ fn pt_to_emu(pt: f64) -> Emu {
 }
 
 fn format_pt(pt: f64) -> String {
-    format!("{:.1}", pt)
+    crate::shell::chrome::number_text(format!("{:.1}", pt))
 }
 
 fn leader_name(leader: TabLeader) -> gpui::SharedString {
@@ -168,7 +168,7 @@ impl BaseEditor {
     pub fn set_tab_stop(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(edit) = self.doc_state_mut().and_then(|s| s.tab_edit.as_mut()) else { return };
         let text = edit.pos_field.read(cx).value().trim().to_string();
-        let Ok(pt) = text.parse::<f64>() else {
+        let Ok(pt) = text.parse_typed::<f64>() else {
             edit.error = Some(crate::shell::i18n::text("_docx.enter-a-number-for-the-tab-position").into());
             cx.notify();
             return;
@@ -199,7 +199,7 @@ impl BaseEditor {
             edit.error = None;
         } else {
             let text = edit.pos_field.read(cx).value().trim().to_string();
-            if let Ok(pt) = text.parse::<f64>() {
+            if let Ok(pt) = text.parse_typed::<f64>() {
                 let emu = pt_to_emu(pt);
                 edit.stops.retain(|s| s.position != emu);
                 edit.selected_index = None;
@@ -268,10 +268,10 @@ impl BaseEditor {
     pub fn finish_tab_row_editor(&mut self,w:&mut Window,cx:&mut Context<Self>) {
         let mode=self.doc_state().and_then(|s|s.tab_edit.as_ref()).and_then(|p|p.editor);
         // Moving a stop replaces the edited stop instead of leaving its previous position behind.
-        let valid=self.doc_state().and_then(|s|s.tab_edit.as_ref()).is_some_and(|p|p.pos_field.read(cx).value().trim().parse::<f64>().is_ok_and(|n|n>0.&&n<=1584.&&n.is_finite()));
+        let valid=self.doc_state().and_then(|s|s.tab_edit.as_ref()).is_some_and(|p|p.pos_field.read(cx).value().parse_typed::<f64>().is_ok_and(|n|n>0.&&n<=1584.&&n.is_finite()));
         if !valid {self.set_tab_stop(w,cx);return;}
         let duplicate=self.doc_state().and_then(|s|s.tab_edit.as_ref()).is_some_and(|p| {
-            let position=pt_to_emu(p.pos_field.read(cx).value().trim().parse::<f64>().unwrap());
+            let position=pt_to_emu(p.pos_field.read(cx).value().parse_typed::<f64>().unwrap());
             p.stops.iter().enumerate().any(|(i,stop)|Some(Some(i))!=mode && stop.position==position)
         });
         if duplicate {if let Some(p)=self.doc_state_mut().and_then(|s|s.tab_edit.as_mut()){p.error=Some(crate::shell::i18n::text("ui.tab-duplicate").to_string());}cx.notify();return;}
@@ -294,32 +294,38 @@ impl BaseEditor {
         }
         let p=self.doc_state()?.tab_edit.as_ref()?;
         let stops=p.stops.clone();let selected=p.selected_index;
-        let header = h_flex().items_center().h_full().px_2().gap_1()
-            .child(div().w(px(56.)).flex_none().text_sm().child(crate::shell::i18n::text("fix.help-panels.location")))
-            .child(div().w(px(70.)).flex_none().text_sm().child(crate::shell::i18n::text("_shell.arrange")))
-            .child(div().flex_1().min_w_0().text_sm().child(crate::shell::i18n::text("_docx.leader")));
-        let rows = stops.into_iter().enumerate().map(|(i, stop)| {
-            let on = selected == Some(i);
-            let row = h_flex().id(("tab-row", i)).items_center().size_full().px_2().cursor_pointer()
-                .when(on, |d| d.bg(rgb(crate::shell::chrome::SELECTED_ROW_BG)))
-                .gap_1()
-                .child(div().w(px(56.)).flex_none().text_sm().child(format!("{} pt", format_pt(emu_to_pt(stop.position)))))
-                .child(div().w(px(70.)).flex_none().text_sm().child(align_name(stop.align)))
-                .child(div().flex_1().min_w_0().overflow_hidden().text_sm().child(leader_name(stop.leader)))
-                .when(on, |d| d
-                    .child(crate::shell::chrome::action_button(("tab-edit", i)).small().w(px(crate::shell::chrome::button_height())).px_0()
-                        .icon(crate::shell::icons::Material("edit"))
-                        .on_click(cx.listener(move |e, _, w, cx| { cx.stop_propagation(); e.open_tab_row_editor(Some(i), w, cx); })))
-                    .child(crate::shell::chrome::action_button(("tab-delete", i)).ghost().small().w(px(crate::shell::chrome::button_height())).px_0()
-                        .icon(crate::shell::icons::Material("delete"))
-                        .on_click(cx.listener(move |e, _, w, cx| { cx.stop_propagation(); e.delete_live_tab(i, w, cx); }))))
-                .on_click(cx.listener(move |e, event: &ClickEvent, w, cx| {
-                    e.select_tab_stop(i, w, cx);
-                    if event.click_count() == 2 { e.open_tab_row_editor(Some(i), w, cx); }
-                }));
-            (i, row.into_any_element(), on)
-        }).collect();
-        let table = crate::shell::chrome::data_table::DataTable::new("docx-tabs-table", Some(header.into_any_element()), rows, cx);
+        // The shared table (#456): one line in each cell, cut with an ellipsis and a tooltip of the whole text. As high as all its stops, as before: the dialog scrolls.
+        use crate::shell::chrome::virtual_table::{TableCell, TableColumn, TableRow, TableState};
+        let columns = vec![TableColumn::fixed("position", 56.), TableColumn::fixed("align", 70.), TableColumn::flex("leader")];
+        let header = vec![
+            TableCell::text(crate::shell::i18n::text("fix.help-panels.location")).text_sm(),
+            TableCell::text(crate::shell::i18n::text("_shell.alignment")).text_sm(),
+            TableCell::text(crate::shell::i18n::text("_docx.leader")).text_sm(),
+        ];
+        let count = stops.len();
+        let editor = cx.weak_entity();
+        let build = move |range: std::ops::Range<usize>, _: &mut Window, _: &mut App| -> Vec<TableRow> {
+            range.filter_map(|i| stops.get(i).map(|stop| (i, stop.clone()))).map(|(i, stop)| {
+                let on = selected == Some(i);
+                let (select, edit, delete) = (editor.clone(), editor.clone(), editor.clone());
+                let row = TableRow::new(vec![
+                    TableCell::text(format!("{} pt", format_pt(emu_to_pt(stop.position)))).text_sm(),
+                    TableCell::text(align_name(stop.align)).text_sm(),
+                    TableCell::text(leader_name(stop.leader)).text_sm(),
+                ])
+                .selected(on)
+                .on_click(move |event: &ClickEvent, w, cx| {
+                    let _ = select.update(cx, |e, cx| {
+                        e.select_tab_stop(i, w, cx);
+                        if event.click_count() == 2 { e.open_tab_row_editor(Some(i), w, cx); }
+                    });
+                });
+                if !on { return row; }
+                row.action("tab-edit", "edit", crate::shell::i18n::text("_xlsx.edit"), move |_, w, cx| { let _ = edit.update(cx, |e, cx| e.open_tab_row_editor(Some(i), w, cx)); })
+                    .action("tab-delete", "delete", crate::shell::i18n::text("_shell.delete"), move |_, w, cx| { let _ = delete.update(cx, |e, cx| e.delete_live_tab(i, w, cx)); })
+            }).collect()
+        };
+        let table = crate::shell::chrome::data_table::DataTable::virtualized("docx-tabs-table", columns, header, TableState::default(), count, build, cx).row_actions(2).fit_rows(count.max(1));
         let body=v_flex().px(px(12.)).gap_2()
             .p_0().child(h_flex().justify_end().child(crate::shell::chrome::primary_button("tab-add").label(crate::shell::i18n::text("ui.add")).on_click(cx.listener(|e,_,w,cx|e.open_tab_row_editor(None,w,cx)))))
             .child(table);
@@ -339,7 +345,7 @@ impl BaseEditor {
 
     pub(crate) fn tab_row_dialog(&mut self,cx:&mut Context<Self>)->Option<SidebarPanel> {
         let p=self.doc_state()?.tab_edit.as_ref()?;let mode=p.editor?;let align=p.align;let leader=p.leader;let input=p.pos_field.clone();
-        let mut group=crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("_shell.arrange"));
+        let mut group=crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("_shell.alignment"));
         for (i,a,k) in [(0,TabAlign::Left,"docx.tab-panel.left"),(1,TabAlign::Center,"_shell.center"),(2,TabAlign::Right,"docx.tab-panel.right"),(3,TabAlign::Decimal,"_docx.decimal")] {
             let label=match i {0=>align_name(TabAlign::Left),2=>align_name(TabAlign::Right),_=>crate::shell::i18n::text(k)};
             group=group.child(crate::shell::chrome::segment_control::SegmentItem::label(("tab-align",i as usize),label,align==a).on_click(cx.listener(move |e,_,_,cx|e.choose_tab_align(a,cx))));

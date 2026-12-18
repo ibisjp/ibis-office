@@ -7,9 +7,10 @@ use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use crate::shell::palette::rgb;
-use ibis_doc_model::{Command, EMU_PER_POINT, Emu, SheetCommand, sheet_command::Axis};
+use ibis_doc_model::{EMU_PER_POINT, Emu, sheet_command::Axis};
 
 use super::dedupe_edit::column_name;
+use super::line_ranges::{LineSpan, LineUse};
 use crate::shell::chrome::{ShownNumber, SidebarPanel, SpinnerSpec, Typed};
 use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
@@ -22,8 +23,8 @@ pub struct RowColSizePanel {
     /// The size of the first line as the sheet has it (EMU) and as the field shows it (pt, or characters of 6.4 pt): pressing Enter
     /// without an edit writes the exact size, not the two digits shown.
     number: ShownNumber,
-    pub(crate) first: u32,
-    pub(crate) last: u32,
+    /// The lines selected when it opened.
+    pub(crate) lines: Vec<LineSpan>,
     pub(crate) message: String,
     _subscription: Subscription,
 }
@@ -49,28 +50,22 @@ impl BaseEditor {
     }
 
     fn open_row_col_size_panel(&mut self, axis: Axis, window: &mut Window, cx: &mut Context<Self>) {
+        if self.protection_refuses(super::protection::size_guard(axis), cx) {
+            return;
+        }
+        let Some(lines) = self.command_lines(axis, LineUse::Joined, cx) else { return };
         let Some((_, sheet)) = self.current_sheet() else { return };
-        let r = self.selected_range().unwrap_or(ibis_doc_model::CellRange {
-            first_row: 0,
-            last_row: 0,
-            first_column: 0,
-            last_column: 0,
-        });
-        let (first, last, number) = match axis {
-            Axis::Rows => {
-                let (first, last) = self.selected_lines(Axis::Rows).unwrap_or((r.first_row, r.last_row));
-                let h = sheet.rows.get(first as usize).copied().filter(|&h| h > 0).unwrap_or(sheet.default_row);
-                let emu = if h > 0 { h as i64 } else { 238_125 }; // 18.75 pt
-                (first, last, ShownNumber::one(emu, EMU_PER_POINT as f64, spec_for(axis)))
-            }
-            Axis::Columns => {
-                let (first, last) = self.selected_lines(Axis::Columns).unwrap_or((r.first_column, r.last_column));
-                let w = sheet.columns.get(first as usize).copied().filter(|&w| w > 0).unwrap_or(sheet.default_column);
-                // 1文字あたり約 7 pt (約 54 pt = 8.43 文字)
-                let emu = if w > 0 { w as i64 } else { 685_800 }; // 54 pt
-                (first, last, ShownNumber::one(emu, EMU_PER_POINT as f64 * 6.4, spec_for(axis)))
-            }
+        let (sizes, default, fallback, per_unit) = match axis {
+            Axis::Rows => (&sheet.rows, sheet.default_row, 238_125, EMU_PER_POINT as f64), // 18.75 pt
+            // 1文字あたり約 7 pt (約 54 pt = 8.43 文字)
+            Axis::Columns => (&sheet.columns, sheet.default_column, 685_800, EMU_PER_POINT as f64 * 6.4), // 54 pt
         };
+        let fallback = if default > 0 { default } else { fallback };
+        // The lines past the ones the sheet holds all have the default size: one of them stands for the rest.
+        let held = sizes.len() as u32;
+        let shown: Vec<u32> = lines.iter().flat_map(|&(first, last)| first..=last.min(held.max(first))).collect();
+        let size = |line: &u32| sizes.get(*line as usize).copied().filter(|&v| v > 0).unwrap_or(fallback) as i64;
+        let number = ShownNumber::of(&shown, size, per_unit, spec_for(axis));
 
         let input = number.input(window, cx);
         input.update(cx, |i, cx| i.focus(window, cx));
@@ -80,8 +75,7 @@ impl BaseEditor {
             axis,
             value: input,
             number,
-            first,
-            last,
+            lines,
             message: String::new(),
             _subscription: subscription,
         });
@@ -91,38 +85,32 @@ impl BaseEditor {
 
     /// 行の高さ（pt単位）を直接設定
     pub(crate) fn set_selected_row_height(&mut self, height_pt: f32, cx: &mut Context<Self>) {
-        let (first, last) = self.selected_lines(Axis::Rows).or_else(|| {
-            self.selected_range().map(|r| (r.first_row, r.last_row))
-        }).unwrap_or((0, 0));
-        let emu = (height_pt.clamp(0.0, super::headers::MAX_ROW_HEIGHT_PT) * EMU_PER_POINT as f32).round() as Emu;
-        let slide = self.current_slide;
-        let _ = self.document.execute(self.group_commands(vec![Command::Sheet(SheetCommand::SetSize { sheet: slide, axis: Axis::Rows, first, last, size: emu })]));
-        cx.notify();
+        let size = (height_pt.clamp(0.0, super::headers::MAX_ROW_HEIGHT_PT) * EMU_PER_POINT as f32).round() as Emu;
+        if let Some(lines) = self.command_lines(Axis::Rows, LineUse::Joined, cx) {
+            self.set_line_sizes(Axis::Rows, &lines, size, cx);
+        }
     }
 
     /// 列の幅（文字数単位）を直接設定
     pub(crate) fn set_selected_column_width(&mut self, width_chars: f32, cx: &mut Context<Self>) {
-        let (first, last) = self.selected_lines(Axis::Columns).or_else(|| {
-            self.selected_range().map(|r| (r.first_column, r.last_column))
-        }).unwrap_or((0, 0));
-        let pt = width_chars.clamp(0.0, super::headers::MAX_COLUMN_WIDTH_CHARS) * 6.4;
-        let emu = (pt * EMU_PER_POINT as f32).round() as Emu;
-        let slide = self.current_slide;
-        let _ = self.document.execute(self.group_commands(vec![Command::Sheet(SheetCommand::SetSize { sheet: slide, axis: Axis::Columns, first, last, size: emu })]));
-        self.fit_wrapped_rows(ibis_doc_model::CellRange { first_row: 0, last_row: u32::MAX, first_column: first, last_column: last }, cx);
-        cx.notify();
+        let size = (width_chars.clamp(0.0, super::headers::MAX_COLUMN_WIDTH_CHARS) * 6.4 * EMU_PER_POINT as f32).round() as Emu;
+        if let Some(lines) = self.command_lines(Axis::Columns, LineUse::Joined, cx) {
+            self.set_line_sizes(Axis::Columns, &lines, size, cx);
+        }
     }
 
     /// パネルで入力された数値を適用
     pub fn apply_row_col_size(&mut self, cx: &mut Context<Self>) {
         let Some(p) = self.sheet_state().and_then(|s| s.panels.row_col_size.as_ref()) else { return };
-        let (axis, first, last) = (p.axis, p.first, p.last);
+        let (axis, lines) = (p.axis, p.lines.clone());
         let typed = p.number.resolve(p.value.read(cx).value().as_ref());
         let emu: Emu = match typed {
             Typed::Value(emu) if emu >= 0.0 => match axis {
                 Axis::Rows => emu.min(409. * EMU_PER_POINT as f64) as Emu,
                 Axis::Columns => emu.min(255. * 6.4 * EMU_PER_POINT as f64) as Emu,
             },
+            // The sizes differ and none was typed: each line keeps its own.
+            Typed::Untouched => return cx.notify(),
             _ => {
                 if let Some(p) = self.wb_mut().panels.row_col_size.as_mut() {
                     p.message = text("_xlsx.enter-a-valid-number").to_string();
@@ -131,11 +119,7 @@ impl BaseEditor {
             }
         };
 
-        let slide = self.current_slide;
-        let _ = self.document.execute(self.group_commands(vec![Command::Sheet(SheetCommand::SetSize { sheet: slide, axis, first, last, size: emu })]));
-        if axis == Axis::Columns {
-            self.fit_wrapped_rows(ibis_doc_model::CellRange { first_row: 0, last_row: u32::MAX, first_column: first, last_column: last }, cx);
-        }
+        self.set_line_sizes(axis, &lines, emu, cx);
         if let Some(p) = self.wb_mut().panels.row_col_size.as_mut() {
             p.message = text("_xlsx.applied").to_string();
         }
@@ -160,11 +144,12 @@ impl BaseEditor {
             Axis::Rows => text("_xlsx.row-height-pt"),
             Axis::Columns => text("_xlsx.column-width-chars"),
         };
-        let (first, last) = (p.first, p.last);
-        let span_text = match axis {
-            Axis::Rows => format!("{} {}-{}", text("_xlsx.row"), first + 1, last + 1),
-            Axis::Columns => format!("{} {}-{}", text("_xlsx.column"), column_name(first), column_name(last)),
+        let (unit, name): (_, fn(u32) -> String) = match axis {
+            Axis::Rows => (text("_xlsx.row"), |line| (line + 1).to_string()),
+            Axis::Columns => (text("_xlsx.column"), |line| column_name(line).to_string()),
         };
+        let spans: Vec<String> = p.lines.iter().map(|&(first, last)| format!("{}-{}", name(first), name(last))).collect();
+        let span_text = format!("{unit} {}", spans.join(", "));
         let message = p.message.clone();
         // Row height in points (0–409), column width in characters (0–255), as `apply_row_col_size` clamps them.
         let spec = match axis {
@@ -184,7 +169,7 @@ impl BaseEditor {
         }
 
         let presets = match axis {
-            Axis::Rows => vec![("13.5 pt".to_string(), 13.5f32), (text("xlsx.size.preset-default-row").to_string(), 18.75), ("24 pt".to_string(), 24.0), ("30 pt".to_string(), 30.0)],
+            Axis::Rows => vec![(crate::shell::chrome::number_text("13.5 pt"), 13.5f32), (text("xlsx.size.preset-default-row").to_string(), 18.75), ("24 pt".to_string(), 24.0), ("30 pt".to_string(), 30.0)],
             Axis::Columns => vec![
                 (crate::shell::i18n::plural("xlsx.size.preset-chars", Some(4), &[]), 4.0f32),
                 (text("xlsx.size.preset-default-column").to_string(), 8.43),
@@ -201,7 +186,7 @@ impl BaseEditor {
                     .label(name)
                     .on_click(cx.listener(move |this, _, window, cx| {
                         if let Some(p) = this.sheet_state().and_then(|s| s.panels.row_col_size.as_ref()) {
-                            p.value.update(cx, |i, cx| i.set_value(format!("{val}"), window, cx));
+                            p.value.update(cx, |i, cx| i.set_value(crate::shell::chrome::number_text(format!("{val}")), window, cx));
                         }
                         this.apply_row_col_size(cx);
                     })),

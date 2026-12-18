@@ -170,6 +170,7 @@ file.opening	{name} を開いています…
 file.saving-progress	{name} を保存しています…
 file.exporting-progress	{name} を書き出しています…
 file.open-failed	{name} を開けませんでした: {error}
+file.unsupported-format	この形式のファイルは開けません。Word・Excel・PowerPoint・OpenDocument・PDF・Markdown・CSV などの対応形式を指定してください。
 file.read-crashed	このファイルの内容を読み込めませんでした（内部エラー）
 align.left	左揃え
 align.center	中央揃え
@@ -416,7 +417,7 @@ _shell.view	表示
 _shell.insert	挿入
 _shell.format	表示形式
 _shell.slide	スライド
-_shell.arrange	配置
+_shell.alignment	配置
 _shell.tools	ツール
 _shell.help	ヘルプ
 _shell.no-borders	罫線なし
@@ -1229,6 +1230,7 @@ shell.font-setup.progress	{name} をダウンロードしています（{index}/
 shell.font-setup.failed	{name} をインストールできませんでした（全{count}件）。{error}
 shell.font-setup.cancelled	取り消しました。
 shell.font-setup.done	インストールしました。書体の一覧から選べます。
+shell.font-setup.done-dictionary	インストールしました。異体字の辞書は、次の計算（F9）から IBIS.FIELDMATCH で使われます。
 shell.panel-message.title	メッセージ
 shell.host.saving	保存中…
 shell.host.text-save-values-only	保存しました。CSV・TSV に保存されるのは、表示中のシートの値だけです（ほかのシート・書式は保存されません）。
@@ -1833,6 +1835,7 @@ shell.ai.web-search.label	AIがWeb検索を使う
 shell.ai.web-search.note	Web検索は、AIサービスの側で料金がかかることがあります。
 shell.ai.send-limit.label	1 回の送信の文字数の上限
 shell.ai.send-limit.host-note	上限は、組み込み先のサービスが決めています。
+shell.ai.tool-limit.label	1 回のターンで呼ぶツールの上限
 shell.ai.panel.shortened	長いため、古いやり取りを短くして送りました。
 shell.ai.panel.attach	添付
 shell.ai.panel.new-session	新しいセッション
@@ -1888,6 +1891,21 @@ image.out-of-memory	メモリ不足
 shell.save-loss.title	保存の確認
 shell.save-loss.message	.{ext} には保たれないものがあります：{list}。続けて .{ext} に保存しますか。
 shell.save-loss.continue	続ける
+shell.marp-loss.title	Markdown に保存できない編集
+shell.marp-loss.message	この編集は Marp の Markdown（.md）では書けないため、.md に保存すると失われます：
+shell.marp-loss.hint	編集を残すには .pptx として保存してください。
+shell.marp-loss.line	スライド {slide}：{what}
+shell.marp-loss.more#other	ほか {count} 枚
+shell.marp-loss.save-pptx	.pptx として別名で保存
+shell.marp-loss.save-markdown	失われるのを承知で .md に保存
+shell.marp-loss.shapes	図形の追加・削除
+shell.marp-loss.position	位置・大きさ
+shell.marp-loss.text-format	文字の書式（寄せ・大きさ・色）
+shell.marp-loss.shape-format	図形の書式（塗り・線）
+shell.marp-loss.slide-settings	スライドの設定（背景・画面切り替え・アニメーション）
+shell.marp-loss.slides	スライドの並び
+shell.infobar.marp-held.title	自動保存を止めています
+shell.infobar.marp-held.message	この編集は Markdown（.md）では失われるため、自動保存していません。.pptx として保存すると残せます。
 pdf.copy-not-allowed	この PDF はコピーが許可されていません（所有者のパスワードで開くとコピーできます）。
 pdf.print-not-allowed	この PDF は印刷が許可されていません（所有者のパスワードで開くと印刷できます）。
 _shell.odf-protected-unsupported	パスワードで保護された OpenDocument 文書には対応していません。
@@ -2023,3 +2041,165 @@ count.comments#other	コメント {n} 件
 count.copies#other	{n} 部
 dedupe.unique-left#other	{n} 個の一意の値が残っています。
 _shell.live-update	リアルタイム更新
+file.save-as-new-format.title	別の形式で保存
+file.save-as-new-format.message	{name} は {from} では保存できません。{ext} として保存します。
+file.open-filter.all-supported	対応するすべてのファイル
+file.open-filter.all-files	すべてのファイル
+file.open-filter.document	文書（Word・OpenDocument）
+file.open-filter.spreadsheet	表計算（Excel・OpenDocument）
+file.open-filter.csv	CSV・TSV テキスト表
+file.open-filter.presentation	プレゼンテーション（PowerPoint・OpenDocument）
+file.open-filter.markdown	Markdown 文書
+file.open-filter.hangul	ハングル文書
+file.open-filter.epub	EPUB 電子書籍
+file.open-filter.ichitaro	一太郎文書
+file.open-filter.oasys	OASYS 文書
+file.open-filter.pdf	PDF 文書
+file.open-filter.ofd	OFD 文書
+file.open-filter.xps	XPS 文書
+file.open-filter.xdw	DocuWorks 文書
+file.open-filter.xbd	DocuWorks バインダー
+file.open-filter.vsdx	Visio 図面
+file.open-filter.subset.mail-merge	差し込み印刷データ
+file.open-filter.subset.external-links	Excel ブック
+file.open-filter.subset.delimited-text	区切りテキストファイル
+file.open-filter.subset.ooxml-documents	Word 文書
+file.open-filter.subset.ooxml-workbooks	Excel ブック
+file.open-filter.subset.document-templates	文書テンプレート
+file.open-filter.subset.presentation-compare	PowerPoint プレゼンテーション
+file.open-filter.subset.compare-text	比較用テキスト文書
+file.open-filter.subset.sql-data	データソースファイル
+file.open-filter.subset.icc	ICC カラープロファイル
+file.open-filter.subset.json	JSON ファイル
+file.open-filter.subset.parquet	Parquet ファイル
+file.open-filter.subset.sqlite	SQLite データベース
+file.open-filter.subset.jsonl	JSON Lines ファイル
+file.open-filter.subset.arrow	Apache Arrow ファイル
+file.open-filter.subset.avro	Apache Avro ファイル
+file.open-filter.subset.application	アプリケーション
+file.open-filter.subset.3d-model	3D モデル
+vsdx.picture.file	ファイルから…
+vsdx.picture.converted-to-png	画像を PNG に変換して挿入しました。
+vsdx.picture.insert-failed	画像を挿入できませんでした。
+vsdx.picture.limit-exceeded	画像が図面の上限を超えています。
+settings.multiple-files	複数ファイル
+settings.multiple-files.tab	タブ
+settings.multiple-files.window	別ウィンドウ
+settings.multiple-files.note	複数のファイルを開くときに、同じウィンドウのタブで開くか、別のウィンドウで開くかを選びます。切り替えると次回以降に開くファイルから適用されます。
+tab.new	新しいタブ
+tab.new-menu	種類を選んで新しいタブを作成
+tab.close	タブを閉じる
+tab.move-left	左へ移動
+tab.move-right	右へ移動
+tab.close-others	他のタブを閉じる
+tab.unsaved-proposal-note	このタブには適用待ちの AI 変更案があります。
+window.merge-all-windows	すべてのウィンドウをこの窓のタブにまとめる
+window.move-tab-to-new-window	このタブを新しいウィンドウに移動
+tab.move-to-window	「{name}」のウィンドウに移動
+tab.drag-new-window	新しいウィンドウで開く
+tab.drag-move-window	ウィンドウを移動
+tab.transfer-proposal-confirm.title	適用待ちの AI 変更案があります
+tab.transfer-proposal-confirm.message	このウィンドウには未適用の AI 変更案があります。タブを移動するとこのウィンドウは閉じられ、保留中の変更案は破棄されます。移動しますか？
+tab.transfer-proposal-confirm.move	移動して閉じる
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	WordPerfect 文書
+_shell.wpd-encrypted	暗号化された WordPerfect の文書は開けません。
+_shell.wpd-unsupported-version	この版の WordPerfect 文書は開けません（対応しているのは WordPerfect 6.x 以降です）。
+_shell.import-notice-unmapped-chars	対応の無い文字 {count} 件を置換しました
+_shell.import-notice-skipped-images	取り込めなかった画像 {count} 件
+_shell.import-notice-skipped-features	取り込まなかった要素：{items}
+tools.redact-pdf	墨塗り…
+pdf.redact.title	PDF の墨塗り
+pdf.redact.presets	検出プリセット
+pdf.redact.preset.my-number	マイナンバー
+pdf.redact.preset.corporate-number	法人番号
+pdf.redact.preset.phone	電話番号
+pdf.redact.preset.email	メールアドレス
+pdf.redact.preset.postal-code	郵便番号
+pdf.redact.preset.bank-account	口座番号
+pdf.redact.preset.name-address	氏名・住所欄
+pdf.redact.add-phrase	語句を追加
+pdf.redact.phrase-placeholder	墨塗りする語句を入力
+pdf.redact.add	追加
+pdf.redact.candidates	墨塗り候補
+pdf.redact.candidates-empty	候補がありません。語句を追加するか、ページ上で範囲を指定してください。
+pdf.redact.reason	不開示理由
+pdf.redact.reason-placeholder	例: 5条1号
+pdf.redact.apply-reason	理由を更新
+pdf.redact.drag-rect	ページ上で範囲指定
+pdf.redact.drag-rect-active	範囲指定を終了
+pdf.redact.drag-hint	PDF ページ上でドラッグして墨塗り範囲を追加してください。
+pdf.redact.write-audit	監査証明書 (*.audit.json) も保存する
+pdf.redact.saved	墨塗り済みの写しを保存しました
+pdf.redact.no-selection	墨塗りする候補が選択されていません。
+pdf.redact.keep-original	原本の PDF には上書きできません。別のファイル名を指定してください。
+pdf.redact.extension	拡張子 .pdf を指定してください。
+pdf.redact.manual-box	手動指定 (p.{page})
+shell.ai.note.unused-file-kept	空のファイル「{name}」がフォルダーに残っています。
+file.open-filter.eml	メール
+settings.assoc.eml	メール（.eml）
+shell.infobar.external-resources.title	外部リソース
+shell.infobar.external-resources.message	セキュリティ保護のため、外部画像などのリソースは読み込まれていません。
+shell.infobar.external-resources.load	リソースを読み込む
+shell.infobar.external-resources.loaded	外部リソースを読み込みました
+shell.infobar.external-resources.partial-failed	一部の外部リソースを読み込めませんでした
+shell.infobar.external-resources.failed	外部リソースを読み込めませんでした
+shell.toast.copied	コピーしました。
+a11y.severity.error	エラー
+a11y.severity.warning	警告
+a11y.severity.notice	ヒント
+a11y.truncated	件数が多いため先頭の一部を表示しています。
+a11y.fix.contrast	コントラストを修正
+a11y.rule.missing-alt-text.title	代替テキストがありません
+a11y.rule.missing-alt-text.desc	スクリーン リーダーで内容を伝えられるよう、代替テキストを設定するか装飾としてマークしてください。
+a11y.rule.placeholder-alt-text.title	代替テキストがファイル名や番号のみです
+a11y.rule.placeholder-alt-text.desc	ファイル名や「図1」などの番号だけでなく、内容を説明する代替テキストに変更してください。
+a11y.rule.missing-h1.title	見出し 1 なしで下位の見出しから始まっています
+a11y.rule.missing-h1.desc	文書構造を明確にするため、先頭の見出しは「見出し 1」から始めてください。
+a11y.rule.skipped-heading-level.title	見出しレベルが飛んでいます
+a11y.rule.skipped-heading-level.desc	見出し 1 → 見出し 2 のように階層を飛ばさずに順番に使用してください。
+a11y.rule.missing-slide-title.title	スライド タイトルがありません
+a11y.rule.missing-slide-title.desc	スクリーン リーダーで移動できるよう、各スライドにタイトルを設定してください。
+a11y.rule.duplicate-slide-title.title	スライド タイトルが重複しています
+a11y.rule.duplicate-slide-title.desc	各スライドを区別できるよう、一意なタイトルを設定してください。
+a11y.rule.default-sheet-name.title	既定のシート名のままです
+a11y.rule.default-sheet-name.desc	内容が分かる具体的なシート名に変更してください。
+a11y.rule.ambiguous-link-text.title	分かりにくいリンク文字列
+a11y.rule.ambiguous-link-text.desc	「こちら」「詳細」ではなく、リンク先の内容が分かる説明的な文字列にしてください。
+a11y.rule.raw-url-link.title	URL がそのままリンク文字列になっています
+a11y.rule.raw-url-link.desc	生の URL ではなく、リンク先の内容を表す分かりやすい文字列に変更してください。
+a11y.rule.color-only-link.title	下線のない色だけのリンク
+a11y.rule.color-only-link.desc	色覚特性に関わらず認識できるよう、リンクに下線などの視覚的手がかりを付けてください（WCAG 1.4.1）。
+a11y.rule.missing-table-header.title	表の見出し行が指定されていません
+a11y.rule.missing-table-header.desc	先頭行を見出し行に設定すると、スクリーン リーダーで列見出しを読み上げられます。
+a11y.rule.complex-table.title	結合や入れ子を含む複雑な表です
+a11y.rule.complex-table.desc	セルの結合や入れ子の表は読み上げ順序が分かりにくくなるため、単純な構造にしてください。
+a11y.rule.insufficient-contrast.title	文字のコントラスト比が不足しています
+a11y.rule.insufficient-contrast.desc	文字色と背景色のコントラスト比を通常文字 4.5:1 以上、大きい文字 3.0:1 以上にしてください（WCAG 1.4.3）。
+a11y.rule.insufficient-non-text-contrast.title	図形や罫線のコントラスト比が不足しています
+a11y.rule.insufficient-non-text-contrast.desc	図形の線や表の罫線と背景のコントラスト比を 3.0:1 以上にしてください（WCAG 1.4.11）。
+a11y.rule.consecutive-empty-paragraphs.title	空の段落が連続しています
+a11y.rule.consecutive-empty-paragraphs.desc	余白調整のための連続する空段落ではなく、段落の前後の間隔を使用してください。
+a11y.rule.missing-document-title.title	文書のタイトルが未設定です
+a11y.rule.missing-document-title.desc	文書のプロパティにタイトルを設定してください（WCAG 2.4.2）。
+a11y.rule.missing-document-language.title	文書の言語が未設定です
+a11y.rule.missing-document-language.desc	スクリーン リーダーが正しく読み上げられるよう、文書の主言語を設定してください（WCAG 3.1.1）。
+a11y.rule.missing-media-captions.title	メディアに字幕がありません
+a11y.rule.missing-media-captions.desc	聴覚に障がいのある利用者にも内容が伝わるよう、字幕を追加してください（WCAG 1.2.2）。
+a11y.rule.check-reading-order.title	読み上げ順序を確認してください
+a11y.rule.check-reading-order.desc	オブジェクトの読み上げ順序が意図した流れになっているか確認してください（WCAG 1.3.2）。
+settings.save.pdf-standard	PDF の規格
+settings.save.pdf-standard-note	PDF 書き出しで使う規格を選びます。PDF/UA-1・PDF/A-2a はタグ付き PDF を書き出し、タイトル・言語・代替テキストが欠けていると失敗します。
+settings.save.pdf-standard.pdf	通常の PDF
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1（アクセシビリティ対応・タグ付き）
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1（長期保存＋タグ付き）
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b（長期保存用）
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b（元ファイル埋め込み長期保存）
+a11y.target.document-properties	文書のプロパティ
+a11y.target.empty-paragraphs#other	空の段落 {n} 個
+a11y.target.table-size	表 ({rows}×{cols})
+a11y.target.slide	スライド {n}
+a11y.target.picture	画像
+a11y.target.shape	図形
+a11y.target.chart	グラフ
+quicklook.table-preview-limit	プレビューは最大1000行の表示となります

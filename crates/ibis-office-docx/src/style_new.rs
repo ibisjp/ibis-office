@@ -7,6 +7,7 @@
 //! caret (the font, size, bold, italic and colour shown, changeable), and
 //! applied to the selection. And 基準にするスタイル of the caret's
 //! paragraph style changed.
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::h_flex;
 use gpui_kit::*;
@@ -85,7 +86,7 @@ impl BaseEditor {
         let font = drawn.east_asian_font.clone().or_else(|| drawn.font.clone()).unwrap_or_default();
         let size = {
             let s = format!("{:.1}", drawn.size as f32 / 100.0);
-            s.strip_suffix(".0").map_or(s.clone(), str::to_string)
+            crate::shell::chrome::number_text(s.strip_suffix(".0").unwrap_or(&s))
         };
         let color = format!("{:06X}", drawn.color.0 & 0xFF_FF_FF);
         let fields = [font.clone(), size.clone(), color.clone()];
@@ -179,7 +180,7 @@ impl BaseEditor {
             run.east_asian_font = (!font.is_ascii()).then(|| font.clone()).or(run.east_asian_font);
         }
         if *size != initial.0[1]
-            && let Ok(pt) = size.parse::<f32>()
+            && let Ok(pt) = size.parse_typed::<f32>()
             && (1.0..=1638.0).contains(&pt)
         {
             run.size = Some((pt * 2.0).round() as u32 * 50);

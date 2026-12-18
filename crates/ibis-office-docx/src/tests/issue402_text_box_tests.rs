@@ -17,7 +17,11 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue402_text_box_laid_out_as_the_body", laid_out_as_the_body),
         ("docx::issue402_text_box_picture_drawn_on_screen", picture_drawn_on_screen),
         ("docx::issue402_text_box_edited_keeps_its_text", edited_keeps_its_text),
+        ("docx::issue402_text_box_edited_stays_in_its_outline", edited_stays_in_its_outline),
         ("docx::issue402_text_box_one_layout_rule", one_layout_rule),
+        ("docx::issue402_text_box_has_its_own_text_in_any_order", has_its_own_text_in_any_order),
+        ("docx::issue402_text_box_has_its_own_text_with_a_watermark", has_its_own_text_with_a_watermark),
+        ("docx::issue402_text_box_has_its_own_text_while_another_is_edited", has_its_own_text_while_another_is_edited),
     ]
 }
 
@@ -43,6 +47,11 @@ fn cell(text: &str) -> String {
 }
 
 fn file() -> String {
+    file_of("text-box-blocks", "", "<w:r><w:t>上の段落</w:t></w:r>")
+}
+
+/// The test file with an outline of the box (`a:ln`) and its first paragraph's runs said.
+fn file_of(name: &str, outline: &str, first: &str) -> String {
     let (x, y, w, h) = BOX;
     let (pw, ph) = PICTURE;
     let border = "w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"000000\"";
@@ -67,8 +76,8 @@ fn file() -> String {
          <wp:simplePos x=\"0\" y=\"0\"/><wp:positionH relativeFrom=\"page\"><wp:posOffset>{bx}</wp:posOffset></wp:positionH><wp:positionV relativeFrom=\"page\"><wp:posOffset>{by}</wp:posOffset></wp:positionV>\
          <wp:extent cx=\"{bw}\" cy=\"{bh}\"/><wp:wrapNone/><wp:docPr id=\"{BOX_ID}\" name=\"box\"/><a:graphic><a:graphicData uri=\"http://schemas.microsoft.com/office/word/2010/wordprocessingShape\">\
          <wps:wsp><wps:cNvSpPr txBox=\"1\"/><wps:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{bw}\" cy=\"{bh}\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>\
-         <a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill></wps:spPr><wps:txbx><w:txbxContent>\
-         <w:p><w:r><w:t>上の段落</w:t></w:r></w:p>{table}<w:p>{picture}</w:p></w:txbxContent></wps:txbx>\
+         <a:solidFill><a:srgbClr val=\"FFFFFF\"/></a:solidFill>{outline}</wps:spPr><wps:txbx><w:txbxContent>\
+         <w:p>{first}</w:p>{table}<w:p>{picture}</w:p></w:txbxContent></wps:txbx>\
          <wps:bodyPr rot=\"0\" vert=\"horz\" wrap=\"square\" lIns=\"0\" tIns=\"0\" rIns=\"0\" bIns=\"0\" anchor=\"t\" anchorCtr=\"0\"><a:noAutofit/></wps:bodyPr></wps:wsp>\
          </a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>",
         bx = emu(x),
@@ -106,8 +115,8 @@ fn file() -> String {
     }
     let dir = crate::shell::scenario::repo_root().join("target/scenario/issue402-src");
     std::fs::create_dir_all(&dir).expect("the folder");
-    std::fs::write(dir.join("text-box-blocks.docx"), z.finish().expect("the zip")).expect("the file");
-    "target/scenario/issue402-src/text-box-blocks.docx".into()
+    std::fs::write(dir.join(format!("{name}.docx")), z.finish().expect("the zip")).expect("the file");
+    format!("target/scenario/issue402-src/{name}.docx")
 }
 
 /// The text box's shape (a run of the first paragraph).
@@ -124,11 +133,11 @@ fn laid_out(s: &mut Scenario) -> (usize, (f32, f32, f32, f32), Vec<Item>) {
     s.with(|e, _| {
         let pages = crate::flow_layout::pages(e.flow().expect("a document"), &e.resources);
         for (n, page) in pages.pages.iter().enumerate() {
-            for item in &page.items {
+            for (at, item) in page.items.iter().filter(|it| matches!(it, Item::Shape { .. })).enumerate() {
                 if let Item::Shape { shape, x, y, w, h } = item
                     && shape.id == ShapeId(BOX_ID)
                 {
-                    let items = page.shape_texts.get(&shape.id).map(|i| i.to_vec()).expect("the box's text is laid out as the body's");
+                    let items = page.shape_texts.get(&at).map(|i| i.to_vec()).expect("the box's text is laid out as the body's");
                     return (n, (*x, *y, *w, *h), items);
                 }
             }
@@ -216,6 +225,29 @@ fn edited_keeps_its_text() {
     }
 }
 
+/// A box with an outline of 12 pt, whose inner half the text is beside (K0192 Phase H7): its letters stay where they are when it is edited, where the shape's own text is drawn.
+fn edited_stays_in_its_outline() {
+    let outline = format!("<a:ln w=\"{}\"><a:solidFill><a:srgbClr val=\"00A000\"/></a:solidFill></a:ln>", emu(12.0));
+    let first = "<w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:hAnsi=\"Arial\"/><w:color w:val=\"0000FF\"/><w:sz w:val=\"48\"/></w:rPr><w:t>HHH</w:t></w:r>";
+    let mut s = Scenario::open(&file_of("text-box-outline", &outline, first));
+    s.settle();
+    // The left and the top of the blue letters (pixels of the window).
+    let letters = |s: &mut Scenario| -> (u32, u32) {
+        let frame = s.first_frame();
+        let blue = frame.enumerate_pixels().filter(|(_, _, p)| p.0[2] > 200 && p.0[0] < 60 && p.0[1] < 60);
+        blue.fold((u32::MAX, u32::MAX), |(x, y), (px, py, _)| (x.min(px), y.min(py)))
+    };
+    let (page, (bx, by, _, _), _) = laid_out(&mut s);
+    let before = letters(&mut s);
+    let (origin, k) = s.with(|e, _| e.page_origin(page)).expect("the page is placed");
+    s.double_click((f32::from(origin.x) + (bx + 30.0) * k, f32::from(origin.y) + (by + 20.0) * k));
+    s.settle();
+    assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.box_edit.is_some())), "a double click edits the box");
+    let after = letters(&mut s);
+    assert!(before.0 < u32::MAX && after.0 < u32::MAX, "the letters are drawn: {before:?}, {after:?}");
+    assert!(before.0.abs_diff(after.0) <= 1 && before.1.abs_diff(after.1) <= 2, "the letters stay at {before:?} when the box is edited, not at {after:?}");
+}
+
 /// The one entry (implimentationRule.md 2): a text box's blocks are laid out by what lays out a cell's (`stack_blocks`) and painted by what paints a page's
 /// (`paint_items`); whether a body is laid out so is said in one place (`flow_blocks_of`, over `TextBody::flow_blocks`).
 fn one_layout_rule() {
@@ -229,4 +261,117 @@ fn one_layout_rule() {
     assert!(layout.contains("fn text_box_flow") && layout.split("fn text_box_flow").nth(1).is_some_and(|rest| rest.split("\n    fn ").next().is_some_and(|f| f.contains("self.stack_blocks("))), "a text box's blocks go through stack_blocks");
     assert_eq!(view.matches("paint_items(window").count(), 3, "a page's items and a text box's are painted by the one paint_items (its definition and two calls)");
     assert_eq!(view.matches("item_elements(").count(), 3, "a page's pictures and shapes and a text box's are made by the one item_elements (its definition and two calls)");
+}
+
+/// The boxes of each page in the order they are drawn, each as the text drawn in it, where each is held to its own text: the text laid out for a shape (`Page::shape_texts`) is the one
+/// of the shape drawn there. (A box with none laid out is drawn with the shape's own text.)
+fn boxes_with_their_own_text(name: &str, pages: &crate::flow_layout::Pagination) -> Vec<Vec<String>> {
+    let mut out = Vec::new();
+    for (number, page) in pages.pages.iter().enumerate() {
+        let mut boxes = Vec::new();
+        for (at, shape) in page.items.iter().filter_map(|it| if let Item::Shape { shape, .. } = it { Some(shape) } else { None }).enumerate() {
+            let own = shape.text_body().map(|b| b.paragraphs.iter().flat_map(|p| &p.runs).map(|r| r.text.as_str()).collect::<String>());
+            let drawn = page.shape_texts.get(&at).map(|items| items.iter().filter_map(|i| if let Item::Text { text, .. } = i { Some(text.as_ref()) } else { None }).collect::<String>());
+            assert!(drawn.is_none() || drawn == own, "{name}, page {}: shape {at} is drawn with {drawn:?}, its own text is {own:?}", number + 1);
+            assert!(drawn.is_some() || shape.text_body().is_none_or(|b| b.flow_blocks().is_none()), "{name}, page {}: {own:?} is laid out", number + 1);
+            boxes.extend(own.map(|text| (!shape.floating.as_ref().is_some_and(|f| f.behind_doc), text)));
+        }
+        // (The page draws the ones behind the text first: `page_view::item_elements`.)
+        boxes.sort_by_key(|(front, _)| *front);
+        out.push(boxes.into_iter().map(|(_, text)| text).collect());
+    }
+    out
+}
+
+/// The document of boxes whose `relativeHeight` is in another order than they come in (two, three, three of one docPr id, two behind the text between two before it, on three pages, and two
+/// in the header and in the footer; apples round each page), as Windows Word's PDF has them (2026-12-17): the boxes of a page from the undermost.
+const ORDER: &[&[&str]] = &[
+    &[
+        "behind second", "behind first", "front second", "front first", "three third", "footer second", "footer first", "three second", "header second", "header first", "three first", "two second",
+        "two first", "id third", "id second", "id first",
+    ],
+    &["page two second", "page two first", "footer second", "footer first", "header second", "header first"],
+    &["page three second", "page three first", "footer second", "footer first", "header second", "header first", "old box"],
+];
+
+fn held_to_the_order(name: &str, pages: &crate::flow_layout::Pagination) {
+    let boxes: Vec<Vec<String>> = boxes_with_their_own_text(name, pages).into_iter().map(|p| p.into_iter().filter(|t| t.contains(' ')).collect()).collect();
+    assert_eq!(boxes, ORDER, "{name}");
+}
+
+/// Each box is drawn with its own text whatever is put before it on the page: boxes in front of one another in another order than the document's, with a watermark, with the squares of
+/// manuscript paper and with both under them; and again from the cache.
+fn has_its_own_text_in_any_order() {
+    use ibis_doc_model::flow::{GenkoPaper, GenkoStyle, Watermark};
+    let mut s = Scenario::open("test/fixtures/issue402-box-order.docx");
+    let plain = s.document();
+    let watermark = Watermark { text: "社外秘".into(), font: "ＭＳ ゴシック".into(), color: ibis_doc_model::Rgb(0xC0C0C0), semitransparent: true, rotation: 315, size: None };
+    let genko = GenkoPaper { style: GenkoStyle::Grid, chars: 20, lines: 20, color: GenkoPaper::DEFAULT_COLOR, paper: "A4".into() };
+    // The body's items, which the header's editing hides or makes faint: the same whatever is under the page.
+    let body = |pages: &crate::flow_layout::Pagination| -> Vec<(usize, usize)> {
+        pages.pages.iter().map(|p| &p.items[p.hf_behind_count..p.body_items_count]).map(|i| (i.len(), i.iter().filter(|i| matches!(i, Item::Line { .. })).count())).collect()
+    };
+    let mut plain_body = None;
+    let mut wrong = Vec::new();
+    for (name, marked, squared) in [("plain", false, false), ("watermark", true, false), ("manuscript paper", false, true), ("both", true, true)] {
+        let mut doc = plain.clone();
+        doc.watermark = marked.then(|| watermark.clone());
+        doc.genko = squared.then(|| genko.clone());
+        let doc = std::sync::Arc::new(doc);
+        for time in ["", ", again"] {
+            let pages = s.with(|e, _| crate::flow_layout::pages(&doc, &e.resources));
+            let range = body(&pages);
+            for para in pages.pages.iter().flat_map(|p| &p.items[p.hf_behind_count..p.body_items_count]).filter_map(|i| if let Item::Line { para, .. } = i { Some(*para) } else { None }) {
+                if !matches!(ibis_doc_model::flow_command::locate(&doc, para), Some((ibis_doc_model::Container::Body, _))) {
+                    wrong.push(format!("{name}{time}: a line of paragraph {para}, not of the body, is among the body's"));
+                }
+            }
+            if *plain_body.get_or_insert(range.clone()) != range {
+                wrong.push(format!("{name}{time}: the body's items and lines are {range:?}, not {plain_body:?}"));
+            }
+            if let Err(e) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| held_to_the_order(&format!("{name}{time}"), &pages))) {
+                wrong.push(e.downcast_ref::<String>().cloned().unwrap_or_default());
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// The same with the watermark of a file (Word's, in the header).
+fn has_its_own_text_with_a_watermark() {
+    let mut s = Scenario::open("test/fixtures/issue402-box-order-watermark.docx");
+    assert!(s.document().watermark.is_some(), "the file's watermark");
+    let pages = s.with(|e, _| crate::flow_layout::pages(e.flow().expect("a document"), &e.resources));
+    held_to_the_order("the file's watermark", &pages);
+}
+
+/// While the text of one box is edited and after it, the others are drawn with theirs.
+fn has_its_own_text_while_another_is_edited() {
+    let mut s = Scenario::open("test/fixtures/issue402-box-order.docx");
+    s.settle();
+    let laid = |s: &mut Scenario| s.with(|e, _| crate::flow_layout::pages(e.flow().expect("a document"), &e.resources));
+    let pages = laid(&mut s);
+    let (x, y) = pages.pages[0]
+        .items
+        .iter()
+        .find_map(|it| match it {
+            Item::Shape { shape, x, y, .. } if shape.text_body().is_some_and(|b| b.text() == "three first") => Some((*x, *y)),
+            _ => None,
+        })
+        .expect("the box");
+    let (origin, k) = s.with(|e, _| e.page_origin(0)).expect("the page is placed");
+    s.screenshot("issue402-text-box-order");
+    s.double_click((f32::from(origin.x) + (x + 30.0) * k, f32::from(origin.y) + (y + 11.0) * k));
+    s.settle();
+    assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.box_edit.is_some())), "a double click edits the box");
+    held_to_the_order("editing", &laid(&mut s));
+    s.type_text("Q");
+    s.settle();
+    boxes_with_their_own_text("typed", &laid(&mut s));
+    s.key("escape");
+    s.key("escape");
+    s.settle();
+    let after = boxes_with_their_own_text("after", &laid(&mut s));
+    assert!(after[0].iter().any(|t| t.contains('Q')), "what was typed is kept: {after:?}");
+    assert_eq!(after[0].len(), ORDER[0].len(), "{after:?}");
 }

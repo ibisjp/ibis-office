@@ -6,6 +6,7 @@
 //! 箇所に合わせて更新, which gives the caret's paragraph style the
 //! paragraph's own formatting. Every paragraph of the style changes with it.
 
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -40,6 +41,7 @@ pub(crate) struct StyleEditState {
     initial: ([String; 4], bool, bool, FlowAlign),
     /// The two typeface fields' first values (text and theme).
     initial_fonts: [(String, Option<String>); 2],
+    applied: bool,
 }
 
 /// Office's default theme typefaces for a document that has no theme part (Japanese Word's: Calibri Light / Calibri, Yu Gothic Light / Yu Mincho, by the typefaces' English family names: no Japanese in the source, as lint-i18n asks).
@@ -75,7 +77,7 @@ fn theme_typeface(fonts: &ibis_doc_model::ThemeFonts, theme: &str) -> Option<Str
 /// Points as the panel shows them ("10.5", "12").
 fn points(v: f32) -> String {
     let s = format!("{v:.1}");
-    s.strip_suffix(".0").map_or(s.clone(), str::to_string)
+    crate::shell::chrome::number_text(s.strip_suffix(".0").unwrap_or(&s))
 }
 
 /// One range's typeface list: the theme fonts (+本文・+見出し) first, then the recent and installed typefaces. `input` holds what the field shows; choosing
@@ -194,6 +196,7 @@ impl BaseEditor {
             auto_update: style.auto_update,
             initial: ([size, color, before, after], drawn.bold, drawn.italic, align),
             initial_fonts: [(latin_text, latin.1), (east_text, east.1)],
+            applied: false,
         };
         if let Some(s) = self.doc_state_mut() {
             s.style_edit = Some(state);
@@ -206,12 +209,26 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// The panel's changes made to its style.
-    pub(crate) fn apply_style_edit(&mut self, cx: &mut Context<Self>) {
-        if self.alert_edit_blocked("docx.style.modify", cx) {
-            return;
+    /// OK of the style dialog: write if changed (D3), then close.
+    pub(crate) fn apply_style_edit_ok(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.apply_style_edit_impl(cx) {
+            if let Some(s) = self.doc_state_mut() {
+                s.style_edit = None;
+            }
+            self.close_dialog(window, cx);
         }
-        let Some(edit) = self.doc_state().and_then(|s| s.style_edit.as_ref()) else { return };
+    }
+
+    /// The panel's changes made to its style (keeps dialog open).
+    pub(crate) fn apply_style_edit(&mut self, cx: &mut Context<Self>) {
+        self.apply_style_edit_impl(cx);
+    }
+
+    fn apply_style_edit_impl(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.alert_edit_blocked("docx.style.modify", cx) {
+            return false;
+        }
+        let Some(edit) = self.doc_state().and_then(|s| s.style_edit.as_ref()) else { return false };
         let value = |e: &Entity<InputState>| e.read(cx).value().trim().to_string();
         let fields = [value(&edit.size), value(&edit.color), value(&edit.before), value(&edit.after)];
         let [size, color, before, after] = fields.clone();
@@ -222,7 +239,8 @@ impl BaseEditor {
         let auto_update = edit.auto_update;
         let initial = edit.initial.clone();
         let id = edit.id.clone();
-        let Some(mut style) = self.flow().and_then(|d| d.styles.styles.get(&id).cloned()) else { return };
+        let Some(orig_style) = self.flow().and_then(|d| d.styles.styles.get(&id).cloned()) else { return false };
+        let mut style = orig_style.clone();
         // Only the field that was changed is written, the other's typeface, theme reference and hint stay (K0086).
         let fonts_now = [(latin.clone(), latin_theme.clone()), (east.clone(), east_theme.clone())];
         let theme_fonts = self.flow().and_then(|d| d.theme_fonts.clone()).unwrap_or_else(default_theme_fonts);
@@ -244,12 +262,12 @@ impl BaseEditor {
             style.run.east_asian_font_theme = east_theme;
         }
         if size != initial.0[0]
-            && let Ok(pt) = size.parse::<f32>()
+            && let Ok(pt) = size.parse_typed::<f32>()
             && (1.0..=1638.0).contains(&pt)
         {
             style.run.size = Some((pt * 2.0).round() as u32 * 50);
         }
-        let twips = |s: &str| s.parse::<f32>().ok().filter(|v| (0.0..=1584.0).contains(v)).map(|pt| (pt * 20.0).round() as i64 * 635);
+        let twips = |s: &str| s.parse_typed::<f32>().ok().filter(|v| (0.0..=1584.0).contains(v)).map(|pt| (pt * 20.0).round() as i64 * 635);
         if before != initial.0[2]
             && let Some(v) = twips(&before)
         {
@@ -277,19 +295,27 @@ impl BaseEditor {
             style.para.align = Some(align);
         }
         style.auto_update = auto_update;
+        // D3: skip adding another undo step when nothing changed since open / last Apply.
+        if style == orig_style {
+            return true;
+        }
         if self.set_style(id, style, cx)
             && let Some(edit) = self.doc_state_mut().and_then(|s| s.style_edit.as_mut())
         {
             edit.initial = (fields, bold, italic, align);
             edit.initial_fonts = fonts_now;
+            edit.applied = true;
+            cx.notify();
+            return true;
         }
+        false
     }
 
     pub fn style_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         let edit = self.doc_state()?.style_edit.as_ref()?;
         let (font_latin, font_east, size, color, before, after) = (edit.font_latin.clone(), edit.font_east_asian.clone(), edit.size.clone(), edit.color.clone(), edit.before.clone(), edit.after.clone());
         let (latin_theme, east_theme) = (edit.latin_theme.clone(), edit.east_asian_theme.clone());
-        let (bold, italic, align, auto_update) = (edit.bold, edit.italic, edit.align, edit.auto_update);
+        let (bold, italic, align, auto_update, applied) = (edit.bold, edit.italic, edit.align, edit.auto_update, edit.applied);
         let title = crate::shell::i18n::format("docx.style-panel.modify-style-name", &[("name", &edit.name)]);
         let (current_latin, latin_entries) = style_font_entries("docx-style-font-list-ascii", &font_latin, latin_theme, false, cx);
         let (current_east, east_entries) = style_font_entries("docx-style-font-list-east-asian", &font_east, east_theme, true, cx);
@@ -340,10 +366,21 @@ impl BaseEditor {
             .child(spin_row("docx.paragraph-panel.before", &before, "style-before", crate::shell::chrome::SpinnerSpec::new(6.0, 6).range(0.0, 1584.0)))
             .child(spin_row("docx.paragraph-panel.after", &after, "style-after", crate::shell::chrome::SpinnerSpec::new(6.0, 6).range(0.0, 1584.0)))
             ;
-        let panel_actions = crate::shell::chrome::action_bar()
-                    .action(crate::shell::chrome::ActionDefinition::new("style-apply", crate::shell::i18n::text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.apply_style_edit(cx))))
-                    .action(crate::shell::chrome::ActionDefinition::new("style-match", crate::shell::i18n::text("docx.style-panel.update-match-selection"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, _, cx| this.update_style_to_match(cx))))
-            .action(crate::shell::chrome::dialog_cancel_definition(cx));
+        let panel_actions = crate::shell::chrome::ActionBar::ok_close_apply(
+            "style",
+            applied,
+            cx.listener(|this, _, window, cx| this.apply_style_edit_ok(window, cx)),
+            cx.listener(|this, _, window, cx| this.close_dialog(window, cx)),
+            cx.listener(|this, _, _, cx| this.apply_style_edit(cx)),
+        )
+        .ok_id("style-apply")
+        .cancel_id(if applied { "dialog-close" } else { "dialog-cancel" })
+        .apply_id("style-apply-keep")
+        .with_extra(
+            "style-match",
+            crate::shell::i18n::text("docx.style-panel.update-match-selection"),
+            cx.listener(|this, _, _, cx| this.update_style_to_match(cx)),
+        );
         Some(SidebarPanel::with_footer(title, body.into_any_element(), panel_actions))
     }
 }

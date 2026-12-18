@@ -8,12 +8,14 @@
 mod zip_cases;
 #[path = "../../ibis-formats/tests/dicom_cases/mod.rs"]
 mod dicom_cases;
+mod first_start;
 
 use std::path::Path;
 use std::process::Command;
 
 #[test]
 fn issue374_t11_cli_export_of_a_broken_zip() {
+    first_start::warm(env!("CARGO_BIN_EXE_ibisOffice"), "-V");
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/issue374-cli");
     let mut wrong = Vec::new();
     for (ext, kind) in [("docx", ibis_formats::Kind::Document), ("xlsx", ibis_formats::Kind::Workbook), ("pptx", ibis_formats::Kind::Presentation)] {

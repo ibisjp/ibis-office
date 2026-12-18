@@ -257,6 +257,7 @@ impl BookRest {
             new_slides: Default::default(),
             new_charts: Default::default(),
             chart_data: Default::default(),
+            chart_workbook_ok: Default::default(),
         };
         Ok((taken, source, broken))
     }
@@ -277,12 +278,12 @@ pub(crate) fn open_staged(data: Arc<[u8]>) -> Result<(super::Opened, Option<Book
     loop {
         if let Poll::Ready(end) = reading.as_mut().poll(&mut cx) {
             let (presentation, map, _) = end?;
-            let source = Source { kind: Kind::Workbook, package, from_text: false, baseline: presentation.clone(), map: SourceMap::Workbook(map), new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default() };
+            let source = Source { kind: Kind::Workbook, package, from_text: false, baseline: presentation.clone(), map: SourceMap::Workbook(map), new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default() };
             return Ok((super::Opened { presentation, source }, None));
         }
         let first = staging.lock().first.take();
         if let Some((presentation, map)) = first {
-            let source = Source { kind: Kind::Workbook, package: package.clone(), from_text: false, baseline: presentation.clone(), map: SourceMap::Workbook(map), new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default() };
+            let source = Source { kind: Kind::Workbook, package: package.clone(), from_text: false, baseline: presentation.clone(), map: SourceMap::Workbook(map), new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default() };
             let rest = BookRest { staging, reading: Some(reading), end: None, package };
             return Ok((super::Opened { presentation, source }, Some(rest)));
         }

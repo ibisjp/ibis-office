@@ -50,7 +50,7 @@ fn every_way_to_write_a_file_asks_what_it_loses_first() {
             if is_entry(line) {
                 entries += 1;
                 let from = n.saturating_sub(14);
-                let covered = lines[from..=n].iter().any(|(_, l)| l.contains("after_save_loss_confirmed(") || l.contains("save-entry-ok"));
+                let covered = lines[from..=n].iter().any(|(_, l)| l.contains("after_save_loss_confirmed(") || l.contains("after_save_loss_confirmed_then(") || l.contains("save-entry-ok"));
                 if !covered {
                     found.push(format!("{}:{}: {}", file.display(), number, line.trim()));
                 }

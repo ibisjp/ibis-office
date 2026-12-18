@@ -366,7 +366,7 @@ _shell.view	عرض
 _shell.insert	إدراج
 _shell.format	تنسيق
 _shell.slide	شريحة
-_shell.arrange	ترتيب
+_shell.alignment	المحاذاة
 _shell.tools	أدوات
 _shell.help	تعليمات
 _shell.no-borders	بدون حدود
@@ -689,6 +689,7 @@ file.opening	جارٍ فتح {name}…
 file.saving-progress	جارٍ حفظ {name}…
 file.exporting-progress	جارٍ تصدير {name}…
 file.open-failed	تعذّر فتح {name}: {error}
+file.unsupported-format	لا يمكن فتح هذا التنسيق. يُرجى تحديد تنسيق مدعوم مثل Word أو Excel أو PowerPoint أو OpenDocument أو PDF أو Markdown أو CSV.
 file.read-crashed	تعذّرت قراءة محتويات هذا الملف (خطأ داخلي)
 align.left	محاذاة لليسار
 align.center	توسيط
@@ -1241,6 +1242,7 @@ shell.font-setup.progress	جارٍ تنزيل {name} ({index}/{count}، {receive
 shell.font-setup.failed	تعذّر تثبيت {name} ({count} فشلت). {error}
 shell.font-setup.cancelled	أُلغي.
 shell.font-setup.done	تم التثبيت. الخطوط موجودة الآن في قوائم الخطوط.
+shell.font-setup.done-dictionary	تم التثبيت. تستخدم IBIS.FIELDMATCH قاموس المتغيرات بدءًا من الحساب التالي (F9).
 shell.panel-message.title	رسالة
 shell.host.saving	جارٍ الحفظ…
 shell.host.text-save-values-only	تم الحفظ. يحتوي ملف CSV أو TSV على قيم الورقة المعروضة فقط (لا تُحفظ الأوراق الأخرى ولا التنسيق).
@@ -1894,6 +1896,7 @@ shell.ai.web-search.label	السماح للذكاء الاصطناعي باست�
 shell.ai.web-search.note	قد تفرض خدمة الذكاء الاصطناعي رسومًا على البحث على الويب.
 shell.ai.send-limit.label	الحد الأقصى لعدد الأحرف في الإرسال الواحد
 shell.ai.send-limit.host-note	تحدد الخدمة المضيفة هذا الحد.
+shell.ai.tool-limit.label	الحد الأقصى لجولات الأدوات في الدور الواحد
 shell.ai.panel.shortened	كان الإرسال طويلاً، فتم إرسال المحادثات الأقدم بشكل مختصر.
 shell.ai.panel.attach	إرفاق
 shell.ai.panel.new-session	جلسة جديدة
@@ -1950,6 +1953,26 @@ file.save-extension-not-written	الحفظ بتنسيق .{ext} غير مدعوم
 shell.save-loss.title	تأكيد الحفظ
 shell.save-loss.message	لا يحتفظ ملف .{ext} بما يلي: {list}. هل تريد الحفظ بتنسيق .{ext} على أي حال؟
 shell.save-loss.continue	متابعة
+shell.marp-loss.title	تعديلات لا يمكن لـ Markdown الاحتفاظ بها
+shell.marp-loss.message	لا يمكن كتابة هذه التعديلات في Marp Markdown (.md)، وستُفقد إذا حفظت بصيغة .md:
+shell.marp-loss.hint	احفظ بصيغة .pptx للاحتفاظ بها.
+shell.marp-loss.line	الشريحة {slide}: {what}
+shell.marp-loss.more#zero	و{count} شريحة أخرى
+shell.marp-loss.more#one	وشريحة أخرى
+shell.marp-loss.more#two	وشريحتان أخريان
+shell.marp-loss.more#few	و{count} شرائح أخرى
+shell.marp-loss.more#many	و{count} شريحة أخرى
+shell.marp-loss.more#other	و{count} شريحة أخرى
+shell.marp-loss.save-pptx	حفظ بصيغة .pptx
+shell.marp-loss.save-markdown	حفظ بصيغة .md وفقدانها
+shell.marp-loss.shapes	أشكال مضافة أو محذوفة
+shell.marp-loss.position	الموضع أو الحجم
+shell.marp-loss.text-format	تنسيق النص (المحاذاة، الحجم، اللون)
+shell.marp-loss.shape-format	تنسيق الشكل (التعبئة، الخط)
+shell.marp-loss.slide-settings	إعدادات الشريحة (الخلفية، الانتقال، الحركة)
+shell.marp-loss.slides	ترتيب الشرائح
+shell.infobar.marp-held.title	تم إيقاف الحفظ التلقائي مؤقتًا
+shell.infobar.marp-held.message	ستُفقد هذه التعديلات في Markdown (.md)، لذا لم تُحفظ تلقائيًا. احفظ بصيغة .pptx للاحتفاظ بها.
 pdf.copy-not-allowed	لا يسمح ملف PDF هذا بالنسخ (افتحه بكلمة مرور المالك للنسخ).
 pdf.print-not-allowed	لا يسمح ملف PDF هذا بالطباعة (افتحه بكلمة مرور المالك للطباعة).
 _shell.odf-protected-unsupported	ملفات OpenDocument المحمية بكلمة مرور غير مدعومة.
@@ -2155,3 +2178,170 @@ dedupe.unique-left#few	تبقى {n} قيم فريدة.
 dedupe.unique-left#many	تبقى {n} قيمةً فريدةً.
 dedupe.unique-left#other	تبقى {n} قيمة فريدة.
 _shell.live-update	التحديث المباشر
+file.save-as-new-format.title	الحفظ بتنسيق آخر
+file.save-as-new-format.message	لا يمكن حفظ {name} بتنسيق {from}. سيتم حفظه بتنسيق {ext}.
+file.open-filter.all-supported	جميع الملفات المدعومة
+file.open-filter.all-files	جميع الملفات
+file.open-filter.document	مستند (Word، OpenDocument)
+file.open-filter.spreadsheet	جدول بيانات (Excel، OpenDocument)
+file.open-filter.csv	جدول نصي CSV / TSV
+file.open-filter.presentation	عرض تقديمي (PowerPoint، OpenDocument)
+file.open-filter.markdown	مستند Markdown
+file.open-filter.hangul	مستند Hangul
+file.open-filter.epub	كتاب EPUB
+file.open-filter.ichitaro	مستند Ichitaro
+file.open-filter.oasys	مستند OASYS
+file.open-filter.pdf	مستند PDF
+file.open-filter.ofd	مستند OFD
+file.open-filter.xps	مستند XPS
+file.open-filter.xdw	مستند DocuWorks
+file.open-filter.xbd	ملف تجميع DocuWorks
+file.open-filter.vsdx	رسم Visio
+file.open-filter.subset.mail-merge	بيانات دمج المراسلات
+file.open-filter.subset.external-links	مصنف Excel
+file.open-filter.subset.delimited-text	نص محدد بفواصل
+file.open-filter.subset.ooxml-documents	مستند Word
+file.open-filter.subset.ooxml-workbooks	مصنف Excel
+file.open-filter.subset.document-templates	قالب مستند
+file.open-filter.subset.presentation-compare	عرض PowerPoint تقديمي
+file.open-filter.subset.compare-text	مستند نصي
+file.open-filter.subset.sql-data	ملفات مصادر البيانات
+file.open-filter.subset.icc	ملف تعريف ألوان ICC
+file.open-filter.subset.json	ملف JSON
+file.open-filter.subset.parquet	ملف Parquet
+file.open-filter.subset.sqlite	قاعدة بيانات SQLite
+file.open-filter.subset.jsonl	ملف JSON Lines
+file.open-filter.subset.arrow	ملف Apache Arrow
+file.open-filter.subset.avro	ملف Apache Avro
+file.open-filter.subset.application	تطبيق
+file.open-filter.subset.3d-model	نموذج ثلاثي الأبعاد
+vsdx.picture.file	من ملف…
+vsdx.picture.converted-to-png	تم تحويل الصورة إلى PNG وإدراجها.
+vsdx.picture.insert-failed	تعذر إدراج الصورة.
+vsdx.picture.limit-exceeded	تتجاوز الصورة حد حجم الرسم.
+settings.multiple-files	ملفات متعددة
+settings.multiple-files.tab	علامات تبويب
+settings.multiple-files.window	نوافذ منفصلة
+settings.multiple-files.note	اختر ما إذا كانت الملفات المتعددة تُفتح كعلامات تبويب في نفس النافذة أو في نوافذ منفصلة. يسري التغيير على الملفات التي تُفتح لاحقًا.
+tab.new	علامة تبويب جديدة
+tab.new-menu	علامة تبويب جديدة حسب النوع
+tab.close	إغلاق علامة التبويب
+tab.move-left	نقل إلى اليسار
+tab.move-right	نقل إلى اليمين
+tab.close-others	إغلاق علامات التبويب الأخرى
+tab.unsaved-proposal-note	تحتوي علامة التبويب هذه على مقترحات تغيير معلّقة من الذكاء الاصطناعي.
+window.merge-all-windows	دمج جميع النوافذ في علامات تبويب
+window.move-tab-to-new-window	نقل علامة التبويب إلى نافذة جديدة
+tab.move-to-window	نقل إلى نافذة "{name}"
+tab.drag-new-window	فتح في نافذة جديدة
+tab.drag-move-window	نقل النافذة
+tab.transfer-proposal-confirm.title	مقترحات تعديل بالذكاء الاصطناعي قيد الانتظار
+tab.transfer-proposal-confirm.message	تحتوي هذه النافذة على مقترحات تعديل بالذكاء الاصطناعي لم تُطبّق بعد. سيؤدي نقل علامة التبويب هذه إلى إغلاق النافذة والتخلي عن المقترحات. هل تريد المتابعة؟
+tab.transfer-proposal-confirm.move	نقل وإغلاق
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	مستند WordPerfect
+_shell.wpd-encrypted	لا يمكن فتح مستندات WordPerfect المشفّرة.
+_shell.wpd-unsupported-version	إصدار WordPerfect هذا غير مدعوم (يلزم WordPerfect 6.x أو أحدث).
+_shell.import-notice-unmapped-chars	تم استبدال {count} حرفًا غير مدعوم
+_shell.import-notice-skipped-images	تعذّر استيراد {count} صورة مضمّنة
+_shell.import-notice-skipped-features	عناصر غير مدعومة تم تخطيها: {items}
+tools.redact-pdf	تنقيح…
+pdf.redact.title	تنقيح PDF
+pdf.redact.presets	إعدادات الاكتشاف المسبقة
+pdf.redact.preset.my-number	الرقم الفردي (My Number)
+pdf.redact.preset.corporate-number	رقم الشركة
+pdf.redact.preset.phone	رقم الهاتف
+pdf.redact.preset.email	عنوان البريد الإلكتروني
+pdf.redact.preset.postal-code	الرمز البريدي
+pdf.redact.preset.bank-account	الحساب البنكي
+pdf.redact.preset.name-address	الاسم / العنوان
+pdf.redact.add-phrase	إضافة عبارة
+pdf.redact.phrase-placeholder	أدخل العبارة المراد تنقيحها
+pdf.redact.add	إضافة
+pdf.redact.candidates	مرشحات التنقيح
+pdf.redact.candidates-empty	لم يتم العثور على مرشحات. أضف عبارة أو ارسم مربعًا على الصفحة.
+pdf.redact.reason	سبب الإعفاء
+pdf.redact.reason-placeholder	مثال: معلومات شخصية
+pdf.redact.apply-reason	تحديث السبب
+pdf.redact.drag-rect	رسم مربع على الصفحة
+pdf.redact.drag-rect-active	إنهاء رسم المربع
+pdf.redact.drag-hint	اسحب على صفحة PDF لإضافة مربع تنقيح.
+pdf.redact.write-audit	حفظ شهادة التدقيق (*.audit.json) أيضًا
+pdf.redact.saved	تم حفظ نسخة PDF المنقّحة
+pdf.redact.no-selection	لم يتم تحديد أي مرشح للتنقيح.
+pdf.redact.keep-original	لا يمكن الكتابة فوق ملف PDF الأصلي. اختر اسم ملف آخر.
+pdf.redact.extension	يجب أن ينتهي اسم الملف بـ .pdf.
+pdf.redact.manual-box	مربع يدوي (ص.{page})
+shell.ai.note.unused-file-kept	يبقى الملف الفارغ "{name}" في المجلد.
+file.open-filter.eml	رسالة بريد إلكتروني
+settings.assoc.eml	رسالة بريد إلكتروني (.eml)
+shell.infobar.external-resources.title	موارد خارجية
+shell.infobar.external-resources.message	تم حظر الصور والموارد الخارجية لحماية أمانك.
+shell.infobar.external-resources.load	تحميل الموارد
+shell.infobar.external-resources.loaded	تم تحميل الموارد الخارجية
+shell.infobar.external-resources.partial-failed	تعذر تحميل بعض الموارد الخارجية
+shell.infobar.external-resources.failed	تعذر تحميل الموارد الخارجية
+shell.toast.copied	تم النسخ.
+a11y.severity.error	خطأ
+a11y.severity.warning	تحذير
+a11y.severity.notice	تلميح
+a11y.truncated	يتم عرض المشكلات الأولى لأن المستند كبير.
+a11y.fix.contrast	تصحيح التباين
+a11y.rule.missing-alt-text.title	النص البديل مفقود
+a11y.rule.missing-alt-text.desc	أضف نصًا بديلًا أو ضع علامة على هذا الكائن كعنصر زخرفي.
+a11y.rule.placeholder-alt-text.title	النص البديل مجرد اسم ملف أو رقم
+a11y.rule.placeholder-alt-text.desc	استبدل أسماء الملفات أو الأرقام العامة بنص بديل يوضح المحتوى.
+a11y.rule.missing-h1.title	يبدأ المستند دون العنوان 1
+a11y.rule.missing-h1.desc	ابدأ تسلسل العناوين بالعنوان 1 قبل استخدام مستويات أدنى.
+a11y.rule.skipped-heading-level.title	تم تخطي مستوى عنوان
+a11y.rule.skipped-heading-level.desc	استخدم مستويات العناوين بالتسلسل دون تخطي مستويات.
+a11y.rule.missing-slide-title.title	عنوان الشريحة مفقود
+a11y.rule.missing-slide-title.desc	أضف عنوانًا لكل شريحة لتسهيل التنقل بقارئ الشاشة.
+a11y.rule.duplicate-slide-title.title	عنوان شريحة مكرر
+a11y.rule.duplicate-slide-title.desc	أعط كل شريحة عنوانًا فريدًا للتمييز بين الشرائح.
+a11y.rule.default-sheet-name.title	اسم ورقة افتراضي
+a11y.rule.default-sheet-name.desc	أعد تسمية ورقة العمل باسم وصفي يوضح محتواها.
+a11y.rule.ambiguous-link-text.title	نص ارتباط غامض
+a11y.rule.ambiguous-link-text.desc	استخدم نص ارتباط وصفيًا يوضح الوجهة بدلًا من العبارات العامة.
+a11y.rule.raw-url-link.title	عنوان URL خام كنص ارتباط
+a11y.rule.raw-url-link.desc	استبدل عنوان URL الخام بوصف واضح لوجهة الارتباط.
+a11y.rule.color-only-link.title	ارتباط يعتمد على اللون فقط
+a11y.rule.color-only-link.desc	أضف تسطيرًا أو مؤشرًا بصريًا آخر غير اللون لتمييز الارتباط (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	الجدول لا يحتوي على صف رأس
+a11y.rule.missing-table-header.desc	عيّن الصف الأول كصف رأس لتمكين قارئات الشاشة من قراءة عناوين الأعمدة.
+a11y.rule.complex-table.title	بنية جدول معقدة
+a11y.rule.complex-table.desc	تجنب الخلايا المدمجة أو الجداول المتداخلة لتسهيل القراءة بالترتيب.
+a11y.rule.insufficient-contrast.title	تباين النص غير كافٍ
+a11y.rule.insufficient-contrast.desc	زد التباين بين النص والخلفية إلى 4.5:1 على الأقل للنص العادي و3.0:1 للنص الكبير (WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	تباين الرسومات أو الحدود غير كافٍ
+a11y.rule.insufficient-non-text-contrast.desc	زد تباين الحدود والخطوط مقابل الخلفية إلى 3.0:1 على الأقل (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	فقرات فارغة متتالية
+a11y.rule.consecutive-empty-paragraphs.desc	استخدم تباعد الفقرات بدلًا من إدراج فقرات فارغة متتالية.
+a11y.rule.missing-document-title.title	عنوان المستند مفقود
+a11y.rule.missing-document-title.desc	عيّن عنوانًا للمستند في خصائص المستند (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	لغة المستند غير محددة
+a11y.rule.missing-document-language.desc	حدد اللغة الأساسية للمستند لقراءة النص بدقة (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	الوسائط تفتقر إلى التسميات التوضيحية
+a11y.rule.missing-media-captions.desc	أضف تسميات توضيحية لتمكين الصم وضعاف السمع من الوصول إلى الوسائط (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	تحقق من ترتيب القراءة
+a11y.rule.check-reading-order.desc	تأكد من أن ترتيب قراءة الكائنات يطابق التدفق المنطقي المقصود (WCAG 1.3.2).
+settings.save.pdf-standard	معيار تصدير PDF
+settings.save.pdf-standard-note	اختر المعيار المستخدم عند التصدير إلى PDF. يكتب PDF/UA-1 وPDF/A-2a ملفات PDF موسومة ويفشلان عند فقدان العنوان أو اللغة أو النص البديل.
+settings.save.pdf-standard.pdf	ملف PDF قياسي
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (ملف PDF موسوم لإمكانية الوصول)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (أرشفة وإمكانية وصول)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (أرشفة طويلة الأمد)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (أرشفة مع الملف المصدر)
+a11y.target.document-properties	خصائص المستند
+a11y.target.empty-paragraphs#zero	{n} فقرة فارغة
+a11y.target.empty-paragraphs#one	فقرة فارغة واحدة
+a11y.target.empty-paragraphs#two	فقرتان فارغتان
+a11y.target.empty-paragraphs#few	{n} فقرات فارغة
+a11y.target.empty-paragraphs#many	{n} فقرة فارغة
+a11y.target.empty-paragraphs#other	{n} فقرة فارغة
+a11y.target.table-size	جدول ({rows}×{cols})
+a11y.target.slide	الشريحة {n}
+a11y.target.picture	صورة
+a11y.target.shape	شكل
+a11y.target.chart	مخطط
+quicklook.table-preview-limit	تعرض المعاينة 1000 صف كحد أقصى.

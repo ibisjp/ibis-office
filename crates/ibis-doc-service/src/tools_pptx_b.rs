@@ -288,7 +288,13 @@ pub(crate) fn tools() -> Vec<Tool> {
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
-                let end = json!({ "type": "object", "description": "{ shape, site } or { x, y } in points." });
+                let end = json!({
+                    "description": "{ shape, site } or { x, y } in points.",
+                    "oneOf": [
+                        { "type": "object", "properties": { "shape": { "type": "integer", "minimum": 0 }, "site": { "type": "integer", "minimum": 0 } }, "required": ["shape", "site"] },
+                        { "type": "object", "properties": { "x": { "type": "number" }, "y": { "type": "number" } }, "required": ["x", "y"] }
+                    ]
+                });
                 object(
                     &[
                         document_id(),
@@ -309,11 +315,23 @@ pub(crate) fn tools() -> Vec<Tool> {
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
+                let font_slot = || json!({ "type": "object", "properties": { "latin": { "type": "string" }, "east_asian": { "type": "string" } } });
                 object(
                     &[
                         document_id(),
-                        ("colors", json!({ "type": "object", "description": "Scheme name to \"#RRGGBB\"." })),
-                        ("fonts", json!({ "type": "object", "properties": { "major": { "type": "object" }, "minor": { "type": "object" } } })),
+                        ("colors", json!({
+                            "type": "object",
+                            "description": "Scheme name to \"#RRGGBB\".",
+                            "properties": {
+                                "dk1": { "type": "string" }, "lt1": { "type": "string" },
+                                "dk2": { "type": "string" }, "lt2": { "type": "string" },
+                                "accent1": { "type": "string" }, "accent2": { "type": "string" },
+                                "accent3": { "type": "string" }, "accent4": { "type": "string" },
+                                "accent5": { "type": "string" }, "accent6": { "type": "string" },
+                                "hlink": { "type": "string" }, "folHlink": { "type": "string" }
+                            }
+                        })),
+                        ("fonts", json!({ "type": "object", "properties": { "major": font_slot(), "minor": font_slot() } })),
                         ("theme", string("The path of a pptx or potx in an allowed folder: its theme colours and typefaces are taken, as the theme panel does. colors and fonts given as well change what it took.")),
                     ],
                     &["document_id"],
@@ -622,10 +640,10 @@ fn insert_chart(service: &mut Service, args: &Value) -> Result<Value, ToolError>
         kept = Some(data);
     }
     if let Some(t) = args.get("title") {
-        crate::tools_xlsx_chart::title_of(&mut chart, t)?;
+        crate::tools_xlsx_chart::title_of(&mut chart, t, current.theme_fonts.as_ref())?;
     }
     if let Some(l) = args.get("legend") {
-        crate::tools_xlsx_chart::legend_of(&mut chart, l)?;
+        crate::tools_xlsx_chart::legend_of(&mut chart, l, current.theme_fonts.as_ref())?;
     }
     // The data is kept for the chart saving writes (as the window's data panel does); the chart goes in as it is made.
     if let Some(data) = kept {
@@ -819,12 +837,18 @@ fn set_theme(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
 
 /// The theme colours and typefaces of the pptx or potx at `path` (a file in an allowed folder), as the theme panel takes them from another file.
 fn theme_of_file(service: &Service, path: &str) -> Result<(Vec<(String, ibis_doc_model::Rgb)>, Option<ibis_doc_model::ThemeFonts>), ToolError> {
-    let real = crate::paths::resolve(&service.allow_dirs, path, &["pptx", "pptm", "potx", "potm", "ppsx"], true)?;
+    let real = crate::paths::resolve(
+        &service.allow_dirs,
+        path,
+        ibis_formats::document_types::subset_extensions(ibis_formats::document_types::PickerSubset::PresentationPackages),
+        true,
+    )?;
     let data = std::fs::read(&real).map_err(|e| ToolError::new("file_not_found", e.to_string()))?;
     if data.len() as u64 > service.limits.max_file_size {
         return Err(ToolError::new("file_too_large", format!("{} bytes; the limit is {}", data.len(), service.limits.max_file_size)));
     }
-    let opened = ibis_odf::open(data).map_err(|e| ToolError::new("unsupported_format", e.to_string()))?;
+    // (No UI language here: an ODP's theme is read for Japanese, the language of the service's new files, `ibis_formats::blank_file`.)
+    let opened = ibis_odf::open_for_locale(data, "ja").map_err(|e| ToolError::new("unsupported_format", e.to_string()))?;
     Ok((opened.presentation.theme_colors.clone(), opened.presentation.theme_fonts.clone()))
 }
 

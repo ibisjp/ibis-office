@@ -22,6 +22,14 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     ]
 }
 
+/// The rest of #232 (`tasks/doc/test-design/issue-232-rest.md`): the report of a signature's time-stamp. Ignored until the time-stamp is read (実装待ち).
+pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
+    vec![
+        ("shell::issue232_t20_the_report_says_the_time_stamp_and_its_time", issue232_t20_the_report_says_the_time_stamp_and_its_time),
+        ("shell::issue232_t21_a_time_stamp_that_does_not_agree_is_said_so", issue232_t21_a_time_stamp_that_does_not_agree_is_said_so),
+    ]
+}
+
 const SIGNED: [&str; 3] = ["test/signature/signed-docx-paste-source.docx", "test/signature/signed-xlsx-sales.xlsx", "test/signature/signed-text-outline-glow.pptx"];
 
 fn alert_text(s: &mut Scenario) -> String {
@@ -199,4 +207,55 @@ fn issue232_unsigned_files_ask_nothing() {
         s.settle();
         assert!(s.with(|e, _| e.ask.is_none()), "{path}: the export asks nothing");
     }
+}
+
+/// The lines of a signature's part of the report (indented; the notice at the end is not) that name a time-stamp (en: Time stamp, ja: タイムスタンプ).
+fn time_stamp_lines(report: &str) -> Vec<String> {
+    report.lines().filter(|l| l.starts_with(' ') || l.starts_with('\u{3000}')).filter(|l| l.contains("Time stamp") || l.contains("\u{30bf}\u{30a4}\u{30e0}\u{30b9}\u{30bf}\u{30f3}\u{30d7}")).map(str::to_string).collect()
+}
+
+/// T20 (R19, R20): a good time-stamp (`test/signature/timestamp/ts-good.docx`, made by `scripts/gen-signature-timestamp-fixtures.py`) is a line of
+/// the signature's report with its time in UTC (genTime 2026-12-18 09:37:13 UTC) and the TSA's certificate's judgment; the notice no longer says time
+/// stamps were not checked; the same in English with no Japanese characters.
+fn issue232_t20_the_report_says_the_time_stamp_and_its_time() {
+    let mut s = Scenario::open("test/signature/timestamp/ts-good.docx");
+    assert_eq!(s.with(|e, _| e.infobar_kind()), Some(InfoBarKind::DigitalSignature));
+    for language in [Language::Japanese, Language::English] {
+        i18n::show(language);
+        let report = alert_text(&mut s);
+        s.update(|e, _, cx| e.dismiss_alert(cx));
+        let stamps = time_stamp_lines(&report);
+        // The notice's old sentence (ja: タイムスタンプと、署名が文書全体…, en: Time stamps and whether…) is gone: the lines left are the time-stamp's own.
+        assert!(!report.contains("Time stamps and whether") && !report.contains("\u{30bf}\u{30a4}\u{30e0}\u{30b9}\u{30bf}\u{30f3}\u{30d7}\u{3068}\u{3001}"), "{language:?}: the notice: {report}");
+        assert!(stamps.iter().any(|l| l.contains("2026-12-18") && l.contains("09:37:13") && l.contains("UTC")), "{language:?}: the time-stamp's time: {report}");
+        // Its result (matches / 一致) and the TSA certificate's judgment (the test TSA is in no trust store: not trusted / 信頼されていません).
+        let (agrees, untrusted) = match language {
+            Language::English => ("matches", "not trusted"),
+            _ => ("\u{4e00}\u{81f4}", "\u{4fe1}\u{983c}\u{3055}\u{308c}\u{3066}\u{3044}\u{307e}\u{305b}\u{3093}"),
+        };
+        assert!(stamps.iter().any(|l| l.contains(agrees)), "{language:?}: the time-stamp agrees: {report}");
+        let first = stamps.first().map(|l| report.find(l.as_str()).unwrap()).unwrap_or(report.len());
+        assert!(report[first..].contains(untrusted), "{language:?}: the TSA's certificate is judged after the time-stamp's line: {report}");
+        if language == Language::English {
+            assert!(!report.chars().any(|c| ('\u{3040}'..='\u{30ff}').contains(&c) || ('\u{4e00}'..='\u{9fff}').contains(&c)), "no Japanese in the English report: {report}");
+        }
+    }
+    i18n::show(Language::Japanese);
+}
+
+/// T21 (R19): a time-stamp of other bytes, a changed TSA signature and a token that cannot be read are each said in the time-stamp's line, not as
+/// "matches"; a file without a time-stamp says it has none.
+fn issue232_t21_a_time_stamp_that_does_not_agree_is_said_so() {
+    i18n::show(Language::English);
+    for name in ["ts-imprint-mismatch.docx", "ts-tsa-signature-broken.docx", "ts-not-a-token.docx"] {
+        let mut s = Scenario::open(&format!("test/signature/timestamp/{name}"));
+        let report = alert_text(&mut s);
+        let stamps = time_stamp_lines(&report);
+        assert!(!stamps.is_empty(), "{name}: a time-stamp line: {report}");
+        assert!(!stamps.iter().any(|l| l.contains("matches") && !l.contains("does not match")), "{name}: not said to match: {report}");
+    }
+    let mut s = Scenario::open("test/signature/office-signed-docx-report.docx");
+    let report = alert_text(&mut s);
+    assert!(time_stamp_lines(&report).iter().any(|l| l.contains("none") || l.contains("No time stamp")), "no time-stamp is said: {report}");
+    i18n::show(Language::Japanese);
 }

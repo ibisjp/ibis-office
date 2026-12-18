@@ -67,6 +67,7 @@ pub(crate) fn paragraph_text(p: &FlowParagraph) -> String {
         match &run.kind {
             FlowRunKind::Text(t) => text.push_str(t),
             FlowRunKind::Tab => text.push('\t'),
+            FlowRunKind::Math { math, .. } => text.push_str(&math.linear()),
             _ => {}
         }
     }
@@ -666,7 +667,7 @@ fn list_styles(service: &mut Service, args: &Value) -> Result<Value, ToolError> 
     let flow = flow_of(open)?;
     let mut styles: Vec<Value> = flow.styles.styles.iter().filter(|(_, s)| s.kind == StyleKind::Paragraph).map(|(id, s)| crate::tools_docx_read::style_json(id, s)).collect();
     // The built-in styles Word has and the document lacks (Heading 4, Quote...): marked, and written into the document when docx_set_paragraph_style is given one (K0144).
-    for b in ibis_formats::builtin_styles::all() {
+    for b in ibis_formats::builtin_styles::all_for(&flow.styles) {
         if b.style.kind == StyleKind::Paragraph && ibis_formats::builtin_styles::document_style_of(&flow.styles, b).is_none() {
             let mut v = crate::tools_docx_read::style_json(&b.id, &b.style);
             if let Some(map) = v.as_object_mut() {
@@ -748,7 +749,7 @@ fn find_paragraph_style(flow: &FlowDocument, text: &str) -> Option<(String, Vec<
     if let Some(sid) = flow.styles.paragraph_style_named(text) {
         return Some((sid.to_string(), Vec::new()));
     }
-    let builtin = ibis_formats::builtin_styles::find(text).filter(|b| b.style.kind == StyleKind::Paragraph)?;
+    let builtin = ibis_formats::builtin_styles::find_for(&flow.styles, text).filter(|b| b.style.kind == StyleKind::Paragraph)?;
     let (added, id) = ibis_formats::builtin_styles::missing_for(&flow.styles, &builtin.style.name)?;
     Some((id, added))
 }

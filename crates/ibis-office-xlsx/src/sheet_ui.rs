@@ -324,6 +324,7 @@ pub(crate) fn column_letters(column: u32) -> String {
 }
 
 use super::cell_edit::BAR_LINE_HEIGHT;
+use super::line_ranges::in_spans;
 
 /// The height of the formula bar's text field when widened: four lines.
 pub(crate) const BAR_EXPANDED_HEIGHT: f32 = BAR_LINE_HEIGHT * 4.0 + 4.0;
@@ -416,6 +417,7 @@ impl BaseEditor {
     /// (with `=`) if it has one, otherwise its value as displayed. The
     /// content is read-only; a reference typed in the name box is selected.
     pub(crate) fn render_formula_bar(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.grid_keep_selection_inside();
         self.sync_name_box(window, cx);
         self.apply_pending_view_scroll();
         self.start_right_to_left_sheet();
@@ -623,6 +625,9 @@ impl BaseEditor {
                                 this.press_in_bar_text(e.position, e.click_count, e.modifiers.shift, window, cx);
                             }
                             this.focus_handle.focus(window, cx);
+                            // Prevent bubble-up to `slide-editor`'s `.track_focus(&self.window_focus)`, which would
+                            // overwrite `self.focus_handle` and drop `SHEET_CONTEXT` shortcuts (e.g. Shift+Left / Ctrl+B).
+                            cx.stop_propagation();
                         }),
                     )
                     .when_some(bar_rect, |d, rect| d.child(canvas(|_, _, _| {}, move |bounds, _, w, _| {
@@ -674,13 +679,13 @@ impl BaseEditor {
                                                         Some(window.text_system().shape_line(SharedString::from(overlay_text.clone()), size, &[run], None))
                                                     };
                                                     let x_at = |b: usize| -> Pixels {
-                                                        shaped.as_ref().map_or(px(0.), |s| s.x_for_index(b.min(overlay_text.len())))
+                                                        shaped.as_ref().map_or(px(0.), |s| s.caret_x_for_index(b.min(overlay_text.len())))
                                                     };
+                                                    // Where a range of the text is seen (several stretches in text of both directions).
+                                                    let spans = |r: std::ops::Range<usize>| shaped.as_ref().map_or_else(Vec::new, |s| s.visual_spans(r.start.min(overlay_text.len())..r.end.min(overlay_text.len())));
                                                     let top = bounds.origin.y + (bounds.size.height - px(14.)) * 0.5;
                                                     if let Some(r) = &sel {
-                                                        let x0 = x_at(r.start);
-                                                        let x1 = x_at(r.end);
-                                                        if x1 > x0 {
+                                                        for (x0, x1) in spans(r.clone()) {
                                                             window.paint_quad(fill(
                                                                 Bounds::new(point(bounds.origin.x + x0, top), gpui_kit::size(x1 - x0, px(14.))),
                                                                 rgba(0x3390ff55),
@@ -691,12 +696,11 @@ impl BaseEditor {
                                                     if let (Some(m), Some(end)) = (&bar_marked, marked_underlines.iter().map(|(_, r)| r.end).max()) {
                                                         let end = end.min(overlay_text.len());
                                                         let last = overlay_text[..end].char_indices().last().map_or(0, |(i, _)| i);
-                                                        let (x0, x1) = (x_at(last), x_at(end));
+                                                        let (x0, x1) = spans(last..end).first().copied().unwrap_or_else(|| (x_at(last), x_at(end)));
                                                         m.set(Some(Bounds::new(point(bounds.origin.x + x0, top), gpui_kit::size((x1 - x0).max(px(1.)), px(14.)))));
                                                     }
                                                     for (style, r) in &marked_underlines {
-                                                        let (x0, x1) = (x_at(r.start), x_at(r.end));
-                                                        if x1 > x0 {
+                                                        for (x0, x1) in spans(r.clone()) {
                                                             // The bar's text is 0.875 rem; a point is 4/3 pixels at the bar's scale.
                                                             let k = 4.0 / 3.0;
                                                             {
@@ -932,9 +936,7 @@ impl BaseEditor {
         }
         // Near an end of the strip the strip scrolls, so tabs beyond can be reached.
         let (offset, max) = (f32::from(scroll.offset().x), f32::from(scroll.max_offset().x));
-        let step = sheet_tab_drag::edge_scroll(x, drag.view);
-        let offset = if step != 0. {
-            let moved = (offset + step).clamp(-max.max(0.), 0.);
+        let offset = if let Some(moved) = sheet_tab_drag::edge_scroll(x, drag.view, offset, max.max(0.)) {
             scroll.set_offset(point(px(moved), scroll.offset().y));
             moved
         } else {
@@ -976,12 +978,28 @@ impl BaseEditor {
         true
     }
 
+    /// The tab the strip should bring into view now: one asked for, or the current sheet's when the sheet or its name changed since its tab
+    /// was last shown (#440: one place for every way the current sheet changes).
+    fn sheet_tab_to_reveal(&self) -> Option<SlideId> {
+        let wb = self.wb();
+        wb.tab_reveal.or_else(|| {
+            let id = self.current_slide;
+            let name = self.presentation().slide(id)?.name.as_deref().unwrap_or("");
+            (wb.tab_shown.as_ref().map(|(shown, n)| (*shown, n.as_str())) != Some((id, name))).then_some(id)
+        })
+    }
+
     fn reveal_sheet_tab_after_layout(&mut self, id: SlideId, cx: &mut Context<Self>) {
-        if self.wb().tab_reveal != Some(id) { return; }
+        if self.sheet_tab_to_reveal() != Some(id) { return; }
         self.wb_mut().tab_reveal = None;
         let Some(index) = self.presentation().slide_index(id) else { return; };
         let scroll = &self.wb().tab_scroll;
         let Some(tab) = scroll.bounds_for_item(index) else { return; };
+        if id == self.current_slide {
+            let name = self.presentation().slides[index].name.clone().unwrap_or_default();
+            self.wb_mut().tab_shown = Some((id, name));
+        }
+        let scroll = &self.wb().tab_scroll;
         let view = scroll.bounds();
         let offset = scroll.offset();
         let x = reveal_offset(f32::from(view.left()), f32::from(view.size.width), f32::from(tab.left()), f32::from(tab.size.width), f32::from(offset.x), f32::from(scroll.max_offset().x));
@@ -996,6 +1014,7 @@ impl BaseEditor {
         let theme = cx.theme();
         let green = rgb(SELECTION_COLOR);
         let (background, border, muted, hover) = (theme.background, theme.border, theme.muted_foreground, theme.muted);
+        let pressed = theme.tokens.button_active;
         let drag = self.wb().tab_drag.as_ref().filter(|d| d.active);
         let positions = drag.map(|d| d.positions()).unwrap_or_default();
         let make_tab = |index: usize, slide: &ibis_doc_model::Slide, overlay: bool| {
@@ -1031,11 +1050,11 @@ impl BaseEditor {
                         let d = if current { d.font_weight(FontWeight::SEMIBOLD) } else { d };
                         d.child(div().absolute().left_0().right_0().bottom_0().h(px(if tab_fill.is_some() { 4. } else if current { 2. } else { 0. })).bg(bar))
                     } else if let Some(fill) = tab_fill {
-                        d.text_color(muted).hover(move |s| s.bg(hover)).active(|s| s.bg(crate::shell::palette::pressed())).child(
+                        d.text_color(muted).hover(move |s| s.bg(hover)).active(move |s| s.bg(pressed)).child(
                             div().absolute().left_0().right_0().bottom_0().h(px(4.)).bg(fill),
                         )
                     } else {
-                        d.text_color(muted).hover(move |s| s.bg(hover)).active(|s| s.bg(crate::shell::palette::pressed()))
+                        d.text_color(muted).hover(move |s| s.bg(hover)).active(move |s| s.bg(pressed))
                     }
                 });
             if overlay {
@@ -1086,7 +1105,7 @@ impl BaseEditor {
                 (Some(&from), Some(&to)) if (from - to).abs() > 0.5 => tab
                     .with_animation(
                         SharedString::from(format!("sheet-tab-slide-{}-{}", d.generation, id.0)),
-                        Animation::new(std::time::Duration::from_millis(160)).with_easing(|t| 1. - (1. - t).powi(3)),
+                        Animation::new(std::time::Duration::from_millis(ibis_office_shell::chrome::tab_strip_drag::TAB_SLIDE_ANIMATION_MS)).with_easing(|t| 1. - (1. - t).powi(3)),
                         move |tab, t| tab.left(px((from - to) * (1. - t))),
                     )
                     .into_any_element(),
@@ -1110,7 +1129,7 @@ impl BaseEditor {
                 .cursor_pointer()
                 .text_color(muted)
                 .hover(move |s| s.bg(hover))
-                .active(|s| s.bg(crate::shell::palette::pressed()))
+                .active(move |s| s.bg(pressed))
                 .child(Icon::new(Material(icon)).size(px(18.)))
         };
         let step = {
@@ -1284,7 +1303,7 @@ impl BaseEditor {
                             None => d,
                         }
                     })
-                    .when_some(self.wb().tab_reveal, |d, id| {
+                    .when_some(self.sheet_tab_to_reveal(), |d, id| {
                         let editor = cx.entity().downgrade();
                         d.child(canvas(|_, _, _| (), move |_, _, _, cx| {
                             let editor = editor.clone();
@@ -1328,6 +1347,9 @@ impl BaseEditor {
             (col_cap, row_cap),
         );
         let range = self.selected_range().filter(|_| self.selection.is_none() || self.sheet_range_pick_active());
+        // The headers of every range selected are lit (#430).
+        let lit = |axis| if range.is_some() { self.selected_lines(axis) } else { Vec::new() };
+        let (lit_columns, lit_rows) = (lit(Axis::Columns), lit(Axis::Rows));
         let all_selected = range.is_some_and(|r| {
             r.first_column == 0
                 && r.first_row == 0
@@ -1392,11 +1414,17 @@ impl BaseEditor {
             })
             .collect();
 
-        // (The ends of the grid, for the + buttons: the painter takes the offsets.)
+        // (The ends of the grid, for the + buttons and limited-grid header bands: the painter takes the offsets.)
+        let is_limited = crate::shell::settings_dialog::limited_grid();
+        let sheet_ground: Hsla = BaseEditor::slide_backdrop_rgb(self.slide(), &self.resources)
+            .map(|c| rgb(c.0).into())
+            .unwrap_or_else(white);
         let (grid_end_x, grid_end_y) = (xs.last().copied().unwrap_or(0.0), ys.last().copied().unwrap_or(0.0));
         let direction = ibis_office_base::text_direction::Direction::from_right_to_left(sheet.right_to_left);
         let (sheet_left, sheet_width) = (xs.first().copied().unwrap_or(0.0), super::sheet_view::canvas_size(sheet, shape.frame, scale, &self.resources).0);
         let mirror = move |v: f32| sheet_left + direction.x(v - sheet_left, sheet_width);
+        let mirror_end_x = mirror(grid_end_x);
+        let mirror_start_x = mirror(sheet_left);
         let painter = move |bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App| {
             let offset = scroll.offset();
             let o = bounds.origin;
@@ -1469,7 +1497,30 @@ impl BaseEditor {
 
             // Column headers: the frozen ones unscrolled, then the others
             // scrolled and clipped to the right of them.
-            window.paint_quad(fill(Bounds::new(o, size(bounds.size.width, head_h)), background));
+            // K0172: when limited grid is on, header bands and divider lines stop at the grid's last column/row;
+            // outside the grid is painted with the sheet's ground colour (D1=A).
+            let limited_spans = is_limited.then(|| {
+                super::limited_grid::band_spans(super::limited_grid::BandSpansInput {
+                    win_size: (f32::from(bounds.size.width), f32::from(bounds.size.height)),
+                    head_size: (f32::from(head_w), f32::from(head_h)),
+                    grid_end: (grid_end_x, grid_end_y),
+                    scroll_shift: (f32::from(offset.x + main_lead.x), f32::from(offset.y + main_lead.y)),
+                    pane_shift: (f32::from(pane_shift.x), f32::from(pane_shift.y)),
+                    frozen_left_rtl: f32::from(frozen_left),
+                    split: (f32::from(split_x), f32::from(split_y)),
+                    frozen_counts: (frozen_columns, frozen_rows),
+                    grid_caps: (col_cap, row_cap),
+                    right_to_left: direction.is_right_to_left(),
+                    mirror_span_x: (mirror_end_x, mirror_start_x),
+                })
+            });
+            let (col_band_x0, col_band_x1) = limited_spans.map_or((0.0, f32::from(bounds.size.width)), |s| s.col);
+            let (row_band_y0, row_band_y1) = limited_spans.map_or((0.0, f32::from(bounds.size.height)), |s| s.row);
+            if limited_spans.is_some() {
+                window.paint_quad(fill(Bounds::new(o, size(bounds.size.width, head_h)), sheet_ground));
+                window.paint_quad(fill(Bounds::new(point(head_x, o.y + head_h), size(head_w, (bounds.size.height - head_h).max(px(0.)))), sheet_ground));
+            }
+            window.paint_quad(fill(Bounds::new(point(o.x + px(col_band_x0), o.y), size(px((col_band_x1 - col_band_x0).max(0.0)), head_h)), background));
             let columns = |window: &mut Window, cx: &mut App, strip: Bounds<Pixels>, shift: Pixels, frozen: bool| {
                 window.with_content_mask(Some(ContentMask { bounds: strip }), |window| {
                     let mut hidden_marks: Vec<Bounds<Pixels>> = Vec::new();
@@ -1492,8 +1543,7 @@ impl BaseEditor {
                         if left >= strip.right() {
                             if direction.is_right_to_left() { continue } else { break }
                         }
-                        let is_selected =
-                            range.is_some_and(|r| (r.first_column..=r.last_column).contains(&(column as u32)));
+                        let is_selected = in_spans(&lit_columns, column as u32);
                         let cell = Bounds::new(point(left, col_top), size(right - left, col_h));
                         if is_selected {
                             window.paint_quad(fill(cell, selected));
@@ -1520,10 +1570,14 @@ impl BaseEditor {
                 let strip = Bounds::new(point(o.x + split_x, col_top), size((bounds.size.width - split_x - room_right).max(px(0.)), col_h));
                 columns(window, cx, strip, offset.x + main_lead.x, false);
             }
-            window.paint_quad(fill(Bounds::new(point(o.x, o.y + head_h - px(1.)), size(bounds.size.width, px(1.))), line));
+            window.paint_quad(fill(Bounds::new(point(o.x + px(col_band_x0), o.y + head_h - px(1.)), size(px((col_band_x1 - col_band_x0).max(0.0)), px(1.))), line));
+            if limited_spans.is_some() && direction.is_right_to_left() {
+                // Keep the Select All corner's bottom divider in RTL when column headers do not span up to the corner.
+                window.paint_quad(fill(Bounds::new(point(head_x, o.y + head_h - px(1.)), size(head_w, px(1.))), line));
+            }
 
             // Row headers, likewise.
-            window.paint_quad(fill(Bounds::new(point(head_x, o.y + head_h), size(head_w, bounds.size.height - head_h)), background));
+            window.paint_quad(fill(Bounds::new(point(head_x, o.y + head_h), size(head_w, (px(row_band_y1) - head_h).max(px(0.)))), background));
             let rows = |window: &mut Window, cx: &mut App, strip: Bounds<Pixels>, shift: Pixels, frozen: bool| {
                 window.with_content_mask(Some(ContentMask { bounds: strip }), |window| {
                     let mut hidden_marks: Vec<Bounds<Pixels>> = Vec::new();
@@ -1544,7 +1598,7 @@ impl BaseEditor {
                         if top >= strip.bottom() {
                             break;
                         }
-                        let is_selected = range.is_some_and(|r| (r.first_row..=r.last_row).contains(&(row as u32)));
+                        let is_selected = in_spans(&lit_rows, row as u32);
                         let cell = Bounds::new(point(row_left, top), size(row_w, bottom - top));
                         if is_selected {
                             window.paint_quad(fill(cell, selected));
@@ -1563,7 +1617,7 @@ impl BaseEditor {
             rows(window, cx, frozen_strip, pane_shift.y, true);
             let strip = Bounds::new(point(row_left, o.y + split_y), size(row_w, bounds.size.height - split_y));
             rows(window, cx, strip, offset.y + main_lead.y, false);
-            window.paint_quad(fill(Bounds::new(point(if direction.is_right_to_left() { head_x } else { head_x + head_w - px(1.) }, o.y), size(px(1.), bounds.size.height)), line));
+            window.paint_quad(fill(Bounds::new(point(if direction.is_right_to_left() { head_x } else { head_x + head_w - px(1.) }, o.y + px(row_band_y0)), size(px(1.), px((row_band_y1 - row_band_y0).max(0.0)))), line));
 
             // The corner where they meet (the Select All button: a right-angled triangle in its bottom-right corner).
             window.paint_quad(fill(
@@ -1744,6 +1798,7 @@ impl BaseEditor {
                                 .h(head_h - gh)
                                 .block_mouse_except_scroll()
                                 .on_mouse_down(MouseButton::Left, cx.listener(|this, e: &MouseDownEvent, window, cx| this.on_header_corner_down(e, window, cx)))
+                                .on_mouse_down(MouseButton::Right, cx.listener(|this, e: &MouseDownEvent, window, cx| this.on_header_corner_right_down(e, window, cx)))
                                 .on_mouse_move(cx.listener(Self::on_pointer_move))
                                 .on_mouse_up(MouseButton::Left, cx.listener(Self::on_pointer_up)),
                         )
@@ -1802,10 +1857,12 @@ impl BaseEditor {
             return None;
         }
         let scale = content.scale;
+        let zoom = super::sheet_view::screen_zoom_for_scale(scale);
         let (shape, sheet) = self.current_sheet()?;
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
-        let at_x = |i: u32| if (i as usize) < xs.len() { xs[i as usize] } else { xs.last().copied().unwrap_or(0) + (i as usize - (xs.len().max(1) - 1)) as i64 * sheet.default_column };
-        let at_y = |i: u32| if (i as usize) < ys.len() { ys[i as usize] } else { ys.last().copied().unwrap_or(0) + (i as usize - (ys.len().max(1) - 1)) as i64 * sheet.default_row };
+        let (xs, ys) = (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom));
+        let (default_col, default_row) = (sheet.zoomed_default_column(zoom), sheet.zoomed_default_row(zoom));
+        let at_x = |i: u32| if (i as usize) < xs.len() { xs[i as usize] } else { xs.last().copied().unwrap_or(0) + (i as usize - (xs.len().max(1) - 1)) as i64 * default_col };
+        let at_y = |i: u32| if (i as usize) < ys.len() { ys[i as usize] } else { ys.last().copied().unwrap_or(0) + (i as usize - (ys.len().max(1) - 1)) as i64 * default_row };
         let x = |c: u32| shape.frame.x as f32 * scale + (at_x(c) as f32 * scale).round();
         let y = |r: u32| shape.frame.y as f32 * scale + (at_y(r) as f32 * scale).round();
         // The cell being typed into: its text over the cell, laid out as the cell is when not edited (`sheet_view::edit_layout`), with the caret.
@@ -1836,7 +1893,10 @@ impl BaseEditor {
             let ts = WindowTextSystem::new(cx.text_system().clone());
             let layout = std::rc::Rc::new(super::sheet_view::edit_layout(&ts, sheet, default_style, &self.resources, e.row, e.column, &e.text, runs, origin, (ex1 - ex0, ey1 - ey0), px_per_point, self.cell_editor_width(ex0, delta.x)));
             *e.layout.borrow_mut() = Some(layout.clone());
-            let default_font_name = sheet.styles.first().and_then(|s| s.font.as_deref()).unwrap_or("游ゴシック"); // i18n-ok（既定のフォント名）
+            let default_font_name = default_style
+                .and_then(|s| s.font.as_deref())
+                .or_else(|| sheet.styles.first().and_then(|s| s.font.as_deref()))
+                .unwrap_or_else(|| ibis_formats::LocaleDefaults::for_locale(crate::shell::i18n::language().code()).xlsx_font);
             let effective_font = style.font.as_deref().unwrap_or(default_font_name);
             let ghost = self
                 .flash_fill_preview()
@@ -1949,11 +2009,12 @@ impl BaseEditor {
                                 for l in painted.lines.iter() {
                                     let (a, b) = (b0.max(l.start), b1.min(l.end));
                                     if a < b {
-                                        let (xa, xb) = (l.x_at(a), l.x_at(b));
-                                        window.paint_quad(fill(
-                                            Bounds::new(point(o.x + px(xa), o.y + px(l.baseline - l.ascent)), gpui_kit::size(px(xb - xa), px(l.ascent + l.descent))),
-                                            rgba(0x3390ff55),
-                                        ));
+                                        for (xa, xb) in l.spans(a, b) {
+                                            window.paint_quad(fill(
+                                                Bounds::new(point(o.x + px(xa), o.y + px(l.baseline - l.ascent)), gpui_kit::size(px(xb - xa), px(l.ascent + l.descent))),
+                                                rgba(0x3390ff55),
+                                            ));
+                                        }
                                     }
                                 }
                             }
@@ -1969,8 +2030,9 @@ impl BaseEditor {
                                 for (style, r) in &marked_underlines {
                                     let (a, b) = (r.start.max(l.start), r.end.min(l.end));
                                     if a < b {
-                                        let (xa, xb) = (l.x_at(a), l.x_at(b));
-                                        crate::render::ime_text::paint_span(window, point(o.x + px(xa), o.y), px_per_point, *style, marked_size_pt, xb - xa, l.baseline, rgb(0x000000).into());
+                                        for (xa, xb) in l.spans(a, b) {
+                                            crate::render::ime_text::paint_span(window, point(o.x + px(xa), o.y), px_per_point, *style, marked_size_pt, xb - xa, l.baseline, rgb(0x000000).into());
+                                        }
                                     }
                                 }
                             }
@@ -2015,7 +2077,8 @@ impl BaseEditor {
     pub(crate) fn error_button_on_right(&self) -> bool {
         let Some((content, (column, row), (shape, sheet))) = self.workspace_content().zip(self.current_cell()).zip(self.current_sheet()).map(|((a, b), c)| (a, b, c)) else { return false };
         let scale = content.scale;
-        let left = shape.frame.x as f32 * scale + (sheet.column_offsets().get(column as usize).copied().unwrap_or(0) as f32 * scale).round();
+        let zoom = super::sheet_view::screen_zoom_for_scale(scale);
+        let left = shape.frame.x as f32 * scale + (sheet.zoomed_column_offsets(zoom).get(column as usize).copied().unwrap_or(0) as f32 * scale).round();
         let delta = self.cell_pane_delta(content, row, column);
         let cell_left = f32::from(content.slide_origin.x + self.workspace_scroll.offset().x + delta.x) + left;
         cell_left - self.cell_editor_clip(content, row, column).0 < 20.0
@@ -2044,14 +2107,16 @@ impl BaseEditor {
         }
         let (shape, sheet) = self.current_sheet()?;
         let range = self.selected_range()?;
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let zoom = super::sheet_view::screen_zoom_for_scale(scale);
+        let (xs, ys) = (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom));
+        let (default_col, default_row) = (sheet.zoomed_default_column(zoom), sheet.zoomed_default_row(zoom));
         let at_x = |offsets: &[i64], i: u32| {
             let len = offsets.len();
             if (i as usize) < len {
                 offsets[i as usize]
             } else {
                 let last = offsets.last().copied().unwrap_or(0);
-                last + (i as usize - (len - 1)) as i64 * sheet.default_column
+                last + (i as usize - (len - 1)) as i64 * default_col
             }
         };
         let at_y = |offsets: &[i64], i: u32| {
@@ -2060,7 +2125,7 @@ impl BaseEditor {
                 offsets[i as usize]
             } else {
                 let last = offsets.last().copied().unwrap_or(0);
-                last + (i as usize - (len - 1)) as i64 * sheet.default_row
+                last + (i as usize - (len - 1)) as i64 * default_row
             }
         };
         let x = |c: u32| shape.frame.x as f32 * scale + (at_x(&xs, c) as f32 * scale).round();
@@ -2119,7 +2184,10 @@ impl BaseEditor {
                 let (gx0, gx1, gy0, gy1) = (xl(col), xr(col), y(r), y(r + 1));
                 let style = sheet.cell(r, col).map(|c| sheet.styles[c.style as usize].clone()).unwrap_or_default();
                 let size = (style.font_size as f32 / 100.0 * ibis_doc_model::EMU_PER_POINT as f32 * scale).max(6.0);
-                let default_font_name = sheet.styles.first().and_then(|s| s.font.as_deref()).unwrap_or("游ゴシック"); // i18n-ok（既定のフォント名）
+                let wb_default_font = self.presentation().workbook.as_ref().and_then(|w| w.default_style.as_ref()).and_then(|s| s.font.as_deref());
+                let default_font_name = wb_default_font
+                    .or_else(|| sheet.styles.first().and_then(|s| s.font.as_deref()))
+                    .unwrap_or_else(|| ibis_formats::LocaleDefaults::for_locale(crate::shell::i18n::language().code()).xlsx_font);
                 let effective_font = style.font.as_deref().unwrap_or(default_font_name).to_string();
                 div()
                     .absolute()
@@ -2168,6 +2236,7 @@ impl BaseEditor {
                             cx.stop_propagation();
                             this.open_validation_list(e.position, window, cx);
                         }))
+                        // iconbtn-ok: in-cell data-validation dropdown trigger positioned at cell edge
                         .child(crate::shell::chrome::icon("arrow_drop_down", 18., rgb(0x333333).into())),
                 );
             }
@@ -2604,12 +2673,13 @@ impl BaseEditor {
             self.press_in_cell_text(adjusted, 1, false, cx);
             return;
         }
-        if event.click_count==1&&!event.modifiers.shift&&!event.modifiers.platform{
+        let adding = crate::shell::selection_handles::toggles_selection(event.modifiers);
+        if event.click_count==1&&!event.modifiers.shift&&!adding{
             if let Some((c,r))=self.link_cell_under(event.position){self.set_cell(c,r);if self.follow_cell_link(window,cx){return;}}
         }
-        // ⌘-click on a linked cell follows the link; elsewhere it adds a
+        // Ctrl+click (⌘ on a Mac) on a linked cell follows the link; elsewhere it adds a
         // range to those selected (Excel's Ctrl+クリック), or deselects if already selected.
-        if event.modifiers.platform && !event.modifiers.shift {
+        if adding && !event.modifiers.shift {
             let current = self.selected_ranges();
             let is_in_selection = current.iter().any(|r| {
                 (r.first_row..=r.last_row).contains(&row) && (r.first_column..=r.last_column).contains(&column)
@@ -2637,6 +2707,7 @@ impl BaseEditor {
                 return;
             }
             self.keep_with_selection(kept);
+            self.drag_pressed_at(event.position);
             let state = self.wb_mut();
             state.deselect_drag = None;
             state.cell_drag = true;
@@ -2652,6 +2723,7 @@ impl BaseEditor {
             self.set_cell(column, row);
         }
         // Dragging on from here selects a range.
+        self.drag_pressed_at(event.position);
         self.wb_mut().cell_drag = true;
         cx.notify();
     }
@@ -2717,20 +2789,21 @@ impl BaseEditor {
     pub fn frozen_split(&self, content: WorkspaceContent) -> Option<(Option<f32>, Option<f32>)> {
         let (shape, sheet) = self.current_sheet()?;
         let (columns, rows) = sheet.frozen.or_else(|| self.split_panes().map(|p| p.at))?;
+        let zoom = super::sheet_view::screen_zoom_for_scale(content.scale);
         let at = |offsets: std::sync::Arc<[i64]>, i: u32| offsets[(i as usize).min(offsets.len() - 1)];
         let (head_w, room_right) = crate::shell::sheet_metrics::row_header_room(sheet);
         let head_h = if sheet.headings { crate::shell::sheet_metrics::column_header_height(sheet) } else { 0.0 };
         let x = (columns > 0).then(|| {
             if sheet.right_to_left {
                 let window = self.workspace_bounds.map_or(f32::from(content.size.width), |b| f32::from(b.size.width));
-                let frozen = (at(sheet.column_offsets(), columns) as f32 * content.scale).round();
+                let frozen = (at(sheet.zoomed_column_offsets(zoom), columns) as f32 * content.scale).round();
                 (window - room_right - frozen).max(head_w)
             } else {
-                (f32::from(content.slide_origin.x) + (shape.frame.x + at(sheet.column_offsets(), columns)) as f32 * content.scale).max(head_w)
+                (f32::from(content.slide_origin.x) + (shape.frame.x + at(sheet.zoomed_column_offsets(zoom), columns)) as f32 * content.scale).max(head_w)
             }
         });
         let y = (rows > 0).then(|| {
-            (f32::from(content.slide_origin.y) + (shape.frame.y + at(sheet.row_offsets(), rows)) as f32 * content.scale)
+            (f32::from(content.slide_origin.y) + (shape.frame.y + at(sheet.zoomed_row_offsets(zoom), rows)) as f32 * content.scale)
                 .max(head_h)
         });
         (x.is_some() || y.is_some()).then_some((x, y))
@@ -2817,7 +2890,7 @@ impl BaseEditor {
         }
     }
 
-    /// The window position of a cell's centre (unfrozen part), for scripted clicks.
+    /// The window position of a cell's centre, for scripted clicks (a frozen one where the frozen panes show it).
     #[allow(dead_code)] // For the scenario tests.
     pub fn cell_center(&self, column: u32, row: u32) -> Option<Point<Pixels>> {
         if column >= MAX_SHEET_COLUMNS || row >= MAX_SHEET_ROWS {
@@ -2829,13 +2902,15 @@ impl BaseEditor {
         let layout = self.slide_layout()?;
         let main_lead = self.main_pane_lead();
         let (shape, sheet) = self.current_sheet()?;
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let zoom = super::sheet_view::screen_zoom_for_scale(layout.scale);
+        let (xs, ys) = (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom));
+        let (z_def_col, z_def_row) = (sheet.zoomed_default_column(zoom), sheet.zoomed_default_row(zoom));
         let at_x = |i: u32| {
             if (i as usize) < xs.len() {
                 xs[i as usize]
             } else {
                 let last = xs.last().copied().unwrap_or(0);
-                let def = sheet.default_column.max(1);
+                let def = z_def_col.max(1);
                 last + (i as usize - (xs.len().saturating_sub(1))) as i64 * def
             }
         };
@@ -2844,14 +2919,16 @@ impl BaseEditor {
                 ys[i as usize]
             } else {
                 let last = ys.last().copied().unwrap_or(0);
-                let def = sheet.default_row.max(1);
+                let def = z_def_row.max(1);
                 last + (i as usize - (ys.len().saturating_sub(1))) as i64 * def
             }
         };
         // (Where the cell is shown: a sheet that runs right to left is turned over, `SlideLayout::turned_x`.)
         let x = layout.turned_x(shape.frame.x + (at_x(column) + at_x(column + 1)) / 2);
         let y = shape.frame.y + (at_y(row) + at_y(row + 1)) / 2;
-        Some(point(layout.origin.x + main_lead.x + layout.to_px(x), layout.origin.y + main_lead.y + layout.to_px(y)))
+        // The frozen rows and columns do not scroll: their cells are where they are in the unscrolled sheet.
+        let back = self.frozen_cell_scroll(column, row);
+        Some(point(layout.origin.x - back.x + main_lead.x + layout.to_px(x), layout.origin.y - back.y + main_lead.y + layout.to_px(y)))
     }
 
     /// The box of the cell being typed into (window position) and its text's layout, as the next paint
@@ -2861,7 +2938,9 @@ impl BaseEditor {
         let Some(e) = self.cell_edit().cloned() else { return };
         let Some(layout) = self.slide_layout() else { return };
         let Some((shape, sheet)) = self.current_sheet() else { return };
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let zoom = super::sheet_view::screen_zoom_for_scale(layout.scale);
+        let (xs, ys) = (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom));
+        let (z_def_col, z_def_row) = (sheet.zoomed_default_column(zoom), sheet.zoomed_default_row(zoom));
         let at = |offsets: &[i64], i: u32, default: i64| {
             if (i as usize) < offsets.len() {
                 offsets[i as usize]
@@ -2870,8 +2949,8 @@ impl BaseEditor {
             }
         };
         let range = sheet.merge_at(e.row, e.column).unwrap_or(CellRange { first_row: e.row, first_column: e.column, last_row: e.row, last_column: e.column });
-        let (l, r) = (at(&xs, range.first_column, sheet.default_column), at(&xs, range.last_column + 1, sheet.default_column));
-        let (t, b) = (at(&ys, range.first_row, sheet.default_row), at(&ys, range.last_row + 1, sheet.default_row));
+        let (l, r) = (at(&xs, range.first_column, z_def_col), at(&xs, range.last_column + 1, z_def_col));
+        let (t, b) = (at(&ys, range.first_row, z_def_row), at(&ys, range.last_row + 1, z_def_row));
         let scale = f32::from(layout.to_px(1_000_000)) / 1_000_000.0;
         let px_per_point = ibis_doc_model::EMU_PER_POINT as f32 * scale;
         let delta = self.workspace_content().map_or(Point::default(), |c| self.cell_pane_delta(c, e.row, e.column));
@@ -2896,13 +2975,15 @@ impl BaseEditor {
         }
         let layout = self.slide_layout()?;
         let (shape, sheet) = self.current_sheet()?;
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let zoom = super::sheet_view::screen_zoom_for_scale(layout.scale);
+        let (xs, ys) = (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom));
+        let (z_def_col, z_def_row) = (sheet.zoomed_default_column(zoom), sheet.zoomed_default_row(zoom));
         let at_x = |i: u32| {
             if (i as usize) < xs.len() {
                 xs[i as usize]
             } else {
                 let last = xs.last().copied().unwrap_or(0);
-                let def = sheet.default_column.max(1);
+                let def = z_def_col.max(1);
                 last + (i as usize - (xs.len().saturating_sub(1))) as i64 * def
             }
         };
@@ -2911,13 +2992,23 @@ impl BaseEditor {
                 ys[i as usize]
             } else {
                 let last = ys.last().copied().unwrap_or(0);
-                let def = sheet.default_row.max(1);
+                let def = z_def_row.max(1);
                 last + (i as usize - (ys.len().saturating_sub(1))) as i64 * def
             }
         };
         let x = shape.frame.x + at_x(column + 1);
         let y = shape.frame.y + at_y(row + 1);
-        Some(point(layout.origin.x + layout.to_px(x), layout.origin.y + layout.to_px(y)))
+        // A frozen cell's corner is where the frozen panes show it, as its centre (`cell_center`).
+        let back = self.frozen_cell_scroll(column, row);
+        Some(point(layout.origin.x - back.x + layout.to_px(x), layout.origin.y - back.y + layout.to_px(y)))
+    }
+
+    /// How far the scrolling moved the content that a cell in `column`, `row` would follow if it were not frozen: the frozen rows and columns do not
+    /// scroll, so their cells are where they are in the unscrolled sheet (`cell_center`, `cell_corner`; #441).
+    fn frozen_cell_scroll(&self, column: u32, row: u32) -> Point<Pixels> {
+        let (frozen_columns, frozen_rows) = self.current_sheet().and_then(|(_, s)| s.frozen).unwrap_or((0, 0));
+        let scroll = self.workspace_scroll.offset();
+        point(if column < frozen_columns { scroll.x } else { px(0.) }, if row < frozen_rows { scroll.y } else { px(0.) })
     }
 
     /// The cell under a window position, if it is on the worksheet.
@@ -2961,7 +3052,8 @@ impl BaseEditor {
         let (layout, (shape, sheet)) = self.sheet_layout_at(position).zip(self.current_sheet())?;
         let p = layout.to_emu(position);
         let (x, y) = (p.x - shape.frame.x, p.y - shape.frame.y);
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let zoom = super::sheet_view::screen_zoom_for_scale(layout.scale);
+        let (xs, ys) = (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom));
         let threads = sheet.threads.iter().map(|t| (t.column, t.row, 6.0_f64));
         let notes = sheet.comments.iter().filter(|c| !sheet.threads.iter().any(|t| (t.column, t.row) == (c.column, c.row))).map(|c| (c.column, c.row, 4.5_f64));
         threads.chain(notes).find_map(|(column, row, points)| {
@@ -2976,7 +3068,7 @@ impl BaseEditor {
         let (layout, (shape, sheet)) = self.sheet_layout_at(position).zip(self.current_sheet())?;
         let p = layout.to_emu(position);
         // (`SlideLayout::to_emu` turns a right to left sheet's x back: `mirror_span`.)
-        sheet.cell_at(p.x - shape.frame.x, p.y - shape.frame.y)
+        sheet.cell_at_zoom(p.x - shape.frame.x, p.y - shape.frame.y, super::sheet_view::screen_zoom_for_scale(layout.scale))
     }
 
     /// Page break preview (Excel's 改ページ プレビュー): the cells outside
@@ -3118,12 +3210,18 @@ impl BaseEditor {
             let (l, t, r, b) = (to_px(l as i64), to_px(t as i64), to_px(r as i64), to_px(b as i64));
             frames.push(div().absolute().left(px(l)).top(px(t)).w(px(r - l)).h(px(b - t)).border_1().border_dashed().border_color(grey));
         }
+        let limited_box = crate::shell::settings_dialog::limited_grid()
+            .then(|| super::limited_grid::limit_px(sheet, scale, Some(self.grid_caps())))
+            .flatten();
         Some(
             div()
                 .absolute()
                 .top_0()
                 .left_0()
-                .size_full()
+                .map(|d| match limited_box {
+                    Some((lw, lh)) => d.w(px(fl + lw)).h(px(ft + lh)).overflow_hidden(),
+                    None => d.size_full(),
+                })
                 .children(shades.into_iter().flatten())
                 .children(numbers)
                 .children(lines)
@@ -3158,9 +3256,10 @@ impl BaseEditor {
                 (offsets.partition_point(|o| *o <= v).saturating_sub(1)).min(allocated.saturating_sub(1)) as u32
             }
         };
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let zoom = super::sheet_view::screen_zoom_for_scale(layout.scale);
+        let (xs, ys) = (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom));
         let (px_, py_) = (p.x - shape.frame.x, p.y - shape.frame.y);
-        let (default_column, default_row) = (sheet.default_column, sheet.default_row);
+        let (default_column, default_row) = (sheet.zoomed_default_column(zoom), sheet.zoomed_default_row(zoom));
         let (cap_columns, cap_rows) = self.grid_caps();
         let mut column = clamp(xs.clone(), px_, default_column, cap_columns);
         let mut row = clamp(ys.clone(), py_, default_row, cap_rows);
@@ -3273,7 +3372,7 @@ impl BaseEditor {
         if self.cell_edit().is_none()
             && self.sheet_state().is_some_and(|s| s.filter_panel.is_some() || s.panels.pivot_popup.is_some())
         {
-            window.focus_next(cx);
+            crate::shell::chrome::advance_tab_focus(false, window, cx);
             return;
         }
         // A note's box keeps its text (Esc or a click elsewhere leaves it).
@@ -3391,10 +3490,38 @@ impl BaseEditor {
         let (Some((_, sheet)), Some(range), Some((column, row))) = (self.current_sheet(), self.selected_range(), self.current_cell()) else {
             return;
         };
-        // The far edge in each direction: the side of the range the selected
-        // cell is not on.
-        let far_column = if column > range.first_column { range.first_column } else { range.last_column };
-        let far_row = if row > range.first_row { range.first_row } else { range.last_row };
+        // The far edge in each direction: the side of the range the selected cell is not on.
+        // Use the stored `cell_ends` direction so a single-column/row selection that intersects a
+        // merged cell extending left/up is not misclassified as extending backwards (K0266 T16).
+        let stored_end = self.sheet_state().and_then(|s| s.cell_ends.get(&self.current_slide).copied()).unwrap_or((column, row));
+        let far_column = match stored_end.0.cmp(&column) {
+            std::cmp::Ordering::Less => range.first_column,
+            std::cmp::Ordering::Greater => range.last_column,
+            std::cmp::Ordering::Equal => {
+                if dx < 0 {
+                    range.first_column
+                } else if dx > 0 {
+                    range.last_column
+                } else {
+                    stored_end.0
+                }
+            }
+        };
+        let far_row = match stored_end.1.cmp(&row) {
+            std::cmp::Ordering::Less => range.first_row,
+            std::cmp::Ordering::Greater => range.last_row,
+            std::cmp::Ordering::Equal => {
+                if dy < 0 {
+                    range.first_row
+                } else if dy > 0 {
+                    range.last_row
+                } else {
+                    stored_end.1
+                }
+            }
+        };
+        let prev_end = (far_column, far_row);
+        let (whole_rows, whole_cols) = self.selection_whole_axes(sheet, range);
         let step = |at: u32, d: i32, sizes: &[i64], limit: u32| -> u32 {
             if d == 0 {
                 return at;
@@ -3410,7 +3537,11 @@ impl BaseEditor {
             if (0..limit as i64).contains(&i) { i as u32 } else { at }
         };
         let (cap_columns, cap_rows) = self.grid_caps();
-        let end = (step(far_column, dx, &sheet.columns, cap_columns), step(far_row, dy, &sheet.rows, cap_rows));
+        // Whole-row selection already covers every column (sheet_extent), and whole-column selection
+        // already covers every row: extending further past that axis is a no-op (K0266 R6).
+        let next_col = if whole_rows && dx > 0 { far_column } else { step(far_column, dx, &sheet.columns, cap_columns) };
+        let next_row = if whole_cols && dy > 0 { far_row } else { step(far_row, dy, &sheet.rows, cap_rows) };
+        let end = (next_col, next_row);
         let was_kept = self.selected_ranges().len() > 1;
         if end == (column, row) {
             let slide = self.current_slide;
@@ -3420,7 +3551,7 @@ impl BaseEditor {
             self.wb_mut().cell_ends.insert(slide, end);
         }
         self.extra_ranges_follow(was_kept);
-        self.scroll_selection_end_into_view();
+        self.scroll_selection_end_into_view_for_extension(prev_end, end);
         cx.notify();
     }
 
@@ -3517,20 +3648,57 @@ impl BaseEditor {
         self.scroll_given_range_into_view(range, top_left);
     }
 
+    /// Whether `range` covers whole rows (all columns of `sheet_extent`) and/or whole columns (all rows of `sheet_extent`) (K0266).
+    pub(crate) fn selection_whole_axes(&self, sheet: &ibis_doc_model::Sheet, range: CellRange) -> (bool, bool) {
+        let (extent_columns, extent_rows) = self.sheet_extent(sheet);
+        let whole_rows = range.first_column == 0 && range.last_column.saturating_add(1) >= extent_columns;
+        let whole_cols = range.first_row == 0 && range.last_row.saturating_add(1) >= extent_rows;
+        (whole_rows, whole_cols)
+    }
+
     /// Scroll the workspace so the end of the selection that moves (the cell opposite the selected cell, which
     /// Shift+arrows, Shift+Ctrl+arrows, Shift+PageUp/Down, Shift+Home/End and a drag move) is in view, as Excel does.
     /// Following the whole selected range instead stops following when the range is wider than the view: the
     /// range's far edge is never reached by the scrolling, which keeps the range's start in view. Without an
     /// extended selection this is the selected cell.
     pub(crate) fn scroll_selection_end_into_view(&mut self) {
+        self.scroll_selection_end_into_view_axes(true, true);
+    }
+
+    /// Single entry point for scrolling after keyboard selection extensions (`Shift+arrow`, `Shift+PageUp/Down`,
+    /// `Ctrl+Shift+arrow`, K0266): skips scrolling when the moving end did not change, locks horizontal scroll
+    /// while whole rows are selected, and locks vertical scroll while whole columns are selected.
+    pub(crate) fn scroll_selection_end_into_view_for_extension(&mut self, prev_end: (u32, u32), new_end: (u32, u32)) {
+        if new_end == prev_end {
+            return;
+        }
+        let (whole_rows, whole_cols) = self
+            .current_sheet()
+            .zip(self.selected_range())
+            .map(|((_, sheet), range)| self.selection_whole_axes(sheet, range))
+            .unwrap_or((false, false));
+        self.scroll_selection_end_into_view_axes(!whole_rows, !whole_cols);
+    }
+
+    pub(crate) fn scroll_selection_end_into_view_axes(&mut self, scroll_x: bool, scroll_y: bool) {
+        if !scroll_x && !scroll_y {
+            return;
+        }
         let Some((column, row)) = self.sheet_state().and_then(|s| s.cell_ends.get(&self.current_slide).copied()).or_else(|| self.current_cell()) else { return };
         let Some((_, sheet)) = self.current_sheet() else { return };
         // The end cell may be in a merged range: all of it comes into view.
         let range = sheet.merge_at(row, column).unwrap_or(CellRange { first_row: row, last_row: row, first_column: column, last_column: column });
-        self.scroll_given_range_into_view(range, false);
+        self.scroll_given_range_into_view_axes(range, false, scroll_x, scroll_y);
     }
 
     pub(crate) fn scroll_given_range_into_view(&mut self, range: CellRange, top_left: bool) {
+        self.scroll_given_range_into_view_axes(range, top_left, true, true);
+    }
+
+    pub(crate) fn scroll_given_range_into_view_axes(&mut self, range: CellRange, top_left: bool, scroll_x: bool, scroll_y: bool) {
+        if !scroll_x && !scroll_y {
+            return;
+        }
         if self.page_layout_shown() {
             self.page_layout_scroll_into_view();
             return;
@@ -3541,15 +3709,16 @@ impl BaseEditor {
             return;
         };
         let scale = content.scale;
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let zoom = super::sheet_view::screen_zoom_for_scale(scale);
+        let (xs, ys) = (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom));
         let (frozen_columns, frozen_rows) = sheet.frozen.unwrap_or((0, 0));
         let (split_x, split_y) = self.frozen_split(content).unwrap_or((None, None));
         let split_panes = self.split_panes();
         // The room the row headers take at the left, and at the right (a right to left sheet's): the cells scroll between them.
         let (head_w, room_right) = crate::shell::sheet_metrics::row_header_room(sheet);
         let head_h = if sheet.headings { crate::shell::sheet_metrics::column_header_height(sheet) } else { 0.0 };
-        let default_column = sheet.default_column;
-        let default_row = sheet.default_row;
+        let default_column = sheet.zoomed_default_column(zoom);
+        let default_row = sheet.zoomed_default_row(zoom);
         let frame_x = shape.frame.x;
         let frame_y = shape.frame.y;
         let at_x = |offsets: &[i64], i: u32| {
@@ -3627,40 +3796,49 @@ impl BaseEditor {
                 (next_shift.min(0.0), next_shift.max(0.0))
             };
             if top_left {
-                panes.main_lead = Point::default();
-                if let Some(sx) = split_x {
-                    panes.shift.x = px(axis(-f32::from(panes.shift.x), (start_x, end_x), head_w, sx, content_w));
-                }
-                if let Some(sy) = split_y {
-                    panes.shift.y = px(axis(-f32::from(panes.shift.y), (start_y, end_y), head_h, sy, content_h));
-                }
-                let head_x = if range.last_column < panes.at.0 { head_w } else { split_x.unwrap_or(head_w) };
-                let head_y = if range.last_row < panes.at.1 { head_h } else { split_y.unwrap_or(head_h) };
-                ws_x = axis(-ws_x, (start_x, end_x), head_x, ws_w, content_w);
-                ws_y = axis(-ws_y, (start_y, end_y), head_y, ws_h, content_h);
-            } else {
-                if let Some(sx) = split_x {
-                    if !panes.active_pane.0 {
+                if scroll_x {
+                    panes.main_lead.x = px(0.0);
+                    if let Some(sx) = split_x {
                         panes.shift.x = px(axis(-f32::from(panes.shift.x), (start_x, end_x), head_w, sx, content_w));
-                    } else {
-                        let (wx, lx) = main_axis(ws_x + f32::from(panes.main_lead.x), (start_x, end_x), sx, head_w, ws_w, content_w);
-                        ws_x = wx;
-                        panes.main_lead.x = px(lx);
                     }
-                } else {
-                    ws_x = axis(-ws_x, (start_x, end_x), head_w, ws_w, content_w);
+                    let head_x = if range.last_column < panes.at.0 { head_w } else { split_x.unwrap_or(head_w) };
+                    ws_x = axis(-ws_x, (start_x, end_x), head_x, ws_w, content_w);
+                }
+                if scroll_y {
+                    panes.main_lead.y = px(0.0);
+                    if let Some(sy) = split_y {
+                        panes.shift.y = px(axis(-f32::from(panes.shift.y), (start_y, end_y), head_h, sy, content_h));
+                    }
+                    let head_y = if range.last_row < panes.at.1 { head_h } else { split_y.unwrap_or(head_h) };
+                    ws_y = axis(-ws_y, (start_y, end_y), head_y, ws_h, content_h);
+                }
+            } else {
+                if scroll_x {
+                    if let Some(sx) = split_x {
+                        if !panes.active_pane.0 {
+                            panes.shift.x = px(axis(-f32::from(panes.shift.x), (start_x, end_x), head_w, sx, content_w));
+                        } else {
+                            let (wx, lx) = main_axis(ws_x + f32::from(panes.main_lead.x), (start_x, end_x), sx, head_w, ws_w, content_w);
+                            ws_x = wx;
+                            panes.main_lead.x = px(lx);
+                        }
+                    } else {
+                        ws_x = axis(-ws_x, (start_x, end_x), head_w, ws_w, content_w);
+                    }
                 }
 
-                if let Some(sy) = split_y {
-                    if !panes.active_pane.1 {
-                        panes.shift.y = px(axis(-f32::from(panes.shift.y), (start_y, end_y), head_h, sy, content_h));
+                if scroll_y {
+                    if let Some(sy) = split_y {
+                        if !panes.active_pane.1 {
+                            panes.shift.y = px(axis(-f32::from(panes.shift.y), (start_y, end_y), head_h, sy, content_h));
+                        } else {
+                            let (wy, ly) = main_axis(ws_y + f32::from(panes.main_lead.y), (start_y, end_y), sy, head_h, ws_h, content_h);
+                            ws_y = wy;
+                            panes.main_lead.y = px(ly);
+                        }
                     } else {
-                        let (wy, ly) = main_axis(ws_y + f32::from(panes.main_lead.y), (start_y, end_y), sy, head_h, ws_h, content_h);
-                        ws_y = wy;
-                        panes.main_lead.y = px(ly);
+                        ws_y = axis(-ws_y, (start_y, end_y), head_h, ws_h, content_h);
                     }
-                } else {
-                    ws_y = axis(-ws_y, (start_y, end_y), head_h, ws_h, content_h);
                 }
             }
             let slide = self.current_slide;
@@ -3669,14 +3847,14 @@ impl BaseEditor {
             return;
         }
 
-        let x = if range.last_column < frozen_columns {
+        let x = if !scroll_x || range.last_column < frozen_columns {
             f32::from(offset.x)
         } else {
             // The cells scroll between the row headers and the frozen columns (at the left of the headers' side, and the right of a sheet that runs right to left).
             let (head, view) = if sheet.right_to_left { (head_w, split_x.unwrap_or(f32::from(ws.size.width) - room_right)) } else { (split_x.unwrap_or(head_w), f32::from(ws.size.width) - room_right) };
             axis(-f32::from(offset.x), (start_x, end_x), head, view, f32::from(content.size.width) - room_right)
         };
-        let y = if range.last_row < frozen_rows {
+        let y = if !scroll_y || range.last_row < frozen_rows {
             f32::from(offset.y)
         } else {
             let head = split_y.unwrap_or(head_h);
@@ -3750,12 +3928,14 @@ impl BaseEditor {
             return;
         }
         let scale = content.scale;
-        let xs = sheet.column_offsets();
+        let zoom = super::sheet_view::screen_zoom_for_scale(scale);
+        let xs = sheet.zoomed_column_offsets(zoom);
+        let z_def_col = sheet.zoomed_default_column(zoom);
         let col_x = if (first_column as usize) < xs.len() {
             xs[first_column as usize]
         } else {
             let last = xs.last().copied().unwrap_or(0);
-            last + (first_column as usize - xs.len().saturating_sub(1)) as i64 * sheet.default_column
+            last + (first_column as usize - xs.len().saturating_sub(1)) as i64 * z_def_col
         };
         let start = f32::from(content.slide_origin.x) + (shape.frame.x + col_x) as f32 * scale;
         let end = start + width_px;
@@ -3791,13 +3971,15 @@ impl BaseEditor {
     /// the row header's right edge when wider than the viewport).
     pub(crate) fn scroll_columns_horizontally_into_view(&self, first: u32, last: u32) {
         let (Some(content), Some((_, sheet))) = (self.workspace_content(), self.current_sheet()) else { return };
-        let xs = sheet.column_offsets();
+        let zoom = super::sheet_view::screen_zoom_for_scale(content.scale);
+        let xs = sheet.zoomed_column_offsets(zoom);
+        let z_def_col = sheet.zoomed_default_column(zoom);
         let at_x = |i: u32| {
             if (i as usize) < xs.len() {
                 xs[i as usize]
             } else {
                 let end = xs.last().copied().unwrap_or(0);
-                end + (i as usize - xs.len().saturating_sub(1)) as i64 * sheet.default_column
+                end + (i as usize - xs.len().saturating_sub(1)) as i64 * z_def_col
             }
         };
         let width_px = (at_x(last + 1) - at_x(first)).max(0) as f32 * content.scale;
@@ -4241,22 +4423,35 @@ impl BaseEditor {
             let (column, row) = sheet.merge_at(row, column).map_or((column, row), |m| (m.first_column, m.first_row));
             sheet.cell(row, column).is_some_and(|cell| !cell.text.is_empty())
         };
+        let (whole_rows, whole_cols) = self.selection_whole_axes(sheet, range);
         let to = match jump {
             Jump::Edge(dx, 0) => {
-                let at = match (extend, dx > 0) {
-                    (true, _) => from.0,
-                    (false, true) => merged.last_column,
-                    (false, false) => merged.first_column,
-                };
-                (data_edge(at, dx, &sheet.columns, |c| filled(c, from.1)), from.1)
+                if extend && whole_rows && dx > 0 {
+                    from
+                } else {
+                    let at = match (extend, dx > 0) {
+                        (true, _) => from.0,
+                        (false, true) => merged.last_column,
+                        (false, false) => merged.first_column,
+                    };
+                    // Whole-column selection probes data along the active row (row 0) rather than the bottom sheet edge (K0266).
+                    let probe_row = if extend && whole_cols { row } else { from.1 };
+                    (data_edge(at, dx, &sheet.columns, |c| filled(c, probe_row)), from.1)
+                }
             }
             Jump::Edge(_, dy) => {
-                let at = match (extend, dy > 0) {
-                    (true, _) => from.1,
-                    (false, true) => merged.last_row,
-                    (false, false) => merged.first_row,
-                };
-                (from.0, data_edge(at, dy, &sheet.rows, |r| filled(from.0, r)))
+                if extend && whole_cols && dy > 0 {
+                    from
+                } else {
+                    let at = match (extend, dy > 0) {
+                        (true, _) => from.1,
+                        (false, true) => merged.last_row,
+                        (false, false) => merged.first_row,
+                    };
+                    // Whole-row selection probes data along the active column (col 0) rather than the far-right sheet edge (K0266).
+                    let probe_col = if extend && whole_rows { column } else { from.0 };
+                    (from.0, data_edge(at, dy, &sheet.rows, |r| filled(probe_col, r)))
+                }
             }
             Jump::RowStart => (0, from.1),
             Jump::First => {
@@ -4279,11 +4474,12 @@ impl BaseEditor {
                 self.wb_mut().cell_ends.insert(slide, to);
             }
             self.extra_ranges_follow(was_kept);
+            self.scroll_selection_end_into_view_for_extension(from, to);
         } else {
             self.set_selection(Vec::new());
             self.set_cell(to.0, to.1);
+            self.scroll_selection_end_into_view();
         }
-        self.scroll_selection_end_into_view();
         cx.notify();
     }
 
@@ -4356,7 +4552,9 @@ impl BaseEditor {
     fn sync_name_box(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let text = self.name_box_text();
         let typing = self.wb().jump.name_box.read(cx).focus_handle(cx).is_focused(window);
-        if !typing && text != self.wb().jump.name_box_shown {
+        let differs = text != self.wb().jump.name_box_shown || self.wb().jump.name_box.read(cx).value().as_ref() != text;
+        // blur-sync-ok: Excel name box intentionally reverts on blur without committing a jump (#406 B5)
+        if !typing && differs {
             self.wb().jump.name_box.update(cx, |input, cx| input.set_value(text.clone(), window, cx));
             self.wb_mut().jump.name_box_shown = text;
         }
@@ -5002,17 +5200,22 @@ fn cached_sheet_headers(
         {
             return v.clone();
         }
+        let zoom = super::sheet_view::screen_zoom_for_scale(scale);
+        let z_cols = sheet.zoomed_column_offsets(zoom);
+        let z_rows = sheet.zoomed_row_offsets(zoom);
+        let z_def_col = sheet.zoomed_default_column(zoom);
+        let z_def_row = sheet.zoomed_default_row(zoom);
         let to_px = |origin: f32, at: i64, offset: i64| origin + ((at + offset) as f32 * scale).round();
-        let mut xs: Vec<f32> = sheet.column_offsets().iter().map(|&o| to_px(origin_x, frame_x, o)).collect();
-        let mut ys: Vec<f32> = sheet.row_offsets().iter().map(|&o| to_px(origin_y, frame_y, o)).collect();
+        let mut xs: Vec<f32> = z_cols.iter().map(|&o| to_px(origin_x, frame_x, o)).collect();
+        let mut ys: Vec<f32> = z_rows.iter().map(|&o| to_px(origin_y, frame_y, o)).collect();
         let target_right_px = to_px(origin_x, frame_x, 0) + view_w + 2000.0;
         let target_bottom_px = to_px(origin_y, frame_y, 0) + view_h + 2000.0;
-        let last_column_emu: i64 = sheet.columns.iter().sum();
-        let last_row_emu: i64 = sheet.rows.iter().sum();
+        let last_column_emu: i64 = *z_cols.last().unwrap_or(&0);
+        let last_row_emu: i64 = *z_rows.last().unwrap_or(&0);
         let mut cur_x = *xs.last().unwrap_or(&0.0);
         let mut col_count = sheet.columns.len();
         while cur_x < target_right_px && col_count < col_cap {
-            let extra = (col_count + 1 - sheet.columns.len()) as i64 * sheet.default_column;
+            let extra = (col_count + 1 - sheet.columns.len()) as i64 * z_def_col;
             cur_x = to_px(origin_x, frame_x, last_column_emu + extra);
             xs.push(cur_x);
             col_count += 1;
@@ -5020,7 +5223,7 @@ fn cached_sheet_headers(
         let mut cur_y = *ys.last().unwrap_or(&0.0);
         let mut row_count = sheet.rows.len();
         while cur_y < target_bottom_px && row_count < row_cap {
-            let extra = (row_count + 1 - sheet.rows.len()) as i64 * sheet.default_row;
+            let extra = (row_count + 1 - sheet.rows.len()) as i64 * z_def_row;
             cur_y = to_px(origin_y, frame_y, last_row_emu + extra);
             ys.push(cur_y);
             row_count += 1;

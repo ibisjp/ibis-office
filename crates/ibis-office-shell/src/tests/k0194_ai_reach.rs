@@ -295,6 +295,15 @@ fn g3_attach_button() {
 
 /// H1: a .docx and a PDF open in other windows of the same process: `app_list_window_documents` lists them, and the AI reads each by its `document_id` (`docx_get_text`, `app_get_pdf_text`).
 fn h1_other_windows() {
+    // K0214 D43 / Q25: this scenario verifies separate windows opened via `open_path_or_raise`.
+    struct ModeGuard(crate::settings::MultipleFilesMode);
+    impl Drop for ModeGuard {
+        fn drop(&mut self) {
+            crate::settings::set_multiple_files_mode(self.0);
+        }
+    }
+    let _mode = ModeGuard(crate::settings::multiple_files_mode());
+    crate::settings::set_multiple_files_mode(crate::settings::MultipleFilesMode::Window);
     let _probe = buttons::Probe::new();
     let dir = sandbox("shell::k0194_h1");
     let root = crate::scenario::repo_root();
@@ -491,6 +500,15 @@ fn i3_ten_asks() {
 
 /// I4: a spreadsheet window and a document window send in turn: the system words of each send name the tools of its own screen only (the guide is the target's, not a variable the other window set last).
 fn i4_two_windows() {
+    // K0214 D43 / Q25: this scenario verifies two separate windows sending alternately.
+    struct ModeGuard(crate::settings::MultipleFilesMode);
+    impl Drop for ModeGuard {
+        fn drop(&mut self) {
+            crate::settings::set_multiple_files_mode(self.0);
+        }
+    }
+    let _mode = ModeGuard(crate::settings::multiple_files_mode());
+    crate::settings::set_multiple_files_mode(crate::settings::MultipleFilesMode::Window);
     let fake = fake_seeing(Arc::new(|_, _, _| None));
     let dir = sandbox("shell::k0194_i4");
     let mut s = open_with(&fake, &dir.join("doc/xlsx-sales.xlsx"));
@@ -519,7 +537,18 @@ fn i4_two_windows() {
         let words = messages.iter().rev().find(|m| m["role"] == "user").and_then(|m| m["content"].as_str()).unwrap_or("");
         let (own, other) = if words.starts_with("xlsx") { ("xlsx_", "docx_") } else { ("docx_", "xlsx_") };
         let system = messages[0]["content"].as_str().unwrap_or("");
-        assert!(system.contains(own) && !system.contains(other), "the system words of a send from the {own} window name its own tools only: {}", system.chars().take(400).collect::<String>());
-        assert!(!v["tools"].to_string().contains(other), "and so do the tools it was told");
+        let tool_names: Vec<&str> = v["tools"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|t| t.pointer("/function/name").and_then(Value::as_str))
+            .collect();
+        // K0263: each window declares its own screen's tools directly in `tools` (and NOT the other screen's),
+        // while `system` guide lists only other screens' categories without duplicating own screen's tools.
+        assert!(
+            tool_names.iter().any(|n| n.starts_with(own)) && !tool_names.iter().any(|n| n.starts_with(other)),
+            "the tools declared from the {own} window are its own screen's only: {tool_names:?}"
+        );
+        assert!(!system.contains(own), "the system guide does not duplicate own screen's declared tools: {}", system.chars().take(400).collect::<String>());
     }
 }

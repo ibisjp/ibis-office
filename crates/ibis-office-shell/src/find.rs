@@ -153,10 +153,6 @@ impl BaseEditor {
                 query.update(cx, |q, cx| q.set_value("", window, cx));
                 self.last_find_query.clear();
             }
-            FindEscape::Close => {
-                self.sidebar_open = false;
-                self.focus_handle.focus(window, cx);
-            }
             _ => self.focus_handle.focus(window, cx),
         }
         cx.notify();
@@ -210,7 +206,7 @@ impl BaseEditor {
             fields.match_case = true;
             if self.uses_shape_edit() { self.shape_edit.find = Some(FindState { fields, current: None }); }
         }
-        self.sidebar_open = true;
+        self.promote_right_pane("pptx_find_panel");
         if let Some(query) = self.shape_edit.find.as_ref().map(|f| f.query.clone()) {
             if let Some(text) = prefill {
                 query.update(cx, |q, cx| q.set_value(text.clone(), window, cx));
@@ -435,12 +431,14 @@ impl BaseEditor {
             .child(crate::chrome::text_field(&query).full_width().select_on_focus())
             .child(crate::chrome::checkbox_row("", vec![(crate::chrome::checkbox_button("pptx-find-case", crate::i18n::text("_shell.match-case"), match_case, false, cx.listener(|e, _, _, cx| e.toggle_pptx_find_option(true, cx)))).into_any_element(), (crate::chrome::checkbox_button("pptx-find-word", crate::i18n::text("pptx.chrome.find-whole-words-only"), whole_word, false, cx.listener(|e, _, _, cx| e.toggle_pptx_find_option(false, cx)))).into_any_element()]))
             .when(replace_mode, |d| d.child(crate::chrome::text_field(&text).full_width().select_on_focus()))
-            .child(h_flex().gap_1().flex_wrap()
-                .child(crate::chrome::find_nav_button("pptx-find-previous", crate::chrome::FindNav::Previous).on_click(cx.listener(|e, _, w, cx| e.pptx_find_next(false, w, cx))))
-                .child(crate::chrome::find_nav_button("pptx-find-next", crate::chrome::FindNav::Next).on_click(cx.listener(|e, _, w, cx| e.pptx_find_next(true, w, cx))))
-                .when(replace_mode, |d| d
-                    .child(crate::chrome::action_button("pptx-replace-one").small().label(crate::i18n::text("_shell.replace")).on_click(cx.listener(|e, _, w, cx| e.pptx_replace(false, w, cx))))
-                    .child(crate::chrome::action_button("pptx-replace-all").small().label(crate::i18n::text("_shell.replace-all")).on_click(cx.listener(|e, _, w, cx| e.pptx_replace(true, w, cx))))))
+            .child(crate::chrome::keep_field_focus(
+                h_flex().gap_1().flex_wrap()
+                    .child(crate::chrome::find_nav_button("pptx-find-previous", crate::chrome::FindNav::Previous).on_click(cx.listener(|e, _, w, cx| e.pptx_find_next(false, w, cx))))
+                    .child(crate::chrome::find_nav_button("pptx-find-next", crate::chrome::FindNav::Next).on_click(cx.listener(|e, _, w, cx| e.pptx_find_next(true, w, cx))))
+                    .when(replace_mode, |d| d
+                        .child(crate::chrome::action_button("pptx-replace-one").small().label(crate::i18n::text("_shell.replace")).on_click(cx.listener(|e, _, w, cx| e.pptx_replace(false, w, cx))))
+                        .child(crate::chrome::action_button("pptx-replace-all").small().label(crate::i18n::text("_shell.replace-all")).on_click(cx.listener(|e, _, w, cx| e.pptx_replace(true, w, cx))))),
+            ))
             .child(div().text_sm().child(status))
             .children((!hits.is_empty()).then_some(match_list));
         // The keys of the presentation's find also work with the focus in the panel's fields.

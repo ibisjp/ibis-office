@@ -20,7 +20,7 @@ pub fn length_text(emu: i64, unit: RulerUnit) -> String {
     let places = usize::from(length_decimals(unit));
     let scale = 10f64.powi(i32::from(length_decimals(unit)));
     let text = format!("{:.*}", places, (emu as f64 / f64::from(unit.emu_per_unit()) * scale).round() / scale);
-    if text.contains('.') { text.trim_end_matches('0').trim_end_matches('.').to_string() } else { text }
+    number_text(if text.contains('.') { text.trim_end_matches('0').trim_end_matches('.').to_string() } else { text })
 }
 
 /// The spinner of a length in `unit`: a step of one in the last decimal shown (0.01 cm is too fine to step by, so: 0.1 cm, 1 mm, 0.1 in, 1 pt,
@@ -61,4 +61,40 @@ pub fn length_field(
         }
     })
     .unit(unit.abbreviation())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{length_text, RulerUnit};
+    use crate::chrome::TypedNumber as _;
+    use ibis_calc::region::{with_region, Region};
+
+    /// T04 (#454): a length shows the region's separator in all the units, the text of a length means the length, and 2,5 is 2.5 of the unit.
+    #[test]
+    fn issue454_length_text_and_commit_follow_region() {
+        let units = [
+            (RulerUnit::Centimeters, "1.78"),
+            (RulerUnit::Millimeters, "17.8"),
+            (RulerUnit::Inches, "0.7"),
+            (RulerUnit::Points, "50.4"),
+            (RulerUnit::Picas, "4.2"),
+        ];
+        for (region, comma) in [("de-DE", true), ("en-US", false)] {
+            with_region(Region::named(region).unwrap(), || {
+                for (unit, text) in units {
+                    // 0.7 in
+                    let shown = if comma { text.replace('.', ",") } else { text.to_owned() };
+                    assert_eq!(length_text(640_080, unit), shown, "{region} {unit:?}");
+                    for typed in if comma { &["2,5", "2.5"][..] } else { &["2.5"] } {
+                        let emu = (f64::from(typed.parse_typed::<f32>().unwrap()) * f64::from(unit.emu_per_unit())).round() as i64;
+                        assert_eq!(emu, (2.5 * f64::from(unit.emu_per_unit())).round() as i64, "{region} {unit:?} {typed}");
+                        assert_eq!(length_text(emu, unit), if comma { "2,5" } else { "2.5" });
+                    }
+                    // The number the field shows, read back, shows the same: `length_field` writes nothing then (0.7 in stays 0.7 in).
+                    let back = (f64::from(shown.parse_typed::<f32>().unwrap()) * f64::from(unit.emu_per_unit())).round() as i64;
+                    assert_eq!(length_text(back, unit), shown, "{region} {unit:?}");
+                }
+            });
+        }
+    }
 }

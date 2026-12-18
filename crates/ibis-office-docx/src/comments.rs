@@ -66,6 +66,7 @@ impl DocxComments {
 
 impl CommentFormat for DocxComments {
     type Anchor = (FlowPos, FlowPos);
+    const PANEL_KEY: &'static str = "comments_panel";
 
     fn state(editor: &BaseEditor) -> Option<&CommentState> { editor.doc_state()?.comments.as_ref() }
     fn state_mut(editor: &mut BaseEditor) -> Option<&mut CommentState> { editor.doc_state_mut()?.comments.as_mut() }

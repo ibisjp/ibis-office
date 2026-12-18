@@ -75,6 +75,7 @@ fn titles(s: &mut Scenario) -> Vec<String> {
 
 /// The three windows (the first is the scenario's), the one `last` in front, in the order of the files.
 fn three_windows() -> (Scenario, Vec<AnyWindowHandle>) {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open(FILES[0]);
     s.size(1200., 800.);
     for file in &FILES[1..] {
@@ -182,6 +183,7 @@ fn t5_titles() {
 
 /// T6: two windows of one file name are two entries (nothing merges them), and choosing the top one raises that window (the first), not the one that is in front.
 fn t6_same_name() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open(FILES[0]);
     s.size(1200., 800.);
     let path = crate::shell::scenario::fixture(FILES[0]);

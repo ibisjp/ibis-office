@@ -1722,6 +1722,7 @@ xlsx.solver.goal-value	Значению
 xlsx.solver.variables	Изменяя ячейки переменных
 xlsx.solver.constraints	При соблюдении ограничений
 xlsx.solver.cell-reference	Ссылка на ячейку
+xlsx.solver.relation	Отношение
 xlsx.solver.constraint-value	Ограничение (число или ячейка)
 xlsx.solver.add	Добавить
 xlsx.solver.change	Изменить
@@ -2481,6 +2482,7 @@ _xlsx.col-headers-enabled	Заголовки столбцов включены
 _xlsx.col-headers-disabled	Заголовки столбцов выключены
 _xlsx.pivot-style-applied	Применен стиль сводной таблицы «{style}»
 _xlsx.cannot-use-on-multiple-selections	Эту команду нельзя использовать для нескольких выделений
+xlsx.selection.overlapping	Эту команду нельзя использовать для перекрывающихся выделений
 xlsx.match-entire-cell	Сравнивать все содержимое ячейки
 xlsx.find-all	Найти все
 _xlsx.find-matches-count#one	Найдено ячеек: {n}
@@ -3261,11 +3263,11 @@ xlsx.verifiable-credential.import-unverified	Импортировать даже
 xlsx.verifiable-credential.imported	Импортировано на лист.
 xlsx.verifiable-credential.failure.no-issuer-key	Нет открытого ключа издателя, подпись не проверялась.
 xlsx.verifiable-credential.failure.issuer-signature	Подпись издателя не совпадает.
-xlsx.verifiable-credential.failure.hash-algorithm	Алгоритм хеширования (_sd_alg) не поддерживается.
+xlsx.verifiable-credential.failure.hash-algorithm	Алгоритм хеширования не поддерживается.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	Раскрытие не упоминается в подписанном содержимом.
 xlsx.verifiable-credential.failure.repeated-disclosure	Раскрытие встречается дважды.
-xlsx.verifiable-credential.failure.expired	Срок действия истёк (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Ещё не действует (nbf).
+xlsx.verifiable-credential.failure.expired	Срок действия истёк.
+xlsx.verifiable-credential.failure.not-yet-valid	Ещё не действует.
 xlsx.verifiable-credential.failure.key-binding-missing	Нет подписи владельца (Key Binding JWT).
 xlsx.verifiable-credential.failure.key-binding-form	Подпись владельца (Key Binding JWT) имеет неверный формат.
 xlsx.verifiable-credential.failure.key-binding-signature	Подпись владельца (Key Binding JWT) не совпадает с ключом в cnf.
@@ -3273,6 +3275,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	Подпись владел�
 xlsx.verifiable-credential.failure.audience	Получатель (aud) не совпадает.
 xlsx.verifiable-credential.failure.nonce	Nonce не совпадает.
 xlsx.verifiable-credential.failure.digests	Хеши элементов mdoc не совпадают.
+xlsx.verifiable-credential.failure.validity-form	Не удаётся прочитать срок действия.
+xlsx.verifiable-credential.failure.document-type	Тип документа (docType) не совпадает с подписанным.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Утверждение (PID)
 xlsx.verifiable-credential.template.header-element	Элемент (ISO 18013-5)
@@ -3305,3 +3309,10 @@ xlsx.verifiable-credential.template.sample-authority	Комиссия общес
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Введите для полей число не меньше 0.
 xlsx.cell.calculating	Вычисление…
+xlsx.verifiable-credential.delete-key-confirm	Удалить этот ключ? Это действие нельзя отменить.
+xlsx.verifiable-credential.claims-truncated	Показано {shown} из {total} утверждений (остальные на листе/в запросе).
+xlsx.ods-unkept.sparklines	спарклайны
+xlsx.ods-unkept.pivot-tables	сводные таблицы
+xlsx.xls-unkept.cells-out-of-range	ячейки за пределами 65 536 строк или 256 столбцов
+xlsx.xls-unkept.sparklines	спарклайны
+xlsx.xls-unkept.tables	таблицы

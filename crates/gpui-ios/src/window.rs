@@ -154,6 +154,18 @@ impl IosWindowInner {
         self.request_frame();
     }
 
+    pub fn notify_appearance_changed(&self) {
+        let mut cb = self.callbacks.borrow_mut().appearance_changed.take();
+        if let Some(ref mut callback) = cb {
+            callback();
+        }
+        let mut slot = self.callbacks.borrow_mut();
+        if slot.appearance_changed.is_none() {
+            slot.appearance_changed = cb;
+        }
+        self.request_frame();
+    }
+
     pub fn request_frame(&self) {
         *self.frame_requested.lock() = true;
         bridge::wake_main();
@@ -262,7 +274,7 @@ impl PlatformWindow for IosWindow {
     }
 
     fn appearance(&self) -> WindowAppearance {
-        WindowAppearance::Light
+        crate::appearance::current()
     }
 
     fn display(&self) -> Option<Rc<dyn PlatformDisplay>> {

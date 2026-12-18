@@ -12,7 +12,7 @@ use roxmltree::Node;
 
 use crate::reader::{blip_target, drawable, drawing_child, fill_element, unqualified_attribute};
 use crate::theme::{Colors, effect_style, fill_style, line_style};
-use crate::xml::{attr, attr_i64, child, elements};
+use crate::xml::{attr, child, drawing_i64, drawing_whole, elements};
 
 struct PresetShadowDefaults {
     blur: i64,
@@ -93,27 +93,27 @@ pub(crate) fn effects(colors: &Colors, effect_lst: Option<Node>, ref_color: Opti
         };
         Some(ibis_doc_model::Shadow {
             color: colors.in_parent(s, ref_color)?,
-            blur: attr_i64(s, "blurRad").unwrap_or(defaults.blur),
-            distance: attr_i64(s, "dist").unwrap_or(defaults.dist),
-            direction: attr_i64(s, "dir").unwrap_or(defaults.dir as i64) as i32,
-            sx: attr_i64(s, "sx").map(|v| v as i32).unwrap_or(defaults.sx),
-            sy: attr_i64(s, "sy").map(|v| v as i32).unwrap_or(defaults.sy),
-            kx: attr_i64(s, "kx").map(|v| v as i32).unwrap_or(defaults.kx),
-            ky: attr_i64(s, "ky").map(|v| v as i32).unwrap_or(defaults.ky),
+            blur: drawing_i64(s, "blurRad").unwrap_or(defaults.blur),
+            distance: drawing_i64(s, "dist").unwrap_or(defaults.dist),
+            direction: drawing_i64(s, "dir").unwrap_or(defaults.dir as i64) as i32,
+            sx: drawing_i64(s, "sx").map(|v| v as i32).unwrap_or(defaults.sx),
+            sy: drawing_i64(s, "sy").map(|v| v as i32).unwrap_or(defaults.sy),
+            kx: drawing_i64(s, "kx").map(|v| v as i32).unwrap_or(defaults.kx),
+            ky: drawing_i64(s, "ky").map(|v| v as i32).unwrap_or(defaults.ky),
             align: attr(s, "algn").map(TileAlign::parse).unwrap_or(defaults.align),
             rot_with_shape: attr(s, "rotWithShape").map(|v| v != "0").unwrap_or(true),
         })
     });
     let glow = drawing_child(list, "glow").and_then(|g| {
-        let radius = attr_i64(g, "rad").unwrap_or(0);
+        let radius = drawing_i64(g, "rad").unwrap_or(0);
         (radius > 0).then(|| colors.in_parent(g, ref_color).map(|c| (c, radius))).flatten()
     });
     let inner_shadow = drawing_child(list, "innerShdw").and_then(|s| {
         Some(ibis_doc_model::Shadow {
             color: colors.in_parent(s, ref_color)?,
-            blur: attr_i64(s, "blurRad").unwrap_or(0),
-            distance: attr_i64(s, "dist").unwrap_or(0),
-            direction: attr_i64(s, "dir").unwrap_or(0) as i32,
+            blur: drawing_i64(s, "blurRad").unwrap_or(0),
+            distance: drawing_i64(s, "dist").unwrap_or(0),
+            direction: drawing_i64(s, "dir").unwrap_or(0) as i32,
             sx: 100_000,
             sy: 100_000,
             kx: 0,
@@ -122,21 +122,21 @@ pub(crate) fn effects(colors: &Colors, effect_lst: Option<Node>, ref_color: Opti
             rot_with_shape: true,
         })
     });
-    let soft_edge = drawing_child(list, "softEdge").and_then(|e| attr_i64(e, "rad")).filter(|&r| r > 0);
+    let soft_edge = drawing_child(list, "softEdge").and_then(|e| drawing_i64(e, "rad")).filter(|&r| r > 0);
     // Defaults: ECMA-376 Part 4 第 5 版 dml-main.xsd の CT_ReflectionEffect.
     let reflection = drawing_child(list, "reflection").map(|e| ibis_doc_model::Reflection {
-        blur: attr_i64(e, "blurRad").unwrap_or(0),
-        start_alpha: attr_i64(e, "stA").unwrap_or(100_000) as i32,
-        end_alpha: attr_i64(e, "endA").unwrap_or(0) as i32,
-        start_pos: attr_i64(e, "stPos").unwrap_or(0) as i32,
-        end_pos: attr_i64(e, "endPos").unwrap_or(100_000) as i32,
-        distance: attr_i64(e, "dist").unwrap_or(0),
-        direction: attr_i64(e, "dir").unwrap_or(0) as i32,
-        fade_direction: attr_i64(e, "fadeDir").unwrap_or(5_400_000) as i32,
-        sx: attr_i64(e, "sx").unwrap_or(100_000) as i32,
-        sy: attr_i64(e, "sy").unwrap_or(100_000) as i32,
-        kx: attr_i64(e, "kx").unwrap_or(0) as i32,
-        ky: attr_i64(e, "ky").unwrap_or(0) as i32,
+        blur: drawing_i64(e, "blurRad").unwrap_or(0),
+        start_alpha: drawing_i64(e, "stA").unwrap_or(100_000) as i32,
+        end_alpha: drawing_i64(e, "endA").unwrap_or(0) as i32,
+        start_pos: drawing_i64(e, "stPos").unwrap_or(0) as i32,
+        end_pos: drawing_i64(e, "endPos").unwrap_or(100_000) as i32,
+        distance: drawing_i64(e, "dist").unwrap_or(0),
+        direction: drawing_i64(e, "dir").unwrap_or(0) as i32,
+        fade_direction: drawing_i64(e, "fadeDir").unwrap_or(5_400_000) as i32,
+        sx: drawing_i64(e, "sx").unwrap_or(100_000) as i32,
+        sy: drawing_i64(e, "sy").unwrap_or(100_000) as i32,
+        kx: drawing_i64(e, "kx").unwrap_or(0) as i32,
+        ky: drawing_i64(e, "ky").unwrap_or(0) as i32,
         align: attr(e, "algn").map(TileAlign::parse).unwrap_or(TileAlign::Bottom),
         rot_with_shape: attr(e, "rotWithShape").is_none_or(|v| v != "0" && v != "false"),
     });
@@ -146,10 +146,10 @@ pub(crate) fn effects(colors: &Colors, effect_lst: Option<Node>, ref_color: Opti
 pub(crate) fn parse_grad_fill(colors: &crate::theme::Colors, node: Node, placeholder: Option<Color>) -> Option<Fill> {
 let mut stops: Vec<GradientStop> = drawing_child(node, "gsLst")
     .into_iter()
-    .flat_map(|l| elements(l).filter(|n| n.has_tag_name(("http://schemas.openxmlformats.org/drawingml/2006/main", "gs"))))
+    .flat_map(|l| elements(l).filter(|n| crate::package::is_drawing_ns(n.tag_name().namespace()) && n.tag_name().name() == "gs"))
     .filter_map(|gs| {
         let color = colors.in_parent(gs, placeholder)?;
-        Some(GradientStop { position: unqualified_attribute(gs, "pos").and_then(|v|v.trim().parse::<i64>().ok()).unwrap_or(0).clamp(0, 100_000) as u32, color })
+        Some(GradientStop { position: unqualified_attribute(gs, "pos").and_then(drawing_whole).unwrap_or(0).clamp(0, 100_000) as u32, color })
     })
     .collect();
 stops.sort_by_key(|s| s.position);
@@ -168,17 +168,17 @@ if let Some(path) = drawing_child(node, "path") {
             });
         }
     }
-    let focus = ["l", "t", "r", "b"].map(|k| rect.and_then(|r| unqualified_attribute(r, k)).and_then(|v|v.trim().parse::<i64>().ok()).unwrap_or(0) as i32);
+    let focus = ["l", "t", "r", "b"].map(|k| rect.and_then(|r| unqualified_attribute(r, k)).and_then(drawing_whole).unwrap_or(0) as i32);
     return Some(Fill::Path { path: kind, focus, stops });
 }
 let lin = drawing_child(node, "lin");
-let angle = lin.and_then(|l| unqualified_attribute(l, "ang")).and_then(|v|v.trim().parse::<i64>().ok()).unwrap_or(5_400_000) as i32;
+let angle = lin.and_then(|l| unqualified_attribute(l, "ang")).and_then(drawing_whole).unwrap_or(5_400_000) as i32;
 let scaled = lin.and_then(|l| unqualified_attribute(l, "scaled")).map_or(false, |v| v == "1" || v == "true");
 let flip = ibis_doc_model::TileFlip::parse(unqualified_attribute(node, "flip").unwrap_or("none"));
 if let Some(tr) = drawing_child(node, "tileRect") {
     let tile = ["l", "t", "r", "b"].map(|k| {
         unqualified_attribute(tr, k)
-            .and_then(|v| v.trim().parse::<i64>().ok())
+            .and_then(drawing_whole)
             .unwrap_or(0) as i32
     });
     return Some(Fill::TileLinear { angle, scaled, stops, tile, flip });
@@ -211,34 +211,34 @@ pub(crate) fn fill(colors: &Colors, node: Node, placeholder: Option<Color>, grou
             let mut blip = ibis_doc_model::BlipFill::new(media);
             blip.rot_with_shape = unqualified_attribute(node, "rotWithShape").is_none_or(|v| v != "0" && v != "false");
             if let Some(r) = child(node, "srcRect") {
-                let v = |name| attr_i64(r, name).unwrap_or(0) as i32;
+                let v = |name| drawing_i64(r, name).unwrap_or(0) as i32;
                 blip.crop = ibis_doc_model::Crop { left: v("l"), top: v("t"), right: v("r"), bottom: v("b") };
             }
-            blip.fill_rect = child(node, "stretch").and_then(|s| child(s, "fillRect")).map(|r| ["l", "t", "r", "b"].map(|k| attr_i64(r, k).unwrap_or(0) as i32)).filter(|r| *r != [0, 0, 0, 0]);
+            blip.fill_rect = child(node, "stretch").and_then(|s| child(s, "fillRect")).map(|r| ["l", "t", "r", "b"].map(|k| drawing_i64(r, k).unwrap_or(0) as i32)).filter(|r| *r != [0, 0, 0, 0]);
             if let Some(b) = child(node, "blip") {
                 blip.duotone = drawing_child(b, "duotone").and_then(|d| {
                     let colors: Vec<_> = elements(d).filter_map(|c| colors.resolve(c, placeholder)).collect();
                     Some((colors.first()?.rgb, colors.get(1)?.rgb))
                 });
                 blip.luminance = drawing_child(b, "lum").and_then(|l| {
-                    let bright = attr_i64(l, "bright").unwrap_or(0).clamp(-100_000, 100_000) as i32;
-                    let contrast = attr_i64(l, "contrast").unwrap_or(0).clamp(-100_000, 100_000) as i32;
+                    let bright = drawing_i64(l, "bright").unwrap_or(0).clamp(-100_000, 100_000) as i32;
+                    let contrast = drawing_i64(l, "contrast").unwrap_or(0).clamp(-100_000, 100_000) as i32;
                     (bright != 0 || contrast != 0).then_some((bright, contrast))
                 });
                 blip.effects.grayscale = drawing_child(b, "grayscl").is_some();
-                blip.effects.bilevel = drawing_child(b, "biLevel").map(|l| attr_i64(l, "thresh").unwrap_or(50_000).clamp(0, 100_000) as i32);
+                blip.effects.bilevel = drawing_child(b, "biLevel").map(|l| drawing_i64(l, "thresh").unwrap_or(50_000).clamp(0, 100_000) as i32);
                 blip.effects.opacity = drawing_child(b, "alphaModFix")
-                    .map(|a| attr_i64(a, "amt").unwrap_or(100_000))
-                    .or_else(|| drawing_child(b, "alphaRepl").and_then(|a| attr_i64(a, "a")))
+                    .map(|a| drawing_i64(a, "amt").unwrap_or(100_000))
+                    .or_else(|| drawing_child(b, "alphaRepl").and_then(|a| drawing_i64(a, "a")))
                     .map(|v| v.clamp(0, 100_000) as i32)
                     .filter(|v| *v != 100_000);
                 blip.effects.replace = drawing_child(b, "clrRepl").and_then(|r| elements(r).next()).and_then(|c| colors.resolve(c, placeholder)).map(|c| c.rgb);
             }
             let tile = child(node, "tile").map(|tile| ibis_doc_model::PictureTile {
-                tx: attr_i64(tile, "tx").unwrap_or(0),
-                ty: attr_i64(tile, "ty").unwrap_or(0),
-                sx: attr_i64(tile, "sx").unwrap_or(100_000) as i32,
-                sy: attr_i64(tile, "sy").unwrap_or(100_000) as i32,
+                tx: drawing_i64(tile, "tx").unwrap_or(0),
+                ty: drawing_i64(tile, "ty").unwrap_or(0),
+                sx: drawing_i64(tile, "sx").unwrap_or(100_000) as i32,
+                sy: drawing_i64(tile, "sy").unwrap_or(100_000) as i32,
                 flip: ibis_doc_model::TileFlip::parse(unqualified_attribute(tile, "flip").unwrap_or("none")),
                 align: ibis_doc_model::TileAlign::parse(unqualified_attribute(tile, "algn").unwrap_or("tl")),
             });
@@ -270,7 +270,7 @@ pub(crate) fn fill(colors: &Colors, node: Node, placeholder: Option<Color>, grou
 /// The fill a shape style (`p:style/a:fillRef`) gives.
 pub(crate) fn style_fill(colors: &Colors, theme: Option<Node>, style: Option<Node>, media: &mut dyn FnMut(&str) -> Option<(MediaId, MediaFormat)>) -> Fill {
     let Some(reference) = style.and_then(|s| child(s, "fillRef")) else { return Fill::None };
-    let idx = attr_i64(reference, "idx").unwrap_or(0).max(0) as usize;
+    let idx = drawing_i64(reference, "idx").unwrap_or(0).max(0) as usize;
     if idx == 0 {
         return Fill::None;
     }
@@ -283,7 +283,7 @@ pub(crate) fn style_fill(colors: &Colors, theme: Option<Node>, style: Option<Nod
 pub(crate) fn stroke(colors: &Colors, theme: Option<Node>, ln: Option<Node>, style: Option<Node>, default_join: ibis_doc_model::LineJoin) -> Option<Stroke> {
     let reference = style.and_then(|s| child(s, "lnRef"));
     let ref_color = reference.and_then(|r| colors.in_parent(r, None));
-    let ref_idx = reference.and_then(|r| attr_i64(r, "idx")).unwrap_or(0).max(0) as usize;
+    let ref_idx = reference.and_then(|r| drawing_i64(r, "idx")).unwrap_or(0).max(0) as usize;
     let themed = if ref_idx > 0 { theme.and_then(|t| line_style(t, ref_idx)) } else { None };
 
     // `Some(None)` is an explicit "no line".
@@ -300,7 +300,7 @@ pub(crate) fn stroke(colors: &Colors, theme: Option<Node>, ln: Option<Node>, sty
     // colour it names.
     let referenced = if ref_idx > 0 { ref_color.map(Some) } else { None };
     let color = ln.and_then(color_of).or_else(|| themed.and_then(color_of)).or(referenced)??;
-    let width = ln.and_then(|l| attr_i64(l, "w")).or_else(|| themed.and_then(|l| attr_i64(l, "w"))).unwrap_or(Stroke::DEFAULT_WIDTH);
+    let width = ln.and_then(|l| drawing_i64(l, "w")).or_else(|| themed.and_then(|l| drawing_i64(l, "w"))).unwrap_or(Stroke::DEFAULT_WIDTH);
     let dash = ln.and_then(|l| drawing_child(l, "prstDash")).or_else(|| themed.and_then(|l| drawing_child(l, "prstDash")));
     let end = |name| {
         let e = ln.and_then(|l| drawing_child(l, name));
@@ -358,7 +358,7 @@ pub(crate) fn stroke(colors: &Colors, theme: Option<Node>, ln: Option<Node>, sty
 /// effect style that applies when no `a:spPr` lists effects (and none has an `a:effectDag`).
 pub(crate) fn shape_effects<'d, 'i>(colors: &Colors, theme: Option<Node<'d, 'i>>, sp_prs: &[Node<'d, 'i>], style: Option<Node<'d, 'i>>) -> (Effects, Option<ibis_doc_model::Bevel>) {
     let effect_ref = style.and_then(|s| child(s, "effectRef"));
-    let effect_idx = effect_ref.and_then(|r| attr_i64(r, "idx")).unwrap_or(0).max(0) as usize;
+    let effect_idx = effect_ref.and_then(|r| drawing_i64(r, "idx")).unwrap_or(0).max(0) as usize;
     let effect_ref_color = effect_ref.and_then(|r| colors.in_parent(r, None));
     let themed_effect_style = if effect_idx > 0 { theme.and_then(|t| effect_style(t, effect_idx)) } else { None };
     let has_effect_dag = sp_prs.iter().any(|p| drawing_child(*p, "effectDag").is_some());
@@ -373,8 +373,8 @@ pub(crate) fn shape_effects<'d, 'i>(colors: &Colors, theme: Option<Node<'d, 'i>>
     let sp3d_node = sp3d_node.filter(|_| scene_node.is_some());
     let bevel = sp3d_node.and_then(|s| drawing_child(s, "bevelT")).map(|b| {
         let preset = attr(b, "prst").and_then(ibis_doc_model::BevelPreset::parse).unwrap_or_default();
-        let width = attr_i64(b, "w").unwrap_or(ibis_doc_model::Bevel::DEFAULT_SIZE);
-        let height = attr_i64(b, "h").unwrap_or(ibis_doc_model::Bevel::DEFAULT_SIZE);
+        let width = drawing_i64(b, "w").unwrap_or(ibis_doc_model::Bevel::DEFAULT_SIZE);
+        let height = drawing_i64(b, "h").unwrap_or(ibis_doc_model::Bevel::DEFAULT_SIZE);
         ibis_doc_model::Bevel { preset, width, height }
     });
     (effects(colors, effect_lst, effect_ref_color), bevel)
@@ -383,7 +383,7 @@ pub(crate) fn shape_effects<'d, 'i>(colors: &Colors, theme: Option<Node<'d, 'i>>
 /// The colour an `a:clrChange` makes clear (a change to a colour with no opacity: 透明色を指定).
 pub(crate) fn clear_color(colors: &Colors, clr_change: Node) -> Option<ibis_doc_model::Rgb> {
     let to = child(clr_change, "clrTo").and_then(|t| elements(t).next())?;
-    let clear = child(to, "alpha").and_then(|a| attr_i64(a, "val")).is_some_and(|v| v == 0);
+    let clear = child(to, "alpha").and_then(|a| drawing_i64(a, "val")).is_some_and(|v| v == 0);
     let from = child(clr_change, "clrFrom").and_then(|f| colors.in_parent(f, None))?;
     clear.then_some(from.rgb)
 }
@@ -393,11 +393,11 @@ pub(crate) fn clear_color(colors: &Colors, clr_change: Node) -> Option<ibis_doc_
 pub(crate) fn blip_effects(colors: &Colors, blip: Node) -> ibis_doc_model::BlipEffects {
     let mut e = ibis_doc_model::BlipEffects::default();
     e.grayscale = drawing_child(blip, "grayscl").is_some();
-    e.bilevel = drawing_child(blip, "biLevel").map(|l| attr_i64(l, "thresh").unwrap_or(50_000).clamp(0, 100_000) as i32);
+    e.bilevel = drawing_child(blip, "biLevel").map(|l| drawing_i64(l, "thresh").unwrap_or(50_000).clamp(0, 100_000) as i32);
     e.replace = drawing_child(blip, "clrRepl").and_then(|r| elements(r).next()).and_then(|c| colors.resolve(c, None)).map(|c| c.rgb);
     e.change = drawing_child(blip, "clrChange").and_then(|c| {
         let to = child(c, "clrTo").and_then(|t| elements(t).next())?;
-        let transparent = child(to, "alpha").and_then(|a| attr_i64(a, "val")).is_some_and(|v| v == 0);
+        let transparent = child(to, "alpha").and_then(|a| drawing_i64(a, "val")).is_some_and(|v| v == 0);
         if transparent {
             return None;
         }
@@ -405,10 +405,10 @@ pub(crate) fn blip_effects(colors: &Colors, blip: Node) -> ibis_doc_model::BlipE
         Some((from.rgb, colors.resolve(to, None)?.rgb))
     });
     e.opacity = drawing_child(blip, "alphaModFix")
-        .map(|a| attr_i64(a, "amt").unwrap_or(100_000))
-        .or_else(|| drawing_child(blip, "alphaRepl").and_then(|a| attr_i64(a, "a")))
+        .map(|a| drawing_i64(a, "amt").unwrap_or(100_000))
+        .or_else(|| drawing_child(blip, "alphaRepl").and_then(|a| drawing_i64(a, "a")))
         .map(|v| v.clamp(0, 100_000) as i32)
         .filter(|v| *v != 100_000);
-    e.saturation = drawing_child(blip, "satMod").and_then(|s| attr_i64(s, "amt")).map(|v| v.clamp(0, 400_000) as i32);
+    e.saturation = drawing_child(blip, "satMod").and_then(|s| drawing_i64(s, "amt")).map(|v| v.clamp(0, 400_000) as i32);
     e
 }

@@ -41,8 +41,7 @@ impl BaseEditor {
         let Some((column, row)) = self.cell_under(event.position) else { return };
         self.commit_cell_edit(cx);
         let within = self.selected_ranges().iter().any(|r| (r.first_row..=r.last_row).contains(&row) && (r.first_column..=r.last_column).contains(&column));
-        let on_link=self.current_sheet().is_some_and(|(_,s)|s.hyperlinks.iter().any(|h| (h.range.first_row..=h.range.last_row).contains(&row)&&(h.range.first_column..=h.range.last_column).contains(&column)));
-        if !within || on_link {
+        if !within {
             self.set_cell(column, row);
         }
         let entries = self.cell_menu();
@@ -1000,7 +999,7 @@ impl BaseEditor {
             ]
             .into_iter()
             .map(|(id, label, w)| {
-                MenuItem::new(id, label)
+                MenuItem::new(id, crate::shell::chrome::number_text(label))
                     .checked(sp_group.line_weight == w)
                     .on(move |this, window, cx| {
                         this.set_selected_sparklines_line_weight(w, cx);

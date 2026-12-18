@@ -1,6 +1,6 @@
-Windows	0.8.12
-macOS	0.8.12
-wasm	0.8.12
-Linux	0.8.12
-Android	0.8.12
-iOS	0.8.12
+Windows	0.8.13
+macOS	0.8.13
+wasm	0.8.13
+Linux	0.8.13
+Android	0.8.13
+iOS	0.8.13

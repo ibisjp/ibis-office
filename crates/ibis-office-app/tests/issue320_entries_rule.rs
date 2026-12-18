@@ -17,16 +17,18 @@ fn every_entry_of_the_sql_query_takes_an_access_file() {
     let panel = source("ibis-office-xlsx/src/sql_query.rs");
     let choosers = panel.matches("prompt_for_paths(").count();
     assert_eq!(choosers, 3, "the file choosers of the SQL panel (a new one: update this rule and the design's table)");
-    assert_eq!(panel.matches("extensions: all_extensions()").count(), choosers, "each chooser lists the extensions of every kind");
-    let all = panel.split("fn all_extensions()").nth(1).and_then(|s| s.split("\n}").next()).expect("all_extensions");
-    assert!(all.contains("SqlInputKind::Access"), "{all}");
+    assert_eq!(panel.matches("filters: sql_data_filters()").count(), choosers, "each chooser uses sql_data_filters() covering every SQL input kind");
+    assert!(panel.contains("PickerSubset::SqlDataSources"), "sql_data_filters must come from PickerSubset::SqlDataSources");
+    let sql_exts = ibis_formats::document_types::subset_extensions(ibis_formats::document_types::PickerSubset::SqlDataSources);
+    assert!(sql_exts.contains(&"mdb") && sql_exts.contains(&"accdb"), "PickerSubset::SqlDataSources must include Access extensions: {sql_exts:?}");
     // The browser takes a dropped CSV only.
     assert!(panel.contains("if kind != SqlInputKind::Csv {"), "the browser's drop");
     let tools = source("ibis-doc-service/src/tools_xlsx_sql.rs");
     assert_eq!(tools.matches("paths::resolve(").count(), 1, "one place checks a path for the MCP's SQL tools");
-    let resolve = tools.split("paths::resolve(").nth(1).and_then(|s| s.split("true)").next()).unwrap();
-    assert!(resolve.contains("\"mdb\"") && resolve.contains("\"accdb\""), "{resolve}");
+    let resolve = tools.split("paths::resolve(").nth(1).and_then(|s| s.split("true").next()).unwrap();
+    assert!(resolve.contains("PickerSubset::SqlDataSources"), "paths::resolve must use PickerSubset::SqlDataSources: {resolve}");
     assert!(tools.matches("existing_path(").count() >= 3, "the add and the refresh both use it");
     let kinds = source("ibis-doc-model/src/query/sql_def.rs");
-    assert!(kinds.contains("Self::Access => &[\"mdb\", \"accdb\"]"));
+    assert!(kinds.contains("document_types::sql_source_extensions"), "sql_def.rs must resolve extensions from document_types");
+    assert_eq!(ibis_doc_model::query::SqlInputKind::Access.extensions(), &["mdb", "accdb"]);
 }

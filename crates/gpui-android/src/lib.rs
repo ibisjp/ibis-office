@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc. and masanork (contributed under the ibisOffice CLA, https://github.com/ibisjp/ibis-office/issues/247)
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! Android platform backend of GPUI (empty on any other target but for `splash` and `keyboard_check`, so that the workspace checks everywhere).
+//! Android platform backend of GPUI (empty on any other target but for `appearance`, `input`, `keyboard_check` and `splash`, so that the workspace checks and unit-tests everywhere).
+pub mod appearance;
+pub mod input;
 pub mod keyboard_check;
 pub mod splash;
 #[cfg(target_os = "android")]

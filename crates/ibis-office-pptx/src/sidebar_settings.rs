@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Live slide/selection settings. Input entities survive document changes and rerenders.
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::*;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::v_flex;
@@ -57,7 +58,7 @@ fn dash_of(editor: &BaseEditor) -> ibis_doc_model::LineDash {
 }
 /// What the transparency field of `target` shows (empty when the selected shape has nothing there).
 fn transparency_text(editor: &BaseEditor, target: Target) -> String {editor.selected_transparency_text(target).unwrap_or_default()}
-fn number(value: f64) -> String {format!("{value:.4}").trim_end_matches('0').trim_end_matches('.').to_string()}
+fn number(value: f64) -> String {crate::shell::chrome::number_text(format!("{value:.4}").trim_end_matches('0').trim_end_matches('.'))}
 fn color(fill: &Fill) -> String {if let Fill::Solid(c) = fill {format!("{:06X}", c.rgb.0)} else {String::new()}}
 fn values(editor: &BaseEditor) -> Vec<String> {
     if let Some(shape) = editor.selected_shapes().first() {
@@ -65,7 +66,7 @@ fn values(editor: &BaseEditor) -> Vec<String> {
             ShapeKind::Auto(a) => (color(&a.fill), a.stroke.as_ref().map(|s|format!("{:06X}",s.color.rgb.0)).unwrap_or_default()),
             _ => (String::new(), String::new()),
         };
-        let width = match &shape.kind {ShapeKind::Auto(a) => a.stroke.as_ref().map(|s|number(s.width as f64/12_700.)).unwrap_or_else(||"0.75".into()), _ => String::new()};
+        let width = match &shape.kind {ShapeKind::Auto(a) => a.stroke.as_ref().map(|s|number(s.width as f64/12_700.)).unwrap_or_else(||crate::shell::chrome::number_text("0.75")), _ => String::new()};
         vec![number(shape.frame.width as f64/360_000.), number(shape.frame.height as f64/360_000.), number(shape.rotation as f64/60_000.), number(shape.frame.x as f64/360_000.), number(shape.frame.y as f64/360_000.), fill, stroke, text_color(editor), width, text_size(editor), transparency_text(editor,Target::Fill), transparency_text(editor,Target::Line), transparency_text(editor,Target::Picture)]
     } else {
         let size = editor.presentation().slide_size;
@@ -92,7 +93,7 @@ impl BaseEditor {
             let commands = self.selected_transparency_commands(target, percent);
             self.run_typed(["fill-transparency","line-transparency","picture-transparency"][field - 10], commands, cx);
         } else if field == 8 {
-            let Ok(pt) = crate::shell::chrome::half_width_number(raw).parse::<f64>() else {return;};
+            let Ok(pt) = raw.parse_typed::<f64>() else {return;};
             if !pt.is_finite() || pt <= 0. || pt > 1584. {return;}
             let width = (pt*12_700.).round() as i64;
             let commands = ids.into_iter().filter_map(|id| {
@@ -107,7 +108,8 @@ impl BaseEditor {
         } else if field == 9 {
             let Some(pt) = crate::shell::editor::parse_font_size(raw) else {return;};
             let hundredths = (pt * 100.).round() as u32;
-            let current_pt = self.pptx().and_then(|s| s.sidebar_settings.as_ref()).and_then(|s| s.values.get(9)).and_then(|v| crate::shell::editor::parse_font_size(v)).map(|v| (v * 100.).round() as u32);
+            // (The size the document has now, not the one the field was last drawn with: after a wrong number was taken back the two differ, #454.)
+            let current_pt = crate::shell::editor::parse_font_size(&text_size(self)).map(|v| (v * 100.).round() as u32);
             if current_pt == Some(hundredths) {return;}
             self.typed_step(&field_key("font-size"), |e| {
                 e.format_characters(window, cx, ibis_doc_model::CharacterFormat {font_size: Some(hundredths), ..Default::default()});
@@ -144,7 +146,7 @@ impl BaseEditor {
                 self.run_typed(if field == 5 { "fill-color" } else { "line-color" }, commands, cx);
             }
         } else {
-            let Some(value) = crate::shell::chrome::half_width_number(raw).parse::<f64>().ok().filter(|v|v.is_finite()) else {return;};
+            let Some(value) = raw.parse_typed::<f64>().ok().filter(|v|v.is_finite()) else {return;};
             let scale = if field == 2 {60_000.} else {360_000.};
             let emu = (value*scale).round();
             if emu < i32::MIN as f64 || emu > i32::MAX as f64 || (field <= 1 && value <= 0.) {return;}

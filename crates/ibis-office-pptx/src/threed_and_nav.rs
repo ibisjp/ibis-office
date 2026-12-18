@@ -5,6 +5,7 @@
 //! スクリーンリーダー操作（PPTX-ACCESS-013）、リボンとクイックアクセスの設定（PPTX-FILE-013）、
 //! セキュリティ センターと信頼設定（PPTX-FILE-015）。
 
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::component::input::{InputState, InputEvent};
 use gpui_kit::component::slider::{SliderState, SliderEvent};
 use crate::shell::chrome::checkbox_button;
@@ -157,7 +158,7 @@ impl BaseEditor {
         for (axis, field) in rotation.iter().enumerate() {
             subscriptions.push(cx.subscribe_in(field, window, move |this, field, event: &InputEvent, _, cx| {
                 if !matches!(event, InputEvent::Change) {return;}
-                let Some(value) = field.read(cx).value().trim().parse::<i32>().ok().filter(|v| (-360..=360).contains(v)) else {return;};
+                let Some(value) = field.read(cx).value().parse_typed::<i32>().ok().filter(|v| (-360..=360).contains(v)) else {return;};
                 let (x, y, z) = this.selected_3d_model_rotation_deg();
                 let mut values = [x, y, z]; if values[axis] == value {return;} values[axis] = value;
                 this.set_selected_3d_model_rotation(values[0], values[1], values[2], cx);

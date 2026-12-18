@@ -10068,6 +10068,11 @@ fn form_control_insert_move_resize_format_and_delete_roundtrip() {
             *c = Arc::new(c_mut);
         }
     }
+    // As a move in the app does (#439 D1): the anchor goes with the frame.
+    let sheet = slide.shapes.iter().find_map(|sh| match &sh.kind { ShapeKind::Sheet(s) => Some(s.clone()), _ => None }).expect("the sheet");
+    let moved = slide.shape(btn_shape_id).unwrap();
+    let anchor = ibis_doc_model::sheet_anchor::anchor_from_frame(&sheet, moved.frame, moved.rotation, ibis_doc_model::sheet_anchor::effective_placement(slide, moved));
+    slide.shape_anchors.insert(btn_shape_id, anchor);
     let orig_btn_x = slide
         .shapes
         .iter()

@@ -14,14 +14,15 @@ on:
         required: false
         type: string
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   # Each step has a time limit: a step stuck (an apt-get that waited 34 minutes for 0.8.4) fails instead of hanging.
   appimage:
     name: AppImage (x86_64, glibc 2.31)
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     container:
       image: ubuntu:20.04
       env:
@@ -54,6 +55,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
+          persist-credentials: false
 
       # Only GitHub's own actions are allowed in this repository: Rust comes from
       # the official rustup installer, and the build is not cached.
@@ -91,25 +93,11 @@ jobs:
             target/dist/ibisOffice-*-Linux.AppImage
             target/dist/ibisOffice-*-Linux.AppImage.sha256
 
-      - name: Attach AppImage to GitHub Release
-        timeout-minutes: 10
-        if: inputs.release_tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
-        run: |
-          curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
-          chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
-          echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list
-          apt-get update && apt-get install -y gh
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" \
-            target/dist/ibisOffice-*-Linux.AppImage \
-            target/dist/ibisOffice-*-Linux.AppImage.sha256 \
-            --clobber
-
   flatpak:
     name: Flatpak (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -125,6 +113,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
+          persist-credentials: false
 
       - name: Install system build and Flatpak dependencies
         timeout-minutes: 10
@@ -190,18 +179,6 @@ jobs:
             target/dist/ibisOffice-*-Linux-${{ matrix.arch }}.flatpak
             target/dist/ibisOffice-*-Linux-${{ matrix.arch }}.flatpak.sha256
 
-      - name: Attach Flatpak to GitHub Release
-        timeout-minutes: 10
-        if: inputs.release_tag != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.release_tag }}
-        run: |
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" \
-            target/dist/ibisOffice-*-Linux-${{ matrix.arch }}.flatpak \
-            target/dist/ibisOffice-*-Linux-${{ matrix.arch }}.flatpak.sha256 \
-            --clobber
-
   # The build provenance (SLSA, GitHub issue #285): signed by GitHub's attestation service for the files the jobs above built, from a job of its
   # own that only reads the artifacts (the build jobs have no right to sign). Whoever downloads a file checks it with
   #   gh attestation verify <file> --repo ibisjp/ibis-office
@@ -246,3 +223,33 @@ jobs:
           printf 'x' >> changed.AppImage
           if gh attestation verify changed.AppImage --repo "$GITHUB_REPOSITORY"; then echo "a changed file was accepted" >&2; exit 1; fi
           if gh attestation verify "$f" --repo ibisjp/not-this-repository; then echo "another repository was accepted" >&2; exit 1; fi
+
+  # Release upload runs in its own job with only `contents: write` after attestation succeeds (no build code, no signing right).
+  attach:
+    name: Attach Linux packages to the release
+    needs: attest
+    if: inputs.release_tag != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download the built files
+        timeout-minutes: 10
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: built
+          pattern: ibisOffice-*
+          merge-multiple: true
+
+      - name: Attach Linux packages to GitHub Release
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" \
+            built/ibisOffice-*-Linux.AppImage \
+            built/ibisOffice-*-Linux.AppImage.sha256 \
+            built/ibisOffice-*-Linux-*.flatpak \
+            built/ibisOffice-*-Linux-*.flatpak.sha256 \
+            --clobber

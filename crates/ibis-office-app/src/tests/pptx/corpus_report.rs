@@ -126,7 +126,7 @@ fn render_slides_at(file: &str, label: &str, slides: &[usize], width: u32) -> Ve
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     let result = export(presentation, &options);
     // The export draws without font smoothing; the window's scenarios after
@@ -1378,16 +1378,25 @@ pub(crate) fn corpus_report_pptx_rotated_picture_keeps_outline_and_shadow() {
 fn check_table_row_pitch(file: &str) {
     let pages = render(file, "table-row-h0");
     let page = &pages[0];
-    let bands = ink_bands(page, rect(1_650_000, 600_000, 20_000, 4_300_000), |c| c.iter().all(|v| *v < 120), 1.0);
-    assert_eq!(bands.len(), 32, "the 32 rows' top borders: {bands:?}");
+    // The rows are measured by their text, not by borders: PowerPoint draws no line between the rows of this table (its PDF, 2026-12-17; the cells' bottom
+    // borders are `a:noFill`, ODP-41), so the 32 "RowNN" of the first column are looked at. A strip over their first letter (the cell's left margin is 0.1in:
+    // x 1,091,440 EMU), each band from the top of the "R" (the cap height, the same in every row) to the baseline; a border crossing the strip is one pixel
+    // high and left out.
+    let bands = ink_bands(page, rect(1_095_000, 600_000, 60_000, 4_300_000), |c| c.iter().all(|v| *v < 120), 4.0);
+    assert_eq!(bands.len(), 32, "the 32 rows' first letters: {bands:?}");
     let pitch = (bands[31].0 - bands[0].0) as f64 / 31.0;
-    assert!(pitch <= 20.4, "pptx-C016-b2: the rows (h=\"0\", 8pt Arial) are {pitch:.2} px apart ({:.2}pt), at most 20.4 (10.2pt; PowerPoint lays them 10.0pt apart)", pitch / 2.0);
+    assert!(
+        pitch <= 20.4,
+        "pptx-C016-b2: the rows (h=\"0\", 8pt Arial) are {pitch:.2} px apart ({:.2}pt), at most 20.4 (10.2pt; PowerPoint lays them 9.98pt apart: (Row32 - Row01) / 31 in its PDF)",
+        pitch / 2.0
+    );
 }
 
 /// pptx-C016-b2（todo に項目なし。pptx-C005-b3 は行の高さの合計が枠と等しい表の話で別）：行の高さが未指定（`a:tr h="0"`）の 8pt
 /// Arial の表（上の余白 0.375pt）で、ibisOffice の行が PowerPoint の 10.0pt より 0.5pt 高い 10.5pt になる。32 行で約 16pt 長くなり、
-/// 表の下端が枠の下へはみ出して下の画像を隠す。1920 画素幅で行の上の罫線の間隔が 20.4px（10.2pt）以下。今は 21.0px。
-/// 対照（行の高さに 126682 EMU を書いたもの）は 19.97px。
+/// 表の下端が枠の下へはみ出して下の画像を隠す。1920 画素幅で、1 列目の字（Row01〜Row32）の上端の間隔が 20.4px（10.2pt）以下
+/// （PowerPoint の PDF の字の間隔は (Row32 − Row01) / 31 = 9.98pt）。行の間の罫線は測らない：PowerPoint も行の間に線を引かない
+/// （セルの下の罫線が `a:noFill`、ODP-41。Windows の PowerPoint で確かめた、2026-12-17）。
 pub(crate) fn corpus_report_pptx_table_rows_of_height_zero_are_10pt_apart() {
     check_table_row_pitch("table-row-h0.pptx");
 }

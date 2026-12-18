@@ -271,7 +271,7 @@ mod tests {
         assert!(ios.contains("removeItemAtPath:[docs stringByAppendingPathComponent:@\"opened\"]"));
         assert!(ios.find("removeItemAtPath:[docs stringByAppendingPathComponent:@\"opened\"]").unwrap() < ios.find("[[IbisViewController alloc] init]").unwrap());
         // The reason is a sentence of the user's language, in every language.
-        for lang in ["en", "ja", "de", "fr", "es", "it", "pt", "nl", "ru", "ko", "zh-Hans", "zh-Hant", "ar", "he", "hi", "id", "th", "tr", "vi"] {
+        for lang in ibis_office_base::i18n::Language::ALL.iter().map(|l| l.code()) {
             let tsv = app_source(&format!("crates/ibis-office-base/i18n/{lang}/shell.tsv"));
             assert!(tsv.lines().any(|l| l.starts_with("shell.open-original-unreadable\t")), "{lang}");
         }

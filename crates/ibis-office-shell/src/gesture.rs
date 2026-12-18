@@ -73,16 +73,12 @@ impl BaseEditor {
                 // (A session still open means the end was lost: it is final as it stands.)
                 self.end_touch_session(true, window, cx);
                 let in_page = self.workspace_bounds.is_some_and(|bounds| bounds.contains(&event.position));
-                // K0148 item 13: with the soft keyboard up, a tap outside the field of a dialog or a panel that has the focus takes the focus off it (the keyboard goes: nothing takes text any more); the tap
-                // goes on to what is under it as it was.
-                if self.soft_keyboard.visible() && crate::text_field_registry::focused_field_has(event.position, window, cx) == Some(false) {
-                    window.blur(cx);
-                    cx.notify();
-                }
+                // Note (K0241, K0148 item 13): blurring a focused dialog/panel field on a tap or long press outside it is handled in one place (`input.rs` -> `text_field_registry::blur_for_press_outside`),
+                // so a touch scroll/fling does not prematurely blur the field on finger-down.
                 // A tap on the page is the user going to type there: the keyboard the ⌄ closed may come back (K0091). The toolbar, the bars and the panes are not the page.
                 // The worksheet's formula bar is outside the workspace but a place to type too (a press on it types into the cell).
                 // (K0162 R4/R9: not while a modal dialog, confirmation overlay, open popup/menu, or the frame of an open modeless dialog covers the tap.)
-                let covered_by_overlay = self.touch_covered_by_dialog(event.position, cx);
+                let covered_by_overlay = self.touch_covered_by_dialog(event.position, window, cx);
                 if self.keyboard_closed && !covered_by_overlay && ((in_page && with_format!(self, tap_on_text_place(self, event.position))) || with_format!(self, tap_on_text_field(self, event.position))) {
                     self.keyboard_closed = false;
                     cx.notify();
@@ -115,10 +111,10 @@ impl BaseEditor {
 
     /// Whether a modal dialog, a confirmation overlay, an open menu/popup, or the bounds of an open modeless dialog covers `position` (K0162 R4/R9).
     /// A tap outside a modeless dialog (such as `SheetRange` cell picking) still reaches the page.
-    pub(crate) fn touch_covered_by_dialog(&self, position: Point<Pixels>, cx: &App) -> bool {
+    pub(crate) fn touch_covered_by_dialog(&self, position: Point<Pixels>, window: &Window, cx: &App) -> bool {
         self.dialog_is_modal()
             || self.interaction_layer().is_confirmation()
-            || self.popup_takes_escape(cx)
+            || self.popup_takes_escape(window, cx)
             || self.font_size_menu_open
             || self.zoom_menu_open
             || self.toolbar_search_open.is_some()

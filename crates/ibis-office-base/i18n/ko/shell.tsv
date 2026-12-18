@@ -366,7 +366,7 @@ _shell.view	보기
 _shell.insert	삽입
 _shell.format	서식
 _shell.slide	슬라이드
-_shell.arrange	정렬
+_shell.alignment	맞춤
 _shell.tools	도구
 _shell.help	도움말
 _shell.no-borders	테두리 없음
@@ -689,6 +689,7 @@ file.opening	{name} 여는 중…
 file.saving-progress	{name} 저장 중…
 file.exporting-progress	{name} 내보내는 중…
 file.open-failed	{name}을(를) 열 수 없습니다: {error}
+file.unsupported-format	이 파일 형식은 열 수 없습니다. Word, Excel, PowerPoint, OpenDocument, PDF, Markdown, CSV 등 지원하는 형식을 선택해 주세요.
 file.read-crashed	이 파일의 내용을 읽을 수 없습니다(내부 오류)
 align.left	왼쪽 맞춤
 align.center	가운데 맞춤
@@ -1231,6 +1232,7 @@ shell.font-setup.progress	{name} 내려받는 중({index}/{count}, {received} / 
 shell.font-setup.failed	{name}을(를) 설치할 수 없습니다({count}개 실패). {error}
 shell.font-setup.cancelled	취소했습니다.
 shell.font-setup.done	설치했습니다. 글꼴 목록에 나타납니다.
+shell.font-setup.done-dictionary	설치했습니다. IBIS.FIELDMATCH는 다음 계산(F9)부터 이체자 사전을 사용합니다.
 shell.panel-message.title	메시지
 shell.host.saving	저장하는 중…
 shell.host.text-save-values-only	저장했습니다. CSV 또는 TSV 파일에는 표시된 시트의 값만 저장됩니다(다른 시트와 서식은 저장되지 않음).
@@ -1834,6 +1836,7 @@ shell.ai.web-search.label	AI가 웹 검색을 사용
 shell.ai.web-search.note	웹 검색은 AI 서비스 쪽에서 요금이 발생할 수 있습니다.
 shell.ai.send-limit.label	한 번에 보내는 최대 글자 수
 shell.ai.send-limit.host-note	이 상한은 포함한 서비스가 정합니다.
+shell.ai.tool-limit.label	한 턴당 최대 도구 호출 횟수
 shell.ai.panel.shortened	보내는 내용이 길어 이전 대화를 줄여서 보냈습니다.
 shell.ai.panel.attach	첨부
 shell.ai.panel.new-session	새 세션
@@ -1890,6 +1893,21 @@ file.save-extension-not-written	.{ext} 형식으로 저장하는 것은 지원�
 shell.save-loss.title	저장 확인
 shell.save-loss.message	.{ext} 파일에는 다음이 유지되지 않습니다: {list}. 그래도 .{ext}로 저장하시겠습니까?
 shell.save-loss.continue	계속
+shell.marp-loss.title	Markdown에 저장할 수 없는 편집
+shell.marp-loss.message	이 편집은 Marp Markdown(.md)으로 쓸 수 없어 .md로 저장하면 사라집니다:
+shell.marp-loss.hint	편집을 유지하려면 .pptx로 저장하세요.
+shell.marp-loss.line	슬라이드 {slide}: {what}
+shell.marp-loss.more#other	외 {count}개 슬라이드
+shell.marp-loss.save-pptx	.pptx로 다른 이름으로 저장
+shell.marp-loss.save-markdown	잃는 것을 알고 .md로 저장
+shell.marp-loss.shapes	도형 추가·삭제
+shell.marp-loss.position	위치·크기
+shell.marp-loss.text-format	텍스트 서식(맞춤·크기·색)
+shell.marp-loss.shape-format	도형 서식(채우기·선)
+shell.marp-loss.slide-settings	슬라이드 설정(배경·화면 전환·애니메이션)
+shell.marp-loss.slides	슬라이드 순서
+shell.infobar.marp-held.title	자동 저장 중지됨
+shell.infobar.marp-held.message	이 편집은 Markdown(.md)에서 사라지므로 자동 저장하지 않았습니다. .pptx로 저장하면 유지할 수 있습니다.
 pdf.copy-not-allowed	이 PDF는 복사가 허용되지 않습니다(소유자 암호로 열면 복사할 수 있습니다).
 pdf.print-not-allowed	이 PDF는 인쇄가 허용되지 않습니다(소유자 암호로 열면 인쇄할 수 있습니다).
 _shell.odf-protected-unsupported	암호로 보호된 OpenDocument 파일은 지원하지 않습니다.
@@ -2025,3 +2043,165 @@ count.comments#other	메모 {n}개
 count.copies#other	{n}부
 dedupe.unique-left#other	고유 값 {n}개가 남았습니다.
 _shell.live-update	실시간 업데이트
+file.save-as-new-format.title	다른 형식으로 저장
+file.save-as-new-format.message	{name}은(는) {from} 형식으로 저장할 수 없습니다. {ext} 형식으로 저장합니다.
+file.open-filter.all-supported	지원되는 모든 파일
+file.open-filter.all-files	모든 파일
+file.open-filter.document	문서 (Word, OpenDocument)
+file.open-filter.spreadsheet	스프레드시트 (Excel, OpenDocument)
+file.open-filter.csv	CSV / TSV 텍스트 표
+file.open-filter.presentation	프레젠테이션 (PowerPoint, OpenDocument)
+file.open-filter.markdown	Markdown 문서
+file.open-filter.hangul	한글 문서
+file.open-filter.epub	EPUB 전자책
+file.open-filter.ichitaro	이치타로 문서
+file.open-filter.oasys	OASYS 문서
+file.open-filter.pdf	PDF 문서
+file.open-filter.ofd	OFD 문서
+file.open-filter.xps	XPS 문서
+file.open-filter.xdw	DocuWorks 문서
+file.open-filter.xbd	DocuWorks 바인더
+file.open-filter.vsdx	Visio 도면
+file.open-filter.subset.mail-merge	편지 병합 데이터
+file.open-filter.subset.external-links	Excel 통합 문서
+file.open-filter.subset.delimited-text	구분된 텍스트
+file.open-filter.subset.ooxml-documents	Word 문서
+file.open-filter.subset.ooxml-workbooks	Excel 통합 문서
+file.open-filter.subset.document-templates	문서 서식 파일
+file.open-filter.subset.presentation-compare	PowerPoint 프레젠테이션
+file.open-filter.subset.compare-text	텍스트 문서
+file.open-filter.subset.sql-data	데이터 원본 파일
+file.open-filter.subset.icc	ICC 색상 프로필
+file.open-filter.subset.json	JSON 파일
+file.open-filter.subset.parquet	Parquet 파일
+file.open-filter.subset.sqlite	SQLite 데이터베이스
+file.open-filter.subset.jsonl	JSON Lines 파일
+file.open-filter.subset.arrow	Apache Arrow 파일
+file.open-filter.subset.avro	Apache Avro 파일
+file.open-filter.subset.application	응용 프로그램
+file.open-filter.subset.3d-model	3D 모델
+vsdx.picture.file	파일에서…
+vsdx.picture.converted-to-png	이미지를 PNG로 변환하여 삽입했습니다.
+vsdx.picture.insert-failed	이미지를 삽입할 수 없습니다.
+vsdx.picture.limit-exceeded	이미지가 다이어그램 크기 제한을 초과합니다.
+settings.multiple-files	여러 파일
+settings.multiple-files.tab	탭
+settings.multiple-files.window	별도 창
+settings.multiple-files.note	여러 파일을 열 때 같은 창의 탭으로 열지 별도의 창으로 열지 선택합니다. 변경 사항은 다음에 여는 파일부터 적용됩니다.
+tab.new	새 탭
+tab.new-menu	형식별 새 탭
+tab.close	탭 닫기
+tab.move-left	왼쪽으로 이동
+tab.move-right	오른쪽으로 이동
+tab.close-others	다른 탭 닫기
+tab.unsaved-proposal-note	이 탭에는 적용 대기 중인 AI 변경 제안이 있습니다.
+window.merge-all-windows	모든 창을 탭으로 합치기
+window.move-tab-to-new-window	이 탭을 새 창으로 이동
+tab.move-to-window	"{name}" 창으로 이동
+tab.drag-new-window	새 창으로 열기
+tab.drag-move-window	창 이동
+tab.transfer-proposal-confirm.title	적용 대기 중인 AI 변경 제안
+tab.transfer-proposal-confirm.message	이 창에 아직 적용하지 않은 AI 변경 제안이 있습니다. 탭을 이동하면 이 창이 닫히고 보류 중인 제안이 삭제됩니다. 이동하시겠습니까?
+tab.transfer-proposal-confirm.move	이동하고 닫기
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	WordPerfect 문서
+_shell.wpd-encrypted	암호화된 WordPerfect 문서는 열 수 없습니다.
+_shell.wpd-unsupported-version	이 버전의 WordPerfect 문서는 지원되지 않습니다(WordPerfect 6.x 이상 필요).
+_shell.import-notice-unmapped-chars	매핑되지 않은 문자 {count}개가 대체되었습니다
+_shell.import-notice-skipped-images	포함된 이미지 {count}개를 가져올 수 없습니다
+_shell.import-notice-skipped-features	건너뛴 미지원 요소: {items}
+tools.redact-pdf	가림 처리…
+pdf.redact.title	PDF 가림 처리
+pdf.redact.presets	탐지 프리셋
+pdf.redact.preset.my-number	마이넘버
+pdf.redact.preset.corporate-number	법인번호
+pdf.redact.preset.phone	전화번호
+pdf.redact.preset.email	이메일 주소
+pdf.redact.preset.postal-code	우편번호
+pdf.redact.preset.bank-account	계좌번호
+pdf.redact.preset.name-address	성명 / 주소
+pdf.redact.add-phrase	문구 추가
+pdf.redact.phrase-placeholder	가림 처리할 문구 입력
+pdf.redact.add	추가
+pdf.redact.candidates	가림 처리 후보
+pdf.redact.candidates-empty	후보가 없습니다. 문구를 추가하거나 페이지에서 영역을 드래그하세요.
+pdf.redact.reason	비공개 사유
+pdf.redact.reason-placeholder	예: 개인정보
+pdf.redact.apply-reason	사유 업데이트
+pdf.redact.drag-rect	페이지에서 영역 지정
+pdf.redact.drag-rect-active	영역 지정 종료
+pdf.redact.drag-hint	PDF 페이지에서 드래그하여 가림 영역을 추가하세요.
+pdf.redact.write-audit	감사 인증서 (*.audit.json)도 저장
+pdf.redact.saved	가림 처리된 PDF 사본을 저장했습니다
+pdf.redact.no-selection	선택된 가림 처리 후보가 없습니다.
+pdf.redact.keep-original	원본 PDF를 덮어쓸 수 없습니다. 다른 파일 이름을 선택하세요.
+pdf.redact.extension	파일 이름은 .pdf로 끝나야 합니다.
+pdf.redact.manual-box	수동 영역 ({page}쪽)
+shell.ai.note.unused-file-kept	빈 파일 "{name}"이(가) 폴더에 남아 있습니다.
+file.open-filter.eml	이메일 메시지
+settings.assoc.eml	이메일 메시지 (.eml)
+shell.infobar.external-resources.title	외부 리소스
+shell.infobar.external-resources.message	보안을 위해 외부 이미지 및 리소스가 차단되었습니다.
+shell.infobar.external-resources.load	리소스 불러오기
+shell.infobar.external-resources.loaded	외부 리소스를 불러왔습니다
+shell.infobar.external-resources.partial-failed	일부 외부 리소스를 불러오지 못했습니다
+shell.infobar.external-resources.failed	외부 리소스를 불러오지 못했습니다
+shell.toast.copied	복사했습니다.
+a11y.severity.error	오류
+a11y.severity.warning	경고
+a11y.severity.notice	팁
+a11y.truncated	문서가 커서 처음 일부 항목만 표시합니다.
+a11y.fix.contrast	대비 수정
+a11y.rule.missing-alt-text.title	대체 텍스트가 없습니다
+a11y.rule.missing-alt-text.desc	스크린 리더가 내용을 전달할 수 있도록 대체 텍스트를 입력하거나 장식용으로 표시하세요.
+a11y.rule.placeholder-alt-text.title	대체 텍스트가 파일명이나 번호뿐입니다
+a11y.rule.placeholder-alt-text.desc	파일 이름이나 번호 대신 내용을 설명하는 대체 텍스트로 변경하세요.
+a11y.rule.missing-h1.title	제목 1 없이 하위 제목으로 시작합니다
+a11y.rule.missing-h1.desc	문서 구조를 명확히 하기 위해 첫 제목은 제목 1부터 시작하세요.
+a11y.rule.skipped-heading-level.title	제목 수준을 건너뛰었습니다
+a11y.rule.skipped-heading-level.desc	제목 1 다음에 제목 2처럼 수준을 건너뛰지 말고 순서대로 사용하세요.
+a11y.rule.missing-slide-title.title	슬라이드 제목이 없습니다
+a11y.rule.missing-slide-title.desc	스크린 리더 사용자가 이동할 수 있도록 각 슬라이드에 제목을 지정하세요.
+a11y.rule.duplicate-slide-title.title	슬라이드 제목이 중복됩니다
+a11y.rule.duplicate-slide-title.desc	각 슬라이드를 구분할 수 있도록 고유한 제목을 지정하세요.
+a11y.rule.default-sheet-name.title	기본 시트 이름입니다
+a11y.rule.default-sheet-name.desc	내용을 알 수 있는 구체적인 시트 이름으로 변경하세요.
+a11y.rule.ambiguous-link-text.title	모호한 링크 텍스트
+a11y.rule.ambiguous-link-text.desc	'여기', '자세히' 대신 링크 대상을 설명하는 텍스트를 사용하세요.
+a11y.rule.raw-url-link.title	URL이 그대로 링크 텍스트로 사용되었습니다
+a11y.rule.raw-url-link.desc	원본 URL 대신 링크 대상을 설명하는 알기 쉬운 문구로 변경하세요.
+a11y.rule.color-only-link.title	밑줄 없이 색상으로만 구분된 링크
+a11y.rule.color-only-link.desc	색상 외에도 밑줄 등 시각적 단서를 추가해 링크를 구분하세요 (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	표에 머리글 행이 없습니다
+a11y.rule.missing-table-header.desc	첫 번째 행을 머리글 행으로 설정하면 스크린 리더가 열 머리글을 읽을 수 있습니다.
+a11y.rule.complex-table.title	병합이나 중첩이 있는 복잡한 표입니다
+a11y.rule.complex-table.desc	셀 병합이나 중첩 표를 피하고 단순한 행과 열 구조를 사용하세요.
+a11y.rule.insufficient-contrast.title	텍스트 대비가 부족합니다
+a11y.rule.insufficient-contrast.desc	텍스트와 배경의 대비를 일반 텍스트 4.5:1, 큰 텍스트 3.0:1 이상으로 높이세요 (WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	도형이나 테두리 대비가 부족합니다
+a11y.rule.insufficient-non-text-contrast.desc	도형 선이나 표 테두리와 배경의 대비를 3.0:1 이상으로 높이세요 (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	빈 단락이 연속으로 있습니다
+a11y.rule.consecutive-empty-paragraphs.desc	빈 단락을 반복하는 대신 단락 앞뒤 간격을 사용하세요.
+a11y.rule.missing-document-title.title	문서 제목이 설정되지 않았습니다
+a11y.rule.missing-document-title.desc	문서 속성에서 문서 제목을 설정하세요 (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	문서 언어가 설정되지 않았습니다
+a11y.rule.missing-document-language.desc	스크린 리더가 정확하게 읽을 수 있도록 문서의 기본 언어를 지정하세요 (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	미디어에 자막이 없습니다
+a11y.rule.missing-media-captions.desc	청각 장애가 있는 사용자도 이용할 수 있도록 자막을 추가하세요 (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	읽기 순서를 확인하세요
+a11y.rule.check-reading-order.desc	개체의 읽기 순서가 의도한 논리적 흐름과 일치하는지 확인하세요 (WCAG 1.3.2).
+settings.save.pdf-standard	PDF 내보내기 표준
+settings.save.pdf-standard-note	PDF 내보내기에 사용할 표준을 선택합니다. PDF/UA-1 및 PDF/A-2a는 태그가 지정된 접근성 PDF를 생성하며 제목·언어·대체 텍스트가 없으면 실패합니다.
+settings.save.pdf-standard.pdf	일반 PDF
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (접근성 태그 PDF)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (장기 보관 및 접근성)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (장기 보관용)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (원본 파일 포함 장기 보관)
+a11y.target.document-properties	문서 속성
+a11y.target.empty-paragraphs#other	빈 단락 {n}개
+a11y.target.table-size	표 ({rows}×{cols})
+a11y.target.slide	슬라이드 {n}
+a11y.target.picture	그림
+a11y.target.shape	도형
+a11y.target.chart	차트
+quicklook.table-preview-limit	미리 보기에는 최대 1000행까지 표시됩니다.

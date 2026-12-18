@@ -268,15 +268,121 @@ fn refs_for_new_chart(current: &ibis_doc_model::Presentation, sheet: &str, range
         .or_else(|| ibis_formats::refs_for_range(current, sheet, range, by_columns))
         .or_else(|| ibis_formats::refs_for_range(current, sheet, range, !by_columns))
     }
-    .or_else(|| fallback_series_refs(current, sheet, range, kind, by_columns));
+    .or_else(|| fallback_series_refs(current, sheet, range, kind, by_columns))
+    .or_else(|| non_numeric_occupied_series_refs(current, sheet, range, kind));
     refs.unwrap_or_default()
+}
+
+/// Series references for a non-empty (occupied) range that has no numeric cells (text-only ranges,
+/// `=""` formulas, error formulas: K0236 Excel 365 measurements D / H1 / H2). Uses only the selected
+/// range without expanding to the sheet's used range.
+fn non_numeric_occupied_series_refs(
+    current: &ibis_doc_model::Presentation,
+    sheet: &str,
+    range: CellRange,
+    kind: NewChartKind,
+) -> Option<Vec<ibis_formats::SeriesRefs>> {
+    if kind.is_chart_ex()
+        || matches!(
+            kind,
+            NewChartKind::Bubble
+                | NewChartKind::StockHLC
+                | NewChartKind::StockOHLC
+                | NewChartKind::StockVHLC
+                | NewChartKind::StockVOHLC
+                | NewChartKind::Surface3D
+                | NewChartKind::Surface3DWireframe
+                | NewChartKind::Contour
+                | NewChartKind::ContourWireframe
+        )
+    {
+        return None;
+    }
+    let model = ibis_formats::sheet_of(current, sheet)?;
+    if !super::goto_special::range_has_occupied(model, range) {
+        return None;
+    }
+    let (r0, c0, r1, c1) = (range.first_row, range.first_column, range.last_row, range.last_column);
+    let one = |ra: u32, ca: u32, rb: u32, cb: u32| ibis_formats::format_ref(sheet, CellRange { first_row: ra, first_column: ca, last_row: rb, last_column: cb });
+    if r0 == r1 && c0 == c1 {
+        Some(vec![ibis_formats::SeriesRefs { name: None, categories: None, values: Some(one(r0, c0, r0, c0)), sizes: None }])
+    } else if r1 > r0 && c1 > c0 {
+        Some(vec![ibis_formats::SeriesRefs {
+            name: Some(one(r1, c0, r1, c1 - 1)),
+            categories: Some(one(r0, c1, r1 - 1, c1)),
+            values: Some(one(r1, c1, r1, c1)),
+            sizes: None,
+        }])
+    } else if c1 > c0 {
+        Some(vec![ibis_formats::SeriesRefs {
+            name: Some(one(r0, c0, r0, c0)),
+            categories: None,
+            values: Some(one(r0, c0 + 1, r0, c1)),
+            sizes: None,
+        }])
+    } else {
+        Some(vec![ibis_formats::SeriesRefs {
+            name: Some(one(r0, c0, r0, c0)),
+            categories: None,
+            values: Some(one(r0 + 1, c0, r1, c0)),
+            sizes: None,
+        }])
+    }
+}
+
+/// Series references when multiple non-contiguous ranges are selected (e.g. `A1:A3, C1:C3`, K0236 Excel measurement G).
+fn refs_for_multi_ranges(
+    current: &ibis_doc_model::Presentation,
+    sheet: &str,
+    ranges: &[CellRange],
+    kind: NewChartKind,
+) -> Option<Vec<ibis_formats::SeriesRefs>> {
+    if ranges.len() < 2 || kind.is_chart_ex() {
+        return None;
+    }
+    let model = ibis_formats::sheet_of(current, sheet)?;
+    let same_rows = ranges.iter().all(|r| r.first_row == ranges[0].first_row && r.last_row == ranges[0].last_row);
+    let is_num = |r: u32, c: u32| matches!(model.cell(r, c).map(|x| &x.value), Some(CellValue::Number(_)));
+    let one = |ra: u32, ca: u32, rb: u32, cb: u32| ibis_formats::format_ref(sheet, CellRange { first_row: ra, first_column: ca, last_row: rb, last_column: cb });
+    if same_rows {
+        let (r0, r1) = (ranges[0].first_row, ranges[0].last_row);
+        let mut cols: Vec<u32> = ranges.iter().flat_map(|r| r.first_column..=r.last_column).collect();
+        cols.sort_unstable();
+        cols.dedup();
+        if cols.len() < 2 {
+            return None;
+        }
+        let has_header = r1 > r0 && cols.iter().any(|&c| !is_num(r0, c)) && cols.iter().any(|&c| (r0 + 1..=r1).any(|r| is_num(r, c)));
+        let data_r0 = if has_header { r0 + 1 } else { r0 };
+        let cat_col = cols[0];
+        let has_cat = (data_r0..=r1).all(|r| !is_num(r, cat_col)) && cols[1..].iter().any(|&c| (data_r0..=r1).any(|r| is_num(r, c)));
+        let val_cols = if has_cat { &cols[1..] } else { &cols[..] };
+        let cat_ref = has_cat.then(|| one(data_r0, cat_col, r1, cat_col));
+        let mut out = Vec::new();
+        for &c in val_cols {
+            if !(data_r0..=r1).any(|r| is_num(r, c)) {
+                continue;
+            }
+            out.push(ibis_formats::SeriesRefs {
+                name: has_header.then(|| one(r0, c, r0, c)),
+                categories: cat_ref.clone(),
+                values: Some(one(data_r0, c, r1, c)),
+                sizes: None,
+            });
+        }
+        if !out.is_empty() {
+            return Some(out);
+        }
+    }
+    None
 }
 
 #[ibis_office_macros::editor_ext(ChartInsert)]
 impl BaseEditor {
     /// The cells a chart is made of: the selected range, or (a single cell
-    /// selected) the table around it. If that range has no numeric cells,
-    /// falls back to the sheet's used numeric region if any (#137).
+    /// selected) the 8-connected current region around it. Returns `None` when
+    /// the resulting range has no occupied cells (blank chart, K0236), without
+    /// falling back to the rest of the sheet.
     pub(crate) fn chart_source_range(&self) -> Option<CellRange> {
         let range = self.selected_range().or_else(|| {
             self.current_cell().map(|(c, r)| CellRange { first_row: r, first_column: c, last_row: r, last_column: c })
@@ -286,82 +392,36 @@ impl BaseEditor {
         } else {
             range
         };
-        if let Some((_, sheet)) = self.current_sheet() {
-            let has_num = (candidate.first_row..=candidate.last_row)
-                .any(|r| (candidate.first_column..=candidate.last_column).any(|c| matches!(sheet.cell(r, c).map(|x| &x.value), Some(CellValue::Number(_)))));
-            if !has_num {
-                let mut min_r = u32::MAX;
-                let mut max_r = 0u32;
-                let mut min_c = u32::MAX;
-                let mut max_c = 0u32;
-                let mut found_num = false;
-                for cell in &sheet.cells {
-                    let (r, c) = (cell.row, cell.column);
-                    if !matches!(cell.value, CellValue::Empty) {
-                        min_r = min_r.min(r);
-                        max_r = max_r.max(r);
-                        min_c = min_c.min(c);
-                        max_c = max_c.max(c);
-                        if matches!(cell.value, CellValue::Number(_)) {
-                            found_num = true;
-                        }
-                    }
-                }
-                if found_num && min_r <= max_r && min_c <= max_c {
-                    return Some(CellRange { first_row: min_r, first_column: min_c, last_row: max_r, last_column: max_c });
-                }
-            }
-        }
-        Some(candidate)
+        let (_, sheet) = self.current_sheet()?;
+        super::goto_special::range_has_occupied(sheet, candidate).then_some(candidate)
     }
 
     /// The cells a picture of a chart (the menu's tiles, the recommended-charts panel) is made of: the start of what
-    /// `chart_source_range` would give, at most `PREVIEW_ROWS` rows by `PREVIEW_COLUMNS` columns. A picture of a kind
-    /// of chart needs a few points of the data, as Excel's thumbnails do, not a million rows; the chart that is
-    /// inserted still reads all of them (#203).
-    pub(crate) fn chart_preview_range(&self) -> CellRange {
-        let origin = CellRange { first_row: 0, first_column: 0, last_row: 0, last_column: 0 };
-        let Some(range) = self.selected_range().or_else(|| self.current_cell().map(|(c, r)| CellRange { first_row: r, first_column: c, last_row: r, last_column: c })) else { return origin };
-        let Some((_, sheet)) = self.current_sheet() else { return range };
+    /// `chart_source_range` would give, at most `PREVIEW_ROWS` rows by `PREVIEW_COLUMNS` columns (#203). Uses the same
+    /// occupancy check as `chart_source_range`, returning `None` when empty (K0236).
+    pub(crate) fn chart_preview_range(&self) -> Option<CellRange> {
+        let range = self.selected_range().or_else(|| {
+            self.current_cell().map(|(c, r)| CellRange { first_row: r, first_column: c, last_row: r, last_column: c })
+        })?;
+        let (_, sheet) = self.current_sheet()?;
         let clip = |r: CellRange| CellRange {
             last_row: r.last_row.min(r.first_row.saturating_add(PREVIEW_ROWS - 1)),
             last_column: r.last_column.min(r.first_column.saturating_add(PREVIEW_COLUMNS - 1)),
             ..r
         };
-        let occupied = |r: u32, c: u32| sheet.cell(r, c).is_some_and(|x| !x.value.is_empty() || x.formula.is_some());
-        let mut candidate = clip(range);
-        if range.first_row == range.last_row && range.first_column == range.last_column {
-            // The table around the cell, grown inside the window of the start of it.
-            let mut region = range;
-            let (max_row, max_column) = (range.first_row.saturating_add(PREVIEW_ROWS - 1), range.first_column.saturating_add(PREVIEW_COLUMNS - 1));
-            loop {
-                let old = region;
-                if old.first_row > 0 && old.last_row - (old.first_row - 1) < PREVIEW_ROWS && (old.first_column..=old.last_column).any(|c| occupied(old.first_row - 1, c)) { region.first_row -= 1; }
-                if old.last_row < max_row && (old.first_column..=old.last_column).any(|c| occupied(old.last_row + 1, c)) { region.last_row += 1; }
-                if old.first_column > 0 && old.last_column - (old.first_column - 1) < PREVIEW_COLUMNS && (old.first_row..=old.last_row).any(|r| occupied(r, old.first_column - 1)) { region.first_column -= 1; }
-                if old.last_column < max_column && (old.first_row..=old.last_row).any(|r| occupied(r, old.last_column + 1)) { region.last_column += 1; }
-                if old == region { break; }
-            }
-            candidate = region;
-        }
-        let has_num = (candidate.first_row..=candidate.last_row)
-            .any(|r| (candidate.first_column..=candidate.last_column).any(|c| matches!(sheet.cell(r, c).map(|x| &x.value), Some(CellValue::Number(_)))));
-        if !has_num {
-            // The numbers nearest the top of the sheet, as `chart_source_range` falls back to the sheet's numeric region.
-            let cells = sheet.cells_in_rows(0, PREVIEW_ROWS - 1).iter().filter(|c| c.column < PREVIEW_COLUMNS && !matches!(c.value, CellValue::Empty)).collect::<Vec<_>>();
-            if cells.iter().any(|c| matches!(c.value, CellValue::Number(_))) {
-                let first_row = cells.iter().map(|c| c.row).min().unwrap_or(0);
-                let first_column = cells.iter().map(|c| c.column).min().unwrap_or(0);
-                let last_row = cells.iter().map(|c| c.row).max().unwrap_or(0);
-                let last_column = cells.iter().map(|c| c.column).max().unwrap_or(0);
-                return CellRange { first_row, first_column, last_row, last_column };
-            }
-        }
-        candidate
+        let candidate = if range.first_row == range.last_row && range.first_column == range.last_column {
+            clip(super::goto_special::current_region(sheet, range.first_row, range.first_column, Some(PREVIEW_ROWS)))
+        } else {
+            clip(range)
+        };
+        super::goto_special::range_has_occupied(sheet, candidate).then_some(candidate)
     }
 
-    /// 挿入 > グラフ: a chart of `kind` over the selected cells, below them.
-    pub(crate) fn insert_sheet_chart(&mut self, kind: NewChartKind, window: &mut Window, cx: &mut Context<Self>) {
+    /// 挿入 > グラフ: a chart of `kind` over the selected cells, below them (or a blank chart at the selected cell when empty, K0236).
+    pub fn insert_sheet_chart(&mut self, kind: NewChartKind, window: &mut Window, cx: &mut Context<Self>) {
+        if self.protection_refuses(super::protection::Guarded::Objects, cx) {
+            return;
+        }
         self.commit_cell_edit(cx);
         let source = match self.source.clone() {
             Some(s) => s,
@@ -372,15 +432,39 @@ impl BaseEditor {
                 s
             }
         };
-        let range = self.chart_source_range().unwrap_or(CellRange { first_row: 0, first_column: 0, last_row: 0, last_column: 0 });
+        let multi = self.selected_ranges();
+        let multi_occupied = multi.len() >= 2
+            && self.current_sheet().is_some_and(|(_, sheet)| multi.iter().any(|&r| super::goto_special::range_has_occupied(sheet, r)));
+        let range = if multi_occupied {
+            let first_row = multi.iter().map(|r| r.first_row).min().unwrap_or(0);
+            let first_column = multi.iter().map(|r| r.first_column).min().unwrap_or(0);
+            let last_row = multi.iter().map(|r| r.last_row).max().unwrap_or(0);
+            let last_column = multi.iter().map(|r| r.last_column).max().unwrap_or(0);
+            Some(CellRange { first_row, first_column, last_row, last_column })
+        } else if multi.len() >= 2 {
+            None
+        } else {
+            self.chart_source_range()
+        };
         let slide = self.current_slide;
         let Some(name) = self.presentation().slide(slide).and_then(|s| s.name.clone()) else { return };
         let sheet = ibis_formats::quote_sheet(&name);
         let current = self.presentation().clone();
-        let refs = refs_for_new_chart(&current, &sheet, range, kind);
-        // Below the data, as wide as five columns of it can be.
-        let (x, _) = self.sheet_insertion_origin();
-        let y = self.current_sheet().map_or(952_500, |(shape, sheet)| shape.frame.y + sheet.row_offsets().get(range.last_row as usize + 1).copied().unwrap_or(0) + 190_500);
+        let refs = if multi_occupied {
+            refs_for_multi_ranges(&current, &sheet, &multi, kind)
+                .unwrap_or_else(|| range.map_or_else(Vec::new, |r| refs_for_new_chart(&current, &sheet, r, kind)))
+        } else {
+            range.map_or_else(Vec::new, |r| refs_for_new_chart(&current, &sheet, r, kind))
+        };
+        // Below the data when data exists, or at the selected cell for a blank chart (K0236).
+        let (x, origin_y) = self.sheet_insertion_origin();
+        let y = match range {
+            Some(r) => self
+                .current_sheet()
+                .and_then(|(shape, sheet)| sheet.row_offsets().get(r.last_row as usize + 1).map(|&off| shape.frame.y + off + 190_500))
+                .unwrap_or(origin_y),
+            None => origin_y,
+        };
         // Not on a chart already there: a half inch down and right of it, as Excel cascades them.
         let (mut x, mut y) = (x, y);
         while self.slide().shapes.iter().any(|s| matches!(s.kind, ibis_doc_model::ShapeKind::Chart(_)) && (s.frame.x - x).abs() < 100_000 && (s.frame.y - y).abs() < 100_000) {
@@ -398,14 +482,18 @@ impl BaseEditor {
                 return;
             }
         };
-        if let ibis_doc_model::ShapeKind::Chart(chart)=&mut shape.kind {
-            chart.title.get_or_insert_with(||ibis_doc_model::ChartTitle{text:crate::shell::i18n::text("_xlsx.chart-title").to_string(),style:ibis_doc_model::ChartText{size:1400,..Default::default()},at:None});
-            if !kind.is_chart_ex(){
-                // Existing theme accent colors provide the document's colorful series cycle.
-                let accents=(1..=6).map(|n|current.theme_colors.iter().find(|(key,_)|key==&format!("accent{n}")).map(|(_,c)|*c).unwrap_or(ibis_doc_model::Rgb(COLOR_PALETTES[0].1[n-1]))).collect::<Vec<_>>();
-                for (i,series)in chart.groups.iter_mut().flat_map(|g|&mut g.series).enumerate(){let color=ibis_doc_model::Color::opaque(accents[i%accents.len()]);if !matches!(series.fill,ibis_doc_model::Fill::None){series.fill=ibis_doc_model::Fill::Solid(color);}if let Some(stroke)=series.stroke.as_mut(){stroke.color=color;}if let Some(marker)=series.marker.as_mut(){marker.fill=ibis_doc_model::Fill::Solid(color);}}
+        if let ibis_doc_model::ShapeKind::Chart(chart) = &mut shape.kind {
+            if chart.title.is_none() {
+                chart.title = Some(ibis_doc_model::ChartTitle {
+                    text: crate::shell::i18n::text("_xlsx.chart-title").to_string(),
+                    style: chart.default_text_style(1400, current.effective_theme_fonts()),
+                    at: None,
+                });
             }
-
+            if !kind.is_chart_ex() {
+                // Existing theme accent colors provide the document's colorful series cycle (skipping varyColors=1 groups, K0160 R1/R4).
+                chart.apply_default_series_colors(&current.theme_colors, COLOR_PALETTES[0].1.first_chunk::<6>());
+            }
         }
         let index = self.slide().shapes.len();
         self.run_sheet(vec![Command::InsertShape { slide, shapes: vec![(index, shape)] }], cx);
@@ -431,8 +519,9 @@ impl BaseEditor {
     /// chart of those cells, without the title, legend and data table that the other screens' pictures leave out (K0032).
     pub(crate) fn chart_kind_thumbnail(&self, kind: NewChartKind, width: f32) -> AnyElement {
         let single = self.selected_range().is_none_or(|r| r.first_row == r.last_row && r.first_column == r.last_column);
-        if !single {
-            let range = self.chart_preview_range();
+        if !single
+            && let Some(range) = self.chart_preview_range()
+        {
             // A kind the cells do not draw (a Pareto chart of text) is the fixed picture, not an empty one.
             match self.chart_preview_within_budget(kind, range, EmuRect::new(0, 0, 4_572_000, 3_429_000), 3.0 / 4.0, true) {
                 // Its turn has not come: an empty tile that asks for the next frame, where the picture is made (#203).
@@ -440,7 +529,7 @@ impl BaseEditor {
                 #[cfg(not(target_family = "wasm"))]
                 Preview::Job(job) => return waiting_tile(Some(job)),
                 Preview::Ready(chart) => {
-                    if let Some(chart) = chart.filter(|c| c.groups.iter().any(|g| g.series.iter().any(|s| !s.values.is_empty()))) {
+                    if let Some(chart) = chart.filter(|c| c.groups.iter().any(|g| g.series.iter().any(|s| s.values.iter().any(Option::is_some)))) {
                         return crate::shell::chart_insert::chart_preview_view(self, &crate::shell::chart_insert::chart_without_preview_chrome((*chart).clone()), width, 3.0 / 4.0);
                     }
                 }
@@ -527,7 +616,14 @@ impl BaseEditor {
 
     /// Returns the list of recommended chart types `(NewChartKind, label_id, icon_name)` for the current selection (#128).
     pub(crate) fn recommended_chart_candidates(&self) -> Vec<(NewChartKind, &'static str, &'static str)> {
-        let range = self.chart_preview_range();
+        let Some(range) = self.chart_preview_range() else {
+            return vec![
+                (NewChartKind::ClusteredColumn, "pptx.insert-chart.column", "bar_chart"),
+                (NewChartKind::Pie, "pptx.insert-chart.pie", "pie_chart"),
+                (NewChartKind::ClusteredBar, "pptx.insert-chart.bar", "bar_chart"),
+                (NewChartKind::Line, "pptx.insert-chart.line", "insert_chart"),
+            ];
+        };
         let rows = (range.last_row - range.first_row).max(1);
         let cols = (range.last_column - range.first_column).max(1);
         // A time axis (dates or times down the first column, or across the first row) makes the line chart the first
@@ -599,7 +695,7 @@ impl BaseEditor {
         let selected = p.selected;
         let candidates = self.recommended_chart_candidates();
         let range = self.chart_preview_range();
-        let has_num = self.current_sheet().is_some_and(|(_, sheet)| {
+        let has_num = range.zip(self.current_sheet()).is_some_and(|(range, (_, sheet))| {
             (range.first_row..=range.last_row)
                 .any(|r| (range.first_column..=range.last_column).any(|c| matches!(sheet.cell(r, c).map(|x| &x.value), Some(CellValue::Number(_)))))
         });
@@ -615,7 +711,10 @@ impl BaseEditor {
         }
         let mut tiles=Vec::new();
         for (idx,(kind,label_id,_))in candidates.iter().enumerate(){
-            let preview=self.chart_preview_element(*kind,range,220.,0.6);
+            let preview=match range{
+                Some(r)=>self.chart_preview_element(*kind,r,220.,0.6),
+                None=>crate::shell::chart_insert::kind_thumbnail(self,"xlsx",*kind,220.,||crate::shell::chart_insert::blank_presentation_chart(*kind)),
+            };
             tiles.push(v_flex().id(SharedString::from(format!("rec-chart-{idx}"))).flex_1().min_w_0().gap_1().p_2().rounded(px(6.)).cursor_pointer().border_1().border_color(if idx==selected{rgb(PRIMARY_BUTTON_BG).into()}else{cx.theme().border}).hover(|d|d.bg(rgb(0xf3f4f6))).child(div().relative().w_full().h(px(132.)).overflow_hidden().child(preview)).child(div().text_size(px(12.)).child(crate::shell::i18n::text(label_id))).on_click(cx.listener(move |e,_,_,cx|{if let Some(p)=e.wb_mut().panels.recommended_charts.as_mut(){p.selected=idx;}cx.notify();})).into_any_element());
         }
         let mut iter=tiles.into_iter();while let Some(first)=iter.next(){let mut row=h_flex().w_full().gap_2().items_stretch().child(first);if let Some(second)=iter.next(){row=row.child(second);}else{row=row.child(div().flex_1());}body=body.child(row);}

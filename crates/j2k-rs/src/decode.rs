@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Pure-Rust JPEG 2000 decoder wrapper over [`hayro_jpeg2000`].
 
-use hayro_jpeg2000::{ColorSpace as HayroColorSpace, DecodeSettings, Image};
+use hayro_jpeg2000::{ColorSpace as HayroColorSpace, DecodeSettings, DecoderContext, Image};
 
 use crate::{Error, Result};
 
@@ -29,7 +29,18 @@ pub struct DecodedImage {
 
 /// Decode a JPEG 2000 codestream (`.j2k`/`.j2c`) or container (`.jp2`) into 8-bit interleaved pixels.
 pub fn decode(bytes: &[u8]) -> Result<DecodedImage> {
-    let image = Image::new(bytes, &DecodeSettings::default())
+    decode_to_fit(bytes, None)
+}
+
+/// Decode a JPEG 2000 codestream or JP2 container into 8-bit interleaved pixels, optionally hinting a
+/// `target_resolution` so `hayro-jpeg2000` skips higher DWT decomposition levels before IDWT (#369).
+/// The returned `width` and `height` reflect the actual decoded resolution.
+pub fn decode_to_fit(bytes: &[u8], target_resolution: Option<(u32, u32)>) -> Result<DecodedImage> {
+    let settings = DecodeSettings {
+        target_resolution,
+        ..DecodeSettings::default()
+    };
+    let image = Image::new(bytes, &settings)
         .map_err(|e| Error::new(format!("JPEG 2000 header decode failed: {e:?}")))?;
     let width = image.width();
     let height = image.height();
@@ -42,9 +53,13 @@ pub fn decode(bytes: &[u8]) -> Result<DecodedImage> {
         _ => ColorSpace::Other(image.color_space().num_channels()),
     };
     let channels = image.color_space().num_channels() + u8::from(has_alpha);
-    let data = image
-        .decode()
+    let mut ctx = DecoderContext::default();
+    let decoded = image
+        .decode(&mut ctx)
         .map_err(|e| Error::new(format!("JPEG 2000 decode failed: {e:?}")))?;
+    let data = decoded
+        .data_u8()
+        .map_err(|e| Error::new(format!("JPEG 2000 bitmap conversion failed: {e:?}")))?;
 
     Ok(DecodedImage {
         width,

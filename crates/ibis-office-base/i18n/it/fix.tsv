@@ -493,63 +493,81 @@ fix.update.latest.detail	Stai usando la versione {current}.
 fix.update.check-failed	Impossibile verificare gli aggiornamenti.
 fix.update.check-failed.detail	Verifica di essere connesso a Internet, quindi riprova.
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	f
+access.menu.edit	m
+access.menu.insert	i
+access.menu.design	s
+access.menu.layout	l
+access.menu.page-layout	l
+access.menu.references	e
+access.menu.mailings	u
+access.menu.formulas	o
+access.menu.data	t
+access.menu.transitions	t
+access.menu.animations	z
+access.menu.slide-show	p
+access.menu.review	r
+access.menu.view	v
+access.menu.window	n
+access.menu.help	a
+access.menu.tools	t
 access.file.new	n
-access.file.open	o
+access.file.open	a
 access.file.recent	r
 access.file.save	s
-access.file.save-as	a
-access.file.copy	y
+access.file.save-as	l
+access.file.copy	u
 access.file.export	e
 access.file.print	p
-access.file.info	i
+access.file.info	f
 access.tools.settings	t
 access.file.close	c
-access.file.page-setup	u
+access.file.page-setup	i
 access.edit.undo	u
 access.edit.redo	r
 access.edit.cut	t
 access.edit.copy	c
-access.edit.paste	p
+access.edit.paste	i
 access.docx.paste-special	s
-access.edit.copy-format	o
+access.edit.copy-format	f
 access.edit.paste-format	m
-access.edit.select-all	a
-access.edit.delete	d
-access.edit.duplicate	i
-access.edit.find-replace	f
-access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.select-all	l
+access.edit.delete	e
+access.edit.duplicate	d
+access.edit.find-replace	o
+access.docx.find.next	a
+access.docx.find.previous	p
+access.edit.go-to	v
 access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
+access.insert.image	i
+access.insert.shape	f
 access.insert.chart	c
 access.insert.link	l
 access.insert.comment	m
 access.review.comments	c
-access.insert.text-box	x
+access.insert.text-box	d
 access.insert.equation	q
-access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.insert.symbol	s
+access.docx.bookmark	e
+access.docx.cross-reference	r
+access.docx.header-footer	p
+access.docx.page-break	n
 access.pptx.insert.wordart	w
 access.view.zoom	z
-access.view.fullscreen	f
+access.view.fullscreen	s
 access.window.new-window	n
-access.window.arrange-all	a
+access.window.arrange-all	d
 access.window.cascade	c
-access.window.tile-side-by-side	s
+access.window.tile-side-by-side	a
 access.window.tile-stacked	t
-access.help.help	h
-access.help.search	s
-access.help.shortcuts	k
-access.help.check-update	u
+access.help.help	g
+access.help.search	c
+access.help.shortcuts	s
+access.help.check-update	v
 access.help.about	a
-access.tools.spelling	s
-access.tools.word-count	w
+access.tools.spelling	o
+access.tools.word-count	p
 access.tools.dictionary	d
 access.tools.accessibility	a
 fix.update.user-files#one	Questa cartella contiene {count} file che non fa parte di ibisOffice. L'aggiornamento non lo eliminerà. Per sicurezza, ti consigliamo di spostarlo in un'altra cartella.
@@ -598,7 +616,7 @@ docx.form-fill.definition-loaded#one	Letta la definizione di {count} campo (tipo
 docx.form-fill.definition-loaded#other	Letta la definizione di {count} campi (tipo, maxChars, formato).
 docx.form-fill.too-long#one	{chars} carattere; il limite è {max}.
 docx.form-fill.too-long#other	{chars} caratteri; il limite è {max}.
-docx.form-fill.not-number	Inserisci un numero (cifre e punto decimale, senza virgole o unità).
+docx.form-fill.not-number	Inserisci un numero (cifre e separatore decimale, senza separatori delle migliaia o unità).
 docx.form-fill.export-refused	Non scritto: correggi prima questi campi: {fields}
 fix.update.log-none	Non c'è ancora nessun registro degli aggiornamenti.
 fix.update.log-unreadable	Impossibile leggere il registro degli aggiornamenti: {reason}

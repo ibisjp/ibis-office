@@ -446,7 +446,6 @@ pptx.chart-actions	إدخال بيانات المخطط
 pptx.chart.apply	تطبيق
 pptx.chart.cancel	إلغاء
 pptx.chart.data	تحرير البيانات…
-pptx.chart.data-quick	تحرير البيانات (سريع)…
 pptx.insert-chart.column	أعمدة متجمعة
 pptx.insert-chart.stacked-column	أعمدة مكدّسة
 pptx.insert-chart.percent-stacked-column	أعمدة مكدّسة 100%
@@ -1624,21 +1623,6 @@ pptx.notes-header-footer	ترويسة وتذييل الملاحظات…
 pptx.notes-marks-panel.notes-header-footer	ترويسة وتذييل الملاحظات
 pptx.edit-points	تحرير النقاط
 pptx.picture.compress	ضغط الصور…
-pptx.compress.compression-options	خيارات الضغط
-pptx.compress.delete-cropped-areas-pictures	حذف المناطق المقصوصة من الصور
-pptx.compress.apply-only-selected-pictures	التطبيق على الصور المحددة فقط
-pptx.compress.resolution	الدقة
-pptx.compress.print-220-ppi	طباعة (220 ppi)
-pptx.compress.web-150-ppi	ويب (150 ppi)
-pptx.compress.e-mail-96-ppi	بريد إلكتروني (96 ppi)
-pptx.compress.compress-pictures	ضغط الصور
-pptx.compress.no-pictures-can-made-smaller	لا يمكن تصغير أي صورة
-pptx.compress.compressed-n-picture-s-before#zero	تم ضغط {n} صورة ({before} كيلوبايت إلى {after} كيلوبايت)
-pptx.compress.compressed-n-picture-s-before#one	تم ضغط صورة واحدة ({before} كيلوبايت إلى {after} كيلوبايت)
-pptx.compress.compressed-n-picture-s-before#two	تم ضغط صورتين ({before} كيلوبايت إلى {after} كيلوبايت)
-pptx.compress.compressed-n-picture-s-before#few	تم ضغط {n} صور ({before} كيلوبايت إلى {after} كيلوبايت)
-pptx.compress.compressed-n-picture-s-before#many	تم ضغط {n} صورةً ({before} كيلوبايت إلى {after} كيلوبايت)
-pptx.compress.compressed-n-picture-s-before#other	تم ضغط {n} صورة ({before} كيلوبايت إلى {after} كيلوبايت)
 transition.morph	تحوّل
 transition.dir.by-object	الكائنات
 transition.dir.by-word	الكلمات
@@ -2769,6 +2753,7 @@ pptx.sidebar.text-fill	تعبئة النص
 shape.effects.panel-title	تنسيق الشكل
 shape.effects.text	النص
 pptx.export-html	صفحة ويب (.html)
+pptx.export-handout-docx	نشرات (.docx)
 pptx.html-label-chart	مخطط
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	صورة
@@ -2791,3 +2776,5 @@ pptx.marp-theme	سمة Marp…
 pptx.marp-theme.title	سمة Marp
 pptx.marp-theme.theme	السمة
 pptx.marp-theme.custom	(ألوان مخصصة)
+pptx.odp-unkept.transitions	بعض تأثيرات انتقال الشرائح
+pptx.odp-unkept.comments	التعليقات

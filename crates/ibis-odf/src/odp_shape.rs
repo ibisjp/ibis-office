@@ -10,7 +10,7 @@ use std::fmt::Write as _;
 use roxmltree::Node;
 
 use crate::odp::Cx;
-use crate::odp_style::{DRAW, FO, LOEXT, PRESENTATION, STYLE, SVG, TABLE, XLINK, attr, children, color, emu, is, percent};
+use crate::odp_style::{DRAW, FO, LOEXT, OFFICE, PRESENTATION, STYLE, SVG, TABLE, XLINK, attr, children, color, emu, is, percent};
 use crate::odp_text::{Body, esc, has_text, paragraphs};
 
 /// Where an object is: its box in EMU, rotation (60000ths of a degree, clockwise) and flips.
@@ -64,6 +64,14 @@ pub(crate) fn placed_box(text: &str, w: f64, h: f64, emu: fn(&str) -> Option<i64
 /// `rot` of an `a:xfrm` (1/60000 degree, clockwise) for an angle of a `draw:transform` (radians, counterclockwise).
 pub(crate) fn ooxml_rotation(angle: f64) -> i64 {
     ((-angle.to_degrees()).rem_euclid(360.0) * 60_000.0).round() as i64 % 21_600_000
+}
+
+/// Negate an OOXML rotation (in 1/60,000 degree) when a custom shape is mirrored along exactly one axis
+/// (`draw:mirror-horizontal != draw:mirror-vertical`), matching both PowerPoint (topptx corpus: 108/108)
+/// and Word (measured on Mac Word 365: 30°/60°/120° × 4 mirror states for `rightArrow` and `rtTriangle`,
+/// both DOCX→ODT and ODT→DOCX).
+pub(crate) fn flip_ooxml_rotation(rot: i64, mirrored_once: bool) -> i64 {
+    if mirrored_once { (21_600_000 - rot) % 21_600_000 } else { rot }
 }
 
 pub(crate) fn geom_of(n: Node) -> Option<Geom> {
@@ -673,6 +681,8 @@ fn shape(cx: &mut Cx, n: Node, out: &mut String) {
     let name_of = n.tag_name().name();
     let closed = name_of != "polyline" && !(name_of == "path" && false);
     let mut geometry = String::from(r#"<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>"#);
+    // A custom shape drawn from its path none of whose paths ends closed is a line: PowerPoint does not fill it.
+    let mut open_path = false;
     let get = |cx: &Cx, ns: &str, local: &str| cx.st.prop_in(&names(&chain), ns, local).map(str::to_string);
     match name_of {
         "ellipse" | "circle" => {
@@ -712,7 +722,15 @@ fn shape(cx: &mut Cx, n: Node, out: &mut String) {
                     let adj = if kind.starts_with("ooxml-") { first.round() as i64 } else { (first / 21_600.0 * 100_000.0).round() as i64 };
                     adjust.push(("adj", adj.clamp(0, 50_000)));
                 }
-                if let Some(p) = preset.filter(|p| !(p == "rect" && kind.ends_with("non-primitive"))) {
+                let preset = preset.filter(|p| !(p == "rect" && kind.ends_with("non-primitive")));
+                // PowerPoint leaves unfilled a shape drawn from its `draw:enhanced-path` when no path of it (ended by `N`) ends with `Z`, even
+                // if its style fills it (topptx over the corpus: of the 51 such shapes with a solid fill, the 50 drawn from the path are
+                // `a:noFill`, the other one is a preset; of the 8,882 with a closed path, 8,869 are filled).
+                open_path = preset.is_none() && attr(eg, DRAW, "enhanced-path").is_some_and(|p| {
+                    let tokens: Vec<&str> = p.split_whitespace().collect();
+                    !tokens.iter().enumerate().any(|(i, t)| *t == "Z" && tokens.get(i + 1).is_none_or(|next| *next == "N"))
+                });
+                if let Some(p) = preset {
                     geometry = format!(r#"<a:prstGeom prst="{p}">{}</a:prstGeom>"#, avlst(&adjust));
                 } else if let Some(geo) = attr(eg, DRAW, "enhanced-path").filter(|p| p.contains('?') || p.contains('$')).and_then(|_| crate::enhanced_geometry::evaluate_in(eg, (g.w as f64 / 360.0, g.h as f64 / 360.0), true)) {
                     // A path with equations and modifiers, evaluated for the shape's size.
@@ -739,6 +757,12 @@ fn shape(cx: &mut Cx, n: Node, out: &mut String) {
                 if attr(eg, DRAW, "mirror-vertical") == Some("true") {
                     g.flip_v = !g.flip_v;
                 }
+                // A shape mirrored one way only turns the other way: PowerPoint reads the `draw:transform` angle of such a shape as its
+                // negative (topptx over the corpus: of the custom shapes with exactly one of mirror-horizontal and mirror-vertical and an
+                // angle other than 0 and 180 degrees, all 108 have `rot` = 360 degrees minus ours and none the same; the 16 mirrored both
+                // ways keep it).
+                let mirrored = |k: &str| attr(eg, DRAW, k) == Some("true");
+                g.rot = flip_ooxml_rotation(g.rot, mirrored("mirror-horizontal") != mirrored("mirror-vertical"));
             }
         }
         "polygon" | "polyline" => {
@@ -769,7 +793,7 @@ fn shape(cx: &mut Cx, n: Node, out: &mut String) {
     let tchain = text_chain(n);
     cx.shape_rotation = g.rot as f64 / 60_000.0;
     let mut sp_pr = format!("{}{geometry}", xfrm(&g, "a:xfrm"));
-    sp_pr += &fill_of(cx, &chain);
+    sp_pr += &if open_path { "<a:noFill/>".to_string() } else { fill_of(cx, &chain) };
     sp_pr += &line_xml(cx, &chain);
     sp_pr += &shadow_xml(cx, &chain);
     let tx = if has_text(n) { format!("<p:txBody>{}{}</p:txBody>", body_pr(cx, &chain), format_args!("<a:lstStyle/>{}", paragraphs(cx, n, &tchain, Body::default()))) } else { String::new() };
@@ -927,7 +951,95 @@ fn text_frame(cx: &mut Cx, frame: Node, text_box: Node, g: Geom, class: &str, ch
     let _ = write!(out, r#"<p:sp><p:nvSpPr><p:cNvPr id="{id}" name="{name}"/>{c_nv_sp_pr}<p:nvPr>{ph}</p:nvPr></p:nvSpPr><p:spPr>{sp_pr}</p:spPr><p:txBody>{body_pr}<a:lstStyle/>{paragraphs}</p:txBody></p:sp>"#);
 }
 
-/// The pixel size of a picture file (PNG and JPEG), and the density if it says one, as the picture's size in points.
+/// The size in points of a TIFF picture: its pixels at its resolution (tags 282, 283 and 296 of the first image), or at 96 dpi when it gives
+/// none. One-variable experiments in PowerPoint: a 200 x 100 pixel TIFF cropped 0.25 in at the right is `a:srcRect r` 25000 at 200 dpi,
+/// 12000 at 96 dpi and 125 at 1 dpi; 156's TIFFs, which have no resolution, are cropped as 96 dpi pictures.
+fn tiff_size(data: &[u8]) -> Option<(f64, f64)> {
+    let big = match data.get(0..4)? {
+        [b'M', b'M', 0, 42] => true,
+        [b'I', b'I', 42, 0] => false,
+        _ => return None,
+    };
+    let u16_at = |at: usize| -> Option<u32> {
+        let b: [u8; 2] = data.get(at..at + 2)?.try_into().ok()?;
+        Some(u32::from(if big { u16::from_be_bytes(b) } else { u16::from_le_bytes(b) }))
+    };
+    let u32_at = |at: usize| -> Option<u32> {
+        let b: [u8; 4] = data.get(at..at + 4)?.try_into().ok()?;
+        Some(if big { u32::from_be_bytes(b) } else { u32::from_le_bytes(b) })
+    };
+    let ifd = u32_at(4)? as usize;
+    let (mut w, mut h, mut xres, mut yres, mut unit) = (None, None, None, None, 2);
+    for k in 0..u16_at(ifd)? as usize {
+        let e = ifd + 2 + k * 12;
+        let (tag, kind) = (u16_at(e)?, u16_at(e + 2)?);
+        // A SHORT or LONG value sits in the entry; a RATIONAL is at the entry's offset.
+        let value = || if kind == 3 { u16_at(e + 8) } else { u32_at(e + 8) };
+        let rational = || -> Option<f64> {
+            let at = u32_at(e + 8)? as usize;
+            let (n, d) = (u32_at(at)?, u32_at(at + 4)?);
+            (d > 0 && n > 0).then(|| f64::from(n) / f64::from(d))
+        };
+        match tag {
+            256 => w = value(),
+            257 => h = value(),
+            282 => xres = rational(),
+            283 => yres = rational(),
+            296 => unit = value()?,
+            _ => {}
+        }
+    }
+    let (w, h) = (f64::from(w?), f64::from(h?));
+    let per_inch = match unit {
+        2 => 1.0,
+        3 => 2.54,
+        _ => return Some((w * 0.75, h * 0.75)),
+    };
+    match (xres, yres) {
+        (Some(x), Some(y)) => Some((w / (x * per_inch) * 72.0, h / (y * per_inch) * 72.0)),
+        _ => Some((w * 0.75, h * 0.75)),
+    }
+}
+
+/// The colour changes of a picture (ODF 1.3 20.181 `draw:color-mode`, 20.180 `draw:contrast`, 20.183 `draw:luminance`), as the effects of its
+/// `a:blip` in CT_Blip's order. PowerPoint's own pptx of the corpus: `greyscale` is `a:grayscl` (15 of 16), `mono` `a:biLevel thresh="50000"`
+/// (2 of 2), a contrast of X% `a:lum contrast` of X x 1,000 (44 of 44) and a luminance `a:lum bright` likewise (1 of 1).
+fn picture_effects(cx: &Cx, chain: &[(&'static str, String)]) -> String {
+    let prop = |name: &str| cx.st.prop_in(&names(chain), DRAW, name);
+    let thousandths = |name: &str| prop(name).and_then(percent).map(|v| (v * 100_000.0).round() as i64).filter(|v| *v != 0);
+    let mut out = String::new();
+    match prop("color-mode") {
+        Some("mono") => out += r#"<a:biLevel thresh="50000"/>"#,
+        Some("greyscale") => out += "<a:grayscl/>",
+        _ => {}
+    }
+    let (bright, contrast) = (thousandths("luminance"), thousandths("contrast"));
+    if bright.is_some() || contrast.is_some() {
+        out += "<a:lum";
+        if let Some(v) = bright {
+            let _ = write!(out, r#" bright="{v}""#);
+        }
+        if let Some(v) = contrast {
+            let _ = write!(out, r#" contrast="{v}""#);
+        }
+        out += "/>";
+    }
+    out
+}
+
+/// The logical dpi of an EMF's EMF+ header (MS-EMFPLUS 2.3.3.3), when the record after the EMF header is the EMR_COMMENT that carries it.
+fn emf_plus_dpi(data: &[u8]) -> Option<(f64, f64)> {
+    let u = |at: usize| data.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
+    let at = usize::try_from(u(4)?).ok()?;
+    // EMR_COMMENT (70), its data size, then the "EMF+" signature; the EmfPlusHeader's LogicalDpiX and LogicalDpiY are 20 and 24 bytes into it.
+    if u(at)? != 70 || data.get(at + 12..at + 16)? != b"EMF+" {
+        return None;
+    }
+    let (x, y) = (u(at + 36)?, u(at + 40)?);
+    (x > 0 && y > 0).then(|| (f64::from(x), f64::from(y)))
+}
+
+/// The pixel size of a picture file (PNG, EMF, TIFF and JPEG), and the density if it says one, as the picture's size in points.
 pub(crate) fn picture_size(data: &[u8]) -> Option<(f64, f64)> {
     if data.starts_with(b"\x89PNG") {
         let w = u32::from_be_bytes(data.get(16..20)?.try_into().ok()?) as f64;
@@ -949,18 +1061,24 @@ pub(crate) fn picture_size(data: &[u8]) -> Option<(f64, f64)> {
         return Some((w * 0.75, h * 0.75));
     }
     // An EMF: PowerPoint takes the frame rectangle (0.01 mm) at the header's reference device (`szlDevice` pixels over `szlMillimeters`), plus one
-    // pixel, as the picture's size in pixels of 96 dpi (037's four EMF crops, `fo:clip` -> `a:srcRect`, match PowerPoint's own pptx to the unit; so do
-    // 120 and 125 and 149 when the frame is not a whole number of pixels).
+    // pixel, as the picture's size in pixels. The pixels are of the EMF+ header's logical dpi when the second record is an EMF+ header, else of
+    // 96 dpi. Checked against PowerPoint's own pptx (`fo:clip` -> `a:srcRect`): 14 of the corpus's 15 cropped EMFs match to 2 units of 100,000
+    // (037, 120, 125 and 149 at 96 dpi; 011 at 360 dpi; 051, 052, 099 and 125 at 600 dpi); with 96 dpi for all, only 8 did. The 15th
+    // (120, no EMF+, a 72 dpi device) matches neither.
     if data.len() >= 88 && data[0..4] == [1, 0, 0, 0] && data[40..44] == *b" EMF" {
         let i = |at: usize| i32::from_le_bytes([data[at], data[at + 1], data[at + 2], data[at + 3]]) as f64;
         let (dev_w, dev_h, mm_w, mm_h) = (i(72), i(76), i(80), i(84));
         if dev_w > 0.0 && dev_h > 0.0 && mm_w > 0.0 && mm_h > 0.0 {
             let w = (i(32) - i(24)) / 100.0 * dev_w / mm_w;
             let h = (i(36) - i(28)) / 100.0 * dev_h / mm_h;
+            let (dpi_x, dpi_y) = emf_plus_dpi(data).unwrap_or((96.0, 96.0));
             if w > 0.0 && h > 0.0 {
-                return Some(((w + 1.0).round() * 0.75, (h + 1.0).round() * 0.75));
+                return Some(((w + 1.0).round() * 72.0 / dpi_x, (h + 1.0).round() * 72.0 / dpi_y));
             }
         }
+    }
+    if let Some(size) = tiff_size(data) {
+        return Some(size);
     }
     if data.starts_with(&[0xFF, 0xD8]) {
         let mut at = 2;
@@ -994,18 +1112,37 @@ pub(crate) fn picture_size(data: &[u8]) -> Option<(f64, f64)> {
     None
 }
 
-fn picture(cx: &mut Cx, frame: Node, image: Node, g: Geom, chain: &[(&'static str, String)], out: &mut String) {
+fn picture(cx: &mut Cx, frame: Node, image: Node, mut g: Geom, chain: &[(&'static str, String)], out: &mut String) {
     let Some(href) = attr(image, XLINK, "href") else { return };
+    // `style:mirror` (ODF 1.3 20.320) turns the picture over: `horizontal` left to right, `vertical` top to bottom (topptx over the corpus:
+    // all 96 picture frames of `horizontal` are `flipH`, their rotation kept; `vertical` is not in the corpus).
+    let (mirror_h, mirror_v) = crate::odp_style::parse_image_mirror(cx.st.prop_in(&names(chain), STYLE, "mirror"));
+    if mirror_h {
+        g.flip_h = !g.flip_h;
+    }
+    if mirror_v {
+        g.flip_v = !g.flip_v;
+    }
     let Some((rid, size)) = cx.image_rel_sized(href, picture_size) else { return };
     let (id, name) = next_name(cx, frame, "Picture");
     let crop = src_rect(cx, chain, size.map(|(w, h)| (w * 12_700.0, h * 12_700.0)));
     let mut sp_pr = format!(r#"{}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>"#, xfrm(&g, "a:xfrm"));
+    // The frame's fill is behind the picture, seen through its transparent parts (topptx over the corpus: the 10 picture frames of a
+    // solid fill are `a:solidFill` of it, the 5,291 of `draw:fill="none"` `a:noFill`).
+    sp_pr += &fill_of(cx, chain);
     sp_pr += &line_xml(cx, chain);
     sp_pr += &shadow_xml(cx, chain);
     let descr = children(frame, SVG, "desc").next().and_then(|d| d.text()).map(esc).unwrap_or_default();
     let descr = if descr.is_empty() { String::new() } else { format!(r#" descr="{descr}""#) };
     // `draw:image-opacity` (ODF 1.3 20.110): the picture's transparency, `a:alphaModFix` (GitHub issue #365).
     let blip = crate::odp_style::blip(&rid, cx.st.prop_in(&names(chain), DRAW, "image-opacity").and_then(percent));
+    let blip = match picture_effects(cx, chain) {
+        effects if effects.is_empty() => blip,
+        effects => match blip.strip_suffix("/>") {
+            Some(open) => format!("{open}>{effects}</a:blip>"),
+            None => blip.replace("</a:blip>", &format!("{effects}</a:blip>")),
+        },
+    };
     let _ = write!(out, r#"<p:pic><p:nvPicPr><p:cNvPr id="{id}" name="{name}"{descr}/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill>{blip}{crop}<a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr>{sp_pr}</p:spPr></p:pic>"#);
 }
 
@@ -1024,6 +1161,71 @@ fn border(text: Option<&str>, tag: &str) -> String {
     }
     let dash = if parts.iter().any(|p| *p == "dashed") { r#"<a:prstDash val="dash"/>"# } else if parts.iter().any(|p| *p == "dotted") { r#"<a:prstDash val="sysDot"/>"# } else { "" };
     format!(r#"<a:{tag} w="{width}"><a:solidFill><a:srgbClr val="{c}"/></a:solidFill>{dash}</a:{tag}>"#)
+}
+
+/// The table templates of the document (`table:table-template`, ODF 1.3 16.31, in office:styles) as `ppt/tableStyles.xml`, or
+/// None when it has none. A table names its template with `table:template-name` (written as `a:tableStyleId`). PowerPoint writes
+/// the table styles of a deck as templates with the colours resolved and reads them back as the deck's own table styles (measured
+/// with topptx: a template's `table:odd-rows` cell style `#ed7d31` comes back as `a:band1H` with that fill, its transparent body as
+/// an `a:wholeTbl` without a fill). Without them a template is drawn as the built-in style of the same id in the theme's colours.
+pub(crate) fn table_styles(st: &crate::odp_style::Styles, styles_root: Node) -> Option<String> {
+    // Each template element and its DrawingML part, in the order of CT_TableStyle (ECMA-376 Part 1, 20.1.4.2.27).
+    const PARTS: [(&str, &str); 9] = [
+        ("body", "wholeTbl"),
+        ("odd-rows", "band1H"),
+        ("even-rows", "band2H"),
+        ("odd-columns", "band1V"),
+        ("even-columns", "band2V"),
+        ("last-column", "lastCol"),
+        ("first-column", "firstCol"),
+        ("last-row", "lastRow"),
+        ("first-row", "firstRow"),
+    ];
+    let mut styles = String::new();
+    for template in children(styles_root, OFFICE, "styles").flat_map(|s| children(s, TABLE, "table-template")) {
+        let Some(id) = attr(template, TABLE, "name").filter(|n| !n.is_empty()) else { continue };
+        let mut parts = String::new();
+        for (odf, ooxml) in PARTS {
+            let Some(cell) = children(template, TABLE, odf).next().and_then(|e| attr(e, TABLE, "style-name")) else { continue };
+            let get = |ns: &str, local: &str| st.prop("table-cell", cell, ns, local);
+            let mut text = String::new();
+            if let Some(latin) = get(FO, "font-family") {
+                let font = |local: &str| get(STYLE, local).map(esc).unwrap_or_default();
+                let _ = write!(text, r#"<a:font><a:latin typeface="{}"/><a:ea typeface="{}"/><a:cs typeface="{}"/></a:font>"#, esc(latin), font("font-family-asian"), font("font-family-complex"));
+            }
+            if let Some(c) = get(FO, "color").and_then(color) {
+                let _ = write!(text, r#"<a:srgbClr val="{c}"/>"#);
+            }
+            let bold = match get(FO, "font-weight") {
+                Some("bold") => r#" b="on""#,
+                Some("normal") => r#" b="off""#,
+                _ => "",
+            };
+            let text = if text.is_empty() && bold.is_empty() { String::new() } else { format!("<a:tcTxStyle{bold}>{text}</a:tcTxStyle>") };
+            // The template's cell style is the style of each cell it covers (ODF 1.3 16.31.2): its borders are drawn around every
+            // cell, while a DrawingML part's left/right/top/bottom are the edges of the whole part, so the lines between its cells are
+            // insideH (from the cells' top border) and insideV (from their left). PowerPoint draws the ODP so (the inner lines of a table
+            // whose cells have no borders of their own, the template's body having all four).
+            let all = get(FO, "border");
+            let mut borders = String::new();
+            for (side, from) in [("left", "left"), ("right", "right"), ("top", "top"), ("bottom", "bottom"), ("insideH", "top"), ("insideV", "left")] {
+                let line = border(get(FO, &format!("border-{from}")).or(all), "ln");
+                if !line.is_empty() {
+                    let _ = write!(borders, "<a:{side}>{line}</a:{side}>");
+                }
+            }
+            let fill = get(FO, "background-color").and_then(color).map(|c| format!(r#"<a:fill><a:solidFill><a:srgbClr val="{c}"/></a:solidFill></a:fill>"#)).unwrap_or_default();
+            let _ = write!(parts, "<a:{ooxml}>{text}<a:tcStyle><a:tcBdr>{borders}</a:tcBdr>{fill}</a:tcStyle></a:{ooxml}>");
+        }
+        let _ = write!(styles, r#"<a:tblStyle styleId="{}" styleName="">{parts}</a:tblStyle>"#, esc(id));
+    }
+    if styles.is_empty() {
+        return None;
+    }
+    // `def` names the style of new tables: PowerPoint's default, Medium Style 2 - Accent 1.
+    Some(format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}}">{styles}</a:tblStyleLst>"#
+    ))
 }
 
 fn table(cx: &mut Cx, frame: Node, table: Node, g: Geom, out: &mut String) {
@@ -1050,6 +1252,9 @@ fn table(cx: &mut Cx, frame: Node, table: Node, g: Geom, out: &mut String) {
     let mut covered_down = vec![0usize; columns.len()];
     for row in &rows {
         let height = attr(*row, TABLE, "style-name").and_then(|s| cx.st.prop("table-row", s, STYLE, "row-height").or_else(|| cx.st.prop("table-row", s, STYLE, "min-row-height"))).and_then(emu).unwrap_or(370_840);
+        // PowerPoint writes a row of height 0 (a row as tall as its text) as `0.01in`, ODF's length being positive, and reads it back as
+        // `h="0"` (topptx: all 107 rows of `0.01in` in the corpus are `h="0"`; the other small heights, 0.04in and up, are kept).
+        let height = if height == 9_144 { 0 } else { height };
         total_h += height;
         let mut cells = String::new();
         let mut col = 0;
@@ -1098,6 +1303,11 @@ fn table(cx: &mut Cx, frame: Node, table: Node, g: Geom, out: &mut String) {
                     Some("middle") => tc_pr_attrs += r#" anchor="ctr""#,
                     Some("bottom") => tc_pr_attrs += r#" anchor="b""#,
                     _ => {}
+                }
+                // A cell written top to bottom (`style:writing-mode` of the cell style's paragraph properties, ODF 1.3 20.394) is a
+                // vertical cell, as a text box's is (topptx: PowerPoint writes `a:tcPr vert="eaVert"` for 077's `tb-rl` cells).
+                if matches!(cx.st.prop_in(&names(&chain), STYLE, "writing-mode"), Some("tb-rl" | "tb-lr")) {
+                    tc_pr_attrs += r#" vert="eaVert""#;
                 }
                 let all = get(cx, "border");
                 let mut inner = String::new();
@@ -1152,10 +1362,17 @@ fn table(cx: &mut Cx, frame: Node, table: Node, g: Geom, out: &mut String) {
     );
 }
 
-/// The objects of a page or master page, in order, as shape XML. `placeholders` gives the box of a placeholder class when the
-/// object does not carry its own.
-pub(crate) fn objects(cx: &mut Cx, parent: Node, skip_placeholders: bool, placeholder_box: &dyn Fn(&str) -> Option<Geom>) -> String {
+/// The objects of a page or master page, in order, as shape XML. `placeholder_box` gives the box of a placeholder class when the
+/// object does not carry its own. `tables_last`: the tables are drawn above every other object, in their own order. PowerPoint does so on
+/// the first page of an ODP and only there (a one-variable experiment: two identical pages of a table under a rectangle, saved by PowerPoint
+/// as PPTX, have the table moved above the rectangle on the first page and not on the second; with a first page without a table, the table
+/// of the second page stays below. In the corpus, all 6 first pages with an object after a table have their tables moved last, and all 318
+/// other pages keep their order. Nothing in the ODP marks these pages (no `draw:z-index` in any file of the corpus)).
+/// This is the specified behaviour for every ODP, whoever wrote it (LibreOffice, ibisOffice): an ODP saved by ibisOffice and opened again
+/// has the tables of its first page moved above the other objects, as PowerPoint moves them.
+pub(crate) fn objects(cx: &mut Cx, parent: Node, skip_placeholders: bool, placeholder_box: &dyn Fn(&str) -> Option<Geom>, tables_last: bool) -> String {
     let mut out = String::new();
+    let mut tables = String::new();
     for n in parent.children().filter(|c| c.is_element() && c.tag_name().namespace() == Some(DRAW)) {
         let class = attr(n, PRESENTATION, "class").unwrap_or("");
         if skip_placeholders && n.tag_name().name() == "frame" && matches!(class, "title" | "subtitle" | "outline" | "notes" | "date-time" | "footer" | "header" | "page-number" | "page" | "handout" | "object" | "text" | "graphic" | "chart" | "table" | "orgchart") {
@@ -1166,7 +1383,136 @@ pub(crate) fn objects(cx: &mut Cx, parent: Node, skip_placeholders: bool, placeh
             continue;
         }
         let fallback = if class.is_empty() { None } else { placeholder_box(class) };
-        object(cx, n, &mut out, fallback);
+        let is_table = n.tag_name().name() == "frame" && n.children().any(|c| is(c, TABLE, "table"));
+        let mut one = String::new();
+        object(cx, n, &mut one, fallback);
+        // A shape on a layer that is not displayed is a hidden shape: PowerPoint writes `hidden="1"` for all 154 such shapes of the corpus (and
+        // for 2 of the other 38,555).
+        if attr(n, DRAW, "layer").is_some_and(|layer| cx.st.hidden_layers.contains(layer)) {
+            if let Some(at) = one.find("<p:cNvPr ").and_then(|at| one[at..].find('>').map(|end| at + end)) {
+                let at = if one[..at].ends_with('/') { at - 1 } else { at };
+                one.insert_str(at, r#" hidden="1""#);
+            }
+        }
+        if tables_last && is_table { tables += &one } else { out += &one }
     }
-    out
+    out + &tables
+}
+
+#[cfg(test)]
+mod table_style_tests {
+    /// A table template becomes the deck's own table style: its odd rows' fill is band1H, its body's borders are drawn around every
+    /// cell (the edges and insideH/insideV), and a transparent body has no fill.
+    #[test]
+    fn table_templates_become_table_styles() {
+        let xml = r##"<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"><office:styles>
+<style:style style:family="table-cell" style:name="body"><style:table-cell-properties fo:background-color="transparent" fo:border-top="0.01389in solid #000000" fo:border-bottom="0.01389in solid #000000" fo:border-left="0.01389in solid #000000" fo:border-right="0.01389in solid #000000"/><style:text-properties fo:color="#000000"/></style:style>
+<style:style style:family="table-cell" style:name="odd"><style:table-cell-properties fo:background-color="#ed7d31"/></style:style>
+<style:style style:family="table-cell" style:name="first"><style:text-properties fo:font-weight="bold"/></style:style>
+<table:table-template table:name="{5DA37D80-6434-44D0-A028-1B22A696006F}"><table:first-row table:style-name="first"/><table:body table:style-name="body"/><table:odd-rows table:style-name="odd"/></table:table-template>
+</office:styles></office:document-styles>"##;
+        let doc = roxmltree::Document::parse(xml).unwrap();
+        let roots = [doc.root_element()];
+        let st = crate::odp_style::Styles::new(&roots);
+        let out = super::table_styles(&st, doc.root_element()).expect("a template");
+        assert!(out.contains(r#"<a:tblStyle styleId="{5DA37D80-6434-44D0-A028-1B22A696006F}""#), "{out}");
+        let part = |name: &str| out[out.find(&format!("<a:{name}>")).unwrap()..out.find(&format!("</a:{name}>")).unwrap()].to_string();
+        let whole = part("wholeTbl");
+        for edge in ["left", "right", "top", "bottom", "insideH", "insideV"] {
+            assert!(whole.contains(&format!("<a:{edge}><a:ln w=\"1270")) && whole.contains(&format!("</a:{edge}>")), "{edge} (1pt, 0.01389in): {whole}");
+        }
+        assert!(!whole.contains("<a:fill>"), "a transparent body has no fill: {whole}");
+        assert!(part("band1H").to_ascii_uppercase().contains(r#"<A:FILL><A:SOLIDFILL><A:SRGBCLR VAL="ED7D31"/>"#), "{out}");
+        assert!(part("firstRow").contains(r#"<a:tcTxStyle b="on">"#), "{out}");
+        // The parts follow CT_TableStyle's order.
+        assert!(out.find("<a:wholeTbl>").unwrap() < out.find("<a:band1H>").unwrap() && out.find("<a:band1H>").unwrap() < out.find("<a:firstRow>").unwrap());
+    }
+}
+
+#[cfg(test)]
+mod tiff_tests {
+    /// A TIFF of `w` x `h` pixels, little- or big-endian, with a resolution of `dpi` per inch or none.
+    fn tiff(big: bool, w: u16, h: u16, dpi: Option<u32>) -> Vec<u8> {
+        let u16b = |v: u16| if big { v.to_be_bytes().to_vec() } else { v.to_le_bytes().to_vec() };
+        let u32b = |v: u32| if big { v.to_be_bytes().to_vec() } else { v.to_le_bytes().to_vec() };
+        let mut entries: Vec<(u16, u16, u32)> = vec![(256, 3, u32::from(w)), (257, 3, u32::from(h))];
+        let count = if dpi.is_some() { 5 } else { 2 };
+        let rationals = 8 + 2 + count * 12 + 4;
+        if dpi.is_some() {
+            entries.extend([(282, 5, rationals as u32), (283, 5, rationals as u32 + 8), (296, 3, 2)]);
+        }
+        let mut out = if big { b"MM\0\x2A".to_vec() } else { b"II\x2A\0".to_vec() };
+        out.extend(u32b(8));
+        out.extend(u16b(count as u16));
+        for (tag, kind, value) in entries {
+            out.extend(u16b(tag));
+            out.extend(u16b(kind));
+            out.extend(u32b(1));
+            // A SHORT sits at the start of the value field.
+            if kind == 3 {
+                out.extend(u16b(value as u16));
+                out.extend([0, 0]);
+            } else {
+                out.extend(u32b(value));
+            }
+        }
+        out.extend(u32b(0));
+        if let Some(d) = dpi {
+            for _ in 0..2 {
+                out.extend(u32b(d));
+                out.extend(u32b(1));
+            }
+        }
+        out
+    }
+
+    /// A TIFF's size is its pixels at its resolution, or at 96 dpi without one, in either byte order.
+    #[test]
+    fn a_tiff_is_measured_at_its_resolution() {
+        assert_eq!(super::picture_size(&tiff(false, 200, 100, Some(200))), Some((72.0, 36.0)));
+        assert_eq!(super::picture_size(&tiff(true, 200, 100, Some(1))), Some((14_400.0, 7_200.0)));
+        assert_eq!(super::picture_size(&tiff(true, 863, 522, None)), Some((647.25, 391.5)));
+    }
+}
+
+#[cfg(test)]
+mod emf_tests {
+    /// An EMF header (108 bytes) with a frame of `frame` x `frame` 0.01 mm on a device of `dev` pixels over `mm` millimetres, then an EMF+
+    /// header comment of `dpi` when given.
+    fn emf(frame: i32, dev: (i32, i32), mm: (i32, i32), dpi: Option<u32>) -> Vec<u8> {
+        let mut out = Vec::new();
+        for v in [1, 108, 0, 0, 10, 10, 0, 0, frame, frame] {
+            out.extend(i32::to_le_bytes(v));
+        }
+        out.extend(b" EMF");
+        for v in [0x10000, 0, 0, 0, 0, 0, 0, dev.0, dev.1, mm.0, mm.1, 0, 0, 0, mm.0 * 1000, mm.1 * 1000] {
+            out.extend(i32::to_le_bytes(v));
+        }
+        assert_eq!(out.len(), 108);
+        if let Some(d) = dpi {
+            for v in [70, 44, 32] {
+                out.extend(u32::to_le_bytes(v));
+            }
+            out.extend(b"EMF+");
+            out.extend(u16::to_le_bytes(0x4001));
+            out.extend(u16::to_le_bytes(1));
+            for v in [28, 16, 0xDBC0_1002, 1, d, d] {
+                out.extend(u32::to_le_bytes(v));
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn emf_plus_dpi_sets_the_pixel_size() {
+        // A 600 dpi printer's reference device: 150.53 mm is 3,556 device pixels, plus one, at the EMF+ header's 600 dpi.
+        let (w, _) = super::picture_size(&emf(15_053, (4961, 7016), (210, 297), Some(600))).unwrap();
+        assert!((w - 3557.0 * 72.0 / 600.0).abs() < 1e-9, "{w}");
+        // Without an EMF+ header the pixels are of 96 dpi.
+        let (w, _) = super::picture_size(&emf(15_053, (4961, 7016), (210, 297), None)).unwrap();
+        assert!((w - 3557.0 * 0.75).abs() < 1e-9, "{w}");
+        // An EMF+ header of 96 dpi gives the same.
+        let (w, _) = super::picture_size(&emf(15_053, (4961, 7016), (210, 297), Some(96))).unwrap();
+        assert!((w - 3557.0 * 0.75).abs() < 1e-9, "{w}");
+    }
 }

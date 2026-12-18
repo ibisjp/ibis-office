@@ -31,10 +31,8 @@ pub fn read(bytes: &[u8]) -> Result<Preview, String> {
     if bytes.len() > MAX_BYTES {
         return Err(SIZE_LIMIT_ERROR.into());
     }
-    // Nested without end the file overflows the stack (GitHub issue #351): refused past `MAX_ELEMENT_NESTING`.
-    if ibis_ooxml::nesting::element_nesting_exceeds(bytes, ibis_ooxml::nesting::MAX_ELEMENT_NESTING) {
-        return Err("XML の要素の入れ子が深すぎます".into());
-    }
+    // Refuse excessive nesting, per-element attributes, or total element counts before parsing (GitHub issue #351, K0192).
+    ibis_ooxml::nesting::check_bytes("XML", bytes)?;
     let mut fields = Vec::new();
     let doc = parse_xml(bytes)?;
     let root = doc.root_element();

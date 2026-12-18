@@ -32,6 +32,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         // among the lines it shows, so hiding lines may move them.
         ("shell::access_keys_bar_unique_planned_hidden", || crate::shell::menu_layout::with_planned(false, bar_unique)),
         ("shell::access_keys_every_menu_level_planned_hidden", || crate::shell::menu_layout::with_planned(false, every_menu_level)),
+        ("shell::access_key_bar_unique_all_20_languages_and_5_screens", bar_unique_all_20_and_5_screens),
+        ("shell::access_key_every_menu_level_all_20_languages", every_menu_level_all_20),
         ("shell::access_keys_resolution_rules", resolution_rules),
         ("shell::access_keys_menu_item_keys_run", item_keys_run),
         ("shell::access_keys_menu_items_off_on_mac", items_off_on_mac),
@@ -43,6 +45,16 @@ const FILES: [(&str, &str); 3] = [
     ("xlsx", "test/editing/xlsx-compatibility-v1.xlsx"),
     ("pptx", "test/benchmark/earnings-presentation.pptx"),
 ];
+
+const ALL_FIVE_FILES: [(&str, &str); 5] = [
+    ("docx", "test/editing/docx-report.docx"),
+    ("xlsx", "test/editing/xlsx-compatibility-v1.xlsx"),
+    ("pptx", "test/benchmark/earnings-presentation.pptx"),
+    ("pdf", "test/editing/pdf-redaction/jp-horizontal.pdf"),
+    ("vsdx", "test/editing/k0230/visio-authored-picture.vsdx"),
+];
+
+const LATIN_CODES: [&str; 11] = ["en", "id", "de", "es", "fr", "it", "nl", "pl", "pt", "tr", "vi"];
 
 const LANGUAGES: [(&str, Language); 2] = [("ja", Language::Japanese), ("en", Language::English)];
 
@@ -189,6 +201,87 @@ fn every_menu_level() {
         i18n::show(Language::Japanese);
     }
     assert!(levels > 100, "the walk reached the menus' levels: {levels}");
+}
+
+/// T03 (#447 R03/R06): all 5 screens (DOCX, XLSX, PPTX, PDF, VSDX) x all 20 languages x `with_planned(true/false)`
+/// have unique, non-reserved (`d`/`j`) menu bar access keys, with no `(X)` suffix in Latin-script languages.
+fn bar_unique_all_20_and_5_screens() {
+    let _on = access_key::override_supported(true);
+    for planned in [true, false] {
+        crate::shell::menu_layout::with_planned(planned, || {
+            for (name, file) in ALL_FIVE_FILES {
+                let mut s = Scenario::open(file);
+                for lang in Language::ALL {
+                    let lang_name = lang.code();
+                    i18n::show(lang);
+                    let ids: Vec<_> = s.with(|e, _| layout(e.kind()).iter().map(|spec| spec.id).collect());
+                    let mut letters: Vec<(char, String)> = Vec::new();
+                    let is_latin = LATIN_CODES.contains(&lang_name);
+                    for id in ids {
+                        let Some(letter) = id.access_letter() else { continue };
+                        let shown = BarMenu::Static(id).display();
+                        let place = format!("{name} {lang_name} planned={planned} bar menu {}", id.key());
+                        assert!(letter != 'd' && letter != 'j', "{place}: Alt+{letter} collides with reserved Draw/Context key");
+                        assert!(letter.is_ascii_lowercase(), "{place}: {letter:?} is not lowercase ASCII");
+                        assert_eq!(shown.key, Some(letter), "{place}: {:?} missing key", shown.text);
+                        let range = shown.underline.clone().unwrap_or_else(|| panic!("{place}: no underline"));
+                        assert_eq!(shown.text[range].to_ascii_lowercase(), letter.to_string(), "{place}: underline mismatch in {:?}", shown.text);
+                        if is_latin {
+                            let plain = id.label();
+                            assert_eq!(shown.text, plain.as_ref(), "{place}: Latin menu got (X) suffix: {:?}", shown.text);
+                        }
+                        if let Some((_, other)) = letters.iter().find(|(l, _)| *l == letter) {
+                            panic!("{name} {lang_name} planned={planned}: bar menus {other} and {} both have Alt+{letter}", id.key());
+                        }
+                        letters.push((letter, id.key().to_string()));
+                    }
+                    assert!(letters.len() >= 5, "{name} {lang_name}: expected >=5 bar Alt menus, got {letters:?}");
+                }
+                i18n::show(Language::Japanese);
+            }
+        });
+    }
+}
+
+/// T04 (#447 R03/R06): all 5 screens x all 20 languages x selection states x `with_planned(true/false)`
+/// have zero duplicate marks (`duplicate_marks == 0`) across top menus, submenus, context menus, and Draw menu.
+fn every_menu_level_all_20() {
+    let _on = access_key::override_supported(true);
+    let mut total_levels = 0usize;
+    for planned in [true, false] {
+        crate::shell::menu_layout::with_planned(planned, || {
+            for (name, file) in ALL_FIVE_FILES {
+                let mut s = Scenario::open(file);
+                let mut check_state = |s: &mut Scenario, state: &str| {
+                    for lang in Language::ALL {
+                        i18n::show(lang);
+                        let place = format!("{name} {} planned={planned} [{state}]", lang.code());
+                        let n = s.with(|e, _| {
+                            let bar = e.menu_bar_all();
+                            let mut n = 0;
+                            for (id, entries) in &bar.statics.menus {
+                                n += walk(&format!("{place} menu {}", id.key()), entries);
+                            }
+                            for (context, entries) in &bar.contexts {
+                                n += walk(&format!("{place} coloured menu {}", context.key()), entries);
+                            }
+                            n += walk(&format!("{place} Draw button's menu"), &bar.draw);
+                            n
+                        });
+                        total_levels += n;
+                    }
+                };
+                check_state(&mut s, "default");
+                if matches!(name, "docx" | "xlsx" | "pptx") {
+                    for state in states(&mut s, file) {
+                        check_state(&mut s, state);
+                    }
+                }
+                i18n::show(Language::Japanese);
+            }
+        });
+    }
+    assert!(total_levels > 1000, "walked all 5 screens x 20 languages x planned states: {total_levels}");
 }
 
 /// The rules the checker relies on: marks win over automatic letters, in both languages' forms, and off (macOS) means no key.

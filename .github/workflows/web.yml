@@ -1,0 +1,152 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) ibis inc.
+# Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+name: Build Web Archive (WASM + Build Provenance)
+
+# By hand only (GitHub issue #285 — SLSA provenance expansion to Web):
+#   gh workflow run web.yml --ref main -f release_tag=v0.8.13
+# Builds ibisOffice-<version>-Web.zip with scripts/build-web.sh --release and scripts/package-web.sh,
+# attests SLSA build provenance in a separated job (no checkout, no build, no contents: write), and
+# optionally attaches the Web archive and SHA-256 files to a draft release when release_tag is set.
+# Every action is pinned to a 40-character commit SHA and only GitHub's own actions (actions/*) are used.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional GitHub draft release tag to attach the Web archive to (e.g. v0.8.13)'
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build Web archive (wasm32)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository and submodules
+        timeout-minutes: 10
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install system build tools (binaryen)
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binaryen zip unzip
+          wasm-opt --version
+          node -v
+          npm -v
+
+      # Only GitHub's own actions are allowed in this repository: Rust comes from the official rustup installer.
+      - name: Install Rust toolchain and wasm-bindgen-cli
+        timeout-minutes: 20
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
+          WB_VER=$(python3 -I -c 'import tomllib; lock = tomllib.load(open("Cargo.lock", "rb")); print(next(p["version"] for p in lock["package"] if p["name"] == "wasm-bindgen"))')
+          cargo install --locked wasm-bindgen-cli --version "$WB_VER"
+          rustc -Vv
+          wasm-bindgen --version
+
+      - name: Install TypeScript build dependencies
+        timeout-minutes: 10
+        run: npm ci
+
+      - name: Use the release tag's version
+        if: inputs.release_tag != ''
+        env:
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          v="${TAG#v}"
+          printf 'Windows\t%s\nmacOS\t%s\nwasm\t%s\nLinux\t%s\n' "$v" "$v" "$v" "$v" > crates/build-version.txt
+          cat crates/build-version.txt
+
+      - name: Build and package Web archive
+        timeout-minutes: 60
+        run: |
+          scripts/build-web.sh --release
+          V=$(awk -F'\t' '$1 == "wasm" { sub(/\r$/, "", $2); print $2 }' crates/build-version.txt)
+          scripts/package-web.sh "$V"
+          ls -lh target/dist/ibisOffice-*-Web.*
+
+      - name: Upload Web archive artifact
+        timeout-minutes: 10
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ibisOffice-Web
+          path: |
+            target/dist/ibisOffice-*-Web.zip
+            target/dist/ibisOffice-*-Web.zip.sha256
+            target/dist/ibisOffice-*-Web.files.sha256
+          if-no-files-found: error
+
+  # Build provenance (SLSA) runs in a separated job with no checkout, no build commands, and no contents: write.
+  attest:
+    name: Build provenance (Web)
+    needs: [build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download the built Web archive
+        timeout-minutes: 10
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ibisOffice-Web
+          path: built
+
+      - name: Attest the build provenance
+        timeout-minutes: 10
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: built/ibisOffice-*-Web.zip
+
+      - name: Verify the attestation, and refuse a changed file
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(ls built/ibisOffice-*-Web.zip | head -1)
+          gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/web.yml" \
+            --cert-oidc-issuer https://token.actions.githubusercontent.com
+          cp "$f" changed-Web.zip
+          printf 'x' >> changed-Web.zip
+          if gh attestation verify changed-Web.zip --repo "$GITHUB_REPOSITORY"; then echo "a changed file was accepted" >&2; exit 1; fi
+          if gh attestation verify "$f" --repo ibisjp/not-this-repository; then echo "another repository was accepted" >&2; exit 1; fi
+
+  # Release upload runs in its own job with only `contents: write` after attestation succeeds.
+  attach:
+    name: Attach Web archive to the release
+    needs: [attest]
+    if: inputs.release_tag != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download the built Web archive
+        timeout-minutes: 10
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ibisOffice-Web
+          path: built
+
+      - name: Attach Web archive to GitHub Release
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" \
+            built/ibisOffice-*-Web.zip \
+            built/ibisOffice-*-Web.zip.sha256 \
+            built/ibisOffice-*-Web.files.sha256 \
+            --clobber

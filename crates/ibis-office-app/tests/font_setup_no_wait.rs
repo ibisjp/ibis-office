@@ -13,11 +13,18 @@ fn source() -> String {
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
-/// The code of `start` (from `pub fn start` to the end of the function), comments left out.
+/// The code of `start_with_options` (the body that `start` delegates to without waiting), comments left out.
 fn start_body(src: &str) -> String {
-    let from = src.find("pub fn start(").expect("pub fn start");
+    let start_from = src.find("pub fn start(").expect("pub fn start");
+    let start_rest = &src[start_from..];
+    let start_end = start_rest.find("\n}\n").expect("the end of start") + 3;
+    let wrapper = &start_rest[..start_end];
+    assert!(wrapper.contains("start_with_options("), "start must delegate immediately to start_with_options:\n{wrapper}");
+    assert!(!wrapper.contains("timer(") && !wrapper.contains("from_secs") && !wrapper.contains("from_millis"), "start wrapper must not wait:\n{wrapper}");
+
+    let from = src.find("pub fn start_with_options(").expect("pub fn start_with_options");
     let rest = &src[from..];
-    let end = rest.find("\n}\n").expect("the end of start") + 3;
+    let end = rest.find("\n}\n").expect("the end of start_with_options") + 3;
     rest[..end].lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n")
 }
 

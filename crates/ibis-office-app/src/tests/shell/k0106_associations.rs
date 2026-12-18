@@ -436,11 +436,30 @@ fn a_cargo_output_registers_nothing() {
     }
     assert!(assoc::is_cargo_output(&cargo.join("ibisOffice.exe")), "a profile folder of cargo");
     assert!(!assoc::is_cargo_output(&unpacked.join("ibisOffice.exe")), "an unpacked distribution");
+    // K0114 (2026-12-11): `deps/` cleaned to save disk space is still cargo's output when `.cargo-lock`,
+    // `build/` + `incremental/`, or `build/` / `<exe>.d` under a target root with `.rustc_info.json` remains.
+    let cleaned_lock = root.join("cleaned-lock/release");
+    std::fs::create_dir_all(&cleaned_lock).unwrap();
+    std::fs::write(cleaned_lock.join(".cargo-lock"), b"").unwrap();
+    assert!(assoc::is_cargo_output(&cleaned_lock.join("ibisOffice.exe")), "deps cleaned but .cargo-lock present");
+    let cleaned_inc = root.join("cleaned-inc/release");
+    std::fs::create_dir_all(cleaned_inc.join("build")).unwrap();
+    std::fs::create_dir_all(cleaned_inc.join("incremental")).unwrap();
+    assert!(assoc::is_cargo_output(&cleaned_inc.join("ibisOffice.exe")), "deps cleaned but build + incremental present");
+    let cleaned_cross = root.join("cleaned-target/x86_64-pc-windows-msvc/release");
+    std::fs::create_dir_all(cleaned_cross.join("build")).unwrap();
+    std::fs::write(root.join("cleaned-target/.rustc_info.json"), b"{}").unwrap();
+    assert!(assoc::is_cargo_output(&cleaned_cross.join("ibisOffice.exe")), "cross target with build + .rustc_info.json");
+    // An unpacked distribution placed inside `target/<dir>` has neither lock, build, nor depinfo next to the exe.
+    let unpacked_under_target = root.join("cleaned-target/ibisOffice-unpacked");
+    std::fs::create_dir_all(&unpacked_under_target).unwrap();
+    assert!(!assoc::is_cargo_output(&unpacked_under_target.join("ibisOffice.exe")), "unpacked dist under a target dir");
     // `build` alone (a folder of that name next to an exe) is not enough: both are cargo's.
     std::fs::create_dir_all(root.join("only-build/build")).unwrap();
     assert!(!assoc::is_cargo_output(&root.join("only-build/ibisOffice.exe")));
     // The gate: a distribution from where cargo made it does not register by itself; an installed one does.
     assert!(!assoc::auto_registration_allowed(true && !assoc::is_cargo_output(&cargo.join("ibisOffice.exe")), true));
+    assert!(!assoc::auto_registration_allowed(true && !assoc::is_cargo_output(&cleaned_lock.join("ibisOffice.exe")), true));
     assert!(assoc::auto_registration_allowed(true && !assoc::is_cargo_output(&unpacked.join("ibisOffice.exe")), true));
     // The running scenario binary is cargo's output and a development build: neither registers.
     assert!(!assoc::installed_build());

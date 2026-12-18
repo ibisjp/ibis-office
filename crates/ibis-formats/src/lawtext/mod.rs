@@ -289,10 +289,8 @@ pub fn export_presentation_to_lawtext(p: &crate::Presentation) -> Result<String,
 
 /// Parse an e-Gov 法令標準XML string into a [`LawDoc`].
 pub fn parse_law_xml(xml: &str) -> Result<LawDoc, Error> {
-    // Nested without end the file overflows the stack (GitHub issue #351): refused past `MAX_ELEMENT_NESTING`.
-    if ibis_ooxml::nesting::element_nesting_exceeds(xml.as_bytes(), ibis_ooxml::nesting::MAX_ELEMENT_NESTING) {
-        return Err(Error::new("法令XMLの要素の入れ子が深すぎます"));
-    }
+    // Refuse excessive nesting, per-element attributes, or total element counts before parsing (GitHub issue #351, K0192).
+    ibis_ooxml::nesting::check("法令XML", xml).map_err(Error::new)?;
     let doc = roxmltree::Document::parse(xml)
         .map_err(|e| Error::new(format!("法令XMLの解析に失敗しました: {e}")))?;
     let root = doc.root_element();

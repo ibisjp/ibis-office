@@ -1,4 +1,4 @@
-<p align="center"><a href="README-id.md">Indonesia</a> | <a href="README-de.md">Deutsch</a> | <a href="../README.md">English</a> | <a href="README-es.md">Español</a> | <a href="README-fr.md">Français</a> | <a href="README-it.md">Italiano</a> | <b>Nederlands</b> | <a href="README-pt.md">Português</a> | <a href="README-ru.md">Pусский</a> | <a href="README-vi.md">Tiếng Việt</a> | <a href="README-tr.md">Türkçe</a> | <a href="README-he.md">עברית</a> | <a href="README-ar.md">العربية</a> | <a href="README-hi.md">हिन्दी</a> | <a href="README-th.md">ภาษาไทย</a> | <a href="README-ja.md">日本語</a> | <a href="README-zh-CN.md">简体中文</a> | <a href="README-zh-Hant.md">繁體中文</a> | <a href="README-ko.md">한국어</a></p>
+<p align="center"><a href="README-id.md">Indonesia</a> | <a href="README-de.md">Deutsch</a> | <a href="../README.md">English</a> | <a href="README-es.md">Español</a> | <a href="README-fr.md">Français</a> | <a href="README-it.md">Italiano</a> | <b>Nederlands</b> | <a href="README-pl.md">Polski</a> | <a href="README-pt.md">Português</a> | <a href="README-ru.md">Pусский</a> | <a href="README-vi.md">Tiếng Việt</a> | <a href="README-tr.md">Türkçe</a> | <a href="README-he.md">עברית</a> | <a href="README-ar.md">العربية</a> | <a href="README-hi.md">हिन्दी</a> | <a href="README-th.md">ภาษาไทย</a> | <a href="README-ja.md">日本語</a> | <a href="README-zh-CN.md">简体中文</a> | <a href="README-zh-Hant.md">繁體中文</a> | <a href="README-ko.md">한국어</a></p>
 
 <p align="center">
   <img src="../asset/ibisOffice_svg_logo_for_light.svg" alt="ibisOffice" width="480">
@@ -28,33 +28,33 @@ Ons doel is eenvoudig: een document dat in Microsoft Office is gemaakt, moet er 
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Downloaden voor Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip"><code>ibisOffice-0.8.12-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64-bit)</small><br>
       <small>ARM64: zie de link hieronder</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Downloaden voor Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip"><code>ibisOffice-0.8.12-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
       <small>macOS 11 of later (Apple-chip)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Downloaden voor Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage"><code>ibisOffice-0.8.12-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: download `ibisOffice-0.8.12-Windows.zip`, pak het uit en start vervolgens `ibisOffice.exe` in de map `ibisOffice`. Op een Windows on ARM-pc (Snapdragon en andere) gebruikt u op dezelfde manier [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
-- **macOS**: download `ibisOffice-0.8.12-macOS.zip`, pak het uit en verplaats `ibisOffice.app` naar uw map Programma's.
-- **Linux**: download `ibisOffice-0.8.12-Linux.AppImage`, sta toe dat het als programma wordt uitgevoerd (`chmod +x`) en dubbelklik erop. Werkt op de belangrijkste Linux-desktopdistributies (glibc 2.31 of later: Ubuntu, Debian, Fedora, Arch Linux, enz.). Er is geen installatie en geen FUSE nodig.
+- **Windows**: download `ibisOffice-0.8.13-Windows.zip`, pak het uit en start vervolgens `ibisOffice.exe` in de map `ibisOffice`. Op een Windows on ARM-pc (Snapdragon en andere) gebruikt u op dezelfde manier [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
+- **macOS**: download `ibisOffice-0.8.13-macOS.zip`, pak het uit en verplaats `ibisOffice.app` naar uw map Programma's.
+- **Linux**: download `ibisOffice-0.8.13-Linux.AppImage`, sta toe dat het als programma wordt uitgevoerd (`chmod +x`) en dubbelklik erop. Werkt op de belangrijkste Linux-desktopdistributies (glibc 2.31 of later: Ubuntu, Debian, Fedora, Arch Linux, enz.). Er is geen installatie en geen FUSE nodig.
   Op NixOS: zie [ibisOffice on NixOS](nixos.md) (alleen Engels).
 - **Probeer de webversie**: open de [playground](https://ibisjp.github.io/ibis-office/) in uw browser — zonder installatie (een browser met WebGPU). Open de voorbeelddocumenten van Word, Excel en PowerPoint en probeer ze meteen uit.
 - **Wijzigingslogboek**: zie [CHANGELOG.md](../CHANGELOG.md) voor releaseopmerkingen en recente updates.
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 Het pakket [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) bevat de editor en de loader die uw pagina importeert. Met `npx ibis-office-copy public/ibisoffice` kopieert u de editor naar de map die uw server serveert, en met `npm update` haalt u de volgende release binnen. Zonder npm gebruikt u het archief hieronder.
 
-De browserversie is een set statische bestanden. Download [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) (de browserversie van [v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12)), controleer het met [de SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) en zet het op uw eigen webserver. Uw pagina laadt het in een `iframe` en geeft ibisOffice een paar functies (bestanden weergeven, openen en opslaan); uw systeem beheert de bestanden, de aanmelding en de rechten, en de editor draait in de browser van de bezoeker.
+De browserversie is een set statische bestanden. Download [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) (de browserversie van [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13)), controleer het met [de SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256) en zet het op uw eigen webserver. Uw pagina laadt het in een `iframe` en geeft ibisOffice een paar functies (bestanden weergeven, openen en opslaan); uw systeem beheert de bestanden, de aanmelding en de rechten, en de editor draait in de browser van de bezoeker.
 
 [De webversie insluiten](web-embedding.md) (alleen Engels) bevat het downloaden en controleren, de minimale opzet (waar de bestanden komen, de serverinstellingen, de kleinste pagina die een document opent) en alle opties, functies en gebeurtenissen.
 

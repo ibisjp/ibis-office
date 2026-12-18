@@ -162,9 +162,8 @@ impl Cells for OdsCells<'_> {
 /// A range address (`Data.B4:Data.B8`, `$'My Sheet'.$A$1:.$A$9`) as a [`Ref`] into `tables`.
 fn parse_ref(text: &str, tables: &[(String, Node)]) -> Option<Ref> {
     let first = text.split_whitespace().next()?;
-    let mut parts = first.split(':');
-    let a = parts.next()?;
-    let b = parts.next().unwrap_or(a);
+    let (a, b) = super::split_range_colon(first);
+    let b = b.unwrap_or(a);
     let (sheet, cell_a) = split_reference(a);
     let (_, cell_b) = split_reference(b);
     let (ca, ra) = super::cell_address(&cell_a)?;
@@ -206,15 +205,7 @@ pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Cha
             }
         }
     }
-    // The number formats of the file's data styles, by name (their codes as the cells' are made).
-    let mut data_codes: HashMap<String, String> = HashMap::new();
-    for holder in children(root, OFFICE, "automatic-styles") {
-        for st in holder.children().filter(|c| c.is_element() && c.tag_name().namespace() == Some(super::NUMBER)) {
-            if let (Some(name), Some(code)) = (attr(st, STYLE, "name"), super::number_code(st, &HashMap::new())) {
-                data_codes.insert(name.to_string(), code);
-            }
-        }
-    }
+    let data_codes = data_style_codes(root);
     let style_of = |n: Node| -> HashMap<String, String> { attr(n, CHART, "style-name").and_then(|s| styles.get(s)).cloned().unwrap_or_default() };
     fn class_of<'a>(n: Node<'a, '_>) -> Option<&'a str> {
         attr(n, CHART, "class").map(|c| c.trim_start_matches("chart:"))
@@ -252,6 +243,8 @@ pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Cha
     });
     // The axes.
     let mut categories: Source = Source::None;
+    // The rows of the chart's own table the categories name (`local-table.$A$2:.$A$639`).
+    let mut category_rows: Option<(usize, usize)> = None;
     let mut y_style = HashMap::new();
     for axis in children(plot, CHART, "axis") {
         let dim = attr(axis, CHART, "dimension").unwrap_or("");
@@ -273,6 +266,9 @@ pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Cha
             y_style = st.clone();
         }
         if dim == "x" && !secondary {
+            if let Some(rows) = children(axis, CHART, "categories").next().and_then(|c| attr(c, TABLE, "cell-range-address")).and_then(local_table_rows) {
+                category_rows = Some(rows);
+            }
             if let Some(cat) = children(axis, CHART, "categories").next().and_then(|c| attr(c, TABLE, "cell-range-address")).and_then(|a| parse_ref(a, tables)) {
                 categories = Source::Ref(cat);
             }
@@ -293,8 +289,14 @@ pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Cha
         })
     };
     let mut classes: Vec<(String, bool)> = Vec::new();
-    // The column of the chart's own table each series names (`local-table.$D$1`), by series.
+    // The column of the chart's own table each series names (`local-table.$D$1`), by series,
+    // and each scatter series's own domain column (`local-table.C2:.C5`) when present (ODF-S6).
     let mut table_columns: Vec<Option<usize>> = Vec::new();
+    // The rows of the chart's own table each series' values name (`local-table.$B$2:.$B$603`), by series.
+    let mut table_rows: Vec<Option<(usize, usize)>> = Vec::new();
+    let mut domain_columns: Vec<Option<usize>> = Vec::new();
+    // The rows of a scatter series' domain, as its values have the rows of their range.
+    let mut domain_rows: Vec<Option<(usize, usize)>> = Vec::new();
     let default_class = chart_class.clone();
     for (i, s) in children(plot, CHART, "series").enumerate() {
         let class = class_of(s).map(str::to_string).unwrap_or_else(|| default_class.clone());
@@ -338,7 +340,21 @@ pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Cha
         }
         let _ = i;
         table_columns.push(attr(s, CHART, "label-cell-address").or_else(|| attr(s, CHART, "values-cell-range-address")).and_then(local_table_column));
+        table_rows.push(attr(s, CHART, "values-cell-range-address").and_then(local_table_rows));
+        let domain = children(s, CHART, "domain").next().and_then(|d| attr(d, TABLE, "cell-range-address"));
+        domain_columns.push(domain.and_then(local_table_column));
+        domain_rows.push(domain.and_then(local_table_rows));
         out.series.push(series);
+    }
+    // A name that is in the chart's own table beside values of the sheet (a series named by a text, not by a cell).
+    if out.series.iter().any(|s| s.values != Source::None && s.name == Source::None)
+        && let Some(names) = children(chart_el, TABLE, "table").next().and_then(|t| table_cells(t).into_iter().next())
+    {
+        for (k, s) in out.series.iter_mut().enumerate().filter(|(_, s)| s.values != Source::None && s.name == Source::None) {
+            if let Some(name) = table_columns.get(k).copied().flatten().and_then(|column| names.get(column)).filter(|n| **n != Cell::Empty) {
+                s.name = Source::Lit(vec![name.clone()]);
+            }
+        }
     }
     // A chart with a table of its own and no cells: the series read the table.
     if out.series.iter().any(|s| s.values == Source::None) {
@@ -346,16 +362,28 @@ pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Cha
         let rows = table_cells(local);
         let names: Vec<Cell> = rows.first().cloned().unwrap_or_default();
         let body_rows = &rows[1.min(rows.len())..];
-        let cats: Vec<Cell> = body_rows.iter().map(|r| r.first().cloned().unwrap_or(Cell::Empty)).collect();
+        // The rows a range names (ODF 1.3 9.2.5 cell range address; the table's first row is row 1), else every row but the header.
+        let rows_of = |range: Option<(usize, usize)>| -> &[Vec<Cell>] {
+            match range {
+                Some((first, last)) if first <= last && first < rows.len() => &rows[first..=last.min(rows.len() - 1)],
+                Some(_) => &[],
+                None => body_rows,
+            }
+        };
+        let cats: Vec<Cell> = rows_of(category_rows).iter().map(|r| r.first().cloned().unwrap_or(Cell::Empty)).collect();
         for (k, s) in out.series.iter_mut().enumerate() {
             if s.values != Source::None {
                 continue;
             }
-            // The series' own column (an area chart lists its series from the last column to the first).
+            // The series' own column (an area chart lists its series from the last column to the first) and its own rows.
             let col = table_columns.get(k).copied().flatten().unwrap_or(k + 1);
-            s.values = Source::Lit(body_rows.iter().map(|r| r.get(col).cloned().unwrap_or(Cell::Empty)).collect());
+            s.values = Source::Lit(rows_of(table_rows.get(k).copied().flatten()).iter().map(|r| r.get(col).cloned().unwrap_or(Cell::Empty)).collect());
             s.name = Source::Lit(vec![names.get(col).cloned().unwrap_or(Cell::Empty)]);
-            s.categories = Source::Lit(cats.clone());
+            s.categories = if let Some(dcol) = domain_columns.get(k).copied().flatten() {
+                Source::Lit(rows_of(domain_rows.get(k).copied().flatten()).iter().map(|r| r.get(dcol).cloned().unwrap_or(Cell::Empty)).collect())
+            } else {
+                Source::Lit(cats.clone())
+            };
         }
     }
     out.series.retain(|s| s.values != Source::None);
@@ -363,6 +391,22 @@ pub(crate) fn read_chart(content: &str, tables: &[(String, Node)]) -> Option<Cha
         return None;
     }
     Some(out)
+}
+
+/// The number formats of a chart's data styles (`office:automatic-styles`), by name, as the cells' are made: two passes, so that a
+/// style whose `style:map` names another (a negative section with its positive one in `value()>=0`) has that one's code first.
+pub(crate) fn data_style_codes(root: Node) -> HashMap<String, String> {
+    let mut codes: HashMap<String, String> = HashMap::new();
+    for _ in 0..2 {
+        for holder in children(root, OFFICE, "automatic-styles") {
+            for st in holder.children().filter(|c| c.is_element() && c.tag_name().namespace() == Some(super::NUMBER)) {
+                if let (Some(name), Some(code)) = (attr(st, STYLE, "name"), super::number_code(st, &codes)) {
+                    codes.insert(name.to_string(), code);
+                }
+            }
+        }
+    }
+    codes
 }
 
 /// The column index (0 = the first column, the categories') of a cell address of the chart's own table (`local-table.$D$1` -> 3).
@@ -373,6 +417,19 @@ fn local_table_column(address: &str) -> Option<usize> {
         return None;
     }
     Some(letters.to_ascii_uppercase().bytes().fold(0usize, |n, b| n * 26 + (b - b'A') as usize + 1) - 1)
+}
+
+/// The first and last row (0 = the table's first row, the series' names) of a cell range address of the chart's own table
+/// (`local-table.$B$2:.$B$603` -> (1, 602)); a single cell is a range of one row.
+fn local_table_rows(address: &str) -> Option<(usize, usize)> {
+    let range = address.strip_prefix("local-table.")?;
+    let row = |cell: &str| -> Option<usize> {
+        let cell = cell.trim_start_matches("local-table").trim_start_matches('.');
+        let digits: String = cell.trim_start_matches('$').trim_start_matches(|c: char| c.is_ascii_alphabetic()).trim_start_matches('$').chars().take_while(char::is_ascii_digit).collect();
+        digits.parse::<usize>().ok().filter(|&r| r > 0).map(|r| r - 1)
+    };
+    let (a, b) = range.split_once(':').unwrap_or((range, range));
+    Some((row(a)?, row(b)?))
 }
 
 /// The rows of a chart's own table (`table:table`), header rows first.
@@ -421,5 +478,28 @@ mod tests {
         assert!(index >= 1000);
         assert_eq!(OdsCells { tables: Vec::new(), formats: HashMap::new() }.format_code(index).as_deref(), Some("0%"));
         assert_eq!(chart.category.format, None, "an axis linked to the source has none");
+    }
+
+    /// A series of the chart's own table has the rows its `chart:values-cell-range-address` names, not the whole column; the categories
+    /// the rows of their `table:cell-range-address`.
+    #[test]
+    fn a_series_of_the_local_table_has_the_rows_of_its_range() {
+        assert_eq!(local_table_rows("local-table.$B$2:.$B$603"), Some((1, 602)));
+        assert_eq!(local_table_rows("local-table.$C$2:local-table.$C$4"), Some((1, 3)));
+        assert_eq!(local_table_rows("local-table.$B$1"), Some((0, 0)));
+        let row = |c: &str, a: &str, b: &str| format!(r#"<table:table-row><table:table-cell office:value-type="string"><text:p>{c}</text:p></table:table-cell>{a}{b}</table:table-row>"#);
+        let num = |v: &str| format!(r#"<table:table-cell office:value-type="float" office:value="{v}"/>"#);
+        let rows = [row("A", &num("1"), &num("10")), row("B", &num("2"), &num("20")), row("C", "<table:table-cell/>", &num("30"))].concat();
+        let content = format!(
+            r##"<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"><office:body><office:chart><chart:chart chart:class="chart:line"><chart:plot-area>
+<chart:axis chart:dimension="x" chart:name="primary-x"><chart:categories table:cell-range-address="local-table.$A$2:.$A$4"/></chart:axis>
+<chart:series chart:label-cell-address="local-table.$B$1" chart:values-cell-range-address="local-table.$B$2:.$B$3"/>
+<chart:series chart:label-cell-address="local-table.$C$1" chart:values-cell-range-address="local-table.$C$2:.$C$4"/>
+</chart:plot-area><table:table table:name="local-table"><table:table-header-rows><table:table-row><table:table-cell/><table:table-cell office:value-type="string"><text:p>S1</text:p></table:table-cell><table:table-cell office:value-type="string"><text:p>S2</text:p></table:table-cell></table:table-row></table:table-header-rows><table:table-rows>{rows}</table:table-rows></table:table></chart:chart></office:chart></office:body></office:document-content>"##
+        );
+        let chart = read_chart(&content, &[]).expect("the chart is read");
+        assert_eq!(chart.series[0].values, Source::Lit(vec![Cell::Number(1.0), Cell::Number(2.0)]));
+        assert_eq!(chart.series[1].values, Source::Lit(vec![Cell::Number(10.0), Cell::Number(20.0), Cell::Number(30.0)]));
+        assert_eq!(chart.series[0].categories, Source::Lit(vec![Cell::Text("A".into()), Cell::Text("B".into()), Cell::Text("C".into())]));
     }
 }

@@ -446,7 +446,6 @@ pptx.chart-actions	Grafik Veri Girişi
 pptx.chart.apply	Uygula
 pptx.chart.cancel	İptal
 pptx.chart.data	Verileri Düzenle…
-pptx.chart.data-quick	Verileri Düzenle (Hızlı)…
 pptx.insert-chart.column	Kümelenmiş Sütun
 pptx.insert-chart.stacked-column	Yığılmış Sütun
 pptx.insert-chart.percent-stacked-column	%100 Yığılmış Sütun
@@ -1608,17 +1607,6 @@ pptx.notes-header-footer	Notlar Üstbilgisi ve Altbilgisi…
 pptx.notes-marks-panel.notes-header-footer	Notlar Üstbilgisi ve Altbilgisi
 pptx.edit-points	Noktaları Düzenle
 pptx.picture.compress	Resimleri Sıkıştır…
-pptx.compress.compression-options	Sıkıştırma Seçenekleri
-pptx.compress.delete-cropped-areas-pictures	Resimlerin kırpılmış alanlarını sil
-pptx.compress.apply-only-selected-pictures	Yalnızca seçili resimlere uygula
-pptx.compress.resolution	Çözünürlük
-pptx.compress.print-220-ppi	Yazdırma (220 ppi)
-pptx.compress.web-150-ppi	Web (150 ppi)
-pptx.compress.e-mail-96-ppi	E-posta (96 ppi)
-pptx.compress.compress-pictures	Resimleri Sıkıştır
-pptx.compress.no-pictures-can-made-smaller	Hiçbir resim küçültülemez
-pptx.compress.compressed-n-picture-s-before#one	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
-pptx.compress.compressed-n-picture-s-before#other	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
 transition.morph	Morf
 transition.dir.by-object	Nesneler
 transition.dir.by-word	Sözcükler
@@ -1782,7 +1770,7 @@ _pptx.checked-again-count-issues#other	Yeniden denetlendi: {count} sorun
 _pptx.slide-slide-num-shape-name	Slayt {slide_num} - {shape_name}
 _pptx.group-n	Grup {n}
 _pptx.name-text	{name}: {text}
-_pptx.caption-track-language	İngilizce
+_pptx.caption-track-language	Türkçe
 _pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[Altyazı]
 _pptx.stop	Durdur
 _pptx.timeline	Zaman Çizelgesi
@@ -2705,6 +2693,7 @@ pptx.sidebar.text-fill	Metin dolgusu
 shape.effects.panel-title	Şekli biçimlendir
 shape.effects.text	Metin
 pptx.export-html	Web Sayfası (.html)
+pptx.export-handout-docx	Dinleyici Notu (.docx)
 pptx.html-label-chart	Grafik
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Resim
@@ -2727,3 +2716,5 @@ pptx.marp-theme	Marp teması…
 pptx.marp-theme.title	Marp teması
 pptx.marp-theme.theme	Tema
 pptx.marp-theme.custom	(Özel renkler)
+pptx.odp-unkept.transitions	bazı slayt geçişleri
+pptx.odp-unkept.comments	açıklamalar

@@ -490,63 +490,81 @@ fix.update.check-failed	Tidak dapat memeriksa pembaruan.
 fix.update.check-failed.detail	Pastikan Anda terhubung ke internet lalu coba lagi.
 
 # Kunci akses baris menu (Windows dan Linux): huruf yang dipakai untuk menu tanpa Alt, untuk baris yang id-nya berakhiran kunci tersebut. Satu huruf atau angka ASCII; dalam bahasa Inggris berupa huruf dari label. Baris tanpa kunci mendapat huruf otomatis (shell/access_key.rs).
-access.file.new	n
-access.file.open	o
+access.menu.file	b
+access.menu.edit	e
+access.menu.insert	s
+access.menu.design	a
+access.menu.layout	k
+access.menu.page-layout	l
+access.menu.references	f
+access.menu.mailings	r
+access.menu.formulas	r
+access.menu.data	a
+access.menu.transitions	r
+access.menu.animations	m
+access.menu.slide-show	p
+access.menu.review	i
+access.menu.view	t
+access.menu.window	n
+access.menu.help	u
+access.menu.tools	l
+access.file.new	b
+access.file.open	u
 access.file.recent	r
 access.file.save	s
-access.file.save-as	a
-access.file.copy	y
+access.file.save-as	i
+access.file.copy	a
 access.file.export	e
-access.file.print	p
-access.file.info	i
-access.tools.settings	t
-access.file.close	c
-access.file.page-setup	u
-access.edit.undo	u
-access.edit.redo	r
+access.file.print	c
+access.file.info	n
+access.tools.settings	p
+access.file.close	t
+access.file.page-setup	h
+access.edit.undo	a
+access.edit.redo	u
 access.edit.cut	t
-access.edit.copy	c
+access.edit.copy	s
 access.edit.paste	p
-access.docx.paste-special	s
+access.docx.paste-special	e
 access.edit.copy-format	o
 access.edit.paste-format	m
-access.edit.select-all	a
-access.edit.delete	d
+access.edit.select-all	l
+access.edit.delete	h
 access.edit.duplicate	i
-access.edit.find-replace	f
+access.edit.find-replace	c
 access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
-access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
-access.insert.chart	c
-access.insert.link	l
+access.docx.find.previous	r
+access.edit.go-to	b
+access.insert.table	a
+access.insert.image	g
+access.insert.shape	e
+access.insert.chart	b
+access.insert.link	t
 access.insert.comment	m
-access.review.comments	c
-access.insert.text-box	x
-access.insert.equation	q
-access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.review.comments	o
+access.insert.text-box	k
+access.insert.equation	r
+access.insert.symbol	s
+access.docx.bookmark	p
+access.docx.cross-reference	f
+access.docx.header-footer	j
+access.docx.page-break	h
 access.pptx.insert.wordart	w
-access.view.zoom	z
-access.view.fullscreen	f
+access.view.zoom	p
+access.view.fullscreen	l
 access.window.new-window	n
 access.window.arrange-all	a
-access.window.cascade	c
+access.window.cascade	b
 access.window.tile-side-by-side	s
 access.window.tile-stacked	t
-access.help.help	h
-access.help.search	s
+access.help.help	b
+access.help.search	c
 access.help.shortcuts	k
 access.help.check-update	u
 access.help.about	a
-access.tools.spelling	s
-access.tools.word-count	w
-access.tools.dictionary	d
+access.tools.spelling	e
+access.tools.word-count	j
+access.tools.dictionary	k
 access.tools.accessibility	a
 fix.update.user-files#other	Folder ini berisi {count} berkas yang bukan bagian dari ibisOffice. Pembaruan tidak akan menghapusnya. Untuk amannya, kami menyarankan memindahkannya ke folder lain.
 fix.update.manual	Versi baru {version} tersedia.
@@ -589,7 +607,7 @@ docx.form-fill.load-definition	Baca definisi formulir
 docx.form-fill.make-definition	Buat definisi formulir (setiap kolom sebagai teks)
 docx.form-fill.definition-loaded#other	Membaca definisi {count} kolom (jenis, maxChars, format).
 docx.form-fill.too-long#other	{chars} karakter; batasnya {max}.
-docx.form-fill.not-number	Masukkan angka (digit dan titik desimal, tanpa koma atau satuan).
+docx.form-fill.not-number	Masukkan angka (digit dan pemisah desimal, tanpa pemisah ribuan atau satuan).
 docx.form-fill.export-refused	Tidak ditulis: perbaiki kolom berikut terlebih dahulu: {fields}
 fix.update.log-none	Belum ada log pembaruan.
 fix.update.log-unreadable	Log pembaruan tidak dapat dibaca: {reason}

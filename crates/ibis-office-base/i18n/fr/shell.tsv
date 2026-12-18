@@ -366,7 +366,7 @@ _shell.view	Affichage
 _shell.insert	Insertion
 _shell.format	Format
 _shell.slide	Diapositive
-_shell.arrange	Disposition
+_shell.alignment	Alignement
 _shell.tools	Outils
 _shell.help	Aide
 _shell.no-borders	Aucune bordure
@@ -689,6 +689,7 @@ file.opening	Ouverture de {name}…
 file.saving-progress	Enregistrement de {name}…
 file.exporting-progress	Exportation de {name}…
 file.open-failed	Impossible d'ouvrir {name} : {error}
+file.unsupported-format	Ce format de fichier n’est pas pris en charge. Veuillez choisir un format pris en charge tel que Word, Excel, PowerPoint, OpenDocument, PDF, Markdown ou CSV.
 file.read-crashed	Le contenu de ce fichier n'a pas pu être lu (erreur interne)
 align.left	Aligner à gauche
 align.center	Centrer
@@ -1233,6 +1234,7 @@ shell.font-setup.progress	Téléchargement de {name} ({index}/{count}, {received
 shell.font-setup.failed	{name} n'a pas pu être installée ({count} échec(s)). {error}
 shell.font-setup.cancelled	Annulé.
 shell.font-setup.done	Installé. Les polices figurent maintenant dans les listes de polices.
+shell.font-setup.done-dictionary	Installé. IBIS.FIELDMATCH utilise le dictionnaire des variantes dès le prochain calcul (F9).
 shell.panel-message.title	Message
 shell.host.saving	Enregistrement…
 shell.host.text-save-values-only	Enregistré. Un fichier CSV ou TSV ne contient que les valeurs de la feuille affichée (les autres feuilles et la mise en forme ne sont pas enregistrées).
@@ -1846,6 +1848,7 @@ shell.ai.web-search.label	Laisser l'IA utiliser la recherche Web
 shell.ai.web-search.note	La recherche Web peut être facturée par le service d'IA.
 shell.ai.send-limit.label	Nombre maximal de caractères par envoi
 shell.ai.send-limit.host-note	Le service hôte décide de cette limite.
+shell.ai.tool-limit.label	Nombre maximal de tours d'outils par tour
 shell.ai.panel.shortened	L'envoi était trop long ; les anciens échanges ont été raccourcis.
 shell.ai.panel.attach	Joindre
 shell.ai.panel.new-session	Nouvelle session
@@ -1902,6 +1905,22 @@ file.save-extension-not-written	L'enregistrement au format .{ext} n'est pas pris
 shell.save-loss.title	Confirmer l'enregistrement
 shell.save-loss.message	Un fichier .{ext} ne conserve pas : {list}. Enregistrer quand même au format .{ext} ?
 shell.save-loss.continue	Continuer
+shell.marp-loss.title	Modifications que Markdown ne peut pas conserver
+shell.marp-loss.message	Ces modifications ne peuvent pas être écrites en Markdown Marp (.md) et seront perdues si vous enregistrez en .md :
+shell.marp-loss.hint	Enregistrez en .pptx pour les conserver.
+shell.marp-loss.line	Diapositive {slide} : {what}
+shell.marp-loss.more#one	et {count} autre diapositive
+shell.marp-loss.more#other	et {count} autres diapositives
+shell.marp-loss.save-pptx	Enregistrer en .pptx
+shell.marp-loss.save-markdown	Enregistrer en .md et les perdre
+shell.marp-loss.shapes	formes ajoutées ou supprimées
+shell.marp-loss.position	position ou taille
+shell.marp-loss.text-format	format du texte (alignement, taille, couleur)
+shell.marp-loss.shape-format	format de la forme (remplissage, trait)
+shell.marp-loss.slide-settings	paramètres de la diapositive (arrière-plan, transition, animation)
+shell.marp-loss.slides	ordre des diapositives
+shell.infobar.marp-held.title	Enregistrement automatique suspendu
+shell.infobar.marp-held.message	Ces modifications seraient perdues en Markdown (.md) ; elles n'ont donc pas été enregistrées automatiquement. Enregistrez en .pptx pour les conserver.
 pdf.copy-not-allowed	Ce PDF n’autorise pas la copie (ouvrez-le avec le mot de passe du propriétaire pour copier).
 pdf.print-not-allowed	Ce PDF n’autorise pas l’impression (ouvrez-le avec le mot de passe du propriétaire pour imprimer).
 _shell.odf-protected-unsupported	Les fichiers OpenDocument protégés par mot de passe ne sont pas pris en charge.
@@ -2051,3 +2070,166 @@ count.copies#other	{n} copies
 dedupe.unique-left#one	{n} valeur unique restante.
 dedupe.unique-left#other	{n} valeurs uniques restantes.
 _shell.live-update	Mise à jour en direct
+file.save-as-new-format.title	Enregistrer dans un autre format
+file.save-as-new-format.message	{name} ne peut pas être enregistré au format {from}. Il sera enregistré au format {ext}.
+file.open-filter.all-supported	Tous les fichiers pris en charge
+file.open-filter.all-files	Tous les fichiers
+file.open-filter.document	Document texte (Word, OpenDocument)
+file.open-filter.spreadsheet	Feuille de calcul (Excel, OpenDocument)
+file.open-filter.csv	Tableau texte CSV / TSV
+file.open-filter.presentation	Présentation (PowerPoint, OpenDocument)
+file.open-filter.markdown	Document Markdown
+file.open-filter.hangul	Document Hangul
+file.open-filter.epub	Livre EPUB
+file.open-filter.ichitaro	Document Ichitaro
+file.open-filter.oasys	Document OASYS
+file.open-filter.pdf	Document PDF
+file.open-filter.ofd	Document OFD
+file.open-filter.xps	Document XPS
+file.open-filter.xdw	Document DocuWorks
+file.open-filter.xbd	Classeur DocuWorks
+file.open-filter.vsdx	Dessin Visio
+file.open-filter.subset.mail-merge	Données de publipostage
+file.open-filter.subset.external-links	Classeur Excel
+file.open-filter.subset.delimited-text	Texte délimité
+file.open-filter.subset.ooxml-documents	Document Word
+file.open-filter.subset.ooxml-workbooks	Classeur Excel
+file.open-filter.subset.document-templates	Modèle de document
+file.open-filter.subset.presentation-compare	Présentation PowerPoint
+file.open-filter.subset.compare-text	Document texte
+file.open-filter.subset.sql-data	Fichiers de source de données
+file.open-filter.subset.icc	Profil colorimétrique ICC
+file.open-filter.subset.json	Fichier JSON
+file.open-filter.subset.parquet	Fichier Parquet
+file.open-filter.subset.sqlite	Base de données SQLite
+file.open-filter.subset.jsonl	Fichier JSON Lines
+file.open-filter.subset.arrow	Fichier Apache Arrow
+file.open-filter.subset.avro	Fichier Apache Avro
+file.open-filter.subset.application	Logiciel
+file.open-filter.subset.3d-model	Modèle 3D
+vsdx.picture.file	À partir d'un fichier…
+vsdx.picture.converted-to-png	Image convertie en PNG et insérée.
+vsdx.picture.insert-failed	Impossible d’insérer l’image.
+vsdx.picture.limit-exceeded	L’image dépasse la limite de taille du dessin.
+settings.multiple-files	Plusieurs fichiers
+settings.multiple-files.tab	Onglets
+settings.multiple-files.window	Fenêtres séparées
+settings.multiple-files.note	Choisissez d'ouvrir plusieurs fichiers dans des onglets de la même fenêtre ou dans des fenêtres séparées. S'applique aux prochains fichiers ouverts.
+tab.new	Nouvel onglet
+tab.new-menu	Nouvel onglet par type
+tab.close	Fermer l'onglet
+tab.move-left	Déplacer à gauche
+tab.move-right	Déplacer à droite
+tab.close-others	Fermer les autres onglets
+tab.unsaved-proposal-note	Cet onglet contient des propositions de modification IA en attente.
+window.merge-all-windows	Fusionner toutes les fenêtres en onglets
+window.move-tab-to-new-window	Déplacer l'onglet dans une nouvelle fenêtre
+tab.move-to-window	Déplacer vers la fenêtre « {name} »
+tab.drag-new-window	Ouvrir dans une nouvelle fenêtre
+tab.drag-move-window	Déplacer la fenêtre
+tab.transfer-proposal-confirm.title	Propositions de modification IA en attente
+tab.transfer-proposal-confirm.message	Cette fenêtre contient des propositions de modification IA non appliquées. Le déplacement de cet onglet fermera la fenêtre et ignorera ces propositions. Continuer ?
+tab.transfer-proposal-confirm.move	Déplacer et fermer
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	Document WordPerfect
+_shell.wpd-encrypted	Les documents WordPerfect chiffrés ne peuvent pas être ouverts.
+_shell.wpd-unsupported-version	Cette version de WordPerfect n’est pas prise en charge (WordPerfect 6.x ou ultérieur requis).
+_shell.import-notice-unmapped-chars	{count} caractère(s) non mappé(s) remplacé(s)
+_shell.import-notice-skipped-images	{count} image(s) intégrée(s) n’ont pas pu être importées
+_shell.import-notice-skipped-features	Éléments non pris en charge ignorés : {items}
+tools.redact-pdf	Biffer…
+pdf.redact.title	Biffure PDF
+pdf.redact.presets	Préréglages de détection
+pdf.redact.preset.my-number	Numéro individuel (My Number)
+pdf.redact.preset.corporate-number	Numéro d'entreprise
+pdf.redact.preset.phone	Numéro de téléphone
+pdf.redact.preset.email	Adresse e-mail
+pdf.redact.preset.postal-code	Code postal
+pdf.redact.preset.bank-account	Compte bancaire
+pdf.redact.preset.name-address	Nom / Adresse
+pdf.redact.add-phrase	Ajouter une expression
+pdf.redact.phrase-placeholder	Saisir l'expression à biffer
+pdf.redact.add	Ajouter
+pdf.redact.candidates	Candidats à biffer
+pdf.redact.candidates-empty	Aucun candidat trouvé. Ajoutez une expression ou tracez une zone sur la page.
+pdf.redact.reason	Motif d'exception
+pdf.redact.reason-placeholder	ex. Données personnelles
+pdf.redact.apply-reason	Mettre à jour le motif
+pdf.redact.drag-rect	Tracer une zone sur la page
+pdf.redact.drag-rect-active	Terminer la zone
+pdf.redact.drag-hint	Faites glisser sur la page PDF pour ajouter une zone de biffure.
+pdf.redact.write-audit	Enregistrer aussi le certificat d'audit (*.audit.json)
+pdf.redact.saved	Copie PDF biffée enregistrée
+pdf.redact.no-selection	Aucun candidat à biffer n'est sélectionné.
+pdf.redact.keep-original	Impossible d'écraser le PDF d'origine. Choisissez un autre nom de fichier.
+pdf.redact.extension	Le nom du fichier doit se terminer par .pdf.
+pdf.redact.manual-box	Zone manuelle (p.{page})
+shell.ai.note.unused-file-kept	Le fichier vide « {name} » reste dans le dossier.
+file.open-filter.eml	Message électronique
+settings.assoc.eml	Message électronique (.eml)
+shell.infobar.external-resources.title	Ressources externes
+shell.infobar.external-resources.message	Les images et ressources externes sont bloquées par mesure de sécurité.
+shell.infobar.external-resources.load	Charger les ressources
+shell.infobar.external-resources.loaded	Ressources externes chargées
+shell.infobar.external-resources.partial-failed	Certaines ressources externes n'ont pas pu être chargées
+shell.infobar.external-resources.failed	Impossible de charger les ressources externes
+shell.toast.copied	Copié.
+a11y.severity.error	Erreur
+a11y.severity.warning	Avertissement
+a11y.severity.notice	Conseil
+a11y.truncated	Affichage des premiers problèmes car le document est volumineux.
+a11y.fix.contrast	Corriger le contraste
+a11y.rule.missing-alt-text.title	Texte de remplacement manquant
+a11y.rule.missing-alt-text.desc	Ajoutez un texte de remplacement ou marquez cet objet comme décoratif.
+a11y.rule.placeholder-alt-text.title	Texte de remplacement générique
+a11y.rule.placeholder-alt-text.desc	Remplacez les noms de fichiers ou numéros génériques par un texte descriptif.
+a11y.rule.missing-h1.title	Le document commence sans Titre 1
+a11y.rule.missing-h1.desc	Commencez la hiérarchie des titres par Titre 1.
+a11y.rule.skipped-heading-level.title	Niveau de titre sauté
+a11y.rule.skipped-heading-level.desc	Utilisez des niveaux de titre séquentiels sans en sauter.
+a11y.rule.missing-slide-title.title	Titre de diapositive manquant
+a11y.rule.missing-slide-title.desc	Donnez un titre à chaque diapositive pour faciliter la navigation.
+a11y.rule.duplicate-slide-title.title	Titre de diapositive en double
+a11y.rule.duplicate-slide-title.desc	Attribuez un titre unique à chaque diapositive.
+a11y.rule.default-sheet-name.title	Nom de feuille par défaut
+a11y.rule.default-sheet-name.desc	Renommez la feuille avec un nom descriptif.
+a11y.rule.ambiguous-link-text.title	Texte de lien ambigu
+a11y.rule.ambiguous-link-text.desc	Utilisez un texte de lien descriptif plutôt que des expressions génériques.
+a11y.rule.raw-url-link.title	URL brute comme texte de lien
+a11y.rule.raw-url-link.desc	Remplacez l'URL brute par une description claire de la destination.
+a11y.rule.color-only-link.title	Lien signalé uniquement par la couleur
+a11y.rule.color-only-link.desc	Ajoutez un soulignement ou un autre indice visuel indépendant de la couleur (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	Tableau sans ligne d'en-tête
+a11y.rule.missing-table-header.desc	Définissez la première ligne comme ligne d'en-tête pour les lecteurs d'écran.
+a11y.rule.complex-table.title	Structure de tableau complexe
+a11y.rule.complex-table.desc	Évitez les cellules fusionnées ou les tableaux imbriqués.
+a11y.rule.insufficient-contrast.title	Contraste du texte insuffisant
+a11y.rule.insufficient-contrast.desc	Augmentez le contraste entre le texte et l'arrière-plan (au moins 4,5:1 ou 3,0:1 ; WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	Contraste insuffisant des graphiques ou bordures
+a11y.rule.insufficient-non-text-contrast.desc	Augmentez le contraste des contours et bordures à au moins 3,0:1 (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	Paragraphes vides consécutifs
+a11y.rule.consecutive-empty-paragraphs.desc	Utilisez l'espacement de paragraphe plutôt que plusieurs paragraphes vides.
+a11y.rule.missing-document-title.title	Titre du document manquant
+a11y.rule.missing-document-title.desc	Définissez un titre dans les propriétés du document (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	Langue du document manquante
+a11y.rule.missing-document-language.desc	Indiquez la langue principale du document (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	Sous-titres manquants pour le média
+a11y.rule.missing-media-captions.desc	Ajoutez des sous-titres pour les personnes sourdes ou malentendantes (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	Vérifier l'ordre de lecture
+a11y.rule.check-reading-order.desc	Vérifiez que l'ordre de lecture des objets suit le flux logique prévu (WCAG 1.3.2).
+settings.save.pdf-standard	Norme d'export PDF
+settings.save.pdf-standard-note	Choisissez la norme utilisée pour l'export PDF. PDF/UA-1 et PDF/A-2a génèrent des PDF balisés accessibles et échouent si le titre, la langue ou le texte alternatif manque.
+settings.save.pdf-standard.pdf	PDF standard
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (PDF balisé accessible)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (Archivage et accessible)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (Archivage à long terme)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (Archivage avec fichier source)
+a11y.target.document-properties	Propriétés du document
+a11y.target.empty-paragraphs#one	{n} paragraphe vide
+a11y.target.empty-paragraphs#other	{n} paragraphes vides
+a11y.target.table-size	Tableau ({rows}×{cols})
+a11y.target.slide	Diapositive {n}
+a11y.target.picture	Image
+a11y.target.shape	Forme
+a11y.target.chart	Graphique
+quicklook.table-preview-limit	L’aperçu affiche au maximum 1000 lignes.

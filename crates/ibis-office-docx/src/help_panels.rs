@@ -147,6 +147,7 @@ pub(crate) struct WatermarkPanel {
     pub(crate) color: u32,
     pub(crate) semitransparent: bool,
     pub(crate) diagonal: bool,
+    pub(crate) applied: bool,
     pub(crate) ui: std::rc::Rc<std::cell::RefCell<std::collections::BTreeMap<String, Bounds<Pixels>>>>,
 }
 
@@ -198,6 +199,7 @@ pub(crate) struct NotesPanel {
     pub(crate) endnote_settings: ibis_doc_model::NoteSettings,
     pub(crate) start: Entity<InputState>,
     pub(crate) message: String,
+    pub(crate) applied: bool,
     pub(crate) ui: std::rc::Rc<std::cell::RefCell<std::collections::BTreeMap<String, Bounds<Pixels>>>>,
 }
 
@@ -212,7 +214,7 @@ impl BaseEditor {
         let start = cx.new(|cx| InputState::new(window, cx));
         let first = page.footnotes.start.to_string();
         start.update(cx, |i, cx| i.set_value(first, window, cx));
-        let panel = NotesPanel { endnotes: false, footnotes: page.footnotes, endnote_settings: page.endnotes, start, message: String::new(), ui: Default::default() };
+        let panel = NotesPanel { endnotes: false, footnotes: page.footnotes, endnote_settings: page.endnotes, start, message: String::new(), applied: false, ui: Default::default() };
         if let Some(s) = self.doc_state_mut() {
             s.find = None;
             s.link = None;
@@ -254,14 +256,27 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// 適用: the settings for every section (Word's 文書全体).
+    /// OK: apply if changed (D3) and close.
+    pub(crate) fn apply_notes_panel_ok(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.apply_notes_panel_impl(cx) {
+            self.close_dialog(window, cx);
+        }
+    }
+
+    /// 適用: the settings for every section (Word's 文書全体), keeping the dialog open.
     pub(crate) fn apply_notes_panel(&mut self, cx: &mut Context<Self>) {
-        let Some(p) = self.doc_state().and_then(|s| s.helper.notes.as_ref()) else { return };
+        self.apply_notes_panel_impl(cx);
+    }
+
+    fn apply_notes_panel_impl(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(p) = self.doc_state().and_then(|s| s.helper.notes.as_ref()) else { return false };
         let Ok(start) = p.start.read(cx).value().trim().parse::<u32>() else {
-            return self.notes_message(text("fix.help-panels.enter-whole-number-1-more"), cx);
+            self.notes_message(text("fix.help-panels.enter-whole-number-1-more"), cx);
+            return false;
         };
         if start == 0 {
-            return self.notes_message(text("fix.help-panels.enter-whole-number-1-more"), cx);
+            self.notes_message(text("fix.help-panels.enter-whole-number-1-more"), cx);
+            return false;
         }
         let (mut foot, mut end) = (p.footnotes, p.endnote_settings);
         if p.endnotes {
@@ -269,8 +284,9 @@ impl BaseEditor {
         } else {
             foot.start = start;
         }
-        let Some(doc) = self.flow() else { return };
-        let mut state = ibis_doc_model::flow_command::section_state(doc, &ibis_doc_model::flow_command::section_paragraphs(doc));
+        let Some(doc) = self.flow() else { return false };
+        let orig = ibis_doc_model::flow_command::section_state(doc, &ibis_doc_model::flow_command::section_paragraphs(doc));
+        let mut state = orig.clone();
         state.page.footnotes = foot;
         state.page.endnotes = end;
         for (_, _, setup) in state.breaks.iter_mut() {
@@ -280,8 +296,15 @@ impl BaseEditor {
                 setup.page.endnotes = end;
             }
         }
-        self.run_flow(vec![ibis_doc_model::FlowCommand::SetSections { state: Box::new(state) }], cx);
-        self.notes_message(text("fix.help-panels.footnote-endnote-settings-changed"), cx);
+        // D3: skip adding an undo step if section note settings already match the document.
+        if state != orig {
+            self.run_flow(vec![ibis_doc_model::FlowCommand::SetSections { state: Box::new(state) }], cx);
+            if let Some(p) = self.doc_state_mut().and_then(|s| s.helper.notes.as_mut()) {
+                p.applied = true;
+            }
+            self.notes_message(text("fix.help-panels.footnote-endnote-settings-changed"), cx);
+        }
+        true
     }
 
     fn notes_message(&mut self, message: SharedString, cx: &mut Context<Self>) {
@@ -305,13 +328,6 @@ impl BaseEditor {
                     ui.borrow_mut().insert(id.clone(), bounds);
                 }).absolute().top_0().left_0().size_full())
                 .into_any_element()
-        };
-        let mark_action = |id: &str, action: crate::shell::chrome::ActionDefinition| {
-            let ui = p.ui.clone();
-            let id = id.to_string();
-            action.on_bounds(move |bounds, _, _| {
-                    ui.borrow_mut().insert(id.clone(), bounds);
-                })
         };
         let radio = |id: String, on: bool, label: &str, f: Box<dyn Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>)>| {
             let f = std::rc::Rc::new(f);
@@ -351,10 +367,21 @@ impl BaseEditor {
         let restarts: Vec<AnyElement> = ([(NoteRestart::Continuous, "fix.help-panels.continuous"), (NoteRestart::EachSection, "fix.help-panels.restart-each-section"), (NoteRestart::EachPage, "fix.help-panels.restart-each-page")].into_iter().enumerate()).into_iter().map(|(i, (restart, label))| {
             (radio(format!("restart-{i}"), set.restart == restart, label, Box::new(move |this, w, cx| this.edit_notes_panel(|s| s.restart = restart, w, cx)))).into_any_element()}).collect();
         body = body.child(crate::shell::chrome::radio_group_row("", restarts));
-        let footer = crate::shell::chrome::action_bar()
-                    .action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("notes-apply", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.apply_notes_panel(cx)))))
-
-            .action(crate::shell::chrome::dialog_cancel_definition(cx));
+        let applied = p.applied;
+        let ui_apply = p.ui.clone();
+        let footer = crate::shell::chrome::ActionBar::ok_close_apply(
+            "notes",
+            applied,
+            cx.listener(|this, _, window, cx| this.apply_notes_panel_ok(window, cx)),
+            cx.listener(|this, _, window, cx| this.close_dialog(window, cx)),
+            cx.listener(|this, _, _, cx| this.apply_notes_panel(cx)),
+        )
+        .ok_id("notes-apply")
+        .cancel_id(if applied { "dialog-close" } else { "dialog-cancel" })
+        .apply_id("notes-apply-keep")
+        .on_bounds_for("notes-apply", move |b, _, _| {
+            ui_apply.borrow_mut().insert("apply".to_string(), b);
+        });
         Some(SidebarPanel::with_footer("fix.help-panels.footnote-endnote", body.into_any_element(), footer))
     }
 }
@@ -528,6 +555,7 @@ impl BaseEditor {
             color: current.as_ref().map_or(0xC0C0C0, |w| w.color.0),
             semitransparent: current.as_ref().is_none_or(|w| w.semitransparent),
             diagonal: current.as_ref().is_none_or(|w| w.diagonal()),
+            applied: false,
             ui: Default::default(),
         };
         if let Some(s) = self.doc_state_mut() {
@@ -550,34 +578,58 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// 適用: the panel's watermark on the document (a header made for it if
-    /// the document has none).
-    pub(crate) fn apply_watermark(&mut self, cx: &mut Context<Self>) {
-        if self.alert_edit_blocked("docx.watermark", cx) {
-            return;
+    /// OK: apply watermark if changed (D3) and close.
+    pub(crate) fn apply_watermark_ok(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.apply_watermark_impl(cx) {
+            self.close_dialog(window, cx);
         }
-        let Some(p) = self.doc_state().and_then(|s| s.helper.watermark.as_ref()) else { return };
+    }
+
+    /// 適用: the panel's watermark on the document (a header made for it if
+    /// the document has none), keeping the dialog open.
+    pub(crate) fn apply_watermark(&mut self, cx: &mut Context<Self>) {
+        self.apply_watermark_impl(cx);
+    }
+
+    fn apply_watermark_impl(&mut self, cx: &mut Context<Self>) -> bool {
+        if self.alert_edit_blocked("docx.watermark", cx) {
+            return false;
+        }
+        let Some(p) = self.doc_state().and_then(|s| s.helper.watermark.as_ref()) else { return false };
         let words = p.text.read(cx).value().trim().to_string();
         if words.is_empty() {
-            return self.remove_watermark(cx);
+            self.remove_watermark(cx);
+            return true;
         }
         let watermark = ibis_doc_model::Watermark { text: words, font: p.font.read(cx).value().trim().to_string(), color: ibis_doc_model::Rgb(p.color), semitransparent: p.semitransparent, rotation: if p.diagonal { 315 } else { 0 }, size: None };
-        let Some(doc) = self.flow() else { return };
+        let Some(doc) = self.flow() else { return false };
+        // D3: skip adding an undo step if the watermark already matches the document.
         if doc.watermark.as_ref() == Some(&watermark) && doc.section_watermarks.is_empty() {
-            return;
+            return true;
         }
         let mut commands = Vec::new();
         if doc.header.is_empty() && ibis_doc_model::flow_command::resolved_part(doc, 0, ibis_doc_model::PartKind::Header).is_empty() {
             commands.extend(self.add_header_commands(false));
         }
         commands.push(ibis_doc_model::FlowCommand::SetWatermark { watermark: Some(watermark), sections: Vec::new() });
-        self.run_flow(commands, cx);
+        if self.run_flow(commands, cx) {
+            if let Some(p) = self.doc_state_mut().and_then(|s| s.helper.watermark.as_mut()) {
+                p.applied = true;
+            }
+            cx.notify();
+        }
+        true
     }
 
     /// 透かしの削除 (Word's 透かしなし).
     pub(crate) fn remove_watermark(&mut self, cx: &mut Context<Self>) {
         if self.flow().is_some_and(|d| d.watermark.is_some() || d.section_watermarks.iter().any(|(_, w)| w.is_some())) {
-            self.run_flow(vec![ibis_doc_model::FlowCommand::SetWatermark { watermark: None, sections: Vec::new() }], cx);
+            if self.run_flow(vec![ibis_doc_model::FlowCommand::SetWatermark { watermark: None, sections: Vec::new() }], cx) {
+                if let Some(p) = self.doc_state_mut().and_then(|s| s.helper.watermark.as_mut()) {
+                    p.applied = true;
+                }
+                cx.notify();
+            }
         }
     }
 
@@ -593,13 +645,6 @@ impl BaseEditor {
                     ui.borrow_mut().insert(id.clone(), bounds);
                 }).absolute().top_0().left_0().size_full())
                 .into_any_element()
-        };
-        let mark_action = |id: &str, action: crate::shell::chrome::ActionDefinition| {
-            let ui = p.ui.clone();
-            let id = id.to_string();
-            action.on_bounds(move |bounds, _, _| {
-                    ui.borrow_mut().insert(id.clone(), bounds);
-                })
         };
         let presets: Vec<AnyElement> = vec![(mark("custom",radio_button("watermark-custom",p.custom_text,false,text("ui.custom"),cx.listener(|e,_,_,cx|{if let Some(p)=e.doc_state_mut().and_then(|s|s.helper.watermark.as_mut()){p.custom_text=true;}cx.notify();})).into_any_element())).into_any_element()].into_iter().chain((WATERMARK_TEXTS.iter().copied().enumerate()).into_iter().map(|(i,key)| {
             let on=!p.custom_text && p.text.read(cx).value().as_ref()==text(key).as_ref();
@@ -645,10 +690,26 @@ impl BaseEditor {
             .child(
                 crate::shell::chrome::radio_group_row("", vec![(mark("diagonal", toggle("diagonal", p.diagonal, "fix.help-panels.diagonal", |p| p.diagonal = true))).into_any_element(), (mark("horizontal", toggle("horizontal", !p.diagonal, "fix.print.horizontal", |p| p.diagonal = false))).into_any_element()]),
             );
-        let footer = crate::shell::chrome::action_bar()
-                    .action(mark_action("apply", crate::shell::chrome::ActionDefinition::new("watermark-apply", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, _, cx| this.apply_watermark(cx)))))
-            .action(crate::shell::chrome::dialog_cancel_definition(cx))
-                    .action(mark_action("remove", crate::shell::chrome::ActionDefinition::new("watermark-remove", text("fix.help-panels.remove-watermark"), crate::shell::chrome::ActionButtonKind::Destructive).on_click(cx.listener(|this, _, _, cx| this.remove_watermark(cx)))));
+        let applied = p.applied;
+        let ui_apply = p.ui.clone();
+        let ui_remove = p.ui.clone();
+        let footer = crate::shell::chrome::ActionBar::ok_close_apply(
+            "watermark",
+            applied,
+            cx.listener(|this, _, window, cx| this.apply_watermark_ok(window, cx)),
+            cx.listener(|this, _, window, cx| this.close_dialog(window, cx)),
+            cx.listener(|this, _, _, cx| this.apply_watermark(cx)),
+        )
+        .ok_id("watermark-apply")
+        .cancel_id(if applied { "dialog-close" } else { "dialog-cancel" })
+        .apply_id("watermark-apply-keep")
+        .with_destructive("watermark-remove", text("fix.help-panels.remove-watermark"), cx.listener(|this, _, _, cx| this.remove_watermark(cx)))
+        .on_bounds_for("watermark-apply", move |b, _, _| {
+            ui_apply.borrow_mut().insert("apply".to_string(), b);
+        })
+        .on_bounds_for("watermark-remove", move |b, _, _| {
+            ui_remove.borrow_mut().insert("remove".to_string(), b);
+        });
         Some(SidebarPanel::with_footer("fix.help-panels.watermark", body.into_any_element(), footer))
     }
 }
@@ -1491,6 +1552,7 @@ pub(crate) struct DocPropertiesPanel {
     pub(crate) revision: String,
     pub(crate) stats: DocStatistics,
     pub(crate) message: String,
+    pub(crate) applied: bool,
     pub(crate) ui: std::rc::Rc<std::cell::RefCell<std::collections::BTreeMap<String, Bounds<Pixels>>>>,
 }
 
@@ -1543,6 +1605,7 @@ impl BaseEditor {
             revision,
             stats,
             message: String::new(),
+            applied: false,
             ui: Default::default(),
         };
 
@@ -1674,7 +1737,10 @@ impl BaseEditor {
         new_props.company = opt(company);
         new_props.custom = custom;
 
-        let mut commands = vec![ibis_doc_model::FlowCommand::SetDocumentProperties(new_props)];
+        let mut commands = Vec::new();
+        if self.flow().map(|d| &d.properties) != Some(&new_props) {
+            commands.push(ibis_doc_model::FlowCommand::SetDocumentProperties(new_props));
+        }
         if let Some(doc) = self.flow() {
             if doc.embed_true_type_fonts != embed_tt || doc.embed_system_fonts != embed_sys || doc.save_subset_fonts != save_sub {
                 commands.push(ibis_doc_model::FlowCommand::SetFontEmbedding {
@@ -1684,14 +1750,20 @@ impl BaseEditor {
                 });
             }
         }
-        if self.run_flow(commands, cx) {
+        if !commands.is_empty() && self.run_flow(commands, cx) {
             // Also trigger fields update so document fields (AUTHOR, TITLE, etc.) reflect the change
             self.update_fields(true, cx);
             if let Some(p) = self.doc_state_mut().and_then(|s| s.helper.properties.as_mut()) {
+                p.applied = true;
                 p.message = text("docx.properties-panel.document-properties-updated").to_string();
             }
             cx.notify();
         }
+    }
+
+    pub(crate) fn apply_doc_properties_ok(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.apply_doc_properties(cx);
+        self.close_dialog(window, cx);
     }
 
     /// Render the Document Properties sidebar panel.
@@ -1711,14 +1783,6 @@ impl BaseEditor {
                 }).absolute().top_0().left_0().size_full())
                 .into_any_element()
         };
-        let mark_action = |id: &str, action: crate::shell::chrome::ActionDefinition| {
-            let ui = ui.clone();
-            let id = id.to_string();
-            action.on_bounds(move |bounds, _, _| {
-                    ui.borrow_mut().insert(id.clone(), bounds);
-                })
-        };
-
         let stat_item = |label: &'static str, value: i64| {
             h_flex()
                 .justify_between()
@@ -1891,15 +1955,21 @@ impl BaseEditor {
         }
 
         // アクションボタン
-        let footer = crate::shell::chrome::action_bar()
-                .action(
-                    mark_action("apply_properties", crate::shell::chrome::ActionDefinition::new("apply_properties", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary)
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.apply_doc_properties(cx);
-                            })))
-                )
-
-            .action(crate::shell::chrome::dialog_cancel_definition(cx));
+        let applied = p.applied;
+        let ui_apply = ui.clone();
+        let footer = crate::shell::chrome::ActionBar::ok_close_apply(
+            "docx-properties",
+            applied,
+            cx.listener(|this, _, window, cx| this.apply_doc_properties_ok(window, cx)),
+            cx.listener(|this, _, window, cx| this.close_dialog(window, cx)),
+            cx.listener(|this, _, _, cx| this.apply_doc_properties(cx)),
+        )
+        .ok_id("apply_properties")
+        .cancel_id(if applied { "dialog-close" } else { "dialog-cancel" })
+        .apply_id("docx-properties-apply-keep")
+        .on_bounds_for("apply_properties", move |b, _, _| {
+            ui_apply.borrow_mut().insert("apply_properties".to_string(), b);
+        });
 
         Some(SidebarPanel::with_footer(text("docx.help-panels.document-properties"), body.into_any_element(), footer))
     }

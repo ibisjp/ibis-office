@@ -490,6 +490,24 @@ fix.update.check-failed	업데이트를 확인할 수 없습니다.
 fix.update.check-failed.detail	인터넷에 연결되어 있는지 확인한 후 다시 시도하십시오.
 
 # 메뉴 항목의 액세스 키(Windows 및 Linux): Alt 없이 쓰는 메뉴 키의 문자입니다. 키의 뒷부분이 id인 항목에 쓰입니다. ASCII 문자 또는 숫자 하나이며, 영어에서는 항목 이름의 한 글자입니다. 없는 항목은 자동으로 문자를 배정합니다(shell/access_key.rs).
+access.menu.file	f
+access.menu.edit	e
+access.menu.insert	n
+access.menu.design	g
+access.menu.layout	p
+access.menu.page-layout	p
+access.menu.references	s
+access.menu.mailings	m
+access.menu.formulas	m
+access.menu.data	a
+access.menu.transitions	k
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	r
+access.menu.view	w
+access.menu.window	o
+access.menu.help	h
+access.menu.tools	t
 access.file.new	n
 access.file.open	o
 access.file.recent	r
@@ -516,7 +534,7 @@ access.edit.duplicate	i
 access.edit.find-replace	f
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
 access.insert.image	p
 access.insert.shape	s
@@ -528,7 +546,7 @@ access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
@@ -589,7 +607,7 @@ docx.form-fill.load-definition	양식 정의 읽기
 docx.form-fill.make-definition	양식 정의 만들기(모든 필드를 텍스트로)
 docx.form-fill.definition-loaded#other	필드 {count}개의 정의(유형, maxChars, 서식)를 읽었습니다.
 docx.form-fill.too-long#other	{chars}자입니다. 제한은 {max}자입니다.
-docx.form-fill.not-number	숫자를 입력하십시오(숫자와 소수점만 사용하고 쉼표나 단위는 쓰지 마십시오).
+docx.form-fill.not-number	숫자를 입력하십시오(숫자와 소수점 기호만 사용하고 천 단위 구분 기호나 단위는 쓰지 마십시오).
 docx.form-fill.export-refused	아직 쓰지 않았습니다. 먼저 이 필드를 수정하십시오: {fields}
 fix.update.log-none	아직 업데이트 로그가 없습니다.
 fix.update.log-unreadable	업데이트 로그를 읽을 수 없습니다: {reason}

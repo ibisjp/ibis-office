@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Character distribution uses the existing OOXML fitText layout and editing history.
+use crate::shell::chrome::TypedNumber as _;
 use crate::shell::{
     chrome::{self, SidebarPanel},
     editor::BaseEditor,
@@ -84,10 +85,7 @@ impl BaseEditor {
         let input = cx.new(|cx| InputState::new(window, cx));
         input.update(cx, |i, cx| {
             i.set_value(
-                format!("{width:.2}")
-                    .trim_end_matches('0')
-                    .trim_end_matches('.')
-                    .to_string(),
+                chrome::number_text(format!("{width:.2}").trim_end_matches('0').trim_end_matches('.')),
                 window,
                 cx,
             );
@@ -115,7 +113,7 @@ impl BaseEditor {
         let value = if remove {
             None
         } else {
-            let Ok(chars) = p.input.read(cx).value().trim().parse::<f64>() else {
+            let Ok(chars) = p.input.read(cx).value().parse_typed::<f64>() else {
                 return;
             };
             let twips = chars * p.size as f64 / 5.;
@@ -143,7 +141,7 @@ impl BaseEditor {
             |e, v, w, cx| {
                 if let Some(p) = e.doc_state().and_then(|s| s.fit_text_edit.as_ref()) {
                     let input = p.input.clone();
-                    input.update(cx, |i, cx| i.set_value(v.to_string(), w, cx));
+                    input.update(cx, |i, cx| i.set_value(chrome::number_text(v.to_string()), w, cx));
                 }
             },
         );

@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc. and masanork (contributed under the ibisOffice CLA, https://github.com/ibisjp/ibis-office/issues/247)
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+use crate::appearance::AppearanceTracker;
 use crate::dispatcher::AndroidDispatcher;
 use crate::display::{AndroidDisplay, AndroidDisplayState};
+use crate::input::{
+    AndroidButton, AndroidButtonMask, AndroidInputSource, AndroidToolType, PointerAction,
+    PointerEventData, PointerKind, PointerOutput, PointerTracker,
+};
 use crate::jni_bridge::{self, ImeBridgeEvent};
 use crate::window::{AndroidWindow, AndroidWindowInner};
-use android_activity::input::{InputEvent, KeyAction, KeyEvent, Keycode, MotionAction};
+use android_activity::input::{
+    Axis, Button, ButtonState, InputEvent, KeyAction, KeyCharacterMap, KeyEvent, KeyMapChar,
+    Keycode, MetaState, MotionAction, Source, ToolType,
+};
 use android_activity::{AndroidApp, InputStatus, MainEvent, PollEvent};
 use anyhow::Result;
 use futures::channel::oneshot;
@@ -20,6 +28,7 @@ use gpui::{
 use gpui_wgpu::{CosmicTextSystem, GpuContext};
 use parking_lot::Mutex;
 use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -96,11 +105,26 @@ pub struct AndroidPlatform {
     quit_requested: Cell<bool>,
     touch_state: Cell<TouchState>,
     tap: Cell<TapState>,
+    /// Mouse / trackpad / stylus pointer state machine (GitHub #435 G3).
+    pointer_tracker: RefCell<PointerTracker>,
+    /// Last stylus tap start for optional soft-keyboard tap arming when no hardware keyboard is present.
+    stylus_tap: Cell<TapState>,
+    /// Whether a mouse/trackpad cursor is currently visible (G3-5).
+    cursor_visible: Cell<bool>,
+    /// Last `PointerIcon` type sent to `IbisActivity.setPointerIcon` for JNI deduplication.
+    last_cursor_icon: Cell<Option<i32>>,
+    /// Cached Android `KeyCharacterMap` per input device id (cleared on `ConfigChanged`, G4-2).
+    key_maps: RefCell<HashMap<i32, KeyCharacterMap>>,
+    /// Pending dead-key combining accent for hardware keyboard composition (G4-2).
+    dead_accent: Cell<Option<char>>,
     /// Post-tap soft keyboard check state (K0162 R8: evaluated strictly after `dispatch_frame()`).
     keyboard_check: Cell<KeyboardCheck>,
     /// The soft keyboard the window was last laid out with (K0064).
     keyboard_seen: Cell<jni_bridge::KeyboardInfo>,
     safe_area_seen: Cell<[f32; 4]>,
+    density_seen: Cell<Option<f32>>,
+    /// The last OS appearance delivered to the active window (K0152).
+    appearance_seen: RefCell<AppearanceTracker>,
 }
 
 impl AndroidPlatform {
@@ -109,8 +133,11 @@ impl AndroidPlatform {
         let waker = app.create_waker();
         let dispatcher = Arc::new(AndroidDispatcher::new(waker));
         let text_system = Arc::new(CosmicTextSystem::new("sans-serif"));
-        let density = app.config().density().unwrap_or(320) as f32;
-        let scale_factor = (density / 160.0).max(1.0);
+        let scale_factor = crate::input::resolve_scale_factor(
+            jni_bridge::display_density(),
+            app.config().density(),
+            2.0,
+        );
         let display_state = Arc::new(Mutex::new(AndroidDisplayState {
             physical_width: 1080,
             physical_height: 1920,
@@ -128,15 +155,27 @@ impl AndroidPlatform {
             quit_requested: Cell::new(false),
             touch_state: Cell::new(TouchState::Idle),
             tap: Cell::new(TapState::default()),
+            pointer_tracker: RefCell::new(PointerTracker::default()),
+            stylus_tap: Cell::new(TapState::default()),
+            cursor_visible: Cell::new(false),
+            last_cursor_icon: Cell::new(None),
+            key_maps: RefCell::new(HashMap::new()),
+            dead_accent: Cell::new(None),
             keyboard_check: Cell::new(KeyboardCheck::default()),
             keyboard_seen: Cell::new(jni_bridge::KeyboardInfo::HIDDEN),
             safe_area_seen: Cell::new([0.0; 4]),
+            density_seen: Cell::new(jni_bridge::display_density()),
+            appearance_seen: RefCell::new(AppearanceTracker::new(crate::appearance::current())),
         }
     }
 
     fn current_scale_factor(&self) -> f32 {
-        let density = self.app.config().density().unwrap_or(320) as f32;
-        (density / 160.0).max(1.0)
+        let current = self.display_state.lock().scale_factor;
+        crate::input::resolve_scale_factor(
+            jni_bridge::display_density(),
+            self.app.config().density(),
+            current,
+        )
     }
 
     fn update_display_from_window(&self) {
@@ -155,15 +194,32 @@ impl AndroidPlatform {
         }
     }
 
-    /// The soft keyboard moved: the window is laid out again (the shell reads `gpui_android::keyboard()` as it lays out; K0064).
+    /// The OS appearance changed (light / dark, K0152): notify the window so `palette::watch` reapplies the theme and pressed token.
+    fn handle_appearance(&self) {
+        let Some(window) = self.window.borrow().clone() else {
+            return;
+        };
+        let now = crate::appearance::current();
+        let changed = self.appearance_seen.borrow_mut().sync_with(now, |_| {});
+        if changed {
+            window.notify_appearance_changed();
+        }
+    }
+
+    /// The soft keyboard, safe area, or display density moved: lay out the window again (K0064 / #435 G5-1).
     fn handle_keyboard(&self) {
         let now = jni_bridge::keyboard();
         let area = jni_bridge::safe_area();
-        if now == self.keyboard_seen.get() && area == self.safe_area_seen.get() {
+        let density = jni_bridge::display_density();
+        if now == self.keyboard_seen.get()
+            && area == self.safe_area_seen.get()
+            && density == self.density_seen.get()
+        {
             return;
         }
         self.keyboard_seen.set(now);
         self.safe_area_seen.set(area);
+        self.density_seen.set(density);
         self.update_display_from_window();
     }
 
@@ -240,71 +296,109 @@ impl AndroidPlatform {
         }
     }
 
-    fn keycode_to_gpui(code: Keycode, shift: bool) -> Option<(&'static str, Option<&'static str>)> {
-        Some(match code {
-            Keycode::A => ("a", Some(if shift { "A" } else { "a" })),
-            Keycode::B => ("b", Some(if shift { "B" } else { "b" })),
-            Keycode::C => ("c", Some(if shift { "C" } else { "c" })),
-            Keycode::D => ("d", Some(if shift { "D" } else { "d" })),
-            Keycode::E => ("e", Some(if shift { "E" } else { "e" })),
-            Keycode::F => ("f", Some(if shift { "F" } else { "f" })),
-            Keycode::G => ("g", Some(if shift { "G" } else { "g" })),
-            Keycode::H => ("h", Some(if shift { "H" } else { "h" })),
-            Keycode::I => ("i", Some(if shift { "I" } else { "i" })),
-            Keycode::J => ("j", Some(if shift { "J" } else { "j" })),
-            Keycode::K => ("k", Some(if shift { "K" } else { "k" })),
-            Keycode::L => ("l", Some(if shift { "L" } else { "l" })),
-            Keycode::M => ("m", Some(if shift { "M" } else { "m" })),
-            Keycode::N => ("n", Some(if shift { "N" } else { "n" })),
-            Keycode::O => ("o", Some(if shift { "O" } else { "o" })),
-            Keycode::P => ("p", Some(if shift { "P" } else { "p" })),
-            Keycode::Q => ("q", Some(if shift { "Q" } else { "q" })),
-            Keycode::R => ("r", Some(if shift { "R" } else { "r" })),
-            Keycode::S => ("s", Some(if shift { "S" } else { "s" })),
-            Keycode::T => ("t", Some(if shift { "T" } else { "t" })),
-            Keycode::U => ("u", Some(if shift { "U" } else { "u" })),
-            Keycode::V => ("v", Some(if shift { "V" } else { "v" })),
-            Keycode::W => ("w", Some(if shift { "W" } else { "w" })),
-            Keycode::X => ("x", Some(if shift { "X" } else { "x" })),
-            Keycode::Y => ("y", Some(if shift { "Y" } else { "y" })),
-            Keycode::Z => ("z", Some(if shift { "Z" } else { "z" })),
-            Keycode::Keycode0 => ("0", Some(if shift { ")" } else { "0" })),
-            Keycode::Keycode1 => ("1", Some(if shift { "!" } else { "1" })),
-            Keycode::Keycode2 => ("2", Some(if shift { "@" } else { "2" })),
-            Keycode::Keycode3 => ("3", Some(if shift { "#" } else { "3" })),
-            Keycode::Keycode4 => ("4", Some(if shift { "$" } else { "4" })),
-            Keycode::Keycode5 => ("5", Some(if shift { "%" } else { "5" })),
-            Keycode::Keycode6 => ("6", Some(if shift { "^" } else { "6" })),
-            Keycode::Keycode7 => ("7", Some(if shift { "&" } else { "7" })),
-            Keycode::Keycode8 => ("8", Some(if shift { "*" } else { "8" })),
-            Keycode::Keycode9 => ("9", Some(if shift { "(" } else { "9" })),
-            Keycode::Space => ("space", Some(" ")),
-            Keycode::Enter | Keycode::NumpadEnter => ("enter", None),
-            Keycode::Del => ("backspace", None),
-            Keycode::ForwardDel => ("delete", None),
-            Keycode::Tab => ("tab", None),
-            Keycode::Escape => ("escape", None),
-            Keycode::DpadUp => ("up", None),
-            Keycode::DpadDown => ("down", None),
-            Keycode::DpadLeft => ("left", None),
-            Keycode::DpadRight => ("right", None),
-            Keycode::MoveHome => ("home", None),
-            Keycode::MoveEnd => ("end", None),
-            Keycode::PageUp => ("pageup", None),
-            Keycode::PageDown => ("pagedown", None),
-            Keycode::Comma => (",", Some(if shift { "<" } else { "," })),
-            Keycode::Period => (".", Some(if shift { ">" } else { "." })),
-            Keycode::Minus => ("-", Some(if shift { "_" } else { "-" })),
-            Keycode::Equals => ("=", Some(if shift { "+" } else { "=" })),
-            Keycode::Slash => ("/", Some(if shift { "?" } else { "/" })),
-            Keycode::Semicolon => (";", Some(if shift { ":" } else { ";" })),
-            Keycode::Apostrophe => ("'", Some(if shift { "\"" } else { "'" })),
-            Keycode::LeftBracket => ("[", Some(if shift { "{" } else { "[" })),
-            Keycode::RightBracket => ("]", Some(if shift { "}" } else { "]" })),
-            Keycode::Backslash => ("\\", Some(if shift { "|" } else { "\\" })),
-            Keycode::Grave => ("`", Some(if shift { "~" } else { "`" })),
-            _ => return None,
-        })
+    fn modifiers_from_meta(meta: MetaState) -> Modifiers {
+        Modifiers {
+            control: meta.ctrl_on(),
+            alt: meta.alt_on(),
+            shift: meta.shift_on(),
+            platform: false,
+            function: false,
+        }
+    }
+
+    fn map_tool_type(tool: ToolType) -> AndroidToolType {
+        match tool {
+            ToolType::Finger => AndroidToolType::Finger,
+            ToolType::Stylus => AndroidToolType::Stylus,
+            ToolType::Mouse => AndroidToolType::Mouse,
+            ToolType::Eraser => AndroidToolType::Eraser,
+            ToolType::Palm => AndroidToolType::Palm,
+            _ => AndroidToolType::Unknown,
+        }
+    }
+
+    fn map_source(source: Source) -> AndroidInputSource {
+        match source {
+            Source::Touchscreen => AndroidInputSource::Touchscreen,
+            Source::Mouse => AndroidInputSource::Mouse,
+            Source::MouseRelative => AndroidInputSource::MouseRelative,
+            Source::Touchpad => AndroidInputSource::Touchpad,
+            Source::Stylus => AndroidInputSource::Stylus,
+            Source::BluetoothStylus => AndroidInputSource::BluetoothStylus,
+            _ => AndroidInputSource::Other,
+        }
+    }
+
+    fn map_button(button: Button) -> AndroidButton {
+        match button {
+            Button::Primary => AndroidButton::Primary,
+            Button::Secondary => AndroidButton::Secondary,
+            Button::Tertiary => AndroidButton::Tertiary,
+            Button::Back => AndroidButton::Back,
+            Button::Forward => AndroidButton::Forward,
+            Button::StylusPrimary => AndroidButton::StylusPrimary,
+            Button::StylusSecondary => AndroidButton::StylusSecondary,
+            _ => AndroidButton::Unknown,
+        }
+    }
+
+    fn map_button_state(state: ButtonState) -> AndroidButtonMask {
+        let mut bits = 0u32;
+        if state.primary() {
+            bits |= AndroidButtonMask::PRIMARY;
+        }
+        if state.secondary() {
+            bits |= AndroidButtonMask::SECONDARY;
+        }
+        if state.teriary() {
+            bits |= AndroidButtonMask::TERTIARY;
+        }
+        if state.back() {
+            bits |= AndroidButtonMask::BACK;
+        }
+        if state.forward() {
+            bits |= AndroidButtonMask::FORWARD;
+        }
+        if state.stylus_primary() {
+            bits |= AndroidButtonMask::STYLUS_PRIMARY;
+        }
+        if state.stylus_secondary() {
+            bits |= AndroidButtonMask::STYLUS_SECONDARY;
+        }
+        AndroidButtonMask(bits)
+    }
+
+    fn resolve_unicode_char(&self, key_event: &KeyEvent) -> Option<char> {
+        let device_id = key_event.device_id();
+        let map = {
+            let mut cache = self.key_maps.borrow_mut();
+            if let Some(existing) = cache.get(&device_id) {
+                existing.clone()
+            } else if let Ok(loaded) = self.app.device_key_character_map(device_id) {
+                cache.insert(device_id, loaded.clone());
+                loaded
+            } else {
+                return None;
+            }
+        };
+        let mapped = map.get(key_event.key_code(), key_event.meta_state()).ok()?;
+        match mapped {
+            KeyMapChar::None => None,
+            KeyMapChar::CombiningAccent(accent) => {
+                if key_event.action() == KeyAction::Down {
+                    self.dead_accent.set(Some(accent));
+                }
+                None
+            }
+            KeyMapChar::Unicode(ch) => {
+                if key_event.action() == KeyAction::Down
+                    && let Some(accent) = self.dead_accent.take()
+                {
+                    return map.get_dead_char(accent, ch).ok().flatten().or(Some(ch));
+                }
+                Some(ch)
+            }
+        }
     }
 
     fn handle_hardware_key(&self, window: &AndroidWindowInner, key_event: &KeyEvent) -> InputStatus {
@@ -320,27 +414,24 @@ impl AndroidPlatform {
             }
             return InputStatus::Handled;
         }
-        let meta = key_event.meta_state();
-        let modifiers = Modifiers {
-            control: meta.ctrl_on(),
-            alt: meta.alt_on(),
-            shift: meta.shift_on(),
-            platform: false,
-            function: false,
-        };
+        let modifiers = Self::modifiers_from_meta(key_event.meta_state());
         window.modifiers.set(modifiers);
-        let Some((key, key_char)) = Self::keycode_to_gpui(code, modifiers.shift) else {
-            return InputStatus::Unhandled;
-        };
-        let key_char = if modifiers.control || modifiers.alt {
+        if key_event.action() == KeyAction::Down {
+            let mut kc = self.keyboard_check.get();
+            kc.disarm();
+            self.keyboard_check.set(kc);
+        }
+        let unicode_char = if modifiers.control || modifiers.alt {
             None
         } else {
-            key_char.map(str::to_string)
+            self.resolve_unicode_char(key_event)
         };
-        let keystroke = Keystroke {
+        let Some(keystroke) = crate::input::translate_hardware_key(
+            u32::from(code),
             modifiers,
-            key: key.to_string(),
-            key_char,
+            unicode_char,
+        ) else {
+            return InputStatus::Unhandled;
         };
         match key_event.action() {
             KeyAction::Down => {
@@ -392,15 +483,114 @@ impl AndroidPlatform {
         while iter.next(|event| match event {
             InputEvent::KeyEvent(key_event) => self.handle_hardware_key(&window, key_event),
             InputEvent::MotionEvent(motion) => {
-                // Every finger goes to gpui's touch recognizer as a touch of its own (K0065): one finger taps, drags and scrolls, two fingers scroll
-                // together, as on every platform. The platform keeps the pinch (the two fingers' distance) and whether the touch was a tap, for the
-                // soft keyboard.
-                let action_idx = motion.pointer_index();
+                if motion.pointer_count() == 0 {
+                    return InputStatus::Unhandled;
+                }
+                let action = motion.action();
+                let action_idx = motion.pointer_index().min(motion.pointer_count() - 1);
                 let active_ptr = motion.pointer_at_index(action_idx);
+                let kind = crate::input::classify_pointer(
+                    Self::map_tool_type(active_ptr.tool_type()),
+                    Self::map_source(motion.source()),
+                );
+                if kind == PointerKind::Ignore {
+                    return InputStatus::Handled;
+                }
+
+                // Hover, scroll, and mouse button actions always go through the desktop pointer path
+                // even when a peripheral reports `ToolType::Unknown` (G3-1..G3-4).
+                let pointer_action = match action {
+                    MotionAction::HoverEnter => Some(PointerAction::HoverEnter),
+                    MotionAction::HoverMove => Some(PointerAction::HoverMove),
+                    MotionAction::HoverExit => Some(PointerAction::HoverExit),
+                    MotionAction::ButtonPress => Some(PointerAction::ButtonPress),
+                    MotionAction::ButtonRelease => Some(PointerAction::ButtonRelease),
+                    MotionAction::Scroll => Some(PointerAction::Scroll),
+                    MotionAction::Down if kind != PointerKind::Touch => Some(PointerAction::Down),
+                    MotionAction::Move if kind != PointerKind::Touch => Some(PointerAction::Move),
+                    MotionAction::Up if kind != PointerKind::Touch => Some(PointerAction::Up),
+                    MotionAction::Cancel if kind != PointerKind::Touch => Some(PointerAction::Cancel),
+                    _ => None,
+                };
+
+                if let Some(pa) = pointer_action {
+                    let modifiers = Self::modifiers_from_meta(motion.meta_state());
+                    window.modifiers.set(modifiers);
+                    let pos = (active_ptr.x() / scale, active_ptr.y() / scale);
+                    if kind == PointerKind::Mouse
+                        || matches!(
+                            pa,
+                            PointerAction::HoverEnter
+                                | PointerAction::HoverMove
+                                | PointerAction::ButtonPress
+                                | PointerAction::Scroll
+                        )
+                    {
+                        self.cursor_visible.set(true);
+                        self.tap.set(TapState::default());
+                        self.touch_state.set(TouchState::Idle);
+                        let mut kc = self.keyboard_check.get();
+                        kc.disarm();
+                        self.keyboard_check.set(kc);
+                    } else if kind == PointerKind::Stylus {
+                        match pa {
+                            PointerAction::Down => {
+                                self.stylus_tap.set(TapState { active: 1, start: pos, candidate: true });
+                            }
+                            PointerAction::Move => {
+                                let mut tap = self.stylus_tap.get();
+                                if tap.candidate && distance(tap.start, pos) >= TAP_SLOP_PX {
+                                    tap.candidate = false;
+                                    self.stylus_tap.set(tap);
+                                }
+                            }
+                            PointerAction::Up => {
+                                let tap = self.stylus_tap.get();
+                                if tap.candidate {
+                                    let mut kc = self.keyboard_check.get();
+                                    kc.arm_for_tap(false, jni_bridge::has_hardware_keyboard());
+                                    self.keyboard_check.set(kc);
+                                }
+                                self.stylus_tap.set(TapState::default());
+                            }
+                            PointerAction::Cancel => {
+                                self.stylus_tap.set(TapState::default());
+                            }
+                            _ => {}
+                        }
+                    }
+
+                    let ev = PointerEventData {
+                        action: pa,
+                        raw_x: active_ptr.x(),
+                        raw_y: active_ptr.y(),
+                        scale,
+                        action_button: Self::map_button(motion.action_button()),
+                        button_mask: Self::map_button_state(motion.button_state()),
+                        vscroll: active_ptr.axis_value(Axis::Vscroll),
+                        hscroll: active_ptr.axis_value(Axis::Hscroll),
+                        modifiers,
+                        event_time_ms: motion.event_time() / 1_000_000,
+                    };
+                    let outputs = self.pointer_tracker.borrow_mut().handle(ev);
+                    for out in outputs {
+                        match out {
+                            PointerOutput::HoverChanged(hovered) => window.set_hovered(hovered),
+                            PointerOutput::Input(input) => {
+                                window.dispatch_input(input);
+                            }
+                        }
+                    }
+                    window.request_frame();
+                    return InputStatus::Handled;
+                }
+
+                // Finger touch on touchscreen: routed to GPUI's touch recognizer (K0065) as before.
+                self.cursor_visible.set(false);
                 let ptr_id = active_ptr.pointer_id();
                 let pos = (active_ptr.x() / scale, active_ptr.y() / scale);
 
-                match motion.action() {
+                match action {
                     MotionAction::Down => {
                         self.tap.set(TapState { active: 1, start: pos, candidate: true });
                         self.touch_state.set(TouchState::Single { pointer_id: ptr_id, last: pos });
@@ -500,9 +690,10 @@ impl AndroidPlatform {
                         }
                         let tap = self.tap.get();
                         if !cancelled && tap.candidate {
-                            // A tap: whether the soft keyboard shows is decided after the post-tap frame is drawn (K0162 R8).
+                            // A tap: whether the soft keyboard shows is decided after the post-tap frame is drawn (K0162 R8),
+                            // and suppressed when a physical keyboard is attached (#435 G4-3).
                             let mut kc = self.keyboard_check.get();
-                            kc.arm();
+                            kc.arm_for_tap(false, jni_bridge::has_hardware_keyboard());
                             self.keyboard_check.set(kc);
                         }
                         self.tap.set(TapState::default());
@@ -574,6 +765,11 @@ impl Platform for AndroidPlatform {
                     MainEvent::WindowResized { .. } | MainEvent::ContentRectChanged { .. } => {
                         self.update_display_from_window();
                     }
+                    MainEvent::ConfigChanged { .. } => {
+                        self.key_maps.borrow_mut().clear();
+                        self.dead_accent.set(None);
+                        self.update_display_from_window();
+                    }
                     MainEvent::TerminateWindow { .. } => {
                         if let Some(window) = self.window.borrow().as_ref() {
                             window.set_native_window(None);
@@ -636,6 +832,7 @@ impl Platform for AndroidPlatform {
                 break;
             }
 
+            self.handle_appearance();
             self.handle_input_events();
             self.handle_keyboard();
             self.handle_ime_events();
@@ -653,8 +850,9 @@ impl Platform for AndroidPlatform {
                         && window
                             .with_input_handler(|h| h.query_accepts_text_input())
                             .unwrap_or(false);
-                    log::debug!("keyboard check after frame (drew={drew}): accepts_text_input={accepts_text}");
-                    match kc.after_frame(drew, accepts_text) {
+                    let hw_kb = jni_bridge::has_hardware_keyboard();
+                    log::debug!("keyboard check after frame (drew={drew}, hw_kb={hw_kb}): accepts_text_input={accepts_text}");
+                    match kc.after_frame_with_hardware(drew, accepts_text, hw_kb) {
                         KeyboardAction::Show => jni_bridge::show_keyboard(),
                         KeyboardAction::Hide => jni_bridge::hide_keyboard(),
                         KeyboardAction::RequestFrame => window.request_frame(),
@@ -714,11 +912,14 @@ impl Platform for AndroidPlatform {
             self.app.create_waker(),
         )?;
         *self.window.borrow_mut() = Some(Rc::clone(&inner));
+        self.appearance_seen
+            .borrow_mut()
+            .sync_with(crate::appearance::current(), |_| {});
         Ok(Box::new(AndroidWindow { inner }))
     }
 
     fn window_appearance(&self) -> WindowAppearance {
-        WindowAppearance::Light
+        crate::appearance::current()
     }
 
     fn open_url(&self, url: &str) {
@@ -804,12 +1005,23 @@ impl Platform for AndroidPlatform {
         anyhow::bail!("auxiliary executables are not supported on Android")
     }
 
-    fn set_cursor_style(&self, _style: CursorStyle) {}
+    fn set_cursor_style(&self, style: CursorStyle) {
+        let icon = crate::input::pointer_icon_type(style);
+        if self.last_cursor_icon.replace(Some(icon)) != Some(icon) {
+            jni_bridge::set_pointer_icon(icon);
+        }
+    }
 
-    fn hide_cursor_until_mouse_moves(&self) {}
+    fn hide_cursor_until_mouse_moves(&self) {
+        self.cursor_visible.set(false);
+        let hidden = crate::input::POINTER_ICON_NULL;
+        if self.last_cursor_icon.replace(Some(hidden)) != Some(hidden) {
+            jni_bridge::set_pointer_icon(hidden);
+        }
+    }
 
     fn is_cursor_visible(&self) -> bool {
-        false
+        self.cursor_visible.get()
     }
 
     fn should_auto_hide_scrollbars(&self) -> bool {

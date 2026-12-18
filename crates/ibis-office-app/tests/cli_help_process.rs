@@ -6,10 +6,13 @@
 //! words `unknown option`, and nothing of a window either.
 #![cfg(not(any(target_family = "wasm", target_os = "android", target_os = "ios")))]
 
+mod first_start;
+
 use std::process::{Command, Output};
 use std::time::{Duration, Instant};
 
 fn run(arguments: &[&str]) -> (Output, Duration) {
+    first_start::warm(env!("CARGO_BIN_EXE_ibisOffice"), "-V");
     let started = Instant::now();
     let output = Command::new(env!("CARGO_BIN_EXE_ibisOffice"))
         .args(arguments)
@@ -19,7 +22,9 @@ fn run(arguments: &[&str]) -> (Output, Duration) {
         .env("IBIS_SETTINGS_DIR", std::env::temp_dir().join(format!("ibis-cli-help-{}", std::process::id())))
         .output()
         .expect("the program starts");
-    (output, started.elapsed())
+    let took = started.elapsed();
+    eprintln!("{arguments:?}: {took:?}");
+    (output, took)
 }
 
 #[test]
@@ -64,4 +69,23 @@ fn mcp_help_is_the_mcp_servers() {
     assert_eq!(output.status.code(), Some(0), "H05");
     let text = String::from_utf8_lossy(&output.stdout).to_string() + &String::from_utf8_lossy(&output.stderr);
     assert!(text.to_lowercase().contains("mcp"), "H05: {text}");
+}
+
+/// K0114 (2026-12-11): `-h`, `--help`, `-V`, `--version` never write file-association registry entries.
+#[cfg(windows)]
+#[test]
+fn help_and_version_never_write_registry_associations() {
+    let branch = format!("k0114-cli-help-{}", std::process::id());
+    let key = format!(r"HKCU\Software\ibisOffice\ShellExtTest\{branch}");
+    for flag in ["-h", "--help", "-V", "--version"] {
+        let out = Command::new(env!("CARGO_BIN_EXE_ibisOffice"))
+            .arg(flag)
+            .env("IBIS_SHELLEXT_TEST_BRANCH", &branch)
+            .env("IBIS_SETTINGS_DIR", std::env::temp_dir().join(format!("ibis-cli-help-reg-{}", std::process::id())))
+            .output()
+            .expect("the program starts");
+        assert_eq!(out.status.code(), Some(0), "{flag} exits 0");
+    }
+    let query = Command::new("reg").args(["query", &key]).output().expect("reg query");
+    assert!(!query.status.success(), "K0114: {key} must not be created by --help/--version");
 }

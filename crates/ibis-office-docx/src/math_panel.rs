@@ -96,7 +96,7 @@ impl BaseEditor {
         let mut offset = 0;
         for (run_idx, r) in p.runs.iter().enumerate() {
             let len = r.len();
-            if let FlowRunKind::Math { math, display } = &r.kind {
+            if let FlowRunKind::Math { math, display, .. } = &r.kind {
                 if (start.offset >= offset && start.offset <= offset + len) || (offset == 0 && start.offset == 0) {
                     return Some((container, index, run_idx, math.clone(), *display));
                 }
@@ -116,8 +116,12 @@ impl BaseEditor {
         let Some(p) = flow_command::paragraph(doc, start.para) else { return false };
         let mut new_p = p.clone();
         let r = &new_p.runs[run_idx];
+        let ole = match &r.kind {
+            FlowRunKind::Math { ole, .. } => ole.clone(),
+            _ => None,
+        };
         new_p.runs[run_idx] = FlowRun {
-            kind: FlowRunKind::Math { math, display },
+            kind: FlowRunKind::Math { math, display, ole },
             style: r.style.clone(),
             format: r.format.clone(),
             char_style: r.char_style.clone(),
@@ -169,7 +173,7 @@ impl BaseEditor {
         if start != end {
             cmds.push(FlowCommand::Delete { from: start, to: end });
         }
-        cmds.push(FlowCommand::InsertField { at: start, kind: FlowRunKind::Math { math, display } });
+        cmds.push(FlowCommand::InsertField { at: start, kind: FlowRunKind::math(math, display) });
         if crate::document_values::INSERT_MATH.run(self, cmds, cx) {
             self.set_caret(FlowPos::new(start.para, start.offset + 1), false, cx);
             self.scroll_to_caret(cx);
@@ -199,8 +203,10 @@ impl BaseEditor {
             parse_linear(&text_val)
         };
 
-        let is_collapsed = self.ordered_selection().is_some_and(|(s, e)| s == e);
-        let applied = if is_collapsed && self.docx_math_at_caret().is_some() {
+        let is_single_math = self
+            .ordered_selection()
+            .is_some_and(|(s, e)| s == e || (s.para == e.para && e.offset == s.offset + 1));
+        let applied = if is_single_math && self.docx_math_at_caret().is_some() {
             self.edit_docx_math_at_caret(math, display, cx)
         } else {
             self.insert_docx_math_at_selection(math, display, cx)
@@ -247,7 +253,7 @@ impl BaseEditor {
         let mut offset = 0;
         for (run_idx, r) in p.runs.iter().enumerate() {
             let len = r.len();
-            if let FlowRunKind::Math { math, display } = &r.kind {
+            if let FlowRunKind::Math { math, display, .. } = &r.kind {
                 if (start.offset >= offset && start.offset <= offset + len) || (offset == 0 && start.offset == 0) {
                     let mut new_p = p.clone();
                     if to_linear {
@@ -266,8 +272,12 @@ impl BaseEditor {
                         };
                     } else {
                         // プロフェッショナル変換: インライン/独立行のトグル、または 2D 再構築
+                        let ole = match &r.kind {
+                            FlowRunKind::Math { ole, .. } => ole.clone(),
+                            _ => None,
+                        };
                         new_p.runs[run_idx] = FlowRun {
-                            kind: FlowRunKind::Math { math: math.clone(), display: !display },
+                            kind: FlowRunKind::Math { math: math.clone(), display: !display, ole },
                             style: r.style.clone(),
                             format: r.format.clone(),
                             char_style: r.char_style.clone(),

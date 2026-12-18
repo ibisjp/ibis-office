@@ -8,8 +8,6 @@
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
 use std::rc::Rc;
-use crate::shell::palette::rgb;
-use gpui_kit::prelude::FluentBuilder as _;
 use ibis_doc_model::{Command, Shape, ShapeId, ShapeKind};
 
 use crate::shell::chrome::SidebarPanel;
@@ -141,14 +139,14 @@ impl BaseEditor {
         let renaming_id = self.sheet_state().and_then(|s| s.panels.selection_pane.as_ref()).and_then(|p| p.renaming.as_ref()).map(|(id, _)| *id);
         let renaming_field = self.sheet_state().and_then(|s| s.panels.selection_pane.as_ref()).and_then(|p| p.renaming.as_ref()).map(|(_, f)| f.clone());
 
-        use crate::shell::chrome::{self,data_table::{DataTable,no_drag},virtual_table::{TableColumn,TableRow}};
+        use crate::shell::chrome::{self,data_table::{DataTable,no_drag},virtual_table::{TableCell,TableColumn,TableRow}};
         let reorder=self.wb().panels.selection_pane.as_ref()?.reorder.clone();
         let editor=cx.entity().downgrade();
         let all_hidden=!floating_shapes.is_empty()&&floating_shapes.iter().all(|(_,s)|slide.hidden_shapes.contains(&s.id));
         let all_editor=editor.clone();
         let header=vec![
-            chrome::action_button("xlsx-selpane-visibility-all").w(px(28.)).h(px(28.)).px_0().icon(Material(if all_hidden{"visibility_off"}else{"visibility"})).tooltip(crate::shell::i18n::text("pptx.selection-pane.show-all")).on_click(move |_,_,cx|{let _=all_editor.update(cx,|e,cx|e.set_all_sheet_shapes_hidden(!all_hidden,cx));}).into_any_element(),
-            div().child(crate::shell::i18n::text("fix.goto-special.select")).into_any_element(),
+            TableCell::element(chrome::action_button("xlsx-selpane-visibility-all").w(px(28.)).h(px(28.)).px_0().icon(Material(if all_hidden{"visibility_off"}else{"visibility"})).tooltip(crate::shell::i18n::text("pptx.selection-pane.show-all")).on_click(move |_,_,cx|{let _=all_editor.update(cx,|e,cx|e.set_all_sheet_shapes_hidden(!all_hidden,cx));})),
+            TableCell::text(crate::shell::i18n::text("fix.goto-special.select")),
         ];
         // What each row shows (front to back), worked out once: (id, index in the sheet, label, hidden, selected).
         let selected_ids=self.selected_ids();
@@ -160,11 +158,12 @@ impl BaseEditor {
             move |range:std::ops::Range<usize>,_:&mut Window,_:&mut App|->Vec<TableRow>{
                 range.filter_map(|row_index|items.get(row_index).map(|it|(row_index,it.clone()))).map(|(row_index,(id,index,label,hidden,selected))|{
                     let toggle=editor.clone();
-                    let eye=no_drag(chrome::action_button(format!("xlsx-selpane-eye-{index}")).w(px(28.)).h(px(28.)).px_0().icon(Material(if hidden{"visibility_off"}else{"visibility"})).on_click(move |_,_,cx|{let _=toggle.update(cx,|e,cx|e.toggle_sheet_shape_hidden(id,cx));})).into_any_element();
+                    let eye=TableCell::element(no_drag(chrome::action_button(format!("xlsx-selpane-eye-{index}")).w(px(28.)).h(px(28.)).px_0().icon(Material(if hidden{"visibility_off"}else{"visibility"})).on_click(move |_,_,cx|{let _=toggle.update(cx,|e,cx|e.toggle_sheet_shape_hidden(id,cx));})));
                     let pick=editor.clone();
                     // ui-row-ok: the name of an item renamed in place, inside the list
-                    let name=if renaming_id==Some(id) {no_drag(div().w_full().min_w_0().child(chrome::text_field(renaming_field.as_ref().unwrap()).full_width())).w_full().into_any_element()} else {
-                        div().w_full().min_w_0().truncate().text_sm().when(hidden,|d|d.text_color(rgb(0x888888))).child(SharedString::from(label.clone())).into_any_element()
+                    let name=if renaming_id==Some(id) {TableCell::element(no_drag(div().w_full().min_w_0().child(chrome::text_field(renaming_field.as_ref().unwrap()).full_width())).w_full())} else {
+                        let cell = TableCell::text(label.clone()).text_sm();
+                        if hidden { cell.text_color(0x888888) } else { cell }
                     };
                     let rename=editor.clone();
                     let _=&pick;

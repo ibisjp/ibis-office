@@ -5,6 +5,7 @@
 //! The drawing (`.vsdx`) window: the format's driver for the shell (`FormatEditor`), its state, the page drawn from the diagram, the stencil palette beside it, selecting and deleting
 //! shapes, and the writing of the `.vsdx`. The window is the shell's one (`BaseEditor`); what is a drawing's is here (the design `tasks/doc/design/292-vsdx-editor.md`).
 
+use ibis_office_base::{body_picture, picture_cache::PictureCache};
 use std::sync::{Arc, Mutex};
 
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
@@ -44,6 +45,8 @@ pub struct State {
     pub label_edit: Option<LabelEdit>,
     /// The page-setup dialog, while it is open (#292 P02).
     pub page_setup: Option<PageSetup>,
+    /// Decoded `RenderImage` cache keyed by `Arc<[u8]>` pointer so picture shapes share decoded textures across snapshots within the shared VRAM limit (K0230 RV5, #323).
+    picture_cache: Arc<Mutex<PictureCache<usize, Arc<RenderImage>>>>,
 }
 
 /// The page-setup dialog's draft: the size of the page as the dialog shows it (millimetres, width x height). The paper and the orientation are read from it.
@@ -126,7 +129,7 @@ impl ibis_office_shell::format::GestureView for State {
     type Snapshot = ();
 
     fn gesture_snapshot(&self) {
-        let State { selection: _, auto_connect: _, fill: _, canvas: _, drag: _, tool: _, connecting: _, label_edit: _, page_setup: _ } = self;
+        let State { selection: _, auto_connect: _, fill: _, canvas: _, drag: _, tool: _, connecting: _, label_edit: _, page_setup: _, picture_cache: _ } = self;
     }
 
     fn gesture_restore(&mut self, _: ()) {}
@@ -212,15 +215,21 @@ pub fn drag_to(editor: &mut BaseEditor, x: f64, y: f64, cx: &mut Context<BaseEdi
     let ok = match drag.mode {
         DragMode::Move => preview.move_to(drag.id, o.x + dx, o.y + dy).is_ok(),
         DragMode::Resize(corner) => {
-            let (west, north) = (matches!(corner, Corner::NorthWest | Corner::SouthWest), matches!(corner, Corner::NorthWest | Corner::NorthEast));
-            let width = if west { o.width - dx } else { o.width + dx };
-            let height = if north { o.height - dy } else { o.height + dy };
-            let sized = preview.resize(drag.id, width, height).is_ok();
-            let (w, h) = preview.shape(drag.id).map_or((o.width, o.height), |s| (s.width, s.height));
-            // The corner opposite the one pulled stays where it was.
-            let left = if west { o.right() - w } else { o.x };
-            let top = if north { o.bottom() - h } else { o.y };
-            sized && preview.move_to(drag.id, left, top).is_ok()
+            if o.is_picture() {
+                // K0230 RV5: picture shapes preserve aspect ratio on corner resize by default (matches DOCX/XLSX/PPTX).
+                let (left, top, width, height) = crate::picture::resize_keeping_aspect(o, corner, dx, dy);
+                preview.resize(drag.id, width, height).is_ok() && preview.move_to(drag.id, left, top).is_ok()
+            } else {
+                let (west, north) = (matches!(corner, Corner::NorthWest | Corner::SouthWest), matches!(corner, Corner::NorthWest | Corner::NorthEast));
+                let width = if west { o.width - dx } else { o.width + dx };
+                let height = if north { o.height - dy } else { o.height + dy };
+                let sized = preview.resize(drag.id, width, height).is_ok();
+                let (w, h) = preview.shape(drag.id).map_or((o.width, o.height), |s| (s.width, s.height));
+                // The corner opposite the one pulled stays where it was.
+                let left = if west { o.right() - w } else { o.x };
+                let top = if north { o.bottom() - h } else { o.y };
+                sized && preview.move_to(drag.id, left, top).is_ok()
+            }
         }
     };
     if ok {
@@ -282,8 +291,45 @@ pub fn window_point(editor: &BaseEditor, x: f64, y: f64) -> Option<(f32, f32)> {
     Some((left + x as f32 * scale, top + y as f32 * scale))
 }
 
-fn scale_of(editor: &BaseEditor) -> f32 {
+pub(crate) fn scale_of(editor: &BaseEditor) -> f32 {
     editor.zoom.unwrap_or(1.0).max(0.1) * (96.0 / 72.0)
+}
+
+/// Current page top-left origin in window pixels, derived from `workspace_bounds` + `workspace_scroll`
+/// (matching `bounds_for_range`, so it reflects zoom/scroll immediately even before the next paint),
+/// falling back to the last painted `state.canvas`.
+pub(crate) fn page_origin_px(editor: &BaseEditor) -> Option<(f32, f32)> {
+    if let Some(workspace) = editor.workspace_bounds {
+        let content = DiagramFormat::workspace_content(editor, workspace.size);
+        let origin = workspace.origin + editor.workspace_scroll.offset() + content.slide_origin;
+        return Some((f32::from(origin.x), f32::from(origin.y)));
+    }
+    editor.format_state::<State>().map(|s| *s.canvas.lock().expect("canvas lock"))
+}
+
+/// Visible portion of the diagram page in page points `(x, y, width, height)`, clamped to `[0, page]`.
+/// Falls back to the whole page `(0, 0, page.0, page.1)` if layout bounds are unavailable or the page is off-screen.
+pub(crate) fn visible_page_rect_pt(editor: &BaseEditor, page: (f64, f64)) -> (f64, f64, f64, f64) {
+    let Some(workspace) = editor.workspace_bounds else {
+        return (0.0, 0.0, page.0, page.1);
+    };
+    let Some((origin_x, origin_y)) = page_origin_px(editor) else {
+        return (0.0, 0.0, page.0, page.1);
+    };
+    let scale = scale_of(editor);
+    let ws_l = f32::from(workspace.origin.x);
+    let ws_r = ws_l + f32::from(workspace.size.width);
+    let ws_t = f32::from(workspace.origin.y);
+    let ws_b = ws_t + f32::from(workspace.size.height);
+    let x0 = f64::from((ws_l - origin_x) / scale).clamp(0.0, page.0);
+    let x1 = f64::from((ws_r - origin_x) / scale).clamp(0.0, page.0);
+    let y0 = f64::from((ws_t - origin_y) / scale).clamp(0.0, page.1);
+    let y1 = f64::from((ws_b - origin_y) / scale).clamp(0.0, page.1);
+    if x1 - x0 >= 1.0 && y1 - y0 >= 1.0 {
+        (x0, y0, x1 - x0, y1 - y0)
+    } else {
+        (0.0, 0.0, page.0, page.1)
+    }
 }
 
 /// Make `diagram` the drawing's, as one step of the history.
@@ -291,7 +337,7 @@ pub fn commit(editor: &mut BaseEditor, diagram: Diagram, cx: &mut Context<BaseEd
     editor.execute(vec![Command::SetDiagram { diagram: DiagramSnapshot(Some(Arc::new(diagram))) }], cx);
 }
 
-fn select(editor: &mut BaseEditor, id: Option<DiagramShapeId>, cx: &mut Context<BaseEditor>) {
+pub(crate) fn select(editor: &mut BaseEditor, id: Option<DiagramShapeId>, cx: &mut Context<BaseEditor>) {
     if let Some(state) = editor.format_state_mut::<State>() {
         state.selection = id;
     }
@@ -334,7 +380,7 @@ fn quick_color(editor: &mut BaseEditor, color: u32, cx: &mut Context<BaseEditor>
     }
     if let Some(id) = selection_of(editor) {
         let mut diagram = (*diagram_of(editor)).clone();
-        if diagram.set_fill(id, stencil::rgb(color)).is_ok() {
+        if diagram.shape(id).is_some_and(|s| !s.is_picture()) && diagram.set_fill(id, stencil::rgb(color)).is_ok() {
             commit(editor, diagram, cx);
         }
     }
@@ -429,8 +475,12 @@ fn inside(polygon: &[(f64, f64)], x: f64, y: f64) -> bool {
 }
 
 /// Begin typing the label of a shape (a double click on it); what it says is the start.
+/// Picture shapes have no label (K0230 RV1).
 pub fn begin_label_edit(editor: &mut BaseEditor, id: DiagramShapeId, cx: &mut Context<BaseEditor>) {
     let Some(shape) = diagram_of(editor).shape(id).cloned() else { return };
+    if shape.is_picture() {
+        return;
+    }
     if let Some(state) = editor.format_state_mut::<State>() {
         state.label_edit = Some(LabelEdit { id, text: shape.label, marked: None });
         state.selection = Some(id);
@@ -674,7 +724,7 @@ fn paint_connector(window: &mut Window, origin: Point<Pixels>, scale: f32, diagr
 impl FormatEditor for DiagramFormat {
     const INFO: &'static FormatInfo = &FormatInfo {
         order: 4,
-        extension: "vsdx",
+        extension: ibis_formats::document_types::EXT_VSDX,
         new_file_name: || text("_shell.drawing-1-vsdx"),
         untitled_key: "vsdx.drawing-1",
         // The format has no Microsoft application button here.
@@ -693,7 +743,7 @@ impl FormatEditor for DiagramFormat {
             logo_svg: b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'/>",
         },
         new_command: "file.new.diagram",
-        command_menus: &[MenuId::File, MenuId::Edit, MenuId::View, MenuId::Window, MenuId::Help],
+        command_menus: &[MenuId::File, MenuId::Edit, MenuId::Insert, MenuId::View, MenuId::Window, MenuId::Help],
         icon: "draw",
         color: 0x2563a8,
         context_tones: [
@@ -713,7 +763,7 @@ impl FormatEditor for DiagramFormat {
         search_history_key: "menu-search.history.vsdx",
         px_per_inch_at_100: 96.0,
         #[cfg(not(target_family = "wasm"))]
-        save_formats: &[("file.save-format.vsdx", "vsdx")],
+        save_formats: ibis_formats::document_types::SAVE_FORMATS_VSDX,
     };
 
     const PAGE_NOUN: &'static str = "vsdx.page";
@@ -721,7 +771,7 @@ impl FormatEditor for DiagramFormat {
     const SHAPES: bool = false;
 
     fn new_state(_presentation: &Presentation, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Box<dyn ibis_office_shell::format::FormatState> {
-        Box::new(State { selection: None, auto_connect: true, fill: None, canvas: Arc::new(Mutex::new((0.0, 0.0))), drag: None, tool: Tool::Select, connecting: None, label_edit: None, page_setup: None })
+        Box::new(State { selection: None, auto_connect: true, fill: None, canvas: Arc::new(Mutex::new((0.0, 0.0))), drag: None, tool: Tool::Select, connecting: None, label_edit: None, page_setup: None, picture_cache: Arc::new(Mutex::new(PictureCache::default())) })
     }
 
     /// The PDF is made from the drawing as it is now, written as a .vsdx for the program's `--export pdf` (the page's size is the drawing's).
@@ -796,10 +846,28 @@ impl FormatEditor for DiagramFormat {
     }
 
     fn menus(_editor: &BaseEditor, menus: &mut ibis_office_shell::chrome::Menus) {
+        use ibis_office_shell::chrome::{MenuEntry, MenuItem};
         menus.connect("file.page-setup", |this, _, cx| open_page_setup(this, cx));
+        // K0230 RV2: 挿入 > 画像 > ファイルから… (same position & label as DOCX/XLSX/PPTX).
+        for entry in menus.items_mut(MenuId::Insert) {
+            if let MenuEntry::Submenu(sub) = entry
+                && sub.id == "insert.image"
+            {
+                sub.items.push(
+                    MenuItem::tr("vsdx.picture.file")
+                        .icon("upload_file")
+                        .on(|this, window, cx| crate::picture::pick_diagram_picture(this, window, cx))
+                        .into(),
+                );
+            }
+        }
     }
 
-    fn sidebar(editor: &mut BaseEditor, _window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<ibis_office_shell::chrome::SidebarPanel> {
+    fn drop_pictures(editor: &mut BaseEditor, items: Vec<(String, Vec<u8>)>, position: Point<Pixels>, _window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
+        crate::picture::drop_diagram_pictures(editor, items, position, cx)
+    }
+
+    fn dialog(editor: &mut BaseEditor, _window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<ibis_office_shell::chrome::SidebarPanel> {
         page_setup_panel(editor, cx)
     }
 
@@ -892,7 +960,7 @@ impl FormatEditor for DiagramFormat {
 
     fn render_body(editor: &mut BaseEditor, _window: &mut Window, cx: &mut Context<BaseEditor>) -> AnyElement {
         let Some(state) = editor.format_state::<State>() else { return div().size_full().into_any_element() };
-        let (selection, auto_connect, new_fill, canvas_cell) = (state.selection, state.auto_connect, state.fill, state.canvas.clone());
+        let (selection, auto_connect, new_fill, canvas_cell, picture_cache) = (state.selection, state.auto_connect, state.fill, state.canvas.clone(), state.picture_cache.clone());
         let (tool, connecting) = (state.tool, state.connecting);
         let mut shown = (*shown_diagram(editor)).clone();
         // A label being typed shows as typed (with the composing text and a caret).
@@ -985,9 +1053,32 @@ impl FormatEditor for DiagramFormat {
                             paint_connector(window, origin, scale, &paint_diagram, c, rgb(0x444444).into());
                         }
                         for shape in &paint_diagram.shapes {
-                            let points = outline(shape);
                             let selected = selection == Some(shape.id);
-                            paint_polygon(window, origin, scale, &points, Some(hsla_of(shape.fill)), Some((if selected { accent } else { hsla_of(line_color(shape.fill)) }, if selected { 2.5 } else { 1.0 })));
+                            if let Some(pic) = &shape.picture {
+                                let key = Arc::as_ptr(&pic.bytes) as *const u8 as usize;
+                                let decoded = {
+                                    let mut cache = picture_cache.lock().expect("picture cache lock");
+                                    cache.get(&key).cloned().or_else(|| {
+                                        let img = ibis_office_shell::shape_items::decode_diagram_render_image(pic.format, &pic.bytes)?;
+                                        cache.insert(key, img.clone());
+                                        Some(img)
+                                    })
+                                };
+                                let dest = Bounds {
+                                    origin: point(origin.x + px(shape.x as f32 * scale), origin.y + px(shape.y as f32 * scale)),
+                                    size: size(px(shape.width as f32 * scale), px(shape.height as f32 * scale)),
+                                };
+                                if let Some(img) = decoded {
+                                    let _ = body_picture::paint(window, dest, dest, Corners::default(), img, 0, false);
+                                }
+                                if selected {
+                                    let points = outline(shape);
+                                    paint_polygon(window, origin, scale, &points, None, Some((accent, 2.5)));
+                                }
+                            } else {
+                                let points = outline(shape);
+                                paint_polygon(window, origin, scale, &points, Some(hsla_of(shape.fill)), Some((if selected { accent } else { hsla_of(line_color(shape.fill)) }, if selected { 2.5 } else { 1.0 })));
+                            }
                         }
                         // The connector being drawn: from its side of the shape to the pointer.
                         if let Some(c) = connecting {

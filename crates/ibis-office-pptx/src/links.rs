@@ -575,12 +575,24 @@ impl BaseEditor {
             body = body.child(list);
         }
         body = body.child(crate::shell::chrome::text_field_row(t("pptx.links.screentip"), crate::shell::chrome::text_field(&p.tooltip).full_width()));
-        let panel_actions = crate::shell::chrome::action_bar()
-                .action(crate::shell::chrome::ActionDefinition::new("link-apply", t("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| {
-                    e.slide_apply_chosen_link(w, cx);
-                })))
-                .action(crate::shell::chrome::ActionDefinition::new("link-cancel", t("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.slide_close_link_panel(w, cx))))
-                .when(match &p.target {LinkTarget::Shape(id)=>link_of_shape(self.slide(),*id).is_some(),LinkTarget::Text{shape,start,..}=>self.slide().shape(*shape).and_then(|s|s.text_body()).and_then(|b|text_link_span(b,*start)).is_some(),LinkTarget::CellText{shape,row,col,start,..}=>self.slide().shape(*shape).and_then(|s|if let ShapeKind::Table(t)=&s.kind{t.rows.get(*row)?.cells.get(*col).and_then(|c|text_link_span(&c.text,*start))}else{None}).is_some()},|bar|bar.action(crate::shell::chrome::ActionDefinition::new("link-remove", t("pptx.links.remove-link"), crate::shell::chrome::ActionButtonKind::Destructive).on_click(cx.listener(|e, _, w, cx| e.slide_apply_link(None, w, cx)))));
+        let has_link = match &p.target {
+            LinkTarget::Shape(id) => link_of_shape(self.slide(), *id).is_some(),
+            LinkTarget::Text { shape, start, .. } => self.slide().shape(*shape).and_then(|s| s.text_body()).and_then(|b| text_link_span(b, *start)).is_some(),
+            LinkTarget::CellText { shape, row, col, start, .. } => self
+                .slide()
+                .shape(*shape)
+                .and_then(|s| if let ShapeKind::Table(t) = &s.kind { t.rows.get(*row)?.cells.get(*col).and_then(|c| text_link_span(&c.text, *start)) } else { None })
+                .is_some(),
+        };
+        let panel_actions = crate::shell::chrome::ActionBar::ok_cancel(
+            "link",
+            cx.listener(|e, _, w, cx| e.slide_apply_chosen_link(w, cx)),
+            cx.listener(|e, _, w, cx| e.slide_close_link_panel(w, cx)),
+        )
+        .ok_id("link-apply")
+        .when(has_link, |bar| {
+            bar.with_destructive("link-remove", t("pptx.links.remove-link"), cx.listener(|e, _, w, cx| e.slide_apply_link(None, w, cx)))
+        });
         Some(SidebarPanel::with_footer(t("pptx.links.hyperlink"), body.into_any_element(), panel_actions))
     }
 }

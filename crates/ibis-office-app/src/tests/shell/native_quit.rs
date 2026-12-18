@@ -103,14 +103,17 @@ fn multiple_windows() {
     assert_eq!(s.window_count(), 2);
     assert!(!s.with_app(|app| app.should_quit()));
     s.settle();
-    assert_eq!(s.window_count(), 1, "the clean start window closes, the edited document stays");
+    // K0214 D33 / Q9: clean windows remain open until all unsaved prompts are confirmed so cancelling leaves them untouched.
+    assert_eq!(s.window_count(), 2, "clean start window stays open while unsaved confirmation is pending");
     assert!(s.with(|e, _| e.save_confirm_dialog_open));
     s.update(|e, _, cx| e.close_save_confirm_dialog(cx));
+    assert_eq!(s.window_count(), 2, "cancelling quit keeps both windows open");
     assert!(!s.quit_requested());
     assert!(!s.with_app(|app| app.should_quit()));
     s.settle();
     s.update(|e, w, cx| e.confirm_discard_and_close(w, cx));
-    assert_eq!(s.window_count(), 0);
+    s.settle();
+    assert_eq!(s.window_count(), 0, "confirming discard closes both the edited window and the clean start window");
     assert!(s.quit_requested());
 }
 

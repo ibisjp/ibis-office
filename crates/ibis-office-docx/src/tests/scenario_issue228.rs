@@ -46,7 +46,7 @@ fn make(name: &str, endnotes: bool, marks: [Option<&str>; 3]) -> String {
     z.add(&format!("word/{part}.xml"), EntryMeta::new(), notes_xml.as_bytes()).unwrap();
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("issue228-{name}.docx")), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("issue228-{name}.docx")), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/issue228-{name}.docx")
 }
 
@@ -156,7 +156,7 @@ fn make_sections(name: &str, marks: &[Option<&str>], section_end: usize, restart
     z.add(&format!("word/{part}.xml"), EntryMeta::new(), notes_xml.as_bytes()).unwrap();
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("issue228-s-{name}.docx")), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("issue228-s-{name}.docx")), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/issue228-s-{name}.docx")
 }
 

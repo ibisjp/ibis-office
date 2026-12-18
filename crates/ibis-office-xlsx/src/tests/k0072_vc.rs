@@ -39,6 +39,11 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::k0072_names_follow_the_rule", names_follow_the_rule),
         ("xlsx::k0072_no_ai_tools_yet", no_ai_tools_yet),
         ("xlsx::k0072_mdl_panel_issues_complete_mso_and_verifies", mdl_panel_issues_complete_mso_and_verifies),
+        ("xlsx::k0072_child_dialog_returns_to_panel", child_dialog_returns_to_panel),
+        ("xlsx::k0072_panel_light_dark", panel_light_dark),
+        ("xlsx::k0072_panel_narrow_window", panel_narrow_window),
+        ("xlsx::k0072_large_request_and_many_claims", large_request_and_many_claims),
+        ("xlsx::k0072_panel_rtl", panel_rtl),
     ]
 }
 
@@ -612,7 +617,7 @@ fn names_follow_the_rule() {
         let text = std::fs::read_to_string(root.join(file)).unwrap();
         assert!(!text.contains("\"xlsx.sd-jwt"), "{file}");
     }
-    assert!(crate::shell::chrome::is_listed_not_in_the_browser(MENU), "the browser shows it disabled (stage 2 has no WebCrypto keys)");
+    assert!(!crate::shell::chrome::is_listed_not_in_the_browser(MENU), "the browser version enables verifiable credentials via WebCrypto (K0072 W2)");
 }
 
 /// O2: the fork's AI and MCP tools are not in (#229 first).
@@ -697,5 +702,332 @@ fn mdl_panel_issues_complete_mso_and_verifies() {
     t.update(|e, _, cx| e.import_verifiable_credential(cx));
     assert!(!t.shown("A1").is_empty(), "imported table must populate A1");
     assert!(!t.shown("B2").is_empty(), "imported docType/value must populate sheet");
+    forget_keys();
+}
+
+/// U5: a child dialog opened from the pane (key-deletion confirmation, or the host file window) keeps the pane open behind it and returns to it on Escape or OK.
+fn child_dialog_returns_to_panel() {
+    let mut s = open_pane();
+    s.size(1200., 900.);
+    both_keys(&mut s);
+    tab(&mut s, Tab::Issue);
+    set_input(&mut s, |p| p.issuer.clone(), "https://issuer.example.org");
+    let _probe = button_probe::Probe::new();
+    s.update(|_, _, cx| cx.notify());
+    s.settle();
+
+    // Pressing the destructive key-delete button opens a confirmation dialog over the pane (the pane stays open behind it).
+    button_probe::click(&mut s, "vc-delete-issuer-key");
+    s.settle();
+    assert!(s.with(|e, _| e.ask_open()), "confirmation dialog opens over the pane");
+    assert!(s.with(|e, _| e.sidebar_open && e.right_pane.shown && e.sheet_state().is_some_and(|st| st.panels.verifiable_credentials.is_some())), "the pane stays open behind the confirmation");
+
+    // Escape cancels the child dialog and returns to the pane with the key and input intact.
+    s.key("escape");
+    s.settle();
+    assert!(s.with(|e, _| !e.ask_open()), "Escape closes the confirmation only");
+    assert!(s.with(|e, _| e.sidebar_open && e.right_pane.shown && e.sheet_state().is_some_and(|st| st.panels.verifiable_credentials.is_some())), "pane stays open after Escape");
+    assert_eq!(panel(&mut s, |p| p.tab), Tab::Issue as usize);
+    assert!(panel(&mut s, |p| p.issuer_thumbprint.is_some()), "cancelled delete keeps the key");
+    assert_eq!(s.with(|e, cx| e.sheet_state().unwrap().panels.verifiable_credentials.as_ref().unwrap().issuer.read(cx).value().to_string()), "https://issuer.example.org");
+
+    // Re-open and press OK: key is deleted and the pane remains open.
+    button_probe::click(&mut s, "vc-delete-issuer-key");
+    s.settle();
+    assert!(s.with(|e, _| e.ask_open()));
+    button_probe::click(&mut s, "ask-ok");
+    s.settle();
+    assert!(s.with(|e, _| !e.ask_open() && e.sidebar_open && e.right_pane.shown));
+    assert!(panel(&mut s, |p| p.issuer_thumbprint.is_none()), "confirmed delete removes the key");
+
+    // A modal child dialog (the host file dialog) opened while the pane is open also leaves the pane behind it and returns on Escape.
+    {
+        use crate::shell::host::{self, HostCapabilities, HostOptions, MemoryHost};
+        crate::shell::host_file_dialog::forget_last_folder();
+        let memory = MemoryHost::new();
+        memory.add_folder(None, "Keys", true);
+        host::install(std::rc::Rc::new(memory), HostCapabilities::all(), HostOptions::default());
+        struct Uninstall;
+        impl Drop for Uninstall {
+            fn drop(&mut self) {
+                host::uninstall();
+            }
+        }
+        let _uninstall = Uninstall;
+        s.update(|e, w, cx| e.open_host_file_dialog(crate::shell::host_file_dialog::Mode::Open, None, w, cx));
+        s.settle();
+        assert!(s.with(|e, _| e.dialog.active && e.dialog.key == Some("host_file_dialog") && e.sidebar_open && e.right_pane.shown), "file dialog opens over the pane");
+        s.key("escape");
+        s.settle();
+        assert!(s.with(|e, _| !e.dialog.active && e.sidebar_open && e.right_pane.shown && e.sheet_state().is_some_and(|st| st.panels.verifiable_credentials.is_some())), "Escape returns to the pane");
+    }
+    forget_keys();
+}
+
+fn wcag_luminance(p: [u8; 3]) -> f64 {
+    let c = |v: u8| {
+        let v = v as f64 / 255.0;
+        if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * c(p[0]) + 0.7152 * c(p[1]) + 0.0722 * c(p[2])
+}
+
+fn contrast_ratio(a: [u8; 3], b: [u8; 3]) -> f64 {
+    let (la, lb) = (wcag_luminance(a), wcag_luminance(b));
+    (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
+}
+
+/// U6: in both light and dark appearance, the Verified and Not Verified badges and pane text are readable over their background (WCAG contrast >= 3.0).
+fn panel_light_dark() {
+    let mut s = open_pane();
+    s.size(1200., 900.);
+    both_keys(&mut s);
+    s.update(|e, _, cx| {
+        e.apply_verifiable_credential_template(SdJwtTemplateKind::Pid, cx);
+        e.issue_verifiable_credential(cx);
+    });
+    let sd_jwt = panel(&mut s, |p| p.issued.as_ref().unwrap().sd_jwt.clone());
+    let good_pub = keys::load(KeyRole::Issuer).unwrap().unwrap().to_public_jwk_json();
+    let bad_pub = Es256KeyPair::generate().to_public_jwk_json();
+    tab(&mut s, Tab::Verify);
+    set_area(&mut s, |p| p.credential.clone(), &sd_jwt);
+    let _probe = button_probe::Probe::new();
+
+    for dark in [false, true] {
+        let appearance = if dark { gpui_kit::WindowAppearance::Dark } else { gpui_kit::WindowAppearance::Light };
+        s.with_app(|app| crate::shell::palette::follow(appearance, None, app));
+        for (label, pub_jwk, expected_ok) in [("verified", &good_pub, true), ("not-verified", &bad_pub, false)] {
+            set_area(&mut s, |p| p.issuer_public_key.clone(), pub_jwk);
+            s.update(|e, _, cx| e.verify_verifiable_credential(cx));
+            assert_eq!(panel(&mut s, |p| p.checked.as_ref().map(|c| c.is_verified())), Some(expected_ok));
+            button_probe::clear();
+            s.update(|_, _, cx| cx.notify());
+            s.settle();
+            let badge = button_probe::bounds("vc-verify-badge").unwrap_or_else(|| panic!("badge drawn ({label}, dark={dark})"));
+            let view_w = s.update(|_, w, _| f32::from(w.viewport_size().width));
+            let (pw, img) = s.picture();
+            let ph = (img.len() / 4) as u32 / pw;
+            let scale = pw as f32 / view_w;
+            let x0 = ((f32::from(badge.origin.x) * scale).floor() as i32).clamp(0, pw as i32 - 1) as u32;
+            let x1 = ((f32::from(badge.right()) * scale).ceil() as i32).clamp(0, pw as i32) as u32;
+            let y0 = ((f32::from(badge.origin.y) * scale).floor() as i32).clamp(0, ph as i32 - 1) as u32;
+            let y1 = ((f32::from(badge.bottom()) * scale).ceil() as i32).clamp(0, ph as i32) as u32;
+            assert!(x1 > x0 && y1 > y0, "badge has visible pixels ({label}, dark={dark}): {badge:?}");
+            let mut counts: std::collections::HashMap<[u8; 3], usize> = std::collections::HashMap::new();
+            for y in y0..y1 {
+                for x in x0..x1 {
+                    let i = ((y * pw + x) * 4) as usize;
+                    *counts.entry([img[i], img[i + 1], img[i + 2]]).or_insert(0) += 1;
+                }
+            }
+            let bg = counts.iter().max_by_key(|(_, n)| *n).map(|(c, _)| *c).unwrap();
+            let (best, fg) = counts.keys().map(|&c| (contrast_ratio(c, bg), c)).fold((0.0, bg), |a, b| if b.0 > a.0 { b } else { a });
+            assert!(
+                best >= 3.0,
+                "K0072 U6 ({label}, dark={dark}): badge text contrast {best:.2}:1 < 3.0 (fg={fg:?}, bg={bg:?}, bounds={badge:?})"
+            );
+            // In dark mode the panel surface is dark; in light mode it is light.
+            if dark {
+                assert!(wcag_luminance(bg) < 0.2, "dark mode panel background should be dark: {bg:?}");
+            } else {
+                assert!(wcag_luminance(bg) > 0.7, "light mode panel background should be light: {bg:?}");
+            }
+        }
+    }
+    s.with_app(|app| crate::shell::palette::follow(gpui_kit::WindowAppearance::Light, None, app));
+    forget_keys();
+}
+
+/// U7: in a narrow window (K0061), adaptive `*_row` rows wrap onto two lines when needed and no button extends past the window edge.
+fn panel_narrow_window() {
+    use crate::shell::scenario::row_probe;
+    let mut s = open_pane();
+    both_keys(&mut s);
+    s.update(|e, _, cx| {
+        e.apply_verifiable_credential_template(SdJwtTemplateKind::Pid, cx);
+        e.issue_verifiable_credential(cx);
+    });
+    let _probe = button_probe::Probe::new();
+
+    for width in [260.0f32, 480.0f32, 700.0f32] {
+        s.size(width, 720.);
+        for t in [Tab::Issue, Tab::Present, Tab::Verify] {
+            tab(&mut s, t);
+            button_probe::clear();
+            row_probe::start();
+            s.update(|_, _, cx| cx.notify());
+            s.settle();
+            let rows = row_probe::rows();
+            row_probe::stop();
+            let vc_rows: Vec<_> = rows.iter().filter(|r| r.site.contains("verifiable_credentials.rs")).collect();
+            assert!(!vc_rows.is_empty(), "width={width} tab={t:?}: control_row rows are recorded");
+            for r in &vc_rows {
+                if let (Some(row_b), Some(ctrl_b)) = (r.row, r.control) {
+                    assert!(
+                        f32::from(ctrl_b.right()) <= width + 1.0 && f32::from(ctrl_b.origin.x) >= -1.0,
+                        "width={width} tab={t:?} row `{}` control outside window: ctrl={ctrl_b:?}, row={row_b:?}",
+                        r.label
+                    );
+                }
+            }
+            // When the window is narrower than label + gap + field (260 px), adaptive text_field_rows wrap onto two lines.
+            if width <= 270.0 && matches!(t, Tab::Issue | Tab::Verify) {
+                let stacked = vc_rows.iter().filter(|r| r.one_line() == Some(false)).count();
+                assert!(stacked > 0, "width={width} tab={t:?}: expected *_row to wrap onto two lines in a narrow window; rows={vc_rows:?}");
+            }
+            for id in button_probe::all() {
+                if id.starts_with("vc-")
+                    && let Some(b) = button_probe::bounds(&id)
+                {
+                    assert!(
+                        f32::from(b.origin.x) >= -1.0 && f32::from(b.right()) <= width + 1.0,
+                        "width={width} tab={t:?}: button `{id}` outside window: {b:?}"
+                    );
+                }
+            }
+        }
+    }
+    forget_keys();
+}
+
+/// U9: a 512 KiB OpenID4VP request and a 1,000-claim sheet respond within 1 second; inputs over the limit are refused with a clear message.
+fn large_request_and_many_claims() {
+    use crate::clock::Instant;
+    let mut s = open_pane();
+    s.size(1200., 800.);
+    both_keys(&mut s);
+    s.update(|e, _, cx| e.apply_verifiable_credential_template(SdJwtTemplateKind::Pid, cx));
+    tab(&mut s, Tab::Present);
+
+    // 1. Over-limit OpenID4VP request (> 512 KiB): refused quickly with `too-long`.
+    let over_pad = "a".repeat(crate::verifiable_credentials::MAX_INPUT_BYTES + 64);
+    let over_req = format!(r#"{{"client_id":"x509_san_dns:verifier.example.org","nonce":"n1","pad":"{over_pad}"}}"#);
+    assert!(over_req.len() > crate::verifiable_credentials::MAX_INPUT_BYTES);
+    set_area(&mut s, |p| p.request.clone(), &over_req);
+    let t0 = Instant::now();
+    s.update(|e, _, cx| e.read_verifiable_credential_request(cx));
+    let dt_over = t0.elapsed();
+    assert!(dt_over.as_secs_f64() < 1.0, "over-limit refusal took {dt_over:?}");
+    assert_eq!(message(&mut s), crate::shell::i18n::text("xlsx.verifiable-credential.too-long").to_string());
+    assert!(panel(&mut s, |p| p.read_request.is_none()));
+
+    // Verify tab: over-limit credential and over-limit public key are also refused with `too-long`.
+    tab(&mut s, Tab::Verify);
+    set_area(&mut s, |p| p.credential.clone(), &over_pad);
+    s.update(|e, _, cx| e.verify_verifiable_credential(cx));
+    assert_eq!(message(&mut s), crate::shell::i18n::text("xlsx.verifiable-credential.too-long").to_string());
+    set_area(&mut s, |p| p.credential.clone(), "a.b.c~");
+    set_area(&mut s, |p| p.issuer_public_key.clone(), &over_pad);
+    s.update(|e, _, cx| e.verify_verifiable_credential(cx));
+    assert_eq!(message(&mut s), crate::shell::i18n::text("xlsx.verifiable-credential.too-long").to_string());
+
+    // 2. Large valid OpenID4VP request right under 512 KiB: parses within 1 second.
+    tab(&mut s, Tab::Present);
+    let base_req = request_json("https://verifier.example.org/post", true);
+    let pad_len = crate::verifiable_credentials::MAX_INPUT_BYTES - base_req.len() - 64;
+    let large_req = base_req.replacen('{', &format!(r#"{{"_pad":"{}","#, "x".repeat(pad_len)), 1);
+    assert!(large_req.len() <= crate::verifiable_credentials::MAX_INPUT_BYTES && large_req.len() > 500 * 1024);
+    set_area(&mut s, |p| p.request.clone(), &large_req);
+    let t1 = Instant::now();
+    s.update(|e, _, cx| e.read_verifiable_credential_request(cx));
+    let dt_large = t1.elapsed();
+    assert!(dt_large.as_secs_f64() < 1.0, "512 KiB request read took {dt_large:?}");
+    assert!(panel(&mut s, |p| p.read_request.is_some()), "{}", message(&mut s));
+
+    // 3. A sheet with 1,000 selective claims: opening/drawing Present tab and issuing respond within 1 second, and the truncation note appears.
+    set_area(&mut s, |p| p.request.clone(), "");
+    crate::shell::scenario::forget_drawn_texts();
+    s.update(|e, _, cx| {
+        let slide_id = e.current_slide;
+        let sheet_name = e.presentation().workbook.as_ref().and_then(|wb| wb.sheets.iter().find(|sh| sh.slide == Some(slide_id)).map(|sh| sh.name.clone())).unwrap_or_else(|| "Sheet1".to_string());
+        let p = e.document.presentation_mut();
+        let sheet_idx = p.workbook.as_ref().and_then(|wb| wb.sheets.iter().position(|sh| sh.slide == Some(slide_id)));
+        if let Some(slide) = p.slide_mut(slide_id)
+            && let Some(sheet) = slide.shapes.iter_mut().find_map(|sh| match &mut sh.kind {
+                ibis_doc_model::ShapeKind::Sheet(sheet) => Some(sheet),
+                _ => None,
+            })
+        {
+            let cells: Vec<ibis_doc_model::SheetCell> = (0..1000u32)
+                .map(|i| ibis_doc_model::SheetCell {
+                    row: i,
+                    column: 0,
+                    value: ibis_doc_model::CellValue::Text(format!("val_{i}")),
+                    text: format!("val_{i}"),
+                    kind: ibis_doc_model::CellKind::Text,
+                    formula: None,
+                    style: 0,
+                    phonetic: None,
+                    runs: None,
+                })
+                .collect();
+            std::sync::Arc::make_mut(sheet).cells = cells.into();
+        }
+        if let Some(wb) = p.workbook.as_mut() {
+            let wb = std::sync::Arc::make_mut(wb);
+            wb.names.clear();
+            for i in 0..1000u32 {
+                let row1 = i + 1;
+                wb.names.push(ibis_doc_model::DefinedName {
+                    name: format!("sd.c_{i:04}"),
+                    formula: format!("'{sheet_name}'!$A${row1}"),
+                    sheet: sheet_idx,
+                    hidden: false,
+                });
+            }
+        }
+        cx.notify();
+    });
+    let t2 = Instant::now();
+    s.draw_once();
+    let dt_draw = t2.elapsed();
+    assert!(dt_draw.as_secs_f64() < 1.0, "1,000-claim Present tab draw took {dt_draw:?}");
+    let drawn = crate::shell::scenario::drawn_texts().join("\n");
+    assert!(drawn.contains("1000"), "truncation notice mentions 1000 claims: {drawn:?}");
+
+    tab(&mut s, Tab::Issue);
+    let t3 = Instant::now();
+    s.update(|e, _, cx| e.issue_verifiable_credential(cx));
+    let dt_issue = t3.elapsed();
+    assert!(dt_issue.as_secs_f64() < 1.0, "1,000-claim issue took {dt_issue:?}");
+    assert_eq!(panel(&mut s, |p| p.issued.as_ref().map(|i| i.claims)), Some(1000));
+    forget_keys();
+}
+
+/// G4: in Arabic and Hebrew (RTL UI languages), the pane renders without text cut/overlap and keeps JSON/URL inputs intact.
+fn panel_rtl() {
+    use crate::shell::i18n::{Language, LanguageSetting};
+    let before = crate::shell::i18n::language();
+    let _probe = button_probe::Probe::new();
+    for lang in [Language::Arabic, Language::Hebrew] {
+        let mut s = open_pane();
+        s.size(1280., 800.);
+        s.update(move |_, _, cx| crate::shell::settings_dialog::choose_language(LanguageSetting::Fixed(lang), cx));
+        both_keys(&mut s);
+        s.update(|e, _, cx| e.apply_verifiable_credential_template(SdJwtTemplateKind::Pid, cx));
+        let req = request_json("https://verifier.example.org/post", true);
+        set_area(&mut s, |p| p.request.clone(), &req);
+        s.update(|e, _, cx| e.read_verifiable_credential_request(cx));
+        assert!(panel(&mut s, |p| p.read_request.is_some()), "{lang:?}: JSON/URL request parsed cleanly");
+        assert_eq!(
+            s.with(|e, cx| e.sheet_state().unwrap().panels.verifiable_credentials.as_ref().unwrap().request.read(cx).value().to_string()),
+            req,
+            "{lang:?}: JSON/URL text stays intact"
+        );
+        for t in [Tab::Present, Tab::Issue, Tab::Verify] {
+            tab(&mut s, t);
+            button_probe::clear();
+            s.update(|_, _, cx| cx.notify());
+            s.settle();
+            let pane_left = s.with(|e, _| e.workspace_bounds.map(|b| f32::from(b.right())).unwrap_or(0.0));
+            let findings = s.ui_text_findings_in(&req, false);
+            let bad: Vec<_> = findings
+                .into_iter()
+                .filter(|f| matches!(f.kind, "cut" | "overlap") && f.at.0 >= pane_left - 2.0)
+                .collect();
+            assert!(bad.is_empty(), "K0072 G4 ({lang:?}, {t:?}): text cut/overlap in pane: {bad:?}");
+        }
+    }
+    crate::shell::i18n::show(before);
     forget_keys();
 }

@@ -210,12 +210,12 @@ impl BaseEditor {
 
 /// Where the scrolling part of the grid starts on an axis, in EMU from the sheet's frame: after the frozen columns or rows, else at
 /// the frame's start (the headers' edge).
-fn axis_line(frozen: u32, offsets: &[i64], default: i64, frame: i64) -> i64 {
+pub(crate) fn axis_line(frozen: u32, offsets: &[i64], default: i64, frame: i64) -> i64 {
     if frozen > 0 { offset_at(offsets, default, frozen) } else { -frame }
 }
 
 /// The sizes of a column and a row the sheet has no entry for, as the grid is laid out with (`workspace_content`).
-fn defaults(sheet: &Sheet) -> (i64, i64) {
+pub(crate) fn defaults(sheet: &Sheet) -> (i64, i64) {
     (
         if sheet.default_column > 0 { sheet.default_column } else { 54 * ibis_doc_model::EMU_PER_POINT },
         if sheet.default_row > 0 { sheet.default_row } else { 20 * ibis_doc_model::EMU_PER_POINT },
@@ -223,7 +223,7 @@ fn defaults(sheet: &Sheet) -> (i64, i64) {
 }
 
 /// The offset (EMU) of the start of index `i` (a column or a row), past the end by the default size.
-fn offset_at(offsets: &[i64], default: i64, i: u32) -> i64 {
+pub(crate) fn offset_at(offsets: &[i64], default: i64, i: u32) -> i64 {
     let i = i as usize;
     match offsets.get(i) {
         Some(v) => *v,

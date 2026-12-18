@@ -494,63 +494,81 @@ fix.update.check-failed	Nach Updates konnte nicht gesucht werden.
 fix.update.check-failed.detail	Prüfen Sie, ob Sie mit dem Internet verbunden sind, und versuchen Sie es erneut.
 
 # Zugriffstasten der Menüzeilen (Windows und Linux): ein einzelner ASCII-Buchstabe oder eine Ziffer; ohne Angabe vergibt die Anwendung automatisch einen Buchstaben (shell/access_key.rs).
+access.menu.file	t
+access.menu.edit	b
+access.menu.insert	e
+access.menu.design	n
+access.menu.layout	l
+access.menu.page-layout	l
+access.menu.references	v
+access.menu.mailings	s
+access.menu.formulas	o
+access.menu.data	n
+access.menu.transitions	g
+access.menu.animations	i
+access.menu.slide-show	l
+access.menu.review	r
+access.menu.view	a
+access.menu.window	f
+access.menu.help	h
+access.menu.tools	x
 access.file.new	n
-access.file.open	o
+access.file.open	f
 access.file.recent	r
 access.file.save	s
-access.file.save-as	a
-access.file.copy	y
+access.file.save-as	u
+access.file.copy	k
 access.file.export	e
-access.file.print	p
-access.file.info	i
+access.file.print	d
+access.file.info	a
 access.tools.settings	t
 access.file.close	c
-access.file.page-setup	u
-access.edit.undo	u
-access.edit.redo	r
-access.edit.cut	t
-access.edit.copy	c
-access.edit.paste	p
-access.docx.paste-special	s
+access.file.page-setup	i
+access.edit.undo	r
+access.edit.redo	w
+access.edit.cut	u
+access.edit.copy	k
+access.edit.paste	e
+access.docx.paste-special	i
 access.edit.copy-format	o
 access.edit.paste-format	m
 access.edit.select-all	a
-access.edit.delete	d
-access.edit.duplicate	i
-access.edit.find-replace	f
+access.edit.delete	l
+access.edit.duplicate	d
+access.edit.find-replace	s
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
-access.insert.chart	c
+access.insert.image	b
+access.insert.shape	f
+access.insert.chart	d
 access.insert.link	l
 access.insert.comment	m
-access.review.comments	c
+access.review.comments	k
 access.insert.text-box	x
-access.insert.equation	q
+access.insert.equation	g
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.docx.cross-reference	r
+access.docx.header-footer	u
+access.docx.page-break	s
 access.pptx.insert.wordart	w
 access.view.zoom	z
-access.view.fullscreen	f
+access.view.fullscreen	v
 access.window.new-window	n
 access.window.arrange-all	a
-access.window.cascade	c
-access.window.tile-side-by-side	s
+access.window.cascade	b
+access.window.tile-side-by-side	e
 access.window.tile-stacked	t
 access.help.help	h
 access.help.search	s
 access.help.shortcuts	k
 access.help.check-update	u
-access.help.about	a
+access.help.about	i
 access.tools.spelling	s
-access.tools.word-count	w
-access.tools.dictionary	d
+access.tools.word-count	o
+access.tools.dictionary	w
 access.tools.accessibility	a
 fix.update.user-files#one	Dieser Ordner enthält {count} Datei, die nicht zu ibisOffice gehört. Das Update löscht sie nicht. Zur Sicherheit empfehlen wir, sie in einen anderen Ordner zu verschieben.
 fix.update.user-files#other	Dieser Ordner enthält {count} Dateien, die nicht zu ibisOffice gehören. Das Update löscht sie nicht. Zur Sicherheit empfehlen wir, sie in einen anderen Ordner zu verschieben.
@@ -598,7 +616,7 @@ docx.form-fill.definition-loaded#one	Die Definition von {count} Feld gelesen (Ty
 docx.form-fill.definition-loaded#other	Die Definition von {count} Feldern gelesen (Typ, maxChars, Format).
 docx.form-fill.too-long#one	{chars} Zeichen; die Grenze ist {max}.
 docx.form-fill.too-long#other	{chars} Zeichen; die Grenze ist {max}.
-docx.form-fill.not-number	Geben Sie eine Zahl ein (Ziffern und ein Dezimalpunkt, keine Kommas oder Einheiten).
+docx.form-fill.not-number	Geben Sie eine Zahl ein (Ziffern und ein Dezimaltrennzeichen, keine Tausendertrennzeichen oder Einheiten).
 docx.form-fill.export-refused	Nicht geschrieben: Korrigieren Sie zuerst diese Felder: {fields}
 fix.update.log-none	Es gibt noch kein Update-Protokoll.
 fix.update.log-unreadable	Das Update-Protokoll konnte nicht gelesen werden: {reason}

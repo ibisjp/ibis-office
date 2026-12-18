@@ -1076,14 +1076,6 @@ impl BaseEditor {
                 )
                 .into_any_element()
         };
-        let mark_action = |id: &str, action: crate::shell::chrome::ActionDefinition| {
-            let ui = p.ui.clone();
-            let id = id.to_string();
-            action.on_bounds(move |bounds, _, _| {
-                        ui.borrow_mut().insert(id.clone(), bounds);
-                    })
-        };
-
         let current_kind = p.kind;
         let is_edit = p.group_index.is_some();
         let markers = p.markers;
@@ -1157,7 +1149,7 @@ impl BaseEditor {
 
         let weight_buttons=SPARKLINE_WEIGHTS.iter().enumerate().map(|(i,(label,w))| {
             let id=format!("xlsx.sparkline.weight.{}",i+1);let ui=p.ui.clone();let weight=*w;
-            crate::shell::chrome::segment_control::SegmentItem::label(id.clone(),*label,current_weight==weight)
+            crate::shell::chrome::segment_control::SegmentItem::label(id.clone(),crate::shell::chrome::number_text(*label),current_weight==weight)
                 .on_bounds(move |b|{ui.borrow_mut().insert(id.clone(),b);})
                 .on_click(cx.listener(move |e,_,_,cx|e.set_sparkline_line_weight(weight,cx)))
         }).collect::<Vec<_>>();
@@ -1182,14 +1174,24 @@ impl BaseEditor {
             })
             .collect();
 
-        let footer = crate::shell::chrome::action_bar()
-                    .action(mark_action("xlsx.sparkline.apply", crate::shell::chrome::ActionDefinition::new("xlsx.sparkline.apply", "", crate::shell::chrome::ActionButtonKind::Primary).label(if is_edit { text("_shell.apply") } else { text("_xlsx.create") }).on_click(cx.listener(|this, _, window, cx| {
-                        this.apply_sparkline(window, cx);
-                    }))))
-                    .action(mark_action("xlsx.sparkline.cancel", crate::shell::chrome::ActionDefinition::new("xlsx.sparkline.cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(text("_shell.cancel")).on_click(cx.listener(|this, _, window, cx| {
-                        this.wb_mut().panels.sparkline = None;
-                        this.close_dialog(window, cx);
-                    }))));
+        let ui_apply = p.ui.clone();
+        let ui_cancel = p.ui.clone();
+        let footer = crate::shell::chrome::ActionBar::ok_cancel(
+            "sparkline",
+            cx.listener(|this, _, window, cx| this.apply_sparkline(window, cx)),
+            cx.listener(|this, _, window, cx| {
+                this.wb_mut().panels.sparkline = None;
+                this.close_dialog(window, cx);
+            }),
+        )
+        .ok_id("xlsx.sparkline.apply")
+        .cancel_id("xlsx.sparkline.cancel")
+        .on_bounds_for("xlsx.sparkline.apply", move |b, _, _| {
+            ui_apply.borrow_mut().insert("xlsx.sparkline.apply".to_string(), b);
+        })
+        .on_bounds_for("xlsx.sparkline.cancel", move |b, _, _| {
+            ui_cancel.borrow_mut().insert("xlsx.sparkline.cancel".to_string(), b);
+        });
         let body = v_flex()
             .gap_2()
             .px(px(16.))

@@ -1,0 +1,16 @@
+# Generic CBOM compliance / acceptance check profile (ibis.cbom.compliance.v1)
+# Adjust rules to match your CI gate or procurement criteria.
+schema: ibis.cbom.compliance.v1
+rules:
+  require_spec_version: "1.6"
+  require_bom_ref: true
+  require_algorithm_parameters: true
+  required_property_namespaces:
+    - "cbom:"
+  forbid_deprecated: true
+  forbid_quantum_vulnerable: true
+  disallowed_algorithms:
+    - "MD5"
+    - "SHA-1"
+    - "RC4"
+    - "3DES"

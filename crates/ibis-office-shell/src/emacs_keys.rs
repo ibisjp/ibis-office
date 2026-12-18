@@ -65,3 +65,33 @@ impl BaseEditor {
         true
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::plain_keys;
+    use gpui_kit::Keystroke;
+
+    #[test]
+    fn emacs_keys_do_not_intercept_cmd_a_or_non_mac_ctrl_a() {
+        let ctrl_a = Keystroke::parse("ctrl-a").unwrap();
+        let cmd_a = Keystroke::parse("cmd-a").unwrap();
+        let ctrl_e = Keystroke::parse("ctrl-e").unwrap();
+        let ctrl_k = Keystroke::parse("ctrl-k").unwrap();
+
+        assert_eq!(plain_keys(&ctrl_a, true, false), Some(&["home"][..]));
+        assert_eq!(plain_keys(&cmd_a, true, false), None);
+        assert_eq!(plain_keys(&ctrl_e, true, false), Some(&["end"][..]));
+        assert_eq!(plain_keys(&ctrl_k, true, false), Some(&["shift-end", "delete"][..]));
+
+        // Non-macOS (Windows / Linux desktop & browsers): never intercept Ctrl+A/E/K.
+        assert_eq!(plain_keys(&ctrl_a, false, false), None);
+        assert_eq!(plain_keys(&cmd_a, false, false), None);
+        assert_eq!(plain_keys(&ctrl_e, false, false), None);
+        assert_eq!(plain_keys(&ctrl_k, false, false), None);
+
+        // IME composing: never intercept Ctrl+A/E/K.
+        assert_eq!(plain_keys(&ctrl_a, true, true), None);
+        assert_eq!(plain_keys(&ctrl_e, true, true), None);
+        assert_eq!(plain_keys(&ctrl_k, true, true), None);
+    }
+}

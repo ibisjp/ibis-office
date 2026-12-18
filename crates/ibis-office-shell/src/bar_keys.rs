@@ -23,6 +23,8 @@ pub struct BarKeys {
     pub alt_held: bool,
     /// A key was pressed while Alt was held: letting go of Alt is then not "Alt alone" (which puts the focus on the bar).
     pub(crate) alt_combo: bool,
+    /// The Alt held came with Ctrl (AltGr on Windows, or Ctrl+Alt): the bar has nothing to do with it until it is let go (#455).
+    pub(crate) alt_with_ctrl: bool,
     /// The bar has the focus (F10): the index (into the bar's menus; `OVERFLOW_IX` for the ▾) the focus is on.
     pub focus: Option<usize>,
     /// The menu open now was opened from the bar's focus (↓, Enter or Space on a menu in bar mode): Esc closes the menu and the focus goes back to that menu's name (the bar mode
@@ -45,17 +47,29 @@ impl BaseEditor {
 
     /// Alt went down or up (the modifiers changed): the access letters are underlined while it is down; let go with no key pressed in between
     /// ("Alt alone"), it puts the focus on the bar, or takes it away (Windows: "ALT toggles in and out of menu bar mode").
-    pub(crate) fn bar_alt_changed(&mut self, alt: bool, window: &mut Window, cx: &mut Context<Self>) {
-        if !access_key::supported() || self.bar_keys.alt_held == alt {
+    /// AltGr is Ctrl+Alt on Windows, and one of the two is let go before the other: an Alt that was held with Ctrl at any time is not "Alt alone".
+    pub(crate) fn bar_alt_changed(&mut self, modifiers: Modifiers, window: &mut Window, cx: &mut Context<Self>) {
+        let alt = modifiers.alt;
+        if !access_key::supported() {
+            return;
+        }
+        if alt && modifiers.control && !self.bar_keys.alt_with_ctrl {
+            self.bar_keys.alt_with_ctrl = true;
+            cx.notify();
+        }
+        if self.bar_keys.alt_held == alt {
             return;
         }
         self.bar_keys.alt_held = alt;
         if alt {
             self.bar_keys.alt_combo = false;
-        } else if !self.bar_keys.alt_combo && self.bar_keys_active() {
+        } else if !std::mem::take(&mut self.bar_keys.alt_with_ctrl) && !self.bar_keys.alt_combo && self.bar_keys_active() {
             if self.bar_keys.focus.is_some() {
                 self.bar_keys.focus = None;
             } else if let Some(first) = self.bar_navigation(window).first().copied() {
+                // K0168 R6: Alt moving focus to the menu bar completes any active IME composition first.
+                self.commit_composition(window, cx);
+                crate::text_field_registry::commit_focused_composition(window, cx);
                 self.close_menu(cx);
                 self.bar_keys.focus = Some(first);
             }

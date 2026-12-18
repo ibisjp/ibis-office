@@ -1708,6 +1708,7 @@ xlsx.solver.goal-value	值為
 xlsx.solver.variables	藉由變更變數儲存格
 xlsx.solver.constraints	受限於條件限制
 xlsx.solver.cell-reference	儲存格參照
+xlsx.solver.relation	關係
 xlsx.solver.constraint-value	限制式 (數字或儲存格)
 xlsx.solver.add	新增
 xlsx.solver.change	變更
@@ -2451,6 +2452,7 @@ _xlsx.col-headers-enabled	已啟用欄標題
 _xlsx.col-headers-disabled	已停用欄標題
 _xlsx.pivot-style-applied	已套用樞紐分析表樣式「{style}」
 _xlsx.cannot-use-on-multiple-selections	此命令無法用於多重選取範圍
+xlsx.selection.overlapping	此命令無法用於重疊的選取範圍
 xlsx.match-entire-cell	完全符合儲存格內容
 xlsx.find-all	尋找全部
 _xlsx.find-matches-count#other	找到 {n} 個儲存格
@@ -3203,11 +3205,11 @@ xlsx.verifiable-credential.import-unverified	即使未驗證也匯入
 xlsx.verifiable-credential.imported	已匯入到工作表。
 xlsx.verifiable-credential.failure.no-issuer-key	沒有簽發者公開金鑰，因此未檢查簽章。
 xlsx.verifiable-credential.failure.issuer-signature	簽發者簽章不符。
-xlsx.verifiable-credential.failure.hash-algorithm	不支援該雜湊演算法（_sd_alg）。
+xlsx.verifiable-credential.failure.hash-algorithm	不支援該雜湊演算法。
 xlsx.verifiable-credential.failure.unreferenced-disclosure	包含簽署內容中未參照的公開項。
 xlsx.verifiable-credential.failure.repeated-disclosure	同一公開項出現了兩次。
-xlsx.verifiable-credential.failure.expired	已過期（exp）。
-xlsx.verifiable-credential.failure.not-yet-valid	尚未生效（nbf）。
+xlsx.verifiable-credential.failure.expired	已過期。
+xlsx.verifiable-credential.failure.not-yet-valid	尚未生效。
 xlsx.verifiable-credential.failure.key-binding-missing	缺少持有者簽章（Key Binding JWT）。
 xlsx.verifiable-credential.failure.key-binding-form	持有者簽章（Key Binding JWT）格式不正確。
 xlsx.verifiable-credential.failure.key-binding-signature	持有者簽章（Key Binding JWT）與 cnf 中的金鑰不符。
@@ -3215,6 +3217,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	持有者簽章不屬於此�
 xlsx.verifiable-credential.failure.audience	對象（aud）不一致。
 xlsx.verifiable-credential.failure.nonce	nonce 不一致。
 xlsx.verifiable-credential.failure.digests	mdoc 項目的摘要不符。
+xlsx.verifiable-credential.failure.validity-form	無法讀取有效期間。
+xlsx.verifiable-credential.failure.document-type	文件類型 (docType) 與已簽署的類型不一致。
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	屬性 (PID Claim)
 xlsx.verifiable-credential.template.header-element	項目 (ISO 18013-5 Element)
@@ -3247,3 +3251,10 @@ xlsx.verifiable-credential.template.sample-authority	東京都公安委員會
 xlsx.margin-value	{side}：{length}
 xlsx.page-setup.margin-negative	請為邊界輸入 0 或更大的數字。
 xlsx.cell.calculating	正在計算…
+xlsx.verifiable-credential.delete-key-confirm	要刪除此金鑰嗎？此操作無法復原。
+xlsx.verifiable-credential.claims-truncated	已顯示 {total} 項中的前 {shown} 項（其餘請在工作表或要求中切換）。
+xlsx.ods-unkept.sparklines	走勢圖
+xlsx.ods-unkept.pivot-tables	樞紐分析表
+xlsx.xls-unkept.cells-out-of-range	超出 65,536 列或 256 欄的儲存格
+xlsx.xls-unkept.sparklines	走勢圖
+xlsx.xls-unkept.tables	表格

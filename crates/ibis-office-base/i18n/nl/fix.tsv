@@ -494,60 +494,78 @@ fix.update.check-failed	Controleren op updates is niet gelukt.
 fix.update.check-failed.detail	Controleer of u verbonden bent met internet en probeer het opnieuw.
 
 # Toegangstoetsen van de menuregels (Windows en Linux): één ASCII-letter of cijfer; zonder opgave kiest het programma automatisch een letter (shell/access_key.rs).
+access.menu.file	b
+access.menu.edit	w
+access.menu.insert	i
+access.menu.design	o
+access.menu.layout	n
+access.menu.page-layout	p
+access.menu.references	r
+access.menu.mailings	z
+access.menu.formulas	f
+access.menu.data	g
+access.menu.transitions	r
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	e
+access.menu.view	l
+access.menu.window	v
+access.menu.help	h
+access.menu.tools	x
 access.file.new	n
 access.file.open	o
 access.file.recent	r
 access.file.save	s
 access.file.save-as	a
-access.file.copy	y
+access.file.copy	k
 access.file.export	e
-access.file.print	p
+access.file.print	f
 access.file.info	i
 access.tools.settings	t
-access.file.close	c
-access.file.page-setup	u
-access.edit.undo	u
-access.edit.redo	r
-access.edit.cut	t
-access.edit.copy	c
+access.file.close	l
+access.file.page-setup	p
+access.edit.undo	m
+access.edit.redo	o
+access.edit.cut	k
+access.edit.copy	i
 access.edit.paste	p
-access.docx.paste-special	s
-access.edit.copy-format	o
-access.edit.paste-format	m
-access.edit.select-all	a
+access.docx.paste-special	l
+access.edit.copy-format	r
+access.edit.paste-format	a
+access.edit.select-all	s
 access.edit.delete	d
-access.edit.duplicate	i
-access.edit.find-replace	f
-access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.duplicate	u
+access.edit.find-replace	z
+access.docx.find.next	v
+access.docx.find.previous	g
+access.edit.go-to	n
 access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
-access.insert.chart	c
+access.insert.image	a
+access.insert.shape	v
+access.insert.chart	g
 access.insert.link	l
 access.insert.comment	m
-access.review.comments	c
-access.insert.text-box	x
-access.insert.equation	q
+access.review.comments	o
+access.insert.text-box	e
+access.insert.equation	r
 access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.docx.bookmark	b
+access.docx.cross-reference	u
+access.docx.header-footer	k
+access.docx.page-break	p
 access.pptx.insert.wordart	w
 access.view.zoom	z
-access.view.fullscreen	f
+access.view.fullscreen	v
 access.window.new-window	n
 access.window.arrange-all	a
-access.window.cascade	c
+access.window.cascade	o
 access.window.tile-side-by-side	s
 access.window.tile-stacked	t
 access.help.help	h
-access.help.search	s
-access.help.shortcuts	k
+access.help.search	m
+access.help.shortcuts	s
 access.help.check-update	u
-access.help.about	a
+access.help.about	o
 access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
@@ -598,7 +616,7 @@ docx.form-fill.definition-loaded#one	De definitie van {count} veld gelezen (type
 docx.form-fill.definition-loaded#other	De definitie van {count} velden gelezen (type, maxChars, indeling).
 docx.form-fill.too-long#one	{chars} teken; de limiet is {max}.
 docx.form-fill.too-long#other	{chars} tekens; de limiet is {max}.
-docx.form-fill.not-number	Voer een getal in (cijfers en een decimaalpunt, geen komma's of eenheden).
+docx.form-fill.not-number	Voer een getal in (cijfers en een decimaalteken, geen duizendtalscheidingstekens of eenheden).
 docx.form-fill.export-refused	Niet geschreven: corrigeer eerst deze velden: {fields}
 fix.update.log-none	Er is nog geen updatelogboek.
 fix.update.log-unreadable	Het updatelogboek kan niet worden gelezen: {reason}

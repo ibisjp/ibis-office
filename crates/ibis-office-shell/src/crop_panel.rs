@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Percentage crop inputs; preserve the picture frame, media and other effects.
+use crate::chrome::TypedNumber as _;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -25,7 +26,7 @@ pub struct CropPanel {
 
 /// The value of a field as a fraction of the source side `source_px`, in 1/100000 (the file's `a:srcRect` is in 1/1000 %).
 fn crop_value(unit: CropUnit, value: &str, source_px: f64) -> Option<i32> {
-    let amount: f64 = value.trim().parse().ok()?;
+    let amount: f64 = value.parse_typed().ok()?;
     let scaled = (unit.fraction(amount, source_px) * 100_000.).round();
     (amount.is_finite() && (i32::MIN as f64..=i32::MAX as f64).contains(&scaled)).then_some(scaled as i32)
 }
@@ -97,7 +98,7 @@ impl BaseEditor {
         let (old, source, fields) = (panel.unit, panel.source, panel.fields.clone());
         for (i, field) in fields.iter().enumerate() {
             let side = if i % 2 == 0 { source.0 } else { source.1 };
-            let Ok(amount) = field.read(cx).value().trim().parse::<f64>() else { continue };
+            let Ok(amount) = field.read(cx).value().parse_typed::<f64>() else { continue };
             let text = unit.format(unit.amount(old.fraction(amount, side), side));
             field.update(cx, |f, cx| f.set_value(text, window, cx));
         }
@@ -119,7 +120,7 @@ impl BaseEditor {
         let mut fractions = [0.; 4];
         for (i, (label, field)) in [t("pptx.crop-panel.left-percent"), t("pptx.crop-panel.top-percent"), t("pptx.crop-panel.right-percent"), t("pptx.crop-panel.bottom-percent")].into_iter().zip(fields).enumerate() {
             let side = if i % 2 == 0 { source.0 } else { source.1 };
-            if let Ok(amount) = field.read(cx).value().trim().parse::<f64>() { fractions[i] = unit.fraction(amount, side); }
+            if let Ok(amount) = field.read(cx).value().parse_typed::<f64>() { fractions[i] = unit.fraction(amount, side); }
             // Applied with 適用, so ▲▼ only change the field. Negative values extend the picture.
             let spinner = crate::chrome::SpinnerSpec::new(unit.step() as f32, 6);
             let spinner = if unit == CropUnit::Percent { spinner.max(100.0) } else { spinner };
@@ -130,9 +131,12 @@ impl BaseEditor {
         body = body.child(div().id("pptx-crop-size").text_sm().child(crate::i18n::format("pptx.crop-panel.size", &[
             ("width", &format!("{} {}", unit.format(w), unit.abbreviation())), ("height", &format!("{} {}", unit.format(h), unit.abbreviation()))])));
         if let Some(error) = error { body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error)); }
-        let panel_actions = crate::chrome::action_bar()
-            .action(crate::chrome::ActionDefinition::new("pptx-crop-apply", t("_shell.apply"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_crop_panel(w, cx))))
-            .action(crate::chrome::ActionDefinition::new("pptx-crop-cancel", t("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_crop_panel(w, cx))));
+        let panel_actions = crate::chrome::ActionBar::ok_cancel(
+            "pptx-crop",
+            cx.listener(|e, _, w, cx| e.apply_crop_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_crop_panel(w, cx)),
+        )
+        .ok_id("pptx-crop-apply");
         Some(SidebarPanel::with_footer(t("pptx.crop-panel.crop-picture"), body.into_any_element(), panel_actions))
     }
 }

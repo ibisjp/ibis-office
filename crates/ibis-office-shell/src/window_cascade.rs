@@ -17,23 +17,21 @@ pub(crate) enum BaseState {
     Fullscreen,
 }
 
-/// Where and how the new window opens.
+/// Where and how the new window opens (never fullscreen: K0233 Q2=(a), R9, T11).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Placement {
     Windowed(Rect),
     Maximized(Rect),
-    Fullscreen(Rect),
 }
 
 /// The new window's place from the window in front (`base`, shown as `state`), `size` large (the settings' size: K0191, not the front window's), on the display whose usable area is `work`, `step`
-/// logical pixels right and down. A maximised or full screen window in front gives a window shown the same way, whose place to return to is the front window's origin (not stepped).
+/// logical pixels right and down. A maximised or full screen window in front gives a maximised (macOS zoomed) window — never fullscreen (K0233 Q2=(a), R9) — whose place to return to is the front window's origin (not stepped).
 pub(crate) fn cascaded(base: Rect, size: (f32, f32), state: BaseState, work: Rect, step: f32) -> Placement {
     let (x, y, _, _) = base;
     let (wx, wy, ww, wh) = work;
     let (w, h) = (size.0, size.1);
     match state {
-        BaseState::Maximized => return Placement::Maximized(crate::app::fit_to_display((x, y, w, h), work)),
-        BaseState::Fullscreen => return Placement::Fullscreen(crate::app::fit_to_display((x, y, w, h), work)),
+        BaseState::Maximized | BaseState::Fullscreen => return Placement::Maximized(crate::app::fit_to_display((x, y, w, h), work)),
         BaseState::Windowed => {}
     }
     // As large as asked, as far as the display holds it: the wrap is judged by that size.
@@ -129,12 +127,34 @@ mod tests {
         assert_eq!(windowed(cascaded(base, (4000.0, 3000.0), BaseState::Windowed, WORK, STEP)), (0.0, 0.0, 1920.0, 1032.0));
     }
 
-    /// T06 (Word, measured): a maximised or full screen window in front gives a window shown the same way; the place it returns to is the front window's, in the settings' size (K0191).
+    /// T06 (Word, measured) + K0233 Q2=(a) (R9): a maximised or full screen window in front gives a maximised (macOS zoomed, never fullscreen) window; the place it returns to is the front window's, in the settings' size (K0191).
     #[test]
     fn a_maximised_window_in_front_gives_a_maximised_one() {
         let base = (-8.0, -8.0, 1936.0, 1048.0);
         assert_eq!(cascaded(base, SIZE, BaseState::Maximized, WORK, STEP), Placement::Maximized((0.0, 0.0, 933.0, 667.0)));
-        assert_eq!(cascaded(base, SIZE, BaseState::Fullscreen, WORK, STEP), Placement::Fullscreen((0.0, 0.0, 933.0, 667.0)));
+        assert_eq!(cascaded(base, SIZE, BaseState::Fullscreen, WORK, STEP), Placement::Maximized((0.0, 0.0, 933.0, 667.0)));
+    }
+
+    /// K0233 T11 (R9, Q2=(a)): a fullscreen front window opens the new window maximized (zoomed on macOS),
+    /// never fullscreen, with restore bounds at the front origin fitted to the display work area.
+    #[test]
+    fn k0233_fullscreen_front_gives_zoomed_window() {
+        let mac_work: Rect = (0.0, 30.0, 1920.0, 1050.0);
+        assert_eq!(
+            cascaded((400.0, 180.0, 1000.0, 700.0), (1000.0, 700.0), BaseState::Fullscreen, mac_work, STEP),
+            Placement::Maximized((400.0, 180.0, 1000.0, 700.0)),
+        );
+        // Fullscreen restore origin outside work area (e.g. (0, 0) from display origin) is fitted inside work area.
+        assert_eq!(
+            cascaded((0.0, 0.0, 1920.0, 1080.0), (1280.0, 800.0), BaseState::Fullscreen, mac_work, STEP),
+            Placement::Maximized((0.0, 30.0, 1280.0, 800.0)),
+        );
+        // Secondary display with negative/shifted origin and oversized settings size clamps into that display's work area.
+        let second_work: Rect = (1920.0, 25.0, 1280.0, 720.0);
+        assert_eq!(
+            cascaded((2000.0, 100.0, 1000.0, 700.0), (1400.0, 900.0), BaseState::Fullscreen, second_work, STEP),
+            Placement::Maximized((1920.0, 25.0, 1280.0, 720.0)),
+        );
     }
 
     /// T05: a window larger than the work area is made to fit; a work area that does not start at the origin is kept to; a tiny screen does not break it.

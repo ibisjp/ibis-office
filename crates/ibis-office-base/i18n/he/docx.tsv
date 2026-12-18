@@ -256,6 +256,10 @@ docx.section	מקטע
 docx.print-layout	פריסת הדפסה
 docx.view.read-mode	מצב קריאה
 docx.view.web-layout	פריסת אינטרנט
+docx.view.web-layout-width	רוחב פריסת אינטרנט
+docx.view.web-layout-width-standard	רגיל (A4)
+docx.view.web-layout-width-wide	רחב
+docx.view.web-layout-width-window	רוחב חלון
 docx.view.outline	מתאר
 docx.view.draft	טיוטה
 docx.view.focus	מיקוד
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	אפור 50%
 docx.toolbar.quote	ציטוט
 docx.toolbar.intense-quote	ציטוט מודגש
 docx.toolbar.list-paragraph	פסקת רשימה
+docx.toolbar.style-strong	חזק
+docx.toolbar.style-emphasis	הדגשה
+docx.toolbar.style-subtle-emphasis	הדגשה עדינה
+docx.toolbar.style-intense-emphasis	הדגשה חזקה
+docx.toolbar.style-subtle-reference	הפניה עדינה
+docx.toolbar.style-intense-reference	הפניה חזקה
+docx.toolbar.style-book-title	כותרת ספר
 docx.help-panels.caption	כיתוב
 docx.toolbar.no-spacing	ללא מרווח
 docx.toolbar.toc-heading	כותרת תוכן עניינים
@@ -2451,8 +2462,8 @@ docx.style-panel.theme-body-east-asian	+גוף אסייתי
 docx.style-panel.theme-heading-east-asian	+כותרות אסייתי
 docx.odt-unkept.shapes	צורות ותיבות טקסט
 docx.odt-unkept.row-lines	קווים המצוירים בתוך שורות טבלה (ממסמכי Ichitaro)
-docx.odt-unkept.format-changes	שינויים במעקב בעיצוב פסקאות, טבלאות והגדרת עמוד
 docx.print.comment-balloon	הערה [{mark}]:
+docx.print.format-balloon	עוצב:
 docx.show-borders-and-shading	גבולות והצללה…
 docx.borders-shading.title	גבולות והצללה
 docx.borders-shading.setting	הגדרה

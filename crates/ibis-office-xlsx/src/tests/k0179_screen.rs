@@ -8,13 +8,11 @@ use crate::ext::*;
 use crate::shell::scenario::{Scenario, repo_root, with_window_scale};
 
 pub(super) fn all() -> Vec<(&'static str, fn())> {
-    vec![("xlsx::k0179_t13_typing_wraps", t13)]
+    vec![("xlsx::k0179_t11_screen_lines", t11), ("xlsx::k0179_t13_typing_wraps", t13), ("xlsx::k0179_t14_screen_zoom", t14)]
 }
 
-/// Not yet met: the Arial 20 cell of the columns 25.75, 25.875 and 26 wide is 1 line in this window and 2 on Excel's screen at 100 % (as in Excel's PDF, 1; T11 has the other 63
-/// cells). T14: the result of the run against E4 is in tasks/doc/handoff-test.md.
 pub(super) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![("xlsx::k0179_t11_screen_lines", t11), ("xlsx::k0179_t14_screen_zoom", t14)]
+    Vec::new()
 }
 
 const EXCEL_ZOOM: f32 = 4.0 / 3.0;

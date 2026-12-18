@@ -169,6 +169,155 @@ pub(super) fn tab_drag_scrolling_strip_and_protection() {
     assert!(drag_state(&mut s).is_none());
 }
 
+/// K0257 T06 & T07: 3-sheet workbook verifies 1/3 swap threshold (0.25 no-swap -> 0.40 swap +
+/// slide animation `generation >= 1`), drop + Undo/Redo 1-step roundtrip, Escape cancel,
+/// workbook protection refusal, and click / Ctrl multi-select / double-click rename non-regression.
+pub(super) fn k0257_t06_t07_sheet_tab_one_third_and_protection() {
+    let mut s = super::new_sheet();
+    s.size(1100., 720.);
+    s.update(|e, w, cx| {
+        while e.presentation().slides.len() < 3 {
+            e.insert_sheet(w, cx);
+        }
+        let commands = e
+            .presentation()
+            .slides
+            .iter()
+            .enumerate()
+            .map(|(i, sl)| {
+                Command::Sheet(SheetCommand::RenameSheet {
+                    sheet: sl.id,
+                    name: format!("Sheet{}", i + 1),
+                })
+            })
+            .collect();
+        e.run_sheet(commands, cx);
+        let first = e.presentation().slides[0].id;
+        e.select_slide(first, w, cx);
+    });
+    s.settle();
+    let ids = order(&mut s);
+    assert!(ids.len() >= 3, "T06: expected at least 3 sheets, got {}", ids.len());
+    let mut swapped_ids = ids.clone();
+    swapped_ids.swap(0, 1);
+    let (x0, y, w0, _) = tab_box(&mut s, 0);
+    let (x1, _, w1, _) = tab_box(&mut s, 1);
+
+    // T06: 0.25 of Sheet2 (<= 1/3) must NOT swap; 0.40 of Sheet2 (> 1/3) MUST swap and trigger slide generation.
+    let press_x = x0 + w0 * 0.5;
+    s.dispatch(vec![down(press_x, y + 12.), moved(x1 + w1 * 0.25, y + 12.)]);
+    let (active_25, order_25, gen_25) = s.with(|e, _| {
+        let d = e.wb().tab_drag.as_ref().expect("active sheet tab drag at 0.25");
+        (d.active, d.order.clone(), d.generation)
+    });
+    assert!(active_25, "T06: drag active at 0.25");
+    assert_eq!(order_25, ids, "T06: 0.25 of Sheet2 width must not swap");
+    assert_eq!(gen_25, 0, "T06: generation stays 0 before 1/3 threshold");
+
+    s.dispatch(vec![moved(x1 + w1 * 0.40, y + 12.)]);
+    let (order_40, gen_40, starts_s1) = s.with(|e, _| {
+        let d = e.wb().tab_drag.as_ref().expect("active sheet tab drag at 0.40");
+        (d.order.clone(), d.generation, d.starts.get(&ids[1]).copied())
+    });
+    assert_eq!(order_40, swapped_ids, "T06: 0.40 of Sheet2 width swaps Sheet1 & Sheet2");
+    assert!(gen_40 >= 1, "T06: slide animation generation bumped ({gen_40})");
+    assert!(starts_s1.is_some(), "T06: shifted Sheet2 start position recorded for slide animation");
+
+    s.dispatch(vec![up(x1 + w1 * 0.40, y + 12.)]);
+    s.settle();
+    assert_eq!(order(&mut s), swapped_ids, "T06: drop commits new sheet order");
+    assert!(drag_state(&mut s).is_none());
+
+    // Undo / Redo 1-step roundtrip.
+    s.key("cmd-z");
+    assert_eq!(order(&mut s), ids, "T06: Undo restores original order in 1 step");
+    s.key("cmd-shift-z");
+    assert_eq!(order(&mut s), swapped_ids, "T06: Redo reapplies sheet move in 1 step");
+    s.key("cmd-z");
+    assert_eq!(order(&mut s), ids, "T06: Undo back to initial order");
+
+    // T07(a): Escape during drag restores cleanly.
+    let (x0, y, w0, _) = tab_box(&mut s, 0);
+    let (x1, _, w1, _) = tab_box(&mut s, 1);
+    s.dispatch(vec![down(x0 + w0 * 0.5, y + 12.), moved(x1 + w1 * 0.40, y + 12.)]);
+    assert_eq!(drag_state(&mut s).unwrap().1, swapped_ids);
+    s.key("escape");
+    assert!(drag_state(&mut s).is_none(), "T07(a): Escape clears drag");
+    assert_eq!(order(&mut s), ids, "T07(a): Escape preserves original order");
+    s.dispatch(vec![up(x1 + w1 * 0.40, y + 12.)]);
+
+    // T07(b): Protected workbook refuses drag reorder.
+    s.update(|e, _, cx| {
+        e.run_sheet(
+            vec![Command::Sheet(SheetCommand::SetWorkbookProtection {
+                protection: Some(ibis_doc_model::sheet::WorkbookProtection {
+                    lock_structure: true,
+                    lock_windows: false,
+                    lock_revision: false,
+                    hash: None,
+                    legacy: None,
+                }),
+            })],
+            cx,
+        );
+    });
+    s.settle();
+    s.dispatch(vec![
+        down(x0 + w0 * 0.5, y + 12.),
+        moved(x1 + w1 * 0.45, y + 12.),
+        up(x1 + w1 * 0.45, y + 12.),
+    ]);
+    assert_eq!(order(&mut s), ids, "T07(b): protected workbook blocks sheet drag");
+    assert!(drag_state(&mut s).is_none());
+
+    // Unlock for T07(c) non-regression: click switch, Ctrl/Cmd multi-select, double-click rename.
+    s.update(|e, _, cx| {
+        e.run_sheet(
+            vec![Command::Sheet(SheetCommand::SetWorkbookProtection { protection: None })],
+            cx,
+        );
+    });
+    s.settle();
+    let (x1, y, w1, _) = tab_box(&mut s, 1);
+    let (x2, _, w2, _) = tab_box(&mut s, 2);
+    s.click((x1 + w1 * 0.5, y + 12.));
+    assert_eq!(s.with(|e, _| e.current_slide), ids[1], "T07(c): single click selects Sheet2");
+
+    // Ctrl+click Sheet3 selects multiple sheets together.
+    let mut ctrl = gpui_kit::Modifiers::default();
+    ctrl.control = true;
+    s.dispatch(vec![
+        PlatformInput::MouseDown(MouseDownEvent {
+            button: MouseButton::Left,
+            position: at(x2 + w2 * 0.5, y + 12.),
+            click_count: 1,
+            modifiers: ctrl,
+            ..Default::default()
+        }),
+        PlatformInput::MouseUp(MouseUpEvent {
+            button: MouseButton::Left,
+            position: at(x2 + w2 * 0.5, y + 12.),
+            click_count: 1,
+            modifiers: ctrl,
+            ..Default::default()
+        }),
+    ]);
+    s.settle();
+    let group_len = s.with(|e, _| e.wb().group.len());
+    assert!(group_len >= 2, "T07(c): Ctrl+click selects multiple sheets (group len={group_len})");
+
+    // Double-click Sheet2 enters inline sheet rename.
+    let (x1, y, w1, _) = tab_box(&mut s, 1);
+    s.dispatch(vec![
+        PlatformInput::MouseDown(MouseDownEvent { button: MouseButton::Left, position: at(x1 + w1 * 0.5, y + 12.), click_count: 1, ..Default::default() }),
+        PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position: at(x1 + w1 * 0.5, y + 12.), click_count: 1, ..Default::default() }),
+        PlatformInput::MouseDown(MouseDownEvent { button: MouseButton::Left, position: at(x1 + w1 * 0.5, y + 12.), click_count: 2, ..Default::default() }),
+        PlatformInput::MouseUp(MouseUpEvent { button: MouseButton::Left, position: at(x1 + w1 * 0.5, y + 12.), click_count: 2, ..Default::default() }),
+    ]);
+    s.settle();
+    assert_eq!(s.with(|e, _| e.wb().jump.renaming), Some(ids[1]), "T07(c): double-click begins Sheet2 rename");
+}
+
 // ---- Shift + arrows --------------------------------------------------------------------------------------------
 
 /// Whether the cell is wholly inside the part of the workspace where cells are shown (not under the headers,

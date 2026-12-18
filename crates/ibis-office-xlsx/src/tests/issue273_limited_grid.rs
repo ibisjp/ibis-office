@@ -723,8 +723,8 @@ pub(crate) fn a_csv_opens_with_its_used_range_or_the_default() {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     let wide: String = (0..12).map(|r| (0..8).map(|c| format!("{}", r * 10 + c)).collect::<Vec<_>>().join(",")).collect::<Vec<_>>().join("\r\n") + "\r\n";
-    std::fs::write(dir.join("t59-wide.csv"), wide).unwrap();
-    std::fs::write(dir.join("t59-small.csv"), "a,b\r\nc,d\r\n").unwrap();
+    crate::shell::scenario::write_input(dir.join("t59-wide.csv"), wide).unwrap();
+    crate::shell::scenario::write_input(dir.join("t59-small.csv"), "a,b\r\nc,d\r\n").unwrap();
     let mut s = Scenario::open("target/scenario-input/t59-wide.csv");
     s.size(900., 700.);
     assert_eq!(caps(&mut s), (8, 12), "T59: 8 columns by 12 rows of data");

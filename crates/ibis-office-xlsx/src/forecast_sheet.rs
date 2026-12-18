@@ -5,6 +5,7 @@
 //! date with the bounds of its confidence interval, a table of statistics, and a line or column
 //! chart of them (`ibis_doc_model::forecast_sheet`). Made in one step to undo.
 
+use crate::shell::chrome::TypedNumber as _;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -246,14 +247,14 @@ impl BaseEditor {
         };
         let seasonality = if p.seasonality_manual {
             let s_text = read(&p.seasonality);
-            let s_val = s_text.parse::<i64>().ok().filter(|v| *v >= 0).ok_or_else(|| text("xlsx.forecast.error.seasonality").to_string())?;
+            let s_val = s_text.parse_typed::<i64>().ok().filter(|v| *v >= 0).ok_or_else(|| text("xlsx.forecast.error.seasonality").to_string())?;
             Some(s_val)
         } else {
             None
         };
         let data_completion = if p.data_completion_zero { 0 } else { 1 };
         let aggregation = p.aggregation as i64;
-        let confidence = confidence_text.parse::<f64>().ok().filter(|c| *c > 0.0 && *c < 100.0).map(|c| c / 100.0).ok_or_else(|| text("xlsx.forecast.error.confidence").to_string())?;
+        let confidence = confidence_text.parse_typed::<f64>().ok().filter(|c| *c > 0.0 && *c < 100.0).map(|c| c / 100.0).ok_or_else(|| text("xlsx.forecast.error.confidence").to_string())?;
         let label = |id: &str| text(id).to_string();
         let names = (timeline_name.unwrap_or_else(|| label("xlsx.forecast.timeline")), values_name.unwrap_or_else(|| label("xlsx.forecast.values")));
         let built = forecast_sheet::build(

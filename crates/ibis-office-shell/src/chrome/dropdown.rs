@@ -48,7 +48,7 @@ impl Default for Options {fn default()->Self {Self{checkmarks:true,width:ListWid
 
 #[derive(IntoElement)]
 pub struct Dropdown {
-    id:&'static str, button:Button, entries:Vec<MenuEntry>,single_select:bool,index:usize,
+    id:&'static str, button:Button, entries:Vec<MenuEntry>, entries_lazy:Option<Rc<dyn Fn(&BaseEditor)->Vec<MenuEntry>>>, is_font_lazy:bool, single_select:bool,index:usize,
     editor:Option<WeakEntity<BaseEditor>>,options:Options,button_width:Option<Pixels>,application_items:Vec<DropdownItem>,fill:bool,
     /// The id the label button was made with (`new` and `from_entries`), so `mixed` can make the button again without a label.
     label_button:Option<SharedString>,
@@ -74,12 +74,16 @@ impl Dropdown {
     }
     /// Adapts menu-model item arrays and compound controls to the same dropdown lifecycle.
     pub fn with_button(id:&'static str,button:Button,entries:Vec<MenuEntry>,single_select:bool,index:usize,editor:&WeakEntity<BaseEditor>)->Self {
-        Self{id,button,entries,single_select,index,editor:Some(editor.clone()),options:Options::default(),button_width:None,application_items:Vec::new(),fill:false,label_button:None,label:None,is_mixed:false,is_disabled:false,fit:false}
+        Self{id,button,entries,entries_lazy:None,is_font_lazy:false,single_select,index,editor:Some(editor.clone()),options:Options::default(),button_width:None,application_items:Vec::new(),fill:false,label_button:None,label:None,is_mixed:false,is_disabled:false,fit:false}
+    }
+    /// #392 H4: lazy counterpart of [`Self::with_button`]; builds entries only when the popover opens.
+    pub fn with_button_lazy(id:&'static str,button:Button,entries_lazy:Rc<dyn Fn(&BaseEditor)->Vec<MenuEntry>>,single_select:bool,index:usize,editor:&WeakEntity<BaseEditor>)->Self {
+        Self{id,button,entries:Vec::new(),entries_lazy:Some(entries_lazy),is_font_lazy:false,single_select,index,editor:Some(editor.clone()),options:Options::default(),button_width:None,application_items:Vec::new(),fill:false,label_button:None,label:None,is_mixed:false,is_disabled:false,fit:false}
     }
     #[allow(dead_code)] // See `DropdownItem::on_app_select`: kept for a window with no editor.
     pub fn application(id:&'static str,label:impl Into<SharedString>,items:Vec<DropdownItem>)->Self {
         let label=label.into();
-        Self{id,button:dropdown_button(id,label.clone()).w(FIELD_WIDTH),entries:Vec::new(),single_select:true,index:0,
+        Self{id,button:dropdown_button(id,label.clone()).w(FIELD_WIDTH),entries:Vec::new(),entries_lazy:None,is_font_lazy:false,single_select:true,index:0,
             editor:None,options:Options::default(),button_width:Some(FIELD_WIDTH),application_items:items,fill:false,label_button:Some(id.into()),label:Some(label),is_mixed:false,is_disabled:false,fit:false}
     }
     /// The state of the objects the dropdown edits: `Shown::Mixed` selects nothing (empty label, no check mark, no empty row
@@ -160,7 +164,7 @@ impl RenderOnce for Dropdown {
         let fitted=if self.fit {Some(self.fitted_width(window,cx).unwrap_or(FIELD_WIDTH))} else {None};
         if fitted.is_some() {self.button_width=None;}
         if let Some(editor)=self.editor {
-            div().relative().when_some(fitted,|d,w|d.w(w).max_w_full().flex_none().children(fit_probe(self.id))).when_some(self.button_width,|d,w|d.w(w).flex_none()).when(self.fill,|d|d.w_full()).child(super::render_dropdown(self.id,self.button,self.entries,self.single_select,self.index,&editor,self.options,cx)).when(is_disabled, |d| d.child(super::disabled_pointer_shield())).into_any_element()
+            div().relative().when_some(fitted,|d,w|d.w(w).max_w_full().flex_none().children(fit_probe(self.id))).when_some(self.button_width,|d,w|d.w(w).flex_none()).when(self.fill,|d|d.w_full()).child(super::render_dropdown(self.id,self.button,self.entries,self.entries_lazy,self.is_font_lazy,self.single_select,self.index,&editor,self.options,cx)).when(is_disabled, |d| d.child(super::disabled_pointer_shield())).into_any_element()
         } else {
             // Standalone windows have no document editor; their callbacks operate on the app.
             // Item construction, sizing and button/popup ownership still live in this component.
@@ -196,14 +200,27 @@ pub(crate) fn color_palette_item(colors:&[u32])->AnyElement {
     let width=colors.len() as f32*16.+colors.len().saturating_sub(1) as f32*3.;
     h_flex().gap(px(3.)).w(px(width)).max_w_full().overflow_hidden().children(colors.iter().map(|c|div().size(px(16.)).flex_none().rounded(px(3.)).bg(crate::palette::doc(*c)))).into_any_element()
 }
+pub(crate) fn tag_font_items(items: &mut [MenuItem]) {
+    for i in items {
+        if !i.id.starts_with("font.section.") {
+            i.dropdown_content = Some(ItemContent::Font(i.label.clone()));
+        }
+    }
+}
 #[derive(IntoElement)]
 pub struct FontDropdown(Dropdown);
 impl FontDropdown {
     pub fn new(id:&'static str,current:&str,entries:Vec<MenuEntry>,index:usize,editor:&WeakEntity<BaseEditor>)->Self {
-        let items=flatten_menu_entries(&entries).into_iter().map(|mut i| {
-            if !i.id.starts_with("font.section."){i.dropdown_content=Some(ItemContent::Font(i.label.clone()));} i.into()
-        }).collect();
+        let mut flat = flatten_menu_entries(&entries);
+        tag_font_items(&mut flat);
+        let items = flat.into_iter().map(Into::into).collect();
         Self(Dropdown::with_button(id,dropdown_button(id,crate::i18n::font_label(current)).w(FONT_DROPDOWN_WIDTH),items,true,index,editor).button_width(FONT_DROPDOWN_WIDTH))
+    }
+    /// #392 H4: lazy font dropdown that builds system font entries only when opened.
+    pub fn new_lazy(id:&'static str,current:&str,entries_lazy:Rc<dyn Fn(&BaseEditor)->Vec<MenuEntry>>,index:usize,editor:&WeakEntity<BaseEditor>)->Self {
+        let mut dropdown = Dropdown::with_button_lazy(id,dropdown_button(id,crate::i18n::font_label(current)).w(FONT_DROPDOWN_WIDTH),entries_lazy,true,index,editor).button_width(FONT_DROPDOWN_WIDTH);
+        dropdown.is_font_lazy = true;
+        Self(dropdown)
     }
     pub fn button(mut self,button:Button)->Self {self.0.button=button;self.0.button_width=None;self}
     /// The button fills its parent (a row's control cell, see `font_dropdown_row`) instead of being [`FONT_DROPDOWN_WIDTH`] wide.
@@ -217,7 +234,11 @@ impl ColorPaletteItem {
 }
 #[derive(IntoElement)]
 pub struct ColorPaletteDropdown {body:PaletteBody}
-enum PaletteBody { List(Dropdown), Grid {id:&'static str,button:Button,entries:Rc<Vec<MenuEntry>>,editor:WeakEntity<BaseEditor>} }
+enum PaletteBody {
+    List(Dropdown),
+    Grid { id: &'static str, button: Button, entries: Rc<Vec<MenuEntry>>, editor: WeakEntity<BaseEditor> },
+    GridLazy { id: &'static str, button: Button, entries: Rc<dyn Fn(&BaseEditor) -> Vec<MenuEntry>>, editor: WeakEntity<BaseEditor> },
+}
 impl ColorPaletteDropdown {
     pub fn new(id:&'static str,items:Vec<ColorPaletteItem>,selected:usize,editor:&WeakEntity<BaseEditor>)->Self {
         let current=selected.min(items.len().saturating_sub(1));
@@ -232,6 +253,10 @@ impl ColorPaletteDropdown {
     pub fn from_palette(id:&'static str,button:Button,entries:Vec<MenuEntry>,editor:&WeakEntity<BaseEditor>)->Self {
         Self{body:PaletteBody::Grid{id,button,entries:Rc::new(entries),editor:editor.clone()}}
     }
+    /// #392 H4: lazy palette grid evaluated only when the dropdown opens.
+    pub fn from_palette_lazy(id:&'static str,button:Button,entries:Rc<dyn Fn(&BaseEditor)->Vec<MenuEntry>>,editor:&WeakEntity<BaseEditor>)->Self {
+        Self{body:PaletteBody::GridLazy{id,button,entries,editor:editor.clone()}}
+    }
     #[allow(dead_code)] // Shared-control option; no colour palette asks for it yet.
     pub fn button_width(mut self,width:Pixels)->Self {if let PaletteBody::List(list)=self.body{self.body=PaletteBody::List(list.button_width(width).list_width(ListWidth::Fixed(width)));}self}
     #[allow(dead_code)] // Shared-control option; no colour palette asks for it yet.
@@ -244,6 +269,10 @@ impl RenderOnce for ColorPaletteDropdown {
         match self.body {
             PaletteBody::List(list)=>list.into_any_element(),
             PaletteBody::Grid{id,button,entries,editor}=>div().id(id).child(button.dropdown_menu(move|m,w,cx|fill_menu(m,&entries,&editor,w,cx))).into_any_element(),
+            PaletteBody::GridLazy{id,button,entries,editor}=>div().id(id).child(button.dropdown_menu(move|m,w,cx|{
+                let built=editor.upgrade().map(|e|entries(e.read(cx))).unwrap_or_default();
+                fill_menu(m,&built,&editor,w,cx)
+            })).into_any_element(),
         }
     }
 }

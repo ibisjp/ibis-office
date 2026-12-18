@@ -43,19 +43,41 @@ fn change(s: &mut Scenario, kind: Kind) {
 }
 
 fn changed_is_kept(kind: Kind) {
-    let mut s = Scenario::start_view();
-    s.update(|e, w, cx| e.new_file(kind, w, cx));
-    s.size(1200., 720.);
-    change(&mut s, kind);
-    assert!(s.with(|e, _| e.is_dirty()), "{kind:?}: the change counts as one (closing the window asks to save it)");
-    assert!(!s.with(|e, _| e.replaceable_by_open()), "{kind:?}: a changed new document is not replaceable");
-    let (path, other) = other_file(kind);
-    s.update(|e, w, cx| e.open_path_or_raise(path.clone(), w, cx));
-    s.wait(1500);
-    s.settle();
-    assert_eq!(s.window_count(), 2, "{kind:?}: the file opens in a window of its own");
-    assert!(s.with(|e, _| e.has_document && e.kind() == kind && e.file_path().is_none() && e.document.can_undo()), "{kind:?}: the window keeps its new, changed document");
-    let _ = other;
+    // Separate-window mode: opening another file keeps the changed new document in its own window.
+    {
+        let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
+        let mut s = Scenario::start_view();
+        s.update(|e, w, cx| e.new_file(kind, w, cx));
+        s.size(1200., 720.);
+        change(&mut s, kind);
+        assert!(s.with(|e, _| e.is_dirty()), "{kind:?}: the change counts as one (closing the window asks to save it)");
+        assert!(!s.with(|e, _| e.replaceable_by_open()), "{kind:?}: a changed new document is not replaceable");
+        let (path, _) = other_file(kind);
+        s.update(|e, w, cx| e.open_path_or_raise(path.clone(), w, cx));
+        s.wait(1500);
+        s.settle();
+        assert_eq!(s.window_count(), 2, "{kind:?}: the file opens in a window of its own");
+        assert!(s.with(|e, _| e.has_document && e.kind() == kind && e.file_path().is_none() && e.document.can_undo()), "{kind:?}: the window keeps its new, changed document");
+    }
+    // Tab mode (K0214 default): opening another file adds a new tab without replacing the changed new document tab.
+    {
+        let _tabs = crate::shell::settings::MultipleFilesModeGuard::tabs();
+        let mut s = Scenario::start_view();
+        s.update(|e, w, cx| e.new_file(kind, w, cx));
+        s.size(1200., 720.);
+        change(&mut s, kind);
+        assert!(!s.with(|e, _| e.replaceable_by_open()), "{kind:?}: a changed new document is not replaceable in tab mode");
+        let (path, other) = other_file(kind);
+        s.update(|e, w, cx| e.open_path_or_raise(path.clone(), w, cx));
+        s.wait(1500);
+        s.settle();
+        assert_eq!(s.window_count(), 1, "{kind:?}: stays in one window in tab mode");
+        assert_eq!(s.with(|e, _| e.tab_count()), 2, "{kind:?}: opened file becomes a second tab");
+        assert_eq!(s.with(|e, _| e.kind()), other, "{kind:?}: active tab shows opened file");
+        s.update(|e, w, cx| e.select_tab(0, w, cx));
+        s.settle();
+        assert!(s.with(|e, _| e.has_document && e.kind() == kind && e.file_path().is_none() && e.document.can_undo()), "{kind:?}: original changed tab is preserved");
+    }
 }
 
 fn unchanged_is_replaced(kind: Kind) {
@@ -72,15 +94,33 @@ fn unchanged_is_replaced(kind: Kind) {
     assert!(s.with(|e, _| e.has_document && e.kind() == other && e.file_path().is_some()), "{kind:?}: the window shows the file opened");
 }
 
-/// A window of a file (changed or not) is not replaced either: the Open command of Office opens another window.
+/// A window of a file (changed or not) is not replaced either: separate-window mode opens another window; tab mode adds another tab.
 fn a_file_window_is_kept() {
-    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    s.settle();
-    assert!(!s.with(|e, _| e.replaceable_by_open()));
-    let path = crate::shell::scenario::fixture("test/editing/docx-report.docx");
-    s.update(|e, w, cx| e.open_path_or_raise(path.clone(), w, cx));
-    s.wait(1500);
-    s.settle();
-    assert_eq!(s.window_count(), 2);
-    assert!(s.with(|e, _| e.kind() == Kind::Workbook));
+    {
+        let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
+        let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+        s.settle();
+        assert!(!s.with(|e, _| e.replaceable_by_open()));
+        let path = crate::shell::scenario::fixture("test/editing/docx-report.docx");
+        s.update(|e, w, cx| e.open_path_or_raise(path.clone(), w, cx));
+        s.wait(1500);
+        s.settle();
+        assert_eq!(s.window_count(), 2);
+        assert!(s.with(|e, _| e.kind() == Kind::Workbook));
+    }
+    {
+        let _tabs = crate::shell::settings::MultipleFilesModeGuard::tabs();
+        let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+        s.settle();
+        assert!(!s.with(|e, _| e.replaceable_by_open()));
+        let path = crate::shell::scenario::fixture("test/editing/docx-report.docx");
+        s.update(|e, w, cx| e.open_path_or_raise(path.clone(), w, cx));
+        s.wait(1500);
+        s.settle();
+        assert_eq!(s.window_count(), 1);
+        assert_eq!(s.with(|e, _| e.tab_count()), 2);
+        s.update(|e, w, cx| e.select_tab(0, w, cx));
+        s.settle();
+        assert!(s.with(|e, _| e.kind() == Kind::Workbook));
+    }
 }

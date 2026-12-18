@@ -494,64 +494,82 @@ fix.update.check-failed	Güncellemeler denetlenemedi.
 fix.update.check-failed.detail	İnternet bağlantınızı denetleyip yeniden deneyin.
 
 # Menü satırlarının erişim tuşları (Windows ve Linux): Alt'sız menü tuşlarının kullandığı harf; kimliği tuşun sonuna eşit olan satır için. Tek bir ASCII harfi veya rakam; İngilizcede etiketin bir harfidir. Harfi olmayan satırlar otomatik bir harf alır (shell/access_key.rs).
+access.menu.file	o
+access.menu.edit	z
+access.menu.insert	e
+access.menu.design	t
+access.menu.layout	n
+access.menu.page-layout	s
+access.menu.references	b
+access.menu.mailings	s
+access.menu.formulas	f
+access.menu.data	v
+access.menu.transitions	l
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	i
+access.menu.view	g
+access.menu.window	p
+access.menu.help	y
+access.menu.tools	a
 access.file.new	n
-access.file.open	o
+access.file.open	a
 access.file.recent	r
-access.file.save	s
-access.file.save-as	a
-access.file.copy	y
-access.file.export	e
-access.file.print	p
+access.file.save	e
+access.file.save-as	f
+access.file.copy	o
+access.file.export	d
+access.file.print	z
 access.file.info	i
-access.tools.settings	t
-access.file.close	c
-access.file.page-setup	u
-access.edit.undo	u
-access.edit.redo	r
-access.edit.cut	t
-access.edit.copy	c
+access.tools.settings	y
+access.file.close	k
+access.file.page-setup	s
+access.edit.undo	a
+access.edit.redo	y
+access.edit.cut	k
+access.edit.copy	l
 access.edit.paste	p
-access.docx.paste-special	s
-access.edit.copy-format	o
+access.docx.paste-special	z
+access.edit.copy-format	i
 access.edit.paste-format	m
-access.edit.select-all	a
-access.edit.delete	d
-access.edit.duplicate	i
-access.edit.find-replace	f
+access.edit.select-all	t
+access.edit.delete	s
+access.edit.duplicate	o
+access.edit.find-replace	v
 access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
+access.docx.find.previous	b
+access.edit.go-to	g
 access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
-access.insert.chart	c
+access.insert.image	r
+access.insert.shape	e
+access.insert.chart	g
 access.insert.link	l
 access.insert.comment	m
-access.review.comments	c
-access.insert.text-box	x
-access.insert.equation	q
-access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.review.comments	a
+access.insert.text-box	k
+access.insert.equation	d
+access.insert.symbol	s
+access.docx.bookmark	y
+access.docx.cross-reference	b
+access.docx.header-footer	v
+access.docx.page-break	a
 access.pptx.insert.wordart	w
-access.view.zoom	z
-access.view.fullscreen	f
+access.view.zoom	y
+access.view.fullscreen	t
 access.window.new-window	n
-access.window.arrange-all	a
-access.window.cascade	c
-access.window.tile-side-by-side	s
-access.window.tile-stacked	t
-access.help.help	h
-access.help.search	s
+access.window.arrange-all	t
+access.window.cascade	b
+access.window.tile-side-by-side	y
+access.window.tile-stacked	a
+access.help.help	y
+access.help.search	m
 access.help.shortcuts	k
-access.help.check-update	u
+access.help.check-update	g
 access.help.about	a
-access.tools.spelling	s
-access.tools.word-count	w
-access.tools.dictionary	d
-access.tools.accessibility	a
+access.tools.spelling	y
+access.tools.word-count	z
+access.tools.dictionary	s
+access.tools.accessibility	e
 fix.update.user-files#one	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
 fix.update.user-files#other	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
 fix.update.manual	Yeni bir sürüm {version} mevcut.
@@ -598,7 +616,7 @@ docx.form-fill.definition-loaded#one	{count} alanın tanımı okundu (tür, maxC
 docx.form-fill.definition-loaded#other	{count} alanın tanımı okundu (tür, maxChars, format).
 docx.form-fill.too-long#one	{chars} karakter; sınır {max}.
 docx.form-fill.too-long#other	{chars} karakter; sınır {max}.
-docx.form-fill.not-number	Bir sayı girin (rakamlar ve ondalık nokta; virgül veya birim yok).
+docx.form-fill.not-number	Bir sayı girin (rakamlar ve ondalık ayırıcı; binlik ayırıcı veya birim yok).
 docx.form-fill.export-refused	Yazılmadı: önce şu alanları düzeltin: {fields}
 fix.update.log-none	Henüz güncelleme günlüğü yok.
 fix.update.log-unreadable	Güncelleme günlüğü okunamadı: {reason}

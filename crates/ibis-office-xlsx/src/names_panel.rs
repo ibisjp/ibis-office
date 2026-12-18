@@ -62,21 +62,6 @@ pub(crate) struct NameDialog {
     _subscriptions: Vec<Subscription>,
 }
 
-fn plain_icon_button(id: impl Into<ElementId>, name: &'static str, tooltip: SharedString, color: u32) -> Stateful<Div> {
-    div()
-        .id(id)
-        .size(px(28.))
-        .flex_none()
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded_full()
-        .cursor_pointer()
-        .hover(|s| s.bg(crate::shell::palette::shade(0.27, 0.08)))
-        .child(icon(name, 18., rgb(color).into()))
-        .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tooltip.clone()).build(window, cx))
-}
-
 #[ibis_office_macros::editor_ext(NamesPanelExt)]
 impl BaseEditor {
     fn names_panel_state(&self) -> Option<&NamesPanel> {
@@ -109,7 +94,7 @@ impl BaseEditor {
             dialog: None,
             _search: subscription,
         });
-        self.sidebar_open = true;
+        self.promote_right_pane("names_panel");
         cx.notify();
     }
 
@@ -734,40 +719,37 @@ impl BaseEditor {
                 cx.notify();
             })
         };
+        use crate::shell::chrome::virtual_table::TableCell;
         let heading = |id: &'static str, label: &'static str, column: SortColumn| {
-            let arrow = sort.direction(column).map(|up| icon(if up { "arrow_upward" } else { "arrow_downward" }, 14., rgb(TEXT_SECONDARY).into()));
             let handler = pressed(column);
-            h_flex()
-                .id(id)
-                .h_full()
-                .max_w_full()
-                .gap_1()
-                .items_center()
-                .overflow_hidden()
-                .whitespace_nowrap()
-                .cursor_pointer()
+            let mut cell = TableCell::text(text(label))
                 .text_xs()
                 .font_weight(FontWeight::MEDIUM)
-                .text_color(rgb(TEXT_SECONDARY))
-                .child(text(label))
-                .children(arrow)
-                .on_click(cx.listener(move |e, _, w, cx| handler(e, w, cx)))
-                .into_any_element()
+                .secondary()
+                .cursor_pointer()
+                .id(id)
+                .on_click(cx.listener(move |e, _, w, cx| handler(e, w, cx)));
+            if let Some(up) = sort.direction(column) {
+                cell = cell.trailing(icon(if up { "arrow_upward" } else { "arrow_downward" }, 14., rgb(TEXT_SECONDARY).into()), 18.);
+            }
+            cell
         };
-        let kind_heading = div()
-            .id("names-sort-kind")
-            .size_full()
-            .flex()
-            .items_center()
-            .justify_center()
-            .cursor_pointer()
-            .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(text("xlsx.names.col.kind")).build(window, cx))
-            .child(icon(match sort.direction(SortColumn::Kind) { Some(true) => "arrow_upward", Some(false) => "arrow_downward", None => "sort" }, 14., rgb(TEXT_SECONDARY).into()))
-            .on_click({
-                let handler = pressed(SortColumn::Kind);
-                cx.listener(move |e, _, w, cx| handler(e, w, cx))
-            })
-            .into_any_element();
+        let kind_heading = TableCell::element(
+            div()
+                .id("names-sort-kind")
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .cursor_pointer()
+                .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(text("xlsx.names.col.kind")).build(window, cx))
+                // iconbtn-ok: sortable table column header cell
+                .child(icon(match sort.direction(SortColumn::Kind) { Some(true) => "arrow_upward", Some(false) => "arrow_downward", None => "sort" }, 14., rgb(TEXT_SECONDARY).into()))
+                .on_click({
+                    let handler = pressed(SortColumn::Kind);
+                    cx.listener(move |e, _, w, cx| handler(e, w, cx))
+                }),
+        );
         let mut columns = vec![TableColumn::fixed("kind", KIND_WIDTH), TableColumn::resizable("name", NAME_WIDTH.0, NAME_WIDTH.1, NAME_WIDTH.2)];
         let mut header = vec![kind_heading, heading("names-sort-name", "xlsx.names.col.name", SortColumn::Name)];
         if wide {
@@ -781,7 +763,7 @@ impl BaseEditor {
             header.push(heading("names-sort-scope", "xlsx.names.col.scope", SortColumn::Scope));
         }
         columns.push(TableColumn::fixed("actions", ACTIONS_WIDTH));
-        header.push(div().into_any_element());
+        header.push(TableCell::empty());
 
         // The values are worked out for the rows around the view only (all of them when the list is sorted by value).
         let mut shown = shown;
@@ -812,21 +794,28 @@ impl BaseEditor {
                         let (edit_key, delete_key, click_key) = (key.clone(), key.clone(), key.clone());
                         let full = SharedString::from(format!("={}", r.formula));
                         let scope_tag = (!wide && !r.scope.is_empty()).then(|| div().flex_none().px_1().rounded_full().bg(rgb(0xeceff1)).text_xs().text_color(rgb(TEXT_SECONDARY)).child(SharedString::from(r.scope.clone())));
-                        let mut cells: Vec<AnyElement> = vec![
-                            div()
-                                .id(("names-row-kind", i))
-                                .w_full()
-                                .flex()
-                                .justify_center()
-                                .child(kind_icon)
-                                .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(kind_tip.clone()).build(window, cx))
-                                .into_any_element(),
-                            h_flex().w_full().gap_1().items_center().pr_1().child(div().min_w_0().truncate().text_sm().child(SharedString::from(r.name.clone()))).children(scope_tag).into_any_element(),
+                        let name_cell = if let Some(tag) = scope_tag {
+                            let tag_extra = (r.scope.chars().count() as f32 * 7. + 12.).min(80.);
+                            TableCell::text(r.name.clone()).text_sm().pr(px(4.)).trailing(tag, tag_extra)
+                        } else {
+                            TableCell::text(r.name.clone()).text_sm().pr(px(4.))
+                        };
+                        let mut cells: Vec<TableCell> = vec![
+                            TableCell::element(
+                                div()
+                                    .id(("names-row-kind", i))
+                                    .w_full()
+                                    .flex()
+                                    .justify_center()
+                                    .child(kind_icon)
+                                    .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(kind_tip.clone()).build(window, cx)),
+                            ),
+                            name_cell,
                         ];
                         if wide {
-                            cells.push(div().w_full().pr_1().truncate().text_xs().text_color(rgb(TEXT_SECONDARY)).child(SharedString::from(r.value.clone())).into_any_element());
+                            cells.push(TableCell::text(r.value.clone()).text_xs().secondary().pr(px(4.)));
                         }
-                        cells.push(
+                        cells.push(TableCell::element(
                             div()
                                 .id(("names-row-ref", i))
                                 .w_full()
@@ -835,33 +824,43 @@ impl BaseEditor {
                                 .text_xs()
                                 .when(r.kind == NameKind::Lambda, |d| d.text_color(rgb(0x0b57d0)))
                                 .child(SharedString::from(r.summary.clone()))
-                                .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(full.clone()).build(window, cx))
-                                .into_any_element(),
-                        );
+                                .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(full.clone()).build(window, cx)),
+                        ));
                         if wide {
-                            cells.push(div().w_full().pr_1().truncate().text_xs().text_color(rgb(TEXT_SECONDARY)).child(if r.scope.is_empty() { text("xlsx.names.scope.book") } else { SharedString::from(r.scope.clone()) }).into_any_element());
+                            cells.push(TableCell::text(if r.scope.is_empty() { text("xlsx.names.scope.book") } else { SharedString::from(r.scope.clone()) }).text_xs().secondary().pr(px(4.)));
                         }
                         let (edit_editor, delete_editor, click_editor) = (editor.clone(), editor.clone(), editor.clone());
-                        cells.push(
+                        cells.push(TableCell::element(
                             h_flex()
-                                .child(plain_icon_button(("names-edit", i), "edit", format("xlsx.names.action.edit-row", &[("name", &r.name)]).into(), 0x1f1f1f).on_click(move |_, w, cx| {
-                                    let key = edit_key.clone();
-                                    let _ = edit_editor.update(cx, |e, cx| e.names_open_dialog(Some(key), w, cx));
-                                    cx.stop_propagation();
-                                }))
-                                .child(plain_icon_button(("names-delete", i), "delete", format("xlsx.names.action.delete-row", &[("name", &r.name)]).into(), 0x1f1f1f).on_click(move |_, w, cx| {
-                                    let key = delete_key.clone();
-                                    let _ = delete_editor.update(cx, |e, cx| e.names_delete_row(key, w, cx));
-                                    cx.stop_propagation();
-                                }))
-                                .into_any_element(),
-                        );
+                                .child(
+                                    crate::shell::chrome::icon_button(("names-edit", i), "edit")
+                                        .tooltip(format("xlsx.names.action.edit-row", &[("name", &r.name)]))
+                                        .probe(format!("names-edit-{i}"))
+                                        .stop_propagation()
+                                        .on_click(move |_, w, cx| {
+                                            let key = edit_key.clone();
+                                            let _ = edit_editor.update(cx, |e, cx| e.names_open_dialog(Some(key), w, cx));
+                                        }),
+                                )
+                                .child(
+                                    crate::shell::chrome::icon_button(("names-delete", i), "delete")
+                                        .tooltip(format("xlsx.names.action.delete-row", &[("name", &r.name)]))
+                                        .probe(format!("names-delete-{i}"))
+                                        .stop_propagation()
+                                        .on_click(move |_, w, cx| {
+                                            let key = delete_key.clone();
+                                            let _ = delete_editor.update(cx, |e, cx| e.names_delete_row(key, w, cx));
+                                        }),
+                                ),
+                        ));
                         let on_click: Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)> = Rc::new(move |ev, w, cx| {
                             let key = click_key.clone();
                             let clicks = ev.click_count();
                             let _ = click_editor.update(cx, |e, cx| e.names_row_clicked(key, clicks, w, cx));
                         });
-                        TableRow { cells, selected: is_selected, on_click: Some(on_click), ..TableRow::default() }
+                        let mut row = TableRow::new(cells).selected(is_selected);
+                        row.on_click = Some(on_click);
+                        row
                     })
                     .collect()
             }

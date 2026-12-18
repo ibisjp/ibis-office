@@ -12,11 +12,13 @@ pub mod cluster;
 pub use depth::MAX_PARSE_DEPTH;
 pub mod analysis;
 pub mod diagram;
+pub mod document_types;
 pub mod grid_size;
 pub mod sheet_limits;
 pub mod app_temp;
 pub mod cmyk;
 pub mod variant_clusters;
+pub mod geo;
 pub mod word_count;
 pub mod ibis_text;
 pub mod animation;
@@ -49,6 +51,7 @@ pub mod merge;
 pub mod marp;
 pub mod model;
 pub mod number_text;
+pub mod paragraph_number;
 pub mod pivot;
 pub mod query;
 pub mod shape_arrange;
@@ -56,6 +59,7 @@ pub mod shape_group;
 pub mod shape_geometry;
 pub mod shape_merge;
 pub mod sheet;
+pub mod sheet_anchor;
 pub mod sheet_calc;
 pub mod sheet_command;
 pub mod sheet_ops;
@@ -71,7 +75,9 @@ pub mod text;
 pub mod typeset;
 
 pub use chart::{ExFormat, ExLabels, View3D, 
-    Axis, AxisCrosses, AxisKind, AxisSourceKind, BoxStats, Chart, ChartDataTable, ChartEx, TreeNode, ChartGroup, ChartText, ChartTitle, ChartType, DataLabels, DispBlanksAs, FractionRect, Grouping,
+    Axis, AxisCrosses, AxisKind, AxisSourceKind, BoxStats, Chart, ChartDataTable, ChartEx, ChartFontSource, TreeNode, ChartGroup, ChartText, ChartTitle, ChartType, DataLabels, DispBlanksAs, FractionRect, Grouping,
+    LayoutMode, LayoutTarget, ManualPlotLayout,
+    MapColorScale, MapColorStopKind, MapLabelLayout, MapProjection, MapViewedRegion, RegionMapChart, RegionMapEntry,
     LabelPiece, LabelPosition, Legend, LegendPosition, Marker, MarkerSource, MarkerSourceSymbol, MarkerSymbol, Number, OfPieKind, OfPieSettings, OfPieSplit, PointLabel, RadarStyle, Series, SeriesCells, ChartExOptions, ChartExSource, ExCells, ExSourceRef, BinBy, Side, TimeScale, TimeUnit,
     Trendline, TrendlineType,
     ErrorBarDirection, ErrorBarType, ErrorBarValueType, ErrorBars,
@@ -86,12 +92,12 @@ pub use drawing::{
     Alpha, Bevel, BevelPreset, BlipFill, Color, EndSize, Fill, Geometry, GradientPath, GradientStop, LineAlignment, LineCap, LineCompound, LineDash, LineEnd, LineJoin, Reflection, Rgb, Shadow, Stroke, TileAlign, TileFlip, pattern_tile, spreadsheet_pattern_of_preset, spreadsheet_pattern_tile,
 };
 pub use flow::{
-    OPTIONAL_HYPHEN,
+    OPTIONAL_HYPHEN, table_text_inset, is_complex_script, is_right_to_left_script,
     SubdocumentInfo,
-    ControlInfo, FontTableEntry, ControlLock, TextEffects, TextShadow, ArtBorder, Block, BorderStyle, CellAnchor, CellDirection, Combine, CustomProperty, CustomPropertyValue, DocProperties, DocumentInteractionMode, DocumentProtection, DocumentViewMode, DropCap, DropCapLocation, EmphasisMark, RubyAlign, RubyFonts, ruby_drawn_raise, new_ruby_defaults, ruby_offset, ruby_raise_for_offset, TableAlign, TableAnchor, TableCondition, TableFloat, TableLook, TextFrame, FrameWrap, FrameHeightRule, TableRegion, TableStyleRef, FlowAlign, FlowBorder, FlowCell, FlowDocument, FlowParagraph, FlowRow, FlowRowLine, FlowRun, FlowRunKind, FlowRunStyle, PictureLook,
-    FormFieldData, FormFieldKind,
-    AbstractList, AutoFit, DocGridType, DrawingGrid, FlowStyle, FlowStyles, FlowTable, Link, PreferredWidth, LineHeight, ListInstance, ListLevel, ListRef, ListSuffix, LineNumbers, LineNumberRestart, MultiplePages, Numbering, PageColumns, PageSetup, PageVAlign, NoteSettings, NoteFormat, NoteRestart, NotePosition, ParaFormat, ParagraphSpacingPreset, StyleSetPreset, Watermark, GenkoPaper, GenkoPart, GenkoStyle,
-    Comment, Note, PartKind, PageRevision, ParaRevision, Revision, RevisionKind, TableRevision, RowHeight, RunFormat, SectionBreak, SectionSetup, ShadingPattern, StyleKind, TabAlign, TabChange, TabLeader, TabStop, UnderlineStyle, VerticalMerge, VerticalPosition, FlowThemeColor, NoteSeparator, format_list_number, format_page_number, list_labels, chapter_numbers,
+    ControlInfo, FontTableEntry, ControlLock, TextEffects, TextShadow, ArtBorder, Block, BorderStyle, BreakClear, CellAnchor, CellDirection, Combine, CustomProperty, CustomPropertyValue, DocProperties, DocumentInteractionMode, DocumentProtection, DocumentViewMode, DropCap, DropCapLocation, EmphasisMark, RubyAlign, RubyFonts, ruby_drawn_raise, new_ruby_defaults, ruby_offset, ruby_raise_for_offset, TableAlign, TableAnchor, TableCondition, TableFloat, TableLook, TableOverlap, TextFrame, TextFramePatch, FrameWrap, FrameHeightRule, TableRegion, TableStyleRef, FlowAlign, FlowBorder, FlowCell, FlowDocument, FlowParagraph, FlowRow, FlowRowLine, FlowRun, FlowRunKind, FlowRunStyle, PictureLook,
+    FormFieldData, FormFieldKind, MathOle,
+    AbstractList, AutoFit, DocGridType, DrawingGrid, FlowStyle, FlowStyles, FlowTable, HtmlTableCellOrigin, HtmlTableOrigin, Link, PreferredWidth, LineHeight, ListInstance, ListLevel, ListRef, ListSuffix, LineNumbers, LineNumberRestart, MultiplePages, Numbering, PageColumns, PageSetup, PageVAlign, NoteSettings, NoteFormat, NoteRestart, NotePosition, ParaFormat, ParagraphSpacingPreset, StyleSetPreset, Watermark, GenkoPaper, GenkoPart, GenkoStyle,
+    Comment, Note, PartKind, PageRevision, ParaRevision, Revision, RevisionKind, TableRevision, RowHeight, RunFormat, SectionBreak, SectionSetup, ShadingPattern, StyleKind, TabAlign, TabChange, TabLeader, TabStop, UnderlineStyle, VerticalMerge, VerticalPosition, FlowThemeColor, NoteSeparator, NoteSeparatorBlocks, HTML_AUTO_SPACING_EMU, format_list_number, format_page_number, is_hidden_paragraph, list_labels, list_labels_with_hidden, list_labels_with_hidden_fast, chapter_numbers,
     Ligatures, NumberForm, NumberSpacing,
     ThemeFontLang,
     DEFAULT_PICTURE_CONTROL_PLACEHOLDER_PNG, DEFAULT_PICTURE_CONTROL_WIDTH_EMU, DEFAULT_PICTURE_CONTROL_HEIGHT_EMU,
@@ -109,23 +115,24 @@ pub use cmyk::{Cmyk, CmykConverter, CmykMode, OpenCmykConverter};
 pub use animation_preset::{AnimBehavior, BehaviorKind};
 pub use animation::{Animation, AnimationAfterEffect, AnimationClass, AnimationLook, AnimationRepeat, AnimationSide, AnimationStart, AnimationTrigger, ChartAnimationElement, ChartBuildStep, DiagramAnimationElement, DiagramBuildStep, MediaCommand, TextUnit, UnitGap};
 pub use ibis_text::{IbisShapeExt, ObjectWrap, ObjectWrapKind, TextChain};
-pub use model::{PdfProtection, ZoomObject, ZoomTarget, 
+pub use model::{ImportNotice, PdfProtection, ZoomObject, ZoomTarget, 
     Glue, SlideGuide,
-    AltText, ArtisticEffect, AutoShape, BlipEffects, Clip, PictureTile, ClipOptions, Crop, CustomShow, EmbeddedFont, FloatingAnchor, Layout, LayoutId, LayoutPlaceholder, LayoutScale, Master, MasterId, NotesDate, NotesMarks, NotesPaneOpening, NotesPaneSave, SlideListView, MediaBookmark, MediaCaptionTrack, MediaStart, MediaVolume, PlaceholderRef, SlidePlaceholder, Media, MediaFormat, MediaId, Picture, PictureWrapType, Placeholder, Presentation, Shape, TypefaceTraits,
+    AltText, ArtisticEffect, AutoShape, BlipEffects, Clip, PictureTile, ClipOptions, Crop, CustomShow, EmbeddedFont, FloatingAnchor, Layout, LayoutId, LayoutPlaceholder, LayoutScale, Master, MasterId, NotesDate, NotesMarks, NotesPaneOpening, NotesPaneSave, SlideListView, MediaBookmark, MediaCaptionTrack, MediaStart, MediaVolume, PlaceholderPrompt, PlaceholderRef, SlidePlaceholder, Media, MediaFormat, MediaId, Picture, PictureWrapType, Placeholder, Presentation, Shape, TypefaceTraits,
     WrapPoint, WrapPolygon,
     Section, ShapeGroup, GroupMember, ShapeId, ShapeKind, ShowProperties, ShowSlideRange, ShowType, Slide, SlideId, Tilt, CameraPreset, Transition, TransitionSound,
     ModifyVerifier, ObjectDefaults, ObjectPlacement, ShapeDefault, ViewGrid,
-    PhotoAlbum, PhotoAlbumFrame, PhotoAlbumLayout,
+    PhotoAlbum, PhotoAlbumFrame, PhotoAlbumLayout, ExternalResourceRef,
 };
 pub use form_control::{ControlHit, ControlKind, FormControl};
 pub use shape_geometry::{FormulaGeometry, GeometryDef, GeometryPath, Guide, Outline, PathFill, PathOp, Subpath};
 pub use sheet::{
-    cell_name, CellImage, ExternalBook, ExternalSheet, CalculationCompatibilityVersion, CalcMode, Border, BorderLine, CellUnderline, CellAlign, CellError, CellGradient, sorted_stops, CellKind, CellRange, CellStyle, CellValue, CellVerticalAlign, CustomCellStyle, DefinedName, Sheet,
+    cell_name, CellImage, ExternalBook, ExternalSheet, CalculationCompatibilityVersion, CalcMode, Border, BorderLine, CellUnderline, CellAlign, CellError, CellGradient, sorted_stops, CellKind, CellRange, CellStyle, CellValue, CellVerticalAlign, CustomCellStyle, DefinedName, ReadingOrder, Sheet,
     SheetCell, CellRun, DataTable, ConsolidateFunction, DataConsolidate, SubtotalParams, ScenarioInputCell, SheetScenario, SheetScenarios, SheetComment, NoteRect, ThemeColor, Unsaved, DefaultRowRule, SheetHeaderFooter, SheetPrint, MarginProblem, SheetProtection, ProtectedRange, WorkbookProtection, PasswordHash, ProtectionAllowed, SheetState, Workbook, WorkbookSheet, SheetFloat, ConditionalFormat, CfRule, CfKind, CfValue, CfStyle, CfIcon, DataBarAxisPosition, DataBarDirection, Validation, Hyperlink, AutoFilter, ColumnFilter, DateGroup, SheetTable, TableStyleInfo, TableTotal, ThreadPost, ThreadedComment, Sparkline, SparklineAxis, SparklineEmpty, SparklineGroup, SparklineKind,
     CustomWorkbookView, CustomSheetView, SheetViewPosition,
     PhoneticType, PhoneticAlignment, PhoneticProperties, PhoneticPart, PhoneticDetail, PhoneticInfo,
 };
 pub use pivot::{DateGroupBy, PivotAliases, item_key as pivot_item_key, PivotAxis, PivotDataField, PivotDetails, PivotField, PivotFieldGrouping, PivotFilter, PivotItem, PivotLine, PivotPageField, PivotSort, PivotSource, PivotStyleInfo, PivotTable, chart_from_pivot, update_chart_from_pivot};
+pub use sheet_anchor::{CellAnchorPoint, SheetAnchor};
 pub use sheet_calc::{BookView, ensure_calc_index, warmup_calc_index_ahead};
 pub use table::{CellBorders, Table, TableCell, TableRow, TableStyleOptions};
 pub use text::{east_asian_language, EastAsianLang, tate_chu_yoko_fit_scale, KernMin, TateChuYoko, TATE_CHU_YOKO_FIT_WIDTH_EM, NumberScheme, AutoNumber, 
@@ -145,3 +152,29 @@ pub const MAX_TABLE_NESTING: usize = 64;
 /// The deepest nest of wrappers inside a paragraph (tracked changes, smart tags, links, content controls ...) whose contents are read (GitHub issue #351). The reader of a paragraph calls itself for
 /// each level with a frame of about 8 KiB (measured: 244 levels overflowed a 2 MiB stack); 32 levels take 256 KiB, and Word's own documents nest 4 at most (a change in a link in a smart tag).
 pub const MAX_INLINE_NESTING: usize = 32;
+
+/// The most paragraphs allowed across a flow document (body, table cells, headers/footers, footnotes/endnotes, comments, text boxes; K0192 / E2, E3, E5, E6).
+pub const MAX_FLOW_PARAGRAPHS: usize = 200_000;
+
+/// The most runs allowed inside a single flow paragraph (K0192 / S9).
+pub const MAX_RUNS_PER_PARAGRAPH: usize = 100_000;
+
+/// The most rows allowed in a single flow table (K0192 / S7).
+pub const MAX_TABLE_ROWS: usize = 20_000;
+
+/// The most table cells allowed across a flow document (K0192 / S7).
+pub const MAX_TABLE_CELLS: usize = 200_000;
+/// The most grid columns a cell can span, or a row skip, as read (Word makes tables of 63 columns at most; a file can say any number).
+pub const MAX_TABLE_COLUMNS: u32 = 1024;
+
+/// The most sections allowed in a flow document (K0192 / S8).
+pub const MAX_SECTIONS: usize = 1_000;
+
+/// Word's minimum legal page side: 0.1 inch = 144 twips = 91,440 EMU (K0192 / S5).
+pub const MIN_PAGE_SIDE_EMU: i64 = 144 * 635;
+
+/// Word's maximum legal page side: 22 inches = 31,680 twips = 20,116,800 EMU (K0192 / S4).
+pub const MAX_PAGE_SIDE_EMU: i64 = 31_680 * 635;
+
+/// Minimum usable body width/height preserved when clamping excessive page margins: 36 pt (K0192 / S4, S5).
+pub const MIN_BODY_SPAN_EMU: i64 = 36 * EMU_PER_POINT;

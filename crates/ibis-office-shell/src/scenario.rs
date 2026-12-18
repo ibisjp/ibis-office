@@ -104,6 +104,10 @@ pub mod k0206_send_limit_scenarios;
 pub mod k0207_ai_panel_look_scenarios;
 #[path = "tests/k0212_host_folder.rs"]
 pub mod k0212_host_folder_scenarios;
+#[path = "tests/k0248_tool_limit.rs"]
+pub mod k0248_tool_limit_scenarios;
+#[path = "tests/k0249_ai_panel_hide_and_plus.rs"]
+pub mod k0249_ai_panel_hide_and_plus_scenarios;
 #[path = "tests/toolbar_overflow.rs"]
 pub mod toolbar_overflow_scenarios;
 #[path = "tests/start_menu.rs"]
@@ -160,6 +164,13 @@ pub fn dump_menu_ids(file: &str, ids: &[String]) {
 /// (`!pptx::gradient`), printing each result as libtest does. The exit
 /// status: 0 when all pass.
 pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn() -> Vec<(&'static str, fn())>) -> i32 {
+    crate::external::begin_test_run();
+    // An export starts the app again with `--export` and the file. The runner, started so by mistake, would take what follows for parts of scenarios' names, and those scenarios export again: a copy of
+    // it under another name grew to 40 processes and 25 GB (2026-12-16).
+    if args.iter().any(|a| a == "--export") {
+        eprintln!("scenarios: --export is for the ibisOffice program, this is the scenario runner: nothing was run");
+        return 2;
+    }
     crate::native_shape_clipboard::simulate(None);
     crate::native_shape_clipboard::simulate_html(None);
     if args.iter().any(|arg|matches!(arg.as_str(),"--help"|"-h")) {
@@ -197,15 +208,9 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
         println!("scenario {name} ... ignored");
     }
     let mut failed = Vec::new();
-    // The settings are the scenarios' own and are kept between runs (target/scenario-user-data/settings.txt): a run starts from none, or
-    // what an earlier run (or the app run by hand against this folder) left there changes what the scenarios draw (K0020: a formula-bar font
-    // left in it drew the bar's text bold and the pixel test of the thick line failed in one worktree and not in another).
-    if std::env::var_os("IBIS_SETTINGS_DIR").is_none()
-        && std::env::var_os("IBIS_DATA_DIR").is_none()
-        && let Some(base) = crate::app_data::base()
-    {
-        let _ = std::fs::remove_file(base.join("settings.txt"));
-    }
+    // The settings and the rest of the user's data are in a folder of this process, empty at its start (`scenario_folder`): what an earlier run left there changed what the scenarios draw (K0020: a
+    // formula-bar font left in it drew the bar's text bold and the pixel test of the thick line failed in one worktree and not in another), and so did another run at the same time.
+    crate::app_data::share_scenario_folder();
     // The test files must come out as they went in (a scenario works on
     // copies of them, `Scenario::open`). One scenario's after is the next
     // one's before (listing them takes 0.1 s, twice per scenario was a
@@ -217,6 +222,13 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
         // No HTML table from an earlier scenario's copy (and none from the real clipboard).
         crate::native_shape_clipboard::simulate_html(None);
         CURRENT.with(|c| *c.borrow_mut() = name.to_string());
+        crate::app_data::share_scenario_folder();
+        // Blinking, unless the whole run is made with the caret always drawn or never (the scenarios whose result the two change take a picture in the middle of a blink).
+        crate::caret::hold(match std::env::var("IBIS_SCENARIO_CARET").as_deref() {
+            Ok("shown") => Some(true),
+            Ok("hidden") => Some(false),
+            _ => None,
+        });
         // What one scenario sets (typing corrections, the user's name, the backup copy) is not the next one's start.
         // The scenarios' machine has a touch screen (the narrow window's bars at the bottom, as they were); one that asks for a machine with a mouse alone says so (K0131, 2026-12-01).
         ibis_office_base::touch_mode::set_device_touch_override(Some(true));
@@ -233,7 +245,13 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
         // app's own (off), and the cache is read again. (Here, before the scenario's function, not where a `Scenario` is made: a scenario puts the setting as it wants it and then opens its sheet.)
         crate::settings::remove(crate::settings_dialog::LIMITED_GRID_KEY);
         crate::settings_dialog::note_limited_grid_changed();
+        crate::settings_dialog::reset_last_category_for_test();
         ibis_office_base::touch_mode::reset_for_test();
+        // A panel a scenario forces on every window (a scenario that failed before it took the panel away left its modal dialog over the next ones: 11 of the 13 failures of `chunk_aj`, the
+        // whole run of 2026-12-15, were scenarios after `edit20261028_segment_motion`).
+        crate::chrome::FORCED_SIDEBAR.with(|slot| slot.set(None));
+        // The appearance a scenario fixed by hand (`palette::force`): `k0269_t17` ended with the light one fixed, and the dark window of `issue380_t18_t19` was light (2026-12-16).
+        crate::palette::set_host_theme(None);
         // What a scenario draws (the picture caches of the main thread, the limit, the downscale switch) is not the next one's start.
         ibis_office_render::forget_pictures_for_test();
         let started = crate::clock::Instant::now();
@@ -323,6 +341,7 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
     for name in &failed {
         println!("    {name}");
     }
+    crate::app_data::end_scenario_folder();
     if failed.is_empty() { 0 } else { 1 }
 }
 
@@ -392,6 +411,50 @@ fn changed_files(before: &std::collections::BTreeMap<String, (u64, u128)>, after
 /// The repository's root (for the test files' paths).
 pub fn repo_root() -> PathBuf {
     crate::plain_path::canonical(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")).expect("the repository")
+}
+
+/// Whether the file `path` is `bytes` already.
+fn has_bytes(path: &Path, bytes: &[u8]) -> bool {
+    std::fs::metadata(path).is_ok_and(|data| data.len() == bytes.len() as u64) && std::fs::read(path).is_ok_and(|now| now == bytes)
+}
+
+/// Make `path` (in `target/scenario-input`) with `bytes` in it, for a scenario to open, and its folder. A file that has them already is left as it is: another program (a virus checker, the search's index)
+/// may still be reading the one written a moment ago, and Windows then lets no one write it (os error 32). Any other file is written, and what goes wrong is the caller's to end at.
+pub fn write_input(path: impl AsRef<Path>, bytes: impl AsRef<[u8]>) -> std::io::Result<()> {
+    let (path, bytes) = (path.as_ref(), bytes.as_ref());
+    if has_bytes(path, bytes) {
+        return Ok(());
+    }
+    if let Some(folder) = path.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
+    std::fs::write(path, bytes)
+}
+
+/// The processor time this process has used, all its threads together, in seconds: the difference of two says how much work was done between them, where the time that passed also has the
+/// waits for other programs (builds on the same PC). None where it cannot be had. (Windows counts it in steps of 1/64 s.)
+pub fn processor_seconds() -> Option<f32> {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn GetCurrentProcess() -> isize;
+            fn GetProcessTimes(process: isize, created: *mut u64, ended: *mut u64, kernel: *mut u64, user: *mut u64) -> i32;
+        }
+        let (mut created, mut ended, mut kernel, mut user) = (0u64, 0u64, 0u64, 0u64);
+        // SAFETY: the process's own handle, and four places of a FILETIME's size (two u32, low first: a little-endian u64).
+        let ok = unsafe { GetProcessTimes(GetCurrentProcess(), &mut created, &mut ended, &mut kernel, &mut user) };
+        (ok != 0).then(|| ((kernel + user) as f64 / 1e7) as f32)
+    }
+    #[cfg(unix)]
+    {
+        unsafe extern "C" {
+            fn clock() -> std::ffi::c_long;
+        }
+        // SAFETY: C's `clock` takes nothing; POSIX counts a million to a second.
+        let count = unsafe { clock() };
+        (count >= 0).then(|| (count as f64 / 1e6) as f32)
+    }
 }
 
 /// A test file of the company's own (`test/editing/...`, from the repository's root): the path, or the scenario ends as skipped when this tree does not have it (GitHub issue #348).
@@ -481,6 +544,36 @@ impl Drop for Scenario {
 }
 
 impl Scenario {
+    /// Returns whether a `prompt_for_paths` ("Open") dialog is currently awaiting a response (K0189).
+    pub fn did_prompt_for_paths(&self) -> bool {
+        self.cx.did_prompt_for_paths()
+    }
+
+    /// Answers the pending `prompt_for_paths` dialog while exposing the exact `PathPromptOptions` passed to the platform (K0189).
+    pub fn respond_path_prompt(&mut self, responder: impl FnOnce(&PathPromptOptions) -> Option<Vec<PathBuf>>) {
+        self.cx.simulate_path_prompt_response(responder);
+        self.settle();
+    }
+
+    /// Cancels the pending `prompt_for_paths` dialog and returns a clone of the `PathPromptOptions` it received (K0189).
+    pub fn take_path_prompt_options(&mut self) -> Option<PathPromptOptions> {
+        if !self.cx.did_prompt_for_paths() {
+            return None;
+        }
+        let mut captured = None;
+        self.cx.simulate_path_prompt_response(|options| {
+            captured = Some(options.clone());
+            None
+        });
+        self.settle();
+        captured
+    }
+
+    /// Runs a closure with `&mut App` on the scenario's headless context (e.g. windowless `app::open_file_dialog`).
+    pub fn update_app<R>(&mut self, f: impl FnOnce(&mut App) -> R) -> R {
+        self.cx.update(f)
+    }
+
     /// The East Asian typefaces this PC has, of the candidates of its OS (the one place the tests that need "two East Asian typefaces" ask; GitHub issue #387).
     /// Windows: the Chinese, Korean and Japanese ones Office installs; macOS: Hiragino, PingFang, Apple SD Gothic Neo; Linux: Noto CJK. A candidate counts when it is installed
     /// and its font says it is East Asian (code pages), so a picked one goes to both slots.
@@ -535,7 +628,7 @@ impl Scenario {
         let full = s.dir().join(original.file_name().expect("a file name"));
         // A file saved into this scenario's own folder (`save_as`) and reopened is already the copy: copying a file onto itself fails on Windows
         // (sharing violation) and could truncate it elsewhere.
-        if std::fs::canonicalize(&original).ok() != std::fs::canonicalize(&full).ok() {
+        if std::fs::canonicalize(&original).ok() != std::fs::canonicalize(&full).ok() && !std::fs::read(&original).is_ok_and(|bytes| has_bytes(&full, &bytes)) {
             std::fs::copy(&original, &full).unwrap_or_else(|e| panic!("{path}: {e}"));
         }
         // As a window opens a file (`open_path`): a workbook a sheet at a time (#418), whose rest `open` reads to its end.
@@ -545,24 +638,35 @@ impl Scenario {
         // not used here, so that the scenarios do not depend on how the test files were last zoomed; it has a scenario of its own.
         loaded.presentation.view_zoom = None;
         let name: SharedString = full.file_name().unwrap().to_string_lossy().into_owned().into();
-        let is_tmpl = full.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::is_template);
-        let is_old_presentation = full.extension().and_then(|e| e.to_str()).is_some_and(|x| ["ppt", "pps", "pot", "odp", "otp"].iter().any(|o| x.eq_ignore_ascii_case(o)));
+        let mut facts = ibis_formats::save_format::SaveFacts::of(&loaded.presentation, Some(&name));
+        if loaded.xml_view {
+            facts.law = false;
+        }
+        let policy = ibis_formats::save_format::open_policy(facts, &name);
         s.update(|e, window, cx| {
-            if is_tmpl {
-                let tmpl_name = crate::file_actions::new_file_name(ibis_formats::Kind::of(&loaded.presentation));
+            if let Some((format, bytes)) = loaded.foreign_original {
+                e.load_foreign(format, loaded.presentation, name, bytes, loaded.jtd_gallery, window, cx);
+                e.set_file_path(Some(full.clone()));
+                e.refresh_window_title(window);
+            } else if policy == ibis_formats::save_format::OpenPolicy::NewFromTemplate {
+                let tmpl_name = crate::file_actions::new_file_name(facts.kind);
                 e.load(loaded.presentation, tmpl_name, window, cx);
                 e.set_loaded_source(loaded.source);
                 e.path = None;
-            } else if is_old_presentation {
-                // An old presentation is read as a new .pptx: saving asks where.
-                let stem = full.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                e.load(loaded.presentation, format!("{stem}.pptx").into(), window, cx);
+                e.document.set_file(None);
+            } else if matches!(policy, ibis_formats::save_format::OpenPolicy::AskSaveAs(_)) {
+                e.load(loaded.presentation, name, window, cx);
                 e.set_loaded_source(loaded.source);
                 e.path = None;
+                e.document.set_file(None);
+                e.origin_folder = full.parent().map(std::path::Path::to_path_buf);
+                e.xml_view = loaded.xml_view;
+                e.refresh_window_title(window);
             } else {
                 e.load(loaded.presentation, name, window, cx);
                 e.set_loaded_source(loaded.source);
                 e.set_file_path(Some(full.clone()));
+                e.refresh_window_title(window);
             }
             e.set_book_rest(rest, window);
             if full.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::is_slideshow) {
@@ -578,7 +682,15 @@ impl Scenario {
     pub fn new_document(kind: ibis_formats::Kind) -> Self {
         let mut s = Self::start();
         s.update(|e, window, cx| e.load(ibis_formats::blank(kind), "Untitled".into(), window, cx));
-        s.settle();
+        s
+    }
+
+    /// A window with a new, empty document of `kind` at `(width, height)`, settled once after sizing.
+    #[allow(dead_code)]
+    pub fn new_document_sized(kind: ibis_formats::Kind, width: f32, height: f32) -> Self {
+        let mut s = Self::start_sized(width);
+        s.size_without_settle(width, height);
+        s.update(|e, window, cx| e.load(ibis_formats::blank(kind), "Untitled".into(), window, cx));
         s
     }
 
@@ -652,9 +764,9 @@ impl Scenario {
         // One text system for all the scenarios of the process: a new one for each (its fonts and glyph caches)
         // stayed in memory after the scenario, about 55 MB each, 5 GB in 90 scenarios.
         thread_local! {
-            // The platform is kept as long as its text system (on Windows it is the full one: the headless one has no DirectWrite).
+            // The platform is kept as long as its text system (headless: DirectWrite on Windows without upfront Direct3D/GUI setup, K0114).
             static TEXT_SYSTEM: (std::rc::Rc<dyn gpui_kit::Platform>, Arc<dyn gpui_kit::PlatformTextSystem>) = {
-                let platform = gpui_kit::platform::current_platform(cfg!(not(windows)));
+                let platform = gpui_kit::platform::current_platform(true);
                 let text_system: Arc<dyn gpui_kit::PlatformTextSystem> = Arc::new(drawn_text::Logging { inner: platform.text_system() });
                 (platform, text_system)
             };
@@ -861,6 +973,32 @@ impl Scenario {
         self.settle();
     }
 
+    /// #450: each CMYK JPEG of the document (at least `least` of them) is decoded by the preloader, with the colours `cmyk_jpeg` gives; none is left to GPUI, which makes plain colours of
+    /// the inks. `what`: how the picture got in.
+    #[allow(dead_code)] // For the formats' scenarios.
+    pub fn check_cmyk_pictures(&mut self, least: usize, what: &str) {
+        use ibis_office_render::cmyk_jpeg;
+        let found: Vec<(ibis_doc_model::MediaId, std::sync::Arc<[u8]>)> = self.with(|e, _| e.presentation().media.iter().filter(|m| cmyk_jpeg::is_cmyk(&m.data)).map(|m| (m.id, m.data.clone())).collect());
+        assert!(found.len() >= least, "{what}: {} CMYK pictures in the document, not {least}", found.len());
+        for (id, data) in found {
+            let pixels = cmyk_jpeg::jpeg_pixels(&data).expect("the picture").to_rgba8();
+            let n = u64::from(pixels.width()) * u64::from(pixels.height());
+            let sum = pixels.pixels().fold([0u64; 3], |s, p| [0, 1, 2].map(|i| s[i] + u64::from(p[i])));
+            let want = sum.map(|s| (s / n) as u8);
+            let started = ibis_office_base::clock::Instant::now();
+            let got = loop {
+                self.settle();
+                if let Some(c) = self.with(|e, _| e.resources.mean_color(id)) {
+                    break c;
+                }
+                assert!(started.elapsed().as_secs() < 20, "{what}: the preloader does not decode the picture {id:?}");
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            };
+            let got = [got.r(), got.g(), got.b()];
+            assert!(got.iter().zip(want).all(|(a, b)| a.abs_diff(b) <= 6), "{what}: the mean colour is {got:?}, the converter gives {want:?}");
+        }
+    }
+
     /// Run `f` on the editor, with its window and context, and nothing more (no frames are drawn: for the measurements that time what the frames after it do).
     #[allow(dead_code)] // For the benchmarks.
     pub fn update_without_settling<R>(&mut self, f: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) -> R) -> R {
@@ -870,16 +1008,28 @@ impl Scenario {
 
     /// Run `f` on the editor, with its window and context, then settle.
     pub fn update<R>(&mut self, f: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) -> R) -> R {
-        let editor = self.editor.clone();
-        let r = self.cx.update_window(self.window.into(), |_, window, app| editor.update(app, |e, cx| f(e, window, cx))).expect("the window");
+        let r = self.update_without_settle(f);
         self.settle();
         r
+    }
+
+    /// Run `f` on the editor without settling (for callers that immediately run their own draw or convergence loop).
+    pub fn update_without_settle<R>(&mut self, f: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) -> R) -> R {
+        let editor = self.editor.clone();
+        self.cx.update_window(self.window.into(), |_, window, app| editor.update(app, |e, cx| f(e, window, cx))).expect("the window")
     }
 
     /// Read the editor (its model: `e.presentation()`, its state).
     pub fn with<R>(&mut self, f: impl FnOnce(&BaseEditor, &App) -> R) -> R {
         let editor = self.editor.clone();
         self.cx.update(|app| f(editor.read(app), app))
+    }
+
+    /// Read the editor along with its weak entity handle (no settling).
+    pub fn with_weak<R>(&mut self, f: impl FnOnce(&BaseEditor, gpui::WeakEntity<BaseEditor>) -> R) -> R {
+        let editor = self.editor.clone();
+        let weak = editor.downgrade();
+        self.cx.update(|app| f(editor.read(app), weak))
     }
 
     /// Query the window's registered input handler outside `BaseEditor`'s entity lease (matching iOS / Android platform calls).
@@ -951,6 +1101,12 @@ impl Scenario {
 
     /// Resize the window's content.
     pub fn size(&mut self, width: f32, height: f32) {
+        self.size_without_settle(width, height);
+        self.settle();
+    }
+
+    /// Resize the window's content without settling (for callers that immediately run their own draw or convergence loop).
+    pub fn size_without_settle(&mut self, width: f32, height: f32) {
         let scale = self.scale;
         self.cx
             .update_window(self.window.into(), |_, window, app| {
@@ -961,7 +1117,6 @@ impl Scenario {
                 }
             })
             .ok();
-        self.settle();
     }
 
     pub fn dispatch(&mut self, events: Vec<PlatformInput>) {
@@ -1295,16 +1450,45 @@ impl Scenario {
 
     /// A key, as GPUI writes it: `"cmd-b"`, `"enter"`, `"shift-tab"`.
     pub fn key(&mut self, keystroke: &str) {
+        self.key_without_settle(keystroke);
+        self.settle();
+    }
+
+    /// Dispatch a keystroke without settling (for callers that follow with `draw_once`).
+    pub fn key_without_settle(&mut self, keystroke: &str) {
         let keystroke = platform_keystroke(keystroke);
         let keystroke = Keystroke::parse(&keystroke).unwrap_or_else(|e| panic!("{keystroke}: {e:?}"));
         self.cx.update_window(self.window.into(), |_, window, app| window.dispatch_keystroke(keystroke, app)).ok();
-        self.settle();
     }
 
     /// A key press with every field of the keystroke given (`key_char` as the OS delivers it: Windows gives `Some("f")` for Alt+F),
     /// as `key` cannot say it.
     pub fn key_stroke(&mut self, keystroke: Keystroke) {
         self.cx.update_window(self.window.into(), |_, window, app| window.dispatch_keystroke(keystroke, app)).ok();
+        self.settle();
+    }
+
+    /// A key press as the system gives it, `prefer_character_input` too (#455: Windows, AltGr with a key that types a character); true when something in the window took it.
+    /// No character is typed (`key_stroke` types it after this says false).
+    pub fn key_down(&mut self, event: KeyDownEvent) -> bool {
+        let taken = self.cx.update_window(self.window.into(), |_, window, app| !window.dispatch_event(PlatformInput::KeyDown(event), app).propagate).expect("the window is open");
+        self.settle();
+        taken
+    }
+
+    /// K0168: dispatches `PlatformInput::KeyDown` through `intercept_keystrokes` without `dispatch_keystroke`'s
+    /// synthetic `replace_text_in_range` fallback (matching macOS before `NSTextInputContext::handleEvent:`).
+    pub fn dispatch_key_down(&mut self, keystroke: &str) {
+        let keystroke = platform_keystroke(keystroke);
+        let keystroke = Keystroke::parse(&keystroke).unwrap_or_else(|e| panic!("{keystroke}: {e:?}"));
+        self.cx
+            .update_window(self.window.into(), |_, window, app| {
+                window.dispatch_event(
+                    PlatformInput::KeyDown(KeyDownEvent { keystroke, is_held: false, prefer_character_input: false }),
+                    app,
+                );
+            })
+            .ok();
         self.settle();
     }
 
@@ -1390,6 +1574,49 @@ impl Scenario {
     /// The input method puts `commit` in (in place of the text it was composing).
     pub fn ime_commit(&mut self, commit: &str) {
         self.update(|e, window, cx| e.ime_replace_text(None, commit, window, cx));
+    }
+
+    /// K0168: number of times `PlatformWindow::complete_ime_composition` was called on this scenario window.
+    pub fn ime_complete_count(&mut self) -> usize {
+        self.update(|_, window, _| window.test_ime_complete_count())
+    }
+
+    /// K0168: resets the `PlatformWindow::complete_ime_composition` call counter.
+    pub fn reset_ime_complete_count(&mut self) {
+        self.update(|_, window, _| window.test_reset_ime_complete_count());
+    }
+
+    /// K0168: installs a fake OS IME responder invoked synchronously when `PlatformWindow::complete_ime_composition` runs.
+    pub fn set_ime_complete_responder(&mut self, responder: Option<Box<dyn FnMut() -> Option<String>>>) {
+        self.update(|_, window, _| window.test_set_ime_complete_responder(responder));
+    }
+
+    /// K0168: marks whether the fake OS window holds an unmarked popup/over-the-spot IME composition (e.g. Linux Fcitx5).
+    pub fn set_has_os_ime_composition(&mut self, active: bool) {
+        self.update(|_, window, _| window.test_set_has_os_ime_composition(active));
+    }
+
+    /// K0168: runs the window's close check (`BaseEditor::window_should_close`) as the OS close button does.
+    pub fn simulate_window_should_close(&mut self) -> bool {
+        self.update(|e, window, cx| e.window_should_close(window, cx))
+    }
+
+    /// K0168: sends an Alt modifier press+release (Alt alone) to move focus to the menu bar (Windows/Linux).
+    pub fn tap_alt(&mut self) {
+        self.update(|e, window, cx| {
+            e.bar_alt_changed(Modifiers { alt: true, ..Default::default() }, window, cx);
+            e.bar_alt_changed(Modifiers::default(), window, cx);
+        });
+        self.settle();
+    }
+
+    /// K0168: simulates the OS window gaining or losing active status (focus moving to/from another window).
+    pub fn simulate_window_active(&mut self, active: bool) {
+        self.update(|_, window, cx| {
+            window.test_simulate_active_status_change(active);
+            cx.notify();
+        });
+        self.settle();
     }
 
     /// The toolbar's part with id `id` (as the format registered it).
@@ -1480,6 +1707,10 @@ impl Scenario {
     /// 名前を付けて保存 does. Panics if saving fails.
     pub fn save_as(&mut self, path: &str) -> PathBuf {
         let path = if Path::new(path).is_absolute() { PathBuf::from(path) } else { self.dir().join(path) };
+        // (A folder under target/ a test names is there only in a tree where another test has made it.)
+        if let Some(folder) = path.parent() {
+            std::fs::create_dir_all(folder).expect("the folder to save in");
+        }
         let target = path.clone();
         // save-entry-ok: the scenario driver writes a file for a test; the question is asked in the flows the tests drive by key
         self.update(|e, window, _| e.save_to(target, window)).unwrap_or_else(|err| panic!("saving failed: {err}"));
@@ -1662,6 +1893,8 @@ pub fn drawn_texts() -> Vec<String> {
 
 /// Starts the record of `drawn_texts` again from nothing.
 pub fn forget_drawn_texts() {
+    // (A line kept from before is not asked of the text system, so it would not be in the record.)
+    ibis_office_render::shape_view::text_system_replaced();
     drawn_text::forget_texts();
 }
 

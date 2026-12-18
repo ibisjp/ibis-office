@@ -5,6 +5,7 @@
 //! ranges and options, and the output cell; the tables are made by
 //! `ibis_doc_model::analysis` and written in one step (one undo).
 
+use crate::shell::chrome::TypedNumber as _;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -236,9 +237,8 @@ pub(super) struct Resolved {
     pub(super) range: CellRange,
 }
 
-fn number_of(text: &str) -> Option<f64> {
-    let t = text.trim();
-    t.parse::<f64>().ok().filter(|v| v.is_finite())
+pub(crate) fn number_of(text: &str) -> Option<f64> {
+    text.parse_typed::<f64>().ok().filter(|v| v.is_finite())
 }
 
 pub(super) fn range_text(r: CellRange) -> String {
@@ -325,7 +325,7 @@ impl BaseEditor {
         let mut params = Vec::new();
         for i in 0..PARAM_BOXES {
             let default = tool.params(dist).get(i).map_or("", |p| p.1);
-            params.push(make(default, window, cx));
+            params.push(make(&crate::shell::chrome::number_text(default), window, cx));
         }
         let panel = AnalysisPanel {
             tool,
@@ -374,7 +374,7 @@ impl BaseEditor {
         p.message.clear();
         let defaults = tool.params(dist);
         for (i, state) in p.params.iter().enumerate() {
-            let value = defaults.get(i).map_or("", |d| d.1).to_string();
+            let value = crate::shell::chrome::number_text(defaults.get(i).map_or("", |d| d.1));
             state.update(cx, |input, cx| input.set_value(value, window, cx));
         }
         cx.notify();

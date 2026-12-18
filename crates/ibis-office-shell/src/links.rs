@@ -12,7 +12,21 @@ use gpui_kit::*;
 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
 thread_local! { pub static CAPTURE_URLS:std::cell::RefCell<Option<Vec<String>>>=const {std::cell::RefCell::new(None)}; }
 
+/// Whether `url` uses a dangerous active scheme (`javascript:`, `vbscript:`, `data:`) that must never be launched externally (K0188 R5-1 / T03).
+pub fn is_dangerous_link_scheme(url: &str) -> bool {
+    let cleaned: String = url
+        .chars()
+        .filter(|c| !c.is_ascii_control() && !c.is_whitespace())
+        .take(16)
+        .collect();
+    let lower = cleaned.to_ascii_lowercase();
+    lower.starts_with("javascript:") || lower.starts_with("vbscript:") || lower.starts_with("data:") // host-lint-allow: rejecting dangerous javascript: scheme (K0188 R5-1)
+}
+
 pub fn open_external_url(url: &str, cx: &mut App) {
+    if is_dangerous_link_scheme(url) {
+        return;
+    }
     #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
     if CAPTURE_URLS.with(|slot| {
         let mut s = slot.borrow_mut();
@@ -46,9 +60,9 @@ impl BaseEditor {
             fill_menu(menu, &entries, &editor, w, cx)
         });
         let dismiss = cx.subscribe_in(&menu, window, |e, menu, _: &DismissEvent, w, cx| {
-            let restore=menu.read(cx).focus_handle(cx).contains_focused(w,cx);
+            let restore = w.focused(cx).is_none() || menu.read(cx).focus_handle(cx).contains_focused(w, cx);
             e.link_popup = None;
-            if restore{e.focus_handle.focus(w, cx);}
+            if restore { e.focus_handle.focus(w, cx); }
             cx.notify();
         });
         use gpui_kit::Focusable;

@@ -7,10 +7,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use ibis_doc_model::{
-    CellKind, CellStyle, CellValue, EmuRect, Presentation, Shape, ShapeKind, Sheet, SheetCell,
-    SheetState, Slide, WorkbookSheet,
-};
+use ibis_doc_model::{CellKind, CellStyle, CellValue, Presentation, ShapeKind, Sheet, SheetCell};
 
 use crate::{Error, Opened};
 
@@ -119,33 +116,13 @@ pub fn parse_dpc_ef(data: &[u8]) -> Result<DpcEfDocument, Error> {
 pub fn open_dpc_ef(data: &[u8]) -> Result<Opened, Error> {
     let doc = parse_dpc_ef(data)?;
     let blank = crate::blank::blank_file(crate::Kind::Workbook)?;
-    let mut opened = crate::save::open(blank)?;
+    let mut opened = crate::save::open_blank_for_import(blank)?;
 
     let detail_cells = build_detail_cells(&doc);
     let summary_cells = build_summary_cells(&doc);
 
-    if let Some(wb_arc) = opened.presentation.workbook.as_mut()
-        && let Some(first_meta) = Arc::make_mut(wb_arc).sheets.first_mut()
-    {
-        first_meta.name = crate::words::text("medical.dpc.sheet-detail");
-    }
-    // The sheet tab shows the slide's name, so set it as well (the blank workbook names it "Sheet1").
-    if let Some(slide) = opened.presentation.slides.first_mut() {
-        slide.name = Some(crate::words::text("medical.dpc.sheet-detail"));
-    }
-    if let Some(slide) = opened.presentation.slides.first_mut() {
-        for sh in &mut slide.shapes {
-            if let ShapeKind::Sheet(sheet_arc) = &mut sh.kind {
-                let mut sheet = (**sheet_arc).clone();
-                ensure_bold_style(&mut sheet);
-                sheet.cells = detail_cells.into();
-                *sheet_arc = Arc::new(sheet);
-                break;
-            }
-        }
-    }
-
-    let summary_slide_id = opened.presentation.new_slide_id();
+    let detail_name = crate::words::text("medical.dpc.sheet-detail");
+    let summary_name = crate::words::text("medical.dpc.sheet-summary");
     let template_styles = opened
         .presentation
         .slides
@@ -157,36 +134,40 @@ pub fn open_dpc_ef(data: &[u8]) -> Result<Opened, Error> {
             })
         })
         .unwrap_or_default();
+
+    if let Some(slide) = opened.presentation.slides.first_mut() {
+        for sh in &mut slide.shapes {
+            if let ShapeKind::Sheet(sheet_arc) = &mut sh.kind {
+                let mut sheet = (**sheet_arc).clone();
+                ensure_bold_style(&mut sheet);
+                sheet.cells = detail_cells.into();
+                *sheet_arc = Arc::new(sheet);
+                break;
+            }
+        }
+    }
+    let rename = ibis_doc_model::sheet_ops::StructureEdit::RenameSheet { sheet: 0, name: detail_name };
+    ibis_doc_model::sheet_ops::apply_structure(&mut opened.presentation, &rename);
+    if let Some(wb_arc) = opened.presentation.workbook.as_mut() {
+        Arc::make_mut(wb_arc).structure.push(rename);
+    }
+
     let mut summary_sheet = Sheet {
         cells: summary_cells.into(),
         styles: template_styles,
         ..Default::default()
     };
     ensure_bold_style(&mut summary_sheet);
-
-    let frame = opened
-        .presentation
-        .slides
-        .first()
-        .and_then(|s| s.shapes.first())
-        .map(|sh| sh.frame)
-        .unwrap_or_else(|| EmuRect::new(0, 0, 0, 0));
-    let mut summary_slide = Slide::new(summary_slide_id);
-    summary_slide.name = Some(crate::words::text("medical.dpc.sheet-summary"));
-    summary_slide.shapes.push(Shape::new(
-        opened.presentation.new_shape_id(),
-        frame,
-        ShapeKind::Sheet(Arc::new(summary_sheet)),
-    ));
-    opened.presentation.slides.push(summary_slide);
+    let add = ibis_doc_model::sheet_ops::StructureEdit::AddSheet {
+        sheet: 1,
+        name: summary_name,
+        slide: opened.presentation.new_slide_id(),
+        shape: opened.presentation.new_shape_id(),
+        content: Arc::new(summary_sheet),
+    };
+    ibis_doc_model::sheet_ops::apply_structure(&mut opened.presentation, &add);
     if let Some(wb_arc) = opened.presentation.workbook.as_mut() {
-        Arc::make_mut(wb_arc).sheets.push(WorkbookSheet {
-            name: crate::words::text("medical.dpc.sheet-summary"),
-            state: SheetState::Visible,
-            slide: Some(summary_slide_id),
-            hidden: None,
-            other: false,
-        });
+        Arc::make_mut(wb_arc).structure.push(add);
     }
 
     Ok(opened)

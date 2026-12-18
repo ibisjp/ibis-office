@@ -1715,6 +1715,7 @@ xlsx.solver.goal-value	Valor de
 xlsx.solver.variables	Alterando as Células Variáveis
 xlsx.solver.constraints	Sujeito às Restrições
 xlsx.solver.cell-reference	Referência de Célula
+xlsx.solver.relation	Relação
 xlsx.solver.constraint-value	Restrição (número ou célula)
 xlsx.solver.add	Adicionar
 xlsx.solver.change	Alterar
@@ -2466,6 +2467,7 @@ _xlsx.col-headers-enabled	Cabeçalhos de coluna ativados
 _xlsx.col-headers-disabled	Cabeçalhos de coluna desativados
 _xlsx.pivot-style-applied	Estilo de Tabela Dinâmica "{style}" aplicado
 _xlsx.cannot-use-on-multiple-selections	Este comando não pode ser usado em várias seleções
+xlsx.selection.overlapping	Este comando não pode ser usado em seleções sobrepostas
 xlsx.match-entire-cell	Corresponder ao conteúdo inteiro da célula
 xlsx.find-all	Localizar Tudo
 _xlsx.find-matches-count#one	{n} célula encontrada
@@ -3232,11 +3234,11 @@ xlsx.verifiable-credential.import-unverified	Importar mesmo sem verificação
 xlsx.verifiable-credential.imported	Importado para a folha.
 xlsx.verifiable-credential.failure.no-issuer-key	Não há chave pública do emissor, então a assinatura não foi verificada.
 xlsx.verifiable-credential.failure.issuer-signature	A assinatura do emissor não confere.
-xlsx.verifiable-credential.failure.hash-algorithm	O algoritmo de hash (_sd_alg) não é suportado.
+xlsx.verifiable-credential.failure.hash-algorithm	O algoritmo de hash não é suportado.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	Uma divulgação não é referenciada pelo conteúdo assinado.
 xlsx.verifiable-credential.failure.repeated-disclosure	Uma divulgação aparece duas vezes.
-xlsx.verifiable-credential.failure.expired	Expirou (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Ainda não é válido (nbf).
+xlsx.verifiable-credential.failure.expired	Expirou.
+xlsx.verifiable-credential.failure.not-yet-valid	Ainda não é válido.
 xlsx.verifiable-credential.failure.key-binding-missing	Falta a assinatura do titular (Key Binding JWT).
 xlsx.verifiable-credential.failure.key-binding-form	A assinatura do titular (Key Binding JWT) está malformada.
 xlsx.verifiable-credential.failure.key-binding-signature	A assinatura do titular (Key Binding JWT) não confere com a chave em cnf.
@@ -3244,6 +3246,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	A assinatura do titular não
 xlsx.verifiable-credential.failure.audience	O destinatário (aud) é diferente.
 xlsx.verifiable-credential.failure.nonce	O nonce é diferente.
 xlsx.verifiable-credential.failure.digests	Os resumos dos itens do mdoc não conferem.
+xlsx.verifiable-credential.failure.validity-form	Não é possível ler o período de validade.
+xlsx.verifiable-credential.failure.document-type	O tipo de documento (docType) não é o que foi assinado.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Declaração (PID)
 xlsx.verifiable-credential.template.header-element	Elemento (ISO 18013-5)
@@ -3276,3 +3280,10 @@ xlsx.verifiable-credential.template.sample-authority	Comissão de Segurança Pú
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Insira um número igual ou maior que 0 para as margens.
 xlsx.cell.calculating	Calculando…
+xlsx.verifiable-credential.delete-key-confirm	Excluir esta chave? Esta ação não pode ser desfeita.
+xlsx.verifiable-credential.claims-truncated	Exibindo {shown} de {total} claims (use a planilha ou solicitação).
+xlsx.ods-unkept.sparklines	minigráficos
+xlsx.ods-unkept.pivot-tables	tabelas dinâmicas
+xlsx.xls-unkept.cells-out-of-range	células além de 65.536 linhas ou 256 colunas
+xlsx.xls-unkept.sparklines	minigráficos
+xlsx.xls-unkept.tables	tabelas

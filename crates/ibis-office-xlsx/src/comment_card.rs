@@ -176,7 +176,8 @@ impl BaseEditor {
     pub fn cell_top_right(&self, column: u32, row: u32) -> Option<Point<Pixels>> {
         let layout = self.slide_layout()?;
         let (shape, sheet) = self.current_sheet()?;
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let zoom = super::sheet_view::screen_zoom_for_scale(layout.scale);
+        let (xs, ys) = (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom));
         let last_column = sheet.merges.iter().find(|m| (m.first_column, m.first_row) == (column, row)).map_or(column, |m| m.last_column);
         let x = shape.frame.x + xs.get(last_column as usize + 1)?;
         let y = shape.frame.y + ys.get(row as usize)?;

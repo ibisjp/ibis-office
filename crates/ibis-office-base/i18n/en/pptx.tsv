@@ -446,7 +446,6 @@ pptx.chart-actions	Chart Data Input
 pptx.chart.apply	Apply
 pptx.chart.cancel	Cancel
 pptx.chart.data	Edit Data…
-pptx.chart.data-quick	Edit Data (Quick)…
 pptx.insert-chart.column	Clustered Column
 pptx.insert-chart.stacked-column	Stacked Column
 pptx.insert-chart.percent-stacked-column	100% Stacked Column
@@ -1608,17 +1607,6 @@ pptx.notes-header-footer	Notes Header and Footer…
 pptx.notes-marks-panel.notes-header-footer	Notes Header and Footer
 pptx.edit-points	Edit Points
 pptx.picture.compress	Compress Pictures…
-pptx.compress.compression-options	Compression Options
-pptx.compress.delete-cropped-areas-pictures	Delete cropped areas of pictures
-pptx.compress.apply-only-selected-pictures	Apply only to selected pictures
-pptx.compress.resolution	Resolution
-pptx.compress.print-220-ppi	Print (220 ppi)
-pptx.compress.web-150-ppi	Web (150 ppi)
-pptx.compress.e-mail-96-ppi	E-mail (96 ppi)
-pptx.compress.compress-pictures	Compress Pictures
-pptx.compress.no-pictures-can-made-smaller	No pictures can be made smaller
-pptx.compress.compressed-n-picture-s-before#one	Compressed {n} picture ({before} KB to {after} KB)
-pptx.compress.compressed-n-picture-s-before#other	Compressed {n} pictures ({before} KB to {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Objects
 transition.dir.by-word	Words
@@ -2705,6 +2693,7 @@ pptx.sidebar.text-fill	Text fill
 shape.effects.panel-title	Format shape
 shape.effects.text	Text
 pptx.export-html	Web Page (.html)
+pptx.export-handout-docx	Handout (.docx)
 pptx.html-label-chart	Chart
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Picture
@@ -2727,3 +2716,5 @@ pptx.marp-theme	Marp Theme…
 pptx.marp-theme.title	Marp Theme
 pptx.marp-theme.theme	Theme
 pptx.marp-theme.custom	(Custom colors)
+pptx.odp-unkept.transitions	some slide transitions
+pptx.odp-unkept.comments	comments

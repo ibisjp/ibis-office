@@ -24,38 +24,8 @@ pub const THUMBNAILER_NAME: &str = "ibisoffice.thumbnailer";
 
 /// The types of an extension (the first is the one the shared MIME database gives; the others are what other tools and Office call it), for the extensions the page lists.
 pub fn mime_types(ext: &str) -> &'static [&'static str] {
-    // K0185: the openable extensions' types come from the one list (`ibis_formats::document_types`); the rest (rtf, txt) are below.
-    let listed = ibis_formats::document_types::linux_mimes(ext);
-    if !listed.is_empty() {
-        return listed;
-    }
-    match ext {
-        "docx" => &["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
-        "docm" => &["application/vnd.ms-word.document.macroEnabled.12"],
-        "dotx" => &["application/vnd.openxmlformats-officedocument.wordprocessingml.template"],
-        "odt" => &["application/vnd.oasis.opendocument.text"],
-        "rtf" => &["application/rtf", "text/rtf"],
-        "md" | "markdown" => &["text/markdown"],
-        "txt" => &["text/plain"],
-        "xlsx" => &["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
-        "xlsm" => &["application/vnd.ms-excel.sheet.macroEnabled.12"],
-        "xltx" => &["application/vnd.openxmlformats-officedocument.spreadsheetml.template"],
-        "ods" => &["application/vnd.oasis.opendocument.spreadsheet"],
-        "csv" => &["text/csv"],
-        "tsv" => &["text/tab-separated-values"],
-        "pptx" => &["application/vnd.openxmlformats-officedocument.presentationml.presentation"],
-        "pptm" => &["application/vnd.ms-powerpoint.presentation.macroEnabled.12"],
-        "potx" => &["application/vnd.openxmlformats-officedocument.presentationml.template"],
-        "ppsx" => &["application/vnd.openxmlformats-officedocument.presentationml.slideshow"],
-        "odp" => &["application/vnd.oasis.opendocument.presentation"],
-        "pdf" => &["application/pdf"],
-        "xps" => &["application/vnd.ms-xpsdocument"],
-        "oxps" => &["application/oxps"],
-        "ofd" => &["application/ofd"],
-        // IANA's type of DocuWorks documents.
-        "xdw" => &["application/vnd.fujixerox.docuworks"],
-        _ => &[],
-    }
+    // K0185, K0189: all MIME types come from the single extension list (`ibis_formats::document_types`).
+    ibis_formats::document_types::linux_mimes(ext)
 }
 
 /// The types of the extensions, each once, in the order of the page.

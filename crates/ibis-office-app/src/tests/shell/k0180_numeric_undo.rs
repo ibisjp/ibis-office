@@ -35,6 +35,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0180_n10_draft_invalid_and_noop_add_no_undo_step", n10_draft_invalid_and_noop_add_no_undo_step),
         ("shell::k0180_n11_replace_all_and_backspace_are_one_undo", n11_replace_all_and_backspace_are_one_undo),
         ("shell::k0180_n16_fullwidth_and_ime_digits_one_undo", n16_fullwidth_and_ime_digits_one_undo),
+        ("shell::k0180_n17_focused_numeric_field_ctrl_z_undoes_document", n17_focused_numeric_field_ctrl_z_undoes_document),
     ]
 }
 
@@ -1093,5 +1094,104 @@ fn n16_fullwidth_and_ime_digits_one_undo() {
         blur_to_editor(&mut s);
         assert_eq!(s.with(|e, _| e.current_style().font_size), 2400, "N16 xlsx: fullwidth ２４ -> 24pt");
         assert_eq!(undo_len(&mut s), u0 + 1, "N16 xlsx: fullwidth ２４ is 1 undo step");
+    }
+}
+
+/// K0180: Pressing Ctrl+Z / ⌘Z (and Redo) while focus is STILL inside a sidebar numeric spinner field
+/// must undo/redo the document (not step the input's internal character history from "50" to "5"),
+/// restoring the document, undo depth, dirty flag, and the focused field's displayed text in 1 key press.
+fn n17_focused_numeric_field_ctrl_z_undoes_document() {
+    // 1. DOCX picture transparency: 50 + Enter, keep focus in field -> Ctrl+Z (cmd-z) 1x -> 0%, undo_len 0, !dirty, field "0".
+    {
+        let (mut s, _) = open_docx_picture();
+        let input = s.with(|e, _| e.picture_transparency_input()).expect("picture transparency input");
+        let before_opacity = s.with(|e, _| e.picture_opacity_at_caret());
+        let before_undo = undo_len(&mut s);
+
+        // With Enter, WITHOUT blurring to the document:
+        type_keys(&mut s, &input, "50", true);
+        assert_eq!(s.with(|e, _| e.picture_opacity_at_caret()), Some(50_000));
+        assert_eq!(undo_len(&mut s), before_undo + 1);
+        let still_focused = s.update({
+            let input = input.clone();
+            move |_, w, cx| gpui_kit::Focusable::focus_handle(input.read(cx), cx).is_focused(w)
+        });
+        assert!(still_focused, "input must remain focused before Ctrl+Z");
+        s.key("cmd-z");
+        assert_eq!(s.with(|e, _| e.picture_opacity_at_caret()), before_opacity, "focused Ctrl+Z 1x must restore 0% (not 5%)");
+        assert_eq!(undo_len(&mut s), before_undo, "focused Ctrl+Z 1x must consume the document undo step");
+        assert!(!s.with(|e, _| e.document.is_dirty()), "focused Ctrl+Z 1x must clear dirty flag");
+        assert_eq!(value_of(&mut s, &input), "0", "focused field text must sync back to 0");
+
+        // Extra Ctrl+Z when document undo stack is empty must NOT replay stale InputState text history.
+        s.key("cmd-z");
+        assert_eq!(s.with(|e, _| e.picture_opacity_at_caret()), before_opacity, "extra focused Ctrl+Z at empty stack keeps 0%");
+        assert_eq!(value_of(&mut s, &input), "0", "extra focused Ctrl+Z at empty stack keeps field at 0");
+
+        // Focused Redo (cmd-shift-z) restores 50% and field "50".
+        s.key("cmd-shift-z");
+        assert_eq!(s.with(|e, _| e.picture_opacity_at_caret()), Some(50_000), "focused Redo must restore 50%");
+        assert_eq!(undo_len(&mut s), before_undo + 1);
+        assert_eq!(value_of(&mut s, &input), "50");
+
+        // Undo back to clean state, then test WITHOUT Enter (live-applied "50" -> focused Ctrl+Z).
+        s.key("cmd-z");
+        assert_eq!(undo_len(&mut s), before_undo);
+        type_keys(&mut s, &input, "50", false);
+        assert_eq!(s.with(|e, _| e.picture_opacity_at_caret()), Some(50_000));
+        assert_eq!(undo_len(&mut s), before_undo + 1);
+        s.key("cmd-z");
+        assert_eq!(s.with(|e, _| e.picture_opacity_at_caret()), before_opacity, "focused Ctrl+Z without Enter restores 0%");
+        assert_eq!(undo_len(&mut s), before_undo);
+        assert_eq!(value_of(&mut s, &input), "0");
+    }
+
+    // 2. PPTX shape format width while focused
+    {
+        let (mut s, _) = open_shape_screen(ibis_formats::Kind::Presentation, vec![auto_shape_kind(solid(0xFF0000), outline(), false)]);
+        let w_in = s.with(|e, _| e.sidebar_field(0)).expect("pptx width field");
+        let before_w = value_of(&mut s, &w_in);
+        let before_undo = undo_len(&mut s);
+        type_keys(&mut s, &w_in, "12.5", true);
+        assert_eq!(undo_len(&mut s), before_undo + 1);
+        s.key("cmd-z");
+        assert_eq!(undo_len(&mut s), before_undo, "pptx focused width Ctrl+Z undoes document");
+        assert_eq!(value_of(&mut s, &w_in), before_w, "pptx focused width field syncs back");
+    }
+
+    // 3. XLSX SyncedFields (custom format size) while focused
+    {
+        let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+        s.size(1200., 1000.);
+        s.click_cell("B4");
+        s.update(|e, w, cx| e.open_custom_format(w, cx));
+        s.settle();
+        let size_in = s.with(|e, _| e.custom_format_fields().unwrap().input("size")).unwrap();
+        let before_size = s.with(|e, _| e.current_style().font_size);
+        let before_undo = undo_len(&mut s);
+        type_keys(&mut s, &size_in, "24", true);
+        assert_eq!(s.with(|e, _| e.current_style().font_size), 2400);
+        assert_eq!(undo_len(&mut s), before_undo + 1);
+        s.key("cmd-z");
+        assert_eq!(s.with(|e, _| e.current_style().font_size), before_size, "xlsx focused size Ctrl+Z undoes document");
+        assert_eq!(undo_len(&mut s), before_undo);
+    }
+
+    // 4. Shared effect_editor (shadow transparency) while focused
+    {
+        let (mut s, _) = open_shape_screen(ibis_formats::Kind::Presentation, vec![auto_shape_kind(solid(0xFF0000), outline(), true)]);
+        s.update(|e, _, cx| {
+            e.open_sidebar_effect_tab(1, 1);
+            cx.notify();
+        });
+        s.settle();
+        let eff_in = s.with(|e, _| e.sidebar_effect_input("shadow-transparency")).expect("effect shadow-transparency");
+        let before_val = value_of(&mut s, &eff_in);
+        let before_undo = undo_len(&mut s);
+        type_keys(&mut s, &eff_in, "50", true);
+        assert_eq!(undo_len(&mut s), before_undo + 1);
+        s.key("cmd-z");
+        assert_eq!(undo_len(&mut s), before_undo, "effect_editor focused Ctrl+Z undoes document");
+        assert_eq!(value_of(&mut s, &eff_in), before_val, "effect_editor focused field syncs back");
     }
 }

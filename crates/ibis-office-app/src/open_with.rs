@@ -15,8 +15,6 @@ use std::os::windows::process::CommandExt;
 use std::process::Command;
 
 const KEY: &str = r"HKCU\Software\Classes\Applications\ibisOffice.exe";
-/// The text tables Explorer offers ibisOffice for by the application's own key too (`SupportedTypes`, `OpenWithList`).
-const EXTENSIONS: &[&str] = &[".csv", ".tsv"];
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 fn reg(args: &[&str]) -> Option<String> {
@@ -50,7 +48,7 @@ pub fn register(ordinary_start: bool) {
         if !reg(&["query", &command_key, "/ve"]).is_some_and(|out| out.contains(&command)) {
             reg(&["add", &command_key, "/ve", "/d", &command, "/f"]);
             reg(&["add", KEY, "/v", "FriendlyAppName", "/d", "ibisOffice", "/f"]);
-            for extension in EXTENSIONS {
+            for extension in ibis_formats::document_types::subset_extensions(ibis_formats::document_types::PickerSubset::OpenWithTextTablesDotted) {
                 reg(&["add", &format!(r"{KEY}\SupportedTypes"), "/v", extension, "/d", "", "/f"]);
                 reg(&["add", &format!(r"HKCU\Software\Classes\{extension}\OpenWithList\ibisOffice.exe"), "/f"]);
             }

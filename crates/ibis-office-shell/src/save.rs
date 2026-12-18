@@ -18,6 +18,11 @@ use ibis_doc_model::Presentation;
 use crate::editor::BaseEditor;
 use crate::actions::{Save, SaveAs};
 
+/// What goes on after a save (`save_then`'s `then`).
+pub(crate) type Then = Box<dyn FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>)>;
+/// A `Then` that one of two ways takes (K0284: the save asked for, or the .pptx saved instead).
+pub(crate) type ThenCell = std::rc::Rc<std::cell::RefCell<Option<Then>>>;
+
 /// What a refused save was asked as (`BaseEditor::refuse_as`): the words of the status differ.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum RefusedWay {
@@ -33,8 +38,9 @@ impl BaseEditor {
     /// as it is now. Every way out of the window that writes the document starts here (⌘S used only `commit_edit`: the cell stayed
     /// open and was not in the saved file).
     pub(crate) fn commit_pending_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        // K0140: what the input method is composing goes in before the file is written.
+        // K0140 / K0168: complete any active IME composition before the file is written.
         self.commit_composition(window, cx);
+        crate::text_field_registry::commit_focused_composition(window, cx);
         crate::format::with_format!(self, enter_pending_edit(self, cx));
         self.commit_edit(window, cx);
         // Every page is as it is shown (a workbook's sheets whose rows opening left for later, #418).
@@ -92,7 +98,7 @@ impl BaseEditor {
 
     /// A document opened as a statute (法令: .lawtext, .law.txt, the 法令標準 XML, or a body that begins with 法令番号): it can be saved as Lawtext and as 法令標準 XML.
     pub(crate) fn has_law_source(&self) -> bool {
-        if self.loading {
+        if self.loading || self.xml_view {
             return false;
         }
         let path = self.file_path();
@@ -158,7 +164,20 @@ impl BaseEditor {
     /// first, once for the document, and goes on to `go` after 続ける (キャンセル drops the save), as Office's compatibility check does.
     #[cfg(not(target_family = "wasm"))]
     pub(crate) fn after_save_loss_confirmed(&mut self, path: std::path::PathBuf, window: &mut Window, cx: &mut Context<Self>, go: Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>) {
+        self.after_save_loss_confirmed_then(path, window, cx, go, None);
+    }
+
+    /// `after_save_loss_confirmed`, with what goes on after the save (`after`: the close of the save question's 保存) when a Marp deck's question is
+    /// answered .pptx として保存 instead (`go` holds it otherwise: the one of the two that runs takes it from the cell).
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn after_save_loss_confirmed_then(&mut self, path: std::path::PathBuf, window: &mut Window, cx: &mut Context<Self>, go: Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>, after: Option<ThenCell>) {
         use std::rc::Rc;
+        // A Marp deck written as its Markdown: what the Markdown cannot say of the edits is asked about first (K0284).
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let marp = self.marp_losses(&name);
+        if !marp.is_empty() {
+            return self.ask_marp_loss(marp, window, cx, go, after);
+        }
         let list = if self.save_loss_acknowledged { None } else { crate::format::with_format!(self, save_loss(self, &path)) };
         let Some(list) = list else { return go(self, window, cx) };
         let handle = window.window_handle();
@@ -189,6 +208,255 @@ impl BaseEditor {
         );
     }
 
+    /// K0284: what writing the Marp deck under `name` as its Markdown would lose of its edits (`ibis_formats::marp::loss`); empty when the deck is not a Marp
+    /// deck, `name` is not its Markdown (a .pptx keeps everything), nothing is lost, or the same losses were accepted before (`marp_loss_acknowledged`).
+    pub(crate) fn marp_losses(&self, name: &str) -> Vec<ibis_formats::marp::loss::Loss> {
+        if self.presentation().marp.is_none() || ibis_formats::save_format::choose(self.save_facts(), name) != Ok(ibis_formats::save_format::SaveFormat::MarpMarkdown) {
+            return Vec::new();
+        }
+        // The deck's pictures are read from its own folder, wherever the Markdown is written (its picture lines are those of the file).
+        // (A browser has no folder: the pictures are those the deck holds already.)
+        #[cfg(not(target_family = "wasm"))]
+        let base = self.path.as_deref().and_then(|p| p.parent());
+        #[cfg(target_family = "wasm")]
+        let base: Option<&std::path::Path> = None;
+        let losses = ibis_formats::marp::loss::losses(&self.presentation_for_save(), base);
+        if self.marp_loss_acknowledged.as_ref() == Some(&losses) {
+            return Vec::new();
+        }
+        losses
+    }
+
+    /// The list of `losses` for the question (a slide a line, its kinds of loss after it; the first `MARP_LOSS_LINES` slides and the count of the rest).
+    pub(crate) fn marp_loss_text(losses: &[ibis_formats::marp::loss::Loss]) -> String {
+        use ibis_formats::marp::loss::LossKind;
+        /// The slides listed before 「ほか N 枚」: the question stays inside the window (K0284 E16).
+        const MARP_LOSS_LINES: usize = 8;
+        let mut slides: Vec<usize> = losses.iter().map(|l| l.slide).collect();
+        slides.dedup();
+        let word = |kind: LossKind| {
+            crate::i18n::text(match kind {
+                LossKind::Shapes => "shell.marp-loss.shapes",
+                LossKind::Position => "shell.marp-loss.position",
+                LossKind::TextFormat => "shell.marp-loss.text-format",
+                LossKind::ShapeFormat => "shell.marp-loss.shape-format",
+                LossKind::Slide => "shell.marp-loss.slide-settings",
+                LossKind::Slides => "shell.marp-loss.slides",
+            })
+            .to_string()
+        };
+        let mut lines: Vec<String> = slides
+            .iter()
+            .take(MARP_LOSS_LINES)
+            .map(|&slide| {
+                let what: Vec<String> = losses.iter().filter(|l| l.slide == slide).map(|l| word(l.kind)).collect();
+                crate::i18n::format("shell.marp-loss.line", &[("slide", &slide), ("what", &what.join(", "))])
+            })
+            .collect();
+        if slides.len() > MARP_LOSS_LINES {
+            let rest = slides.len() - MARP_LOSS_LINES;
+            lines.push(crate::i18n::plural("shell.marp-loss.more", Some(rest as u64), &[("count", &rest)]));
+        }
+        lines.join("\n")
+    }
+
+    /// K0284: the question before a Marp deck is written as its Markdown with `losses`: .pptx として保存 (the first, Enter: nothing is lost), Markdown に保存
+    /// (`go`, the losses accepted for the next save too), キャンセル (Escape: nothing is written, the edits stay).
+    /// `after`: what goes on once the .pptx is saved too (`after_save_loss_confirmed_then`).
+    pub(crate) fn ask_marp_loss(&mut self, losses: Vec<ibis_formats::marp::loss::Loss>, window: &mut Window, cx: &mut Context<Self>, go: Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>, after: Option<ThenCell>) {
+        use std::rc::Rc;
+        let handle = window.window_handle();
+        let go = Rc::new(std::cell::RefCell::new(Some(go)));
+        let list = Self::marp_loss_text(&losses);
+        let accepted = Rc::new(losses);
+        let as_pptx: Rc<dyn Fn(&mut Self, &mut Context<Self>)> = Rc::new(move |_this: &mut Self, cx: &mut Context<Self>| {
+            let after = after.as_ref().and_then(|cell| cell.borrow_mut().take());
+            cx.spawn(async move |this, cx| {
+                cx.update_window(handle, |_, window, cx| {
+                    this.update(cx, |this, cx| this.save_marp_as_pptx(after, window, cx)).ok();
+                })
+                .ok();
+            })
+            .detach();
+        });
+        let as_markdown: Rc<dyn Fn(&mut Self, &mut Context<Self>)> = Rc::new(move |this: &mut Self, cx: &mut Context<Self>| {
+            this.marp_loss_acknowledged = Some((*accepted).clone());
+            let go = go.clone();
+            cx.spawn(async move |this, cx| {
+                cx.update_window(handle, |_, window, cx| {
+                    this.update(cx, |this, cx| {
+                        if let Some(go) = go.borrow_mut().take() {
+                            go(this, window, cx);
+                        }
+                    })
+                    .ok();
+                })
+                .ok();
+            })
+            .detach();
+        });
+        self.ask_with_three(
+            crate::i18n::text("shell.marp-loss.title"),
+            // (The words, the list and the advice on lines of their own: the table holds no line breaks.)
+            format!("{}\n{list}\n{}", crate::i18n::text("shell.marp-loss.message"), crate::i18n::text("shell.marp-loss.hint")).into(),
+            (crate::i18n::text("shell.marp-loss.save-pptx"), as_pptx),
+            (crate::i18n::text("shell.marp-loss.save-markdown"), as_markdown),
+            cx,
+        );
+    }
+
+    /// K0284: 名前を付けて保存 suggesting the deck's `<stem>.pptx`, where its edits are all kept; the document is then that .pptx (the user, 12-18).
+    /// `after`: what goes on once it is saved (the close of the save question's 保存).
+    pub(crate) fn save_marp_as_pptx(&mut self, after: Option<Then>, window: &mut Window, cx: &mut Context<Self>) {
+        let (stem, _) = self.name_parts();
+        self.save_as_suggested = Some(format!("{stem}.pptx").into());
+        self.save_as_then(window, cx, move |this, window, cx| {
+            if let Some(after) = after {
+                after(this, window, cx);
+            }
+        });
+    }
+
+    /// K0173 R4: for an unwritable imported format (`OpenPolicy::AskSaveAs`), announce that the original format cannot be written and it will be saved in the kind's own format before running `go`.
+    /// Returns `true` when the notice dialog was opened (so the caller returns and waits for OK/Cancel), or `false` when no notice is needed.
+    pub(crate) fn ask_save_as_new_format_if_needed(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        go: Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>,
+    ) -> bool {
+        if self.update_log {
+            return false;
+        }
+        let Some(name) = self.file_name.as_ref().map(|n| n.to_string()) else {
+            return false;
+        };
+        let ibis_formats::save_format::OpenPolicy::AskSaveAs(ext) = ibis_formats::save_format::open_policy(self.save_facts(), &name) else {
+            return false;
+        };
+        let from = ibis_formats::save_format::format_label(&name);
+        let ext_dot = format!(".{ext}");
+        let handle = window.window_handle();
+        let go = std::rc::Rc::new(std::cell::RefCell::new(Some(go)));
+        self.ask_with_buttons(
+            crate::i18n::text("file.save-as-new-format.title"),
+            crate::i18n::format("file.save-as-new-format.message", &[("name", &name), ("from", &from), ("ext", &ext_dot)]).into(),
+            crate::i18n::text("shell.action.ok"),
+            crate::i18n::text("_shell.cancel"),
+            std::rc::Rc::new(move |_this: &mut Self, cx: &mut Context<Self>| {
+                let go = go.clone();
+                cx.spawn(async move |this, cx| {
+                    cx.update_window(handle, |_, window, cx| {
+                        this.update(cx, |this, cx| {
+                            if let Some(go) = go.borrow_mut().take() {
+                                go(this, window, cx);
+                            }
+                        })
+                        .ok();
+                    })
+                    .ok();
+                })
+                .detach();
+            }),
+            cx,
+        );
+        true
+    }
+
+    /// K0173 R10/D8: browser save without a host (download via `download_gated`).
+    /// When `ask_new_format` is true (`save` / `save_then`), unwritable imported formats show the R4 notice first; `save_as` skips the notice (D6).
+    pub fn save_local_download(
+        &mut self,
+        ask_new_format: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        then: Option<Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>>,
+    ) {
+        if self.is_foreign_read_only() {
+            self.set_status(self.foreign_read_only_message().to_string(), cx);
+            return;
+        }
+        if ask_new_format {
+            let then_cell = std::rc::Rc::new(std::cell::RefCell::new(then));
+            let then_later = then_cell.clone();
+            if self.ask_save_as_new_format_if_needed(
+                window,
+                cx,
+                Box::new(move |this, window, cx| {
+                    let then = then_later.borrow_mut().take();
+                    this.download_local_now(window, cx, then);
+                }),
+            ) {
+                return;
+            }
+            let then = then_cell.borrow_mut().take();
+            self.download_local_now(window, cx, then);
+        } else {
+            self.download_local_now(window, cx, then);
+        }
+    }
+
+    fn download_local_now(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        then: Option<Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>>,
+    ) {
+        // (A Marp deck's edits kept as a .pptx: `<stem>.pptx`, K0284.)
+        let target_name = self.save_as_suggested.take().map(|n| n.to_string()).unwrap_or_else(|| self.save_dialog_name().to_string());
+        let target_name = if target_name.is_empty() {
+            format!("document.{}", ibis_formats::save_format::own_extension(self.save_facts().kind))
+        } else {
+            target_name
+        };
+        // A Marp deck downloaded as its Markdown: what the Markdown would lose of the edits is asked about first (K0284), as on the desktop.
+        let losses = self.marp_losses(&target_name);
+        if !losses.is_empty() {
+            let cell: ThenCell = std::rc::Rc::new(std::cell::RefCell::new(then));
+            let after = cell.clone();
+            return self.ask_marp_loss(losses, window, cx, Box::new(move |this, window, cx| this.download_named(target_name, window, cx, cell.borrow_mut().take())), Some(after));
+        }
+        self.download_named(target_name, window, cx, then);
+    }
+
+    /// The download of `download_local_now` under `target_name`.
+    fn download_named(
+        &mut self,
+        target_name: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        then: Option<Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>>,
+    ) {
+        let saved = match self.bytes_named(&target_name) {
+            Ok(saved) => saved,
+            Err(error) => {
+                self.tell_save_failure(&error, cx);
+                return;
+            }
+        };
+        let finish_name = target_name.clone();
+        let then_cell = std::rc::Rc::new(std::cell::RefCell::new(then));
+        let then_for_after = then_cell.clone();
+        let after: crate::local_save::AfterLocalSave = Box::new(move |this, window, cx| {
+            this.file_name = Some(finish_name.into());
+            this.refresh_window_title(window);
+            this.document.mark_clean();
+            this.set_status(crate::i18n::text("_shell.saved").to_string(), cx);
+            if let Some(then) = then_for_after.borrow_mut().take() {
+                then(this, window, cx);
+            }
+        });
+        if !self.download_gated(target_name.clone(), "application/octet-stream".into(), saved.bytes, crate::host::LocalSaveKind::Save, Some(after), window, cx) {
+            self.file_name = Some(target_name.into());
+            self.refresh_window_title(window);
+            self.document.mark_clean();
+            self.set_status(crate::i18n::text("_shell.saved").to_string(), cx);
+            if let Some(then) = then_cell.borrow_mut().take() {
+                then(self, window, cx);
+            }
+        }
+    }
+
     /// ⌘S: save to the file it was opened from (or ask where, for a file
     /// that has no path yet).
     // limit-ok: not recursion: the match is the word in a comment
@@ -210,18 +478,23 @@ impl BaseEditor {
             return;
         }
         #[cfg(not(target_family = "wasm"))]
-        // A file opened read-only for its password to modify, or with the read-only attribute, is not written over: 名前を付けて保存 (as Office does).
-        match self.path.clone().filter(|_| self.can_overwrite_own_file()) {
-            Some(path) => self.after_save_loss_confirmed(path.clone(), window, cx, Box::new(move |this, window, cx| {
-                this.save_to_then(path, window, cx, |this, result, _, cx| this.report_save(result, cx));
-            })),
-            None => self.save_as(&SaveAs, window, cx),
+        {
+            // A file opened read-only for its password to modify, or with the read-only attribute, or in an unwritable format (`open_policy != Overwrite`), is not written over: 名前を付けて保存.
+            let can_overwrite_format = self.file_name.as_deref().is_none_or(|n| ibis_formats::save_format::can_overwrite_name(self.save_facts(), n));
+            match self.path.clone().filter(|_| self.can_overwrite_own_file() && can_overwrite_format) {
+                Some(path) => self.after_save_loss_confirmed(path.clone(), window, cx, Box::new(move |this, window, cx| {
+                    this.save_to_then(path, window, cx, |this, result, _, cx| this.report_save(result, cx));
+                })),
+                None => {
+                    if !self.ask_save_as_new_format_if_needed(window, cx, Box::new(|this, window, cx| this.save_as(&SaveAs, window, cx))) {
+                        self.save_as(&SaveAs, window, cx);
+                    }
+                }
+            }
         }
         #[cfg(target_family = "wasm")]
         {
-            let _ = window;
-            self.status = Some(crate::i18n::text("_shell.saving-is-not-yet-available-in-the-browser-versi").into());
-            cx.notify();
+            self.save_local_download(true, window, cx, None);
         }
     }
 
@@ -267,7 +540,10 @@ impl BaseEditor {
         #[cfg(not(target_family = "wasm"))]
         {
             let directory = self.save_dialog_folder();
-            let name = self.save_dialog_name();
+            // (A Marp deck's edits kept as a .pptx suggest `<stem>.pptx`: K0284.)
+            let name = self.save_as_suggested.take().unwrap_or_else(|| self.save_dialog_name());
+            #[cfg(feature = "scenarios")]
+            crate::scenario::button_probe::note_suggested_name(&name);
             let picked = prompt_new_path(cx, &directory, Some(&name), &self.save_formats());
             cx.spawn_in(window, async move |this, cx| {
                 // The dialog failing to open is told in a message box (not taken for a cancel).
@@ -300,9 +576,7 @@ impl BaseEditor {
         }
         #[cfg(target_family = "wasm")]
         {
-            let _ = (window, then);
-            self.status = Some(crate::i18n::text("_shell.saving-is-not-yet-available-in-the-browser-versi").into());
-            cx.notify();
+            self.save_local_download(false, window, cx, Some(Box::new(then)));
         }
     }
 
@@ -337,66 +611,57 @@ impl BaseEditor {
         let then = then.take().expect("kept when the host did not take the save");
         #[cfg(not(target_family = "wasm"))]
         {
-            if let Some(path) = self.path.clone().filter(|_| self.can_overwrite_own_file()) {
-                self.after_save_loss_confirmed(path.clone(), window, cx, Box::new(move |this, window, cx| {
+            let can_overwrite_format = self.file_name.as_deref().is_none_or(|n| ibis_formats::save_format::can_overwrite_name(self.save_facts(), n));
+            if let Some(path) = self.path.clone().filter(|_| self.can_overwrite_own_file() && can_overwrite_format) {
+                // (Saved as a .pptx instead, from a Marp deck's question, `then` goes on after that save: K0284.)
+                let cell: ThenCell = std::rc::Rc::new(std::cell::RefCell::new(Some(then)));
+                let after = cell.clone();
+                self.after_save_loss_confirmed_then(path.clone(), window, cx, Box::new(move |this, window, cx| {
                     this.save_to_then(path, window, cx, move |this, result, window, cx| {
                         let saved = result.is_ok();
                         this.report_save(result, cx);
-                        if saved {
+                        if saved && let Some(then) = cell.borrow_mut().take() {
                             then(this, window, cx);
                         }
                     });
-                }));
+                }), Some(after));
                 return;
             }
             if self.source.is_none() {
                 self.status = Some(crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").into());
                 return cx.notify();
             }
-            let directory = self.new_file_save_folder();
-            let name = self.save_dialog_name();
-            let picked = prompt_new_path(cx, &directory, Some(&name), &self.save_formats());
-            cx.spawn_in(window, async move |this, cx| {
-                // The dialog failing to open is told in a message box (not taken for a cancel).
-                let path = match picked.await {
-                    Ok(Ok(Some(path))) => path,
-                    Ok(Err(error)) => {
-                        this.update(cx, |this, cx| this.tell_save_failure(&error.to_string(), cx)).ok();
-                        return;
+            let then_cell = std::rc::Rc::new(std::cell::RefCell::new(Some(then)));
+            let then_later = then_cell.clone();
+            if !self.ask_save_as_new_format_if_needed(
+                window,
+                cx,
+                Box::new(move |this, window, cx| {
+                    if let Some(then) = then_later.borrow_mut().take() {
+                        this.save_as_then(window, cx, then);
                     }
-                    _ => return,
-                };
-                this.update_in(cx, |this, window, cx| {
-                    let remembered = path.clone();
-                    this.after_save_loss_confirmed(path.clone(), window, cx, Box::new(move |this, window, cx| {
-                        this.save_to_then(path, window, cx, move |this, result, window, cx| {
-                            let saved = result.is_ok();
-                            if saved {
-                                crate::save_location::remember_save_folder(&remembered);
-                            }
-                            this.report_save(result, cx);
-                            if saved {
-                                then(this, window, cx);
-                            }
-                        });
-                    }));
-                })
-                .ok();
-            })
-            .detach();
+                }),
+            ) {
+                if let Some(then) = then_cell.borrow_mut().take() {
+                    self.save_as_then(window, cx, then);
+                }
+            }
         }
         #[cfg(target_family = "wasm")]
         {
-            let _ = (window, then);
-            self.status = Some(crate::i18n::text("_shell.saving-is-not-yet-available-in-the-browser-versi").into());
-            cx.notify();
+            self.save_local_download(true, window, cx, Some(then));
         }
     }
 
-    /// The folder 名前を付けて保存 opens in: the file's own folder, or (a new file) `new_file_save_folder`.
+    /// The folder 名前を付けて保存 opens in: the file's own folder, or the remembered source folder for `AskSaveAs` formats (K0173 R4/R6), or `new_file_save_folder`.
     #[cfg(not(target_family = "wasm"))]
     pub fn save_dialog_folder(&self) -> std::path::PathBuf {
-        self.path.as_deref().and_then(|p| p.parent()).map(std::path::Path::to_path_buf).unwrap_or_else(|| self.new_file_save_folder())
+        self.path
+            .as_deref()
+            .and_then(|p| p.parent())
+            .or(self.origin_folder.as_deref())
+            .map(std::path::Path::to_path_buf)
+            .unwrap_or_else(|| self.new_file_save_folder())
     }
 
     /// The folder the save dialog opens in for a file with no folder: the one a workbook's setting names (ツール > 設定,
@@ -413,7 +678,7 @@ impl BaseEditor {
     /// The formats the save dialog offers for the kind of the open file (the pop-up of the dialog; a name typed with another
     /// extension is kept). Each is one `save_to` writes by its extension.
     #[cfg(not(target_family = "wasm"))]
-    pub(crate) fn save_formats(&self) -> Vec<SaveFormat> {
+    pub fn save_formats(&self) -> Vec<SaveFormat> {
         use crate::i18n::text;
         let mut formats: Vec<SaveFormat> = self.format_info().save_formats.iter().map(|(label, extension)| SaveFormat { label: text(label), extensions: vec![extension.to_string()] }).collect();
         // A document opened as a statute (法令: .lawtext, .law.txt, .xml in the 法令標準 XML, or a body that begins with 法令番号) can also be saved as Lawtext and as
@@ -424,7 +689,30 @@ impl BaseEditor {
         }
         // A Marp deck can be saved as its Markdown again (GitHub #404).
         if self.presentation().marp.is_some() {
-            formats.push(SaveFormat { label: text("file.save-format.md"), extensions: vec!["md".to_string()] });
+            formats.push(SaveFormat { label: text("file.save-format.md"), extensions: vec![ibis_formats::document_types::EXT_MD.to_string()] });
+        }
+        // K0173 R6/T08: for a writable format (`Overwrite`), place the current file's own format first so Save As defaults to it.
+        if let Some(name) = self.file_name.as_deref()
+            && ibis_formats::save_format::can_overwrite_name(self.save_facts(), name)
+            && let Some(ext) = ibis_formats::save_format::extension_of(name)
+        {
+            let canonical = if ibis_formats::document_types::is_markdown(ext) {
+                ibis_formats::document_types::EXT_MD.to_string()
+            } else if ibis_formats::document_types::is_tab_delimited(ext) {
+                ibis_formats::document_types::EXT_TSV.to_string()
+            } else if ibis_formats::document_types::is_ext(ext, ibis_formats::document_types::EXT_TXT)
+                && name.to_ascii_lowercase().ends_with(".law.txt")
+            {
+                ibis_formats::document_types::EXT_LAWTEXT.to_string()
+            } else {
+                ext.to_ascii_lowercase()
+            };
+            if let Some(pos) = formats.iter().position(|f| f.extensions.iter().any(|e| e.eq_ignore_ascii_case(&canonical)))
+                && pos > 0
+            {
+                let current = formats.remove(pos);
+                formats.insert(0, current);
+            }
         }
         formats
     }
@@ -818,22 +1106,46 @@ fn write_reporting(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> 
 /// (`ibis_formats::progress::CHILD_VARIABLE`) and that is the first half of the save; its other lines go to this program's error output as they would.
 #[cfg(not(target_family = "wasm"))]
 pub(crate) fn run_export_program(command: &mut std::process::Command) -> std::io::Result<std::process::ExitStatus> {
+    Ok(run_export_program_with_stderr(command)?.0)
+}
+
+/// Runs `command` while relaying child progress lines and collecting up to 4 KiB of stderr diagnostics (#417 D12).
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn run_export_program_with_stderr(command: &mut std::process::Command) -> std::io::Result<(std::process::ExitStatus, String)> {
     use std::io::BufRead as _;
+    const MAX_STDERR_BYTES: usize = 4096;
     let progress = ibis_formats::progress::of_this_thread();
-    if !progress.is_saving() {
-        return command.status();
+    if progress.is_saving() {
+        command.env(ibis_formats::progress::CHILD_VARIABLE, "1");
     }
-    let mut child = command.env(ibis_formats::progress::CHILD_VARIABLE, "1").stderr(std::process::Stdio::piped()).spawn()?;
+    let mut child = command.stderr(std::process::Stdio::piped()).spawn()?;
+    let mut err_lines = String::new();
     if let Some(output) = child.stderr.take() {
         for line in std::io::BufReader::new(output).split(b'\n').map_while(Result::ok) {
             let line = String::from_utf8_lossy(&line);
-            match ibis_formats::progress::child_line(&line) {
-                Some(thousandths) => progress.from_child(thousandths),
-                None => eprintln!("{}", line.trim_end_matches('\r')),
+            if progress.is_saving()
+                && let Some(thousandths) = ibis_formats::progress::child_line(&line)
+            {
+                progress.from_child(thousandths);
+                continue;
+            }
+            let trimmed = line.trim_end_matches('\r');
+            eprintln!("{trimmed}");
+            if !trimmed.is_empty() && err_lines.len() < MAX_STDERR_BYTES {
+                if !err_lines.is_empty() {
+                    err_lines.push('\n');
+                }
+                let take = (MAX_STDERR_BYTES - err_lines.len()).min(trimmed.len());
+                let mut end = take;
+                while end > 0 && !trimmed.is_char_boundary(end) {
+                    end -= 1;
+                }
+                err_lines.push_str(&trimmed[..end]);
             }
         }
     }
-    child.wait()
+    let status = child.wait()?;
+    Ok((status, err_lines))
 }
 
 /// Whether a failed save by a new file beside the target is tried again by writing the target itself.
@@ -940,6 +1252,126 @@ mod write_tests {
     }
 }
 
+/// GitHub issue #432 (`tasks/doc/test-design/issue-432-win-save-icon-pos.md`): a file that is there is written over itself, not replaced by a new file of its name. They fail
+/// until the shared overwrite is made (the design's decision of 2026-12-16), so they are ignored; the one who makes it takes the `#[ignore]` away.
+#[cfg(all(test, not(target_family = "wasm")))]
+mod issue432_tests {
+    use super::write_replacing;
+
+    fn folder(name: &str) -> std::path::PathBuf {
+        let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/save-tests/issue432")).join(name);
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    /// The names in `dir`, sorted (what a save leaves beside the file).
+    fn names(dir: &std::path::Path) -> Vec<String> {
+        let mut out: Vec<String> = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        out.sort();
+        out
+    }
+
+    /// T01 (R1, R2): the file after the save is the file before it (the same file of the file system: inode, or volume and index), with the new bytes, and nothing is left beside it.
+    #[test]
+    #[ignore = "#432: waiting for the shared overwrite in place"]
+    fn issue432_t01_the_file_is_written_over_itself() {
+        let dir = folder("t01");
+        let path = dir.join("book.xlsx");
+        std::fs::write(&path, b"old bytes").unwrap();
+        let before = same_file::Handle::from_path(&path).unwrap();
+        write_replacing(&path, b"new").unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"new");
+        assert!(same_file::Handle::from_path(&path).unwrap() == before, "the save put another file in the place of the one that was there");
+        assert_eq!(names(&dir), ["book.xlsx"], "nothing is left beside the file");
+    }
+
+    /// T02 (R9): shorter, longer, empty and three times over: the bytes are exactly the new ones (no tail of the old), and the file stays the same file.
+    #[test]
+    #[ignore = "#432: waiting for the shared overwrite in place"]
+    fn issue432_t02_shorter_longer_empty_and_three_times() {
+        let dir = folder("t02");
+        let path = dir.join("\u{58f2}\u{4e0a} \u{5831}\u{544a}\u{66f8}.xlsx");
+        std::fs::write(&path, vec![7u8; 100 * 1024]).unwrap();
+        let before = same_file::Handle::from_path(&path).unwrap();
+        let big = vec![9u8; 100 * 1024];
+        for bytes in [&b"ten bytes!"[..], &big[..], &[][..], &b"one"[..], &b"two"[..], &b"three"[..]] {
+            write_replacing(&path, bytes).unwrap();
+            assert_eq!(std::fs::read(&path).unwrap(), bytes, "after writing {} bytes", bytes.len());
+            assert!(same_file::Handle::from_path(&path).unwrap() == before, "after writing {} bytes: another file", bytes.len());
+        }
+        assert_eq!(names(&dir).len(), 1);
+    }
+
+    /// T03 (decision, links): a file with a second name (a hard link) shows the new bytes under both names after the save.
+    #[test]
+    #[ignore = "#432: waiting for the shared overwrite in place"]
+    fn issue432_t03_a_hard_link_sees_the_new_bytes() {
+        let dir = folder("t03");
+        let path = dir.join("book.xlsx");
+        let other = dir.join("same book.xlsx");
+        std::fs::write(&path, b"old").unwrap();
+        std::fs::hard_link(&path, &other).unwrap();
+        write_replacing(&path, b"new").unwrap();
+        assert_eq!(std::fs::read(&other).unwrap(), b"new", "the other name of the file still has the old bytes");
+    }
+
+    /// T04 (decision, links): saving through a symbolic link writes the file it points to; the link stays a link.
+    #[cfg(unix)]
+    #[test]
+    #[ignore = "#432: waiting for the shared overwrite in place"]
+    fn issue432_t04_a_symbolic_link_stays_a_link() {
+        let dir = folder("t04");
+        let real = dir.join("real.xlsx");
+        let link = dir.join("link.xlsx");
+        std::fs::write(&real, b"old").unwrap();
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        write_replacing(&link, b"new").unwrap();
+        assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink(), "the link was replaced by a file");
+        assert_eq!(std::fs::read(&real).unwrap(), b"new");
+    }
+
+    /// T05 (R5): a read-only file is not written: the save fails and the file keeps every byte (today the new file is moved over it).
+    #[test]
+    #[ignore = "#432: waiting for the shared overwrite in place"]
+    fn issue432_t05_a_read_only_file_is_left_as_it_was() {
+        let dir = folder("t05");
+        let path = dir.join("book.xlsx");
+        std::fs::write(&path, b"old").unwrap();
+        let mut permissions = std::fs::metadata(&path).unwrap().permissions();
+        permissions.set_readonly(true);
+        std::fs::set_permissions(&path, permissions.clone()).unwrap();
+        let result = write_replacing(&path, b"new");
+        #[allow(clippy::permissions_set_readonly_false)]
+        permissions.set_readonly(false);
+        let _ = std::fs::set_permissions(&path, permissions);
+        assert!(result.is_err(), "a read-only file was written");
+        assert_eq!(std::fs::read(&path).unwrap(), b"old");
+        assert_eq!(names(&dir), ["book.xlsx"]);
+    }
+
+    /// T06 (R3, decision 5): a streamed save (#323 (d)) over the file it reads from keeps the file the same file, with the saved bytes.
+    #[test]
+    #[ignore = "#432: waiting for the shared overwrite in place"]
+    fn issue432_t06_a_streamed_save_keeps_the_file() {
+        let sample = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/pptx-plan.pptx"));
+        if !sample.exists() {
+            return;
+        }
+        let dir = folder("t06");
+        let path = dir.join("plan.pptx");
+        std::fs::copy(sample, &path).unwrap();
+        let before = same_file::Handle::from_path(&path).unwrap();
+        let opened = ibis_formats::open_package_file(&path).unwrap();
+        let expected = opened.source.save(&opened.presentation, ibis_formats::SaveOptions::default()).unwrap();
+        let hash = super::stream_save(&opened.source, &opened.presentation, &path).unwrap();
+        assert!(hash.is_some(), "the save was not streamed");
+        assert!(std::fs::read(&path).unwrap() == expected, "the streamed file is not the saved one");
+        assert!(same_file::Handle::from_path(&path).unwrap() == before, "the streamed save put another file in the place of the one that was there");
+        assert_eq!(names(&dir), ["plan.pptx"]);
+    }
+}
+
 #[cfg(all(test, not(target_family = "wasm")))]
 mod protect_tests {
     /// A password-protected save gets its random bytes from the OS on every OS (Windows has no /dev/urandom: #M146), and
@@ -956,8 +1388,14 @@ mod protect_tests {
 }
 
 impl BaseEditor {
-    /// The name the save dialogs suggest: the file's name, and for the update log's window (no file; K0125) `updater-log.docx`, never `updater.log`.
+    /// The name the save dialogs suggest (K0173 R4/R6/R12): for `AskSaveAs` formats replaces the extension with the kind's own (e.g. `hancom-sample.hwpx` -> `hancom-sample.docx`),
+    /// for writable formats keeps the original name (e.g. `report.odt` -> `report.odt`), and for the update log (K0125) suggests `updater-log.docx`.
     pub fn save_dialog_name(&self) -> SharedString {
-        if self.update_log { "updater-log.docx".into() } else { self.file_name.clone().unwrap_or_default() }
+        if self.update_log {
+            "updater-log.docx".into()
+        } else {
+            let name = self.file_name.as_deref().unwrap_or("");
+            ibis_formats::save_format::proposed_save_name(self.save_facts(), name).into()
+        }
     }
 }

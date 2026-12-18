@@ -77,18 +77,43 @@ fn custom_shape(a: &AutoShape) -> Option<String> {
     Some(ty)
 }
 
-/// The XML of `shape` placed with `(x, y)` its offset in its cell, and the name of the style it needs (appended to
-/// `styles`); `None` for a shape that is not a drawing shape (or not written).
-pub(super) fn shape_xml(shape: &Shape, index: usize, x: i64, y: i64, styles: &mut String) -> Option<String> {
+fn enhanced_path_for(ty: &str) -> &'static str {
+    match ty {
+        "rectangle" | "ooxml-rect" => " M 0 0 L 21600 0 21600 21600 0 21600 Z N",
+        "round-rectangle" | "ooxml-roundRect" => " M 3600 0 L 18000 0 Q 21600 0 21600 3600 L 21600 18000 Q 21600 21600 18000 21600 L 3600 21600 Q 0 21600 0 18000 L 0 3600 Q 0 0 3600 0 Z N",
+        "ellipse" | "ooxml-ellipse" => " U 10800 10800 10800 10800 0 360 Z N",
+        "ooxml-rightArrow" | "right-arrow" => " M 0 5400 L 13500 5400 13500 0 21600 10800 13500 21600 13500 16200 0 16200 Z N",
+        _ => " M 0 0 L 21600 0 21600 21600 0 21600 Z N",
+    }
+}
+
+/// The XML of `shape` placed with `(x, y)` its offset in its cell, `end` its end-cell anchor
+/// (`(table:end-cell-address, end_x, end_y)` without leading `$` for Excel 365 compatibility, ODF-S6),
+/// and the name of the style it needs (appended to `styles`); `None` for a shape that is not a drawing shape.
+pub(super) fn shape_xml(
+    shape: &Shape,
+    style_prefix: &str,
+    index: usize,
+    x: i64,
+    y: i64,
+    end: (&str, i64, i64),
+    styles: &mut String,
+) -> Option<String> {
     let f = shape.frame;
-    let style = format!("gs{index}");
-    let z = format!("draw:z-index=\"{index}\" draw:name=\"Shape {index}\" draw:style-name=\"{style}\"");
+    let style = format!("{style_prefix}{index}");
+    let z = format!(
+        "draw:z-index=\"{index}\" draw:name=\"Shape {index}\" draw:style-name=\"{style}\" table:end-cell-address=\"{}\" table:end-x=\"{}\" table:end-y=\"{}\"",
+        esc(end.0),
+        cm(end.1),
+        cm(end.2)
+    );
     match &shape.kind {
         ShapeKind::Auto(a) => {
             let ty = custom_shape(a)?;
+            let path = enhanced_path_for(&ty).trim();
             styles.push_str(&style_xml(&style, &a.fill, a.stroke.as_ref(), a.text.as_ref()));
             Some(format!(
-                "<draw:custom-shape {z} svg:width=\"{}\" svg:height=\"{}\" svg:x=\"{}\" svg:y=\"{}\">{}<draw:enhanced-geometry draw:type=\"{ty}\"/></draw:custom-shape>",
+                "<draw:custom-shape {z} svg:width=\"{}\" svg:height=\"{}\" svg:x=\"{}\" svg:y=\"{}\">{}<draw:enhanced-geometry svg:viewBox=\"0 0 21600 21600\" draw:type=\"{ty}\" draw:enhanced-path=\"{path}\"/></draw:custom-shape>",
                 cm(f.width),
                 cm(f.height),
                 cm(x),

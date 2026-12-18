@@ -16,8 +16,8 @@ export const IBISOFFICE_HOST_PROTOCOL = 1 as const;
 // ---------- Options (host -> ibisOffice) ----------
 
 export interface IbisOfficeOptions {
-  /** The display language: one of the 19 (the code of ibisOffice's languages) or 'auto' (the browser's, the default). A language the page does not hold is fetched (`i18n/<code>.tsv`). */
-  locale?: 'en' | 'ja' | 'id' | 'de' | 'es' | 'fr' | 'it' | 'nl' | 'pt' | 'ru' | 'vi' | 'tr' | 'he' | 'ar' | 'hi' | 'th' | 'zh-Hans' | 'zh-Hant' | 'ko' | 'auto';
+  /** The display language: one of the 20 (the code of ibisOffice's languages) or 'auto' (the browser's, the default). A language the page does not hold is fetched (`i18n/<code>.tsv`). */
+  locale?: 'en' | 'ja' | 'id' | 'de' | 'es' | 'fr' | 'it' | 'nl' | 'pl' | 'pt' | 'ru' | 'vi' | 'tr' | 'he' | 'ar' | 'hi' | 'th' | 'zh-Hans' | 'zh-Hant' | 'ko' | 'auto';
   /** The colour scheme. Default 'auto' (the OS's). */
   theme?: 'light' | 'dark' | 'auto';
   /** The menu bar, the toolbar, the close button and the like. */
@@ -199,7 +199,19 @@ export interface HostFolderListing {
  */
 export type HostStorage = Pick<
   IbisOfficeHost,
-  'listFolder' | 'checkSaveTarget' | 'openFile' | 'readFile' | 'saveFile' | 'saveFileAs' | 'renameFile' | 'getFileLocation' | 'listRecentFiles' | 'addRecentFile'
+  | 'listFolder'
+  | 'checkSaveTarget'
+  | 'openFile'
+  | 'readFile'
+  | 'saveFile'
+  | 'saveFileAs'
+  | 'renameFile'
+  | 'getFileLocation'
+  | 'lockFile'
+  | 'releaseFile'
+  | 'deleteFile'
+  | 'listRecentFiles'
+  | 'addRecentFile'
 >;
 
 export interface IbisOfficeHost {
@@ -243,27 +255,36 @@ export interface IbisOfficeHost {
    */
   readFile?(req: { fileId: string; maxBytes: number; purpose: 'ai' }): Promise<{ ok: true; bytes: ArrayBuffer } | HostFailure>;
 
-  /** Save (Ctrl+S). bytes: the contents with the edits, in the file's own format. */
-  saveFile?(req: { bytes: ArrayBuffer; baseVersion: string; trigger: 'user' | 'auto' | 'close' }): Promise<{ ok: true; version: string } | HostFailure>;
+  /** Save (Ctrl+S). bytes: the contents with the edits, in the file's own format. fileId omitted: the primary loaded document (backward compatible, K0213 D10). */
+  saveFile?(req: { fileId?: string; bytes: ArrayBuffer; baseVersion: string; trigger: 'user' | 'auto' | 'close' }): Promise<{ ok: true; version: string } | HostFailure>;
 
   /**
-   * Save as, export and make a copy: a new file in a folder of the host (overwriteFileId: over that file).
+   * Save as, export, make a copy, or create a new document (K0213 D17): a new file in a folder of the host (overwriteFileId: over that file; never passed for kind 'new').
    * kind 'saveAs': on success the document is tied to the new file (replaced by the returned file / version).
-   * 'export' and 'copy': the document's tie does not change.
+   * 'export', 'copy', and 'new': the existing document's tie does not change.
    */
   saveFileAs?(req: {
-    kind: 'saveAs' | 'export' | 'copy';
+    kind: 'saveAs' | 'export' | 'copy' | 'new';
     folderId: string;
     name: string;
     bytes: ArrayBuffer;
     overwriteFileId?: string;
   }): Promise<{ ok: true; file: { id: string; name: string }; version: string } | HostFailure>;
 
-  /** Rename (the extension does not change). On success the new name and version. */
-  renameFile?(req: { name: string; baseVersion: string }): Promise<{ ok: true; name: string; version: string } | HostFailure>;
+  /** Rename (the extension does not change). On success the new name and version. fileId omitted: the primary loaded document (K0213 D10). */
+  renameFile?(req: { fileId?: string; name: string; baseVersion: string }): Promise<{ ok: true; name: string; version: string } | HostFailure>;
 
-  /** 'Get the path': a URL (or a string for the place) the host decides. ibisOffice only copies it to the clipboard. */
-  getFileLocation?(): Promise<{ ok: true; url: string } | HostFailure>;
+  /** 'Get the path': a URL (or a string for the place) the host decides. ibisOffice only copies it to the clipboard. fileId omitted: the primary loaded document (K0213 D10). */
+  getFileLocation?(req?: { fileId?: string }): Promise<{ ok: true; url: string } | HostFailure>;
+
+  /** K0213 D18: acquire an edit lock for a secondary document added in the same page (does not alter `openFile`). */
+  lockFile?(req: { fileId: string }): Promise<{ ok: true; version: string } | HostFailure>;
+
+  /** K0213 D18: release the edit lock for a secondary document when its tab closes. */
+  releaseFile?(req: { fileId: string }): Promise<{ ok: true } | HostFailure>;
+
+  /** K0213 D21: optional safe deletion of a blank file ibisOffice created with `kind: 'new'` and never saved (`ifVersion` must match). */
+  deleteFile?(req: { fileId: string; ifVersion: string }): Promise<{ ok: true } | HostFailure>;
 
   /**
    * The files opened lately, newest first (ファイル > 最近使ったファイル; ibisOffice shows at most 20). The host keeps them wherever it decides (ibisWorks: the browser's
@@ -320,10 +341,12 @@ export interface IbisOfficeHost {
 
 export type IbisOfficeEvent =
   | { type: 'ready' } // started (load is accepted)
-  | { type: 'loaded'; name: string; kind: 'docx' | 'xlsx' | 'pptx' }
-  | { type: 'dirty'; dirty: boolean } // whether there are unsaved changes changed
+  | { type: 'loaded'; name: string; kind: string } // canonical kind id from ibisOffice (e.g. Kind::own_extension)
+  | { type: 'dirty'; dirty: boolean; fileId?: string } // whether there are unsaved changes changed (fileId omitted: primary document, K0213 D10)
   | { type: 'documentChanged'; source: 'local' | 'host' | 'new' } // the document was replaced (opened from local, a new one)
-  | { type: 'saved'; trigger: 'user' | 'auto' | 'close' } // saved (the host's saveFile returned ok)
+  | { type: 'saved'; trigger: 'user' | 'auto' | 'close'; fileId?: string } // saved (the host's saveFile returned ok; fileId omitted: primary document, K0213 D10)
+  | { type: 'documentAdded'; fileId: string; name: string; kind: string } // K0213 D10: a secondary document was created and added as a tab (canonical kind id, e.g. Kind::own_extension)
+  | { type: 'documentClosed'; fileId: string } // K0213 D10: a secondary document tab was closed
   | { type: 'openFailed'; name: string; error: string } // a document could not be opened (the name it was given, the reason)
   | { type: 'rendered'; name: string; kind: string } // the document's first view is drawn (#418)
   | { type: 'loadProgress'; name: string; done: number; total: number; unit: 'sheet' } // `done` of the `total` parts of the document are read (#418)
@@ -408,7 +431,7 @@ export function mount(container: HTMLElement, init: IbisOfficeMount): Promise<Ib
 // ---------- The bridge: attachIframe ----------
 
 /** The names of the functions of `IbisOfficeHost`. */
-export const HOST_METHODS = ['listFolder', 'checkSaveTarget', 'openFile', 'readFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'] as const;
+export const HOST_METHODS = ['listFolder', 'checkSaveTarget', 'openFile', 'readFile', 'saveFile', 'saveFileAs', 'renameFile', 'getFileLocation', 'lockFile', 'releaseFile', 'deleteFile', 'openUrl', 'printPdf', 'beforeLocalSave', 'listRecentFiles', 'addRecentFile', 'aiGetStatus', 'aiStreamChat'] as const;
 export type HostMethod = (typeof HOST_METHODS)[number];
 
 const PRINT_TAB_URL_LIFETIME_MS = 10 * 60 * 1000;

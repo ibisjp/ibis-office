@@ -213,7 +213,7 @@ impl BaseEditor {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
                 directories: false,
-                extensions: vec!["pptx".into()],
+                filters: crate::shell::open_filters::subset_filters("file.open-filter.subset.presentation-compare", ibis_formats::document_types::PickerSubset::PresentationCompare),
                 multiple: false,
                 prompt: Some(crate::shell::i18n::text("_shell.open")),
             });
@@ -237,7 +237,7 @@ impl BaseEditor {
             cx.notify();
             return;
         }
-        let rev = data.as_deref().and_then(|d| ibis_odf::read(d).ok());
+        let rev = data.as_deref().and_then(|d| ibis_odf::read_for_locale(d, crate::shell::i18n::language().code()).ok());
         let Some(rev_pres) = rev else {
             self.status = Some(text("pptx.compare.cannot-read").into());
             cx.notify();

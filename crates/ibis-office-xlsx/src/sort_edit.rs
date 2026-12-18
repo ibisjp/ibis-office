@@ -653,17 +653,16 @@ impl BaseEditor {
                             crate::shell::chrome::text_field(custom_input).full_width().into_any_element(),
                         )));
 
-                    let presets: [(&str, &str); 7] = [
-                        ("_xlsx.sun-sat", "日, 月, 火, 水, 木, 金, 土"), // i18n-ok（行 411 のプリセットの値（カスタムリストの中身。照合に使う））
-                        ("_xlsx.sunday-saturday", "日曜日, 月曜日, 火曜日, 水曜日, 木曜日, 金曜日, 土曜日"), // i18n-ok（行 412 のプリセットの値（カスタムリストの中身））
-                        ("_xlsx.jan-dec", "1月, 2月, 3月, 4月, 5月, 6月, 7月, 8月, 9月, 10月, 11月, 12月"), // i18n-ok（行 413 のプリセットの値（カスタムリストの中身））
-                        ("_xlsx.q1-q4", "第1四半期, 第2四半期, 第3四半期, 第4四半期"), // i18n-ok（行 414 のプリセットの値（カスタムリストの中身））
-                        ("_xlsx.sun-sat-2", "Sun, Mon, Tue, Wed, Thu, Fri, Sat"),
-                        ("_xlsx.sunday-saturday-2", "Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday"),
-                        ("_xlsx.jan-dec-2", "Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec"),
-                    ];
+                    // The screen's language's lists (the quarters only in Japanese, as Excel), then the English ones.
+                    let lists = custom_list_presets();
+                    let first = lists.len();
+                    let presets: Vec<(&str, &str)> = ["_xlsx.sun-sat", "_xlsx.sunday-saturday", "_xlsx.jan-dec", "_xlsx.q1-q4"]
+                        .into_iter()
+                        .zip(lists.iter().map(String::as_str))
+                        .chain([("_xlsx.sun-sat-2", ENGLISH_DAYS_SHORT), ("_xlsx.sunday-saturday-2", ENGLISH_DAYS), ("_xlsx.jan-dec-2", ENGLISH_MONTHS_SHORT)])
+                        .collect();
                     let mut preset_row1 = h_flex().gap_1();
-                    for (p_idx, (label, val)) in presets[..4].iter().enumerate() {
+                    for (p_idx, (label, val)) in presets[..first].iter().enumerate() {
                         let val = (*val).to_string();
                         preset_row1 = preset_row1.child(mark(
                             &format!("preset-{i}-{p_idx}"),
@@ -683,7 +682,7 @@ impl BaseEditor {
                         ));
                     }
                     let mut preset_row2 = h_flex().gap_1();
-                    for (p_idx, (label, val)) in presets[4..].iter().enumerate() {
+                    for (p_idx, (label, val)) in presets[first..].iter().enumerate() {
                         let p_idx = p_idx + 4;
                         let val = (*val).to_string();
                         preset_row2 = preset_row2.child(mark(
@@ -786,9 +785,9 @@ impl BaseEditor {
 
         }
         if editing.is_none(){
-            use crate::shell::chrome::{self,data_table::DataTable,virtual_table::{TableColumn,TableRow}};
+            use crate::shell::chrome::{self,data_table::DataTable,virtual_table::{TableCell,TableColumn,TableRow}};
             let reorder=p.reorder.clone();
-            let header=["_xlsx.column","_xlsx.cell-values","xlsx.order"].into_iter().map(|key|div().child(crate::shell::i18n::text(key)).into_any_element()).collect::<Vec<_>>();
+            let header=["_xlsx.column","_xlsx.cell-values","xlsx.order"].into_iter().map(|key|TableCell::text(crate::shell::i18n::text(key))).collect::<Vec<_>>();
             // What each row shows, worked out once: (column, the key's label, the order's label).
             let items:std::rc::Rc<Vec<(String,&'static str,&'static str)>>=std::rc::Rc::new(p.levels.iter().enumerate().map(|(i,(column,ascending))|{
                 let name=column.read(cx).value().to_string();let kind=match p.keys.get(i){Some(LevelKey::CellColor(_))=>"xlsx.sort.key.cell-color",Some(LevelKey::FontColor(_))=>"xlsx.sort.key.font-color",Some(LevelKey::Icon(..))=>"xlsx.sort.key.icon",_=>"_xlsx.cell-values"};
@@ -800,7 +799,7 @@ impl BaseEditor {
                 move|range:std::ops::Range<usize>,_:&mut Window,_:&mut App|->Vec<TableRow>{
                     range.filter_map(|i|items.get(i).cloned().map(|it|(i,it))).map(|(i,(name,kind,order))|{
                         let (edit,copy,delete)=(editor.clone(),editor.clone(),editor.clone());
-                        let mut row=TableRow::new(vec![div().w_full().min_w_0().truncate().child(SharedString::from(name.clone())).into_any_element(),div().w_full().min_w_0().truncate().child(crate::shell::i18n::text(kind)).into_any_element(),div().w_full().min_w_0().child(crate::shell::i18n::text(order)).into_any_element()])
+                        let mut row=TableRow::new(vec![TableCell::text(name.clone()),TableCell::text(crate::shell::i18n::text(kind)),TableCell::text(crate::shell::i18n::text(order))])
                             .draggable(i as u64,SharedString::from(name)).drop_between(i as u64)
                             .action("sort-edit","edit",crate::shell::i18n::text("chart.ui.edit"),move|_,w,cx|{let _=edit.update(cx,|e,cx|e.open_sort_level(Some(i),w,cx));})
                             .action("sort-copy","content_copy",crate::shell::i18n::text("xlsx.sort-copy-level"),move|_,w,cx|{let _=copy.update(cx,|e,cx|e.copy_sort_level(i,w,cx));});
@@ -834,5 +833,29 @@ fn colour_name(c: Option<ibis_doc_model::Rgb>, cell: bool) -> String {
         Some(c) => format!("#{:06X}", c.0 & 0xFF_FFFF),
         None if cell => crate::shell::i18n::text("_xlsx.no-fill").into(),
         None => crate::shell::i18n::text("_xlsx.automatic").into(),
+    }
+}
+
+const ENGLISH_DAYS_SHORT: &str = "Sun, Mon, Tue, Wed, Thu, Fri, Sat";
+const ENGLISH_DAYS: &str = "Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday";
+const ENGLISH_MONTHS_SHORT: &str = "Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec";
+
+/// The contents of the first custom lists of the sort, in the screen's language (#437: they were Japanese in every language), as Excel has them (measured on
+/// Windows, 2026-12-17: the lists follow the display language, and the quarters are only in Japanese): the language's days (short and long) and months (short),
+/// the names its calendar gives (`ibis_calc::numfmt::calendar_names`, Windows' names); Japanese has Excel's four lists of a Japanese PC, the quarters too. A
+/// language whose calendar names are not there has the English ones.
+pub(crate) fn custom_list_presets() -> Vec<String> {
+    let language = crate::shell::i18n::language();
+    if language == crate::shell::i18n::Language::Japanese {
+        return vec![
+            "日, 月, 火, 水, 木, 金, 土".into(), // i18n-ok（Excel の日本語のユーザー設定リストの中身）
+            "日曜日, 月曜日, 火曜日, 水曜日, 木曜日, 金曜日, 土曜日".into(), // i18n-ok（同上）
+            "1月, 2月, 3月, 4月, 5月, 6月, 7月, 8月, 9月, 10月, 11月, 12月".into(), // i18n-ok（同上）
+            "第1四半期, 第2四半期, 第3四半期, 第4四半期".into(), // i18n-ok（同上）
+        ];
+    }
+    match ibis_calc::numfmt::calendar_names(language.windows_language_id()) {
+        Some((days_short, days, months_short)) => vec![days_short.join(", "), days.join(", "), months_short.join(", ")],
+        None => vec![ENGLISH_DAYS_SHORT.into(), ENGLISH_DAYS.into(), ENGLISH_MONTHS_SHORT.into()],
     }
 }

@@ -221,11 +221,12 @@ fn text_field_caret_xlsx_bars() {
     s.settle();
     // The cell-name box, left of the formula bar.
     let name_box = s.with(|e, _| e.wb().jump.name_box.clone());
-    s.update(|_, w, cx| name_box.update(cx, |i, cx| i.set_value("Sheet1!A1:C10", w, cx)));
-    s.settle();
-    // The first press on the name box selects all, as Excel's does; the caret is placed by the presses after it.
+    // The first press on the name box selects all, as Excel's does; the caret is placed by the presses after it. Typed over while the box has the keyboard: without it the box
+    // shows the current cell again (#406 B5).
     let at = s.with(|_, cx| name_box.read(cx).text_bounds().unwrap());
     s.click((f32::from(at.origin.x + px(4.)), f32::from(at.origin.y + at.size.height / 2.)));
+    s.type_text("Sheet1!A1:C10");
+    assert_eq!(s.with(|_, cx| name_box.read(cx).value().to_string()), "Sheet1!A1:C10");
     let n = check_caret_by_click(&mut s, &name_box, "name box", px(28.));
     assert!(n >= 6, "name box: only {n} clicks checked");
     // The toolbar's font size field.
@@ -614,7 +615,7 @@ fn touch_grip_lifts_and_drops() {
     let (grip, _) = grip_and_name(1);
     s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, grip)]);
     assert_eq!(dnd.carried(), Some(("reorder-table", 2)), "the row is held as the finger comes down on the grip");
-    let up = point(grip.x, grip.y - px(36.));
+    let up = point(grip.x, grip_and_name(0).0.y - px(4.));
     for step in 1..=6 {
         let t = step as f32 / 6.0;
         s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Moved, point(grip.x, grip.y + (up.y - grip.y) * t))]);

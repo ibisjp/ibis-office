@@ -310,8 +310,9 @@ fn paint_plain(window: &mut Window, cells: &[Cell], placed: &[(usize, ShapedLine
         let cell = &cells[*i];
         for run in &shaped.runs {
             let Some((data, index)) = window.text_system().font_data(run.font_id) else { return false };
+            let variations = window.text_system().font_variations(run.font_id);
             for glyph in &run.glyphs {
-                let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, cell.size) else { return false };
+                let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, cell.size, &variations) else { return false };
                 let (px, py) = (f32::from(glyph.position.x), f32::from(glyph.position.y));
                 // A sideways character is turned a quarter clockwise about its origin first: (a, b) goes to (-b, a), its position along the baseline down.
                 let (gx, gy) = if cell.sideways { (x - py, y + px) } else { (x + px, y + py) };

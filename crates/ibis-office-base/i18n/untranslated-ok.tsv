@@ -10,19 +10,19 @@ _xlsx.name-count-here	*	the same in at least 12 of the 17 languages (a product n
 _xlsx.tag-summary-advice	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 _xlsx.title-message	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.docx.bookmark	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+access.docx.cross-reference	*	single-letter access key (#447)
 access.docx.find.next	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.docx.find.previous	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
-access.docx.go-to	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.docx.header-footer	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.docx.page-break	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.docx.paste-special	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
-access.docx.xref	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.edit.copy	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.edit.copy-format	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.edit.cut	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.edit.delete	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.edit.duplicate	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.edit.find-replace	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+access.edit.go-to	*	single-letter access key (#447)
 access.edit.paste	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.edit.paste-format	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.edit.redo	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
@@ -53,6 +53,24 @@ access.insert.shape	*	the same in at least 12 of the 17 languages (a product nam
 access.insert.symbol	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.insert.table	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.insert.text-box	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+access.menu.animations	*	single-letter access key (#447)
+access.menu.data	*	single-letter access key (#447)
+access.menu.design	*	single-letter access key (#447)
+access.menu.edit	*	single-letter access key (#447)
+access.menu.file	*	single-letter access key (#447)
+access.menu.formulas	*	single-letter access key (#447)
+access.menu.help	*	single-letter access key (#447)
+access.menu.insert	*	single-letter access key (#447)
+access.menu.layout	*	single-letter access key (#447)
+access.menu.mailings	*	single-letter access key (#447)
+access.menu.page-layout	*	single-letter access key (#447)
+access.menu.references	*	single-letter access key (#447)
+access.menu.review	*	single-letter access key (#447)
+access.menu.slide-show	*	single-letter access key (#447)
+access.menu.tools	*	single-letter access key (#447)
+access.menu.transitions	*	single-letter access key (#447)
+access.menu.view	*	single-letter access key (#447)
+access.menu.window	*	single-letter access key (#447)
 access.pptx.insert.wordart	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.review.comments	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 access.tools.accessibility	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
@@ -130,6 +148,7 @@ settings.assoc.epub	*	the same in at least 12 of the 17 languages (a product nam
 settings.assoc.markdown	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 settings.assoc.ofd	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 settings.assoc.oasys	*	a product name and its extensions, the same in every language (#375), 2026-12-08
+settings.assoc.wordperfect	*	a product name and its extensions, the same in every language (#377), 2026-12-13
 settings.assoc.pdf	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 settings.assoc.xdw	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 settings.assoc.xps	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
@@ -1314,15 +1333,6 @@ pptx.common.seconds-unit	pt	the same in this language's Office UI (K0129 review)
 pptx.compare.kind.object	nl	the same in this language's Office UI (K0129 review), 2026-12-01
 pptx.compare.slide-modified	id	the same in this language's Office UI (K0129 review), 2026-12-01
 pptx.compare.slide-modified	pt	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.compress.e-mail-96-ppi	it	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.compress.e-mail-96-ppi	nl	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.compress.e-mail-96-ppi	pt	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.compress.web-150-ppi	id	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.compress.web-150-ppi	it	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.compress.web-150-ppi	nl	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.compress.web-150-ppi	pt	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.compress.web-150-ppi	tr	the same in this language's Office UI (K0129 review), 2026-12-01
-pptx.compress.web-150-ppi	vi	the same in this language's Office UI (K0129 review), 2026-12-01
 pptx.export-ppsx	id	the same in this language's Office UI (K0129 review), 2026-12-01
 pptx.glow-panel.radius-pt	id	the same in this language's Office UI (K0129 review), 2026-12-01
 pptx.gradient-panel.select-type	nl	the same in this language's Office UI (K0129 review), 2026-12-01
@@ -2599,7 +2609,6 @@ pptx.clip.start	de	the same in this language as in English (K0129 review: the tr
 pptx.clip.volume	fr	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 pptx.common.seconds-unit	es	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 pptx.common.seconds-unit	fr	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
-pptx.compress.web-150-ppi	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 pptx.crop.aspect.portrait	fr	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 pptx.frame-panel.rotation-degrees	fr	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
 pptx.glow-panel.radius-pt	de	the same in this language as in English (K0129 review: the translator kept the English word), 2026-12-01
@@ -2976,7 +2985,6 @@ settings.momentum.boost-ratio	*	temporary tuning setting (batch 2 item 3), delet
 settings.momentum.boost-factor	*	temporary tuning setting (batch 2 item 3), deleted when the tuning is done: English in every language
 settings.momentum.spring-period	*	temporary tuning setting (batch 2 item 3), deleted when the tuning is done: English in every language
 settings.momentum.reset	*	temporary tuning setting (batch 2 item 3), deleted when the tuning is done: English in every language
-||||||| 210bd95f9
 docname.sheet	ja	the name Excel gives a new sheet in this language is the English one (K0129 Q1; confirm in that language's Excel)
 docname.sheet	id	the name Excel gives a new sheet in this language is the English one (K0129 Q1; confirm in that language's Excel)
 docname.series	id	the name Excel gives a chart series in this language is the English one (K0129 Q1; confirm in that language's Excel)
@@ -3066,3 +3074,212 @@ xlsx.margin-value	*	a form of placeholders only (a side of the page and its leng
 query.status	*	only the two counted pieces and a comma (the pieces are translated)
 count.notes	fr	French says "note" too
 count.records	nl	Dutch says "record" too
+_docx.smartart-elem-a	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_docx.smartart-elem-b	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_pptx.hex-width-pt-dash	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_shell.format	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_shell.symbol	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_xlsx.argument-n	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_xlsx.minus	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_xlsx.name-seconds-s	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_xlsx.plus	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_xlsx.trend	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_xlsx.zero	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+autocorrect.lang.de-DE	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+autocorrect.lang.es-ES	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+autocorrect.lang.fr-FR	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+autocorrect.lang.it-IT	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+autocorrect.lang.ko-KR	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+chart.ui.left-short	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+chart.ui.ok	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+dicom.tags.col.tag	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.control-panel.tag	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.drop-cap.distance.0	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.drop-cap.distance.12	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.drop-cap.distance.3	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.drop-cap.distance.6	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.immersive.color.sepia	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.ink.effect.ocean	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.page-setup.paper-a5	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.page-setup.paper-b4	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture-panel.sepia	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.artistic-effects.marker	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.border.w100	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.border.w300	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.border.w600	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.effects.soft-edge.10pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.effects.soft-edge.1pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.effects.soft-edge.25pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.effects.soft-edge.50pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.effects.soft-edge.5pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.recolor.sepia	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.soft-edge.10pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.soft-edge.1pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.picture.soft-edge.5pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.table-of-contents.update-ok	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.table.cell-spacing.1pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.table.cell-spacing.2pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.table.cell-spacing.3pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.table.cell-spacing.4pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.table.cell-spacing.6pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.text-box-panel.gradient	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.text.case.hiragana	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.text.case.katakana	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+docx.text.kern_menu	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+field.minutes	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+fix.move.ok	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+fix.phonetic.furigana	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+insert.symbol	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+menu.format	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+merge.flow.confirm-recipients	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.3d-depth.10pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.3d-depth.20pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.3d-depth.36pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.3d-depth.72pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.cat.entr.13	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.cat.exit.13	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.cat.path.29	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.cat.path.32	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.opt.scale-200	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.preset.plus	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.unit.seconds	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.bevel.art-deco	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.axis.min	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.error-bars.minus	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.error-bars.plus	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.stroke.3-0	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.stroke.6-0	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chrome.gradient	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chrome.name-sec-s	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.common.seconds-unit	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.fill-gradients	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.icon.folder	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.ink.effect.ocean	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.insert-chart.histogram	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.picture.artistic.cement	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.picture.artistic.marker	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.picture.color.sepia	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.slideshow.teleprompter-speed	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.smartart.item.element-a	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.smartart.item.element-b	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.soft-edge.10pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.soft-edge.1pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.soft-edge.25pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.soft-edge.50pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.soft-edge.5pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.text-outline.1pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.text-outline.3pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.text-outline.6pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.text.columns.spacing.0	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.text.columns.spacing.1cm	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.text.columns.spacing.2cm	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+query.agg.min	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+query.field.separator	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+query.ok	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+query.sql-check-max	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+settings.ai	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+settings.assoc.col-format	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+shell.action.ok	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+shell.ai.dialog.model	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+shell.ai.dialog.region	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+shell.ai.panel.host-label	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+shell.ai.panel.models	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+slideshow.monitor	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+start.request-link	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+table.borders.1pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+table.borders.3pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+table.borders.6pt	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+toolbar.customize.separator	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+transition.origami	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+transition.plus	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+transition.sound.laser	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.analysis.field.lambda	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.analysis.out.df	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.analysis.out.minimum	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.analysis.out.ms	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.analysis.out.ss	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.analysis.tool.histogram	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.chart-axis-min	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.fn.min	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.forecast.beta	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.forecast.gamma	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.format-pane.tab-format	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.function.argument	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.function.ok	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.ink.effect.ocean	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.insert-symbol	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.picture.color.sepia	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.solver.max-time-unit	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.solver.rel.bin	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.status-summary-min	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.verifiable-credential.template.header-element	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.verifiable-credential.template.region	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.verifiable-credential.template.sample-family-name	pl	a Japanese sample name or place written in Latin letters (K0072), 2026-12-14
+xlsx.verifiable-credential.template.sample-given-name	pl	a Japanese sample name or place written in Latin letters (K0072), 2026-12-14
+xlsx.verifiable-credential.template.sample-locality	pl	a Japanese sample name or place written in Latin letters (K0072), 2026-12-14
+docx.paragraph-panel.line-spacing-multiple-unit	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+fix.chart-edit.percent	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.text.warp.stop	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.axis.max-100	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.axis.major-10	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.axis.major-20	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.axis.major-50	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.axis.major-100	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.first-angle.0	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.first-angle.45	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.first-angle.90	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.first-angle.180	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.first-angle.270	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.hole-size.25	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.hole-size.50	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.hole-size.75	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.bubble-scale.50	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.bubble-scale.100	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.bubble-scale.150	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.bubble-scale.200	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.bubble-scale.250	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.2-3	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.3-4	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.3-5	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.4-5	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.9-16	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.3-2	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.4-3	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.5-3	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.5-4	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.16-9	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.crop.aspect.16-10	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.repeat.2	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.repeat.3	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.repeat.4	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.repeat.5	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.animation.repeat.10	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+number.type.arabicPeriod	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+number.type.arabicParenR	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.text.warp.stop	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.insert-chart.pareto	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_pptx.stop	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_pptx.100	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+pptx.chart.legend.trendline.log	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+view.zoom-100	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+view.zoom-400	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+view.zoom-200	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+view.zoom-66	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+view.zoom-50	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+view.zoom-33	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+OK	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+shell.ai.panel.waiting	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+A4	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+B5	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+A3	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+100%	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+_xlsx.n-arguments#one	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.analysis.out.t-stat	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.solver.rel.le	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.solver.rel.eq	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.solver.rel.ge	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xls.separator	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.print-panel.scale-100	pl	the same in this language's Office UI (K0129 review), 2026-12-14
+xlsx.solver.relation	fr	the same in this language as in English (#456), 2026-12-16
+shell.marp-loss.line	id	the same in this language's Office UI (PowerPoint says Slide), 2026-12-18
+shell.marp-loss.line	pt	the same in this language's Office UI (PowerPoint says Slide), 2026-12-18

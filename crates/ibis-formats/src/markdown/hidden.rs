@@ -100,8 +100,3 @@ pub(super) fn anchor_tag(text: &str) -> Option<(usize, String)> {
     }
     Some((end, name?))
 }
-
-/// The length of `</a>` (any case) at the start of `text`, 0 when it is not there.
-pub(super) fn closing_anchor_len(text: &str) -> usize {
-    if text.get(..4).is_some_and(|s| s.eq_ignore_ascii_case("</a>")) { 4 } else { 0 }
-}

@@ -16,7 +16,7 @@ mod stdio;
 /// The version of the app this server is of (build-version.txt).
 pub const VERSION: &str = env!("IBIS_VERSION");
 
-pub use cli::run_from_args;
+pub use cli::{exporter_beside, run_from_args};
 pub use live_link::{Endpoint, Handler as LiveHandler, LazyLink, LinkClient, serve as serve_live_link, stop as stop_live_link};
 pub use http::{HttpConfig, HttpServer, Stopper};
 pub use protocol::Server;

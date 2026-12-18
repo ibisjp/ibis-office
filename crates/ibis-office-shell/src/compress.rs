@@ -23,8 +23,7 @@ const EMU_PER_INCH: f64 = 914_400.0;
 /// The resolution the pictures are compressed to.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Resolution {
-    /// 高精細 (330 ppi). Only `from_dpi` makes it (the document's panel, where pictures can be compressed).
-    #[cfg_attr(not(all(target_os = "macos", feature = "export")), allow(dead_code))]
+    /// 高精細 (330 ppi).
     Hd,
     /// 印刷用 (220 ppi).
     #[default]
@@ -45,7 +44,6 @@ impl Resolution {
         }
     }
 
-    #[cfg(all(target_os = "macos", feature = "export"))]
     pub fn from_dpi(dpi: u32) -> Self {
         match dpi {
             330.. => Resolution::Hd,
@@ -88,7 +86,13 @@ pub fn compress_picture(data: &[u8], format: MediaFormat, width_emu: i64, height
     if !ibis_formats::image_limit::bytes_within(data) {
         return None;
     }
-    let mut image = image::load_from_memory_with_format(data, kind).ok()?;
+    // (The inks of a CMYK JPEG become the colours the document shows it in: the picture written is RGB, #450.)
+    let mut image = if is_jpeg {
+        ibis_office_render::cmyk_jpeg::jpeg_pixels(data)?
+    } else {
+        // jpeg-ok: a PNG
+        image::load_from_memory_with_format(data, kind).ok()?
+    };
     let (w0, h0) = (image.width(), image.height());
     let frac = |a: i32, b: i32| (1.0 - (a + b) as f64 / 100_000.0).max(0.01);
     let (fw, fh) = (frac(crop.left, crop.right), frac(crop.top, crop.bottom));
@@ -129,22 +133,150 @@ pub(crate) fn compress_picture(_data: &[u8], _format: MediaFormat, _width_emu: i
     None
 }
 
-/// The panel's choices.
+/// The panel's choices (shared by the document and presentation 図の圧縮 dialogs, K0221).
+#[derive(Clone, Debug)]
 pub struct CompressPanel {
-    pub(crate) resolution: Resolution,
-    pub(crate) delete_crop: bool,
-    /// Only the selected pictures (else every picture of the presentation).
-    pub(crate) selected_only: bool,
+    pub resolution: Resolution,
+    pub delete_crop: bool,
+    /// Only the selected pictures (else every picture of the file).
+    pub selected_only: bool,
+}
+
+/// What a control of the dialog changes.
+#[derive(Clone, Copy)]
+pub enum CompressEdit {
+    SelectedOnly(bool),
+    DeleteCrop(bool),
+    Resolution(Resolution),
+}
+
+impl CompressPanel {
+    /// The choices the dialog opens with: the selected pictures when there are some.
+    pub fn opening(resolution: Resolution, delete_crop: bool, any_selected: bool) -> Self {
+        Self { resolution, delete_crop, selected_only: any_selected }
+    }
+
+    pub fn edit(&mut self, change: CompressEdit) {
+        match change {
+            CompressEdit::SelectedOnly(on) => self.selected_only = on,
+            CompressEdit::DeleteCrop(on) => self.delete_crop = on,
+            CompressEdit::Resolution(r) => self.resolution = r,
+        }
+    }
+}
+
+/// What a screen does for a button of the dialog (OK, キャンセル) or a control of it.
+pub type CompressStep = fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>);
+pub type CompressEditStep = fn(&mut BaseEditor, CompressEdit, &mut Context<BaseEditor>);
+
+/// 図の圧縮 dialog: the single shared dialog built for both document and presentation screens (K0221 R6).
+/// Uses the typed `ActionBar::ok_cancel` (K0221 R1/R7: OK primary + Cancel normal, no 適用).
+pub fn compress_dialog(
+    prefix: &'static str,
+    p: &CompressPanel,
+    has_selection: bool,
+    edit: CompressEditStep,
+    ok: CompressStep,
+    cancel: CompressStep,
+    cx: &mut Context<BaseEditor>,
+) -> SidebarPanel {
+    let t = crate::i18n::text;
+    let id = |name: &str| SharedString::from(format!("{prefix}-compress-{name}"));
+    let heading = |label: &str| div().text_sm().text_color(crate::palette::rgb(0x5f6368)).font_weight(FontWeight::SEMIBOLD).mt_2().child(t(label));
+    let (resolution, delete_crop, selected_only) = (p.resolution, p.delete_crop, p.selected_only && has_selection);
+    let body = v_flex()
+        .gap_2()
+        .px(px(18.))
+        .py(px(8.))
+        .p_0()
+        .child(heading("docx.compress.target"))
+        .child(crate::chrome::radio_group_row(
+            "",
+            vec![
+                crate::chrome::radio_button(id("all"), !selected_only, false, t("docx.compress.entire-file"), cx.listener(move |e, _, _, cx| edit(e, CompressEdit::SelectedOnly(false), cx))).into_any_element(),
+                crate::chrome::radio_button(id("selected"), selected_only, !has_selection, t("docx.compress.selected-picture"), cx.listener(move |e, _, _, cx| edit(e, CompressEdit::SelectedOnly(true), cx))).into_any_element(),
+            ],
+        ))
+        .child(heading("docx.compress.options"))
+        .child(crate::chrome::checkbox_row(
+            "",
+            [crate::chrome::checkbox_button(id("delete"), t("docx.compress.delete-cropped"), delete_crop, false, cx.listener(move |e, _, _, cx| edit(e, CompressEdit::DeleteCrop(!delete_crop), cx)))],
+        ))
+        .child(heading("docx.compress.resolution"))
+        .child(crate::chrome::radio_group_row(
+            "",
+            [
+                ("hd", Resolution::Hd, "docx.compress.hd-330-ppi"),
+                ("print", Resolution::Print, "docx.compress.print-220-ppi"),
+                ("web", Resolution::Web, "docx.compress.web-150-ppi"),
+                ("email", Resolution::Email, "docx.compress.email-96-ppi"),
+            ]
+            .into_iter()
+            .map(|(name, value, label)| {
+                crate::chrome::radio_button(id(name), resolution == value, false, t(label), cx.listener(move |e, _, _, cx| edit(e, CompressEdit::Resolution(value), cx)))
+            }),
+        ));
+    let bar_prefix = format!("{prefix}-compress");
+    let footer = crate::chrome::ActionBar::ok_cancel(
+        &bar_prefix,
+        cx.listener(move |e, _, w, cx| ok(e, w, cx)),
+        cx.listener(move |e, _, w, cx| cancel(e, w, cx)),
+    );
+    SidebarPanel::with_footer(t("docx.compress.title"), body.into_any_element(), footer)
 }
 
 impl BaseEditor {
-    /// 図の圧縮…: the panel, the selected pictures its scope when there are some.
+    /// The media of `uses` (medium, largest width/height shown in EMU, crop) compressed as asked: each medium made once.
+    /// Shared by document and presentation screens across all desktop OSes (macOS, Windows, Linux).
+    pub fn compress_media(&mut self, uses: &[(MediaId, i64, i64, Crop)], resolution: Resolution, delete_crop: bool) -> (std::collections::HashMap<MediaId, (MediaId, bool)>, usize, usize, usize) {
+        let mut medium_ids: Vec<MediaId> = uses.iter().map(|u| u.0).collect();
+        medium_ids.sort();
+        medium_ids.dedup();
+        let (mut count, mut before, mut after) = (0, 0, 0);
+        let mut replacement: std::collections::HashMap<MediaId, (MediaId, bool)> = std::collections::HashMap::new();
+        for media in medium_ids {
+            let Some(m) = self.presentation().media(media).cloned() else { continue };
+            let mine: Vec<_> = uses.iter().filter(|u| u.0 == media).collect();
+            // The crop is taken off only from a medium one picture shows.
+            let take_crop = delete_crop && mine.len() == 1;
+            // The largest it is shown at decides the resolution.
+            let (w, h) = (mine.iter().map(|u| u.1).max().unwrap_or(1), mine.iter().map(|u| u.2).max().unwrap_or(1));
+            let crop = if mine.len() == 1 { mine[0].3 } else { Crop::default() };
+            let Some(c) = compress_picture(&m.data, m.format, w, h, crop, resolution.ppi(), take_crop) else { continue };
+            before += m.data.len();
+            after += c.data.len();
+            count += 1;
+            let data: std::sync::Arc<[u8]> = c.data.into();
+            let new = self.document.ids().add_media(c.format, data.clone());
+            self.resources.add_picture(new, c.format, &data);
+            replacement.insert(media, (new, take_crop));
+        }
+        (replacement, count, before, after)
+    }
+
+    /// The status line after OK: what was compressed (shared by document, workbook, and presentation screens).
+    pub fn report_compressed(&mut self, count: usize, before: usize, after: usize, cx: &mut Context<Self>) {
+        let message = if count == 0 {
+            crate::i18n::text("docx.compress.no-smaller").to_string()
+        } else {
+            crate::i18n::plural(
+                "docx.compress.compressed-n",
+                Some(count as u64),
+                &[("n", &count.to_string()), ("before", &(before / 1024).to_string()), ("after", &(after / 1024).to_string())],
+            )
+        };
+        self.set_status(message, cx);
+    }
+}
+
+impl BaseEditor {
+    /// 図の圧縮…: the dialog, the selected pictures its scope when there are some.
     pub fn open_compress_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
         let any_selected = self.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Picture(_)));
         if self.uses_shape_edit() {
             with_format!(self, panel_opening(self, crate::shape_state::ShapePanel::Compress));
-            self.shape_edit.compress_panel = Some(CompressPanel { resolution: Resolution::Print, delete_crop: true, selected_only: any_selected });
+            self.shape_edit.compress_panel = Some(CompressPanel::opening(Resolution::Print, true, any_selected));
         }
         self.sidebar_open = true;
         cx.notify();
@@ -157,9 +289,9 @@ impl BaseEditor {
         self.close_dialog(window, cx);
     }
 
-    fn edit_compress_panel(&mut self, change: impl FnOnce(&mut CompressPanel), cx: &mut Context<Self>) {
+    fn edit_compress_panel(&mut self, change: CompressEdit, cx: &mut Context<Self>) {
         if let Some(p) = self.shape_edit.compress_panel.as_mut() {
-            change(p);
+            p.edit(change);
         }
         cx.notify();
     }
@@ -181,30 +313,8 @@ impl BaseEditor {
                 }
             }
         }
-        let mut done: Vec<(MediaId, MediaFormat, std::sync::Arc<[u8]>)> = Vec::new();
-        let mut medium_ids: Vec<MediaId> = uses.iter().map(|u| u.0).collect();
-        medium_ids.sort();
-        medium_ids.dedup();
-        let (mut count, mut before, mut after) = (0, 0, 0);
-        let mut replacement: std::collections::HashMap<MediaId, (MediaId, bool)> = std::collections::HashMap::new();
-        for media in medium_ids {
-            let Some(m) = self.presentation().media(media).cloned() else { continue };
-            let mine: Vec<_> = uses.iter().filter(|u| u.0 == media).collect();
-            // The crop is taken off only from a medium one picture shows.
-            let take_crop = delete_crop && mine.len() == 1;
-            // The largest it is shown at decides the resolution.
-            let (w, h) = (mine.iter().map(|u| u.3).max().unwrap_or(1), mine.iter().map(|u| u.4).max().unwrap_or(1));
-            let crop = if mine.len() == 1 { mine[0].5 } else { Crop::default() };
-            let Some(c) = compress_picture(&m.data, m.format, w, h, crop, resolution.ppi(), take_crop) else { continue };
-            before += m.data.len();
-            after += c.data.len();
-            count += 1;
-            let data: std::sync::Arc<[u8]> = c.data.into();
-            let new = self.document.ids().add_media(c.format, data.clone());
-            self.resources.add_picture(new, c.format, &data);
-            done.push((new, c.format, data));
-            replacement.insert(media, (new, take_crop));
-        }
+        let media_uses: Vec<(MediaId, i64, i64, Crop)> = uses.iter().map(|u| (u.0, u.3, u.4, u.5)).collect();
+        let (replacement, count, before, after) = self.compress_media(&media_uses, resolution, delete_crop);
         let mut commands = Vec::new();
         for (media, slide, shape, ..) in uses {
             let Some((new, took)) = replacement.get(&media).copied() else { continue };
@@ -223,43 +333,26 @@ impl BaseEditor {
         (count, before, after)
     }
 
+    /// OK of the dialog: compress, close, say what was made smaller.
     pub fn apply_compress_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some((resolution, delete_crop, selected_only)) = self.shape_edit.compress_panel.as_ref().map(|p| (p.resolution, p.delete_crop, p.selected_only)) else { return };
         let (count, before, after) = self.compress_pictures(resolution, delete_crop, selected_only, cx);
         self.close_compress_panel(window, cx);
-        let message = if count == 0 {
-            crate::i18n::text("pptx.compress.no-pictures-can-made-smaller").to_string()
-        } else {
-            crate::i18n::plural("pptx.compress.compressed-n-picture-s-before", Some(count as u64), &[("before", &(before / 1024)), ("after", &(after / 1024))])
-        };
-        self.report(Ok(message), cx);
+        self.report_compressed(count, before, after, cx);
     }
 
     pub fn compress_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
-        let p = self.shape_edit.compress_panel.as_ref()?;
-        let (resolution, delete_crop, selected_only) = (p.resolution, p.delete_crop, p.selected_only);
+        let p = self.shape_edit.compress_panel.clone()?;
         let any_selected = self.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Picture(_)));
-        let t = crate::i18n::text;
-        let heading = |label: &str| div().text_sm().font_weight(FontWeight::BOLD).child(t(label));
-        let selected = selected_only && any_selected;
-        let body = v_flex()
-            .gap_2()
-            .px(px(18.))
-            .py(px(8.))
-            .p_0().child(heading("pptx.compress.compression-options"))
-            .child(crate::chrome::checkbox_row("", [crate::chrome::checkbox_button("pptx-compress-delete", t("pptx.compress.delete-cropped-areas-pictures"), delete_crop, false, cx.listener(move |e, _, _, cx| {
-                e.edit_compress_panel(|p| p.delete_crop = !delete_crop, cx)
-            }))]))
-            .child(crate::chrome::checkbox_row("", [crate::chrome::checkbox_button("pptx-compress-selected", t("pptx.compress.apply-only-selected-pictures"), selected, false, cx.listener(move |e, _, _, cx| {
-                e.edit_compress_panel(|p| p.selected_only = !selected, cx)
-            }))]))
-            .child(heading("pptx.compress.resolution"))
-            .child(crate::chrome::radio_group_row("", vec![(crate::chrome::radio_button("pptx-compress-print", resolution == Resolution::Print, false, crate::i18n::text("pptx.compress.print-220-ppi"), cx.listener(|e, _, _, cx| e.edit_compress_panel(|p| p.resolution = Resolution::Print, cx)))).into_any_element(), (crate::chrome::radio_button("pptx-compress-web", resolution == Resolution::Web, false, crate::i18n::text("pptx.compress.web-150-ppi"), cx.listener(|e, _, _, cx| e.edit_compress_panel(|p| p.resolution = Resolution::Web, cx)))).into_any_element(), (crate::chrome::radio_button("pptx-compress-email", resolution == Resolution::Email, false, crate::i18n::text("pptx.compress.e-mail-96-ppi"), cx.listener(|e, _, _, cx| e.edit_compress_panel(|p| p.resolution = Resolution::Email, cx)))).into_any_element()]))
-            ;
-        let panel_actions = crate::chrome::action_bar()
-                    .action(crate::chrome::ActionDefinition::new("pptx-compress-apply", t("_shell.apply"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_compress_panel(w, cx))))
-                    .action(crate::chrome::ActionDefinition::new("pptx-compress-cancel", t("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_compress_panel(w, cx))));
-        Some(SidebarPanel::with_footer(t("pptx.compress.compress-pictures"), body.into_any_element(), panel_actions))
+        Some(compress_dialog(
+            "pptx",
+            &p,
+            any_selected,
+            |e, change, cx| e.edit_compress_panel(change, cx),
+            |e, w, cx| e.apply_compress_panel(w, cx),
+            |e, w, cx| e.close_compress_panel(w, cx),
+            cx,
+        ))
     }
 }
 

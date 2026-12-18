@@ -192,6 +192,10 @@ fn badge_colors(axis: PivotAxis) -> u32 {
     }
 }
 
+fn heading_cell(label: SharedString) -> crate::shell::chrome::virtual_table::TableCell {
+    crate::shell::chrome::virtual_table::TableCell::text(label).text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(0x3c4043)
+}
+
 fn heading(label: SharedString) -> AnyElement {
     div().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(rgb(0x3c4043)).child(label).into_any_element()
 }
@@ -391,8 +395,9 @@ impl BaseEditor {
             .child(h_flex().justify_between().text_size(px(12.)).text_color(rgb(TEXT_SECONDARY)).child(count_text).child(text("xlsx.pivot-fields.hint")));
 
         // The fields.
+        use crate::shell::chrome::virtual_table::TableCell;
         let fields_columns = vec![TableColumn::fixed("check", 28.), TableColumn::fixed("type", 26.), TableColumn::flex("name"), TableColumn::fixed("area", 72.)];
-        let fields_header = vec![div().into_any_element(), div().into_any_element(), heading(text("xlsx.pivot-fields.column-field")), heading(text("xlsx.pivot-fields.column-area"))];
+        let fields_header = vec![TableCell::empty(), TableCell::empty(), heading_cell(text("xlsx.pivot-fields.column-field")), heading_cell(text("xlsx.pivot-fields.column-area"))];
         let fields_build = {
             let (shown, names, areas, editor, kinds, needle) = (shown.clone(), names.clone(), areas.clone(), editor.clone(), kinds.clone(), needle.clone());
             move |range: Range<usize>, _: &mut Window, _: &mut App| -> Vec<TableRow> {
@@ -420,15 +425,19 @@ impl BaseEditor {
                                 });
                                 cx.stop_propagation();
                             });
-                        let badge = area.map(|a| {
-                            let label = text(AREAS[area_index(a)].1);
-                            div().px(px(7.)).rounded_full().bg(rgb(badge_colors(a))).text_size(px(11.)).text_color(rgb(0x3c4043)).child(label)
-                        });
+                        let badge_cell = match area {
+                            Some(a) => {
+                                let label = text(AREAS[area_index(a)].1);
+                                let badge = div().px(px(7.)).rounded_full().bg(rgb(badge_colors(a))).text_size(px(11.)).text_color(rgb(0x3c4043)).child(label.clone());
+                                TableCell::with_text(h_flex().child(badge), label).text_size(px(11.)).extra_width(14.)
+                            }
+                            None => TableCell::empty(),
+                        };
                         let cells = vec![
-                            check.into_any_element(),
-                            div().w_full().flex().justify_center().child(chrome::icon(if numbers { "numbers" } else { "abc" }, 16., rgb(0x80868b).into())).into_any_element(),
-                            highlighted(&names[f], &needle),
-                            h_flex().children(badge).into_any_element(),
+                            TableCell::element(check),
+                            TableCell::element(div().w_full().flex().justify_center().child(chrome::icon(if numbers { "numbers" } else { "abc" }, 16., rgb(0x80868b).into()))),
+                            TableCell::with_text(highlighted(&names[f], &needle), names[f].clone()),
+                            badge_cell,
                         ];
                         TableRow::new(cells)
                             .selected(selected_field == Some(f))
@@ -455,10 +464,15 @@ impl BaseEditor {
         // The layout.
         let layout = Rc::new(layout);
         let layout_columns = vec![TableColumn::fixed("grip", 24.), TableColumn::flex("name"), TableColumn::fixed("summary", 76.)];
+        let layout_title = text("xlsx.pivot-fields.layout-title");
+        let layout_note = text("xlsx.pivot-fields.layout-note");
         let layout_header = vec![
-            div().into_any_element(),
-            h_flex().gap_2().items_center().child(heading(text("xlsx.pivot-fields.layout-title"))).child(div().text_size(px(11.)).text_color(rgb(TEXT_SECONDARY)).child(text("xlsx.pivot-fields.layout-note"))).into_any_element(),
-            div().into_any_element(),
+            TableCell::empty(),
+            TableCell::with_text(
+                h_flex().gap_2().items_center().child(heading(layout_title.clone())).child(div().text_size(px(11.)).text_color(rgb(TEXT_SECONDARY)).child(layout_note.clone())),
+                SharedString::from(format!("{layout_title} {layout_note}")),
+            ).text_size(px(12.)),
+            TableCell::empty(),
         ];
         let layout_build = {
             let (layout, editor) = (layout.clone(), editor.clone());
@@ -476,11 +490,18 @@ impl BaseEditor {
                         Layout::Item { area, pos, field, name, function } => {
                             let (area, pos, field) = (*area, *pos, *field);
                             let axis = AREAS[area].0;
-                            let chip = function.as_ref().map(|f| div().px(px(5.)).rounded(px(3.)).bg(rgb(0xece0f7)).text_size(px(11.)).text_color(rgb(0x5b3d85)).child(text(function_label_id(f))));
+                            let chip_cell = match function.as_ref() {
+                                Some(f) => {
+                                    let label = text(function_label_id(f));
+                                    let chip = div().px(px(5.)).rounded(px(3.)).bg(rgb(0xece0f7)).text_size(px(11.)).text_color(rgb(0x5b3d85)).child(label.clone());
+                                    TableCell::with_text(h_flex().child(chip), label).text_size(px(11.)).extra_width(10.)
+                                }
+                                None => TableCell::empty(),
+                            };
                             let cells = vec![
-                                div().w_full().flex().justify_center().child(chrome::icon("drag_indicator", 16., rgb(0x9aa0a6).into())).into_any_element(),
-                                div().w_full().min_w_0().truncate().child(SharedString::from(name.clone())).into_any_element(),
-                                h_flex().children(chip).into_any_element(),
+                                TableCell::element(div().w_full().flex().justify_center().child(chrome::icon("drag_indicator", 16., rgb(0x9aa0a6).into()))),
+                                TableCell::text(name.clone()),
+                                chip_cell,
                             ];
                             let mut r = TableRow::new(cells).selected(false).drop_between(item_id(area, pos));
                             if field.is_some() {

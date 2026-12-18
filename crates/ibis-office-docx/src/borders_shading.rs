@@ -573,16 +573,6 @@ impl BaseEditor {
         Some(vec![FlowCommand::ReplaceBlockRange { container, index: first, remove: last - first + 1, blocks }])
     }
 
-    /// Closes the panel (what was applied stays).
-    pub(crate) fn close_borders_shading(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(state) = self.doc_state_mut() {
-            state.borders_shading = None;
-        }
-        self.sidebar_open = false;
-        self.focus_handle.focus(window, cx);
-        cx.notify();
-    }
-
     /// The panel follows the selection and the document (an edit, another selection): read again when they change.
     fn borders_follow(&mut self, cx: &mut Context<Self>) {
         let Some(now) = self.borders_now() else { return };
@@ -708,8 +698,7 @@ impl BaseEditor {
                 let _ = w.update(cx, |e, cx| e.set_borders_live(on, cx));
             }
         }));
-        let apply = chrome::ActionDefinition::new("borders-shading-apply", text("_shell.apply"), chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_borders_shading(w, cx)));
-        Some(match LiveUpdate::footer(live, apply) {
+        Some(match LiveUpdate::apply_footer(live, "borders-shading", false, cx.listener(|e, _, w, cx| e.apply_borders_shading(w, cx))) {
             Some(footer) => SidebarPanel::with_footer(text("docx.borders-shading.title"), body.into_any_element(), footer),
             None => SidebarPanel { title: text("docx.borders-shading.title"), body: body.into_any_element() },
         })

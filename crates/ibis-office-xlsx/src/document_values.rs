@@ -4,7 +4,7 @@
 //! The values and operations of a workbook that the sidebar panes show and make (K0148 item 17, `shell/chrome/binding.rs`): each is declared once with how it is made (one step of the
 //! history). A pane goes through these and does not edit the document itself (`tests/binding_item17_rule.rs`, R21). An operation the document can refuse gives back the reason
 //! (`DocumentTry`), and the pane shows it as it did.
-use crate::shell::chrome::binding::{DocumentTry, DocumentValue};
+use crate::shell::chrome::binding::{DocumentAction, DocumentTry, DocumentValue};
 use ibis_doc_model::flow::DocProperties;
 use ibis_doc_model::{CellEdit, Command, SheetCommand, SlideId};
 
@@ -25,6 +25,9 @@ pub static WRITE_SOLVER_RESULT: DocumentTry<Vec<Command>> = DocumentTry::new(|ed
 
 /// A spelling change of the cells (the cells' texts and the commands that go with it; one step).
 pub static APPLY_SPELLING_CHANGE: DocumentTry<Vec<Command>> = DocumentTry::new(|editor, commands, _| editor.document.execute(commands).map_err(|e| e.to_string()));
+
+/// The colours of a cell or a shape made strong enough against what is behind them (the アクセシビリティ チェック pane's mending of the contrast, #417): one step.
+pub static FIX_CONTRAST: DocumentAction<Command> = DocumentAction::new(|editor, command, cx| editor.execute(vec![command], cx));
 
 /// A cell's text put in place by the thesaurus.
 pub static REPLACE_CELL_TEXT: DocumentTry<(SlideId, CellEdit)> =

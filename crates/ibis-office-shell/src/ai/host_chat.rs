@@ -117,11 +117,12 @@ impl HostSink {
             }
             HostEvent::ToolCall { index, id, name, args } => {
                 while self.calls.len() <= index.min(64) {
-                    self.calls.push(ToolCall { id: String::new(), name: String::new(), args: String::new() });
+                    self.calls.push(ToolCall::new(String::new(), String::new(), String::new()));
                 }
                 let call = &mut self.calls[index.min(64)];
                 if let Some(id) = id {
                     call.id = id;
+                    call.id_from_service = !call.id.is_empty();
                 }
                 if let Some(name) = name {
                     call.name = name;
@@ -251,7 +252,7 @@ mod tests {
         let tools = vec![tool("xlsx_get_cells")];
         let (text, calls, error) = drain(&start(&host, None, &[ChatMsg::user("読んで")], &tools).unwrap());
         assert!(error.is_none() && text == "見ます", "{error:?} {text}");
-        assert_eq!(calls, vec![ToolCall { id: "c1".into(), name: "xlsx_get_cells".into(), args: "{\"sheet\":\"S1\"}".into() }]);
+        assert_eq!(calls, vec![ToolCall::new("c1", "xlsx_get_cells", "{\"sheet\":\"S1\"}")]);
         let history = vec![ChatMsg::user("読んで"), ChatMsg::assistant_calls("", calls.clone()), ChatMsg::tool_result(&calls[0], "{\"cells\":1}")];
         let (text, calls2, error) = drain(&start(&host, None, &history, &tools).unwrap());
         assert!(error.is_none() && calls2.is_empty() && text == "読みました");

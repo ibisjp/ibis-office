@@ -469,6 +469,7 @@ fn styles_xml(data: &[u8]) -> String {
                     let alcv = (f1 >> 3) & 7;
                     let wrap = f1 & 0x40 != 0;
                     let shrink = f1 & 0x100 != 0;
+                    let reading_order = (f1 >> 10) & 3;
                     let locked = f1 & 0x1000 != 0;
                     let hidden = f1 & 0x2000 != 0;
                     let mut x = format!("<xf numFmtId=\"{fmt}\" fontId=\"{font}\" fillId=\"{fill}\" borderId=\"{border}\"");
@@ -511,6 +512,9 @@ fn styles_xml(data: &[u8]) -> String {
                     }
                     if shrink {
                         a.push_str(" shrinkToFit=\"1\"");
+                    }
+                    if matches!(reading_order, 1 | 2) {
+                        let _ = write!(a, " readingOrder=\"{reading_order}\"");
                     }
                     if !a.is_empty() {
                         let _ = write!(x, "<alignment{a}/>");

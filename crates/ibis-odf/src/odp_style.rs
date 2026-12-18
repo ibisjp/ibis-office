@@ -72,6 +72,32 @@ pub(crate) fn image_opacity_attr(opacity: Option<i32>) -> String {
     }
 }
 
+/// ` style:mirror="…"` of a picture's flips (ODF 1.3 20.320), shared by ODP and ODT writers.
+pub(crate) fn image_mirror_attr(flip_h: bool, flip_v: bool) -> &'static str {
+    match (flip_h, flip_v) {
+        (false, false) => "",
+        (true, false) => r#" style:mirror="horizontal""#,
+        (false, true) => r#" style:mirror="vertical""#,
+        (true, true) => r#" style:mirror="horizontal vertical""#,
+    }
+}
+
+/// Horizontal and vertical flip flags from ODF's `style:mirror` (ODF 1.3 20.320), shared by ODP and ODT readers.
+/// Accepts either token order (`horizontal vertical` or Word's `vertical horizontal`); neither Word nor PowerPoint negates
+/// `draw:transform` rotation for mirrored pictures (measured on Mac Word 365: 12/12 across 0°/30°/60° × 4 mirror states).
+pub(crate) fn parse_image_mirror(mirror: Option<&str>) -> (bool, bool) {
+    let Some(m) = mirror else { return (false, false) };
+    let (mut h, mut v) = (false, false);
+    for word in m.split_whitespace() {
+        match word {
+            "horizontal" => h = true,
+            "vertical" => v = true,
+            _ => {}
+        }
+    }
+    (h, v)
+}
+
 /// `<a:alphaModFix>` of ODF's `draw:image-opacity` (a fraction from `percent`): the blip of a translucent picture.
 pub(crate) fn blip(rid: &str, image_opacity: Option<f64>) -> String {
     match image_opacity.filter(|a| *a < 1.0) {
@@ -105,6 +131,8 @@ pub(crate) struct Styles<'a, 'i> {
     pub(crate) fonts: HashMap<String, String>,
     pub(crate) page_layouts: HashMap<String, Node<'a, 'i>>,
     pub(crate) master_pages: Vec<Node<'a, 'i>>,
+    /// The layers (`draw:layer`, ODF 1.3 10.2.3) whose `draw:display` is `none`: the shapes on them are not shown.
+    pub(crate) hidden_layers: std::collections::HashSet<String>,
 }
 
 impl<'a, 'i> Styles<'a, 'i> {
@@ -123,6 +151,7 @@ impl<'a, 'i> Styles<'a, 'i> {
             fonts: HashMap::new(),
             page_layouts: HashMap::new(),
             master_pages: Vec::new(),
+            hidden_layers: Default::default(),
         };
         for root in roots {
             for holder in root.children().filter(|c| c.is_element() && c.tag_name().namespace() == Some(OFFICE)) {
@@ -143,6 +172,11 @@ impl<'a, 'i> Styles<'a, 'i> {
                     "master-styles" => {
                         for st in holder.children().filter(|c| is(*c, STYLE, "master-page")) {
                             s.master_pages.push(st);
+                        }
+                        for layer in holder.children().filter(|c| is(*c, DRAW, "layer-set")).flat_map(|set| set.children().filter(|c| is(*c, DRAW, "layer"))) {
+                            if let (Some(name), Some("none")) = (attr(layer, DRAW, "name"), attr(layer, DRAW, "display")) {
+                                s.hidden_layers.insert(name.to_string());
+                            }
                         }
                     }
                     _ => {}

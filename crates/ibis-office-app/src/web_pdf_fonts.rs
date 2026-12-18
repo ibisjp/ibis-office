@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! Fonts for the text the browser drew itself (K0037, the browser version's PDF).
+//! Fonts and Canvas raster XObjects for the text the browser drew itself (K0037 / K0155, the browser version's PDF).
 //!
-//! The text system draws a character no font it holds has with the browser's Canvas, in the families the document asked for (then the
-//! platform's gothic or mincho list): the record of the page then has a glyph without a font file. Before the PDF is written, each such
-//! text is given a font file: the viewer's own file for the first family of its request that has the character (`queryLocalFonts`:
-//! Chrome asks the user once), then BIZ UD (downloaded, for a character beyond ASCII, where downloads are on), then a font the text system
-//! holds that has it (`PdfWriter::held_fonts`: the UI font IBM Plex Sans, the scripts' Noto, what the document or セットアップ added; K0154: with no
-//! local font allowed and downloads off, the PDF of a CSV in 游ゴシック had no text at all). A character no font has is left out, and counted.
+//! Resolution order for browser-drawn glyphs without a native font file:
+//! 1. Color emoji (`glyph.color == true`): marked directly for high-DPI Canvas Image XObject embedding (`K0155` §3 ②).
+//! 2. Viewer's local font file matching the requested family (`queryLocalFonts`, Chrome only when allowed).
+//! 3. Fonts already held by the text system (`PdfWriter::held_fonts`: IBM Plex Sans, Carlito, Noto scripts, Setup fonts; K0154).
+//! 4. On-demand OFL-1.1 downloads from `font-list.txt` (cached in IndexedDB, skipped with zero network calls when `fontDownload` is off):
+//!    BIZ UDGothic / BIZ UDMincho, Noto Sans/Serif CJK KR (Hangul), Noto Sans/Serif CJK SC (Simplified Chinese),
+//!    Noto Sans/Serif CJK TC, and optional Noto Sans Symbols 2 (`K0155` §3 ①②).
+//! 5. When `fontDownload` is enabled, any remaining unresolved Dingbats/symbols (`U+2190..=2BFF` etc.) are marked for high-DPI Canvas
+//!    Image XObject fallback (`K0155` §3 ②). When `fontDownload` is off (complete offline, `K0155` §3 ③), unresolved CJK/Dingbats remain
+//!    unsubstituted so `PdfWriter::missing_glyphs` accurately warns the user (`K55-U3`).
 
 use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
@@ -25,7 +29,17 @@ const GIVEN_FONT_BIT: usize = 1 << (usize::BITS - 2);
 struct Face {
     data: Arc<Vec<u8>>,
     index: u32,
+    variations: Vec<([u8; 4], f32)>,
     id: FontId,
+}
+
+/// Weight variation coordinate for a variable font loaded from local files when its `fvar` declares `wght` (K0192 R11).
+fn variable_weight_for(data: &[u8], index: u32, weight: u32) -> Vec<([u8; 4], f32)> {
+    use skrifa::MetadataProvider as _;
+    let Ok(font) = skrifa::FontRef::from_index(data, index) else { return Vec::new() };
+    let Some(axis) = font.axes().get_by_tag(skrifa::Tag::new(b"wght")) else { return Vec::new() };
+    let clamped = (weight as f32).clamp(axis.min_value(), axis.max_value());
+    vec![(*b"wght", clamped)]
 }
 
 impl Face {
@@ -46,23 +60,27 @@ struct Request {
     italic: bool,
 }
 
-/// Give `writer` a font for each glyph the browser drew (see the module's note), and put those glyphs in them.
+/// Give `writer` a font (or Canvas raster XObject mark for color emoji / online Dingbats) for each glyph the browser drew.
 pub(crate) async fn give_fonts(writer: &mut PdfWriter) {
     let drawn = writer.drawn_glyphs();
     if drawn.is_empty() {
         return;
     }
-    // The characters each request needs.
+    // Separate color emoji (always embedded as high-DPI Canvas Image XObjects) from text/symbol glyphs.
     let mut needed: HashMap<Request, BTreeSet<char>> = HashMap::new();
     let mut of_glyph: HashMap<(FontId, GlyphId), (Request, char)> = HashMap::new();
     for (font_id, glyph_id, glyph) in drawn {
         if glyph.color {
+            writer.mark_raster_glyph(font_id, glyph_id);
             continue;
         }
         let Some(c) = glyph.text.chars().next() else { continue };
         let request = Request { families: glyph.families, weight: glyph.weight.round() as u32, italic: glyph.italic };
         needed.entry(request.clone()).or_default().insert(c);
         of_glyph.insert((font_id, glyph_id), (request, c));
+    }
+    if needed.is_empty() {
+        return;
     }
     // The faces of each request, in the order of its families, as many as its characters need. A face is loaded once.
     let mut loaded: HashMap<(String, u32, bool), Option<Rc<Face>>> = HashMap::new();
@@ -75,6 +93,8 @@ pub(crate) async fn give_fonts(writer: &mut PdfWriter) {
     for (request, characters) in &needed {
         let mut uncovered = characters.clone();
         let mut faces = Vec::new();
+
+        // 1. Viewer's own local fonts matching requested families (`queryLocalFonts`, Chrome when permitted).
         for family in &request.families {
             if uncovered.is_empty() {
                 break;
@@ -84,8 +104,9 @@ pub(crate) async fn give_fonts(writer: &mut PdfWriter) {
                 let face = load_face(family, request.weight, request.italic).await.map(|(data, index)| {
                     let id = FontId(GIVEN_FONT_BIT | next_id);
                     next_id += 1;
-                    writer.give_font(id, data.clone(), index);
-                    Rc::new(Face { data, index, id })
+                    let variations = variable_weight_for(&data, index, request.weight);
+                    writer.give_font_with_variations(id, data.clone(), index, variations.clone());
+                    Rc::new(Face { data, index, variations, id })
                 });
                 loaded.insert(key.clone(), face);
             }
@@ -99,30 +120,43 @@ pub(crate) async fn give_fonts(writer: &mut PdfWriter) {
                 }
             }
         }
-        // What no font of the viewer's PC has: BIZ UDGothic / BIZ UDMincho (OFL; fetched once and kept), when a character needs one beyond ASCII.
+
+        // 2. On-demand OFL-1.1 CJK/symbol downloads (BIZ UD -> Noto CJK KR -> Noto CJK SC -> Noto CJK TC -> Noto Sans Symbols 2).
+        // Checked before `held_fonts` so serif requests (e.g. Mincho DOCX) get serif CJK even if a gothic font was cached earlier,
+        // while non-CJK scripts (Latin/Arabic/Devanagari/Thai/Hebrew) produce an empty chain and go straight to `held_fonts`.
         if uncovered.iter().any(|c| !c.is_ascii()) {
-            if let Some(face) = fallback_face(&request.families, &mut fallback, &mut next_id, writer).await {
-                let before = uncovered.len();
-                uncovered.retain(|c| face.glyph(*c).is_none());
-                if uncovered.len() < before {
-                    faces.push(face);
+            let candidates = ibis_office_shell::font_setup::pdf_fallback_chain_for(&request.families, &uncovered);
+            for (id, file) in candidates {
+                if uncovered.is_empty() {
+                    break;
+                }
+                if let Some(face) = fallback_face_by_id(id, file, &mut fallback, &mut next_id, writer).await {
+                    let before = uncovered.len();
+                    uncovered.retain(|c| face.glyph(*c).is_none());
+                    if uncovered.len() < before {
+                        faces.push(face);
+                    }
                 }
             }
         }
-        // What is still without a font: the fonts the text system holds, the first that has the character (K0154).
+
+        // 3. Fonts already held by the text system (IBM Plex Sans, Carlito, Noto scripts, Setup fonts; K0154).
         if !uncovered.is_empty() {
             let key = (request.weight, request.italic);
             if !held.contains_key(&key) {
                 let found = writer.held_fonts(request.weight, request.italic);
                 let held_faces: Vec<Rc<Face>> = found
                     .into_iter()
-                    .map(|(data, index)| {
-                        let known = given.iter().find(|f: &&Rc<Face>| Arc::ptr_eq(&f.data, &data) && f.index == index).cloned();
+                    .map(|(data, index, variations)| {
+                        let known = given
+                            .iter()
+                            .find(|f: &&Rc<Face>| Arc::ptr_eq(&f.data, &data) && f.index == index && f.variations == variations)
+                            .cloned();
                         known.unwrap_or_else(|| {
                             let id = FontId(GIVEN_FONT_BIT | next_id);
                             next_id += 1;
-                            writer.give_font(id, data.clone(), index);
-                            let face = Rc::new(Face { data, index, id });
+                            writer.give_font_with_variations(id, data.clone(), index, variations.clone());
+                            let face = Rc::new(Face { data, index, variations, id });
                             given.push(face.clone());
                             face
                         })
@@ -141,27 +175,48 @@ pub(crate) async fn give_fonts(writer: &mut PdfWriter) {
                 }
             }
         }
+
         faces_of.insert(request.clone(), faces);
     }
+
     writer.substitute_drawn(&mut |font_id, glyph_id| {
         let (request, c) = of_glyph.get(&(font_id, glyph_id))?;
         faces_of.get(request)?.iter().find_map(|face| face.glyph(*c).map(|glyph| (face.id, GlyphId(glyph as u32))))
     });
+
+    // 4. Online fallback for unresolved Dingbats / symbols (K0155 §3 ②): embed via Canvas Image XObject.
+    // Offline (`fontDownload == false`, K0155 §3 ③) leaves them unsubstituted so `missing_glyphs` warns the user (K55-U3).
+    if ibis_office_shell::web::pdf_font_download_enabled() {
+        for (&(font_id, glyph_id), (request, c)) in &of_glyph {
+            if !ibis_office_shell::font_setup::is_pdf_symbol_or_dingbat(*c) {
+                continue;
+            }
+            let covered = faces_of.get(request).is_some_and(|fs| fs.iter().any(|f| f.glyph(*c).is_some()));
+            if !covered {
+                writer.mark_raster_glyph(font_id, glyph_id);
+            }
+        }
+    }
 }
 
-/// The fallback font for text asked in `families` (see `ibis_office_shell::web::pdf_fallback_font`), loaded once; `None` when it cannot be had.
-async fn fallback_face(families: &[String], fallback: &mut HashMap<&'static str, Option<Rc<Face>>>, next_id: &mut usize, writer: &mut PdfWriter) -> Option<Rc<Face>> {
-    let id = ibis_office_shell::font_setup::pdf_fallback_for(families).0;
+/// Fetch or reuse a named OFL fallback font (`id`, `file`) once per PDF export.
+async fn fallback_face_by_id(
+    id: &'static str,
+    file: &'static str,
+    fallback: &mut HashMap<&'static str, Option<Rc<Face>>>,
+    next_id: &mut usize,
+    writer: &mut PdfWriter,
+) -> Option<Rc<Face>> {
     if let Some(known) = fallback.get(id) {
         return known.clone();
     }
-    let face = match ibis_office_shell::web::pdf_fallback_font(families).await {
+    let face = match ibis_office_shell::web::pdf_font_by_id(id, file).await {
         Some((_, bytes)) => {
             let data = Arc::new(bytes);
             let font_id = FontId(GIVEN_FONT_BIT | *next_id);
             *next_id += 1;
             writer.give_font(font_id, data.clone(), 0);
-            Some(Rc::new(Face { data, index: 0, id: font_id }))
+            Some(Rc::new(Face { data, index: 0, variations: Vec::new(), id: font_id }))
         }
         None => None,
     };

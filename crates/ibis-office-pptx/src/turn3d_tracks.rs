@@ -513,12 +513,6 @@ pub(crate) const ORIGAMI_POSE: &[(f32, [f32; 7])] = &[
     (64.0, [1.0000, 0.8556, 0.2195, 459.4038, -176.7761, 0.2587, 1.3348]),
     (65.0, [1.0000, 0.9099, 0.2146, 494.0883, -169.9633, 0.1843, 1.4395]),
     (66.0, [1.0000, 0.8958, 0.1326, 487.4543, -198.8196, 0.1831, 1.3416]),
-    // The crane's last pixels leave through the corner (K0071, `w3_origami.mp4`, PowerPoint for Windows 16.0.20625, 1280 x 720, 1000/33 frames a second): PowerPoint's last non-blue pixels are
-    // 49 at frame 66 (the picture's x 312 to 319 of 320, y 11 to 21 of 180), 6 at 67 (x 318 to 319, y 23 to 25) and none at 68, the time of a transition mapped to the frame as everywhere here
-    // (the first change of the picture at 14); the table ended at 66, where 44 pixels were still to leave. Row 67: scale, shift x and shift y fitted (area and extent of the part still on
-    // the picture against PowerPoint's: 4 pixels at x 318, y 24, against 6 at x 318 to 319, y 23 to 25); row 68: the same pose moved on until none of the crane is on the picture.
-    (67.0, [1.0000, 0.9854, 0.1209, 512.8300, -182.9700, 0.2492, 1.1764]),
-    (68.0, [1.0000, 0.9854, 0.1209, 525.0000, -186.0000, 0.2492, 1.1764]),
     // Frames 55 to 68 refitted on the crane's tail (K0071, `w3_origami.mp4`, PowerPoint for Windows 16.0.20625, 1280 x 720 at 1000/33 frames a second; the 2 s transition of slide 6, the first
     // change of the picture at row 14, a frame of the video 1 / 30 s after it): the earlier rows of the tail (from `trans3d.mp4`) left too little of the crane on the picture, 365 pixels at 60
     // where PowerPoint's has 1390 (of 320 x 180, a pixel that is not the new slide's blue), 343 against 859 at 62, and ended at 66 with 44 pixels to go (PowerPoint's last pixels: 49 at 66, 6 at

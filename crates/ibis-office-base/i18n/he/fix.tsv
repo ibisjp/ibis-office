@@ -497,7 +497,25 @@ fix.update.latest.detail	אצלך גרסה {current}.
 fix.update.check-failed	לא ניתן לבדוק עדכונים.
 fix.update.check-failed.detail	ודא שאתה מחובר לאינטרנט ונסה שוב.
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	f
+access.menu.edit	e
+access.menu.insert	n
+access.menu.design	g
+access.menu.layout	p
+access.menu.page-layout	p
+access.menu.references	s
+access.menu.mailings	m
+access.menu.formulas	m
+access.menu.data	a
+access.menu.transitions	k
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	r
+access.menu.view	w
+access.menu.window	o
+access.menu.help	h
+access.menu.tools	t
 access.file.new	n
 access.file.open	o
 access.file.recent	r
@@ -524,7 +542,7 @@ access.edit.duplicate	i
 access.edit.find-replace	f
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
 access.insert.image	p
 access.insert.shape	s
@@ -536,7 +554,7 @@ access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
@@ -607,7 +625,7 @@ docx.form-fill.definition-loaded#other	נקראה הגדרה של {count} שדו
 docx.form-fill.too-long#one	{chars} תו; המגבלה היא {max}.
 docx.form-fill.too-long#two	{chars} תווים; המגבלה היא {max}.
 docx.form-fill.too-long#other	{chars} תווים; המגבלה היא {max}.
-docx.form-fill.not-number	הזן מספר (ספרות ונקודה עשרונית, בלי פסיקים או יחידות).
+docx.form-fill.not-number	הזן מספר (ספרות ומפריד עשרוני, בלי מפרידי אלפים או יחידות).
 docx.form-fill.export-refused	לא נכתב: תקן תחילה את השדות האלה: {fields}
 fix.update.log-none	עדיין אין יומן עדכון.
 fix.update.log-unreadable	לא ניתן לקרוא את יומן העדכון: {reason}

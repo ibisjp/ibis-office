@@ -366,7 +366,7 @@ _shell.view	Tampilan
 _shell.insert	Sisipkan
 _shell.format	Format
 _shell.slide	Slide
-_shell.arrange	Atur
+_shell.alignment	Perataan
 _shell.tools	Alat
 _shell.help	Bantuan
 _shell.no-borders	Tanpa Batas
@@ -689,6 +689,7 @@ file.opening	Membuka {name}…
 file.saving-progress	Menyimpan {name}…
 file.exporting-progress	Mengekspor {name}…
 file.open-failed	Tidak dapat membuka {name}: {error}
+file.unsupported-format	Format file ini tidak didukung. Pilih format yang didukung seperti Word, Excel, PowerPoint, OpenDocument, PDF, Markdown, atau CSV.
 file.read-crashed	Isi berkas ini tidak dapat dibaca (galat internal)
 align.left	Rata Kiri
 align.center	Rata Tengah
@@ -1231,6 +1232,7 @@ shell.font-setup.progress	Mengunduh {name} ({index}/{count}, {received} / {total
 shell.font-setup.failed	{name} tidak dapat dipasang ({count} gagal). {error}
 shell.font-setup.cancelled	Dibatalkan.
 shell.font-setup.done	Terpasang. Font sudah ada di daftar font.
+shell.font-setup.done-dictionary	Terpasang. IBIS.FIELDMATCH memakai kamus varian mulai perhitungan berikutnya (F9).
 shell.panel-message.title	Pesan
 shell.host.saving	Menyimpan…
 shell.host.text-save-values-only	Disimpan. Berkas CSV atau TSV hanya memuat nilai lembar yang ditampilkan (lembar lain dan format tidak disimpan).
@@ -1834,6 +1836,7 @@ shell.ai.web-search.label	Izinkan AI memakai pencarian web
 shell.ai.web-search.note	Pencarian web dapat dikenai biaya oleh layanan AI.
 shell.ai.send-limit.label	Jumlah karakter maksimum per pengiriman
 shell.ai.send-limit.host-note	Batas ini ditentukan oleh layanan host.
+shell.ai.tool-limit.label	Batas putaran alat per giliran
 shell.ai.panel.shortened	Pengiriman terlalu panjang, sehingga percakapan lama dikirim lebih singkat.
 shell.ai.panel.attach	Lampirkan
 shell.ai.panel.new-session	Sesi baru
@@ -1890,6 +1893,21 @@ file.save-extension-not-written	Menyimpan sebagai .{ext} tidak didukung. Simpan 
 shell.save-loss.title	Konfirmasi penyimpanan
 shell.save-loss.message	File .{ext} tidak mempertahankan: {list}. Tetap simpan sebagai .{ext}?
 shell.save-loss.continue	Lanjutkan
+shell.marp-loss.title	Suntingan yang tidak dapat disimpan Markdown
+shell.marp-loss.message	Suntingan ini tidak dapat ditulis dalam Markdown Marp (.md) dan akan hilang jika Anda menyimpan sebagai .md:
+shell.marp-loss.hint	Simpan sebagai .pptx untuk mempertahankannya.
+shell.marp-loss.line	Slide {slide}: {what}
+shell.marp-loss.more#other	dan {count} slide lainnya
+shell.marp-loss.save-pptx	Simpan sebagai .pptx
+shell.marp-loss.save-markdown	Simpan sebagai .md dan kehilangannya
+shell.marp-loss.shapes	bentuk ditambahkan atau dihapus
+shell.marp-loss.position	posisi atau ukuran
+shell.marp-loss.text-format	format teks (perataan, ukuran, warna)
+shell.marp-loss.shape-format	format bentuk (isian, garis)
+shell.marp-loss.slide-settings	pengaturan slide (latar belakang, transisi, animasi)
+shell.marp-loss.slides	urutan slide
+shell.infobar.marp-held.title	Simpan otomatis dijeda
+shell.infobar.marp-held.message	Suntingan ini akan hilang dalam Markdown (.md), jadi tidak disimpan otomatis. Simpan sebagai .pptx untuk mempertahankannya.
 pdf.copy-not-allowed	PDF ini tidak mengizinkan penyalinan (buka dengan kata sandi pemilik untuk menyalin).
 pdf.print-not-allowed	PDF ini tidak mengizinkan pencetakan (buka dengan kata sandi pemilik untuk mencetak).
 _shell.odf-protected-unsupported	Berkas OpenDocument yang dilindungi kata sandi tidak didukung.
@@ -2025,3 +2043,165 @@ count.comments#other	{n} komentar
 count.copies#other	{n} salinan
 dedupe.unique-left#other	{n} nilai unik tersisa.
 _shell.live-update	Pembaruan Langsung
+file.save-as-new-format.title	Simpan dalam format lain
+file.save-as-new-format.message	{name} tidak dapat disimpan sebagai {from}. File akan disimpan sebagai {ext}.
+file.open-filter.all-supported	Semua file yang didukung
+file.open-filter.all-files	Semua file
+file.open-filter.document	Dokumen (Word, OpenDocument)
+file.open-filter.spreadsheet	Lembar bentang (Excel, OpenDocument)
+file.open-filter.csv	Tabel teks CSV / TSV
+file.open-filter.presentation	Presentasi (PowerPoint, OpenDocument)
+file.open-filter.markdown	Dokumen Markdown
+file.open-filter.hangul	Dokumen Hangul
+file.open-filter.epub	Buku EPUB
+file.open-filter.ichitaro	Dokumen Ichitaro
+file.open-filter.oasys	Dokumen OASYS
+file.open-filter.pdf	Dokumen PDF
+file.open-filter.ofd	Dokumen OFD
+file.open-filter.xps	Dokumen XPS
+file.open-filter.xdw	Dokumen DocuWorks
+file.open-filter.xbd	Binder DocuWorks
+file.open-filter.vsdx	Gambar Visio
+file.open-filter.subset.mail-merge	Data gabungan surat
+file.open-filter.subset.external-links	Buku kerja Excel
+file.open-filter.subset.delimited-text	Teks berbatas
+file.open-filter.subset.ooxml-documents	Dokumen Word
+file.open-filter.subset.ooxml-workbooks	Buku kerja Excel
+file.open-filter.subset.document-templates	Templat dokumen
+file.open-filter.subset.presentation-compare	Presentasi PowerPoint
+file.open-filter.subset.compare-text	Dokumen teks
+file.open-filter.subset.sql-data	File sumber data
+file.open-filter.subset.icc	Profil warna ICC
+file.open-filter.subset.json	File JSON
+file.open-filter.subset.parquet	File Parquet
+file.open-filter.subset.sqlite	Basis data SQLite
+file.open-filter.subset.jsonl	File JSON Lines
+file.open-filter.subset.arrow	File Apache Arrow
+file.open-filter.subset.avro	File Apache Avro
+file.open-filter.subset.application	Aplikasi
+file.open-filter.subset.3d-model	Model 3D
+vsdx.picture.file	Dari Berkas…
+vsdx.picture.converted-to-png	Gambar dikonversi ke PNG dan disisipkan.
+vsdx.picture.insert-failed	Tidak dapat menyisipkan gambar.
+vsdx.picture.limit-exceeded	Gambar melebihi batas ukuran gambar.
+settings.multiple-files	Beberapa file
+settings.multiple-files.tab	Tab
+settings.multiple-files.window	Jendela terpisah
+settings.multiple-files.note	Pilih apakah beberapa file dibuka sebagai tab di jendela yang sama atau di jendela terpisah. Perubahan berlaku untuk file yang dibuka berikutnya.
+tab.new	Tab Baru
+tab.new-menu	Tab Baru menurut Jenis
+tab.close	Tutup Tab
+tab.move-left	Pindah ke Kiri
+tab.move-right	Pindah ke Kanan
+tab.close-others	Tutup Tab Lainnya
+tab.unsaved-proposal-note	Tab ini memiliki usulan perubahan AI yang menunggu.
+window.merge-all-windows	Gabungkan Semua Jendela ke Tab
+window.move-tab-to-new-window	Pindahkan Tab ke Jendela Baru
+tab.move-to-window	Pindahkan ke jendela "{name}"
+tab.drag-new-window	Buka di jendela baru
+tab.drag-move-window	Pindahkan jendela
+tab.transfer-proposal-confirm.title	Usulan Perubahan AI Tertunda
+tab.transfer-proposal-confirm.message	Jendela ini memiliki usulan perubahan AI yang belum diterapkan. Memindahkan tab ini akan menutup jendela dan membuang usulan yang tertunda. Lanjutkan?
+tab.transfer-proposal-confirm.move	Pindahkan dan Tutup
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	Dokumen WordPerfect
+_shell.wpd-encrypted	Dokumen WordPerfect terenkripsi tidak dapat dibuka.
+_shell.wpd-unsupported-version	Versi WordPerfect ini tidak didukung (diperlukan WordPerfect 6.x atau lebih baru).
+_shell.import-notice-unmapped-chars	{count} karakter tanpa pemetaan diganti
+_shell.import-notice-skipped-images	{count} gambar tersemat tidak dapat diimpor
+_shell.import-notice-skipped-features	Elemen tidak didukung yang dilewati: {items}
+tools.redact-pdf	Sensor…
+pdf.redact.title	Sensor PDF
+pdf.redact.presets	Prasetel Deteksi
+pdf.redact.preset.my-number	Nomor Pribadi (My Number)
+pdf.redact.preset.corporate-number	Nomor Perusahaan
+pdf.redact.preset.phone	Nomor Telepon
+pdf.redact.preset.email	Alamat Email
+pdf.redact.preset.postal-code	Kode Pos
+pdf.redact.preset.bank-account	Rekening Bank
+pdf.redact.preset.name-address	Nama / Alamat
+pdf.redact.add-phrase	Tambah Frasa
+pdf.redact.phrase-placeholder	Masukkan frasa untuk disensor
+pdf.redact.add	Tambah
+pdf.redact.candidates	Kandidat Sensor
+pdf.redact.candidates-empty	Tidak ada kandidat ditemukan. Tambah frasa atau gambar kotak pada halaman.
+pdf.redact.reason	Alasan Pengecualian
+pdf.redact.reason-placeholder	mis. Data Pribadi
+pdf.redact.apply-reason	Perbarui Alasan
+pdf.redact.drag-rect	Gambar Kotak di Halaman
+pdf.redact.drag-rect-active	Selesai Menggambar
+pdf.redact.drag-hint	Seret pada halaman PDF untuk menambahkan kotak sensor.
+pdf.redact.write-audit	Simpan juga sertifikat audit (*.audit.json)
+pdf.redact.saved	Salinan PDF tersensor disimpan
+pdf.redact.no-selection	Tidak ada kandidat sensor yang diaktifkan.
+pdf.redact.keep-original	Tidak dapat menimpa PDF asli. Pilih nama berkas lain.
+pdf.redact.extension	Nama berkas harus diakhiri dengan .pdf.
+pdf.redact.manual-box	Kotak manual (hal.{page})
+shell.ai.note.unused-file-kept	File kosong "{name}" tetap berada di folder.
+file.open-filter.eml	Pesan email
+settings.assoc.eml	Pesan email (.eml)
+shell.infobar.external-resources.title	Sumber Daya Eksternal
+shell.infobar.external-resources.message	Gambar dan sumber daya eksternal diblokir demi keamanan Anda.
+shell.infobar.external-resources.load	Muat Sumber Daya
+shell.infobar.external-resources.loaded	Sumber daya eksternal dimuat
+shell.infobar.external-resources.partial-failed	Beberapa sumber daya eksternal gagal dimuat
+shell.infobar.external-resources.failed	Gagal memuat sumber daya eksternal
+shell.toast.copied	Disalin.
+a11y.severity.error	Kesalahan
+a11y.severity.warning	Peringatan
+a11y.severity.notice	Saran
+a11y.truncated	Menampilkan masalah pertama karena dokumen besar.
+a11y.fix.contrast	Perbaiki kontras
+a11y.rule.missing-alt-text.title	Teks alternatif tidak ada
+a11y.rule.missing-alt-text.desc	Tambahkan teks alternatif atau tandai objek ini sebagai dekoratif.
+a11y.rule.placeholder-alt-text.title	Teks alternatif hanya nama file atau nomor
+a11y.rule.placeholder-alt-text.desc	Ganti nama file atau label bernomor dengan teks alternatif yang bermakna.
+a11y.rule.missing-h1.title	Dokumen dimulai tanpa Judul 1
+a11y.rule.missing-h1.desc	Awali hierarki judul dokumen dengan Judul 1.
+a11y.rule.skipped-heading-level.title	Tingkat judul terlewati
+a11y.rule.skipped-heading-level.desc	Gunakan tingkat judul secara berurutan tanpa melewati tingkat.
+a11y.rule.missing-slide-title.title	Judul slide tidak ada
+a11y.rule.missing-slide-title.desc	Berikan judul pada setiap slide agar mudah dinavigasi.
+a11y.rule.duplicate-slide-title.title	Judul slide duplikat
+a11y.rule.duplicate-slide-title.desc	Berikan judul unik pada setiap slide agar mudah dibedakan.
+a11y.rule.default-sheet-name.title	Nama lembar default
+a11y.rule.default-sheet-name.desc	Ubah nama lembar kerja menjadi nama yang deskriptif.
+a11y.rule.ambiguous-link-text.title	Teks tautan tidak jelas
+a11y.rule.ambiguous-link-text.desc	Gunakan teks tautan yang menjelaskan tujuan, bukan frasa umum.
+a11y.rule.raw-url-link.title	URL mentah digunakan sebagai teks tautan
+a11y.rule.raw-url-link.desc	Ganti URL mentah dengan deskripsi tujuan tautan yang jelas.
+a11y.rule.color-only-link.title	Tautan hanya mengandalkan warna
+a11y.rule.color-only-link.desc	Tambahkan garis bawah atau petunjuk visual selain warna (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	Tabel tidak memiliki baris header
+a11y.rule.missing-table-header.desc	Tandai baris pertama sebagai baris header agar pembaca layar dapat membacanya.
+a11y.rule.complex-table.title	Struktur tabel kompleks
+a11y.rule.complex-table.desc	Hindari sel yang digabung atau tabel bersarang agar urutan baca jelas.
+a11y.rule.insufficient-contrast.title	Kontras teks tidak mencukupi
+a11y.rule.insufficient-contrast.desc	Tingkatkan kontras teks dan latar belakang (minimal 4,5:1 atau 3,0:1; WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	Kontras grafik atau batas tidak mencukupi
+a11y.rule.insufficient-non-text-contrast.desc	Tingkatkan kontras garis atau batas terhadap latar belakang minimal 3,0:1 (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	Paragraf kosong berturut-turut
+a11y.rule.consecutive-empty-paragraphs.desc	Gunakan spasi paragraf alih-alih beberapa paragraf kosong.
+a11y.rule.missing-document-title.title	Judul dokumen belum diatur
+a11y.rule.missing-document-title.desc	Atur judul dokumen di properti dokumen (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	Bahasa dokumen belum diatur
+a11y.rule.missing-document-language.desc	Tentukan bahasa utama dokumen agar pembaca layar membaca dengan tepat (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	Media tidak memiliki teks tertutup
+a11y.rule.missing-media-captions.desc	Tambahkan teks tertutup agar penyandang tunarungu dapat mengakses media (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	Periksa urutan baca
+a11y.rule.check-reading-order.desc	Pastikan urutan baca objek sesuai dengan alur logis yang diinginkan (WCAG 1.3.2).
+settings.save.pdf-standard	Standar ekspor PDF
+settings.save.pdf-standard-note	Pilih standar untuk ekspor PDF. PDF/UA-1 dan PDF/A-2a menulis PDF bertag yang aksesibel dan gagal jika judul, bahasa, atau teks alternatif belum diisi.
+settings.save.pdf-standard.pdf	PDF standar
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (PDF bertag aksesibel)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (Arsip dan aksesibel)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (Pengarsipan jangka panjang)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (Arsip dengan file sumber)
+a11y.target.document-properties	Properti dokumen
+a11y.target.empty-paragraphs#other	{n} paragraf kosong
+a11y.target.table-size	Tabel ({rows}×{cols})
+a11y.target.slide	Salindia {n}
+a11y.target.picture	Gambar
+a11y.target.shape	Bentuk
+a11y.target.chart	Bagan
+quicklook.table-preview-limit	Pratinjau menampilkan paling banyak 1000 baris.

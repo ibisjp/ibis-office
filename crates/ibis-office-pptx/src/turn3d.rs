@@ -1646,4 +1646,27 @@ mod tests {
         assert!((x_of((-1.0, 0.0)) + x_of((1.0, 0.0))).abs() < 0.5);
         assert_eq!(origami((-1.0, 0.0), 1.0, 640.0, 360.0).len(), 1, "gone at the end");
     }
+
+    /// K0220 T09: `ORIGAMI_POSE` is strictly monotonic (no duplicate tail rows), still draws the crane
+    /// up to row 67 (`t = 55/60`, matching PowerPoint 365's 88.0% visible span from row 14), and leaves
+    /// only the new slide at row 68 (`t >= 56/60`) for both normal and `invX` mirror motion.
+    #[test]
+    fn k0220_t09_origami_pose_monotonic_and_tail_matches_powerpoint() {
+        use super::super::turn3d_tracks::ORIGAMI_POSE;
+        assert!(ORIGAMI_POSE.len() >= 50);
+        for w in ORIGAMI_POSE.windows(2) {
+            assert!(w[1].0 > w[0].0, "ORIGAMI_POSE frame numbers must be strictly increasing: {} then {}", w[0].0, w[1].0);
+        }
+        assert_eq!(ORIGAMI_POSE.first().map(|r| r.0), Some(14.0));
+        assert_eq!(ORIGAMI_POSE.last().map(|r| r.0), Some(68.0));
+        for motion in [(-1.0, 0.0), (1.0, 0.0)] {
+            // Before row 14: flat old slide on top of new slide.
+            assert_eq!(origami(motion, 0.0, 640.0, 360.0).len(), 2);
+            // At row 67 (t = 55/60): crane tail still present.
+            assert!(origami(motion, 55.0 / 60.0, 640.0, 360.0).len() > 1, "crane still visible at row 67 for motion {motion:?}");
+            // At row 68 (t = 56/60) and t = 1.0: crane has left, only new slide remains.
+            assert_eq!(origami(motion, 56.0 / 60.0, 640.0, 360.0).len(), 1, "crane gone at row 68 for motion {motion:?}");
+            assert_eq!(origami(motion, 1.0, 640.0, 360.0).len(), 1);
+        }
+    }
 }

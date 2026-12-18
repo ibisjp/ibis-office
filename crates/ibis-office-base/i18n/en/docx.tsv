@@ -256,6 +256,10 @@ docx.section	Section
 docx.print-layout	Print Layout
 docx.view.read-mode	Read Mode
 docx.view.web-layout	Web Layout
+docx.view.web-layout-width	Web Layout Width
+docx.view.web-layout-width-standard	Standard (A4)
+docx.view.web-layout-width-wide	Wide
+docx.view.web-layout-width-window	Window Width
 docx.view.outline	Outline
 docx.view.draft	Draft
 docx.view.focus	Focus
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Gray 50%
 docx.toolbar.quote	Quote
 docx.toolbar.intense-quote	Intense Quote
 docx.toolbar.list-paragraph	List Paragraph
+docx.toolbar.style-strong	Strong
+docx.toolbar.style-emphasis	Emphasis
+docx.toolbar.style-subtle-emphasis	Subtle Emphasis
+docx.toolbar.style-intense-emphasis	Intense Emphasis
+docx.toolbar.style-subtle-reference	Subtle Reference
+docx.toolbar.style-intense-reference	Intense Reference
+docx.toolbar.style-book-title	Book Title
 docx.help-panels.caption	Caption
 docx.toolbar.no-spacing	No Spacing
 docx.toolbar.toc-heading	TOC Heading
@@ -2428,8 +2439,8 @@ docx.style-panel.theme-body-east-asian	+Body Asian
 docx.style-panel.theme-heading-east-asian	+Headings Asian
 docx.odt-unkept.shapes	shapes and text boxes
 docx.odt-unkept.row-lines	lines drawn inside table rows (from Ichitaro documents)
-docx.odt-unkept.format-changes	tracked changes of paragraph, table and page formatting
 docx.print.comment-balloon	Commented [{mark}]:
+docx.print.format-balloon	Formatted:
 docx.show-borders-and-shading	Borders and Shading…
 docx.borders-shading.title	Borders and Shading
 docx.borders-shading.setting	Setting

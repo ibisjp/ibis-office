@@ -84,6 +84,7 @@ fn start_window_width() {
 
 /// T12, T13, T14 (R6): a new document window (the key, the file menu's lines) is the settings' size wherever the window in front is and whatever its size (900 x 600).
 fn new_windows_are_the_settings_size() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open("test/editing/xlsx-kerned-wrap.xlsx");
     s.size(900., 600.);
     let want = settings_size(&mut s);
@@ -110,6 +111,7 @@ fn new_windows_are_the_settings_size() {
 
 /// T16, T19 (R6): a file opened from inside the program and a file the system hands over open in the settings' size.
 fn opened_and_launched_are_the_settings_size() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open("test/editing/xlsx-kerned-wrap.xlsx");
     s.size(900., 600.);
     let want = settings_size(&mut s);
@@ -175,6 +177,7 @@ fn failed_open_does_not_resize() {
 
 /// T36, T37, T40 (R10, D7): a size the person changed is kept at once enough for the next window, and when the app quits.
 fn size_is_kept() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open("test/editing/xlsx-kerned-wrap.xlsx");
     let _ = settings_size(&mut s);
     let first = windows_now(&mut s)[0];
@@ -216,6 +219,7 @@ fn resize_like_a_person(s: &mut Scenario, window: AnyWindowHandle, width: f32, h
 
 /// T41, T43 (R10, R11): placing a start window and making stepped windows do not change the settings.
 fn settings_are_not_changed_by_placing() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open("test/editing/xlsx-kerned-wrap.xlsx");
     let _ = settings_size(&mut s);
     let first = windows_now(&mut s)[0];
@@ -330,6 +334,7 @@ fn drop_goes_into_the_dropped_window() {
 
 /// T33 (R9): every way to a document window (new, open, launched, reuse of a start window by each way) gives the same size, in one table.
 fn every_entry_gives_the_settings_size() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open("test/editing/xlsx-kerned-wrap.xlsx");
     s.size(900., 600.);
     let want = settings_size(&mut s);

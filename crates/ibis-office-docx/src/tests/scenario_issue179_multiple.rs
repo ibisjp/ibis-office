@@ -115,7 +115,7 @@ fn make(name: &str, font: &str, half: u32, grid: u32, media: bool, body: &str) -
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     let file = format!("issue179-multiple-{}.docx", name.replace(['|', ' '], "-"));
-    std::fs::write(dir.join(&file), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(&file), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/{file}")
 }
 

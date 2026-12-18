@@ -10,6 +10,7 @@
 //! The records are in logical pixels from the page's top-left corner; each
 //! page is scaled to its size in points.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -105,15 +106,24 @@ pub struct PdfWriter {
     /// one whose data is not available (its text is left out).
     fonts: HashMap<FontId, Option<PdfFont>>,
     /// Images by the address of GPUI's image.
-    images: HashMap<usize, Image>,
+    images: HashMap<(usize, u64, Option<PixelPart>), Image>,
+    /// The pixels of the crops of each picture embedded so far (`CROPS_PER_PICTURE`).
+    cropped_area: HashMap<usize, u64>,
     /// The same pictures by what they hold (size and a hash of the pixels, then the pixels themselves compared in full, so a hash that happens to match never stands in for another picture): one GPUI image rebuilt for another slide is compressed once.
     images_by_content: HashMap<(u32, u32, u64), Vec<(Vec<u8>, Image)>>,
     /// Glyphs left out for want of their font.
     pub missing_glyphs: usize,
     /// Where the fonts' data comes from (the platform's text system), asked when the pages are written.
     text_system: Arc<TextSystem>,
-    /// Fonts the caller gave data for (the browser version's substitutes for what its Canvas draws), by the ids it made up.
-    given_fonts: HashMap<FontId, (Arc<Vec<u8>>, u32)>,
+    /// Fonts the caller gave data for (the browser version's substitutes for what its Canvas draws), by the ids it made up, along with any variable-font axis coordinates (K0192 R11).
+    given_fonts: HashMap<FontId, (Arc<Vec<u8>>, u32, Variations)>,
+    /// Canvas-drawn glyphs marked for high-DPI raster Image XObject embedding (color emoji always;
+    /// unresolved Dingbats/symbols when `fontDownload` is on, K0155 §3 ②).
+    #[cfg(target_family = "wasm")]
+    raster_glyphs: std::collections::HashSet<(FontId, gpui_kit::GlyphId)>,
+    /// Cached PDF Image XObjects for rasterized glyphs, keyed by `(font_id, glyph_id, font_size_bits, color_key)`.
+    #[cfg(target_family = "wasm")]
+    raster_glyph_images: HashMap<(FontId, gpui_kit::GlyphId, u32, u32), Option<(Image, f32, f32, f32, f32)>>,
     /// How the colours are printed (see `PRINT_COLOR`).
     print_color: crate::export_print::PrintColor,
     /// The page is put on a paper (`fit_to_paper`): every line is drawn in whole device pixels of the printer (`printed_line_width`), as PowerPoint's print does.
@@ -121,8 +131,10 @@ pub struct PdfWriter {
     /// Take every font's data as a copy from the text system (`font_data`, the way before K0068) instead of mapping the file an installed font comes from. For the tests that
     /// compare the two (`COPY_FONTS`).
     copy_fonts: bool,
-    /// The PDF/A profile the document is written to (#378): krilla checks its conditions as it writes, and `finish` fails on what does not meet them.
+    /// The PDF/A or PDF/UA profile the document is written to (#378, #417): krilla checks its conditions as it writes, and `finish` fails on what does not meet them.
     archival: Option<PdfAPart>,
+    /// Tagged PDF / PDF/UA-1 structure tree & outline builder (#417 Stage 3, active only for `PdfAPart::is_tagged()`).
+    tagged: Option<crate::pdf_ua::TaggedPdfBuilder>,
 }
 
 thread_local! {
@@ -167,32 +179,60 @@ impl FontBytes {
 /// conditions; its output intent is its own sRGB profile (`icc/sRGB-v4.icc` of krilla, CC0, from saucecontrol/Compact-ICC-Profiles).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PdfAPart {
+    Ua1,
+    A2a,
     A2b,
     A3b,
 }
 
 impl PdfAPart {
     /// The export formats of the command line (`--export`) and of the MCP server, with their profiles.
-    pub const FORMATS: [(&'static str, PdfAPart); 2] = [("pdfa-2b", PdfAPart::A2b), ("pdfa-3b", PdfAPart::A3b)];
+    pub const FORMATS: [(&'static str, PdfAPart); 4] = [
+        ("pdf-ua-1", PdfAPart::Ua1),
+        ("pdfa-2a", PdfAPart::A2a),
+        ("pdfa-2b", PdfAPart::A2b),
+        ("pdfa-3b", PdfAPart::A3b),
+    ];
 
     /// The profile of the export format `name`.
     pub fn of_format(name: &str) -> Option<Self> {
         Self::FORMATS.iter().find(|(n, _)| *n == name).map(|(_, part)| *part)
     }
 
+    /// Whether this profile requires PDF/UA-1 tagging, structure tree, and outline (#417 Stage 3).
+    pub const fn is_tagged(self) -> bool {
+        matches!(self, PdfAPart::Ua1 | PdfAPart::A2a)
+    }
+
     /// As the standard names it.
     pub fn label(self) -> &'static str {
         match self {
+            PdfAPart::Ua1 => "PDF/UA-1",
+            PdfAPart::A2a => "PDF/A-2a",
             PdfAPart::A2b => "PDF/A-2b",
             PdfAPart::A3b => "PDF/A-3b",
         }
     }
 
-    fn archival(self) -> krilla::configure::Archival {
+    fn configuration(self) -> Result<krilla::configure::Configuration, String> {
+        let mut builder = krilla::configure::ConfigurationBuilder::new();
         match self {
-            PdfAPart::A2b => krilla::configure::Archival::A2_B,
-            PdfAPart::A3b => krilla::configure::Archival::A3_B,
+            PdfAPart::Ua1 => {
+                builder = builder.with_accessibility_validator(krilla::configure::Accessibility::UA1);
+            }
+            PdfAPart::A2a => {
+                builder = builder
+                    .with_archival_validator(krilla::configure::Archival::A2_A)
+                    .with_accessibility_validator(krilla::configure::Accessibility::UA1);
+            }
+            PdfAPart::A2b => {
+                builder = builder.with_archival_validator(krilla::configure::Archival::A2_B);
+            }
+            PdfAPart::A3b => {
+                builder = builder.with_archival_validator(krilla::configure::Archival::A3_B);
+            }
         }
+        builder.finish().map_err(|e| format!("{}: {e:?}", self.label()))
     }
 }
 
@@ -205,33 +245,8 @@ pub struct PdfA {
 
 /// The type of a file by its name, as a PDF's embedded file says it (`/Subtype`).
 pub fn mime_type_of(name: &str) -> &'static str {
-    let extension = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
-    match extension.as_str() {
-        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "docm" => "application/vnd.ms-word.document.macroEnabled.12",
-        "dotx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
-        "dotm" => "application/vnd.ms-word.template.macroEnabled.12",
-        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "xlsm" => "application/vnd.ms-excel.sheet.macroEnabled.12",
-        "xltx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
-        "xltm" => "application/vnd.ms-excel.template.macroEnabled.12",
-        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        "pptm" => "application/vnd.ms-powerpoint.presentation.macroEnabled.12",
-        "potx" => "application/vnd.openxmlformats-officedocument.presentationml.template",
-        "ppsx" => "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
-        "doc" | "dot" => "application/msword",
-        "xls" | "xlt" => "application/vnd.ms-excel",
-        "ppt" | "pps" | "pot" => "application/vnd.ms-powerpoint",
-        "odt" => "application/vnd.oasis.opendocument.text",
-        "ods" => "application/vnd.oasis.opendocument.spreadsheet",
-        "odp" => "application/vnd.oasis.opendocument.presentation",
-        "csv" => "text/csv",
-        "tsv" | "tab" => "text/tab-separated-values",
-        "md" | "markdown" => "text/markdown",
-        "txt" => "text/plain",
-        "pdf" => "application/pdf",
-        _ => "application/octet-stream",
-    }
+    let extension = ibis_formats::document_types::name_extension(name).unwrap_or("");
+    ibis_formats::document_types::mime_type_or_octet_stream(extension)
 }
 
 /// The date and time of an OOXML property (`2026-12-01T10:20:30Z`, W3CDTF), as a PDF's date; None for what is not one.
@@ -273,11 +288,15 @@ impl PdfWriter {
         Self::with_document(text_system, Document::new(), None)
     }
 
-    /// A writer of a PDF/A (`pdfa`) whose information and XMP are the document's properties (`properties`; the title is `name` when it has none).
+    /// A writer of a PDF/A or PDF/UA (`pdfa`) whose information and XMP are the document's properties (`properties`; the title is `name` when it has none).
     pub fn new_archival(text_system: Arc<TextSystem>, pdfa: &PdfA, properties: &ibis_doc_model::DocProperties, name: &str) -> Result<Self, String> {
         let label = pdfa.part.label();
-        let configuration = krilla::configure::ConfigurationBuilder::new().with_archival_validator(pdfa.part.archival()).finish().map_err(|e| format!("{label}: {e:?}"))?;
-        let mut document = Document::new_with(krilla::SerializeSettings { configuration, ..Default::default() });
+        let configuration = pdfa.part.configuration()?;
+        let mut document = Document::new_with(krilla::SerializeSettings {
+            configuration,
+            enable_tagging: pdfa.part.is_tagged(),
+            ..Default::default()
+        });
         let created = properties.created.as_deref().and_then(pdf_date).unwrap_or_else(pdf_now);
         let text = |v: &Option<String>| v.as_deref().map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
         let mut metadata = krilla::metadata::Metadata::new()
@@ -285,6 +304,9 @@ impl PdfWriter {
             .creator("ibisOffice".into())
             .producer(format!("ibisOffice {}", env!("CARGO_PKG_VERSION")))
             .creation_date(created);
+        if let Some(lang) = text(&properties.language) {
+            metadata = metadata.language(lang);
+        }
         if let Some(author) = text(&properties.creator) {
             metadata = metadata.authors(vec![author]);
         }
@@ -309,15 +331,39 @@ impl PdfWriter {
                 };
                 document.embed_file(embedded).ok_or_else(|| format!("{label}: {file_name} could not be embedded (another file of that name is there)"))?;
             }
-            (Some(_), PdfAPart::A2b) => return Err(format!("{label} carries no file: only PDF/A-3b embeds the source")),
+            (Some(_), PdfAPart::A2b | PdfAPart::A2a | PdfAPart::Ua1) => return Err(format!("{label} carries no file: only PDF/A-3b embeds the source")),
             (None, _) => {}
         }
         Ok(Self::with_document(text_system, document, Some(pdfa.part)))
     }
 
+    /// Attach a semantic structure tree & outline plan for PDF/UA-1 / PDF/A-2a export (#417 Stage 3).
+    pub fn set_tagged_plan(&mut self, plan: crate::pdf_ua::DocumentStructurePlan) {
+        self.tagged = Some(crate::pdf_ua::TaggedPdfBuilder::new(plan));
+    }
+
     fn with_document(text_system: Arc<TextSystem>, document: Document, archival: Option<PdfAPart>) -> Self {
         crate::render::glyph_text::set_recording(true);
-        Self { pages: Vec::new(), document, fonts: HashMap::new(), images: HashMap::new(), images_by_content: HashMap::new(), missing_glyphs: 0, text_system, given_fonts: HashMap::new(), print_color: crate::export_print::PrintColor::Color, round_lines: false, copy_fonts: COPY_FONTS.with(|c| c.get()), archival }
+        Self {
+            pages: Vec::new(),
+            document,
+            fonts: HashMap::new(),
+            images: HashMap::new(),
+            cropped_area: HashMap::new(),
+            images_by_content: HashMap::new(),
+            missing_glyphs: 0,
+            text_system,
+            given_fonts: HashMap::new(),
+            #[cfg(target_family = "wasm")]
+            raster_glyphs: std::collections::HashSet::new(),
+            #[cfg(target_family = "wasm")]
+            raster_glyph_images: HashMap::new(),
+            print_color: crate::export_print::PrintColor::Color,
+            round_lines: false,
+            copy_fonts: COPY_FONTS.with(|c| c.get()),
+            archival,
+            tagged: None,
+        }
     }
 
     /// Add a page `page_pt` points large from `records`, painted in a window
@@ -405,13 +451,13 @@ impl PdfWriter {
     }
 
     /// The glyphs the platform drew itself, with what they drew and the font asked for (the browser version's Canvas text): each
-    /// distinct (font, glyph) once. Their fonts have no file; `substitute_drawn` gives them one.
+    /// distinct (font, glyph) once (including color emoji so `web_pdf_fonts` can mark them for raster XObject embedding, K0155).
     #[cfg(target_family = "wasm")]
     pub fn drawn_glyphs(&self) -> Vec<(FontId, gpui_kit::GlyphId, gpui_kit::DrawnGlyph)> {
         let mut seen = std::collections::HashSet::new();
         let mut found = Vec::new();
         for record in self.pages.iter().flat_map(|page| page.layers.iter().flat_map(|layer| &layer.records)) {
-            if let PaintRecord::Glyph { font_id, glyph_id, emoji: false, .. } = record
+            if let PaintRecord::Glyph { font_id, glyph_id, .. } = record
                 && seen.insert((*font_id, *glyph_id))
                 && let Some(drawn) = self.text_system.drawn_glyph(*font_id, *glyph_id)
             {
@@ -421,37 +467,60 @@ impl PdfWriter {
         found
     }
 
+    /// Mark a browser-drawn glyph `(font_id, glyph_id)` for high-DPI Canvas Image XObject embedding (K0155 §3 ②).
+    #[cfg(target_family = "wasm")]
+    pub fn mark_raster_glyph(&mut self, font_id: FontId, glyph_id: gpui_kit::GlyphId) {
+        self.raster_glyphs.insert((font_id, glyph_id));
+    }
+
     /// The font files the text system holds (the UI font, the scripts' Noto, what the document or セットアップ added), a face of each family: the one at
     /// `weight` and `italic` where the family has it, else its regular face (a bold or italic the family has not is drawn by the browser, which gives
     /// no file). The UI font's family first. Each face once.
     #[cfg(target_family = "wasm")]
-    pub fn held_fonts(&self, weight: u32, italic: bool) -> Vec<(Arc<Vec<u8>>, u32)> {
+    pub fn held_fonts(&self, weight: u32, italic: bool) -> Vec<(Arc<Vec<u8>>, u32, Variations)> {
         let mut families = self.text_system.all_font_names();
         families.retain(|family| !family.starts_with('.'));
         if let Some(at) = families.iter().position(|family| family == "IBM Plex Sans") {
             let ui = families.remove(at);
             families.insert(0, ui);
         }
-        let mut found: Vec<(Arc<Vec<u8>>, u32)> = Vec::new();
+        let mut found: Vec<(Arc<Vec<u8>>, u32, Variations)> = Vec::new();
         for family in families {
             let mut asked = gpui_kit::font(family);
             let regular = asked.clone();
             asked.weight = gpui_kit::FontWeight(weight as f32);
             asked.style = if italic { gpui_kit::FontStyle::Italic } else { gpui_kit::FontStyle::Normal };
-            let data = self.text_system.font_data(self.text_system.resolve_font(&asked)).or_else(|| self.text_system.font_data(self.text_system.resolve_font(&regular)));
-            if let Some((data, index)) = data
-                && !found.iter().any(|(d, i)| Arc::ptr_eq(d, &data) && *i == index)
+            let asked_id = self.text_system.resolve_font(&asked);
+            let resolved = self
+                .text_system
+                .font_data(asked_id)
+                .map(|(d, i)| (d, i, self.text_system.font_variations(asked_id)))
+                .or_else(|| {
+                    let regular_id = self.text_system.resolve_font(&regular);
+                    self.text_system
+                        .font_data(regular_id)
+                        .map(|(d, i)| (d, i, self.text_system.font_variations(regular_id)))
+                });
+            if let Some((data, index, variations)) = resolved
+                && !found.iter().any(|(d, i, v)| Arc::ptr_eq(d, &data) && *i == index && *v == variations)
             {
-                found.push((data, index));
+                found.push((data, index, variations));
             }
         }
         found
     }
 
+    /// Give the font file `data` (face `index`) with variable-font axis coordinates `variations`
+    /// for the id `font_id`, which the caller made up (K0192 R11).
+    #[cfg(target_family = "wasm")]
+    pub fn give_font_with_variations(&mut self, font_id: FontId, data: Arc<Vec<u8>>, index: u32, variations: Variations) {
+        self.given_fonts.insert(font_id, (data, index, variations));
+    }
+
     /// Give the font file `data` (face `index`) for the id `font_id`, which the caller made up.
     #[cfg(target_family = "wasm")]
     pub fn give_font(&mut self, font_id: FontId, data: Arc<Vec<u8>>, index: u32) {
-        self.given_fonts.insert(font_id, (data, index));
+        self.give_font_with_variations(font_id, data, index, Vec::new());
     }
 
     /// Replace the font and glyph of the drawn glyphs `replace` has an answer for (a font given with `give_font` and the glyph of its
@@ -478,7 +547,7 @@ impl PdfWriter {
         for (font_id, glyph_id) in used {
             let font = self.fonts.entry(font_id).or_insert_with(|| {
                 let (source, synthetic, variations) = match self.given_fonts.get(&font_id) {
-                    Some((data, index)) => (Some((FontBytes::Shared(data.clone()), *index, None)), (false, false), Vec::new()),
+                    Some((data, index, variations)) => (Some((FontBytes::Shared(data.clone()), *index, None)), (false, false), variations.clone()),
                     None => {
                         // An installed font's file is mapped, not copied (K0068: a copy of a 25 MB file, and the copy krilla patches, were 50 MB and more of the app's memory).
                         let mapped = (!self.copy_fonts)
@@ -489,31 +558,7 @@ impl PdfWriter {
                         (source, self.text_system.synthetic_style(font_id), self.text_system.font_variations(font_id))
                     }
                 };
-                source.and_then(|(data, index, path)| {
-                    let characters = Arc::new(glyph_characters(&data, index));
-                    let glyph_count = glyph_count(&data, index);
-                    let extent = vertical_extent(&data, index);
-                    let advances = glyph_advances(&data, index, &variations);
-                    let coords: Vec<(krilla::text::Tag, f32)> = variations.iter().map(|(tag, value)| (krilla::text::Tag::new(tag), *value)).collect();
-                    let mut metrics_patches = descriptor_metrics_patches(&data, index).unwrap_or_default();
-                    metrics_patches.extend(hangul_advance_patches(&data, index, &characters));
-                    let font = match (!metrics_patches.is_empty()).then_some(metrics_patches) {
-                        // The two fields of the descriptor patched: in a private mapping of the file (only its two pages are copies), else in a copy of the data.
-                        Some(patches) => {
-                            let patched: krilla::Data = match path.as_deref().and_then(|p| crate::render::shape_view::private_patched_font(p, &patches)) {
-                                Some(mapped) => mapped.into(),
-                                None => {
-                                    let mut copy = data.to_vec();
-                                    apply_patches(&mut copy, &patches);
-                                    Arc::new(copy).into()
-                                }
-                            };
-                            Font::new_variable(patched, index, &coords)?
-                        }
-                        None => Font::new_variable(data.krilla_data(), index, &coords)?,
-                    };
-                    Some(PdfFont { font, characters, data, index, glyph_count, extent, advances, glyphs: Vec::new(), outlined: false, synthetic })
-                })
+                source.and_then(|(data, index, path)| build_pdf_font(data, index, path.as_deref(), synthetic, &variations))
             });
             if let Some(font) = font
                 && glyph_id.0 < font.glyph_count
@@ -524,11 +569,12 @@ impl PdfWriter {
     }
 
     // limit-ok: the buffer is as long as the picture bytes in memory
-    fn write_page(&mut self, pending: &PendingPage, index_of: &HashMap<usize, usize>) {
+    fn write_page(&mut self, page_idx: usize, pending: &PendingPage, index_of: &HashMap<usize, usize>) {
         let page_pt = pending.page_pt;
         let Some(settings) = PageSettings::from_wh(page_pt.0, page_pt.1) else { return };
         let mut page = self.document.start_page_with(settings);
         let mut surface = page.surface();
+        let is_tagged = self.tagged.is_some();
         for layer in &pending.layers {
         let (records, scale_factor, k, shift) = (layer.records.as_slice(), layer.scale_factor, layer.k, layer.origin);
         let hairline = print_color() == crate::export_print::PrintColor::BlackWhite;
@@ -549,7 +595,12 @@ impl PdfWriter {
         surface.push_transform(&Transform::from_translate(shift.0, shift.1));
         surface.push_transform(&Transform::from_scale(k, k));
         let mut next = 0;
+        let mut active_tag = false;
         while let Some(record) = records.get(next) {
+            if active_tag {
+                surface.end_tagged();
+                active_tag = false;
+            }
             next += 1;
             // What lies outside its clip is not drawn (a page of a sheet
             // records the charts beside it too).
@@ -558,6 +609,11 @@ impl PdfWriter {
             }
             match record {
                 PaintRecord::Quad { bounds, clip, background, border_color, border_widths, corner_radii, border_style } => {
+                    if let Some(tagged) = self.tagged.as_ref() {
+                        let y_pt = (shift.1 + f32::from(bounds.top()) * k, shift.1 + f32::from(bounds.bottom()) * k);
+                        tagged.begin_artifact(page_pt, Some(y_pt), &mut surface);
+                        active_tag = true;
+                    }
                     IN_CHART.with(|c| c.set(in_chart(bounds)));
                     with_clip(&mut surface, clip, within(bounds, clip), |s| {
                         let outer = rounded_rect(bounds, corner_radii);
@@ -610,6 +666,11 @@ impl PdfWriter {
                         None => triangles.iter().flatten().copied().collect(),
                     };
                     let Some(bounds) = bounds_of(&points) else { continue };
+                    if let Some(tagged) = self.tagged.as_ref() {
+                        let y_pt = (shift.1 + f32::from(bounds.top()) * k, shift.1 + f32::from(bounds.bottom()) * k);
+                        tagged.begin_artifact(page_pt, Some(y_pt), &mut surface);
+                        active_tag = true;
+                    }
                     IN_CHART.with(|c| c.set(in_chart(&bounds)));
                     let reach = outline.as_ref().and_then(|o| o.stroke).map_or(Pixels::ZERO, |s| s.width);
                     with_clip(&mut surface, clip, within(&bounds.dilate(reach), clip), |s| {
@@ -650,6 +711,32 @@ impl PdfWriter {
                 }
                 PaintRecord::Glyph { origin, font_id, glyph_id, font_size, color: glyph_color, transformation, clip, emoji, turned_clip } => {
                     let Some(Some(pdf_font)) = self.fonts.get(font_id) else {
+                        #[cfg(target_family = "wasm")]
+                        if *emoji || self.raster_glyphs.contains(&(*font_id, *glyph_id)) {
+                            if let Some(tagged) = self.tagged.as_ref() {
+                                let y1 = shift.1 + f32::from(origin.y) * k;
+                                let y0 = shift.1 + (f32::from(origin.y) - f32::from(*font_size)) * k;
+                                tagged.begin_artifact(page_pt, Some((y0, y1)), &mut surface);
+                                active_tag = true;
+                            }
+                            if draw_raster_glyph(
+                                &self.text_system,
+                                &mut self.raster_glyph_images,
+                                &mut surface,
+                                *origin,
+                                *font_id,
+                                *glyph_id,
+                                *font_size,
+                                *glyph_color,
+                                *transformation,
+                                clip,
+                                *emoji,
+                                *turned_clip,
+                                scale_factor,
+                            ) {
+                                continue;
+                            }
+                        }
                         self.missing_glyphs += 1;
                         continue;
                     };
@@ -664,13 +751,43 @@ impl PdfWriter {
                     // font, size, color and clip, go in one run: each
                     // advances to where the next one is.
                     let size = f32::from(*font_size);
+                    let start_link = if is_tagged && !pending.links.is_empty() {
+                        point_in_link_idx(
+                            &pending.links,
+                            shift.0 + f32::from(origin.x) * k,
+                            shift.1 + f32::from(origin.y) * k,
+                        )
+                    } else {
+                        None
+                    };
                     let mut run = vec![(*glyph_id, origin.x)];
                     if transformation.is_none() && !emoji {
-                        while let Some(PaintRecord::Glyph { origin: o, font_id: f, glyph_id: g, font_size: z, color: c, transformation: None, clip: k, emoji: false, turned_clip: t }) = records.get(next)
-                            && f == font_id && z == font_size && c == glyph_color && k == clip && t == turned_clip && o.y == origin.y
+                        while let Some(PaintRecord::Glyph { origin: o, font_id: f, glyph_id: g, font_size: z, color: c, transformation: None, clip: k_clip, emoji: false, turned_clip: t }) = records.get(next)
+                            && f == font_id && z == font_size && c == glyph_color && k_clip == clip && t == turned_clip && o.y == origin.y
                             && o.x > run.last().map_or(o.x, |(_, x)| *x)
                             && g.0 < glyph_count
                         {
+                            // In tagged PDF/UA mode, keep separate table cells, list labels vs body,
+                            // and link vs non-link spans in distinct MCIDs (#417-W4-2).
+                            // Normal word spacing is ~0.25–0.45 em whereas tab/column separation is >= 1.0 em.
+                            if is_tagged {
+                                let (prev_gid, prev_x) = *run.last().unwrap();
+                                let prev_adv = pdf_font.advances.get(prev_gid.0 as usize).copied().unwrap_or(0.5);
+                                let gap_px = f32::from(o.x - prev_x) - prev_adv * size;
+                                if gap_px > size * 0.75 {
+                                    break;
+                                }
+                                if !pending.links.is_empty() {
+                                    let next_link = point_in_link_idx(
+                                        &pending.links,
+                                        shift.0 + f32::from(o.x) * k,
+                                        shift.1 + f32::from(o.y) * k,
+                                    );
+                                    if next_link != start_link {
+                                        break;
+                                    }
+                                }
+                            }
                             run.push((*g, o.x));
                             next += 1;
                         }
@@ -684,6 +801,36 @@ impl PdfWriter {
                         gpui_kit::point(origin.x - gpui_kit::px(0.5), origin.y - *font_size * ascent),
                         gpui_kit::point(last_x + *font_size * last_advance + gpui_kit::px(0.5), origin.y + *font_size * descent),
                     );
+                    // Skip a glyph run that lies completely outside its clip so invisible clipped text from neighbouring pages or clipped cells is not written to the PDF text layer (K0179).
+                    if transformation.is_none() && !glyph_reaches_clip(&reach, *font_size, italic, clip) {
+                        continue;
+                    }
+                    let mut text = String::new();
+                    let mut glyphs = Vec::with_capacity(run.len());
+                    for (i, (id, x)) in run.iter().enumerate() {
+                        let start = text.len();
+                        // The character the painting code noted for this glyph (a proportional typeface's stand-in draws オ, （ and １ with the glyphs of
+                        // ｵ, ( and 1, which the glyph id alone copies as): unless the glyph is several characters (a ligature, か + U+309A).
+                        let noted = gpui_kit::point(*x, origin.y);
+                        match (characters.get(&id.0), crate::render::glyph_text::noted(*font_id, *id, noted)) {
+                            (Some(c), Some(n)) if c.chars().count() == 1 && c.chars().next() != Some(n) => text.push(n),
+                            (Some(c), _) => text.push_str(c),
+                            (None, _) => {}
+                        }
+                        if is_tagged {
+                            crate::pdf_ua::sanitize_pua_text_for_tagged(&mut text, start);
+                        }
+                        let advance = run.get(i + 1).map_or(0.0, |(_, next_x)| f32::from(*next_x - *x) / size.max(0.001));
+                        glyphs.push(KrillaGlyph::new(GlyphId::new(id.0), advance, 0.0, 0.0, 0.0, start..text.len(), None));
+                    }
+                    if glyphs.is_empty() {
+                        continue;
+                    }
+                    if let Some(tagged) = self.tagged.as_mut() {
+                        let rect_pt = bounds_to_page_rect(&reach, shift, k, page_pt);
+                        tagged.begin_text_span(page_idx, page_pt, rect_pt, text.clone(), &mut surface);
+                        active_tag = true;
+                    }
                     let inside = transformation.is_none() && !italic && within(&reach.dilate(*font_size * 0.05), clip);
                     with_clip(&mut surface, clip, inside, |s| {
                         // The turned rectangle the glyph is cut to (a turned text box's text, #365), as a path in the page's pixels.
@@ -706,21 +853,6 @@ impl PdfWriter {
                         let stroke = bold.then(|| Stroke { paint: paint.clone().into(), width: size * SYNTHETIC_BOLD_STROKE, opacity, line_join: LineJoin::Round, ..Stroke::default() });
                         s.set_stroke(stroke);
                         s.set_fill(Some(Fill { paint: paint.into(), opacity, rule: FillRule::NonZero }));
-                        let mut text = String::new();
-                        let mut glyphs = Vec::new();
-                        for (i, (id, x)) in run.iter().enumerate() {
-                            let start = text.len();
-                            // The character the painting code noted for this glyph (a proportional typeface's stand-in draws オ, （ and １ with the glyphs of
-                            // ｵ, ( and 1, which the glyph id alone copies as): unless the glyph is several characters (a ligature, か + U+309A).
-                            let noted = gpui_kit::point(*x, origin.y);
-                            match (characters.get(&id.0), crate::render::glyph_text::noted(*font_id, *id, noted)) {
-                                (Some(c), Some(n)) if c.chars().count() == 1 && c.chars().next() != Some(n) => text.push(n),
-                                (Some(c), _) => text.push_str(c),
-                                (None, _) => {}
-                            }
-                            let advance = run.get(i + 1).map_or(0.0, |(_, next_x)| f32::from(*next_x - *x) / size.max(0.001));
-                            glyphs.push(KrillaGlyph::new(GlyphId::new(id.0), advance, 0.0, 0.0, 0.0, start..text.len(), None));
-                        }
                         s.draw_glyphs(Point::from_xy(f32::from(origin.x), f32::from(origin.y)), &glyphs, font, &text, size, outlined);
                         s.set_stroke(None);
                         if italic {
@@ -738,14 +870,31 @@ impl PdfWriter {
                     // The color transform (the GPU's, K0119) is put on the pixels of the embedded picture: one picture for each transform it is drawn with.
                     let color = if *grayscale && color.kind == 0 { gpui_kit::ColorTransform::grayscale() } else { *color };
                     let color_key = color_hash(&color);
-                    let key = (Arc::as_ptr(image) as *const u8 as usize).wrapping_add(color_key as usize);
+                    let size = image.size(*frame_index);
+                    let (w, h) = (size.width.0.max(1) as u32, size.height.0.max(1) as u32);
+                    let picture_key = Arc::as_ptr(image) as *const u8 as usize;
+                    // A cropped picture has only its shown pixels in the PDF, as Word's has: nothing of what was cut away shows at the edge, and nothing of it can be read from
+                    // the file. A picture cropped in so many ways that its parts would come to much more than itself is embedded whole, and clipped.
+                    let part = cropped_pixels(bounds, crop, (w, h)).filter(|part| self.images.contains_key(&(picture_key, color_key, Some(*part))) || {
+                        let used = self.cropped_area.entry(picture_key).or_default();
+                        let area = u64::from(part.2) * u64::from(part.3);
+                        let room = *used + area <= (u64::from(w) * u64::from(h) * CROPS_PER_PICTURE).max(CROPS_AT_LEAST);
+                        if room {
+                            *used += area;
+                        }
+                        room
+                    });
+                    let key = (picture_key, color_key, part);
                     let pdf_image = match self.images.get(&key) {
                         Some(i) => i.clone(),
                         None => {
                             let Some(pixel_bytes) = image.pixels(*frame_index) else { continue };
-                            let bytes: &[u8] = &pixel_bytes;
-                            let size = image.size(*frame_index);
-                            let (w, h) = (size.width.0.max(1) as u32, size.height.0.max(1) as u32);
+                            let shown: Cow<[u8]> = match part {
+                                Some(part) => Cow::Owned(part_of_pixels(&pixel_bytes, w, part)),
+                                None => Cow::Borrowed(&pixel_bytes),
+                            };
+                            let bytes: &[u8] = &shown;
+                            let (w, h) = part.map_or((w, h), |(_, _, w, h)| (w, h));
                             let content = (w, h, pixel_hash(bytes) ^ color_key);
                             let same = self.images_by_content.get(&content).and_then(|v| v.iter().find(|(held, _)| held.as_slice() == bytes).map(|(_, i)| i.clone()));
                             let i = match same {
@@ -771,10 +920,20 @@ impl PdfWriter {
                             i
                         }
                     };
+                    // Where the embedded pixels go: the part that shows, or the whole picture.
+                    let area = if part.is_some() { crop } else { bounds };
+                    let Some(draw_size) = Size::from_wh(f32::from(area.size.width), f32::from(area.size.height)) else {
+                        continue;
+                    };
                     // A turned or mirrored picture: the same turn is put on the page (a matrix and the crop as a clip), as the GPU turns the sprite
-                    // about the middle of the part that shows. The picture itself is embedded once, as it is.
+                    // about the middle of the part that shows. The embedded pixels are as they are.
                     let turn = if *rotation != 0.0 || *flip_h || *flip_v { Some(turn_about(crop, *rotation, *flip_h, *flip_v)) } else { None };
-                    let (clip_to, inside) = if turn.is_some() { (clip, false) } else { (clip, within(bounds, clip)) };
+                    let (clip_to, inside) = if turn.is_some() { (clip, false) } else { (clip, within(area, clip)) };
+                    if let Some(tagged) = self.tagged.as_mut() {
+                        let rect_pt = bounds_to_page_rect(crop, shift, k, page_pt);
+                        tagged.begin_image_span(page_idx, page_pt, rect_pt, &mut surface);
+                        active_tag = true;
+                    }
                     with_clip(&mut surface, clip_to, inside, |s| {
                         if let Some(turn) = turn {
                             s.push_transform(&turn);
@@ -783,7 +942,8 @@ impl PdfWriter {
                             }
                         }
                         let rounded = corner_radii.top_left > Pixels::ZERO || corner_radii.top_right > Pixels::ZERO || corner_radii.bottom_left > Pixels::ZERO || corner_radii.bottom_right > Pixels::ZERO;
-                        let shape_area = if turn.is_some() { crop } else { bounds };
+                        // (The shape a picture is cut to is the frame's, not the whole picture's: `crop` is the part that shows, the whole for one that is not cropped.)
+                        let shape_area = crop;
                         let clip_path = if let Some(outline) = outline { cut_outline_path(outline, shape_area) } else if *elliptical { ellipse_path(shape_area) } else if rounded { rounded_rect(shape_area, corner_radii) } else { None };
                         let clipped = clip_path.is_some();
                         if let Some(path) = clip_path {
@@ -794,10 +954,8 @@ impl PdfWriter {
                         if faded {
                             s.push_opacity(NormalizedF32::new(opacity.clamp(0.0, 1.0)).unwrap_or(NormalizedF32::ONE));
                         }
-                        s.push_transform(&Transform::from_translate(f32::from(bounds.left()), f32::from(bounds.top())));
-                        if let Some(size) = Size::from_wh(f32::from(bounds.size.width), f32::from(bounds.size.height)) {
-                            s.draw_image(pdf_image.clone(), size);
-                        }
+                        s.push_transform(&Transform::from_translate(f32::from(area.left()), f32::from(area.top())));
+                        s.draw_image(pdf_image.clone(), draw_size);
                         s.pop();
                         if faded {
                             s.pop();
@@ -812,6 +970,11 @@ impl PdfWriter {
                     });
                 }
                 PaintRecord::Line { bounds, color: line_color, clip, .. } => {
+                    if let Some(tagged) = self.tagged.as_ref() {
+                        let y_pt = (shift.1 + f32::from(bounds.top()) * k, shift.1 + f32::from(bounds.bottom()) * k);
+                        tagged.begin_artifact(page_pt, Some(y_pt), &mut surface);
+                        active_tag = true;
+                    }
                     with_clip(&mut surface, clip, within(bounds, clip), |s| {
                         let (paint, opacity) = color(*line_color, PaintKind::Line);
                         if let Some(path) = rect_path(f32::from(bounds.left()), f32::from(bounds.top()), f32::from(bounds.right()), f32::from(bounds.bottom())) {
@@ -825,6 +988,11 @@ impl PdfWriter {
                     let sigma = f32::from(*blur_radius);
                     let made = if *inset { inner_shadow_image(element, element_radii, bounds, corner_radii, *shadow_color, sigma) } else { shadow_image(bounds, corner_radii, *shadow_color, sigma) };
                     let Some((image, rect)) = made else { continue };
+                    if let Some(tagged) = self.tagged.as_ref() {
+                        let y_pt = (shift.1 + f32::from(rect.top()) * k, shift.1 + f32::from(rect.bottom()) * k);
+                        tagged.begin_artifact(page_pt, Some(y_pt), &mut surface);
+                        active_tag = true;
+                    }
                     with_clip(&mut surface, clip, within(&rect, clip), |s| {
                         s.push_transform(&Transform::from_translate(f32::from(rect.left()), f32::from(rect.top())));
                         if let Some(size) = Size::from_wh(f32::from(rect.size.width), f32::from(rect.size.height)) {
@@ -835,25 +1003,46 @@ impl PdfWriter {
                 }
             }
         }
+        if active_tag {
+            surface.end_tagged();
+        }
         surface.pop();
         surface.pop();
         if clipped {
             surface.pop();
         }
         }
+        if let Some(tagged) = self.tagged.as_mut() {
+            tagged.finish_page();
+        }
         surface.finish();
         for link in &pending.links {
             let (x, y, w, h) = link.rect;
             let Some(rect) = krilla::geom::Rect::from_xywh(x, y, w.max(0.1), h.max(0.1)) else { continue };
-            let target = match &link.to {
-                LinkTo::Url(url) => krilla::annotation::Target::Action(krilla::action::Action::Link(krilla::action::LinkAction::new(url.clone()))),
+            let (target, alt_text) = match &link.to {
+                LinkTo::Url(url) => (
+                    krilla::annotation::Target::Action(krilla::action::Action::Link(krilla::action::LinkAction::new(url.clone()))),
+                    url.clone(),
+                ),
                 LinkTo::Page { number, x, y } => {
                     let Some(&index) = index_of.get(number) else { continue };
                     let (dest_x, dest_y) = link_destination(pending.page_pt.1, *x, *y);
-                    krilla::annotation::Target::Destination(krilla::destination::Destination::Xyz(krilla::destination::XyzDestination::new(index, krilla::geom::Point::from_xy(dest_x, dest_y))))
+                    (
+                        krilla::annotation::Target::Destination(krilla::destination::Destination::Xyz(krilla::destination::XyzDestination::new(index, krilla::geom::Point::from_xy(dest_x, dest_y)))),
+                        format!("Go to page {number}"),
+                    )
                 }
             };
-            page.add_annotation(krilla::annotation::LinkAnnotation::new(rect, target).into());
+            if let Some(tagged) = self.tagged.as_mut() {
+                let annot = krilla::annotation::Annotation::new_link(
+                    krilla::annotation::LinkAnnotation::new(rect, target),
+                    Some(alt_text),
+                );
+                let id = page.add_tagged_annotation(annot);
+                tagged.push_link_annotation(id, page_idx, rect);
+            } else {
+                page.add_annotation(krilla::annotation::LinkAnnotation::new(rect, target).into());
+            }
         }
         page.finish();
     }
@@ -875,10 +1064,13 @@ impl PdfWriter {
         let pages = std::mem::take(&mut self.pages);
         let index_of: HashMap<usize, usize> = pages.iter().enumerate().filter_map(|(i, p)| p.number.map(|n| (n, i))).collect();
         PRINT_COLOR.with(|c| c.set(self.print_color));
-        for page in &pages {
-            self.write_page(page, &index_of);
+        for (idx, page) in pages.iter().enumerate() {
+            self.write_page(idx, page, &index_of);
         }
         PRINT_COLOR.with(|c| c.set(crate::export_print::PrintColor::Color));
+        if let Some(tagged) = self.tagged.take() {
+            tagged.finalize(&mut self.document);
+        }
         let mut outlined: Vec<String> = self.fonts.values().flatten().filter(|f| f.outlined).map(|f| font_name(&f.data, f.index)).collect();
         outlined.sort();
         outlined.dedup();
@@ -921,6 +1113,38 @@ struct PdfFont {
 }
 
 /// Draw `f` inside `clip` (a rectangle in pixels).
+/// Whether an untransformed glyph run's `reach` (dilated for synthetic slant and minor overhang) intersects `clip`.
+fn glyph_reaches_clip(reach: &Bounds<Pixels>, font_size: Pixels, italic: bool, clip: &Bounds<Pixels>) -> bool {
+    let pad_x = font_size * if italic { SYNTHETIC_SLANT + 0.05 } else { 0.05 };
+    let pad_y = font_size * 0.05;
+    let padded = Bounds::from_corners(
+        gpui_kit::point(reach.left() - pad_x, reach.top() - pad_y),
+        gpui_kit::point(reach.right() + pad_x, reach.bottom() + pad_y),
+    );
+    padded.intersects(clip)
+}
+
+/// Index of the page hyperlink rectangle enclosing `(x_pt, y_pt)` (top-left origin, points).
+fn point_in_link_idx(links: &[PageLink], x_pt: f32, y_pt: f32) -> Option<usize> {
+    links.iter().position(|link| {
+        let (lx, ly, lw, lh) = link.rect;
+        let inset = if lw > 6.0 { 1.0 } else { 0.0 };
+        x_pt >= lx + inset && x_pt <= lx + lw - inset && y_pt >= ly - 2.0 && y_pt <= ly + lh + 2.0
+    })
+}
+
+/// Map window-logical-pixel `bounds` into a clamped non-empty `krilla::geom::Rect` in page points (top-left origin).
+fn bounds_to_page_rect(bounds: &Bounds<Pixels>, shift: (f32, f32), k: f32, page_pt: (f32, f32)) -> krilla::geom::Rect {
+    let pw = page_pt.0.max(1.0);
+    let ph = page_pt.1.max(1.0);
+    let x0 = (shift.0 + f32::from(bounds.left()) * k).clamp(0.0, pw - 0.5);
+    let y0 = (shift.1 + f32::from(bounds.top()) * k).clamp(0.0, ph - 0.5);
+    let x1 = (shift.0 + f32::from(bounds.right()) * k).clamp(x0 + 0.5, pw);
+    let y1 = (shift.1 + f32::from(bounds.bottom()) * k).clamp(y0 + 0.5, ph);
+    krilla::geom::Rect::from_xywh(x0, y0, (x1 - x0).max(0.5), (y1 - y0).max(0.5))
+        .unwrap_or_else(|| krilla::geom::Rect::from_xywh(0.0, 0.0, 0.5, 0.5).unwrap())
+}
+
 /// Whether `record` reaches into its clip.
 fn shows(record: &PaintRecord) -> bool {
     let (bounds, clip) = match record {
@@ -945,6 +1169,37 @@ fn shows(record: &PaintRecord) -> bool {
         }
     };
     bounds.intersects(clip)
+}
+
+/// A part of a picture in its own pixels: left, top, width, height.
+type PixelPart = (u32, u32, u32, u32);
+
+/// The pixels the crops of one picture may come to in a PDF, in pictures of its size; and what they may come to however small it is. Word has no such limit (it embeds every
+/// crop apart); this keeps a large photograph cropped in a hundred ways from making a file, and using memory, a hundred times its size.
+const CROPS_PER_PICTURE: u64 = 2;
+const CROPS_AT_LEAST: u64 = 4_000_000;
+
+/// The pixels (left, top, width, height) of a picture of `size` pixels drawn at `image` that show in `shown`; `None` when it is the whole. As Word's PDFs have them
+/// (Word 365, 18 crops of a 200 px picture at fractions of a pixel, 2026-12-16): the first one is the one the crop's edge is in, the count is the crop's size rounded, and they
+/// are drawn over the whole frame.
+fn cropped_pixels(image: &Bounds<Pixels>, shown: &Bounds<Pixels>, size: (u32, u32)) -> Option<PixelPart> {
+    let side = |from: Pixels, length: Pixels, at: Pixels, shown: Pixels, pixels: u32| {
+        let per = pixels as f32 / f32::from(length).max(f32::MIN_POSITIVE);
+        // An edge on a pixel's border is at that pixel: as much as the coordinates it was made of can be off by in an `f32` (each rounded twice), in pixels of the picture.
+        let slack = 2.0 * f32::EPSILON * (f32::from(from).abs() + f32::from(at).abs() + f32::from(length) + f32::from(shown)) * per;
+        let first = ((f32::from(at - from) * per + slack).floor().max(0.0) as u32).min(pixels - 1);
+        let count = ((f32::from(shown) * per + slack).round().max(1.0) as u32).min(pixels - first);
+        (first, count)
+    };
+    let (x, w) = side(image.left(), image.size.width, shown.left(), shown.size.width, size.0);
+    let (y, h) = side(image.top(), image.size.height, shown.top(), shown.size.height, size.1);
+    ((w, h) != size).then_some((x, y, w, h))
+}
+
+/// The pixels (four bytes each) of the part (left, top, width, height) of a picture `width` across.
+fn part_of_pixels(bytes: &[u8], width: u32, (x, y, w, h): PixelPart) -> Vec<u8> {
+    let (x, w) = (x as usize * 4, w as usize * 4);
+    bytes.chunks_exact(width as usize * 4).skip(y as usize).take(h as usize).flat_map(|row| &row[x..x + w]).copied().collect()
 }
 
 /// The outline a picture is cut to (contours in 0..1 of `area`) as a path.
@@ -1511,17 +1766,131 @@ pub(crate) fn descriptor_metrics_font(data: &[u8], index: u32) -> Option<Vec<u8>
     Some(copy)
 }
 
+/// Locate the byte offset of SFNT table `tag` in face `index` of a single font or TTC collection.
+fn sfnt_table_offset(data: &[u8], index: u32, tag: &[u8; 4]) -> Option<usize> {
+    let u16_at = |at: usize| data.get(at..at + 2).map(|b| u16::from_be_bytes([b[0], b[1]]) as usize);
+    let u32_at = |at: usize| data.get(at..at + 4).map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as usize);
+    let start = if data.get(0..4) == Some(b"ttcf") { u32_at(12 + 4 * index as usize)? } else { 0 };
+    let tables = u16_at(start + 4)?;
+    (0..tables).find_map(|i| (data.get(start + 12 + 16 * i..start + 16 + 16 * i)? == tag).then(|| u32_at(start + 20 + 16 * i)).flatten())
+}
+
+/// Clamp requested variation coordinates to the font's declared `fvar` axis ranges (and drop them for static fonts),
+/// so `krilla::Font::new_variable` and its subsetter never receive out-of-range coordinates or treat static fonts as variable (K0192 R11/R14).
+pub(crate) fn clamped_variation_coords(data: &[u8], index: u32, variations: &Variations) -> Vec<(krilla::text::Tag, f32)> {
+    use skrifa::MetadataProvider as _;
+    if variations.is_empty() {
+        return Vec::new();
+    }
+    let Ok(font) = skrifa::FontRef::from_index(data, index) else { return Vec::new() };
+    let axes = font.axes();
+    if axes.is_empty() {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for &(tag, value) in variations {
+        if !value.is_finite() {
+            continue;
+        }
+        let Some(axis) = axes.get_by_tag(skrifa::Tag::new(&tag)) else { continue };
+        let clamped = value.clamp(axis.min_value(), axis.max_value());
+        out.push((krilla::text::Tag::new(&tag), clamped));
+    }
+    out
+}
+
+/// 2-byte patches to `OS/2` (`usWeightClass`, `usWidthClass`, `fsSelection`) and `head` (`macStyle`) for a variable font
+/// embedded at `variations` (K0192 R11):
+/// - `krilla` derives `/FontDescriptor /StemV` (and Type3 `/FontWeight`) from `OS/2.usWeightClass`,
+/// - `subsetter` copies `head.macStyle` into the embedded `FontFile2` subset, which FreeType/MuPDF/PDF readers read for Bold flags (`flags & 16`).
+/// Static fonts (no `fvar` axes) or fonts without matching variation axes return an empty `Vec` (zero modification).
+pub(crate) fn variable_weight_patches(data: &[u8], index: u32, variations: &Variations) -> Vec<(usize, [u8; 2])> {
+    use skrifa::MetadataProvider as _;
+    if variations.is_empty() {
+        return Vec::new();
+    }
+    let Ok(font) = skrifa::FontRef::from_index(data, index) else { return Vec::new() };
+    let axes = font.axes();
+    if axes.is_empty() {
+        return Vec::new();
+    }
+    let u16_at = |at: usize| data.get(at..at + 2).map(|b| u16::from_be_bytes([b[0], b[1]]));
+    let os2 = sfnt_table_offset(data, index, b"OS/2");
+    let head = sfnt_table_offset(data, index, b"head");
+    let mut patches = Vec::new();
+
+    if let Some(raw_wght) = variations.iter().rev().find(|(t, _)| t == b"wght").map(|&(_, v)| v).filter(|v| v.is_finite())
+        && let Some(axis) = axes.get_by_tag(skrifa::Tag::new(b"wght"))
+    {
+        let weight_class = raw_wght.clamp(axis.min_value(), axis.max_value()).round().clamp(1.0, 1000.0) as u16;
+        let is_bold = weight_class >= 600;
+        if let Some(os2) = os2 {
+            // OS/2.usWeightClass (offset 4)
+            if let Some(cur) = u16_at(os2 + 4)
+                && cur != weight_class
+            {
+                patches.push((os2 + 4, weight_class.to_be_bytes()));
+            }
+            // OS/2.fsSelection (offset 62): bit 5 = BOLD (0x0020), bit 6 = REGULAR (0x0040)
+            if let Some(cur_sel) = u16_at(os2 + 62) {
+                let new_sel = if is_bold { (cur_sel | 0x0020) & !0x0040 } else { cur_sel & !0x0020 };
+                if new_sel != cur_sel {
+                    patches.push((os2 + 62, new_sel.to_be_bytes()));
+                }
+            }
+        }
+        // head.macStyle (offset 44): bit 0 = Bold (0x0001)
+        if let Some(head) = head
+            && let Some(cur_mac) = u16_at(head + 44)
+        {
+            let new_mac = if is_bold { cur_mac | 0x0001 } else { cur_mac & !0x0001 };
+            if new_mac != cur_mac {
+                patches.push((head + 44, new_mac.to_be_bytes()));
+            }
+        }
+    }
+
+    if let Some(raw_wdth) = variations.iter().rev().find(|(t, _)| t == b"wdth").map(|&(_, v)| v).filter(|v| v.is_finite())
+        && let Some(axis) = axes.get_by_tag(skrifa::Tag::new(b"wdth"))
+        && let Some(os2) = os2
+    {
+        // OpenType OS/2 usWidthClass (1..=9) standard percentage thresholds.
+        let pct = raw_wdth.clamp(axis.min_value(), axis.max_value());
+        let width_class: u16 = if pct <= 56.25 {
+            1
+        } else if pct <= 68.75 {
+            2
+        } else if pct <= 81.25 {
+            3
+        } else if pct <= 93.75 {
+            4
+        } else if pct <= 106.25 {
+            5
+        } else if pct <= 118.75 {
+            6
+        } else if pct <= 137.5 {
+            7
+        } else if pct <= 175.0 {
+            8
+        } else {
+            9
+        };
+        if let Some(cur) = u16_at(os2 + 6)
+            && cur != width_class
+        {
+            patches.push((os2 + 6, width_class.to_be_bytes()));
+        }
+    }
+
+    patches
+}
+
 /// What `descriptor_metrics_font` changes in the copy, as a position and two bytes each (`OS/2.sTypoAscender` and `sCapHeight`), so that a mapped font file can be patched in a
 /// private mapping (`shape_view::private_patched_font`) without a copy of the whole. `None` when the font is left as it is.
 pub(crate) fn descriptor_metrics_patches(data: &[u8], index: u32) -> Option<Vec<(usize, [u8; 2])>> {
     let u16_at = |at: usize| data.get(at..at + 2).map(|b| u16::from_be_bytes([b[0], b[1]]) as usize);
-    let u32_at = |at: usize| data.get(at..at + 4).map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as usize);
-    // A collection's directory starts at the face's offset.
-    let start = if data.get(0..4) == Some(b"ttcf") { u32_at(12 + 4 * index as usize)? } else { 0 };
-    let tables = u16_at(start + 4)?;
-    let table = |tag: &[u8; 4]| (0..tables).find_map(|i| (data.get(start + 12 + 16 * i..start + 16 + 16 * i)? == tag).then(|| u32_at(start + 20 + 16 * i)).flatten());
-    let hhea = table(b"hhea")?;
-    let os2 = table(b"OS/2")?;
+    let hhea = sfnt_table_offset(data, index, b"hhea")?;
+    let os2 = sfnt_table_offset(data, index, b"OS/2")?;
     // sCapHeight is in OS/2 version 2 and later.
     if u16_at(os2)? < 2 || u16_at(os2 + 88).is_none() {
         return None;
@@ -1535,6 +1904,41 @@ pub(crate) fn descriptor_metrics_patches(data: &[u8], index: u32) -> Option<Vec<
     Some(vec![(os2 + 68, (hhea_ascender as u16).to_be_bytes()), (os2 + 88, (typo_ascender as u16).to_be_bytes())])
 }
 
+/// Build a `PdfFont` from font bytes, collection index, optional file path (for CoW private mapping),
+/// synthetic flags, and variable-font axis coordinates (`register_fonts` single entry, K0192 R11).
+fn build_pdf_font(
+    data: FontBytes,
+    index: u32,
+    path: Option<&std::path::Path>,
+    synthetic: (bool, bool),
+    variations: &Variations,
+) -> Option<PdfFont> {
+    let characters = Arc::new(glyph_characters(&data, index));
+    let glyph_count = glyph_count(&data, index);
+    let extent = vertical_extent(&data, index);
+    let advances = glyph_advances(&data, index, variations);
+    let coords = clamped_variation_coords(&data, index, variations);
+    let mut metrics_patches = descriptor_metrics_patches(&data, index).unwrap_or_default();
+    metrics_patches.extend(hangul_advance_patches(&data, index, &characters));
+    metrics_patches.extend(variable_weight_patches(&data, index, variations));
+    let font = match (!metrics_patches.is_empty()).then_some(metrics_patches) {
+        // The descriptor/metric fields patched: in a private mapping of the file (only touched pages are copied), else in a copy of the data.
+        Some(patches) => {
+            let patched: krilla::Data = match path.and_then(|p| crate::render::shape_view::private_patched_font(p, &patches)) {
+                Some(mapped) => mapped.into(),
+                None => {
+                    let mut copy = data.to_vec();
+                    apply_patches(&mut copy, &patches);
+                    Arc::new(copy).into()
+                }
+            };
+            Font::new_variable(patched, index, &coords)?
+        }
+        None => Font::new_variable(data.krilla_data(), index, &coords)?,
+    };
+    Some(PdfFont { font, characters, data, index, glyph_count, extent, advances, glyphs: Vec::new(), outlined: false, synthetic })
+}
+
 /// The positions and bytes that make the PDF's width (`W`) of each Hangul syllable of a font its whole em, in a copy of the font's `hmtx` (#297): the layout puts the syllables an em apart (Word's
 /// layout of Hangul is by the em, and the stand-in typeface's own advance, Apple SD Gothic Neo's 0.865 em, is narrower), and a PDF whose widths are narrower than the distance between the
 /// glyphs reads as a gap, a space, to the program that extracts its text (`종 이 상 자`). With the width the em the gap is part of the glyph, and the word is one. Only the glyphs of the
@@ -1542,15 +1946,11 @@ pub(crate) fn descriptor_metrics_patches(data: &[u8], index: u32) -> Option<Vec<
 /// the table). `characters` maps a glyph to the characters it draws.
 pub(crate) fn hangul_advance_patches(data: &[u8], index: u32, characters: &HashMap<u32, String>) -> Vec<(usize, [u8; 2])> {
     let u16_at = |at: usize| data.get(at..at + 2).map(|b| u16::from_be_bytes([b[0], b[1]]) as usize);
-    let u32_at = |at: usize| data.get(at..at + 4).map(|b| u32::from_be_bytes([b[0], b[1], b[2], b[3]]) as usize);
     let patches = || -> Option<Vec<(usize, [u8; 2])>> {
-        let start = if data.get(0..4) == Some(b"ttcf") { u32_at(12 + 4 * index as usize)? } else { 0 };
-        let tables = u16_at(start + 4)?;
-        let table = |tag: &[u8; 4]| (0..tables).find_map(|i| (data.get(start + 12 + 16 * i..start + 16 + 16 * i)? == tag).then(|| u32_at(start + 20 + 16 * i)).flatten());
-        if table(b"fvar").is_some() {
+        if sfnt_table_offset(data, index, b"fvar").is_some() {
             return None;
         }
-        let (head, hhea, hmtx) = (table(b"head")?, table(b"hhea")?, table(b"hmtx")?);
+        let (head, hhea, hmtx) = (sfnt_table_offset(data, index, b"head")?, sfnt_table_offset(data, index, b"hhea")?, sfnt_table_offset(data, index, b"hmtx")?);
         let em = u16_at(head + 18)?;
         let long_metrics = u16_at(hhea + 34)?;
         let mut out = Vec::new();
@@ -1727,6 +2127,37 @@ fn glyph_characters(data: &[u8], index: u32) -> HashMap<u32, String> {
 mod tests {
     use super::*;
 
+    /// The pixels of a cropped picture are the ones in Word's PDF: a picture of 200 pixels cropped at the left and the right by so many 1 000ths of a percent (Word 365,
+    /// 2026-12-16), the first column and how many.
+    #[test]
+    fn k0192_the_pixels_of_a_crop_are_words() {
+        let words = [
+            (25_000, 25_000, 50, 100), (25_000, 25_200, 50, 100), (25_000, 25_300, 50, 99),
+            (25_100, 25_000, 50, 100), (25_100, 25_200, 50, 99), (25_100, 25_300, 50, 99),
+            (25_250, 25_000, 50, 100), (25_250, 25_200, 50, 99), (25_250, 25_300, 50, 99),
+            (25_300, 25_000, 50, 99), (25_300, 25_200, 50, 99), (25_300, 25_300, 50, 99),
+            (25_400, 25_000, 50, 99), (25_400, 25_200, 50, 99), (25_400, 25_300, 50, 99),
+            (25_499, 25_000, 50, 99), (25_499, 25_200, 50, 99), (25_499, 25_300, 50, 98),
+        ];
+        for (left, right, first, count) in words {
+            // The frame where a page has it, at a size that is no round number of pixels.
+            let frame = Bounds::new(gpui_kit::point(px(96.3), px(471.7)), gpui_kit::size(px(133.37), px(88.1)));
+            let frac = |v: i32| v as f32 / 100_000.0;
+            let shown = 1.0 - frac(left) - frac(right);
+            let image = Bounds::new(
+                gpui_kit::point(frame.left() - frame.size.width * (frac(left) / shown), frame.top() - frame.size.height * 0.5),
+                gpui_kit::size(frame.size.width / shown, frame.size.height * 2.0),
+            );
+            assert_eq!(cropped_pixels(&image, &frame, (200, 200)), Some((first, 50, count, 100)), "{left} {right}");
+            assert_eq!(cropped_pixels(&image, &image, (200, 200)), None, "the whole picture");
+        }
+        // A crop thinner than a pixel, at the far edge of the picture, has the last one.
+        let image = Bounds::new(gpui_kit::point(px(0.), px(0.)), gpui_kit::size(px(100.), px(100.)));
+        let thin = Bounds::new(gpui_kit::point(px(99.9), px(99.9)), gpui_kit::size(px(0.1), px(0.1)));
+        assert_eq!(cropped_pixels(&image, &thin, (10, 10)), Some((9, 9, 1, 1)));
+        assert_eq!(part_of_pixels(&(0..36).collect::<Vec<u8>>(), 3, (1, 1, 2, 2)), [16, 17, 18, 19, 20, 21, 22, 23, 28, 29, 30, 31, 32, 33, 34, 35]);
+    }
+
     /// A blur over a rectangle a trillion points wide is held to a grid of at most 1500 cells a side (GitHub issues #350, #351).
     #[test]
     fn a_grid_over_a_huge_rectangle_is_held_to_1500_cells() {
@@ -1877,6 +2308,288 @@ mod turn_tests {
         assert_eq!(color_hash(&gpui_kit::ColorTransform::default()), 0);
         assert_ne!(color_hash(&gpui_kit::ColorTransform::grayscale()), color_hash(&gpui_kit::ColorTransform::duotone([0.0, 0.0, 1.0], [1.0, 1.0, 0.0])));
     }
+
+    /// K0179: a glyph run painted completely outside its clip (such as a row from the preceding printed page whose cell border touches the page top) is not emitted to the PDF text layer.
+    #[test]
+    fn glyph_run_outside_clip_is_skipped() {
+        let clip = Bounds::from_corners(gpui_kit::point(gpui_kit::px(54.0), gpui_kit::px(54.48)), gpui_kit::point(gpui_kit::px(500.0), gpui_kit::px(750.0)));
+        // Row 7 on page 1 sits at y = [42.5, 52.7], strictly above page 2's top margin (54.48).
+        let above = Bounds::from_corners(gpui_kit::point(gpui_kit::px(56.0), gpui_kit::px(42.5)), gpui_kit::point(gpui_kit::px(120.0), gpui_kit::px(52.7)));
+        assert!(!glyph_reaches_clip(&above, gpui_kit::px(9.0), false, &clip));
+        assert!(!glyph_reaches_clip(&above, gpui_kit::px(9.0), true, &clip));
+        // A visible glyph run on page 2 intersects `clip`.
+        let inside = Bounds::from_corners(gpui_kit::point(gpui_kit::px(56.0), gpui_kit::px(60.0)), gpui_kit::point(gpui_kit::px(120.0), gpui_kit::px(70.0)));
+        assert!(glyph_reaches_clip(&inside, gpui_kit::px(9.0), false, &clip));
+    }
+
+    /// K0155: color emoji BGRA->RGBA conversion, monochrome Dingbat alpha-mask tinting, print-mode mapping,
+    /// and empty/all-transparent rejection (so blank glyphs still increment `missing_glyphs`, K55-U3).
+    #[test]
+    fn k0155_raster_glyph_rgba_color_monochrome_and_blank_guard() {
+        use crate::export_print::PrintColor;
+        // Color emoji: BGRA (B=10, G=20, R=200, A=255) -> RGBA (200, 20, 10, 255).
+        let bgra = vec![10, 20, 200, 255, 0, 0, 0, 0];
+        let color_out = raster_glyph_rgba(&bgra, 2, 1, true, gpui_kit::black(), PrintColor::Color).expect("color rgba");
+        assert_eq!(color_out, vec![200, 20, 10, 255, 0, 0, 0, 0]);
+        // Blank color buffer -> None so K55-U3 counts it as missing instead of silently dropping it.
+        assert!(raster_glyph_rgba(&[0; 8], 2, 1, true, gpui_kit::black(), PrintColor::Color).is_none());
+        // Monochrome Dingbat alpha mask tinted with pure red (r=1, g=0, b=0, a=1).
+        let red = Hsla::from(Rgba { r: 1.0, g: 0.0, b: 0.0, a: 1.0 });
+        let mono_out = raster_glyph_rgba(&[0, 128, 255], 3, 1, false, red, PrintColor::Color).expect("mono rgba");
+        assert_eq!(mono_out, vec![255, 0, 0, 0, 255, 0, 0, 128, 255, 0, 0, 255]);
+        // Blank alpha mask -> None.
+        assert!(raster_glyph_rgba(&[0, 0, 0], 3, 1, false, red, PrintColor::Color).is_none());
+        // Dimension mismatch -> None.
+        assert!(raster_glyph_rgba(&[255], 2, 2, false, red, PrintColor::Color).is_none());
+    }
+
+    /// K0192 Phase H Wave 1 H0-b T27 (R11, R14): `variable_weight_patches`, `clamped_variation_coords`,
+    /// and the `given_fonts` / `build_pdf_font` path preserve variable-font axis values, patch `OS/2` &
+    /// `head.macStyle` so PDF `/StemV` and embedded `FontFile2` reflect Bold (`wght >= 600`), safely clamp
+    /// out-of-range coordinates (`wght=50`, `wght=1200`), and leave static fonts (`Calibri`) untouched.
+    #[cfg(windows)]
+    #[test]
+    fn k0192_t27_variable_weight_patches_clamping_and_given_fonts() {
+        use krilla::text::KrillaGlyph;
+        use skrifa::MetadataProvider as _;
+        use skrifa::raw::TableProvider as _;
+
+        let fonts_dir = std::env::var_os("WINDIR")
+            .map(|w| std::path::PathBuf::from(w).join("Fonts"))
+            .unwrap_or_else(|| std::path::PathBuf::from("C:/Windows/Fonts"));
+        let bahn = Arc::new(std::fs::read(fonts_dir.join("bahnschrift.ttf")).expect("Bahnschrift installed"));
+        let calibri = Arc::new(std::fs::read(fonts_dir.join("calibri.ttf")).expect("Calibri installed"));
+
+        // 1. Out-of-range axis clamping (Bahnschrift fvar: wght 300..=700, wdth 75..=100) + NaN ignored.
+        let low_coords = clamped_variation_coords(&bahn, 0, &vec![(*b"wght", 50.0), (*b"wdth", 10.0), (*b"wght", f32::NAN)]);
+        assert_eq!(low_coords, vec![(krilla::text::Tag::new(b"wght"), 300.0), (krilla::text::Tag::new(b"wdth"), 75.0)]);
+        let high_coords = clamped_variation_coords(&bahn, 0, &vec![(*b"wght", 1200.0), (*b"wdth", 500.0)]);
+        assert_eq!(high_coords, vec![(krilla::text::Tag::new(b"wght"), 700.0), (krilla::text::Tag::new(b"wdth"), 100.0)]);
+
+        // 2. Patching OS/2 (usWeightClass, usWidthClass, fsSelection) and head.macStyle.
+        let patches_bold = variable_weight_patches(&bahn, 0, &vec![(*b"wght", 1200.0), (*b"wdth", 75.0)]);
+        assert!(!patches_bold.is_empty(), "T27: bold variable instance must produce weight/width/macStyle patches");
+        let mut patched_bold = (*bahn).clone();
+        apply_patches(&mut patched_bold, &patches_bold);
+        let ref_bold = skrifa::FontRef::from_index(&patched_bold, 0).expect("patched bold font valid");
+        let os2_bold = ref_bold.os2().expect("OS/2");
+        assert_eq!(os2_bold.us_weight_class(), 700, "wght=1200 must clamp to Bahnschrift max 700");
+        assert_eq!(os2_bold.us_width_class(), 3, "wdth=75 must map to usWidthClass 3 (Condensed)");
+        assert_ne!(os2_bold.fs_selection().bits() & 0x0020, 0, "OS/2.fsSelection BOLD bit must be set");
+        assert_eq!(os2_bold.fs_selection().bits() & 0x0040, 0, "OS/2.fsSelection REGULAR bit must be cleared for Bold");
+        assert_ne!(ref_bold.head().expect("head").mac_style().bits() & 0x0001, 0, "head.macStyle Bold bit must be set");
+
+        let patches_light = variable_weight_patches(&bahn, 0, &vec![(*b"wght", 50.0)]);
+        let mut patched_light = (*bahn).clone();
+        apply_patches(&mut patched_light, &patches_light);
+        let ref_light = skrifa::FontRef::from_index(&patched_light, 0).expect("patched light font valid");
+        assert_eq!(ref_light.os2().expect("OS/2").us_weight_class(), 300, "wght=50 must clamp to Bahnschrift min 300");
+        assert_eq!(ref_light.head().expect("head").mac_style().bits() & 0x0001, 0, "Light must not set macStyle Bold");
+
+        // 3. Static font (Calibri): zero patches and empty coords (completely untouched).
+        assert!(clamped_variation_coords(&calibri, 0, &vec![(*b"wght", 700.0)]).is_empty());
+        assert!(variable_weight_patches(&calibri, 0, &vec![(*b"wght", 700.0)]).is_empty());
+
+        // 4. End-to-end `given_fonts` / `build_pdf_font` -> real PDF emission (in-memory bytes, path=None).
+        let bahn_ref = skrifa::FontRef::from_index(&bahn, 0).unwrap();
+        let gid_h = bahn_ref.charmap().map('H').unwrap().to_u32();
+        let cal_ref = skrifa::FontRef::from_index(&calibri, 0).unwrap();
+        let gid_cal_h = cal_ref.charmap().map('H').unwrap().to_u32();
+
+        let pdf_reg = build_pdf_font(FontBytes::Shared(bahn.clone()), 0, None, (false, false), &vec![(*b"wght", 400.0)]).expect("regular pdf font");
+        let pdf_bold = build_pdf_font(FontBytes::Shared(bahn.clone()), 0, None, (false, false), &vec![(*b"wght", 1200.0)]).expect("bold pdf font");
+        let pdf_cond = build_pdf_font(FontBytes::Shared(bahn.clone()), 0, None, (false, false), &vec![(*b"wdth", 75.0)]).expect("condensed pdf font");
+        let pdf_static = build_pdf_font(FontBytes::Shared(calibri.clone()), 0, None, (false, false), &vec![(*b"wght", 700.0)]).expect("static pdf font");
+
+        // Condensed advance must be strictly narrower than regular advance (proves variations preserved in given_fonts path).
+        assert!(
+            pdf_cond.advances[gid_h as usize] < pdf_reg.advances[gid_h as usize],
+            "T27: given_fonts wdth=75 advance ({}) must be narrower than regular ({})",
+            pdf_cond.advances[gid_h as usize],
+            pdf_reg.advances[gid_h as usize]
+        );
+
+        let mut doc = Document::new();
+        let mut page = doc.start_page_with(PageSettings::from_wh(300.0, 200.0).unwrap());
+        let mut surface = page.surface();
+        for (idx, (pf, gid)) in [(&pdf_reg, gid_h), (&pdf_bold, gid_h), (&pdf_cond, gid_h), (&pdf_static, gid_cal_h)].into_iter().enumerate() {
+            let g = KrillaGlyph::new(krilla::text::GlyphId::new(gid), pf.advances[gid as usize], 0.0, 0.0, 0.0, 0..1, None);
+            surface.draw_glyphs(
+                krilla::geom::Point::from_xy(20.0, 40.0 + idx as f32 * 30.0),
+                &[g],
+                pf.font.clone(),
+                "H",
+                24.0,
+                false,
+            );
+        }
+        surface.finish();
+        page.finish();
+        let pdf_bytes = doc.finish().expect("finish T27 PDF");
+        let pdf_text = String::from_utf8_lossy(&pdf_bytes);
+        // krilla computes StemV = 10 + 0.244 * (weight - 50): 400 -> 95.4, 700 -> 168.6.
+        assert!(pdf_text.contains("/StemV 168.6"), "T27: embedded Bold variable font must emit Bold /StemV 168.6");
+        assert!(pdf_text.contains("/StemV 95.4"), "T27: embedded Regular variable font must keep Regular /StemV 95.4");
+    }
+}
+
+/// Scale multiplier used when rasterizing color emoji / unresolved Dingbats from the browser's
+/// Canvas into PDF Image XObjects (4× logical pixels = ~384 DPI; crisp on zoom and print, K0155 §3 ②).
+#[cfg(target_family = "wasm")]
+const RASTER_GLYPH_SCALE: f32 = 4.0;
+/// Pixel cap for a single rasterized glyph bitmap, matching `MAX_RASTER_PIXELS` in `gpui-pre-web/src/canvas_text.rs`.
+#[cfg(any(target_family = "wasm", test))]
+const MAX_RASTER_GLYPH_PIXELS: usize = 4 * 1024 * 1024;
+
+/// Convert raw Canvas glyph raster bytes into straight RGBA8 pixels for `krilla::image::Image::from_rgba8`:
+/// - `is_color == true`: `bytes` is BGRA (`4 * w * h`, from `canvas_text::rasterize`), converted to RGBA + print color mode.
+/// - `is_color == false`: `bytes` is a single-channel alpha mask (`w * h`), tinted with `glyph_color` + print color mode.
+/// Returns `None` if dimensions mismatch or every pixel is completely transparent (so `missing_glyphs` still catches blanks).
+#[cfg(any(target_family = "wasm", test))]
+pub(crate) fn raster_glyph_rgba(
+    bytes: &[u8],
+    w: u32,
+    h: u32,
+    is_color: bool,
+    glyph_color: Hsla,
+    mode: crate::export_print::PrintColor,
+) -> Option<Vec<u8>> {
+    let pixel_count = (w as usize).checked_mul(h as usize)?;
+    if pixel_count == 0 || pixel_count > MAX_RASTER_GLYPH_PIXELS {
+        return None;
+    }
+    let mut rgba = Vec::with_capacity(pixel_count.checked_mul(4)?);
+    let mut any_visible = false;
+    if is_color {
+        if bytes.len() != pixel_count * 4 {
+            return None;
+        }
+        for px_bgra in bytes.chunks_exact(4) {
+            let (r, g, b) = mode.map((px_bgra[2], px_bgra[1], px_bgra[0]));
+            let a = px_bgra[3];
+            if a > 0 {
+                any_visible = true;
+            }
+            rgba.extend_from_slice(&[r, g, b, a]);
+        }
+    } else {
+        if bytes.len() != pixel_count {
+            return None;
+        }
+        let Rgba { r, g, b, a } = Rgba::from(glyph_color);
+        let u = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+        let (tr, tg, tb) = mode.map_for(PaintKind::Text, (u(r), u(g), u(b)));
+        let base_a = u(a) as u16;
+        for &alpha in bytes {
+            let out_a = ((alpha as u16 * base_a + 127) / 255) as u8;
+            if out_a > 0 {
+                any_visible = true;
+            }
+            rgba.extend_from_slice(&[tr, tg, tb, out_a]);
+        }
+    }
+    any_visible.then_some(rgba)
+}
+
+/// Pack `glyph_color` and `print_color()` into a cache key so identical glyphs in the same colour
+/// embed one shared PDF Image XObject (`K0155` §3 ②).
+#[cfg(target_family = "wasm")]
+fn raster_glyph_color_key(is_color: bool, glyph_color: Hsla, mode: crate::export_print::PrintColor) -> u32 {
+    let mode_bits = match mode {
+        crate::export_print::PrintColor::Color => 0u32,
+        crate::export_print::PrintColor::Gray => 1u32,
+        crate::export_print::PrintColor::BlackWhite => 2u32,
+    };
+    if is_color {
+        return mode_bits;
+    }
+    let Rgba { r, g, b, a } = Rgba::from(glyph_color);
+    let u = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u32;
+    let packed = (u(r) << 24) | (u(g) << 16) | (u(b) << 8) | u(a);
+    packed ^ mode_bits.rotate_left(30)
+}
+
+/// Rasterize a browser-drawn Canvas glyph (color emoji or online Dingbat fallback) into a cached
+/// high-DPI `krilla` PDF Image XObject and paint it at the exact glyph baseline (`K0155` §3 ②).
+#[cfg(target_family = "wasm")]
+#[allow(clippy::too_many_arguments)]
+fn draw_raster_glyph(
+    text_system: &TextSystem,
+    cache: &mut HashMap<(FontId, gpui_kit::GlyphId, u32, u32), Option<(Image, f32, f32, f32, f32)>>,
+    surface: &mut Surface<'_>,
+    origin: gpui_kit::Point<Pixels>,
+    font_id: FontId,
+    glyph_id: gpui_kit::GlyphId,
+    font_size: Pixels,
+    glyph_color: Hsla,
+    transformation: Option<gpui_kit::TransformationMatrix>,
+    clip: &Bounds<Pixels>,
+    is_emoji: bool,
+    turned_clip: Option<gpui_kit::TurnedClip>,
+    scale_factor: f32,
+) -> bool {
+    let mode = print_color();
+    let key = (font_id, glyph_id, f32::from(font_size).to_bits(), raster_glyph_color_key(is_emoji, glyph_color, mode));
+    let entry = cache.entry(key).or_insert_with(|| {
+        let params = gpui_kit::RenderGlyphParams {
+            font_id,
+            glyph_id,
+            font_size,
+            subpixel_variant: gpui_kit::Point::default(),
+            scale_factor: RASTER_GLYPH_SCALE,
+            is_emoji,
+            subpixel_rendering: false,
+            dilation: 0,
+        };
+        let bounds = text_system.raster_bounds(&params).ok()?;
+        if bounds.size.width.0 <= 0 || bounds.size.height.0 <= 0 {
+            return None;
+        }
+        let (raster_size, raw_bytes) = text_system.rasterize_glyph(&params).ok()?;
+        let (w, h) = (u32::try_from(raster_size.width.0).ok()?, u32::try_from(raster_size.height.0).ok()?);
+        let rgba = raster_glyph_rgba(&raw_bytes, w, h, is_emoji, glyph_color, mode)?;
+        let image = Image::from_rgba8(rgba, w, h);
+        let dx = bounds.origin.x.0 as f32 / RASTER_GLYPH_SCALE;
+        let dy = bounds.origin.y.0 as f32 / RASTER_GLYPH_SCALE;
+        let dw = w as f32 / RASTER_GLYPH_SCALE;
+        let dh = h as f32 / RASTER_GLYPH_SCALE;
+        Some((image, dx, dy, dw, dh))
+    });
+    let Some((image, dx, dy, dw, dh)) = entry.clone() else {
+        return false;
+    };
+    let dest_x = f32::from(origin.x) + dx;
+    let dest_y = f32::from(origin.y) + dy;
+    let reach = Bounds::from_corners(
+        gpui_kit::point(gpui_kit::px(dest_x), gpui_kit::px(dest_y)),
+        gpui_kit::point(gpui_kit::px(dest_x + dw), gpui_kit::px(dest_y + dh)),
+    );
+    if transformation.is_none() && !glyph_reaches_clip(&reach, font_size, false, clip) {
+        return true;
+    }
+    let inside = transformation.is_none() && within(&reach, clip);
+    with_clip(surface, clip, inside, |s| {
+        let turned = turned_clip.and_then(|t| turned_clip_path(&t));
+        if let Some(path) = &turned {
+            s.push_clip_path(path, &FillRule::NonZero);
+        }
+        if let Some(m) = transformation {
+            let [[a, b], [c, d]] = m.rotation_scale;
+            s.push_transform(&Transform::from_row(a, c, b, d, m.translation[0] / scale_factor, m.translation[1] / scale_factor));
+        }
+        s.push_transform(&Transform::from_translate(dest_x, dest_y));
+        if let Some(size) = Size::from_wh(dw, dh) {
+            s.draw_image(image.clone(), size);
+        }
+        s.pop();
+        if transformation.is_some() {
+            s.pop();
+        }
+        if turned.is_some() {
+            s.pop();
+        }
+    });
+    true
 }
 
 /// What of a PDF/A's conditions the document did not meet, one line each (the same ones once), with the names of the fonts concerned.

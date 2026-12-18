@@ -120,6 +120,8 @@ struct Writer2<'a> {
     formulas: Vec<(String, String)>,
     /// The paragraphs that begin a section after the first: the master page of the section (by the paragraph's number).
     section_starts: HashMap<u32, String>,
+    /// The tables that begin a section after the first: the master page of the section (by the table's number).
+    table_section_starts: HashMap<u32, String>,
     /// The number the pages start at again, by the id of the paragraph that begins the section.
     page_number_starts: HashMap<u32, u32>,
     /// Whether each section begins on the page it is on, and the master page each is on.
@@ -131,9 +133,24 @@ struct Writer2<'a> {
     /// The tracked changes (`text:changed-region`) of the runs written so far, and how many.
     changes: String,
     change_count: usize,
+    /// Guard against nested `FlowTable.format_revision` recursion when serializing `<ibis:before-table>`.
+    in_table_format_change: bool,
     /// The group each shape belongs to (an index in `doc.shape_groups`): ODF here has no group of shapes anchored in text, so it is in the `ibis:group` attribute of each member.
     group_of: HashMap<u64, usize>,
     master_names: Vec<String>,
+}
+
+/// `run` with its complex text properties those it is drawn with, when it has letters of a complex script and is marked neither `w:rtl` nor `w:cs`: they go by `w:sz`, `w:b` and `w:i` then, and in
+/// ODF such a letter takes the complex text properties by its script alone.
+fn complex_text_as_seen(run: &FlowRun) -> Option<FlowRun> {
+    let FlowRunKind::Text(text) = &run.kind else { return None };
+    if run.style.uses_cs() || !text.chars().any(ibis_doc_model::is_complex_script) {
+        return None;
+    }
+    let mut run = run.clone();
+    (run.style.cs_size, run.style.cs_bold, run.style.cs_italic) = (Some(run.style.size), run.style.bold, run.style.italic);
+    (run.format.cs_size, run.format.cs_bold, run.format.cs_italic) = (Some(run.style.size), Some(run.style.bold), Some(run.style.italic));
+    Some(run)
 }
 
 impl<'a> Writer2<'a> {
@@ -169,10 +186,22 @@ impl<'a> Writer2<'a> {
         let cs = format!("{}pt", trim(s.cs_size.unwrap_or(s.size) as f64 / 100.0, 2));
         let _ = write!(p, r#" style:font-size-complex="{cs}""#);
         if s.bold {
-            p.push_str(r#" fo:font-weight="bold" style:font-weight-asian="bold" style:font-weight-complex="bold""#);
+            p.push_str(r#" fo:font-weight="bold" style:font-weight-asian="bold""#);
+        }
+        if s.cs_bold {
+            p.push_str(r#" style:font-weight-complex="bold""#);
         }
         if s.italic {
-            p.push_str(r#" fo:font-style="italic" style:font-style-asian="italic" style:font-style-complex="italic""#);
+            p.push_str(r#" fo:font-style="italic" style:font-style-asian="italic""#);
+        }
+        if s.cs_italic {
+            p.push_str(r#" style:font-style-complex="italic""#);
+        }
+        if s.rtl {
+            p.push_str(r#" ibis:rtl="true""#);
+        }
+        if s.complex_script {
+            p.push_str(r#" ibis:complex-script="true""#);
         }
         if s.strike || s.double_strike {
             let kind = if s.double_strike { "double" } else { "single" };
@@ -258,11 +287,14 @@ impl<'a> Writer2<'a> {
         } else {
             let _ = write!(a, r#" fo:margin-left="{}" fo:margin-right="{}" fo:text-indent="{}""#, mm(p.left), mm(p.right), mm(p.first_line));
         }
-        if !in_table || p.space_before != 0 {
-            let _ = write!(a, r#" fo:margin-top="{}""#, mm(p.space_before));
+        let no_html_auto = self.doc.do_not_use_html_paragraph_auto_spacing;
+        let before = p.effective_space_before(no_html_auto);
+        let after = p.effective_space_after(no_html_auto);
+        if !in_table || before != 0 {
+            let _ = write!(a, r#" fo:margin-top="{}""#, mm(before));
         }
-        if !in_table || p.space_after != 0 {
-            let _ = write!(a, r#" fo:margin-bottom="{}""#, mm(p.space_after));
+        if !in_table || after != 0 {
+            let _ = write!(a, r#" fo:margin-bottom="{}""#, mm(after));
         }
         match p.line {
             LineHeight::Auto(240) => {}
@@ -343,11 +375,25 @@ impl<'a> Writer2<'a> {
         }
         if let Some(b) = r.bold {
             let w = if b { "bold" } else { "normal" };
-            let _ = write!(p, r#" fo:font-weight="{w}" style:font-weight-asian="{w}" style:font-weight-complex="{w}""#);
+            let _ = write!(p, r#" fo:font-weight="{w}" style:font-weight-asian="{w}""#);
+        }
+        if let Some(b) = r.cs_bold {
+            let w = if b { "bold" } else { "normal" };
+            let _ = write!(p, r#" style:font-weight-complex="{w}""#);
         }
         if let Some(i) = r.italic {
             let w = if i { "italic" } else { "normal" };
-            let _ = write!(p, r#" fo:font-style="{w}" style:font-style-asian="{w}" style:font-style-complex="{w}""#);
+            let _ = write!(p, r#" fo:font-style="{w}" style:font-style-asian="{w}""#);
+        }
+        if let Some(i) = r.cs_italic {
+            let w = if i { "italic" } else { "normal" };
+            let _ = write!(p, r#" style:font-style-complex="{w}""#);
+        }
+        if let Some(v) = r.rtl {
+            let _ = write!(p, r#" ibis:rtl="{v}""#);
+        }
+        if let Some(v) = r.complex_script {
+            let _ = write!(p, r#" ibis:complex-script="{v}""#);
         }
         match (r.double_strike, r.strike) {
             (Some(true), _) => p.push_str(r#" style:text-line-through-style="solid" style:text-line-through-type="double""#),
@@ -603,13 +649,26 @@ impl<'a> Writer2<'a> {
     fn blocks(&mut self, blocks: &[Block], out: &mut String, in_table: bool) {
         // The list open: (the number of the list, how many levels are open).
         let mut open: Option<(u32, usize)> = None;
-        for b in blocks {
+        let mut i = 0;
+        while i < blocks.len() {
+            let b = &blocks[i];
+            i += 1;
             match b {
-                Block::Paragraph(p) => match p.list.as_ref().filter(|l| l.num_id != 0 && self.doc.styles.numbering.level(l.num_id, l.level).is_some()) {
+                Block::Paragraph(p) => match self.listed_ref(p) {
                     Some(l) => self.list_item(p, l, &mut open, out, in_table),
                     None => {
                         close_lists(&mut open, out);
-                        self.paragraph(p, out, in_table);
+                        // The paragraphs after one whose mark is deleted, while they can share its paragraph of the text.
+                        let mut joined: Vec<&FlowParagraph> = Vec::new();
+                        let mut last = p;
+                        while let Some(Block::Paragraph(q)) = blocks.get(i)
+                            && self.joins_next(last, q)
+                        {
+                            joined.push(q);
+                            last = q;
+                            i += 1;
+                        }
+                        self.paragraph_joined(p, &joined, out, in_table);
                     }
                 },
                 Block::Table(t) => {
@@ -619,6 +678,29 @@ impl<'a> Writer2<'a> {
             }
         }
         close_lists(&mut open, out);
+    }
+
+    /// The list `p` is numbered in, if its numbering is defined.
+    fn listed_ref<'p>(&self, p: &'p FlowParagraph) -> Option<&'p ListRef> {
+        p.list.as_ref().filter(|l| l.num_id != 0 && self.doc.styles.numbering.level(l.num_id, l.level).is_some())
+    }
+
+    /// Whether `q` is written in the paragraph of the text of `p`, the break between them a deletion (`paragraph_part`): `p`'s mark is deleted, and neither is in a
+    /// list, nor has a page or column break, a field or a subdocument across its ends, a section or page number starting at it, or a change of its formatting,
+    /// which the paragraph of the text has once. Otherwise `p` keeps its own paragraph, its mark's deletion in `ibis:mark-deleted`.
+    fn joins_next(&self, p: &FlowParagraph, q: &FlowParagraph) -> bool {
+        let deleted = p.mark_revision.as_ref().is_some_and(|r| r.kind == ibis_doc_model::flow::RevisionKind::Delete);
+        let plain = |x: &FlowParagraph| {
+            self.listed_ref(x).is_none()
+                && x.subdoc.is_none()
+                && !x.runs.iter().any(|r| matches!(r.kind, FlowRunKind::PageBreak | FlowRunKind::ColumnBreak))
+                && x.field_start.is_none()
+                && !x.field_end
+                && x.format_revision.is_none()
+                && !self.section_starts.contains_key(&x.id)
+                && !self.page_number_starts.contains_key(&x.id)
+        };
+        deleted && plain(p) && plain(q)
     }
 
     /// A numbered paragraph: inside the `text:list` of its list, nested to its level (a level that comes after a deeper one closes the deeper ones).
@@ -677,11 +759,11 @@ impl<'a> Writer2<'a> {
         for (i, lv) in levels.iter().enumerate().take(9) {
             let start = overrides.get(&(i as u32)).copied().unwrap_or(lv.start);
             let n = i + 1;
-            let font = lv.run.font.clone().or_else(|| lv.symbol.as_ref().map(|(f, _)| f.clone()));
-            let font_attr = font.map(|f| {
-                let f = self.font(&f);
-                format!(r#"<style:text-properties style:font-name="{f}"/>"#)
-            });
+            let mut run_fmt = lv.run.clone();
+            if run_fmt.font.is_none() {
+                run_fmt.font = lv.symbol.as_ref().map(|(f, _)| f.clone());
+            }
+            let level_text_props = self.style_text_props(&run_fmt);
             let suffix = match lv.suffix {
                 ListSuffix::Tab => "listtab",
                 ListSuffix::Space => "space",
@@ -709,7 +791,7 @@ impl<'a> Writer2<'a> {
                 );
             } else if lv.format == "bullet" {
                 let ch = lv.symbol.as_ref().map(|(_, c)| *c).or_else(|| lv.text.chars().next()).filter(|c| !('\u{E000}'..='\u{F8FF}').contains(c)).unwrap_or('\u{2022}');
-                let _ = write!(xml, r#"<text:list-level-style-bullet text:level="{n}" text:bullet-char="{}">{indent}{}</text:list-level-style-bullet>"#, xml_escape(&ch.to_string()), font_attr.unwrap_or_default());
+                let _ = write!(xml, r#"<text:list-level-style-bullet text:level="{n}" text:bullet-char="{}">{indent}{level_text_props}</text:list-level-style-bullet>"#, xml_escape(&ch.to_string()));
             } else {
                 // `%1.%2.` is two levels shown, `%1` the number, what is around it the prefix and the suffix.
                 let marks: Vec<usize> = lv.text.match_indices('%').map(|(at, _)| at).collect();
@@ -721,10 +803,9 @@ impl<'a> Writer2<'a> {
                 let fmt = odf_num_format(&lv.format);
                 let _ = write!(
                     xml,
-                    r#"<text:list-level-style-number text:level="{n}" style:num-format="{fmt}" text:start-value="{start}" text:display-levels="{shown}"{}{}>{indent}{}</text:list-level-style-number>"#,
+                    r#"<text:list-level-style-number text:level="{n}" style:num-format="{fmt}" text:start-value="{start}" text:display-levels="{shown}"{}{}>{indent}{level_text_props}</text:list-level-style-number>"#,
                     if prefix.is_empty() { String::new() } else { format!(r#" style:num-prefix="{}""#, xml_escape(&prefix)) },
-                    if suffix_text.is_empty() { String::new() } else { format!(r#" style:num-suffix="{}""#, xml_escape(&suffix_text)) },
-                    font_attr.unwrap_or_default()
+                    if suffix_text.is_empty() { String::new() } else { format!(r#" style:num-suffix="{}""#, xml_escape(&suffix_text)) }
                 );
             }
         }
@@ -735,6 +816,11 @@ impl<'a> Writer2<'a> {
     }
 
     fn paragraph(&mut self, p: &FlowParagraph, out: &mut String, in_table: bool) {
+        self.paragraph_joined(p, &[], out, in_table);
+    }
+
+    /// `p`, and `joined` after it in the same paragraph of the text: each of them follows a paragraph whose mark is deleted as a tracked change (`joins_next`).
+    fn paragraph_joined(&mut self, p: &FlowParagraph, joined: &[&FlowParagraph], out: &mut String, in_table: bool) {
         // A page or column break inside a paragraph ends the paragraph: what follows it is a paragraph of its own that begins a page (a column), as ODF has no break inside one.
         let mut start = 0;
         let mut pending: Option<&'static str> = None;
@@ -745,15 +831,16 @@ impl<'a> Writer2<'a> {
                 FlowRunKind::ColumnBreak => "column",
                 _ => continue,
             };
-            self.paragraph_part(p, &p.runs[start..i], pending, first, out, in_table);
+            self.paragraph_part(p, &p.runs[start..i], pending, first, &[], out, in_table);
             first = false;
             pending = Some(kind);
             start = i + 1;
         }
-        self.paragraph_part(p, &p.runs[start..], pending, first, out, in_table);
+        self.paragraph_part(p, &p.runs[start..], pending, first, joined, out, in_table);
     }
 
-    fn paragraph_part(&mut self, p: &FlowParagraph, runs: &[FlowRun], break_before: Option<&'static str>, first: bool, out: &mut String, in_table: bool) {
+    /// The name of the automatic paragraph style of `p` (of its first part if `first`, with a page or column break before it if `break_before`).
+    fn paragraph_style_name(&mut self, p: &FlowParagraph, break_before: Option<&'static str>, first: bool, in_table: bool) -> String {
         let heading = p.style.as_deref().and_then(|s| heading_of(self.doc, s));
         let parent = match (heading, p.style.as_deref()) {
             (Some(n), _) => Some(format!("Heading_20_{n}")),
@@ -772,7 +859,6 @@ impl<'a> Writer2<'a> {
         } else {
             self.style_text_props(&p.mark_format)
         };
-        self.whole_runs = p.table_style.is_some();
         let master_attr = if first { self.section_starts.get(&p.id).map(|m| format!(r#" style:master-page-name="{m}""#)).unwrap_or_default() } else { String::new() };
         let page_number = self.page_number_starts.get(&p.id).filter(|_| first).copied();
         let numbered = |props: String| match page_number {
@@ -782,7 +868,21 @@ impl<'a> Writer2<'a> {
         };
         let props = numbered(props);
         let own = own.map(|(para, text)| format!("<ibis:own>{}{text}</ibis:own>", numbered(para))).unwrap_or_default();
-        let name = self.styles.get("paragraph", "P", parent.as_deref(), &master_attr, &format!("{props}{mark}{own}"));
+        self.styles.get("paragraph", "P", parent.as_deref(), &master_attr, &format!("{props}{mark}{own}"))
+    }
+
+    fn paragraph_part(&mut self, p: &FlowParagraph, runs: &[FlowRun], break_before: Option<&'static str>, first: bool, joined: &[&FlowParagraph], out: &mut String, in_table: bool) {
+        let heading = p.style.as_deref().and_then(|s| heading_of(self.doc, s));
+        let name = self.paragraph_style_name(p, break_before, first, in_table);
+        // The names of the paragraphs joined after `p` (`joins_next`), and the paragraph of the text in the kind and style of the last of them: a paragraph whose mark
+        // is deleted joins the next one and takes its mark, as Word has it (a heading removed before a paragraph leaves the paragraph, not a heading: #249 T24).
+        let joined_names: Vec<String> = joined.iter().map(|q| self.paragraph_style_name(q, None, true, in_table)).collect();
+        // Its style starts where `p` starts: the break before `p`, if any, goes with it.
+        let (tag_heading, tag_name) = match joined.last() {
+            Some(q) => (q.style.as_deref().and_then(|s| heading_of(self.doc, s)), self.paragraph_style_name(q, break_before, first, in_table)),
+            None => (heading, name.clone()),
+        };
+        self.whole_runs = p.table_style.is_some();
         // A subdocument of a master document (Word's `w:subDoc`), which ODF's text has no place for on a paragraph (decision D1): its file, title, state and the lines it shows.
         let subdoc = match p.subdoc.as_ref().filter(|_| first) {
             Some(sd) => format!(
@@ -808,19 +908,74 @@ impl<'a> Writer2<'a> {
         if last && p.field_end {
             subdoc.push_str(r#" ibis:field-end="true""#);
         }
-        if last && let Some(rev) = p.mark_revision.as_ref().filter(|r| r.kind == ibis_doc_model::flow::RevisionKind::Delete) {
+        if first && let Some(rev) = &p.format_revision {
+            self.change_count += 1;
+            let cid = format!("ct{}", self.change_count);
+            let info = format!(
+                "<office:change-info><dc:creator>{}</dc:creator><dc:date>{}</dc:date></office:change-info>",
+                xml_escape(&rev.author),
+                xml_escape(&rev.date)
+            );
+            let mut extra_attrs = String::new();
+            if let Some(st) = &rev.style {
+                let _ = write!(extra_attrs, r#" ibis:style="{}""#, xml_escape(st));
+            }
+            if let Some(nid) = rev.direct.num_id {
+                let _ = write!(extra_attrs, r#" ibis:num-id="{nid}""#);
+            }
+            if let Some(lvl) = rev.direct.level {
+                let _ = write!(extra_attrs, r#" ibis:num-level="{lvl}""#);
+            }
+            let before_props = self.style_para_props(&rev.direct);
+            let _ = write!(
+                self.changes,
+                r#"<text:changed-region text:id="{cid}"><text:format-change>{info}<ibis:before-para{extra_attrs}>{before_props}</ibis:before-para></text:format-change></text:changed-region>"#
+            );
+            let _ = write!(subdoc, r#" ibis:para-format-change="{cid}""#);
+        }
+        // The mark of the paragraph of the text is the last joined paragraph's (`tag_name`): its deletion, where it cannot join the next one.
+        if last && let Some(rev) = joined.last().copied().unwrap_or(p).mark_revision.as_ref().filter(|r| r.kind == ibis_doc_model::flow::RevisionKind::Delete) {
             let _ = write!(subdoc, r#" ibis:mark-deleted="{}" ibis:mark-deleted-date="{}""#, xml_escape(&rev.author), xml_escape(&rev.date));
         }
-        match heading {
+        match tag_heading {
             Some(n) => {
-                let _ = write!(out, r#"<text:h text:style-name="{name}" text:outline-level="{n}"{subdoc}>"#);
+                let _ = write!(out, r#"<text:h text:style-name="{tag_name}" text:outline-level="{n}"{subdoc}>"#);
             }
             None => {
-                let _ = write!(out, r#"<text:p text:style-name="{name}"{subdoc}>"#);
+                let _ = write!(out, r#"<text:p text:style-name="{tag_name}"{subdoc}>"#);
             }
         }
         self.runs(p, runs, first, out);
-        out.push_str(if heading.is_some() { "</text:h>" } else { "</text:p>" });
+        if last {
+            // A paragraph whose mark is deleted as a tracked change is one paragraph of the text with the next one, the break between them deleted: a `text:change`
+            // there whose `text:deletion` holds two empty paragraphs (ODF 1.3 §5.5.4: a deletion of n paragraphs takes n - 1 breaks with it), each in the style of
+            // its paragraph so that rejecting the change splits them again. Word reads it so (#249 T21); an attribute of ibisOffice's own left Word an empty paragraph.
+            // An empty paragraph of the deletion: a heading as `text:h` of its level, as the paragraph is written.
+            let doc = self.doc;
+            let empty = |x: &FlowParagraph, name: &str| match x.style.as_deref().and_then(|s| heading_of(doc, s)) {
+                Some(n) => format!(r#"<text:h text:style-name="{name}" text:outline-level="{n}"/>"#),
+                None => format!(r#"<text:p text:style-name="{name}"/>"#),
+            };
+            let mut before = (p, name.clone());
+            for (q, q_name) in joined.iter().zip(joined_names) {
+                let Some(rev) = before.0.mark_revision.as_ref() else { break };
+                self.change_count += 1;
+                let id = format!("ct{}", self.change_count);
+                let _ = write!(
+                    self.changes,
+                    r#"<text:changed-region text:id="{id}"><text:deletion><office:change-info><dc:creator>{}</dc:creator><dc:date>{}</dc:date></office:change-info>{}{}</text:deletion></text:changed-region>"#,
+                    xml_escape(&rev.author),
+                    xml_escape(&rev.date),
+                    empty(before.0, &before.1),
+                    empty(q, &q_name)
+                );
+                let _ = write!(out, r#"<text:change text:change-id="{id}"/>"#);
+                self.whole_runs = q.table_style.is_some();
+                self.runs(q, &q.runs, true, out);
+                before = (q, q_name);
+            }
+        }
+        out.push_str(if tag_heading.is_some() { "</text:h>" } else { "</text:p>" });
     }
 
     // limit-ok: sized by the bookmarks of one paragraph already in memory (the document the caller holds)
@@ -894,6 +1049,8 @@ impl<'a> Writer2<'a> {
     fn span_with(&mut self, run: &FlowRun, inner: &str, extra: &str, out: &mut String) {
         // What the run specifies itself (`format`), as a paragraph's; a run in a table that has a style keeps its whole formatting.
         // (Its own formatting beside it in `ibis:own`, which the reader takes: K0135 E6.)
+        let as_seen = complex_text_as_seen(run);
+        let run = as_seen.as_ref().unwrap_or(run);
         let props = if self.whole_runs { format!("<style:text-properties{}/><ibis:own>{}</ibis:own>", self.text_props(&run.style), self.style_text_props(&run.format)) } else { self.style_text_props(&run.format) };
         let parent = run.char_style.as_deref().filter(|c| self.doc.styles.styles.get(*c).is_some_and(|st| st.kind == StyleKind::Character)).map(style_name);
         let name = self.styles.get("text", "T", parent.as_deref(), "", &props);
@@ -937,7 +1094,7 @@ impl<'a> Writer2<'a> {
                 self.span(run, &inner, out);
             }
             FlowRunKind::Tab | FlowRunKind::PositionalTab { .. } => self.span(run, "<text:tab/>", out),
-            FlowRunKind::LineBreak => self.span(run, "<text:line-break/>", out),
+            FlowRunKind::LineBreak | FlowRunKind::ClearBreak(_) => self.span(run, "<text:line-break/>", out),
             FlowRunKind::PageNumber => self.span(run, "<text:page-number text:select-page=\"current\">1</text:page-number>", out),
             FlowRunKind::FileName(n) => self.span(run, &format!("<text:file-name text:display=\"name-and-extension\">{}</text:file-name>", xml_escape(n)), out),
             FlowRunKind::PageRef { bookmark, shown } => {
@@ -972,7 +1129,8 @@ impl<'a> Writer2<'a> {
                 self.span(run, &inner, out);
             }
             FlowRunKind::NoteRef { endnote, id } => self.note(*endnote, *id, out),
-            FlowRunKind::NoteMark => {}
+            // (The separators' line is written with the notes' configuration, `ibis:separator`.)
+            FlowRunKind::NoteMark | FlowRunKind::NoteSeparatorLine { .. } => {}
             FlowRunKind::CommentStart(id) | FlowRunKind::CommentRef(id) => {
                 if !self.comments_started.contains(id) {
                     self.comments_started.push(*id);
@@ -982,9 +1140,9 @@ impl<'a> Writer2<'a> {
             FlowRunKind::CommentEnd(id) => {
                 let _ = write!(out, r#"<office:annotation-end office:name="cmt{id}"/>"#);
             }
-            FlowRunKind::Picture { media, size, look } => self.picture(*media, size.width, size.height, &Some(look.alt_text.description.clone()), look.effects.opacity, Some(look), out),
+            FlowRunKind::Picture { media, size, look } => self.picture(*media, size.width, size.height, &Some(look.alt_text.description.clone()), look.effects.opacity, (look.flip_h, look.flip_v), Some(look), out),
             FlowRunKind::Shape(shape) => match (&shape.kind, &shape.floating) {
-                (ibis_doc_model::ShapeKind::Picture(p), None) => self.picture(p.media, shape.frame.width, shape.frame.height, &None, p.effects.opacity, None, out),
+                (ibis_doc_model::ShapeKind::Picture(p), None) => self.picture(p.media, shape.frame.width, shape.frame.height, &None, p.effects.opacity, (shape.flip_h, shape.flip_v), None, out),
                 (ibis_doc_model::ShapeKind::Picture(_) | ibis_doc_model::ShapeKind::TextBox(_) | ibis_doc_model::ShapeKind::Auto(_) | ibis_doc_model::ShapeKind::Line(_), _) => self.anchored_shape(shape, out),
                 (ibis_doc_model::ShapeKind::Chart(c), _) => self.chart_object(shape, c, out),
                 // The frame of a SmartArt graphic draws nothing itself: its shapes (a group) are what is drawn.
@@ -1010,12 +1168,16 @@ impl<'a> Writer2<'a> {
                 use ibis_doc_model::FormFieldKind;
                 let mut extra = format!(r#" ibis:sdt="form" ibis:form-name="{}" ibis:form-enabled="{}" ibis:form-calc="{}""#, xml_escape(&f.name), f.enabled, f.calc_on_exit);
                 let shown = match &f.kind {
-                    FormFieldKind::TextInput { value, default, max_length } => {
+                    FormFieldKind::TextInput { default, max_length, .. } => {
                         let _ = write!(extra, r#" ibis:form-kind="text" ibis:form-default="{}" ibis:form-max="{max_length}""#, xml_escape(default));
-                        value.clone()
+                        // (The result as the field shows it: an empty one is an empty result to the reader, which the blank a new field shows is not.)
+                        f.kind.shown_text().to_string()
                     }
-                    FormFieldKind::CheckBox { checked, default, size_auto } => {
+                    FormFieldKind::CheckBox { checked, default, size_auto, size } => {
                         let _ = write!(extra, r#" ibis:form-kind="check" ibis:checked="{checked}" ibis:form-default="{default}" ibis:form-size-auto="{size_auto}""#);
+                        if let Some(sz) = size {
+                            let _ = write!(extra, r#" ibis:form-size="{sz}""#);
+                        }
                         if *checked { "\u{2612}".to_string() } else { "\u{2610}".to_string() }
                     }
                     FormFieldKind::DropDown { items, selected, default } => {
@@ -1032,11 +1194,11 @@ impl<'a> Writer2<'a> {
             FlowRunKind::PictureControl { media, size, look, placeholder } => {
                 // The picture is written as a picture; the control is on the span around it.
                 let mut inner = String::new();
-                self.picture(*media, size.width, size.height, &Some(look.alt_text.description.clone()), look.effects.opacity, Some(look), &mut inner);
+                self.picture(*media, size.width, size.height, &Some(look.alt_text.description.clone()), look.effects.opacity, (look.flip_h, look.flip_v), Some(look), &mut inner);
                 self.span_with(run, &inner, &format!(r#" ibis:sdt="picture" ibis:placeholder="{placeholder}"{}"#, control_attrs(run)), out)
             }
             // A formula: ODF's formula object (a `draw:object` whose `content.xml` is MathML, ODF 1.3 part 1, 5 and part 3, 10.4.6), in the line.
-            FlowRunKind::Math { math, display } => {
+            FlowRunKind::Math { math, display, .. } => {
                 let name = format!("Object {}", self.objects.len() + self.formulas.len() + 1);
                 self.formulas.push((name.clone(), format!("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n{}", ibis_formats::mathml::write_mathml(math, *display))));
                 // The frame's size is a first size only: the application that shows the formula lays it out and sizes its frame to it (as LibreOffice does with a formula object);
@@ -1075,8 +1237,12 @@ impl<'a> Writer2<'a> {
                 placed.frame.x = f.offset_x;
                 placed.frame.y = f.offset_y;
                 let wrap = match f.wrap.as_str() {
-                    "square" => "parallel",
-                    "tight" | "through" => "parallel",
+                    "square" | "tight" | "through" => match f.wrap_text.as_deref() {
+                        Some("left") => "left",
+                        Some("right") => "right",
+                        Some("largest") => "biggest",
+                        _ => "parallel",
+                    },
                     "topAndBottom" => "none",
                     _ => "run-through",
                 };
@@ -1163,12 +1329,12 @@ impl<'a> Writer2<'a> {
         })
     }
 
-    fn picture(&mut self, media: MediaId, w: i64, h: i64, alt: &Option<String>, opacity: Option<i32>, look: Option<&ibis_doc_model::PictureLook>, out: &mut String) {
+    fn picture(&mut self, media: MediaId, w: i64, h: i64, alt: &Option<String>, opacity: Option<i32>, flip: (bool, bool), look: Option<&ibis_doc_model::PictureLook>, out: &mut String) {
         let Some(name) = self.picture_path(media) else { return };
         let title = alt.as_deref().filter(|a| !a.is_empty()).map(|a| format!("<svg:desc>{}</svg:desc>", xml_escape(a))).unwrap_or_default();
-        // A translucent picture's style says its `draw:image-opacity` (GitHub issue #365).
-        let opacity = crate::odp_style::image_opacity_attr(opacity);
-        let style = if opacity.is_empty() { String::new() } else { format!(r#" draw:style-name="{}""#, self.styles.get("graphic", "fr", Some("standard"), "", &format!("<style:graphic-properties{opacity}/>"))) };
+        // A translucent or mirrored picture's style says its `draw:image-opacity` (#365) and `style:mirror` (ODF 1.3 20.320, #249).
+        let gp = format!("{}{}", crate::odp_style::image_opacity_attr(opacity), crate::odp_style::image_mirror_attr(flip.0, flip.1));
+        let style = if gp.is_empty() { String::new() } else { format!(r#" draw:style-name="{}""#, self.styles.get("graphic", "fr", Some("standard"), "", &format!("<style:graphic-properties{gp}/>"))) };
         let _ = write!(
             out,
             r#"<draw:frame draw:name="Image{}"{style} text:anchor-type="as-char" svg:width="{}" svg:height="{}"{}><draw:image xlink:href="{name}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>{title}</draw:frame>"#,
@@ -1186,7 +1352,14 @@ impl<'a> Writer2<'a> {
         let class = if endnote { "endnote" } else { "footnote" };
         let number = list.iter().position(|n| n.id == id).map_or(1, |i| i + 1);
         let mut body = String::new();
-        let blocks = note.blocks.clone();
+        let mut blocks = note.blocks.clone();
+        // The empty paragraph that ends a note read from an .odt is the one the reader adds to every footnote and endnote (`odt_import`, the `note` arm, as Word's
+        // reader does): not written, so that the note's body is the paragraphs it had and an .odt opened and saved again has no more of them each time (Word 365's
+        // run of #249 T24, t23). Read again, it comes back. A note of a .docx, or one typed, keeps an empty last paragraph of its own (`odt_reader_note_paragraphs`).
+        let from_the_reader = self.doc.odt_reader_note_paragraphs[usize::from(endnote)].contains(&id);
+        if from_the_reader && blocks.len() > 1 && matches!(blocks.last(), Some(Block::Paragraph(p)) if p.runs.is_empty()) {
+            blocks.pop();
+        }
         self.blocks(&blocks, &mut body, false);
         // A reference with a mark of its own (`w:customMarkFollows`: the text after it is the mark) says so (`ibis:custom-mark`); the mark stays the text it is.
         let custom = if note.custom_mark { r#" ibis:custom-mark="true""# } else { "" };
@@ -1217,6 +1390,7 @@ impl<'a> Writer2<'a> {
 
     // ---- tables ---------------------------------------------------------------------------------------------------------------------------------
 
+    // limit-ok: `in_table_format_change` guards the self-call for `<ibis:before-table>` to depth 1, and cell table nesting is capped by `ibis_doc_model::MAX_TABLE_NESTING`
     fn table(&mut self, t: &FlowTable, out: &mut String) {
         let total: i64 = t.columns.iter().sum();
         let mut tprops = String::new();
@@ -1232,7 +1406,15 @@ impl<'a> Writer2<'a> {
         if t.indent != 0 {
             let _ = write!(tprops, r#" fo:margin-left="{}""#, mm(t.indent));
         }
-        let table_style = self.styles.get("table", "Table", None, "", &format!("<style:table-properties{tprops}/>"));
+        if t.bidi_visual {
+            tprops.push_str(r#" style:writing-mode="rl-tb""#);
+        }
+        let master_attr = if !self.in_table_format_change {
+            self.table_section_starts.get(&t.id).map(|m| format!(r#" style:master-page-name="{m}""#)).unwrap_or_default()
+        } else {
+            String::new()
+        };
+        let table_style = self.styles.get("table", "Table", None, &master_attr, &format!("<style:table-properties{tprops}/>"));
         let id = self.styles.counts.get("Table").copied().unwrap_or(1);
         // ODF has no floating table: where it floats is in the `ibis:float` attribute (anchors, place and distance from the text, in twips).
         let float = t.floating.as_ref().map(|f| {
@@ -1249,6 +1431,7 @@ impl<'a> Writer2<'a> {
                 Some(TableAlign::End) => "end",
                 Some(TableAlign::Inside) => "inside",
                 Some(TableAlign::Outside) => "outside",
+                Some(TableAlign::Inline) => "inline",
             };
             let tw = |e: i64| e / 635;
             format!(r#" ibis:float="{} {} {} {} {} {} {} {} {} {}""#, anchor(f.horz_anchor), anchor(f.vert_anchor), tw(f.x), spec(f.x_align), tw(f.y), spec(f.y_align), tw(f.distance[0]), tw(f.distance[1]), tw(f.distance[2]), tw(f.distance[3]))
@@ -1293,7 +1476,32 @@ impl<'a> Writer2<'a> {
                 let _ = write!(layout, r#" ibis:col-band="{}""#, r.col_band);
             }
         }
-        let _ = write!(out, r#"<table:table table:name="Table{}" table:style-name="{table_style}"{}{layout}>"#, t.id.max(id as u32), float.unwrap_or_default());
+        if !self.in_table_format_change
+            && let Some(rev) = &t.format_revision
+        {
+            self.change_count += 1;
+            let cid = format!("ct{}", self.change_count);
+            let info = format!(
+                "<office:change-info><dc:creator>{}</dc:creator><dc:date>{}</dc:date></office:change-info>",
+                xml_escape(&rev.author),
+                xml_escape(&rev.date)
+            );
+            let mut before_xml = String::new();
+            self.in_table_format_change = true;
+            self.table(&rev.before, &mut before_xml);
+            self.in_table_format_change = false;
+            let _ = write!(
+                self.changes,
+                r#"<text:changed-region text:id="{cid}"><text:format-change>{info}<ibis:before-table>{before_xml}</ibis:before-table></text:format-change></text:changed-region>"#
+            );
+            let _ = write!(layout, r#" ibis:table-format-change="{cid}""#);
+        }
+        let tbl_name = if self.in_table_format_change {
+            format!("Table{}_before", t.id.max(id as u32))
+        } else {
+            format!("Table{}", t.id.max(id as u32))
+        };
+        let _ = write!(out, r#"<table:table table:name="{tbl_name}" table:style-name="{table_style}"{}{layout}>"#, float.unwrap_or_default());
         if t.columns.is_empty() {
             let n = t.rows.iter().map(|r| r.cells.iter().map(|c| c.span.max(1) as usize).sum::<usize>()).max().unwrap_or(1);
             let _ = write!(out, r#"<table:table-column table:number-columns-repeated="{n}"/>"#);
@@ -1375,6 +1583,9 @@ impl<'a> Writer2<'a> {
                 }
                 if cell.no_wrap {
                     cprops.push_str(r#" fo:wrap-option="no-wrap""#);
+                }
+                if cell.hide_mark {
+                    cprops.push_str(r#" ibis:hide-mark="true""#);
                 }
                 if let (Some(pattern), Some(color)) = (cell.shading_pattern, cell.shading_color) {
                     let _ = write!(cprops, r#" ibis:shd-pattern="{} {}""#, pattern.ooxml(), hex(color).trim_start_matches('#'));
@@ -1545,6 +1756,8 @@ fn border_value(b: &FlowBorder) -> String {
 struct RunExtras<'a> {
     underline: Option<(bool, UnderlineStyle)>,
     underline_color: Option<Option<ibis_doc_model::Rgb>>,
+    spec_vanish: Option<bool>,
+    web_hidden: Option<bool>,
     outline: Option<bool>,
     shadow: Option<bool>,
     emboss: Option<bool>,
@@ -1570,6 +1783,8 @@ impl<'a> RunExtras<'a> {
         RunExtras {
             underline: r.underline.map(|u| (u, r.underline_style.unwrap_or_default())),
             underline_color: r.underline_color,
+            spec_vanish: r.spec_vanish,
+            web_hidden: r.web_hidden,
             outline: r.outline,
             shadow: r.shadow,
             emboss: r.emboss,
@@ -1596,6 +1811,8 @@ impl<'a> RunExtras<'a> {
         RunExtras {
             underline: s.underline.then_some((true, s.underline_style)),
             underline_color: s.underline.then_some(s.underline_color),
+            spec_vanish: on(s.spec_vanish),
+            web_hidden: on(s.web_hidden),
             outline: on(s.outline),
             shadow: on(s.shadow),
             emboss: on(s.emboss),
@@ -1655,6 +1872,12 @@ impl<'a> RunExtras<'a> {
             }
             Some((false, _)) => p.push_str(r#" style:text-underline-style="none""#),
             None => {}
+        }
+        if let Some(b) = self.spec_vanish {
+            let _ = write!(p, r#" ibis:spec-vanish="{}""#, tf(b));
+        }
+        if let Some(b) = self.web_hidden {
+            let _ = write!(p, r#" ibis:web-hidden="{}""#, tf(b));
         }
         if let Some(b) = self.outline {
             let _ = write!(p, r#" style:text-outline="{}""#, tf(b));
@@ -1766,7 +1989,7 @@ fn picture_look_attrs(look: &ibis_doc_model::PictureLook) -> String {
 /// and `ibis:control-lock` (Word's name of the lock).
 fn control_attrs(run: &FlowRun) -> String {
     let Some(info) = run.control.as_deref() else { return String::new() };
-    let ControlInfo { title, tag, lock } = info;
+    let ControlInfo { title, tag, lock, multi_line } = info;
     let mut out = String::new();
     if !title.is_empty() {
         let _ = write!(out, r#" ibis:control-title="{}""#, xml_escape(title));
@@ -1776,6 +1999,9 @@ fn control_attrs(run: &FlowRun) -> String {
     }
     if let Some(name) = lock.name() {
         let _ = write!(out, r#" ibis:control-lock="{name}""#);
+    }
+    if *multi_line {
+        out.push_str(r#" ibis:control-multi-line="true""#);
     }
     out
 }
@@ -1904,8 +2130,10 @@ fn frame_pr(f: &ibis_doc_model::ParaFormat) -> Option<String> {
         Some(TableAlign::End) => Some("right"),
         Some(TableAlign::Inside) => Some("inside"),
         Some(TableAlign::Outside) => Some("outside"),
+        Some(TableAlign::Inline) => Some("inline"),
     };
-    match &f.frame {
+    let resolved = f.frame_patch.and_then(|p| p.resolve()).or(f.frame);
+    match &resolved {
         Some(fr) => {
             let mut a = format!("w:w={} w:hAnchor={} w:vAnchor={} w:x={} w:y={} w:hSpace={} w:vSpace={}", tw(fr.width), anchor(fr.float.horz_anchor), anchor(fr.float.vert_anchor), tw(fr.float.x), tw(fr.float.y), tw(fr.float.distance[0]), tw(fr.float.distance[2]));
             if let Some(x) = spec(fr.float.x_align) {
@@ -1965,11 +2193,12 @@ pub(crate) const IBIS_FLAGS: &[(&str, fn(&FlowDocument) -> bool, &str)] = &[
     ("BookFoldRevPrinting", |d| d.page.multiple_pages == ibis_doc_model::MultiplePages::ReverseBookFold, "w:bookFoldRevPrinting"),
     ("PrintTwoOnOne", |d| d.page.multiple_pages == ibis_doc_model::MultiplePages::TwoOnOne, "w:printTwoOnOne"),
     ("LinkStyles", |d| d.link_styles, "w:linkStyles"),
+    ("DoNotShadeFormData", |d| d.do_not_shade_form_data, "w:doNotShadeFormData"),
 ];
 
 /// What `export` leaves out of a document, as the keys of the words that name each (`docx.odt-unkept.<key>`): nothing of the text, the formatting of runs and paragraphs, the page, the headers and footers, the
-/// notes, the comments, the tables, the pictures, the shapes and the controls; still out: shapes of a kind the .odt has no drawing for (`shapes`), the lines an Ichitaro document draws inside a table's rows (`row-lines`),
-/// and the tracked changes of paragraph, table and page formatting (`format-changes`). A table style
+/// notes, the comments, the tables, the pictures, the shapes, the controls and the tracked formatting changes (`pPrChange`, `tblPrChange`, `sectPrChange`); still out: shapes of a kind the .odt has no drawing for (`shapes`),
+/// and the lines an Ichitaro document draws inside a table's rows (`row-lines`). A table style
 /// (its parts, the table's options and bands) is written since K0135 E1 (`ibis:table-part`, `ibis:table-style`).
 /// Each key pushed here has its words in every language (`docx.odt-unkept.<key>` of `i18n/*/docx.tsv`), and no other key of that name is there (`e5_the_odt_loss_notice_is_only_for_what_is_really_left`).
 pub fn unkept(doc: &FlowDocument) -> Vec<&'static str> {
@@ -2013,19 +2242,6 @@ pub fn unkept(doc: &FlowDocument) -> Vec<&'static str> {
     if [&doc.body, &doc.header, &doc.footer, &doc.header_first, &doc.footer_first, &doc.header_even, &doc.footer_even].into_iter().any(|b| row_lines(b)) {
         out.push("row-lines");
     }
-    // Tracked changes of a paragraph's formatting, a table's and a section's page setup (#396 S3, S4, S6: `FlowParagraph.format_revision`,
-    // `FlowTable.format_revision`, `SectionSetup.page_revision`, `FlowDocument.page_revision`) are not written yet: the .odt shows the
-    // formatting now, as if accepted.
-    fn format_changes(blocks: &[Block]) -> bool {
-        // limit-ok: the nesting of a table in a table is at most ibis_doc_model::MAX_TABLE_NESTING (every reader refuses more)
-        blocks.iter().any(|b| match b {
-            Block::Paragraph(p) => p.format_revision.is_some() || p.section.as_ref().is_some_and(|s| s.page_revision.is_some()),
-            Block::Table(t) => t.format_revision.is_some() || t.rows.iter().any(|r| r.cells.iter().any(|c| format_changes(&c.blocks))),
-        })
-    }
-    if doc.page_revision.is_some() || [&doc.body, &doc.header, &doc.footer, &doc.header_first, &doc.footer_first, &doc.header_even, &doc.footer_even].into_iter().any(|b| format_changes(b)) {
-        out.push("format-changes");
-    }
     out
 }
 
@@ -2047,7 +2263,7 @@ struct Behind<'a> {
 /// The drawings of `behind` for a page of `page`, anchored to a paragraph of a header and placed on the page, in ODF's own elements as LibreOffice writes them:
 /// the watermark a Fontwork shape (`draw:custom-shape` of `draw:type="fontwork-plain-text"`, named `PowerPlusWaterMarkObject` as Word and LibreOffice name it) in the
 /// background, the 原稿用紙 a group (`draw:g`, named as Word names its drawing, `Genko:<paper>:<chars>:<lines>:<L|P>:<style>::`) of its squares and lines.
-fn behind_xml(w: &mut Writer2, page: &PageSetup, behind: Behind) -> String {
+fn behind_xml(w: &mut Writer2, page: &PageSetup, page_color: Option<ibis_doc_model::Rgb>, behind: Behind) -> String {
     let mut out = String::new();
     let left = page.left + if page.gutter_at_top { 0 } else { page.gutter };
     let top = page.top + if page.gutter_at_top { page.gutter } else { 0 };
@@ -2090,16 +2306,20 @@ fn behind_xml(w: &mut Writer2, page: &PageSetup, behind: Behind) -> String {
     if let Some(g) = behind.genko {
         let vertical = page.direction == CellDirection::TbRl;
         let group = w.styles.get("graphic", "gr", None, "", r#"<style:graphic-properties style:wrap="run-through" style:run-through="foreground" style:horizontal-pos="from-left" style:horizontal-rel="page" style:vertical-pos="from-top" style:vertical-rel="page"/>"#);
-        let line = |w: &mut Writer2, thick: bool| w.styles.get("graphic", "gr", None, "", &format!(r#"<style:graphic-properties draw:stroke="solid" svg:stroke-width="{}" svg:stroke-color="{}" draw:fill="none"/>"#, pt(if thick { 12_700 } else { 6_350 }), hex(g.color)));
+        let gap_color = hex(page_color.unwrap_or(ibis_doc_model::Rgb::WHITE));
+        let line = |w: &mut Writer2, thick: bool, fill_gap: bool| {
+            let fill = if fill_gap { format!(r#" draw:fill="solid" draw:fill-color="{gap_color}""#) } else { r#" draw:fill="none""#.to_string() };
+            w.styles.get("graphic", "gr", None, "", &format!(r#"<style:graphic-properties draw:stroke="solid" svg:stroke-width="{}" svg:stroke-color="{}"{fill}/>"#, pt(if thick { 12_700 } else { 6_350 }), hex(g.color)))
+        };
         let _ = write!(out, r#"<draw:g text:anchor-type="paragraph" draw:z-index="0" draw:name="{}" draw:style-name="{group}">"#, xml_escape(&g.name(vertical)));
         for part in g.parts(area_w, area_h, vertical) {
             match part {
-                ibis_doc_model::GenkoPart::Rect { x, y, w: pw, h: ph, thick } => {
-                    let style = line(w, thick);
+                ibis_doc_model::GenkoPart::Rect { x, y, w: pw, h: ph, thick, fill_gap } => {
+                    let style = line(w, thick, fill_gap);
                     let _ = write!(out, r#"<draw:rect draw:style-name="{style}" svg:x="{}" svg:y="{}" svg:width="{}" svg:height="{}"/>"#, mm(left + x), mm(top + y), mm(pw), mm(ph));
                 }
                 ibis_doc_model::GenkoPart::Line { x, y, w: pw, h: ph } => {
-                    let style = line(w, false);
+                    let style = line(w, false, false);
                     let _ = write!(out, r#"<draw:line draw:style-name="{style}" svg:x1="{}" svg:y1="{}" svg:x2="{}" svg:y2="{}"/>"#, mm(left + x), mm(top + y), mm(left + x + pw), mm(top + y + ph));
                 }
             }
@@ -2127,7 +2347,7 @@ fn into_first_paragraph(inner: &str, extra: &str) -> String {
 
 fn page_style(w: &mut Writer2, page: &PageSetup, numbers: PageNumbers, parts: [&[Block]; 6], title_page: bool, even_and_odd: bool, page_color: Option<ibis_doc_model::Rgb>, behind: Behind, layout_name: &str, master_name: &str) -> (String, String) {
     let mut master = String::new();
-    let extra = behind_xml(w, page, behind);
+    let extra = behind_xml(w, page, page_color, behind);
     let part = |w: &mut Writer2, blocks: &[Block], tag: &str, out: &mut String| {
         let extra = if tag.starts_with("header") { extra.as_str() } else { "" };
         if blocks.is_empty() && extra.is_empty() {
@@ -2155,18 +2375,37 @@ fn page_style(w: &mut Writer2, page: &PageSetup, numbers: PageNumbers, parts: [&
     }
     let has_header = !header.is_empty() || !extra.is_empty() || (even_and_odd && !header_even.is_empty()) || (title_page && !header_first.is_empty());
     let has_footer = !footer.is_empty() || (even_and_odd && !footer_even.is_empty()) || (title_page && !footer_first.is_empty());
+    let layout = page_layout_body(page, numbers, has_header, has_footer, page_color, true, "");
+
+    (
+        format!(r#"<style:page-layout style:name="{layout_name}">{layout}</style:page-layout>"#),
+        format!(r#"<style:master-page style:name="{master_name}" style:page-layout-name="{layout_name}">{master}</style:master-page>"#),
+    )
+}
+
+/// Shared `<style:page-layout-properties>` (+ optional header/footer styles) serializer for both master page layouts and `<ibis:before-page>` page revisions.
+fn page_layout_body(
+    page: &ibis_doc_model::PageSetup,
+    numbers: PageNumbers<'_>,
+    has_header: bool,
+    has_footer: bool,
+    page_color: Option<ibis_doc_model::Rgb>,
+    fold_gutter_into_left: bool,
+    extra_attrs: &str,
+) -> String {
     let pg = page;
     let (width, height) = (pg.size.width, pg.size.height);
     let orientation = if width > height { "landscape" } else { "portrait" };
     let top_margin = if has_header { pg.header.min(pg.top) } else { pg.top };
     let bottom_margin = if has_footer { pg.footer.min(pg.bottom) } else { pg.bottom };
+    let left_margin = if fold_gutter_into_left { pg.left + if pg.gutter_at_top { 0 } else { pg.gutter } } else { pg.left };
     let mut layout = format!(
-        r#"<style:page-layout-properties fo:page-width="{}" fo:page-height="{}" style:print-orientation="{orientation}" fo:margin-top="{}" fo:margin-bottom="{}" fo:margin-left="{}" fo:margin-right="{}""#,
+        r#"<style:page-layout-properties fo:page-width="{}" fo:page-height="{}" style:print-orientation="{orientation}" fo:margin-top="{}" fo:margin-bottom="{}" fo:margin-left="{}" fo:margin-right="{}"{extra_attrs}"#,
         mm(width),
         mm(height),
         mm(top_margin),
         mm(bottom_margin),
-        mm(pg.left + if pg.gutter_at_top { 0 } else { pg.gutter }),
+        mm(left_margin),
         mm(pg.right)
     );
     if let Some(c) = page_color {
@@ -2234,18 +2473,13 @@ fn page_style(w: &mut Writer2, page: &PageSetup, numbers: PageNumbers, parts: [&
     if has_footer {
         let _ = write!(layout, r#"<style:footer-style><style:header-footer-properties fo:min-height="{}" fo:margin-top="0mm"/></style:footer-style>"#, mm((pg.bottom - pg.footer).max(0)));
     }
-
-
-    (
-        format!(r#"<style:page-layout style:name="{layout_name}">{layout}</style:page-layout>"#),
-        format!(r#"<style:master-page style:name="{master_name}" style:page-layout-name="{layout_name}">{master}</style:master-page>"#),
-    )
+    layout
 }
 
 pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
     let mut shapes_host = ibis_doc_model::Presentation::empty(ibis_doc_model::EmuSize::new(0, 0));
     shapes_host.media = media.to_vec();
-    let mut w = Writer2 { doc, media, styles: Styles::default(), fonts: Vec::new(), pictures: Vec::new(), notes_written: 0, comments_started: Vec::new(), shape_notice: false, list_styles: HashMap::new(), list_xml: String::new(), lists_opened: Vec::new(), listed: false, break_before: None, shared: crate::odp_write::SharedShapes::new(&shapes_host), objects: Vec::new(), formulas: Vec::new(), section_starts: HashMap::new(), page_number_starts: HashMap::new(), group_of: doc.shape_groups.iter().enumerate().flat_map(|(i, g)| g.leaf_shape_ids().into_iter().map(move |id| (id.0, i))).collect(), whole_runs: false, groups_done: Default::default(), changes: String::new(), change_count: 0, continuous: Vec::new(), master_names: Vec::new() };
+    let mut w = Writer2 { doc, media, styles: Styles::default(), fonts: Vec::new(), pictures: Vec::new(), notes_written: 0, comments_started: Vec::new(), shape_notice: false, list_styles: HashMap::new(), list_xml: String::new(), lists_opened: Vec::new(), listed: false, break_before: None, shared: crate::odp_write::SharedShapes::new(&shapes_host), objects: Vec::new(), formulas: Vec::new(), section_starts: HashMap::new(), table_section_starts: HashMap::new(), page_number_starts: HashMap::new(), group_of: doc.shape_groups.iter().enumerate().flat_map(|(i, g)| g.leaf_shape_ids().into_iter().map(move |id| (id.0, i))).collect(), whole_runs: false, groups_done: Default::default(), changes: String::new(), change_count: 0, in_table_format_change: false, continuous: Vec::new(), master_names: Vec::new() };
     // The sections. Section `k` is what ends at the k-th paragraph that has a section (the last is the rest of the document); the break that begins it is the one on the paragraph before. A section that begins on the
     // same page (continuous, or a new column) is a `text:section` of the page it is on (its columns and margins); every other begins a page: a master page and a page layout of its own.
     let endings: Vec<&FlowParagraph> = doc.body.iter().filter_map(|b| if let Block::Paragraph(p) = b { p.section.as_ref().map(|_| p) } else { None }).collect();
@@ -2287,7 +2521,12 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
                         first_in_section = true;
                     }
                 }
-                Block::Table(_) => first_in_section = false,
+                Block::Table(t) => {
+                    if first_in_section && !w.continuous[k] && k > 0 {
+                        w.table_section_starts.insert(t.id, w.master_names[k].clone());
+                    }
+                    first_in_section = false;
+                }
             }
         }
     }
@@ -2328,6 +2567,48 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
     if !w.continuous[last] {
         let behind = Behind { watermark: watermark_of(0), genko: doc.genko.as_ref() };
         add(page_style(&mut w, &doc.page, PageNumbers { format: doc.page_number_format.as_deref(), chapter: doc.page_chapter.as_ref() }, doc_parts, doc.title_page, doc.even_and_odd, doc.page_color, behind, &format!("pm{}", last + 1), &name));
+    }
+
+    // Tracked changes of page setup (`SectionSetup.page_revision` and `FlowDocument.page_revision`, #396 S6 / #249 ODF-T5):
+    // each recorded as a `text:format-change` region holding `<ibis:before-page>` with the previous `PageSetup`.
+    for k in 0..=section_setups.len() {
+        let rev = if k < section_setups.len() {
+            section_setups[k].page_revision.as_ref()
+        } else {
+            doc.page_revision.as_ref()
+        };
+        if let Some(rev) = rev {
+            w.change_count += 1;
+            let cid = format!("ct{}", w.change_count);
+            let info = format!(
+                "<office:change-info><dc:creator>{}</dc:creator><dc:date>{}</dc:date></office:change-info>",
+                xml_escape(&rev.author),
+                xml_escape(&rev.date)
+            );
+            let mut extra = format!(
+                r#" ibis:header-dist="{}" ibis:footer-dist="{}" ibis:gutter="{}""#,
+                mm(rev.before.header),
+                mm(rev.before.footer),
+                mm(rev.before.gutter)
+            );
+            if rev.before.first_page != 1 {
+                let _ = write!(extra, r#" ibis:first-page="{}""#, rev.before.first_page);
+            }
+            if let Some(ln) = &rev.before.line_numbers {
+                let restart = match ln.restart {
+                    ibis_doc_model::LineNumberRestart::NewPage => "newPage",
+                    ibis_doc_model::LineNumberRestart::NewSection => "newSection",
+                    ibis_doc_model::LineNumberRestart::Continuous => "continuous",
+                };
+                let _ = write!(extra, r#" ibis:line-numbers="{} {} {} {restart}""#, ln.count_by, ln.start, ln.distance / 635);
+            }
+            let before_layout = page_layout_body(&rev.before, PageNumbers { format: None, chapter: None }, false, false, None, false, &extra);
+            let last_attr = if k == section_setups.len() { r#" ibis:section-last="true""# } else { "" };
+            let _ = write!(
+                w.changes,
+                r#"<text:changed-region text:id="{cid}"><text:format-change>{info}<ibis:before-page ibis:section="{k}"{last_attr}>{before_layout}</ibis:before-page></text:format-change></text:changed-region>"#
+            );
+        }
     }
 
     // The styles of the document (the names and the inheritance; what each sets is in the paragraphs and runs that use it).
@@ -2574,8 +2855,9 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
     for (k, v) in &doc.doc_variables {
         text(&format!("DocVariable.{k}"), v);
     }
-    if doc.view_mode != ibis_doc_model::DocumentViewMode::default() {
-        text("View", doc.view_mode.as_wval());
+    let saved_view = doc.effective_saved_view_mode();
+    if doc.view_mode != ibis_doc_model::DocumentViewMode::default() && saved_view != ibis_doc_model::DocumentViewMode::default() {
+        text("View", saved_view.as_wval());
     }
     let edit = doc.protection.as_wedit().or(doc.lock_tracking.then_some("trackedChanges"));
     if edit.is_some() || doc.formatting_protection {

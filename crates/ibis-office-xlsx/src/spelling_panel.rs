@@ -281,7 +281,7 @@ impl BaseEditor {
             ignore: Self::sheet_spelling_ignore,
             learn: Self::sheet_spelling_learn,
             step: Self::sheet_spelling_step,
-            close: Self::close_sheet_spelling,
+            close: Some(Self::close_sheet_spelling),
         };
         Some(crate::shell::spell_panel::sidebar(view, actions, cx))
     }

@@ -50,7 +50,7 @@ fn make_with_grid(name: &str, body: &str, grid: &str) -> String {
     z.add("word/document.xml", EntryMeta::new(), document.as_bytes()).unwrap();
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("issue271-{name}.docx")), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("issue271-{name}.docx")), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/issue271-{name}.docx")
 }
 

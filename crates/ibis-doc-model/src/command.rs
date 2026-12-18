@@ -79,6 +79,8 @@ pub enum Command {
     /// Replace a slide (the same id) with `slide`: レイアウトの適用
     /// (see [`Presentation::with_layout`]), and its own inverse.
     SetSlide { slide: Slide },
+    /// Replace the Marp deck origin metadata (`Presentation::marp`) so single-slide Markdown replacement participates in undo/redo; its own inverse.
+    SetMarpOrigin { origin: Option<std::sync::Arc<crate::marp::MarpOrigin>> },
     /// Replace the guides: those of `slide`, or of the normal view (`None`); its own inverse.
     SetGuides { slide: Option<SlideId>, guides: Vec<crate::model::SlideGuide> },
     /// Set a slide's background (背景の書式設定).
@@ -169,6 +171,8 @@ pub enum Command {
     SetTextChains { slide: SlideId, chains: Vec<crate::TextChain>, bodies: Vec<(ShapeId, Vec<crate::text::Paragraph>)> },
     /// セルに対する配置方式 (editAs: twoCell, oneCell, absolute).
     SetShapePlacement { slide: SlideId, shape: ShapeId, placement: crate::model::ObjectPlacement },
+    /// Restore a shape's worksheet cell anchor and two-cell flag (undo partner of `SetShapePlacement`, #439).
+    SetShapeAnchor { slide: SlideId, shape: ShapeId, anchor: Option<crate::sheet_anchor::SheetAnchor>, two_cell: bool },
     /// オブジェクトを印刷する (fPrintsWithSheet).
     SetShapePrint { slide: SlideId, shape: ShapeId, print: bool },
     /// セルの値を表示する数式連動 (`xdr:f`).
@@ -409,9 +413,18 @@ impl Presentation {
                         return Err(if s.shape(shape.id).is_some() { EditError::DuplicateId } else { EditError::IndexOutOfRange });
                     }
                 }
-                let ids = shapes.iter().map(|(_, x)| x.id).collect();
-                for (index, shape) in shapes {
+                let ids: Vec<ShapeId> = shapes.iter().map(|(_, x)| x.id).collect();
+                for (index, mut shape) in shapes {
+                    // A new table's shared edges are one line, the upper or left cell's (`Table::share_edges`), as it reads back.
+                    if let ShapeKind::Table(table) = &mut shape.kind {
+                        table.share_edges(None);
+                    }
                     s.shapes.insert(index, shape);
+                }
+                for &id in &ids {
+                    if !s.shape_anchors.contains_key(&id) {
+                        update_sheet_shape_anchor(s, id);
+                    }
                 }
                 Ok(Command::DeleteShape { slide, shapes: ids, with_attached: false })
             }
@@ -478,6 +491,9 @@ impl Presentation {
                     old.push((id, a.frame));
                     a.frame = follow(a.frame, from, to);
                 }
+                for (id, _) in &frames {
+                    update_sheet_shape_anchor(s, *id);
+                }
                 Ok(Command::SetFrame { slide, frames: old, with_attached: false })
             }
             Command::Batch(commands) => {
@@ -534,6 +550,9 @@ impl Presentation {
                 target.rotation = rotation.rem_euclid(21_600_000);
                 target.flip_h = flip_h;
                 target.flip_v = flip_v;
+                if let Some(s) = self.slide_mut(slide) {
+                    update_sheet_shape_anchor(s, shape);
+                }
                 Ok(old)
             }
             Command::SetFill { slide, shape, fill } => {
@@ -583,7 +602,12 @@ impl Presentation {
             }
             Command::SetShapeKind { slide, shape, kind } => {
                 let target = self.shape_mut(slide, shape)?;
-                let old = std::mem::replace(&mut target.kind, *kind);
+                let mut kind = *kind;
+                // A table's shared edges stay one line, the side the edit changed winning (`Table::share_edges`).
+                if let ShapeKind::Table(new) = &mut kind {
+                    new.share_edges(match &target.kind { ShapeKind::Table(was) => Some(&**was), _ => None });
+                }
+                let old = std::mem::replace(&mut target.kind, kind);
                 Ok(Command::SetShapeKind { slide, shape, kind: Box::new(old) })
             }
             Command::SetText { slide, shape, text } => {
@@ -633,6 +657,10 @@ impl Presentation {
                 let old = std::mem::replace(&mut self.slides[index], slide);
                 self.renumber_slides();
                 Ok(Command::SetSlide { slide: old })
+            }
+            Command::SetMarpOrigin { origin } => {
+                let old = std::mem::replace(&mut self.marp, origin);
+                Ok(Command::SetMarpOrigin { origin: old })
             }
             Command::SetShapeGroups {slide,groups} => {
                 if self.flow.is_some() {return Err(EditError::InvalidShapeGroups);}
@@ -712,11 +740,17 @@ impl Presentation {
                 if colors != old_colors {
                     self.resolve_theme_colors();
                 }
+                let fonts_changed = fonts != old_fonts;
                 if let Some(flow_arc) = &mut self.flow
-                    && colors != old_colors
+                    && (colors != old_colors || fonts_changed)
                 {
                     let flow = std::sync::Arc::make_mut(flow_arc);
-                    flow.retheme(&colors);
+                    if colors != old_colors {
+                        flow.retheme(&colors);
+                    }
+                    if fonts_changed {
+                        flow.retheme_fonts(fonts.as_ref());
+                    }
                 }
                 if let Some(workbook) = &mut self.workbook {
                     let wb = std::sync::Arc::make_mut(workbook);
@@ -739,11 +773,17 @@ impl Presentation {
                 }
                 for slide in &mut self.slides {
                     for shape in &mut slide.shapes {
-                        if let crate::model::ShapeKind::Sheet(sheet_arc) = &mut shape.kind {
-                            let sheet = std::sync::Arc::make_mut(sheet_arc);
-                            for style in &mut sheet.styles {
-                                style.retheme(&colors);
+                        match &mut shape.kind {
+                            crate::model::ShapeKind::Sheet(sheet_arc) => {
+                                let sheet = std::sync::Arc::make_mut(sheet_arc);
+                                for style in &mut sheet.styles {
+                                    style.retheme(&colors);
+                                }
                             }
+                            _ if fonts_changed => {
+                                shape.retheme_fonts(fonts.as_ref());
+                            }
+                            _ => {}
                         }
                     }
                 }
@@ -920,11 +960,53 @@ impl Presentation {
             }
             Command::SetShapePlacement { slide, shape, placement } => {
                 let s = self.slide_mut(slide).ok_or(EditError::NoSuchSlide(slide))?;
+                let target = s.shape(shape).cloned().ok_or(EditError::NoSuchShape(shape))?;
+                let old = s.shape_placements.insert(shape, placement).unwrap_or_default();
+                let old_anchor = s.shape_anchors.get(&shape).copied();
+                let old_two_cell = s.shape_two_cell.contains(&shape);
+                let sheet = s.shapes.iter().find_map(|sh| match &sh.kind {
+                    ShapeKind::Sheet(sh) => Some(sh.clone()),
+                    _ => None,
+                });
+                if let Some(sheet) = sheet
+                    && !matches!(target.kind, ShapeKind::Sheet(_))
+                    && !s.is_attached(shape)
+                    && !crate::sheet_anchor::is_in_cell_picture(&sheet, &target)
+                {
+                    if target.frame.width > 0 && target.frame.height > 0 {
+                        let keep_existing_two_cell = placement == crate::model::ObjectPlacement::MoveAndSize
+                            && matches!(old_anchor, Some(crate::sheet_anchor::SheetAnchor::TwoCell { .. }));
+                        if !keep_existing_two_cell {
+                            let new_anchor = crate::sheet_anchor::anchor_from_frame(&sheet, target.frame, target.rotation, placement);
+                            s.shape_anchors.insert(shape, new_anchor);
+                        }
+                    }
+                    if placement == crate::model::ObjectPlacement::MoveAndSize {
+                        s.shape_two_cell.insert(shape);
+                    }
+                    return Ok(Command::Batch(vec![
+                        Command::SetShapePlacement { slide, shape, placement: old },
+                        Command::SetShapeAnchor { slide, shape, anchor: old_anchor, two_cell: old_two_cell },
+                    ]));
+                }
+                Ok(Command::SetShapePlacement { slide, shape, placement: old })
+            }
+            Command::SetShapeAnchor { slide, shape, anchor, two_cell } => {
+                let s = self.slide_mut(slide).ok_or(EditError::NoSuchSlide(slide))?;
                 if s.shape(shape).is_none() {
                     return Err(EditError::NoSuchShape(shape));
                 }
-                let old = s.shape_placements.insert(shape, placement).unwrap_or_default();
-                Ok(Command::SetShapePlacement { slide, shape, placement: old })
+                let old_anchor = match anchor {
+                    Some(a) => s.shape_anchors.insert(shape, a),
+                    None => s.shape_anchors.remove(&shape),
+                };
+                let old_two_cell = s.shape_two_cell.contains(&shape);
+                if two_cell {
+                    s.shape_two_cell.insert(shape);
+                } else {
+                    s.shape_two_cell.remove(&shape);
+                }
+                Ok(Command::SetShapeAnchor { slide, shape, anchor: old_anchor, two_cell: old_two_cell })
             }
             Command::SetShapePrint { slide, shape, print } => {
                 let s = self.slide_mut(slide).ok_or(EditError::NoSuchSlide(slide))?;
@@ -1010,6 +1092,7 @@ impl Presentation {
                 target.frame = frame;
                 target.flip_h = flip_h;
                 target.flip_v = flip_v;
+                update_sheet_shape_anchor(s, shape);
                 Ok(Command::SetConnectorFrame { slide, shape, frame: old_frame, flip_h: old_flip_h, flip_v: old_flip_v })
             }
             Command::SetGuides { slide, guides } => match slide {
@@ -1133,6 +1216,26 @@ fn follow(frame: EmuRect, from: EmuRect, to: EmuRect) -> EmuRect {
     let y = |v: i64| (to.y as f64 + (v - from.y) as f64 * sy).round() as i64;
     let (left, top) = (x(frame.x), y(frame.y));
     EmuRect::new(left, top, (x(frame.right()) - left).max(0), (y(frame.bottom()) - top).max(0))
+}
+
+/// Update `s.shape_anchors` for `id` on a worksheet slide after its frame or rotation changed (#439 D1).
+fn update_sheet_shape_anchor(s: &mut Slide, id: ShapeId) {
+    let Some(sheet) = s.shapes.iter().find_map(|sh| match &sh.kind {
+        ShapeKind::Sheet(sh) => Some(sh.clone()),
+        _ => None,
+    }) else {
+        return;
+    };
+    let Some(target) = s.shape(id) else { return };
+    if matches!(target.kind, ShapeKind::Sheet(_))
+        || s.is_attached(id)
+        || crate::sheet_anchor::is_in_cell_picture(&sheet, target)
+    {
+        return;
+    }
+    let placement = crate::sheet_anchor::effective_placement(s, target);
+    let anchor = crate::sheet_anchor::anchor_from_frame(&sheet, target.frame, target.rotation, placement);
+    s.shape_anchors.insert(id, anchor);
 }
 
 /// The bytes the undo history of one document may take: the undo and the redo steps together, the steps an open gesture keeps included (GitHub issue #350; the user's decision of

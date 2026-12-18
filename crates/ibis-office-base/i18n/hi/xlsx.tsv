@@ -1715,6 +1715,7 @@ xlsx.solver.goal-value	मान के बराबर
 xlsx.solver.variables	बदले जाने वाले चर सेल द्वारा
 xlsx.solver.constraints	इन बाधाओं के अधीन
 xlsx.solver.cell-reference	सेल संदर्भ
+xlsx.solver.relation	संबंध
 xlsx.solver.constraint-value	बाधा (संख्या या सेल)
 xlsx.solver.add	जोड़ें
 xlsx.solver.change	बदलें
@@ -2466,6 +2467,7 @@ _xlsx.col-headers-enabled	कॉलम शीर्षक सक्षम कि
 _xlsx.col-headers-disabled	कॉलम शीर्षक बंद किए गए
 _xlsx.pivot-style-applied	PivotTable शैली "{style}" लागू की गई
 _xlsx.cannot-use-on-multiple-selections	यह आदेश एक से अधिक चयन पर उपयोग नहीं किया जा सकता
+xlsx.selection.overlapping	यह आदेश एक-दूसरे पर आने वाले चयनों पर उपयोग नहीं किया जा सकता
 xlsx.match-entire-cell	पूरी सेल की सामग्री से मिलाएँ
 xlsx.find-all	सभी खोजें
 _xlsx.find-matches-count#one	{n} सेल मिली
@@ -3232,11 +3234,11 @@ xlsx.verifiable-credential.import-unverified	सत्यापित न हो
 xlsx.verifiable-credential.imported	शीट में आयात किया गया।
 xlsx.verifiable-credential.failure.no-issuer-key	जारीकर्ता की सार्वजनिक कुंजी नहीं है, इसलिए हस्ताक्षर जाँचा नहीं गया।
 xlsx.verifiable-credential.failure.issuer-signature	जारीकर्ता का हस्ताक्षर मेल नहीं खाता।
-xlsx.verifiable-credential.failure.hash-algorithm	हैश एल्गोरिदम (_sd_alg) समर्थित नहीं है।
+xlsx.verifiable-credential.failure.hash-algorithm	हैश एल्गोरिदम समर्थित नहीं है।
 xlsx.verifiable-credential.failure.unreferenced-disclosure	एक प्रकटीकरण हस्ताक्षरित सामग्री में संदर्भित नहीं है।
 xlsx.verifiable-credential.failure.repeated-disclosure	एक प्रकटीकरण दो बार है।
-xlsx.verifiable-credential.failure.expired	समाप्त हो चुका है (exp)।
-xlsx.verifiable-credential.failure.not-yet-valid	अभी मान्य नहीं है (nbf)।
+xlsx.verifiable-credential.failure.expired	समाप्त हो चुका है।
+xlsx.verifiable-credential.failure.not-yet-valid	अभी मान्य नहीं है।
 xlsx.verifiable-credential.failure.key-binding-missing	धारक का हस्ताक्षर (Key Binding JWT) नहीं है।
 xlsx.verifiable-credential.failure.key-binding-form	धारक का हस्ताक्षर (Key Binding JWT) गलत रूप में है।
 xlsx.verifiable-credential.failure.key-binding-signature	धारक का हस्ताक्षर (Key Binding JWT) cnf की कुंजी से मेल नहीं खाता।
@@ -3244,6 +3246,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	धारक का हस�
 xlsx.verifiable-credential.failure.audience	प्राप्तकर्ता (aud) अलग है।
 xlsx.verifiable-credential.failure.nonce	nonce अलग है।
 xlsx.verifiable-credential.failure.digests	mdoc के आइटमों के हैश मेल नहीं खाते।
+xlsx.verifiable-credential.failure.validity-form	वैधता अवधि पढ़ी नहीं जा सकती।
+xlsx.verifiable-credential.failure.document-type	दस्तावेज़ का प्रकार (docType) हस्ताक्षरित प्रकार से अलग है।
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	दावा (PID)
 xlsx.verifiable-credential.template.header-element	तत्व (ISO 18013-5)
@@ -3276,3 +3280,10 @@ xlsx.verifiable-credential.template.sample-authority	टोक्यो सा�
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	मार्जिन के लिए 0 या अधिक की संख्या दर्ज करें।
 xlsx.cell.calculating	गणना हो रही है…
+xlsx.verifiable-credential.delete-key-confirm	क्या इस कुंजी को हटाएँ? इसे पूर्ववत नहीं किया जा सकता।
+xlsx.verifiable-credential.claims-truncated	{total} में से {shown} दावे दिख रहे हैं (बाकी शीट/अनुरोध से)।
+xlsx.ods-unkept.sparklines	स्पार्कलाइन
+xlsx.ods-unkept.pivot-tables	पिवट तालिकाएँ
+xlsx.xls-unkept.cells-out-of-range	65,536 पंक्तियों या 256 स्तंभों से बाहर के सेल
+xlsx.xls-unkept.sparklines	स्पार्कलाइन
+xlsx.xls-unkept.tables	तालिकाएँ

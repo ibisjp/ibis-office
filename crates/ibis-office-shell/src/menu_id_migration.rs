@@ -60,6 +60,7 @@ const RENAMED: &[(&str, &str)] = &[
     ("pptx.anim.preview", "pptx.animation.preview"),
     ("pptx.anim.start", "pptx.animation.start"),
     ("pptx.anim.trigger", "pptx.animation.trigger"),
+    ("pptx.chart.data-quick", "pptx.chart.data"),
     ("pptx.check-accessibility", "review.accessibility-check"),
     ("pptx.compatibility-check", "review.compatibility-check"),
     ("pptx.order.back", "arrange.send-to-back"),
@@ -148,6 +149,7 @@ mod tests {
         assert_eq!(current("pptx.anim.options"), "pptx.animation.options");
         assert_eq!(current("docx.xref.dialog"), "docx.cross-reference.dialog");
         assert_eq!(current("docx.view.zoom-100"), "view.zoom-100");
+        assert_eq!(current("pptx.chart.data-quick"), "pptx.chart.data");
         // A current id, and one that merely starts like a family, are as they are.
         assert_eq!(current("file.save"), "file.save");
         assert_eq!(current("docx.tocfoo"), "docx.tocfoo");

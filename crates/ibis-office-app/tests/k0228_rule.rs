@@ -55,7 +55,11 @@ const NO_FOCUS: &[(&str, &str)] = &[
     ("sheet_preview.rs", "a picture of a sheet"),
     ("shown.rs", "a value type"),
     ("shown_number.rs", "a value type"),
+    ("synced_field.rs", "wires panel InputState fields to document state; each InputState owns its own focus handle"),
+    ("tab_bar.rs", "document tab strip in the title bar: switched by clicks and window-level shortcuts (Ctrl+Tab / Ctrl+W / Ctrl+1..9), not a pane/dialog Tab stop"),
     ("tab_control.rs", "its tabs are the shared Button (a focus handle each)"),
+    ("tab_strip_drag.rs", "pure pointer drag-reorder state machine shared by sheet tabs and document tabs; no keyboard by itself"),
+    ("toast.rs", "non-modal floating transient notification banner (K0264); never steals focus and is not a tab stop"),
     ("virtual_table.rs", "a list of rows: the rows are not tab stops (a list is walked by its own arrows: not decided here)"),
 ];
 

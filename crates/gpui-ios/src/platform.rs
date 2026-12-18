@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc. and masanork (contributed under the ibisOffice CLA, https://github.com/ibisjp/ibis-office/issues/247)
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+use crate::appearance::AppearanceTracker;
 use crate::bridge::{self, ImeBridgeEvent};
 use crate::dispatcher::IosDispatcher;
 use crate::display::{IosDisplay, IosDisplayState};
@@ -79,6 +80,8 @@ pub struct IosPlatform {
     keyboard_check: Cell<u8>,
     /// The soft keyboard the window was last laid out with (K0064): the window is laid out again when it moves.
     keyboard_seen: Cell<bridge::KeyboardInfo>,
+    /// The last OS appearance delivered to the active window (K0152).
+    appearance_seen: RefCell<AppearanceTracker>,
 }
 
 /// The text system of a window-less drawing (the Quick Look extension's PDF of a file's first page): the one the app's window uses, with the fonts of the files named (mapped,
@@ -119,6 +122,7 @@ impl IosPlatform {
             tap: Cell::new(TapState::default()),
             keyboard_check: Cell::new(0),
             keyboard_seen: Cell::new(bridge::KeyboardInfo::HIDDEN),
+            appearance_seen: RefCell::new(AppearanceTracker::new(crate::appearance::current())),
         }
     }
 
@@ -216,15 +220,19 @@ impl IosPlatform {
         }
     }
 
+    fn send_keystroke(&self, window: &IosWindowInner, keystroke: Keystroke) {
+        window.dispatch_input(PlatformInput::KeyDown(KeyDownEvent {
+            keystroke: keystroke.clone(),
+            is_held: false,
+            prefer_character_input: false,
+        }));
+        window.dispatch_input(PlatformInput::KeyUp(KeyUpEvent { keystroke }));
+        window.request_frame();
+    }
+
     fn send_key(&self, window: &IosWindowInner, key: &str) {
         if let Ok(keystroke) = Keystroke::parse(key) {
-            window.dispatch_input(PlatformInput::KeyDown(KeyDownEvent {
-                keystroke: keystroke.clone(),
-                is_held: false,
-                prefer_character_input: false,
-            }));
-            window.dispatch_input(PlatformInput::KeyUp(KeyUpEvent { keystroke }));
-            window.request_frame();
+            self.send_keystroke(window, keystroke);
         }
     }
 
@@ -252,6 +260,9 @@ impl IosPlatform {
                 }
                 ImeBridgeEvent::Backspace => self.send_key(&window, "backspace"),
                 ImeBridgeEvent::Enter => self.send_key(&window, "enter"),
+                ImeBridgeEvent::Tab { modifiers } => {
+                    self.send_keystroke(&window, crate::tab_key::tab_keystroke(modifiers));
+                }
             }
         }
     }
@@ -288,7 +299,20 @@ impl IosPlatform {
         }
     }
 
+    /// The OS appearance changed (light / dark, K0152): notify the window so `palette::watch` reapplies the theme and pressed token.
+    fn handle_appearance(&self) {
+        let Some(window) = self.window.borrow().clone() else {
+            return;
+        };
+        let now = crate::appearance::current();
+        let changed = self.appearance_seen.borrow_mut().sync_with(now, |_| {});
+        if changed {
+            window.notify_appearance_changed();
+        }
+    }
+
     pub fn tick(&self) {
+        self.handle_appearance();
         self.handle_keyboard();
         self.handle_ime_events();
         self.handle_open_paths();
@@ -371,11 +395,14 @@ impl Platform for IosPlatform {
             Rc::clone(&self.gpu_context),
         )?;
         *self.window.borrow_mut() = Some(Rc::clone(&inner));
+        self.appearance_seen
+            .borrow_mut()
+            .sync_with(crate::appearance::current(), |_| {});
         Ok(Box::new(IosWindow { inner }))
     }
 
     fn window_appearance(&self) -> WindowAppearance {
-        WindowAppearance::Light
+        crate::appearance::current()
     }
 
     fn open_url(&self, url: &str) {

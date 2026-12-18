@@ -88,33 +88,29 @@ pub fn inspect_presentation_pii(presentation: &Presentation) -> PiiPreflightRepo
         }
 
         for shape in &slide.shapes {
-            match &shape.kind {
-                ShapeKind::Sheet(sheet) => {
-                    for cell in &sheet.cells {
-                        if let Some(reason) = detect_sensitive_text(&cell.text) {
-                            report.sensitive_pattern_hits += 1;
-                            report.findings.push(PiiFinding {
-                                kind: PiiFindingKind::SensitiveNumericPattern,
-                                location: crate::words::format("medical.pii.location.sheet-cell", &[("no", &slide_no), ("row", &(cell.row + 1)), ("column", &(cell.column + 1))]),
-                                detail: reason,
-                            });
-                        }
+            if let ShapeKind::Sheet(sheet) = &shape.kind {
+                for cell in &sheet.cells {
+                    if let Some(reason) = detect_sensitive_text(&cell.text) {
+                        report.sensitive_pattern_hits += 1;
+                        report.findings.push(PiiFinding {
+                            kind: PiiFindingKind::SensitiveNumericPattern,
+                            location: crate::words::format("medical.pii.location.sheet-cell", &[("no", &slide_no), ("row", &(cell.row + 1)), ("column", &(cell.column + 1))]),
+                            detail: reason,
+                        });
                     }
                 }
-                ShapeKind::TextBox(tb) => {
-                    for p in &tb.paragraphs {
-                        let txt: String = p.runs.iter().map(|r| r.text.as_str()).collect();
-                        if let Some(reason) = detect_sensitive_text(&txt) {
-                            report.sensitive_pattern_hits += 1;
-                            report.findings.push(PiiFinding {
-                                kind: PiiFindingKind::SensitiveNumericPattern,
-                                location: crate::words::format("medical.pii.location.text", &[("no", &slide_no)]),
-                                detail: reason,
-                            });
-                        }
+            } else if let Some(tb) = shape.text_body() {
+                for p in &tb.paragraphs {
+                    let txt: String = p.runs.iter().map(|r| r.text.as_str()).collect();
+                    if let Some(reason) = detect_sensitive_text(&txt) {
+                        report.sensitive_pattern_hits += 1;
+                        report.findings.push(PiiFinding {
+                            kind: PiiFindingKind::SensitiveNumericPattern,
+                            location: crate::words::format("medical.pii.location.text", &[("no", &slide_no)]),
+                            detail: reason,
+                        });
                     }
                 }
-                _ => {}
             }
         }
     }

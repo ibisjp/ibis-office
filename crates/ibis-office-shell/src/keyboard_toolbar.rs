@@ -283,27 +283,59 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// The text an input method is composing becomes the text (it is typed in over the composition, which ends), as the OS's unmarkText makes it; nothing
-    /// composing: nothing happens. **The one place the focus leaving puts the composing text in** (K0140): the pointer's press on the window (`editor.rs`), a menu opening
-    /// (`menu_bar.rs`), a save (`save.rs`), the keyboard's ⌄ and the input part's blur (`enter_composition` of the input part) all come here or to that part; no other place does it itself
-    /// (the rule test `k0140_rule`). A screen whose composing text is its own (a cell, a text box) is told the composition is over.
+    /// The text an input method is composing becomes the text (K0168: asks the OS input method to complete
+    /// the composition via its official API before focus moves; nothing composing -> no-op).
+    /// **The one place the focus leaving commits composing text** (K0140, K0168): pointer press (`editor.rs`),
+    /// command keys (`editor.rs`), Alt menu bar (`bar_keys.rs`), menu opening (`menu_bar.rs`), save (`save.rs`),
+    /// window deactivation / close (`editor.rs`), modal dialog open (`dialog.rs`), keyboard hide button, and
+    /// the input part's blur (`enter_composition`) all go through here or that part.
     pub fn commit_composition(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(range) = with_format!(self, marked_text_range(self, window, cx)) else {
+        let marked_range = with_format!(self, marked_text_range(self, window, cx));
+        if marked_range.is_none() && !window.has_os_ime_composition() {
+            return;
+        }
+        // K0168: ask the OS input method to complete the active composition via its official API before focus moves.
+        let os_committed = window
+            .complete_ime_composition()
+            .filter(|t| !t.is_empty());
+        let Some(range) = marked_range else {
+            // K0168 (popup/over-the-spot XIM such as Linux Fcitx5): the app had no marked range,
+            // so insert any text committed synchronously by the OS before focus moves.
+            crate::input::ime_log(&format!(
+                "commit_composition unmarked os_committed={os_committed:?}"
+            ));
+            if let Some(text) = os_committed {
+                with_format!(self, replace_text_in_range(self, None, &text, window, cx));
+                self.ime_entered = Some(text);
+                self.ime_entered_from_deactivate = false;
+            }
             return;
         };
         // What is composing: a text edit's own (a text box, a shape), what the screen keeps of it (the body), else what it shows for the range (a cell).
-        let entered = self
+        let fallback = self
             .text_editing()
             .and_then(|e| e.marked.clone())
             .or_else(|| with_format!(self, marked_text(self)))
             .or_else(|| with_format!(self, text_for_range(self, range, &mut None, window, cx)))
             .filter(|t| !t.is_empty());
-        match with_format!(self, marked_text(self)) {
-            Some(text) => with_format!(self, replace_text_in_range(self, None, &text, window, cx)),
-            None => with_format!(self, unmark_text(self, window, cx)),
+        crate::input::ime_log(&format!(
+            "commit_composition os_committed={os_committed:?} fallback={fallback:?}"
+        ));
+        if let Some(text) = os_committed {
+            with_format!(self, replace_text_in_range(self, None, &text, window, cx));
+            // K0168 R5: keep a minimal guard in case the IME also delivers an asynchronous duplicate commit.
+            self.ime_entered = Some(text);
+            self.ime_entered_from_deactivate = false;
+        } else {
+            // K0168 D1 option A: if the OS did not deliver a synchronous commit (async or cancel-only IME),
+            // keep the composing text in place so user input is never lost, and deduplicate any late OS commit.
+            match with_format!(self, marked_text(self)) {
+                Some(text) => with_format!(self, replace_text_in_range(self, None, &text, window, cx)),
+                None => with_format!(self, unmark_text(self, window, cx)),
+            }
+            self.ime_entered = fallback;
+            self.ime_entered_from_deactivate = false;
         }
-        // The input method's own session ends with it (a screen that keeps no composing text of its own took it in at `unmark_text`; the Windows input method carries the composition on to the next place unless it is told): K0140.
-        self.end_ime_session(entered, cx);
     }
 
     /// For the scenarios: whether an input method is composing now (`marked_text_range`).
@@ -411,31 +443,34 @@ impl BaseEditor {
                         .rounded(px(6.))
                         .tooltip(text(HIDE_LABEL))
                         // The same picture as the formula bar's ▼ at its right end (a chevron pointing down).
-                        .child(icon("keyboard_arrow_down", 24.0, enabled_color))
+                        // iconbtn-ok: mobile soft-keyboard toolbar dismiss control
+            .child(icon("keyboard_arrow_down", 24.0, enabled_color))
                         .on_click(cx.listener(|this, _, window, cx| this.hide_soft_keyboard(window, cx))),
                 )
         });
-        h_flex()
-            .id("keyboard-toolbar")
-            .w_full()
-            .h(px(keyboard_toolbar_height()))
-            .flex_none()
-            .items_center()
-            .bg(rgb(BAR_BG))
-            .border_t_1()
-            .border_color(rgb(BAR_EDGE))
-            .child(
-                // The buttons scroll sideways when they do not fit (as K0061's bars), with a shadow at the end that has more.
-                div()
-                    .relative()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .child(div().id("keyboard-toolbar-scroll").flex().items_center().size_full().overflow_x_scroll().track_scroll(&scroll).child(h_flex().flex_none().gap(px(BUTTON_GAP)).px(px(BUTTON_GAP)).children(buttons)))
-                    .child(crate::narrow_layout::edge_shadows(&scroll)),
-            )
-            .children(hide)
-            .into_any_element()
+        crate::text_field_registry::keep_field_focus(
+            h_flex()
+                .id("keyboard-toolbar")
+                .w_full()
+                .h(px(keyboard_toolbar_height()))
+                .flex_none()
+                .items_center()
+                .bg(rgb(BAR_BG))
+                .border_t_1()
+                .border_color(rgb(BAR_EDGE))
+                .child(
+                    // The buttons scroll sideways when they do not fit (as K0061's bars), with a shadow at the end that has more.
+                    div()
+                        .relative()
+                        .flex_1()
+                        .min_w_0()
+                        .h_full()
+                        .child(div().id("keyboard-toolbar-scroll").flex().items_center().size_full().overflow_x_scroll().track_scroll(&scroll).child(h_flex().flex_none().gap(px(BUTTON_GAP)).px(px(BUTTON_GAP)).children(buttons)))
+                        .child(crate::narrow_layout::edge_shadows(&scroll)),
+                )
+                .children(hide),
+        )
+        .into_any_element()
     }
 }
 

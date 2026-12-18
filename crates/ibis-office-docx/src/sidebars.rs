@@ -7,7 +7,7 @@
 use crate::shell::sidebars::SidebarGroup as G;
 use crate::shell::sidebars::SidebarKind::Pane;
 use crate::shell::sidebars::SidebarSlot::{Left, Right};
-use crate::shell::sidebars::{SidebarDef, ai_assistant, open_ai_assistant, always, by_format, chart, open_comments, outline, picture, shape, sidebar_def};
+use crate::shell::sidebars::{SidebarDef, ai_assistant, open_ai_assistant, always, by_format, open_comments, outline, picture, shape, sidebar_def};
 
 pub(crate) const SIDEBARS: &[SidebarDef] = &[
     // Left and bottom panes.
@@ -16,7 +16,6 @@ pub(crate) const SIDEBARS: &[SidebarDef] = &[
     sidebar_def!("sidebar.picture", "sidebar.picture", Right, G::Object, Pane, panels: &["picture_panel"], cmd: None, open: None, start: false, available: picture, key: None, toolbar: None),
     // The text box's settings (#14): the line runs 挿入 ▸ テキスト ボックスの設定 (`docx.textbox.edit`, grey while the caret is in no text box).
     sidebar_def!("sidebar.text-box", "sidebar.text-box", Right, G::Object, Pane, panels: &["text_box_panel"], cmd: Some("docx.textbox.edit"), open: None, start: false, available: shape, key: None, toolbar: None),
-    sidebar_def!("sidebar.chart", "sidebar.chart", Right, G::Object, Pane, panels: &["doc_chart_panel"], cmd: None, open: None, start: false, available: chart, key: None, toolbar: None),
     sidebar_def!("sidebar.tabs", "sidebar.tabs", Right, G::Object, Pane, panels: &["tab_panel", "tab_row_child_panel", "tab_child_panel"], cmd: Some("docx.tabs"), open: None, start: false, available: always, key: None, toolbar: None),
     // 線種と網かけ (K0151): the table design menu's first line, the right-click menu of a table's first and the borders lists' last open it.
     sidebar_def!("sidebar.borders-shading", "sidebar.borders-shading", Right, G::Object, Pane, panels: &["borders_shading_panel"], cmd: Some("docx.show-borders-and-shading"), open: None, start: true, available: always, key: None, toolbar: None),

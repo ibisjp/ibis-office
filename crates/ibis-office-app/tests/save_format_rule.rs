@@ -85,7 +85,11 @@ fn body<'a>(lines: &'a [(usize, &'a str)], head: &str) -> Option<Vec<&'a str>> {
 
 /// The text branches of the command line's export (md, markdown, lawxml, lawtext, and the .pptx of `export::pptx`).
 fn export_text_branch<'a>(lines: &[&'a str]) -> Vec<&'a str> {
-    let Some(start) = lines.iter().position(|l| l.contains("matches!(format, \"md\" | \"markdown\" | \"lawxml\" | \"lawtext\")")) else { return Vec::new() };
+    let Some(start) = lines.iter().position(|l| {
+        l.contains("is_markdown(format)") && l.contains("\"lawxml\"") && l.contains("\"lawtext\"")
+    }) else {
+        return Vec::new();
+    };
     let mut depth = 0i64;
     let mut out = Vec::new();
     for line in &lines[start..] {

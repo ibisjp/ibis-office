@@ -413,5 +413,9 @@ fn mcp_xlsx_charts_are_inserted_set_and_deleted() {
     assert_eq!(t.err("xlsx_set_chart", json!({ "document_id": x, "sheet": sheet, "chart": 9999, "title": "x" })), "no_such_shape");
     assert_eq!(t.err("xlsx_insert_chart", json!({ "document_id": x, "sheet": sheet, "kind": "treemap", "data_range": "A1:C4" })), "unsupported_operation");
     assert_eq!(t.err("xlsx_insert_chart", json!({ "document_id": x, "sheet": sheet, "kind": "pie", "data_range": "A1:A1" })), "invalid_argument");
+    // K0236 T12: empty cell range is still refused by MCP (unlike the window's blank chart), and the tool description states so.
+    assert_eq!(t.err("xlsx_insert_chart", json!({ "document_id": x, "sheet": sheet, "kind": "column", "data_range": "Z100" })), "invalid_argument");
+    let desc = t.s.tools().into_iter().find(|tool| tool.name == "xlsx_insert_chart").expect("xlsx_insert_chart tool").description;
+    assert!(desc.contains("blank chart") && desc.contains("data_range"), "K0236 T12: description explains blank-chart difference: {desc}");
     t.check(&x, "xlsx_delete_chart", json!({ "document_id": x, "sheet": sheet, "chart": id }), &read, json!([]));
 }

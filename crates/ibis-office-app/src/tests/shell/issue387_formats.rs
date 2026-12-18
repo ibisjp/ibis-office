@@ -21,6 +21,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::issue387_t17_document_table_cell", t17_doc_table),
         ("shell::issue387_t7_english_ui_names_follow_the_caret", t7),
         ("shell::issue387_t10_the_font_box_is_the_one_entry_that_guesses_slots", t10),
+        ("shell::issue434_t09_xlsx_pptx_empty_font_non_regression", issue434_t09_xlsx_pptx_empty_font_non_regression),
     ]
 }
 
@@ -271,5 +272,45 @@ fn t10() {
     // No other place guesses the slots from a list of names.
     for (name, text) in [("docx toolbar", &docx), ("pptx chrome", &pptx), ("xlsx shape_edit", &xlsx)] {
         assert!(!text.contains(concat!("is_east_asian_", "typeface(f)")), "{name} decides the slots by a list of names");
+    }
+}
+
+/// #434 T09 (R7): picking a Latin font on an empty XLSX cell or an empty PPTX text box keeps the
+/// chosen font in the font field immediately and applies it to subsequently typed text.
+fn issue434_t09_xlsx_pptx_empty_font_non_regression() {
+    // 1. Empty cell on a new XLSX workbook.
+    {
+        let mut s_xlsx = new_file(ibis_formats::Kind::Workbook);
+        let font_xlsx = listed(&mut s_xlsx)
+            .into_iter()
+            .find(|n| matches!(n.as_str(), "Arial" | "DejaVu Sans" | "Liberation Sans" | "IBM Plex Sans"))
+            .unwrap_or_else(|| "Arial".to_string());
+        pick(&mut s_xlsx, &font_xlsx);
+        assert_eq!(field(&mut s_xlsx), font_xlsx, "T09 XLSX: empty cell shows picked font immediately");
+        s_xlsx.type_text("Hello");
+        s_xlsx.key("enter");
+        s_xlsx.settle();
+        s_xlsx.key("up");
+        s_xlsx.settle();
+        assert_eq!(field(&mut s_xlsx), font_xlsx, "T09 XLSX: typed cell keeps picked font");
+    }
+
+    // 2. Empty shape text box on a new PPTX slide.
+    {
+        let mut s_pptx = new_file(ibis_formats::Kind::Presentation);
+        s_pptx.double_click_shape(0);
+        s_pptx.settle();
+        s_pptx.key("cmd-a");
+        s_pptx.key("backspace");
+        s_pptx.settle();
+        let font_pptx = listed(&mut s_pptx)
+            .into_iter()
+            .find(|n| matches!(n.as_str(), "Arial" | "DejaVu Sans" | "Liberation Sans" | "IBM Plex Sans"))
+            .unwrap_or_else(|| "Arial".to_string());
+        pick(&mut s_pptx, &font_pptx);
+        assert_eq!(field(&mut s_pptx), font_pptx, "T09 PPTX: empty shape text box shows picked font immediately");
+        s_pptx.type_text("Hello");
+        s_pptx.settle();
+        assert_eq!(field(&mut s_pptx), font_pptx, "T09 PPTX: typed shape text keeps picked font");
     }
 }

@@ -197,6 +197,22 @@ fn cells_equal(a: Option<&ibis_doc_model::SheetCell>, b: Option<&ibis_doc_model:
     ca.formula == cb.formula && ca.value == cb.value
 }
 
+/// Whether a cell is non-empty for spreadsheet region detection (K0236):
+/// has a non-empty value or a formula (even if the formula evaluates to `""` or an error).
+/// Formatting-only cells (fill/border with empty value and no formula) are NOT occupied, matching Excel 365.
+pub(crate) fn is_cell_occupied(cell: &ibis_doc_model::SheetCell) -> bool {
+    !cell.value.is_empty() || cell.formula.is_some()
+}
+
+/// Whether `range` on `sheet` contains at least one occupied cell (K0236).
+/// Scans only stored cells inside `range.first_row..=range.last_row` so large empty ranges stay O(stored).
+pub(crate) fn range_has_occupied(sheet: &Sheet, range: CellRange) -> bool {
+    sheet
+        .cells_in_rows(range.first_row, range.last_row)
+        .iter()
+        .any(|c| c.column >= range.first_column && c.column <= range.last_column && is_cell_occupied(c))
+}
+
 /// The current region of the cell (`row`, `column`): the rectangle that grows while a filled cell is in the ring around it (what Ctrl+A on a table and Go To Special's "current region" select).
 /// With `limit` the growing stops when the rectangle is `limit` rows high (the caller does not use a region that tall): what it costs then follows `limit` and not the rows of the sheet.
 pub(crate) fn current_region(sheet: &Sheet, row: u32, column: u32, limit: Option<u32>) -> CellRange {
@@ -205,7 +221,7 @@ pub(crate) fn current_region(sheet: &Sheet, row: u32, column: u32, limit: Option
     crate::shell::frame_stats::count("current_region");
     let (window_first, window_last) = limit.map_or((0, u32::MAX), |l| (row.saturating_sub(l.saturating_add(1)), row.saturating_add(l.saturating_add(1))));
     let mut by_column: std::collections::BTreeMap<u32, Vec<u32>> = std::collections::BTreeMap::new();
-    for c in sheet.cells_in_rows(window_first, window_last).iter().filter(|c| !c.value.is_empty() || c.formula.is_some()) {
+    for c in sheet.cells_in_rows(window_first, window_last).iter().filter(|c| is_cell_occupied(c)) {
         by_column.entry(c.column).or_default().push(c.row);
     }
     let column_has = |c: u32, first: u32, last: u32| {
@@ -215,7 +231,7 @@ pub(crate) fn current_region(sheet: &Sheet, row: u32, column: u32, limit: Option
         })
     };
     // A row's cells are next to each other in the sheet (rows come in order): the columns asked for are looked for among the row's own cells.
-    let row_has = |row: u32, first: u32, last: u32| sheet.cells_in_rows(row, row).iter().any(|c| c.column >= first && c.column <= last && (!c.value.is_empty() || c.formula.is_some()));
+    let row_has = |row: u32, first: u32, last: u32| sheet.cells_in_rows(row, row).iter().any(|c| c.column >= first && c.column <= last && is_cell_occupied(c));
     let mut r = CellRange { first_row: row, first_column: column, last_row: row, last_column: column };
     loop {
         crate::shell::frame_stats::count("current_region_step");
@@ -257,7 +273,7 @@ pub(crate) fn find(
     sheet_name: Option<&str>,
 ) -> Vec<CellRange> {
     let inside = |r: u32, c: u32| (area.first_row..=area.last_row).contains(&r) && (area.first_column..=area.last_column).contains(&c);
-    let filled = |r: u32, c: u32| sheet.cell(r, c).is_some_and(|x| !x.value.is_empty() || x.formula.is_some());
+    let filled = |r: u32, c: u32| sheet.cell(r, c).is_some_and(is_cell_occupied);
     let clip = |r: CellRange| -> Option<CellRange> {
         let out = CellRange {
             first_row: r.first_row.max(area.first_row),

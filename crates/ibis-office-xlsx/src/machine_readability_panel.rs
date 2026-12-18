@@ -170,12 +170,6 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub fn close_machine_readability_panel(&mut self, cx: &mut Context<Self>) {
-        self.wb_mut().panels.machine_readability = None;
-        self.sidebar_open = false;
-        cx.notify();
-    }
-
     pub fn recheck_machine_readability(&mut self, cx: &mut Context<Self>) {
         let issues = check_workbook(self.presentation());
         let stamp = workbook_stamp(self.presentation());

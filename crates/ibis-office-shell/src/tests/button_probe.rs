@@ -25,7 +25,11 @@ thread_local! {
     static PART_KINDS:std::cell::RefCell<BTreeMap<String,&'static str>>=const{std::cell::RefCell::new(BTreeMap::new())};
     /// Disabled controls drawn in the last frame (K0228 T28/T29).
     static DISABLED_IDS:std::cell::RefCell<std::collections::BTreeSet<String>>=const{std::cell::RefCell::new(std::collections::BTreeSet::new())};
+    /// Checked menu items drawn in the last frame (K0269 T05).
+    static CHECKED_IDS:std::cell::RefCell<std::collections::BTreeSet<String>>=const{std::cell::RefCell::new(std::collections::BTreeSet::new())};
     static DISABLED_INPUTS:std::cell::RefCell<Vec<WeakEntity<gpui_kit::component::input::InputState>>>=const{std::cell::RefCell::new(Vec::new())};
+    /// Rendered labels of action-bar buttons in the last frame (K0229 P01/P04).
+    static LABELS:std::cell::RefCell<BTreeMap<String,String>>=const{std::cell::RefCell::new(BTreeMap::new())};
 }
 /// What kind of part `id` is, as the call that recorded its bounds says: `button`, `control`, `bounds`, or `toggle` (a radio or check box). `None`: not drawn in the last frame.
 pub fn kind_of(id:&str)->Option<&'static str>{
@@ -83,6 +87,16 @@ pub fn clear() {
     PART_KINDS.with(|m| m.borrow_mut().clear());
     DISABLED_IDS.with(|m| m.borrow_mut().clear());
     DISABLED_INPUTS.with(|m| m.borrow_mut().clear());
+    LABELS.with(|m| m.borrow_mut().clear());
+    CHECKED_IDS.with(|s| s.borrow_mut().clear());
+}
+pub fn record_label(id: &ElementId, label: &str) {
+    if !ENABLED.with(|x| x.get()) { return; }
+    let key = match id { ElementId::Name(n) => n.to_string(), other => format!("{other:?}") };
+    LABELS.with(|m| { m.borrow_mut().insert(key, label.to_string()); });
+}
+pub fn labels() -> Vec<(String, String)> {
+    LABELS.with(|m| m.borrow().iter().map(|(k, v)| (k.clone(), v.clone())).collect())
 }
 pub fn record_disabled(id: &ElementId) {
     if !ENABLED.with(|x| x.get()) { return; }
@@ -91,6 +105,14 @@ pub fn record_disabled(id: &ElementId) {
 }
 pub fn disabled_ids() -> Vec<String> {
     DISABLED_IDS.with(|s| s.borrow().iter().cloned().collect())
+}
+pub fn record_checked(id: &ElementId) {
+    if !ENABLED.with(|x| x.get()) { return; }
+    let key = match id { ElementId::Name(n) => n.to_string(), other => format!("{other:?}") };
+    CHECKED_IDS.with(|s| { s.borrow_mut().insert(key); });
+}
+pub fn checked_ids() -> Vec<String> {
+    CHECKED_IDS.with(|s| s.borrow().iter().cloned().collect())
 }
 pub(crate) fn record_disabled_input(input: &Entity<gpui_kit::component::input::InputState>) {
     if !ENABLED.with(|x| x.get()) { return; }
@@ -285,6 +307,16 @@ pub(crate) fn save_as_caught() -> bool {
 /// Answer every dialog that asks where to write a file (`save::prompt_new_path`) with `path` (`None`: the dialog opens again), so that a scenario can save, copy and export to a place of its own.
 pub fn answer_paths_with(path: Option<std::path::PathBuf>) {
     ANSWER_PATH.with(|c| *c.borrow_mut() = path);
+}
+thread_local! {
+    static SUGGESTED_NAME: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+}
+/// The name the last 名前を付けて保存 suggested (K0284: a Marp deck's edits kept as `<stem>.pptx`).
+pub fn suggested_name() -> Option<String> {
+    SUGGESTED_NAME.with(|c| c.borrow().clone())
+}
+pub(crate) fn note_suggested_name(name: &str) {
+    SUGGESTED_NAME.with(|c| *c.borrow_mut() = Some(name.to_string()));
 }
 /// The path a scenario answers the file dialogs with.
 pub(crate) fn answered_path() -> Option<std::path::PathBuf> {

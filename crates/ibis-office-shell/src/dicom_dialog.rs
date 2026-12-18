@@ -223,7 +223,7 @@ impl BaseEditor {
         }
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(text("_shell.insert")) });
+            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: Vec::new(), multiple: false, prompt: Some(text("_shell.insert")) });
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -763,20 +763,19 @@ impl BaseEditor {
         let view = state.tags_view.as_ref()?;
         let editor = cx.weak_entity();
         let (sort_column, sort_up) = view.sort;
+        use crate::chrome::virtual_table::TableCell;
         let columns = vec![TableColumn::fixed("check", 40.), TableColumn::fixed("tag", 110.), TableColumn::resizable("name", 120., 230., 400.), TableColumn::fixed("vr", 48.), TableColumn::flex("value"), TableColumn::fixed("kind", 120.)];
         let heading = |column: usize, key: &'static str| {
             let arrow = if sort_column == column { if sort_up { " ▲" } else { " ▼" } } else { "" };
-            div()
+            TableCell::text(format!("{}{arrow}", text(key)))
                 .id(SharedString::from(format!("dicom-tags-sort-{column}")))
                 .cursor_pointer()
                 .text_sm()
                 .font_weight(FontWeight::SEMIBOLD)
-                .child(format!("{}{arrow}", text(key)))
                 .on_click(cx.listener(move |this, _, _, cx| this.dicom_tag_sort(column, cx)))
-                .into_any_element()
         };
         let header = vec![
-            crate::chrome::cell_checkbox_row(crate::chrome::checkbox_button_a11y("dicom-tags-all", text("dicom.tags.all"), &all_state, false, cx.listener(|this, _, _, cx| this.dicom_tag_toggle_all(cx))).into_any_element()).into_any_element(),
+            TableCell::element(crate::chrome::cell_checkbox_row(crate::chrome::checkbox_button_a11y("dicom-tags-all", text("dicom.tags.all"), &all_state, false, cx.listener(|this, _, _, cx| this.dicom_tag_toggle_all(cx))).into_any_element())),
             heading(1, "dicom.tags.col.tag"),
             heading(2, "dicom.tags.col.name"),
             heading(3, "dicom.tags.col.vr"),
@@ -807,8 +806,8 @@ impl BaseEditor {
                             },
                         ).into_any_element()).into_any_element();
                         let kind = format!("{}{}", text(category_key(t.category)), if t.may_identify { " ※" } else { "" });
-                        let cell = |s: String| div().text_sm().truncate().child(s).into_any_element();
-                        TableRow::new(vec![check, cell(tag_text(t.tag)), cell(t.name.clone()), cell(t.vr.clone()), cell(t.value.clone()), cell(kind)])
+                        let cell = |s: String| TableCell::text(s).text_sm();
+                        TableRow::new(vec![TableCell::element(check), cell(tag_text(t.tag)), cell(t.name.clone()), cell(t.vr.clone()), cell(t.value.clone()), cell(kind)])
                     })
                     .collect()
             }

@@ -35,7 +35,7 @@ fn sheet_scroll_keeps_a_bounded_number_of_layout_parts() {
         }
         csv.push('\n');
     }
-    std::fs::write(&path, csv).expect("the CSV");
+    crate::shell::scenario::write_input(&path, csv).expect("the CSV");
     let mut s = Scenario::open(&path.to_string_lossy());
     s.size(1200., 900.);
     s.settle();

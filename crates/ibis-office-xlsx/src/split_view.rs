@@ -76,13 +76,14 @@ impl BaseEditor {
                 offsets.iter().position(|&o| o as f32 > target).map_or(1, |i| i.saturating_sub(1).max(1)) as u32
             };
             // (A sheet that runs right to left is split in the middle of the cells counted from its right end, the end of column A.)
+            let zoom = super::sheet_view::screen_zoom_for_scale(scale);
             let column = if sheet.right_to_left {
                 let cells = ws.size.width - px(crate::shell::sheet_metrics::row_header_room(sheet).1);
-                middle(sheet.column_offsets().to_vec(), cells, px(0.0))
+                middle(sheet.zoomed_column_offsets(zoom).to_vec(), cells, px(0.0))
             } else {
-                middle(sheet.column_offsets().to_vec(), ws.size.width, offset.x)
+                middle(sheet.zoomed_column_offsets(zoom).to_vec(), ws.size.width, offset.x)
             };
-            (column, middle(sheet.row_offsets().to_vec(), ws.size.height, offset.y))
+            (column, middle(sheet.zoomed_row_offsets(zoom).to_vec(), ws.size.height, offset.y))
         } else {
             (column, row)
         };
@@ -412,15 +413,16 @@ impl BaseEditor {
             best_i
         };
 
+        let zoom = super::sheet_view::screen_zoom_for_scale(content.scale);
         let mut new_at = drag.start_at;
         if drag.axis == SplitAxis::Vertical || drag.axis == SplitAxis::Both {
             let from_start = ibis_office_base::text_direction::Direction::from_right_to_left(right_to_left).x(local_x, window_width);
             let lead = if right_to_left { room_right } else { head_w };
             let near_start = from_start <= lead + 8.0;
-            new_at.0 = find_closest(&sheet.column_offsets(), emu_x, near_start);
+            new_at.0 = find_closest(&sheet.zoomed_column_offsets(zoom), emu_x, near_start);
         }
         if drag.axis == SplitAxis::Horizontal || drag.axis == SplitAxis::Both {
-            new_at.1 = find_closest(&sheet.row_offsets(), emu_y, local_y <= head_h + 8.0);
+            new_at.1 = find_closest(&sheet.zoomed_row_offsets(zoom), emu_y, local_y <= head_h + 8.0);
         }
 
         let new_split = if new_at == (0, 0) {

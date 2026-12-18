@@ -629,7 +629,7 @@ fn export_unlimited() {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     crate::export::export(presentation, &options).expect("the export");
     ibis_office_base::picture_cache::set_limit(ibis_office_base::picture_cache::DEFAULT_LIMIT);
@@ -852,6 +852,8 @@ fn every_picture_is_counted() {
         paths.push((form, path.to_string_lossy().into_owned()));
     }
     for (form, path) in paths {
+        // What the scenarios before this one in the same process left is not a picture of this window (2026-12-16: 64,000 bytes in a run of forty, in no pair of them).
+        let left = gpu_memory::bytes_of(Kind::Picture);
         let mut s = Scenario::open(&path);
         s.size(1200., 900.);
         for _ in 0..12 {
@@ -859,10 +861,10 @@ fn every_picture_is_counted() {
             s.settle();
         }
         let counted = ibis_office_base::body_picture::frame_stats().bytes;
-        let held = gpu_memory::bytes_of(Kind::Picture);
-        eprintln!("T4 {form}: counted {counted}, graphics memory for pictures {held}");
+        let held = gpu_memory::bytes_of(Kind::Picture).saturating_sub(left);
+        eprintln!("T4 {form}: counted {counted}, graphics memory for pictures {held}, left from before {left}");
         assert!(counted > 0, "{form}: pictures were counted");
-        assert!(held.abs_diff(counted) * 20 <= counted, "{form}: the graphics memory ({held}) is what was counted ({counted}) within 5 percent");
+        assert!(held.abs_diff(counted) * 20 <= counted, "{form}: the graphics memory ({held}, and {left} from before) is what was counted ({counted}) within 5 percent");
     }
 }
 
@@ -1780,7 +1782,7 @@ fn export_is_not_dragged_down_by_the_screen() {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     crate::export::export(presentation, &options).expect("the export");
     let log = ibis_office_render::preload::decode_log();

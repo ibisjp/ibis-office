@@ -13,6 +13,9 @@ aes = "0.8"
 cbc = "0.1"
 md-5 = "0.10"
 icu_normalizer = "2.3"
+hayro-syntax = "0.10"
+krilla = { version = "=0.8.2", default-features = false }
+skrifa = "0.42"
 hayro-interpret = { version = "0.10", features = ["embed-fonts", "embed-cmaps"], optional = true }
 kurbo = { version = "0.13", optional = true }
 

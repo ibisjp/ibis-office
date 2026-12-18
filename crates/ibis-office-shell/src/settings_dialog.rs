@@ -7,6 +7,8 @@
 //! left pane's width is kept in the app's settings file: `settings.nav-width`). 一般 > 言語 chooses the UI's language (the
 //! system's, English or Japanese); every window shows it at once. The クイック アクセス ツール バー's commands are a reorderable
 //! table (rows dragged, a trash button per row) with an add button that opens the common searchable menu, centred in the dialog.
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use gpui_kit::component::scroll::ScrollbarMode;
 use gpui_kit::component::theme::Theme;
 use gpui_kit::component::ActiveTheme as _;
@@ -19,6 +21,8 @@ use crate::chrome::{
 };
 use crate::chrome::control_row;
 use crate::chrome::binding::{Binding, settings_checkbox, settings_choice, settings_number};
+#[cfg(not(target_family = "wasm"))]
+use crate::chrome::binding::settings_radios_row;
 use crate::editor::BaseEditor;
 use crate::i18n::{self, Language, LanguageSetting, text};
 use crate::palette::rgb;
@@ -37,6 +41,8 @@ pub const CATEGORY_ASSOCIATIONS: usize = 6;
 pub fn category_listed(index: usize) -> bool {
     index != CATEGORY_ASSOCIATIONS || crate::settings_associations::available()
 }
+/// The index of 保存 in [`CATEGORIES`] (#417 T36).
+pub const CATEGORY_SAVE: usize = 1;
 /// The index of クイック アクセス ツール バー in [`CATEGORIES`].
 pub const CATEGORY_QAT: usize = 3;
 /// The index of CMYK のプロファイル in [`CATEGORIES`].
@@ -46,7 +52,7 @@ pub const CATEGORY_CMYK: usize = 4;
 pub const CATEGORY_AI: usize = 5;
 pub const CATEGORY_SPREADSHEET: usize = 8;
 /// The index of ドキュメント and of プレゼンテーション.
-pub(crate) const CATEGORY_DOCUMENT: usize = 7;
+pub const CATEGORY_DOCUMENT: usize = 7;
 pub(crate) const CATEGORY_PRESENTATION: usize = 9;
 
 /// The key of the left pane's width (px) in the app's settings file; an absent or unreadable value is [`NAV_WIDTH_DEFAULT`].
@@ -55,7 +61,10 @@ pub(crate) const NAV_WIDTH_DEFAULT: f32 = 180.;
 pub(crate) const NAV_WIDTH_MIN: f32 = 120.;
 pub(crate) const NAV_WIDTH_MAX: f32 = 320.;
 /// The dialog's size when it opens (it can be moved and resized as the common dialogs are).
-pub(crate) const DIALOG_WIDTH: f32 = 720.;
+/// 780 (was 720): with `NAV_WIDTH_DEFAULT` (180), the Japanese file-associations table fits its three column headings and the longest format name/extensions on one line (K0238).
+pub const DIALOG_WIDTH: f32 = 780.;
+/// Below this width the left navigation switches to top tabs (K0061, K0238 T6).
+pub(crate) const NARROW_WIDTH: f32 = 720.;
 // 520 (it was 480): the list of the pages on the left fits at this height (K0147; at 480 the last pages were cut by 30 px).
 pub(crate) const DIALOG_HEIGHT: f32 = 520.;
 
@@ -106,13 +115,47 @@ pub struct SettingsDialog {
     pub(crate) nav_scroll: ScrollHandle,
     pub(crate) detail_scroll: ScrollHandle,
     pub(crate) nav_focus: FocusHandle,
+    /// Category row position to scroll into view once the left pane has laid out its items (K0161).
+    pub(crate) nav_reveal: Option<usize>,
+}
+
+/// The default category shown when the process has not opened Settings yet (0: 一般, K0161 D2).
+pub const DEFAULT_CATEGORY: usize = 0;
+
+/// The category last shown in this process (K0161: in-memory only, never written to the settings file).
+static LAST_CATEGORY: AtomicUsize = AtomicUsize::new(DEFAULT_CATEGORY);
+
+/// Normalize a remembered category to one listed on this OS, falling back to [`DEFAULT_CATEGORY`] (K0161 R5).
+fn resolve_listed_category(index: usize) -> usize {
+    if index < CATEGORIES.len() && category_listed(index) {
+        index
+    } else {
+        DEFAULT_CATEGORY
+    }
+}
+
+/// The category that a general Settings entry opens at (K0161).
+pub fn last_category() -> usize {
+    resolve_listed_category(LAST_CATEGORY.load(Ordering::Relaxed))
+}
+
+/// Record `index` as the last shown category for this process.
+fn remember_category(index: usize) {
+    let clamped = if index < CATEGORIES.len() { index } else { DEFAULT_CATEGORY };
+    LAST_CATEGORY.store(clamped, Ordering::Relaxed);
+}
+
+/// Reset the remembered Settings category to [`DEFAULT_CATEGORY`] (for scenarios and tests, K0161 T10).
+#[cfg(any(test, feature = "scenarios"))]
+pub fn reset_last_category_for_test() {
+    LAST_CATEGORY.store(DEFAULT_CATEGORY, Ordering::Relaxed);
 }
 
 /// ツール > 設定… (and the app menu's 設定…): open the dialog in the editor window the user is in (the active one, else any editor
-/// window; with none open, a start window is opened for it). Deferred: the action comes while the window with the keys is being
-/// updated, when its editor cannot be updated.
+/// window; with none open, a start window is opened for it), at the last category shown in this process (K0161). Deferred: the
+/// action comes while the window with the keys is being updated, when its editor cannot be updated.
 pub fn open(cx: &mut App) {
-    open_at(0, cx)
+    open_at(last_category(), cx)
 }
 
 /// As [`open`], with the category `category` shown.
@@ -125,11 +168,16 @@ pub(crate) fn open_at(category: usize, cx: &mut App) {
         }
         if let Some((handle, editor)) = found {
             let _ = handle.update(cx, |_, window, cx| {
-                editor.update(cx, |editor, cx| editor.open_settings(category, window, cx));
+                editor.update(cx, |editor, cx| open_in_editor(editor, category, window, cx));
                 window.activate_window();
             });
         }
     });
+}
+
+/// Open the settings dialog synchronously on `editor` at `category` (sole `.open_settings(` call site, K0161 T11).
+pub fn open_in_editor(editor: &mut BaseEditor, category: usize, window: &mut Window, cx: &mut Context<BaseEditor>) {
+    editor.open_settings(category, window, cx);
 }
 
 /// The editor window to show the dialog in: the active window when it is one, else the first.
@@ -150,6 +198,7 @@ fn editor_window(cx: &mut App) -> Option<(AnyWindowHandle, Entity<BaseEditor>)> 
 /// app's own menu bar too).
 pub fn choose_language(setting: LanguageSetting, cx: &mut App) {
     i18n::set_setting(setting);
+    note_docx_marks_changed();
     crate::app::set_app_menus(cx);
     cx.refresh_windows();
 }
@@ -293,9 +342,19 @@ pub const DOCX_MARKS: [(&str, &str, bool); 7] = [
     ("docx.marks.anchors", "docx.view.marks.anchors", true),
 ];
 
+/// Default visibility of a formatting mark `key` (one of [`DOCX_MARKS`]) when no explicit user
+/// setting is saved: Japanese Word defaults to paragraph marks and anchors ON (`#262`); non-Japanese
+/// Word editions default all 7 always-shown marks to OFF so the toolbar `¶` button hides every `¶` (`#438`).
+pub fn docx_mark_default_for(key: &str, language: ibis_office_base::i18n::Language) -> bool {
+    if language != ibis_office_base::i18n::Language::Japanese {
+        return false;
+    }
+    DOCX_MARKS.iter().find(|(k, _, _)| *k == key).is_some_and(|(_, _, d)| *d)
+}
+
 /// Whether the mark `key` (one of [`DOCX_MARKS`]) is always shown.
 pub fn docx_mark_shown(key: &str) -> bool {
-    let default = DOCX_MARKS.iter().find(|(k, _, _)| *k == key).is_some_and(|(_, _, d)| *d);
+    let default = docx_mark_default_for(key, crate::i18n::language());
     match crate::settings::get(key).as_deref() {
         Some("1") => true,
         Some("0") => false,
@@ -349,6 +408,48 @@ pub const EXPORT_DPI_MAX: u32 = 10_000;
 /// The resolution of the export's pictures (dots per inch).
 pub fn export_dpi() -> u32 {
     crate::settings::get(EXPORT_DPI_KEY).and_then(|v| v.trim().parse::<u32>().ok()).filter(|d| *d > 0).map(|d| d.min(EXPORT_DPI_MAX)).unwrap_or(DEFAULT_EXPORT_DPI)
+}
+
+/// The PDF standard used by File → Export → PDF (#417 D11 / T36).
+pub const EXPORT_PDF_STANDARD_KEY: &str = "app.export.pdf-standard";
+
+/// Returns the saved PDF export standard from [`ibis_formats::document_types::PDF_STANDARDS`], defaulting to `"pdf"`.
+pub fn export_pdf_standard() -> &'static str {
+    let saved = crate::settings::get(EXPORT_PDF_STANDARD_KEY);
+    let raw = saved.as_deref().map(str::trim).unwrap_or("pdf");
+    ibis_formats::document_types::PDF_STANDARDS
+        .iter()
+        .copied()
+        .find(|&s| s == raw)
+        .unwrap_or("pdf")
+}
+
+/// Saves the PDF export standard under `app.export.pdf-standard` (only canonical values accepted).
+pub fn set_export_pdf_standard(value: &str) {
+    let canonical = ibis_formats::document_types::PDF_STANDARDS
+        .iter()
+        .copied()
+        .find(|&s| s == value.trim())
+        .unwrap_or("pdf");
+    crate::settings::set(EXPORT_PDF_STANDARD_KEY, canonical);
+}
+
+fn pdf_standard_label(standard: &str) -> SharedString {
+    let key = match standard {
+        "pdf-ua-1" => "settings.save.pdf-standard.pdf-ua-1",
+        "pdfa-2a" => "settings.save.pdf-standard.pdfa-2a",
+        "pdfa-2b" => "settings.save.pdf-standard.pdfa-2b",
+        "pdfa-3b" => "settings.save.pdf-standard.pdfa-3b",
+        _ => "settings.save.pdf-standard.pdf",
+    };
+    text(key)
+}
+
+fn pdf_standard_choices() -> Vec<(String, SharedString)> {
+    ibis_formats::document_types::PDF_STANDARDS
+        .iter()
+        .map(|&s| (s.to_string(), pdf_standard_label(s)))
+        .collect()
 }
 
 /// The key of "snap to grid" for shapes (#327): the arrow keys, and later the pointer, move a selected shape to the next line of the grid of the screen (the slide's, the document's, the sheet's cell borders) as Word, Excel
@@ -452,9 +553,19 @@ pub(crate) fn apply_scrollbar_mode_only(cx: &mut App) {
 
 impl BaseEditor {
     /// Show the settings dialog (modal) with the category `category` selected.
-    pub fn open_settings(&mut self, category: usize, _window: &mut Window, cx: &mut Context<Self>) {
+    pub fn open_settings(&mut self, category: usize, window: &mut Window, cx: &mut Context<Self>) {
         crate::render::shape_view::ensure_system_font_names(cx);
-        self.settings = Some(SettingsDialog { category: category.min(CATEGORIES.len() - 1), nav_width: nav_width(), nav_drag: None, customize: None, cmyk_found: None, cmyk_message: None, ai_edit: None, ai_focus: cx.focus_handle().tab_stop(true), ai_row: None, nav_scroll: ScrollHandle::new(), detail_scroll: ScrollHandle::new(), nav_focus: cx.focus_handle().tab_stop(true) });
+        let category = if category < CATEGORIES.len() { category } else { DEFAULT_CATEGORY };
+        remember_category(category);
+        let nav_scroll = ScrollHandle::new();
+        let nav_reveal = (0..CATEGORIES.len()).filter(|i| category_listed(*i)).position(|i| i == category).filter(|&p| p > 0);
+        if nav_reveal.is_some() {
+            let editor = cx.weak_entity();
+            window.on_next_frame(move |_, cx| {
+                let _ = editor.update(cx, |_, cx| cx.notify());
+            });
+        }
+        self.settings = Some(SettingsDialog { category, nav_width: nav_width(), nav_drag: None, customize: None, cmyk_found: None, cmyk_message: None, ai_edit: None, ai_focus: cx.focus_handle().tab_stop(true), ai_row: None, nav_scroll, detail_scroll: ScrollHandle::new(), nav_focus: cx.focus_handle().tab_stop(true), nav_reveal });
         self.sidebar_open = true;
         self.dialog.bounds = None;
         self.dialog.drag = None;
@@ -464,6 +575,11 @@ impl BaseEditor {
 
     /// The dialog's panel while it is open (the common dialog draws its title, close button, 閉じる and Esc).
     pub(crate) fn settings_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        if let Some(s) = self.settings.as_mut() && let Some(pos) = s.nav_reveal && s.nav_scroll.bounds_for_item(pos).is_some() {
+            s.nav_scroll.scroll_to_item(pos);
+            s.nav_reveal = None;
+            cx.notify();
+        }
         if self.settings.as_ref().is_some_and(|s| s.category == CATEGORY_CMYK) {
             self.scan_for_settings(cx);
         }
@@ -553,8 +669,11 @@ impl BaseEditor {
 
     /// Choose the page `index` (from the list, its keys or the narrow layout's dropdown): the page starts at its top and the list brings the page's row into view.
     pub fn settings_choose_category(&mut self, index: usize, cx: &mut Context<Self>) {
+        let index = if index < CATEGORIES.len() { index } else { DEFAULT_CATEGORY };
+        remember_category(index);
         if let Some(s) = self.settings.as_mut() {
             s.category = index;
+            s.nav_reveal = None;
             s.detail_scroll.set_offset(point(px(0.), px(0.)));
             if let Some(position) = (0..CATEGORIES.len()).filter(|i| category_listed(*i)).position(|i| i == index) {
                 s.nav_scroll.scroll_to_item(position);
@@ -579,9 +698,15 @@ impl BaseEditor {
         Some((s.nav_scroll.clone(), s.detail_scroll.clone()))
     }
 
-    /// The dialog is narrower than its opening width (720 px): the layout of the narrow window.
+    /// The dialog is narrower than the narrow-layout threshold (`NARROW_WIDTH`, 720 px): the layout of the narrow window.
     pub(crate) fn settings_is_narrow(&self) -> bool {
-        self.dialog.bounds.is_some_and(|b| f32::from(b.size.width) < DIALOG_WIDTH - 0.5)
+        self.dialog.bounds.is_some_and(|b| f32::from(b.size.width) < NARROW_WIDTH - 0.5)
+    }
+
+    /// Measured width of the detail pane (0 before the first paint), used by multi-column tables that fold secondary columns when the nav pane is widened (K0238 RN10).
+    pub(crate) fn settings_detail_width(&self) -> Option<f32> {
+        let w = self.settings.as_ref().map(|s| f32::from(s.detail_scroll.bounds().size.width)).unwrap_or(0.);
+        (w > 1.).then_some(w)
     }
 
     /// A category's controls, scrolling inside the detail pane when they do not fit.
@@ -614,21 +739,25 @@ impl BaseEditor {
                 crate::settings::set(SCROLLBARS_ALWAYS_KEY, if on { "1" } else { "0" });
                 apply_scrollbar_mode(cx);
             }), cx));
+        // K0214 (T1 / D30): desktop-only radio row for opening multiple files in tabs or separate windows.
+        #[cfg(not(target_family = "wasm"))]
+        let body = body.when(!crate::mobile_os::is_mobile_os(), |d| {
+            d.child(settings_radios_row(
+                text("settings.multiple-files"),
+                vec![
+                    ("settings-multiple-files-tab", crate::settings::MultipleFilesMode::Tab, text("settings.multiple-files.tab")),
+                    ("settings-multiple-files-window", crate::settings::MultipleFilesMode::Window, text("settings.multiple-files.window")),
+                ],
+                Binding::saved_by(|_| crate::settings::multiple_files_mode(), |mode, _| crate::settings::set_multiple_files_mode(mode)),
+                cx,
+            ))
+            .child(panel_note(text("settings.multiple-files.note")))
+        });
         // 起動時に更新を確かめる (no update in the browser).
         #[cfg(not(target_family = "wasm"))]
         let body = body
             .child(settings_checkbox("settings-check-updates", text("fix.update.setting"), Binding::saved_by(|_| crate::update::check_enabled(), |on, _| crate::update::set_check_enabled(on)), cx))
             .child(panel_note(text("fix.update.setting.note")));
-        // 表示定義フォルダー: the shared XML view definitions (#293).
-        #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
-        let body = body
-            .child(section_heading(text("settings.xml-views")))
-            .child(panel_note(text("settings.xml-views.note")))
-            .child(div().child(action_button("settings-xml-views-open").label(text("settings.xml-views.open")).on_click(cx.listener(|editor, _, _, cx| {
-                if let Err(error) = crate::xml_preview::open_shared_directory(cx) {
-                    editor.set_status(i18n::format("settings.xml-views.failure", &[("error", &error)]), cx);
-                }
-            }))));
         // The scroll feel's numbers at the end of the General page: only in a build with the feature `momentum-tuning` (K0153 item 4).
         #[cfg(feature = "momentum-tuning")]
         let body = body.child(self.settings_momentum(cx));
@@ -695,11 +824,30 @@ impl BaseEditor {
             .child(self.settings_toolbar_section("xlsx", cx))
     }
 
-    /// ドキュメント and プレゼンテーション: the format's settings, so far the toolbar's.
+    /// ドキュメント and プレゼンテーション: the format's settings.
     fn settings_toolbar_page(&self, _category: usize, ext: &'static str, cx: &mut Context<Self>) -> Div {
         let page = v_flex().gap_2();
-        let page = if ext == "docx" { page.child(self.settings_marks_section(cx)) } else { page };
-        page.child(snap_to_grid_row(cx)).child(self.settings_toolbar_section(ext, cx))
+        let page = if ext == ibis_formats::document_types::EXT_DOCX { page.child(self.settings_marks_section(cx)) } else { page };
+        let page = page.child(snap_to_grid_row(cx));
+        // 表示定義フォルダー (#293, moved from 一般 to ドキュメント in K0174 D2-A: after 編集記号/グリッド, before ツールバー).
+        #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+        let page = if ext == ibis_formats::document_types::EXT_DOCX { page.child(self.settings_xml_views_section(cx)) } else { page };
+        page.child(self.settings_toolbar_section(ext, cx))
+    }
+
+    /// 表示定義フォルダー of the document's page (#293, K0174): opens the shared XML view definitions folder.
+    #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+    fn settings_xml_views_section(&self, cx: &mut Context<Self>) -> Div {
+        v_flex()
+            .gap_2()
+            .mt_2()
+            .child(section_heading(text("settings.xml-views")))
+            .child(panel_note(text("settings.xml-views.note")))
+            .child(div().child(action_button("settings-xml-views-open").label(text("settings.xml-views.open")).on_click(cx.listener(|editor, _, _, cx| {
+                if let Err(error) = crate::xml_preview::open_shared_directory(cx) {
+                    editor.set_status(i18n::format("settings.xml-views.failure", &[("error", &error)]), cx);
+                }
+            }))))
     }
 
     /// 編集記号 of the document's page: which marks are always shown (Word's オプション > 表示), kept for every document window.
@@ -787,12 +935,33 @@ impl BaseEditor {
                     .unit(text("settings.save.dpi")),
                 ))
                 .child(panel_note(text("settings.save.export-resolution-note")))
+                .child(settings_choice(
+                    "settings-export-pdf-standard",
+                    text("settings.save.pdf-standard"),
+                    pdf_standard_label(export_pdf_standard()),
+                    pdf_standard_choices(),
+                    Binding::saved_by(|_| export_pdf_standard().to_string(), |v, _| set_export_pdf_standard(&v)),
+                    &cx.weak_entity(),
+                    cx,
+                ))
+                .child(panel_note(text("settings.save.pdf-standard-note")))
                 .child(panel_note(text("settings.save.note")));
         }
         #[cfg(target_family = "wasm")]
         {
-            let _ = cx;
-            v_flex().gap_2().child(panel_note(text("settings.save.web")))
+            v_flex()
+                .gap_2()
+                .child(settings_choice(
+                    "settings-export-pdf-standard",
+                    text("settings.save.pdf-standard"),
+                    pdf_standard_label(export_pdf_standard()),
+                    pdf_standard_choices(),
+                    Binding::saved_by(|_| export_pdf_standard().to_string(), |v, _| set_export_pdf_standard(&v)),
+                    &cx.weak_entity(),
+                    cx,
+                ))
+                .child(panel_note(text("settings.save.pdf-standard-note")))
+                .child(panel_note(text("settings.save.web")))
         }
     }
 
@@ -891,8 +1060,22 @@ fn settings_splitter(editor: &WeakEntity<BaseEditor>, mark: impl IntoElement, cx
 #[cfg(test)]
 mod tests_262 {
     // Not `use super::*`: it brings gpui's own `test` attribute in, which does not expand here.
-    use super::{DOCX_MARKS, SHEET_LIST_SEARCH_MIN_KEY, docx_mark_shown, list_has_search, sheet_list_search_min};
+    use super::{DOCX_MARKS, SHEET_LIST_SEARCH_MIN_KEY, docx_mark_default_for, docx_mark_shown, list_has_search, sheet_list_search_min};
     use crate::chrome::MenuItem;
+    use ibis_office_base::i18n::{self, Language};
+
+    struct RestoreLanguage(Language);
+    impl Drop for RestoreLanguage {
+        fn drop(&mut self) {
+            i18n::show(self.0);
+        }
+    }
+
+    fn with_language(lang: Language) -> RestoreLanguage {
+        let prev = i18n::language();
+        i18n::show(lang);
+        RestoreLanguage(prev)
+    }
 
     /// The two tests set settings in a settings file of their own (not the user's), one at a time.
     fn isolated() -> crate::test_env::Folder {
@@ -937,6 +1120,7 @@ mod tests_262 {
     #[test]
     fn the_marks_settings_have_words_defaults_and_each_its_own_key() {
         let _one = isolated();
+        let _lang = with_language(Language::Japanese);
         assert_eq!(DOCX_MARKS.len(), EXPECTED_DEFAULT.len());
         for (i, (key, default)) in EXPECTED_DEFAULT.iter().enumerate() {
             assert_eq!(DOCX_MARKS[i].0, *key, "the order of the marks");
@@ -961,6 +1145,7 @@ mod tests_262 {
     #[test]
     fn reading_the_marks_writes_nothing_and_an_old_setting_stays() {
         let _one = isolated();
+        let _lang = with_language(Language::Japanese);
         for (key, _) in EXPECTED_DEFAULT {
             crate::settings::remove(key);
         }
@@ -972,5 +1157,76 @@ mod tests_262 {
         assert!(docx_mark_shown("docx.marks.tabs"), "a 1 kept from the old default is the user's");
         assert_eq!(crate::settings::get("docx.marks.tabs").as_deref(), Some("1"));
         crate::settings::remove("docx.marks.tabs");
+    }
+
+    /// #438 T01 (R1): non-Japanese UI languages (`nl`, `en`) default `docx.marks.paragraph` and `docx.marks.anchors` to `false`.
+    #[test]
+    fn issue438_t01_non_japanese_default_paragraph_marks_off() {
+        let _one = isolated();
+        for (key, _) in EXPECTED_DEFAULT_NON_JAPANESE {
+            crate::settings::remove(key);
+        }
+        for lang in [Language::Dutch, Language::English] {
+            let _lang = with_language(lang);
+            for (key, expected) in EXPECTED_DEFAULT_NON_JAPANESE {
+                assert_eq!(docx_mark_shown(key), expected, "{lang:?} unset {key}");
+            }
+            assert!(!docx_mark_shown("docx.marks.paragraph"), "{lang:?} paragraph marks must default off");
+            assert!(!docx_mark_shown("docx.marks.anchors"), "{lang:?} anchors must default off");
+        }
+    }
+
+    /// #438 T02 (R3): Japanese UI keeps `#262` defaults (`paragraph = true`, `anchors = true`, other 5 = `false`).
+    #[test]
+    fn issue438_t02_japanese_default_paragraph_marks_kept_on() {
+        let _one = isolated();
+        let _lang = with_language(Language::Japanese);
+        for (key, _) in EXPECTED_DEFAULT {
+            crate::settings::remove(key);
+        }
+        for (key, expected) in EXPECTED_DEFAULT {
+            assert_eq!(docx_mark_shown(key), expected, "Japanese unset {key}");
+        }
+    }
+
+    /// #438 T05 (R1/R2): across all 19 UI languages, only `Japanese` defaults `docx.marks.paragraph` to `true`; the other 18 default to `false`.
+    #[test]
+    fn issue438_t05_all_languages_default_matrix() {
+        let _one = isolated();
+        for (key, _) in EXPECTED_DEFAULT {
+            crate::settings::remove(key);
+        }
+        assert_eq!(Language::ALL.len(), 20, "expected all 20 UI languages");
+        for lang in Language::ALL {
+            let _lang = with_language(lang);
+            let want_para = lang == Language::Japanese;
+            assert_eq!(docx_mark_default_for("docx.marks.paragraph", lang), want_para, "default_for {lang:?}");
+            assert_eq!(docx_mark_shown("docx.marks.paragraph"), want_para, "shown {lang:?}");
+            assert_eq!(docx_mark_shown("docx.marks.anchors"), want_para, "anchors {lang:?}");
+            for key in ["docx.marks.tabs", "docx.marks.spaces", "docx.marks.line-breaks", "docx.marks.hidden-text", "docx.marks.optional-hyphens"] {
+                assert!(!docx_mark_shown(key), "{lang:?} {key} must stay false");
+            }
+        }
+    }
+
+    /// #438 T06 (R4): explicit user settings (`1` in `nl`, `0` in `ja`) override the language default and survive language switches.
+    #[test]
+    fn issue438_t06_explicit_user_setting_persists_across_reopen() {
+        let _one = isolated();
+        crate::settings::set("docx.marks.paragraph", "1");
+        {
+            let _nl = with_language(Language::Dutch);
+            assert!(docx_mark_shown("docx.marks.paragraph"), "explicit 1 stays true in nl");
+            let _en = with_language(Language::English);
+            assert!(docx_mark_shown("docx.marks.paragraph"), "explicit 1 stays true after switching to en");
+        }
+        crate::settings::set("docx.marks.paragraph", "0");
+        {
+            let _ja = with_language(Language::Japanese);
+            assert!(!docx_mark_shown("docx.marks.paragraph"), "explicit 0 stays false in ja");
+            let _nl = with_language(Language::Dutch);
+            assert!(!docx_mark_shown("docx.marks.paragraph"), "explicit 0 stays false after switching to nl");
+        }
+        crate::settings::remove("docx.marks.paragraph");
     }
 }

@@ -13,7 +13,7 @@ use ibis_doc_model::{Color, Emu, FontAlign, LineSpacing, TextAlign};
 use roxmltree::Node;
 
 use crate::theme::Colors;
-use crate::xml::{attr, attr_bool, attr_i64, child, elements};
+use crate::xml::{attr, attr_bool, child, drawing_i64, elements};
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct RunProps {
@@ -61,7 +61,7 @@ pub(crate) const BULLET_POINTS: u32 = 10_000_000;
 impl RunProps {
     /// Override with the properties stated on `a:rPr`, `a:defRPr` or `a:endParaRPr`.
     pub(crate) fn merge(&mut self, node: Node, colors: &Colors) {
-        if let Some(sz) = attr_i64(node, "sz") {
+        if let Some(sz) = drawing_i64(node, "sz") {
             self.size = Some(sz.max(1) as u32);
         }
         if let Some(b) = attr_bool(node, "b") {
@@ -76,7 +76,7 @@ impl RunProps {
                 self.underline_kind = Some(kind);
             }
         }
-        if let Some(b) = attr_i64(node, "baseline") {
+        if let Some(b) = drawing_i64(node, "baseline") {
             self.baseline = Some(b.clamp(-100_000, 100_000) as i32);
         }
         if let Some(alt) = attr(node, "altLang") {
@@ -85,10 +85,10 @@ impl RunProps {
         if let Some(lang) = attr(node, "lang") {
             self.lang = Some(lang.to_string());
         }
-        if let Some(k) = attr_i64(node, "kern") {
+        if let Some(k) = drawing_i64(node, "kern") {
             self.kern = Some(k.max(0) as u32);
         }
-        if let Some(s) = attr_i64(node, "spc") {
+        if let Some(s) = drawing_i64(node, "spc") {
             self.spacing = Some(s.clamp(-400_000, 400_000) as i32);
         }
         if let Some(v) = attr(node, "strike") {
@@ -134,7 +134,7 @@ impl RunProps {
                 }
                 "ln" => {
                     let color = child(n, "solidFill").and_then(|f| colors.in_parent(f, None));
-                    let width = attr_i64(n, "w").unwrap_or(9_525);
+                    let width = drawing_i64(n, "w").unwrap_or(9_525);
                     self.outline = Some(color.filter(|_| child(n, "noFill").is_none() && width > 0).map(|c| (c, width)));
                 }
                 "highlight" => self.highlight = colors.in_parent(n, None).or(self.highlight.take()),
@@ -161,13 +161,13 @@ impl RunProps {
                     }
                 }
                 "outerShdw" => {
-                    let blur = attr_i64(n, "blurRad").unwrap_or(0);
-                    let distance = attr_i64(n, "dist").unwrap_or(0);
-                    let direction = attr_i64(n, "dir").unwrap_or(0) as i32;
-                    let sx = attr_i64(n, "sx").map(|v| v as i32).unwrap_or(100_000);
-                    let sy = attr_i64(n, "sy").map(|v| v as i32).unwrap_or(100_000);
-                    let kx = attr_i64(n, "kx").map(|v| v as i32).unwrap_or(0);
-                    let ky = attr_i64(n, "ky").map(|v| v as i32).unwrap_or(0);
+                    let blur = drawing_i64(n, "blurRad").unwrap_or(0);
+                    let distance = drawing_i64(n, "dist").unwrap_or(0);
+                    let direction = drawing_i64(n, "dir").unwrap_or(0) as i32;
+                    let sx = drawing_i64(n, "sx").map(|v| v as i32).unwrap_or(100_000);
+                    let sy = drawing_i64(n, "sy").map(|v| v as i32).unwrap_or(100_000);
+                    let kx = drawing_i64(n, "kx").map(|v| v as i32).unwrap_or(0);
+                    let ky = drawing_i64(n, "ky").map(|v| v as i32).unwrap_or(0);
                     let align = attr(n, "algn").map(ibis_doc_model::TileAlign::parse).unwrap_or(ibis_doc_model::TileAlign::Bottom);
                     let rot_with_shape = attr(n, "rotWithShape").map(|v| v != "0").unwrap_or(true);
                     if let Some(color) = colors.in_parent(n, None) {
@@ -187,17 +187,17 @@ impl RunProps {
                 }
                 "effectLst" => {
                     // An effect list replaces the inherited one: without a shadow in it, there is none.
-                    self.glow = Some(child(n, "glow").and_then(|g| Some((colors.in_parent(g, None)?, attr_i64(g, "rad").unwrap_or(0)))).filter(|(_, rad)| *rad > 0));
+                    self.glow = Some(child(n, "glow").and_then(|g| Some((colors.in_parent(g, None)?, drawing_i64(g, "rad").unwrap_or(0)))).filter(|(_, rad)| *rad > 0));
                     // The reflection is read as a shape's is (one reader of DrawingML effects).
                     self.reflection = Some(crate::drawing_props::effects(colors, Some(n), None).reflection);
                     if let Some(s) = child(n, "outerShdw") {
-                        let blur = attr_i64(s, "blurRad").unwrap_or(0);
-                        let distance = attr_i64(s, "dist").unwrap_or(0);
-                        let direction = attr_i64(s, "dir").unwrap_or(0) as i32;
-                        let sx = attr_i64(s, "sx").map(|v| v as i32).unwrap_or(100_000);
-                        let sy = attr_i64(s, "sy").map(|v| v as i32).unwrap_or(100_000);
-                        let kx = attr_i64(s, "kx").map(|v| v as i32).unwrap_or(0);
-                        let ky = attr_i64(s, "ky").map(|v| v as i32).unwrap_or(0);
+                        let blur = drawing_i64(s, "blurRad").unwrap_or(0);
+                        let distance = drawing_i64(s, "dist").unwrap_or(0);
+                        let direction = drawing_i64(s, "dir").unwrap_or(0) as i32;
+                        let sx = drawing_i64(s, "sx").map(|v| v as i32).unwrap_or(100_000);
+                        let sy = drawing_i64(s, "sy").map(|v| v as i32).unwrap_or(100_000);
+                        let kx = drawing_i64(s, "kx").map(|v| v as i32).unwrap_or(0);
+                        let ky = drawing_i64(s, "ky").map(|v| v as i32).unwrap_or(0);
                         let align = attr(s, "algn").map(ibis_doc_model::TileAlign::parse).unwrap_or(ibis_doc_model::TileAlign::Bottom);
                         let rot_with_shape = attr(s, "rotWithShape").map(|v| v != "0").unwrap_or(true);
                         if let Some(color) = colors.in_parent(s, None) {
@@ -215,9 +215,9 @@ impl RunProps {
                             }));
                         }
                     } else if let Some(s) = child(n, "innerShdw") {
-                        let blur = attr_i64(s, "blurRad").unwrap_or(0);
-                        let distance = attr_i64(s, "dist").unwrap_or(0);
-                        let direction = attr_i64(s, "dir").unwrap_or(0) as i32;
+                        let blur = drawing_i64(s, "blurRad").unwrap_or(0);
+                        let distance = drawing_i64(s, "dist").unwrap_or(0);
+                        let direction = drawing_i64(s, "dir").unwrap_or(0) as i32;
                         if let Some(color) = colors.in_parent(s, None) {
                             // `sx = 0` marks an inner shadow (`a:innerShdw`, which has no `sx` attribute in OOXML).
                             self.shadow = Some(Some(ibis_doc_model::Shadow {
@@ -268,7 +268,7 @@ fn text_gradient(node: Node, colors: &Colors) -> Option<ibis_doc_model::Fill> {
     let mut stops: Vec<GradientStop> = child(node, "gsLst")
         .into_iter()
         .flat_map(|l| crate::xml::children(l, "gs"))
-        .filter_map(|gs| Some(GradientStop { position: attr_i64(gs, "pos").unwrap_or(0).clamp(0, 100_000) as u32, color: colors.in_parent(gs, None)? }))
+        .filter_map(|gs| Some(GradientStop { position: drawing_i64(gs, "pos").unwrap_or(0).clamp(0, 100_000) as u32, color: colors.in_parent(gs, None)? }))
         .collect();
     stops.sort_by_key(|s| s.position);
     if stops.is_empty() {
@@ -277,11 +277,11 @@ fn text_gradient(node: Node, colors: &Colors) -> Option<ibis_doc_model::Fill> {
     if let Some(path) = child(node, "path") {
         let kind = attr(path, "path").and_then(GradientPath::parse).unwrap_or(GradientPath::Circle);
         let rect = child(path, "fillToRect");
-        let focus = ["l", "t", "r", "b"].map(|k| rect.and_then(|r| attr_i64(r, k)).unwrap_or(0) as i32);
+        let focus = ["l", "t", "r", "b"].map(|k| rect.and_then(|r| drawing_i64(r, k)).unwrap_or(0) as i32);
         return Some(ibis_doc_model::Fill::Path { path: kind, focus, stops });
     }
     let lin = child(node, "lin");
-    let angle = lin.and_then(|l| attr_i64(l, "ang")).unwrap_or(5_400_000) as i32;
+    let angle = lin.and_then(|l| drawing_i64(l, "ang")).unwrap_or(5_400_000) as i32;
     let scaled = lin.and_then(|l| attr_bool(l, "scaled")).unwrap_or(false);
     Some(ibis_doc_model::Fill::Linear { angle, scaled, stops })
 }
@@ -357,16 +357,16 @@ impl ParaProps {
                 _ => FontAlign::Baseline,
             });
         }
-        if let Some(v) = attr_i64(node, "marL") {
+        if let Some(v) = drawing_i64(node, "marL") {
             self.margin_left = Some(v);
         }
-        if let Some(v) = attr_i64(node, "marR") {
+        if let Some(v) = drawing_i64(node, "marR") {
             self.margin_right = Some(v.max(0));
         }
-        if let Some(v) = attr_i64(node, "indent") {
+        if let Some(v) = drawing_i64(node, "indent") {
             self.indent = Some(v);
         }
-        if let Some(v) = attr_i64(node, "defTabSz") {
+        if let Some(v) = drawing_i64(node, "defTabSz") {
             self.default_tab = Some(v.max(0));
         }
         let flag = |name: &str| attr(node, name).map(|v| matches!(v, "1" | "true" | "on"));
@@ -401,15 +401,15 @@ impl ParaProps {
                 "buAutoNum" => {
                     self.bullet = Some(BulletProps::AutoNumber {
                         scheme: attr(n, "type").unwrap_or("arabicPeriod").to_string(),
-                        start_at: attr_i64(n, "startAt").unwrap_or(1).max(1) as u32,
+                        start_at: drawing_i64(n, "startAt").unwrap_or(1).max(1) as u32,
                     })
                 }
                 "buFont" => self.bullet_font = attr(n, "typeface").map(str::to_string),
                 "buFontTx" => self.bullet_font = None,
-                "buSzPct" => self.bullet_size = Some(attr_i64(n, "val").map(|v| v.clamp(25_000, 400_000) as u32)),
+                "buSzPct" => self.bullet_size = Some(drawing_i64(n, "val").map(|v| v.clamp(25_000, 400_000) as u32)),
                 // A size in points (hundredths) is kept as `BULLET_POINTS + value`: it becomes a percentage once the
                 // text's size is known.
-                "buSzPts" => self.bullet_size = Some(attr_i64(n, "val").map(|v| BULLET_POINTS + v.clamp(100, 400_000) as u32)),
+                "buSzPts" => self.bullet_size = Some(drawing_i64(n, "val").map(|v| BULLET_POINTS + v.clamp(100, 400_000) as u32)),
                 "buSzTx" => self.bullet_size = Some(None),
                 "buClr" => self.bullet_color = Some(colors.in_parent(n, None)),
                 "buClrTx" => self.bullet_color = Some(None),
@@ -417,7 +417,7 @@ impl ParaProps {
                     let mut tabs = Vec::new();
                     for tab in elements(n) {
                         if tab.tag_name().name() == "tab" {
-                            if let Some(pos) = attr_i64(tab, "pos") {
+                            if let Some(pos) = drawing_i64(tab, "pos") {
                                 let align = match attr(tab, "algn") {
                                     Some("c") => ibis_doc_model::TextTabAlign::Center,
                                     Some("r") => ibis_doc_model::TextTabAlign::Right,
@@ -439,7 +439,7 @@ impl ParaProps {
 
 fn spacing(node: Node) -> Option<Spacing> {
     let n = elements(node).next()?;
-    let val = attr_i64(n, "val")?.max(0) as u32;
+    let val = drawing_i64(n, "val")?.max(0) as u32;
     match n.tag_name().name() {
         "spcPts" => Some(Spacing::Points(val)),
         "spcPct" => Some(Spacing::Percent(val)),

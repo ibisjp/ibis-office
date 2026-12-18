@@ -256,6 +256,10 @@ docx.section	Phân đoạn
 docx.print-layout	Bố cục in
 docx.view.read-mode	Chế độ đọc
 docx.view.web-layout	Bố cục Web
+docx.view.web-layout-width	Độ rộng bố cục Web
+docx.view.web-layout-width-standard	Chuẩn (A4)
+docx.view.web-layout-width-wide	Rộng
+docx.view.web-layout-width-window	Độ rộng cửa sổ
 docx.view.outline	Dàn ý
 docx.view.draft	Bản nháp
 docx.view.focus	Tập trung
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Xám 50%
 docx.toolbar.quote	Trích dẫn
 docx.toolbar.intense-quote	Trích dẫn nổi bật
 docx.toolbar.list-paragraph	Đoạn danh sách
+docx.toolbar.style-strong	Đậm
+docx.toolbar.style-emphasis	Nhấn mạnh
+docx.toolbar.style-subtle-emphasis	Nhấn mạnh Tinh tế
+docx.toolbar.style-intense-emphasis	Nhấn mạnh Mạnh
+docx.toolbar.style-subtle-reference	Tham chiếu Tinh tế
+docx.toolbar.style-intense-reference	Tham chiếu Mạnh
+docx.toolbar.style-book-title	Tên Sách
 docx.help-panels.caption	Chú thích
 docx.toolbar.no-spacing	Không khoảng cách
 docx.toolbar.toc-heading	Tiêu đề mục lục
@@ -2405,8 +2416,8 @@ docx.style-panel.theme-body-east-asian	+Nội dung Châu Á
 docx.style-panel.theme-heading-east-asian	+Đề mục Châu Á
 docx.odt-unkept.shapes	hình và hộp văn bản
 docx.odt-unkept.row-lines	các đường kẻ bên trong hàng của bảng (từ tài liệu Ichitaro)
-docx.odt-unkept.format-changes	các thay đổi được theo dõi về định dạng đoạn văn, bảng và trang
 docx.print.comment-balloon	Đã nhận xét [{mark}]:
+docx.print.format-balloon	Đã định dạng:
 docx.show-borders-and-shading	Viền và Tô bóng…
 docx.borders-shading.title	Viền và Tô bóng
 docx.borders-shading.setting	Thiết đặt

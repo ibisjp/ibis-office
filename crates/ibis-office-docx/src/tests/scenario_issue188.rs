@@ -109,7 +109,7 @@ pub(super) fn make_general(name: &str, body: &str, vertical: bool, face: &str, m
     }
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("issue188-{name}.docx")), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("issue188-{name}.docx")), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/issue188-{name}.docx")
 }
 

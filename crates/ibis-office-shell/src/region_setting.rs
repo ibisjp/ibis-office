@@ -176,7 +176,7 @@ mod os {
 /// (`C`, `POSIX`: the C library has no region to say). A macOS app started from the Finder or the Dock has no such variable at all: `apple_locale` (the system's own setting,
 /// `AppleLocale`) says it then, as a locale of the C library (`ja_JP` → `ja_JP.UTF-8`; a region of its own over the language, `en_US@rg=gbzzzz`, is `en_GB.UTF-8`).
 /// The second value is whether it came from `apple_locale` (and so has to be handed to `locale`, which cannot know it).
-#[cfg_attr(not(unix), allow(dead_code))]
+#[cfg_attr(any(not(unix), target_os = "ios", target_os = "android"), allow(dead_code))]
 fn locale_in_effect(var: impl Fn(&str) -> Option<String>, apple_locale: impl FnOnce() -> Option<String>) -> Option<(String, bool)> {
     let set = ["LC_ALL", "LC_NUMERIC", "LANG"].iter().filter_map(|k| var(k)).find(|v| !v.is_empty());
     if let Some(value) = set {
@@ -194,12 +194,40 @@ fn locale_in_effect(var: impl Fn(&str) -> Option<String>, apple_locale: impl FnO
 
 /// Whether the answer of `locale -k` is the locale's own: when the locale is not installed (`LANG=de_DE.UTF-8` on a machine that has not generated it) `locale` still succeeds, says
 /// "Cannot set LC_…" on its error output and prints the values of the C locale, which are not the region's.
-#[cfg_attr(not(unix), allow(dead_code))]
+#[cfg_attr(any(not(unix), target_os = "ios", target_os = "android"), allow(dead_code))]
 fn locale_answer_is_the_locales_own(success: bool, stderr: &str) -> bool {
     success && stderr.trim().is_empty()
 }
 
-#[cfg(all(unix, not(target_family = "wasm")))]
+/// iOS and Android (#454 T26): the app cannot start `locale`, and the host (`apps/ios/main.m`, `IbisActivity.java`) says what `NSLocale.currentLocale` (Android:
+/// `Locale.getDefault(Locale.Category.FORMAT)`) has instead: `LC_NUMERIC` (`de_DE.UTF-8`, the
+/// region apart from the language), and the decimal and grouping separators. The region of the table when it has the name, else one of the system's own separators
+/// (a region the table does not have, as pl-PL); none when the host said nothing.
+#[cfg_attr(not(any(target_os = "ios", target_os = "android")), allow(dead_code))]
+fn region_from_system_numbers(locale: Option<&str>, decimal: Option<&str>, grouping: Option<&str>) -> Option<Region> {
+    let locale = locale.filter(|l| !l.is_empty() && *l != "C" && *l != "POSIX" && !l.starts_with("C."))?;
+    let name = locale.split(['.', '@']).next()?.replace('_', "-");
+    if let Some(region) = Region::named(&name) {
+        return Some(region);
+    }
+    let decimal = decimal.and_then(|d| d.chars().next())?;
+    let thousands = grouping.and_then(|g| g.chars().next()).unwrap_or(if decimal == ',' { '.' } else { ',' });
+    // What the language uses where the system does not say: the list separator of a decimal comma (`;`), the day first, the currency of the C library.
+    let list = if decimal == ',' { ';' } else { ',' };
+    Some(Region::from_settings(&name, decimal, thousands, "3;0", list, DateOrder::Dmy, '.', ""))
+}
+
+#[cfg(any(target_os = "ios", target_os = "android"))]
+mod os {
+    use super::*;
+
+    pub fn read() -> Option<Region> {
+        let var = |k: &str| std::env::var(k).ok();
+        region_from_system_numbers(var("LC_NUMERIC").as_deref(), var("IBIS_LOCALE_DECIMAL").as_deref(), var("IBIS_LOCALE_GROUPING").as_deref())
+    }
+}
+
+#[cfg(all(unix, not(target_family = "wasm"), not(target_os = "ios"), not(target_os = "android")))]
 mod os {
     use super::*;
 
@@ -245,6 +273,23 @@ mod os {
 mod tests {
     use super::*;
 
+    /// T07 (#454): the separator of each region of the table, and of a region the table does not have (pl-PL: from the system's keywords).
+    #[test]
+    fn issue454_region_decimal_separators_matrix() {
+        for name in ["de-DE", "fr-FR", "es-ES", "pt-BR", "ru-RU", "sv-SE"] {
+            assert_eq!(Region::named(name).unwrap().decimal, ',', "{name}");
+            assert_eq!(region_for(name).decimal, ',', "{name}");
+        }
+        for name in ["ja-JP", "en-US", "en-GB", "de-CH", "zh-CN", "ko-KR", "en-IN", "th-TH"] {
+            assert_eq!(Region::named(name).unwrap().decimal, '.', "{name}");
+            assert_eq!(region_for(name).decimal, '.', "{name}");
+        }
+        assert!(Region::named("pl-PL").is_none(), "not measured: the system's own values are used");
+        let keywords = "decimal_point=\",\"\nthousands_sep=\"\u{a0}\"\ngrouping=3;3\nd_fmt=\"%d.%m.%Y\"\ncurrency_symbol=\"z\u{142}\"\n";
+        assert_eq!(region_from_locale_keywords("pl-PL", keywords).unwrap().decimal, ',');
+        assert_eq!(Region::from_settings("pl-PL", ',', '\u{a0}', "3;0", ';', DateOrder::Dmy, '.', "zl").decimal, ',');
+    }
+
     fn env<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
         move |k| pairs.iter().find(|(name, _)| *name == k).map(|(_, v)| v.to_string())
     }
@@ -272,6 +317,20 @@ mod tests {
         assert_eq!(locale_in_effect(env(&[]), apple("fr-FR")), Some(("fr_FR.UTF-8".into(), true)));
         assert_eq!(locale_in_effect(env(&[]), apple("en")), None, "no region in it");
         assert_eq!(locale_in_effect(env(&[]), || None), None);
+    }
+
+    /// #454 T26 on iOS: the region the host reads from `NSLocale.currentLocale`, apart from the language: the table's when it has the name, else the system's separators.
+    #[test]
+    fn issue454_t26_ios_the_region_of_the_system_not_of_the_language() {
+        let de = region_from_system_numbers(Some("de_DE.UTF-8"), Some(","), Some(".")).expect("de-DE");
+        assert_eq!((de.decimal, de.name.as_str()), (',', "de-DE"));
+        assert_eq!(region_from_system_numbers(Some("de_CH.UTF-8"), Some("."), Some("’")).expect("de-CH").decimal, '.', "the table's de-CH");
+        assert_eq!(region_from_system_numbers(Some("en_US.UTF-8"), Some("."), Some(",")).expect("en-US").decimal, '.');
+        let pl = region_from_system_numbers(Some("pl_PL.UTF-8"), Some(","), Some("\u{a0}")).expect("pl-PL from the system's separators");
+        assert_eq!((pl.decimal, pl.name.as_str()), (',', "pl-PL"));
+        assert_eq!(region_from_system_numbers(Some("pl_PL.UTF-8"), None, None).map(|r| r.decimal), None, "not in the table and no separators said");
+        assert!(region_from_system_numbers(None, Some(","), Some(".")).is_none(), "the host said nothing");
+        assert!(region_from_system_numbers(Some("C"), Some(","), None).is_none());
     }
 
     /// K0039 on Linux: `LANG=de_DE.UTF-8` where that locale is not installed. `locale -k` succeeds with warnings and the values of the C locale (found on Ubuntu 24.04): they

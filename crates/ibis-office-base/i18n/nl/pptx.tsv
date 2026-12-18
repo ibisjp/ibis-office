@@ -446,7 +446,6 @@ pptx.chart-actions	Grafiekgegevensinvoer
 pptx.chart.apply	Toepassen
 pptx.chart.cancel	Annuleren
 pptx.chart.data	Gegevens bewerken…
-pptx.chart.data-quick	Gegevens bewerken (snel)…
 pptx.insert-chart.column	Gegroepeerde kolom
 pptx.insert-chart.stacked-column	Gestapelde kolom
 pptx.insert-chart.percent-stacked-column	100% gestapelde kolom
@@ -1608,17 +1607,6 @@ pptx.notes-header-footer	Koptekst en voettekst van notities…
 pptx.notes-marks-panel.notes-header-footer	Koptekst en voettekst van notities
 pptx.edit-points	Punten bewerken
 pptx.picture.compress	Afbeeldingen comprimeren…
-pptx.compress.compression-options	Compressieopties
-pptx.compress.delete-cropped-areas-pictures	Bijgesneden gebieden van afbeeldingen verwijderen
-pptx.compress.apply-only-selected-pictures	Alleen op geselecteerde afbeeldingen toepassen
-pptx.compress.resolution	Resolutie
-pptx.compress.print-220-ppi	Afdrukken (220 ppi)
-pptx.compress.web-150-ppi	Web (150 ppi)
-pptx.compress.e-mail-96-ppi	E-mail (96 ppi)
-pptx.compress.compress-pictures	Afbeeldingen comprimeren
-pptx.compress.no-pictures-can-made-smaller	Geen afbeeldingen kunnen kleiner worden gemaakt
-pptx.compress.compressed-n-picture-s-before#one	{n} afbeelding gecomprimeerd ({before} KB naar {after} KB)
-pptx.compress.compressed-n-picture-s-before#other	{n} afbeeldingen gecomprimeerd ({before} KB naar {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Objecten
 transition.dir.by-word	Woorden
@@ -2705,6 +2693,7 @@ pptx.sidebar.text-fill	Tekstvulling
 shape.effects.panel-title	Vorm opmaken
 shape.effects.text	Tekst
 pptx.export-html	Webpagina (.html)
+pptx.export-handout-docx	Hand-out (.docx)
 pptx.html-label-chart	Grafiek
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Afbeelding
@@ -2727,3 +2716,5 @@ pptx.marp-theme	Marp-thema…
 pptx.marp-theme.title	Marp-thema
 pptx.marp-theme.theme	Thema
 pptx.marp-theme.custom	(Aangepaste kleuren)
+pptx.odp-unkept.transitions	sommige diaovergangen
+pptx.odp-unkept.comments	opmerkingen

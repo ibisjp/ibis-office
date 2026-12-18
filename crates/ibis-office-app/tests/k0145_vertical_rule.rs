@@ -69,3 +69,42 @@ fn r3_every_format_asks_the_vertical_component() {
     let own: Vec<String> = pptx.iter().filter(|(_, t)| t.contains("fn vertical_glyph(") || t.contains("fn upright(")).map(|(p, _)| p.display().to_string()).collect();
     assert!(own.is_empty(), "the presentation has its own vertical text: {own:?}");
 }
+
+/// K0237 T17: `vertical_text::font(` enables OpenType `vert`/`vrt2` and must only be called inside a per-character
+/// predicate branch (`vertical_glyph`, `stacked_orientation`, or `vertical_form`), never unconditionally for an entire
+/// cell or line (which lets `vrt2` turn half-width Latin letters and digits sideways).
+#[test]
+fn t17_vertical_font_is_scoped_by_predicate() {
+    let mut files = Vec::new();
+    sources(&root().join("crates"), &mut files);
+    let component = Path::new("ibis-office-render").join("src").join("vertical_text.rs");
+    let mut violations = Vec::new();
+    for (path, text) in &files {
+        if path.ends_with(&component) {
+            continue;
+        }
+        let lines: Vec<&str> = text.lines().collect();
+        for (idx, line) in lines.iter().enumerate() {
+            let trimmed = line.trim_start();
+            if trimmed.starts_with("//") {
+                continue;
+            }
+            if !line.contains("vertical_text::font(") {
+                continue;
+            }
+            // Look at the enclosing few lines (up to 12 lines above) for the character-level predicate.
+            let start = idx.saturating_sub(12);
+            let window = lines[start..=idx].join("\n");
+            let scoped = window.contains("vertical_glyph(")
+                || window.contains("StackedOrientation::VerticalGlyph")
+                || window.contains("cell.vertical_form");
+            if !scoped {
+                violations.push(format!("{}:{}: {}", path.display(), idx + 1, line.trim()));
+            }
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "vertical_text::font() must be scoped to per-character vertical-glyph predicates (K0237 T17): {violations:#?}"
+    );
+}

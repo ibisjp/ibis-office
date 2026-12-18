@@ -24,6 +24,7 @@ import { TableLoader, languageCode } from './language.js';
 import { loadChunkedWasm, readManifest, type ChunkedEnv, type Manifest } from './chunked-fetch.js';
 import { SubsetLoader, subsetsOf, type BlockStore } from './subset-fetch.js';
 import type { IbisOfficeEvent } from './ibisoffice-host.js';
+import { createVcRuntime, type VcDirectPostResult, type VcPublicKeyInfo } from './verifiable-credentials.js';
 
 /** A file chosen by the user or loaded at startup. */
 interface PickedFile {
@@ -66,7 +67,7 @@ interface EmbedOptions {
 declare global {
   interface Window {
     /** Called from Rust for ファイル → 開く. */
-    ibisOfficePickFile: () => Promise<PickedFile | null>;
+    ibisOfficePickFile: (accept?: string, filtersJson?: string) => Promise<PickedFile | null>;
     /** Called from Rust for the SQL query's files (several at once; the browser asks for a user action each time). */
     ibisOfficePickFiles: (accept: string) => Promise<PickedFile[]>;
     /** Called from Rust for the CMYK profile setting (ICC file picker, kept in IndexedDB). */
@@ -110,6 +111,14 @@ declare global {
     ibisOfficeHostEvent: (event: Record<string, unknown>, bytes?: Uint8Array) => void;
     /** Called from Rust (host mode, K0110): a function of the host that answers in events (`aiStreamChat`; `params.request`). `onEvent` is given the events (a `done` or an `error` is the last). Returns what stops it. */
     ibisOfficeHostStream: (method: string, params: Record<string, unknown>, onEvent: (event: Record<string, unknown>) => void) => () => void;
+    /** Called from Rust (K0072 D4-B): browser WebCrypto non-extractable key store & direct `fetch` for Verifiable Credentials. */
+    ibisOfficePickVcKeyFile: () => Promise<PickedFile | null>;
+    ibisOfficeVcKeyCreate: (role: string) => Promise<VcPublicKeyInfo>;
+    ibisOfficeVcKeyImport: (role: string, jwkJson: string) => Promise<VcPublicKeyInfo>;
+    ibisOfficeVcKeyInfo: (role: string) => Promise<VcPublicKeyInfo | null>;
+    ibisOfficeVcKeyDelete: (role: string) => Promise<void>;
+    ibisOfficeVcSign: (role: string, message: Uint8Array) => Promise<Uint8Array>;
+    ibisOfficeVcDirectPost: (uri: string, body: string, timeoutMs: number) => Promise<VcDirectPostResult>;
   }
 }
 
@@ -300,12 +309,64 @@ function showPdf(tab: Window | null, bytes: Uint8Array): void {
   setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
 }
 
-/** Show the browser's file picker. Resolves to `null` when cancelled. */
-function pickFile(accept?: string): Promise<PickedFile | null> {
+interface OpenFilterSpec {
+  description: string;
+  extensions: string[];
+}
+
+interface FilePickerAcceptType {
+  description?: string;
+  accept: Record<string, string[]>;
+}
+
+interface ShowOpenFilePickerOptions {
+  multiple?: boolean;
+  excludeAcceptAllOption?: boolean;
+  types?: FilePickerAcceptType[];
+}
+
+interface FileSystemFileHandleLike {
+  getFile(): Promise<File>;
+}
+
+/** Parse the JSON filter list produced by Rust `open_filters::web_open_filters_json()` into File System Access API `types`. */
+function parseOpenFilterTypes(filtersJson?: string): FilePickerAcceptType[] | null {
+  if (!filtersJson) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(filtersJson) as unknown;
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return null;
+    }
+    const types: FilePickerAcceptType[] = [];
+    for (const item of parsed as OpenFilterSpec[]) {
+      if (!item || typeof item.description !== 'string' || !Array.isArray(item.extensions)) {
+        continue;
+      }
+      const exts = item.extensions.filter((e): e is string => typeof e === 'string' && e.startsWith('.'));
+      if (exts.length === 0) {
+        continue;
+      }
+      types.push({
+        description: item.description,
+        accept: { 'application/octet-stream': exts },
+      });
+    }
+    return types.length > 0 ? types : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Fallback file picker using `<input type="file">` (Firefox, Safari, or when `showOpenFilePicker` is unavailable). */
+function pickFileWithInput(accept?: string): Promise<PickedFile | null> {
   return new Promise((resolve, reject) => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = accept ?? '.jtd,.jtt,.jttc,.pptx,.xlsx,.docx,.ppt,.xls,.doc,.md,.markdown,.xdw,.xbd,.pdf,.ofd,.xps,.oxps,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    if (accept) {
+      input.accept = accept;
+    }
     input.addEventListener('change', () => {
       const file = input.files?.[0];
       if (!file) {
@@ -317,6 +378,41 @@ function pickFile(accept?: string): Promise<PickedFile | null> {
     input.addEventListener('cancel', () => resolve(null));
     input.click();
   });
+}
+
+/**
+ * Show the browser's file picker (`accept` and `filtersJson` supplied from Rust `document_types`, K0189 D3-A).
+ * On Chromium (`showOpenFilePicker`), exposes per-group filters plus the browser's "All files" option (`excludeAcceptAllOption: false`).
+ * On Firefox/Safari (or if `showOpenFilePicker` throws a non-abort error), falls back to `<input type="file" accept="...">`.
+ * Resolves to `null` when cancelled.
+ */
+async function pickFile(accept?: string, filtersJson?: string): Promise<PickedFile | null> {
+  const pickerFn = (window as unknown as {
+    showOpenFilePicker?: (options?: ShowOpenFilePickerOptions) => Promise<FileSystemFileHandleLike[]>;
+  }).showOpenFilePicker;
+  const types = parseOpenFilterTypes(filtersJson);
+  if (typeof pickerFn === 'function' && types) {
+    try {
+      const handles = await pickerFn({
+        multiple: false,
+        excludeAcceptAllOption: false,
+        types,
+      });
+      const handle = handles?.[0];
+      if (!handle) {
+        return null;
+      }
+      const file = await handle.getFile();
+      const buffer = await file.arrayBuffer();
+      return { name: file.name, bytes: new Uint8Array(buffer) };
+    } catch (err) {
+      if (err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError') {
+        return null;
+      }
+      // Fall back to <input type="file"> if showOpenFilePicker is blocked (e.g. cross-origin iframe or insecure context).
+    }
+  }
+  return pickFileWithInput(accept);
 }
 
 /** Show the browser's file picker for several files at once. Resolves to the files chosen (none when cancelled). */
@@ -806,7 +902,16 @@ if (typeof testAi === 'function') {
   };
 }
 
-window.ibisOfficePickFile = () => pickFile();
+// The same build (K0214 Q21 / Q39 / D30): inspect/drive in-page document tabs without altering production `?host`/`?new=` behavior.
+const testTabs = (wasmApi as unknown as { test_tabs?: (op: string, arg: string) => string }).test_tabs;
+if (typeof testTabs === 'function') {
+  (window as unknown as { ibisOfficeTestTabs: (op?: string, arg?: string) => unknown }).ibisOfficeTestTabs = (op = 'state', arg = '') => {
+    const text = testTabs(op, arg);
+    return text ? JSON.parse(text) : null;
+  };
+}
+
+window.ibisOfficePickFile = (accept?: string, filtersJson?: string) => pickFile(accept, filtersJson);
 window.ibisOfficePickFiles = pickFiles;
 window.ibisOfficePickIcc = pickIcc;
 window.ibisOfficeIccSave = iccSave;
@@ -909,6 +1014,14 @@ window.ibisOfficeHostEvent = (event, bytes) => {
   }
   hostSession.event(event as unknown as IbisOfficeEvent);
 };
+const vcRuntime = createVcRuntime();
+window.ibisOfficePickVcKeyFile = () => pickFile('.jwk,.json,application/json');
+window.ibisOfficeVcKeyCreate = (role) => vcRuntime.createKey(role);
+window.ibisOfficeVcKeyImport = (role, jwkJson) => vcRuntime.importKey(role, jwkJson);
+window.ibisOfficeVcKeyInfo = (role) => vcRuntime.getKeyInfo(role);
+window.ibisOfficeVcKeyDelete = (role) => vcRuntime.deleteKey(role);
+window.ibisOfficeVcSign = (role, message) => vcRuntime.signEs256(role, message);
+window.ibisOfficeVcDirectPost = (uri, body, timeoutMs) => vcRuntime.directPost(uri, body, timeoutMs);
 
 /** The host's options as the editor's startup options (the existing `?close=1`, `?download=1` ... and the new `ui` of the options). */
 function hostEmbedOptions(session: HostSession): ReturnType<typeof embedOptions> {

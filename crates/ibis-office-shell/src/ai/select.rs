@@ -264,12 +264,13 @@ pub fn marked<E: ParentElement + Styled>(holder: E, mark: String) -> E {
 }
 
 impl BaseEditor {
-    /// ⌘C / the copy button: the selected words go to the clipboard (the selection stays). Returns whether there were words.
-    pub(crate) fn ai_copy_selection(&mut self, cx: &mut Context<Self>) -> bool {
+    /// ⌘C / the copy button: the selected words go to the clipboard (the selection stays) and shows the shared copied toast (`K0264`). Returns whether there were words.
+    pub fn ai_copy_selection(&mut self, cx: &mut Context<Self>) -> bool {
         let words = self.ai_chat.select.borrow().selected_text();
         match words {
             Some(words) => {
                 cx.write_to_clipboard(ClipboardItem::new_string(words));
+                self.show_toast(text("shell.toast.copied"), cx);
                 true
             }
             None => false,
@@ -299,20 +300,15 @@ pub fn layer(shared: &Shared, editor: Entity<BaseEditor>, foreground: Hsla, back
             let side = px(BUTTON_SIDE);
             let left = (at.x + px(2.)).min(bounds.right() - side).max(bounds.left());
             let top = (at.y + line).min(bounds.bottom() - side).max(bounds.top());
-            let mut button = div()
-                .id(BUTTON_ID)
-                .size(side)
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(6.))
-                .bg(background)
-                .border_1()
+            let mut button = crate::chrome::floating_icon_button(BUTTON_ID, "content_copy")
+                .fixed_size(BUTTON_SIDE)
+                .icon_size(ICON_SIZE)
+                .rounded_px(6.)
+                .icon_color(foreground)
+                .bg_color(background)
                 .border_color(border)
                 .shadow_sm()
-                .cursor_pointer()
-                .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tooltip.clone()).build(window, cx))
-                .child(crate::chrome::icon("content_copy", ICON_SIZE, foreground))
+                .tooltip(tooltip.clone())
                 .on_click(move |_, _, cx| {
                     editor.update(cx, |this, cx| {
                         this.ai_copy_selection(cx);

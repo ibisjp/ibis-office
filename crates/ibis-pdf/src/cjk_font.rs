@@ -32,7 +32,7 @@ pub struct CjkFontQuery {
     pub italic: bool,
     /// The font's name in the PDF (`BaseFont`).
     pub name: String,
-    /// Written top to bottom (the Type0 font's CMap is vertical, `-V` or `WMode` 1; 9.7.5.3): the stand-in font's vertical glyphs (`vert`) are used.
+    /// Written top to bottom (the Type0 font's CMap is vertical: `V`, `-V`, or `WMode` 1; 9.7.5.2–3): the stand-in font's vertical glyphs (`vert`) are used.
     pub vertical: bool,
 }
 
@@ -153,10 +153,11 @@ fn scan(raw: &Arc<Vec<u8>>, ids: &[u32]) -> Vec<(CjkFontQuery, Descendant)> {
         if dict.get::<Name<'_>>("Subtype").is_some_and(|s| s.as_str() == "Type0") {
             let Some(base) = dict.get::<Name<'_>>("BaseFont") else { continue };
             let Some(descendant) = dict.get::<Array<'_>>("DescendantFonts").and_then(|a| a.iter::<Dict<'_>>().next()) else { continue };
-            // A predefined CMap's name ends in -V when it is vertical (9.7.5.2 Table 118, Identity-V too); an embedded one says WMode 1 (9.7.5.3).
+            // A predefined CMap's name is `V` or ends in `-V` when it is vertical (ISO 32000-1 9.7.5.2 Table 118, Identity-V too);
+            // an embedded CMap stream declares WMode 1 in its dictionary or inside the CMap stream body (9.7.5.3 Table 120).
             let vertical = match dict.get::<Name<'_>>("Encoding") {
-                Some(name) => name.as_str().ends_with("-V"),
-                None => dict.get::<Stream<'_>>("Encoding").is_some_and(|s| s.dict().get::<i32>("WMode") == Some(1)),
+                Some(name) => is_vertical_cmap_name(name.as_str()),
+                None => dict.get::<Stream<'_>>("Encoding").is_some_and(|s| is_vertical_cmap_stream(&s)),
             };
             if let Some((mut query, mut d)) = descendant_entry(&descendant) {
                 query.name = base.as_str().to_string();
@@ -194,4 +195,23 @@ fn descendant_entry(dict: &hayro_interpret::hayro_syntax::object::Dict<'_>) -> O
     let bold = flags & FLAG_FORCE_BOLD != 0 || weight >= 700 || name.contains("Bold");
     let italic = flags & FLAG_ITALIC != 0 || italic_angle != 0.0;
     Some((CjkFontQuery { collection, serif, bold, italic, name, vertical: false }, Descendant { flags, weight, italic_angle, type0: false, vertical: false }))
+}
+
+/// Whether a predefined CMap name is vertical (`V`, `*-V`, `Identity-V`; ISO 32000-1 Table 118).
+fn is_vertical_cmap_name(name: &str) -> bool {
+    name == "V" || name.ends_with("-V")
+}
+
+/// Whether an embedded CMap stream is vertical: dictionary `/WMode` when present, else the stream body's `/WMode` (ISO 32000-1 Table 120;
+/// an unreadable stream falls back to the PDF default WMode 0 = horizontal, matching `hayro-font`'s own fallback).
+fn is_vertical_cmap_stream(stream: &hayro_interpret::hayro_syntax::object::Stream<'_>) -> bool {
+    use hayro_interpret::hayro_cmap::{CMap, WritingMode, load_embedded};
+    match stream.dict().get::<i32>("WMode") {
+        Some(w) => w == 1,
+        None => stream
+            .decoded()
+            .ok()
+            .and_then(|bytes| CMap::parse(&bytes, load_embedded))
+            .is_some_and(|cmap| cmap.metadata().writing_mode == Some(WritingMode::Vertical)),
+    }
 }

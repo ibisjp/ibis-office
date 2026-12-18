@@ -312,7 +312,7 @@ mod ui {
         open_table(&mut s);
         s.screenshot("linux-associations-table");
         let keys = buttons::all();
-        let cells: Vec<&String> = keys.iter().filter(|k| k.starts_with("settings-assoc-") && !k.contains("-all-")).collect();
+        let cells: Vec<&String> = keys.iter().filter(|k| k.starts_with("settings-assoc-") && !k.starts_with("settings-assoc-table-") && !k.contains("-all-")).collect();
         let formats = crate::shell::settings_associations::FORMATS.len();
         assert_eq!(cells.len(), formats * 2, "two cells for each of the {formats} formats: {keys:?}");
         assert!(cells.iter().all(|k| k.ends_with("-open") || k.ends_with("-thumbnail")), "no preview column: {cells:?}");

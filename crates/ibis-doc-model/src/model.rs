@@ -127,6 +127,17 @@ pub struct LayoutPlaceholder {
     pub prompt: Option<String>,
 }
 
+/// The prompt of an empty placeholder ([`Layout::prompt_for`]): the file's own words, or which of the usual ones. The usual ones' words are
+/// the screen's (they are in the UI's language, #453): the model has no words of the UI.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PlaceholderPrompt<'a> {
+    /// The layout's own prompt (`p:ph/@hasCustomPrompt`): the document's text, the same in every UI language.
+    Own(&'a str),
+    Title,
+    Subtitle,
+    Text,
+}
+
 /// A placeholder shape of a slide: which it is, and whether it has its own
 /// place (else it takes its layout's, and a new layout moves it).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -166,14 +177,14 @@ impl Layout {
     /// usual one for its type; nothing for those PowerPoint shows no text
     /// in (dates, footers, slide numbers; pictures, charts, tables… show
     /// icons).
-    pub fn prompt_for(&self, ph: &PlaceholderRef) -> Option<&str> {
+    pub fn prompt_for(&self, ph: &PlaceholderRef) -> Option<PlaceholderPrompt<'_>> {
         if let Some(p) = Self::matching(&self.placeholders, ph, true).and_then(|l| l.prompt.as_deref()) {
-            return Some(p);
+            return Some(PlaceholderPrompt::Own(p));
         }
         match ph.kind.as_deref() {
-            Some("ctrTitle") | Some("title") => Some("クリックしてタイトルを入力"),
-            Some("subTitle") => Some("クリックしてサブタイトルを入力"),
-            None | Some("obj") | Some("body") => Some("クリックしてテキストを入力"),
+            Some("ctrTitle") | Some("title") => Some(PlaceholderPrompt::Title),
+            Some("subTitle") => Some(PlaceholderPrompt::Subtitle),
+            None | Some("obj") | Some("body") => Some(PlaceholderPrompt::Text),
             _ => None,
         }
     }
@@ -1220,7 +1231,7 @@ impl WrapPolygon {
     /// band `[y0, y1]`, given the object's top-left `(sx, sy)` and size `(sw, sh)`.
     pub fn x_span_for_y_band(&self, sx: f32, sy: f32, sw: f32, sh: f32, y0: f32, y1: f32) -> Option<(f32, f32)> {
         let pts = self.all_points();
-        if pts.len() < 2 || sw <= 0.0 || sh <= 0.0 {
+        if pts.len() < 3 || sw <= 0.0 || sh <= 0.0 {
             return None;
         }
         let coords: Vec<(f32, f32)> = pts
@@ -1571,6 +1582,8 @@ pub struct Slide {
     /// from the printed top-left cell to the printed bottom-right one, not at the size it is on the screen (a box of 6 rows of 15 pt
     /// prints 82.8 pt tall where the rows print 13.8 pt); a `oneCellAnchor` or `absoluteAnchor` shape keeps its own size.
     pub shape_two_cell: std::collections::HashSet<ShapeId>,
+    /// Non-destructive worksheet cell anchors (`xdr:twoCellAnchor`/`oneCellAnchor`/`absoluteAnchor`) kept alongside shapes (#439 D1).
+    pub shape_anchors: std::collections::HashMap<ShapeId, crate::sheet_anchor::SheetAnchor>,
     /// Formulas linked to shapes (セルの値を表示する数式連動: `xdr:f`).
     pub shape_formulas: std::collections::HashMap<ShapeId, String>,
     /// Shapes that return to the zoom source slide after viewing (ズーム後に元へ戻る: `p16:zoom/@returnToZoom="1"`).
@@ -1665,7 +1678,7 @@ impl Transition {
 
 impl Slide {
     pub fn new(id: SlideId) -> Self {
-        Self { id, shapes: Vec::new(), groups: Vec::new(), background: Fill::Solid(Color::WHITE), backdrop: Vec::new(), size: None, name: None, layout: None, attached: Default::default(), placeholders: Default::default(), hidden: false, notes: String::new(), notes_shapes: Vec::new(), transition: None, transition_sound: None, animations: Vec::new(), comments: Vec::new(), shape_names: Default::default(), hidden_shapes: Default::default(), hide_backdrop: false, guides: Vec::new(), shape_links: Default::default(), group_links: Default::default(), shape_link_tooltips: Default::default(), aspect_locked: Default::default(), shape_alt_texts: Default::default(), decorative_shapes: Default::default(), shape_placements: Default::default(), shape_prints: Default::default(), shape_two_cell: Default::default(), shape_formulas: Default::default(), shape_return_to_zoom: Default::default(), shape_zoom_show_bg: Default::default(), shape_zoom_durations: Default::default(), zoom_objects: Default::default(), shape_glues: Default::default(), ibis_wrap: Default::default(), ibis_wrap_ignore: Default::default(), text_chains: Vec::new() }
+        Self { id, shapes: Vec::new(), groups: Vec::new(), background: Fill::Solid(Color::WHITE), backdrop: Vec::new(), size: None, name: None, layout: None, attached: Default::default(), placeholders: Default::default(), hidden: false, notes: String::new(), notes_shapes: Vec::new(), transition: None, transition_sound: None, animations: Vec::new(), comments: Vec::new(), shape_names: Default::default(), hidden_shapes: Default::default(), hide_backdrop: false, guides: Vec::new(), shape_links: Default::default(), group_links: Default::default(), shape_link_tooltips: Default::default(), aspect_locked: Default::default(), shape_alt_texts: Default::default(), decorative_shapes: Default::default(), shape_placements: Default::default(), shape_prints: Default::default(), shape_two_cell: Default::default(), shape_anchors: Default::default(), shape_formulas: Default::default(), shape_return_to_zoom: Default::default(), shape_zoom_show_bg: Default::default(), shape_zoom_durations: Default::default(), zoom_objects: Default::default(), shape_glues: Default::default(), ibis_wrap: Default::default(), ibis_wrap_ignore: Default::default(), text_chains: Vec::new() }
     }
 
     /// A new empty slide following `layout`, as PowerPoint's "New Slide"
@@ -1677,12 +1690,7 @@ impl Slide {
     /// Remove deleted leaves and groups made empty by that deletion.
     /// Original empty groups are retained; this does not change child order.
     pub fn live_groups(&self,groups:&[ShapeGroup])->Vec<ShapeGroup> {
-        // limit-ok: walks a document tree whose nest is kept within MAX_TABLE_NESTING / MAX_PARSE_DEPTH by every reader of a file and by the commands that make one (`container_table_depth`, `valid_groups`)
-        fn keep(slide:&Slide,g:&ShapeGroup)->Option<ShapeGroup> {
-            let mut out=g.clone();out.children=g.children.iter().filter_map(|c|match c {GroupMember::Shape(id)=>slide.shape(*id).map(|_|c.clone()),GroupMember::Group(inner)=>keep(slide,inner).map(|g|GroupMember::Group(Box::new(g)))}).collect();
-            if !g.children.is_empty()&&out.children.is_empty()&&!g.has_unmodelled_children {None} else {Some(out)}
-        }
-        groups.iter().filter_map(|g|keep(self,g)).collect()
+        crate::shape_group::live_groups(groups, &|id| self.shape(id).is_some())
     }
 
     /// A hierarchy names each live leaf once; empty original groups may exist.
@@ -1706,9 +1714,25 @@ impl Slide {
         if self.hide_backdrop { &[] } else { &self.backdrop }
     }
 
-    /// The shapes drawn: all but those hidden ([`Slide::hidden_shapes`]).
+    /// Whether `shape` on a worksheet slide is collapsed to zero effective width or height by hidden
+    /// rows/columns/outline/filter (#439 D3).
+    pub fn is_shape_collapsed(&self, shape: &Shape) -> bool {
+        crate::sheet_anchor::is_shape_collapsed(self, shape)
+    }
+
+    /// The shapes drawn: all but those hidden ([`Slide::hidden_shapes`]) or collapsed on a worksheet ([`Slide::is_shape_collapsed`]).
     pub fn shown_shapes(&self) -> impl Iterator<Item = &Shape> {
-        self.shapes.iter().filter(|s| !self.hidden_shapes.contains(&s.id))
+        self.shapes.iter().filter(|s| !self.hidden_shapes.contains(&s.id) && !self.is_shape_collapsed(s))
+    }
+
+    /// Capture missing worksheet cell anchors before a row/column edit (#439 D1).
+    pub fn ensure_sheet_anchors(&mut self) {
+        crate::sheet_anchor::ensure_sheet_anchors(self);
+    }
+
+    /// Resolve every anchored worksheet shape's frame from its preserved [`Slide::shape_anchors`] (#439 D1).
+    pub fn sync_anchored_shapes(&mut self) {
+        crate::sheet_anchor::sync_anchored_shapes(self);
     }
 
     pub fn shape_index(&self, id: ShapeId) -> Option<usize> {
@@ -1798,6 +1822,33 @@ impl std::fmt::Debug for PdfProtection {
     }
 }
 
+/// Summary of items approximated or skipped while importing a foreign document format (e.g. WordPerfect #377 R2/R7/R8).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ImportNotice {
+    /// Characters replaced with U+FFFD because no Unicode mapping was found (R2).
+    pub unmapped_chars: usize,
+    /// Embedded images that could not be imported (unsupported/corrupt/oversized; R7).
+    pub skipped_images: usize,
+    /// Non-image features outside the import scope, as `(feature_key, count)` (R8).
+    pub skipped_features: Vec<(&'static str, usize)>,
+}
+
+impl ImportNotice {
+    /// Whether nothing was skipped or replaced.
+    pub fn is_empty(&self) -> bool {
+        self.unmapped_chars == 0 && self.skipped_images == 0 && self.skipped_features.is_empty()
+    }
+
+    /// Record one skipped non-image feature by its stable key (`"header"`, `"footer"`, `"footnote"`, etc.).
+    pub fn record_feature(&mut self, key: &'static str) {
+        if let Some((_, count)) = self.skipped_features.iter_mut().find(|(k, _)| *k == key) {
+            *count = count.saturating_add(1);
+        } else {
+            self.skipped_features.push((key, 1));
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Presentation {
     pub slide_size: EmuSize,
@@ -1873,6 +1924,11 @@ pub struct Presentation {
     /// The file was read from an old binary format (.xls, .ppt, .pps, .pot, .doc, .dot): set by the reader, not written. The
     /// window shows the compatibility bar (and asks for a new .xlsx / .pptx on saving) while it is true.
     pub opened_from_legacy: bool,
+    /// Non-fatal import notice populated by foreign document importers (not saved to OOXML; #377 R2/R7/R8).
+    pub import_notice: ImportNotice,
+    /// External HTTP(S) resources detected when opening an `.eml` email file (K0260 R9–R12).
+    /// Never fetched automatically on open; populated for InfoBar "Load Resources" and ignored by model equality.
+    pub external_resources: Vec<ExternalResourceRef>,
     /// The CMYK mode of the file (ibisOffice's own; `cmyk`): on or off, the profile's name and the colours given as CMYK.
     pub cmyk: crate::cmyk::CmykMode,
     /// ibisOffice's own features PowerPoint does not have (text wrap round pictures and videos, linked text boxes) are on for
@@ -1897,6 +1953,27 @@ pub struct Presentation {
     /// writes the slides that were not changed as they were. Not a part of a .pptx.
     pub marp: Option<std::sync::Arc<crate::marp::MarpOrigin>>,
     next_id: u64,
+}
+
+/// External HTTP(S) resource reference detected in an `.eml` email or Markdown file (K0260 R9–R12 / K0188 R5-6).
+/// Policy is explicit per entry: `.eml` uses `auto_load = false` (zero network requests until user InfoBar click),
+/// while Markdown `<img>` uses `auto_load = true` (automatic safe fetch via the shared `eml_fetch` pipeline).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ExternalResourceRef {
+    /// Canonical `http://` or `https://` URL (protocol-relative `//...` normalized to `https://...`).
+    pub url: String,
+    /// Placeholder picture `MediaId` in [`Presentation::media`] for inline `<img>` elements (replaced in place on load).
+    pub placeholder_media: Option<MediaId>,
+    /// Optional `alt` text from the HTML tag.
+    pub alt: String,
+    /// Whether this resource has been loaded (or attempted for auto-load).
+    pub loaded: bool,
+    /// Whether this resource is eligible for automatic fetch on open (`true` for Markdown `<img>`, `false` for `.eml`).
+    pub auto_load: bool,
+    /// Explicit HTML `width` attribute in EMU (preserved instead of overwritten when the fetched image replaces the placeholder).
+    pub explicit_width: Option<Emu>,
+    /// Explicit HTML `height` attribute in EMU (preserved instead of overwritten when the fetched image replaces the placeholder).
+    pub explicit_height: Option<Emu>,
 }
 
 /// How the notes pane stands when a presentation is opened, as PowerPoint's normal view keeps it (`p:normalViewPr` of
@@ -1960,6 +2037,15 @@ impl NotesPaneOpening {
 }
 
 impl Presentation {
+    /// Effective theme fonts for this document/workbook/presentation (`workbook.theme_fonts`
+    /// when present on a workbook, otherwise `self.theme_fonts`).
+    pub fn effective_theme_fonts(&self) -> Option<&crate::text::ThemeFonts> {
+        self.workbook
+            .as_ref()
+            .and_then(|w| w.theme_fonts.as_ref())
+            .or(self.theme_fonts.as_ref())
+    }
+
     /// Whether `other` has the same content as `self` in everything a presentation file holds (the layouts and masters, whose
     /// renaming and copying the saving looks at itself, and a document's or a workbook's own models aside).
     ///
@@ -2010,6 +2096,8 @@ impl Presentation {
             notes_frames: _,
             next_id: _,
             opened_from_legacy: _,
+            import_notice: _,
+            external_resources: _,
             // Not written: how the notes pane stood when the file was opened (the saving leaves `viewProps.xml`'s `normalViewPr` as it is).
             notes_pane: _,
             slide_list: _,
@@ -2479,7 +2567,7 @@ impl Presentation {
     /// A presentation with no slides yet, for a reader to fill. It must end up
     /// with at least one slide.
     pub fn empty(slide_size: EmuSize) -> Self {
-        Self { slide_size, slides: Vec::new(), sections: Vec::new(), media: Vec::new(), fonts: Vec::new(), font_substitutions: std::collections::BTreeMap::new(), typeface_traits: std::collections::BTreeMap::new(), flow: None, workbook: None, notes_size: EmuSize::new(6_858_000, 9_144_000), notes_marks: NotesMarks::default(), notes_frames: Vec::new(), masters: Vec::new(), layouts: Vec::new(), theme_fonts: None, theme_colors: Vec::new(), theme_effects: None, first_slide_number: 1, header_footer: HeaderFooterMarks::default(), layout_scale: LayoutScale::default(), guides: Vec::new(), view_grid: ViewGrid::default(), notes_pane: NotesPaneOpening::default(), view_zoom: None, view_fit: false, pdf_bytes: None, pdf_protection: None, diagram: None, notes_pane_save: None, slide_list: SlideListView::default(), slide_list_save: None, show_properties: ShowProperties::default(), custom_shows: Vec::new(), mark_as_final: false, read_only_recommended: false, opened_from_legacy: false, ibis_extensions: false, cmyk: Default::default(), modify_verifier: None, properties: crate::flow::DocProperties::default(), object_defaults: ObjectDefaults::default(), photo_album: None, marp: None, next_id: 1 }
+        Self { slide_size, slides: Vec::new(), sections: Vec::new(), media: Vec::new(), fonts: Vec::new(), font_substitutions: std::collections::BTreeMap::new(), typeface_traits: std::collections::BTreeMap::new(), flow: None, workbook: None, notes_size: EmuSize::new(6_858_000, 9_144_000), notes_marks: NotesMarks::default(), notes_frames: Vec::new(), masters: Vec::new(), layouts: Vec::new(), theme_fonts: None, theme_colors: Vec::new(), theme_effects: None, first_slide_number: 1, header_footer: HeaderFooterMarks::default(), layout_scale: LayoutScale::default(), guides: Vec::new(), view_grid: ViewGrid::default(), notes_pane: NotesPaneOpening::default(), view_zoom: None, view_fit: false, pdf_bytes: None, pdf_protection: None, diagram: None, notes_pane_save: None, slide_list: SlideListView::default(), slide_list_save: None, show_properties: ShowProperties::default(), custom_shows: Vec::new(), mark_as_final: false, read_only_recommended: false, opened_from_legacy: false, import_notice: ImportNotice::default(), external_resources: Vec::new(), ibis_extensions: false, cmyk: Default::default(), modify_verifier: None, properties: crate::flow::DocProperties::default(), object_defaults: ObjectDefaults::default(), photo_album: None, marp: None, next_id: 1 }
     }
 
     /// Look up a custom show by its numeric identifier.

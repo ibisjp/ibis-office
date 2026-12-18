@@ -184,6 +184,38 @@ impl Table {
 }
 
 impl Table {
+    /// Each edge two cells share made one line on both cells, as PowerPoint draws it and as the PPTX reader reads it (ODP-41: the upper cell's
+    /// `a:lnB` and the left cell's `a:lnR` are drawn there, not the lower cell's `a:lnT` nor the right cell's `a:lnL`). With `old`, the table
+    /// before an edit, of the same rows and columns: where one side of an edge changed from `old` and the other did not, the changed one is the
+    /// line (a cell's new left is also its left neighbour's right), and an edge neither side of which changed is left as it was. Otherwise (no
+    /// `old`, or both sides changed) the upper or left cell's side is the line. So the model holds what is drawn and what reads back after saving
+    /// (pptx_edit's `table_cell_text`: a cell's new red left and right were drawn and read back, its neighbours' old sides were kept in the model).
+    pub fn share_edges(&mut self, old: Option<&Table>) {
+        let same_shape = |o: &Table| o.rows.len() == self.rows.len() && o.rows.iter().zip(&self.rows).all(|(a, b)| a.cells.len() == b.cells.len());
+        let old = old.filter(|o| same_shape(o));
+        // Sides: 0 left, 1 right, 2 top, 3 bottom.
+        let side = |b: &CellBorders, i: usize| [&b.left, &b.right, &b.top, &b.bottom][i].clone();
+        let changed = |r: usize, c: usize, i: usize, now: &Table| old.is_none_or(|o| side(&o.rows[r].cells[c].borders, i) != side(&now.rows[r].cells[c].borders, i));
+        for r in 0..self.rows.len() {
+            for c in 0..self.rows[r].cells.len() {
+                // The upper cell's bottom and this one's top; the left cell's right and this one's left.
+                let pairs = [(r.checked_sub(1).filter(|&u| c < self.rows[u].cells.len()).map(|u| (u, c)), 3usize, 2usize), (c.checked_sub(1).map(|l| (r, l)), 1, 0)];
+                for (other, other_side, my_side) in pairs {
+                    let Some((orow, ocol)) = other else { continue };
+                    let (mine, theirs) = (changed(r, c, my_side, self), changed(orow, ocol, other_side, self));
+                    let line = match (old.is_some(), mine, theirs) {
+                        (true, false, false) => continue,
+                        (true, true, false) => side(&self.rows[r].cells[c].borders, my_side),
+                        _ => side(&self.rows[orow].cells[ocol].borders, other_side),
+                    };
+                    let set = |b: &mut CellBorders, i: usize, line: Option<Stroke>| *[&mut b.left, &mut b.right, &mut b.top, &mut b.bottom][i] = line;
+                    set(&mut self.rows[orow].cells[ocol].borders, other_side, line.clone());
+                    set(&mut self.rows[r].cells[c].borders, my_side, line);
+                }
+            }
+        }
+    }
+
     /// A new table of `rows` × `columns` filling `width` × `height`, as
     /// PowerPoint's 表の挿入 makes one in its default style (中間スタイル 2 -
     /// アクセント 1): a dark header row with white bold text, light banded

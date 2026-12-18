@@ -256,6 +256,10 @@ docx.section	Sectie
 docx.print-layout	Afdrukweergave
 docx.view.read-mode	Leesmodus
 docx.view.web-layout	Weblayout
+docx.view.web-layout-width	Breedte weblayout
+docx.view.web-layout-width-standard	Standaard (A4)
+docx.view.web-layout-width-wide	Breed
+docx.view.web-layout-width-window	Vensterbreedte
 docx.view.outline	Overzicht
 docx.view.draft	Concept
 docx.view.focus	Focus
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Grijs 50%
 docx.toolbar.quote	Citaat
 docx.toolbar.intense-quote	Intens citaat
 docx.toolbar.list-paragraph	Lijstalinea
+docx.toolbar.style-strong	Zwaar
+docx.toolbar.style-emphasis	Nadruk
+docx.toolbar.style-subtle-emphasis	Subtiele nadruk
+docx.toolbar.style-intense-emphasis	Intensieve nadruk
+docx.toolbar.style-subtle-reference	Subtiele verwijzing
+docx.toolbar.style-intense-reference	Intensieve verwijzing
+docx.toolbar.style-book-title	Titel van boek
 docx.help-panels.caption	Bijschrift
 docx.toolbar.no-spacing	Geen afstand
 docx.toolbar.toc-heading	Kop inhoudsopgave
@@ -2428,8 +2439,8 @@ docx.style-panel.theme-body-east-asian	+Hoofdtekst Aziatisch
 docx.style-panel.theme-heading-east-asian	+Koppen Aziatisch
 docx.odt-unkept.shapes	vormen en tekstvakken
 docx.odt-unkept.row-lines	lijnen binnen tabelrijen (uit Ichitaro-documenten)
-docx.odt-unkept.format-changes	bijgehouden wijzigingen in de opmaak van alinea's, tabellen en pagina's
 docx.print.comment-balloon	Opmerking [{mark}]:
+docx.print.format-balloon	Opgemaakt:
 docx.show-borders-and-shading	Randen en arcering…
 docx.borders-shading.title	Randen en arcering
 docx.borders-shading.setting	Instelling

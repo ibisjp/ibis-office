@@ -256,6 +256,10 @@ docx.section	Sezione
 docx.print-layout	Layout di stampa
 docx.view.read-mode	Modalità lettura
 docx.view.web-layout	Layout Web
+docx.view.web-layout-width	Larghezza layout Web
+docx.view.web-layout-width-standard	Larghezza standard (A4)
+docx.view.web-layout-width-wide	Larga
+docx.view.web-layout-width-window	Larghezza finestra
 docx.view.outline	Struttura
 docx.view.draft	Bozza
 docx.view.focus	Modalità focus
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Grigio 50%
 docx.toolbar.quote	Citazione
 docx.toolbar.intense-quote	Citazione intensa
 docx.toolbar.list-paragraph	Paragrafo elenco
+docx.toolbar.style-strong	Enfasi grassetto
+docx.toolbar.style-emphasis	Enfasi corsivo
+docx.toolbar.style-subtle-emphasis	Enfasi delicata
+docx.toolbar.style-intense-emphasis	Enfasi intensa
+docx.toolbar.style-subtle-reference	Riferimento delicato
+docx.toolbar.style-intense-reference	Riferimento intenso
+docx.toolbar.style-book-title	Titolo del libro
 docx.help-panels.caption	Didascalia
 docx.toolbar.no-spacing	Nessuna spaziatura
 docx.toolbar.toc-heading	Titolo sommario
@@ -2428,8 +2439,8 @@ docx.style-panel.theme-body-east-asian	+Corpo asiatico
 docx.style-panel.theme-heading-east-asian	+Titoli asiatici
 docx.odt-unkept.shapes	forme e caselle di testo
 docx.odt-unkept.row-lines	linee tracciate all’interno delle righe di tabella (da documenti Ichitaro)
-docx.odt-unkept.format-changes	revisioni della formattazione di paragrafi, tabelle e pagina
 docx.print.comment-balloon	Commentato [{mark}]:
+docx.print.format-balloon	Formattato:
 docx.show-borders-and-shading	Bordi e sfondo…
 docx.borders-shading.title	Bordi e sfondo
 docx.borders-shading.setting	Impostazione

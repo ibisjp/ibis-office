@@ -256,6 +256,10 @@ docx.section	Bölüm
 docx.print-layout	Yazdırma Düzeni
 docx.view.read-mode	Okuma Modu
 docx.view.web-layout	Web Düzeni
+docx.view.web-layout-width	Web Düzeni Genişliği
+docx.view.web-layout-width-standard	Standart (A4)
+docx.view.web-layout-width-wide	Geniş
+docx.view.web-layout-width-window	Pencere Genişliği
 docx.view.outline	Anahat
 docx.view.draft	Taslak
 docx.view.focus	Odak
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Gri %50
 docx.toolbar.quote	Alıntı
 docx.toolbar.intense-quote	Yoğun Alıntı
 docx.toolbar.list-paragraph	Liste Paragrafı
+docx.toolbar.style-strong	Güçlü
+docx.toolbar.style-emphasis	Vurgu
+docx.toolbar.style-subtle-emphasis	Hafif Vurgulama
+docx.toolbar.style-intense-emphasis	Güçlü Vurgu
+docx.toolbar.style-subtle-reference	Hafif Başvuru
+docx.toolbar.style-intense-reference	Güçlü Başvuru
+docx.toolbar.style-book-title	Kitap Başlığı
 docx.help-panels.caption	Resim Yazısı
 docx.toolbar.no-spacing	Aralıksız
 docx.toolbar.toc-heading	İçindekiler Başlığı
@@ -2428,8 +2439,8 @@ docx.style-panel.theme-body-east-asian	+Gövde Asya
 docx.style-panel.theme-heading-east-asian	+Başlıklar Asya
 docx.odt-unkept.shapes	şekiller ve metin kutuları
 docx.odt-unkept.row-lines	tablo satırlarının içine çizilen çizgiler (Ichitaro belgelerinden)
-docx.odt-unkept.format-changes	paragraf, tablo ve sayfa biçimindeki izlenen değişiklikler
 docx.print.comment-balloon	Yorum Yapıldı [{mark}]:
+docx.print.format-balloon	Biçimlendirildi:
 docx.show-borders-and-shading	Kenarlıklar ve Gölgelendirme…
 docx.borders-shading.title	Kenarlıklar ve Gölgelendirme
 docx.borders-shading.setting	Ayar

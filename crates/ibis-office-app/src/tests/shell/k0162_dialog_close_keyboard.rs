@@ -423,8 +423,8 @@ fn a9_autofocus_dialogs_all_close_paths() {
                 CloseWay::X => touch_button(&mut s, crate::shell::chrome::PANEL_CLOSE_ID),
                 CloseWay::Back => s.key("androidback"),
             }
-            // Paragraph's primary button (`para-apply`) is an Apply button that intentionally keeps the dialog open for repeated edits.
-            let stays_open = name == "Paragraph" && way_name == "ok";
+            // K0221: Paragraph's primary button (`para-apply`) is now OK (applies and closes).
+            let stays_open = false;
             // Check immediately after 1 painted frame (mirrors gpui-android's post-dispatch_frame check) AND after settle().
             s.advance_ms(16);
             if !stays_open {
@@ -813,7 +813,9 @@ fn a13_migrated_dialogs_across_crates() {
             assert!(diag.0, "A13 {label}: open; diag={diag:?}");
             touch_button(&mut s, btn_id);
             s.settle();
-            assert!(s.with(|e, _| !e.dialog.active && !e.sidebar_open), "A13 {label}: closed");
+            // K0247 R2: `file.page-setup` opened while the auto pivot fields pane is visible restores that right pane on close;
+            // dialogs that replaced/had no right pane close the sidebar completely.
+            assert!(s.with(|e, _| !e.dialog.active && (label == "xlsx/page-setup" || !e.sidebar_open)), "A13 {label}: closed");
             assert!(keyboard_closed(&mut s) && !accepts(&mut s), "A13 {label}: keyboard closed");
             assert_editor_focused(&mut s, &format!("A13 {label}"));
         }

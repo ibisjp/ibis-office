@@ -10,6 +10,7 @@
 //! the other crates use when the formats are cut out.
 
 pub mod chart_view;
+pub mod map_view;
 pub mod fallback_widths;
 pub mod font_metrics;
 pub(crate) mod glyph_outline;
@@ -22,14 +23,14 @@ pub use blur_shadow::bgra_picture;
 pub mod metafile_fonts;
 pub mod picture_svg;
 pub(crate) mod soft_edge;
-#[cfg(all(feature = "export", not(target_family = "wasm")))]
-pub(crate) mod cmyk_jpeg;
+pub mod cmyk_jpeg;
 pub use ibis_office_base::picture_cache;
 
 /// What a scenario's pictures leave in the process (the caches of the main thread, the limit and the switch of the tests): the next scenario starts from the application's own start.
 pub fn forget_pictures_for_test() {
     blur_shadow::forget_all();
     soft_edge::forget_all();
+    shape_view::forget_pattern_pictures();
     web_image::forget_all();
     web_image::set_fetcher(None);
     ibis_office_base::picture_cache::set_limit(ibis_office_base::picture_cache::DEFAULT_LIMIT);
@@ -50,6 +51,7 @@ pub mod math_view;
 pub mod rich_text;
 pub(crate) mod rotated_text;
 pub mod shape_view;
+pub(crate) mod typeface_lookup;
 pub mod subset_fonts;
 pub mod symbol_glyph;
 #[cfg(all(test, not(target_family = "wasm")))]

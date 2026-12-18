@@ -1715,6 +1715,7 @@ xlsx.solver.goal-value	Değeri
 xlsx.solver.variables	Değiştirilecek Değişken Hücreler
 xlsx.solver.constraints	Kısıtlamalara Tabi
 xlsx.solver.cell-reference	Hücre Başvurusu
+xlsx.solver.relation	İlişki
 xlsx.solver.constraint-value	Kısıtlama (sayı veya hücre)
 xlsx.solver.add	Ekle
 xlsx.solver.change	Değiştir
@@ -2466,6 +2467,7 @@ _xlsx.col-headers-enabled	Sütun üstbilgileri etkinleştirildi
 _xlsx.col-headers-disabled	Sütun üstbilgileri devre dışı bırakıldı
 _xlsx.pivot-style-applied	“{style}” PivotTable stili uygulandı
 _xlsx.cannot-use-on-multiple-selections	Bu komut birden çok seçimde kullanılamaz
+xlsx.selection.overlapping	Bu komut çakışan seçimlerde kullanılamaz
 xlsx.match-entire-cell	Tüm hücre içeriğiyle eşleştir
 xlsx.find-all	Tümünü Bul
 _xlsx.find-matches-count#one	{n} hücre bulundu
@@ -3232,11 +3234,11 @@ xlsx.verifiable-credential.import-unverified	Doğrulanmasa da içe aktar
 xlsx.verifiable-credential.imported	Sayfaya içe aktarıldı.
 xlsx.verifiable-credential.failure.no-issuer-key	Düzenleyenin ortak anahtarı yok, bu yüzden imza denetlenmedi.
 xlsx.verifiable-credential.failure.issuer-signature	Düzenleyenin imzası eşleşmiyor.
-xlsx.verifiable-credential.failure.hash-algorithm	Karma algoritması (_sd_alg) desteklenmiyor.
+xlsx.verifiable-credential.failure.hash-algorithm	Karma algoritması desteklenmiyor.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	İmzalı içerikte başvurulmayan bir açıklama var.
 xlsx.verifiable-credential.failure.repeated-disclosure	Bir açıklama iki kez geçiyor.
-xlsx.verifiable-credential.failure.expired	Süresi dolmuş (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Henüz geçerli değil (nbf).
+xlsx.verifiable-credential.failure.expired	Süresi dolmuş.
+xlsx.verifiable-credential.failure.not-yet-valid	Henüz geçerli değil.
 xlsx.verifiable-credential.failure.key-binding-missing	Sahibin imzası (Key Binding JWT) eksik.
 xlsx.verifiable-credential.failure.key-binding-form	Sahibin imzası (Key Binding JWT) hatalı biçimde.
 xlsx.verifiable-credential.failure.key-binding-signature	Sahibin imzası (Key Binding JWT) cnf'deki anahtarla eşleşmiyor.
@@ -3244,6 +3246,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	Sahibin imzası bu kimlik bi
 xlsx.verifiable-credential.failure.audience	Alıcı (aud) farklı.
 xlsx.verifiable-credential.failure.nonce	Nonce farklı.
 xlsx.verifiable-credential.failure.digests	mdoc öğelerinin karmaları eşleşmiyor.
+xlsx.verifiable-credential.failure.validity-form	Geçerlilik süresi okunamıyor.
+xlsx.verifiable-credential.failure.document-type	Belge türü (docType) imzalanan tür değil.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Talep (PID)
 xlsx.verifiable-credential.template.header-element	Öğe (ISO 18013-5)
@@ -3276,3 +3280,10 @@ xlsx.verifiable-credential.template.sample-authority	Tokyo Kamu Güvenliği Komi
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Kenar boşlukları için 0 veya daha büyük bir sayı girin.
 xlsx.cell.calculating	Hesaplanıyor…
+xlsx.verifiable-credential.delete-key-confirm	Bu anahtar silinsin mi? Bu işlem geri alınamaz.
+xlsx.verifiable-credential.claims-truncated	{total} talepten {shown} tanesi gösteriliyor (diğerleri sayfa/istekte).
+xlsx.ods-unkept.sparklines	mini grafikler
+xlsx.ods-unkept.pivot-tables	PivotTable'lar
+xlsx.xls-unkept.cells-out-of-range	65.536 satır veya 256 sütunu aşan hücreler
+xlsx.xls-unkept.sparklines	mini grafikler
+xlsx.xls-unkept.tables	tablolar

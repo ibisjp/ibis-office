@@ -25,7 +25,6 @@ const ALLOWED: &[(&str, usize)] = &[
     ("ibis-office-shell/src/keyboard_toolbar.rs", 2),
     ("ibis-office-shell/src/linux_desktop.rs", 1),
     ("ibis-office-shell/src/menu_bar.rs", 1),
-    ("ibis-office-shell/src/rename_file.rs", 2),
     ("ibis-office-xlsx/src/consolidate.rs", 1),
     ("ibis-office-xlsx/src/custom_format.rs", 2),
     ("ibis-office-xlsx/src/scenario_manager.rs", 2),

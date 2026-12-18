@@ -6,7 +6,7 @@
 //! `$XDG_DATA_HOME` or `~/.local/share` elsewhere), and `ibisOffice` under it.
 //!
 //! The scenarios (built with the `scenarios` feature) never touch the user's own: they keep it all under
-//! `target/scenario-user-data` (todo-fix #83: the user's recent-files list had the scenarios' test files in it).
+//! `target/scenario-user-data/run-<process id>`, a folder of each process (`scenario_folder`; todo-fix #83: the user's recent-files list had the scenarios' test files in it).
 //! `IBIS_DATA_DIR` puts it anywhere else.
 
 use ibis_doc_model::app_temp::System;
@@ -29,11 +29,10 @@ pub fn is_test_build() -> bool {
 pub(crate) fn scenario_dir() -> Option<PathBuf> {
     #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
     {
-        // The repository's root: this crate is crates/ibis-office-base.
         // Worked out once: it is asked hundreds of times a frame (every `touch_mode::now()` reads the settings) and the canonical path is a call to the file system (40 microseconds each,
         // 10 ms of a 14 ms frame of a scenario).
         static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
-        return Some(DIR.get_or_init(|| crate::plain_path::canonical(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")).expect("the repository").join("target/scenario-user-data")).clone());
+        return Some(DIR.get_or_init(|| run_folder().lock().unwrap_or_else(|e| e.into_inner()).dir().to_path_buf()).clone());
     }
     // Unreachable when the scenarios block above is compiled in too (it returns first).
     #[allow(unreachable_code)]
@@ -43,6 +42,35 @@ pub(crate) fn scenario_dir() -> Option<PathBuf> {
     }
     #[allow(unreachable_code)]
     None
+}
+
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+fn run_folder() -> &'static std::sync::Mutex<crate::scenario_folder::RunFolder> {
+    static FOLDER: std::sync::OnceLock<std::sync::Mutex<crate::scenario_folder::RunFolder>> = std::sync::OnceLock::new();
+    FOLDER.get_or_init(|| {
+        // The repository's root: this crate is crates/ibis-office-base.
+        let root = crate::plain_path::canonical(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")).expect("the repository");
+        std::sync::Mutex::new(crate::scenario_folder::RunFolder::take(&root.join("target/scenario-user-data"), std::process::id()).expect("a folder for this run's user data"))
+    })
+}
+
+/// The folder of this run given to the programs a scenario starts (`--export` and the like), as `IBIS_DATA_DIR` and `IBIS_SETTINGS_DIR`: each only where the variable has no value (one given from
+/// outside is used as it is). Asked at the start of a run and before each scenario (one that sets the variable takes it away at its end).
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+pub fn share_scenario_folder() {
+    let Some(dir) = scenario_dir() else { return };
+    for name in ["IBIS_DATA_DIR", "IBIS_SETTINGS_DIR"] {
+        if env(name).is_none() {
+            // SAFETY: between the scenarios, on the thread that runs them.
+            unsafe { std::env::set_var(name, &dir) };
+        }
+    }
+}
+
+/// The end of a run of the scenarios: its own folder is taken away (never one given by the variables).
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+pub fn end_scenario_folder() {
+    run_folder().lock().unwrap_or_else(|e| e.into_inner()).remove();
 }
 
 /// The directory under which the app's own folder (`ibisOffice`) lies: where the user's data goes (the settings, the recent files).
@@ -121,6 +149,42 @@ pub fn fonts_dir() -> Option<PathBuf> {
     Some(local_base()?.join("ibisOffice").join("fonts"))
 }
 
+/// Where the resources other than fonts that セットアップ downloads are kept (GitHub issue #257: the full edition of the variant dictionary): `ibisOffice/resources`
+/// under [`local_base`], beside [`fonts_dir`], one folder for each (`resources/<id>/<file>`, with its licence and notice files beside it). Decided by the user
+/// (2026-12-18): this PC's own, as the fonts are (not the roaming folder), removed with the app's data.
+#[cfg(not(target_family = "wasm"))]
+pub fn resources_dir() -> Option<PathBuf> {
+    Some(local_base()?.join("ibisOffice").join("resources"))
+}
+
+/// [`resources_dir`] for `system` from `var` (the tests of each system).
+pub fn resources_dir_for(system: System, var: impl Fn(&str) -> Option<OsString>) -> Option<PathBuf> {
+    Some(local_base_for(system, var)?.join("ibisOffice").join("resources"))
+}
+
+/// The name of the variant dictionary's file in its folder of [`resources_dir`] (as the dictionary's site names it).
+pub const VARIANT_DICTIONARY_FILE: &str = "variant-clusters.zst";
+
+/// The bytes of the full edition of the variant dictionary that セットアップ downloaded (`resources/<id>/variant-clusters.zst`, the first folder by name that
+/// has one), for `ibis_doc_model::variant_clusters::set_installed_source`; `None` when none was downloaded.
+#[cfg(not(target_family = "wasm"))]
+pub fn installed_variant_dictionary() -> Option<Vec<u8>> {
+    let root = resources_dir()?;
+    let mut folders: Vec<PathBuf> = std::fs::read_dir(&root).ok()?.flatten().map(|f| f.path()).filter(|p| p.join(VARIANT_DICTIONARY_FILE).is_file()).collect();
+    folders.sort();
+    let path = folders.first()?.join(VARIANT_DICTIONARY_FILE);
+    match std::fs::read(&path) {
+        Ok(bytes) => {
+            log::info!("variant dictionary: {}", path.display());
+            Some(bytes)
+        }
+        Err(e) => {
+            log::warn!("variant dictionary {}: {e}", path.display());
+            None
+        }
+    }
+}
+
 /// Where the fonts were before K0126 (the roaming data folder) when that is another folder than [`fonts_dir`]: the versions before kept them there. `migrate_legacy` moves them.
 #[cfg(not(target_family = "wasm"))]
 pub fn legacy_fonts_dir() -> Option<PathBuf> {
@@ -179,6 +243,20 @@ mod tests {
         assert_eq!(local_base_for(System::Windows, env_of(&vars)), Some(PathBuf::from("C:/Users/a/AppData/Local")));
         assert_eq!(local_base_for(System::Windows, env_of(&[("APPDATA", "C:/R")])), Some(PathBuf::from("C:/R")), "without LOCALAPPDATA");
         assert_eq!(local_base_for(System::Windows, env_of(&[("LOCALAPPDATA", "")])), None);
+    }
+
+    /// GitHub issue #257 T08: the resources セットアップ downloads are beside the fonts, under the local data folder of each system (Windows `%LOCALAPPDATA%`, not the roaming one).
+    #[test]
+    fn issue257_dictionary_data_dir_follows_os_and_test_isolation_rules() {
+        let win = [("APPDATA", "C:/Users/a/AppData/Roaming"), ("LOCALAPPDATA", "C:/Users/a/AppData/Local")];
+        assert_eq!(resources_dir_for(System::Windows, env_of(&win)), Some(PathBuf::from("C:/Users/a/AppData/Local/ibisOffice/resources")));
+        assert_eq!(resources_dir_for(System::Macos, env_of(&[("HOME", "/Users/a")])), Some(PathBuf::from("/Users/a/Library/Application Support/ibisOffice/resources")));
+        assert_eq!(resources_dir_for(System::Linux, env_of(&[("HOME", "/home/a")])), Some(PathBuf::from("/home/a/.local/share/ibisOffice/resources")));
+        assert_eq!(resources_dir_for(System::Linux, env_of(&[("HOME", "/home/a"), ("XDG_DATA_HOME", "/x")])), Some(PathBuf::from("/x/ibisOffice/resources")));
+        assert!(resources_dir_for(System::Ios, env_of(&[("HOME", "/c")])).is_some(), "iOS has a place");
+        assert_eq!(resources_dir_for(System::Windows, env_of(&[("LOCALAPPDATA", "")])), None, "no folder: none, no panic");
+        // The process's own place is under the same folder as its fonts (the tests' `IBIS_DATA_DIR` and the scenarios' folder hold both).
+        assert_eq!(resources_dir().map(|r| r.parent().map(PathBuf::from)), fonts_dir().map(|f| f.parent().map(PathBuf::from)));
     }
 
     /// K0126 P8 R12: macOS and Linux keep the one data folder (the local one is the same), as before.

@@ -129,3 +129,56 @@ fn frames_do_not_leave_gpu_buffers_alive() {
         assert!(b - a <= 4, "{label}: {} alive after the second frame, {} after the 600th: some are let go without destroy()", a, b);
     }
 }
+
+/// K0192: the wgpu renderer's cropped picture (the sprite's `uv_*`) has no colour from outside the part that shows, however much larger it is drawn than its pixels: the middle
+/// 2 x 2 of a picture of 4 x 4, red in a border of blue, drawn 40 x 40. (Direct3D and Metal: `shell::k0192_crop_the_screen_has_no_colour_from_outside_the_crop` on Windows and the Mac.)
+#[test]
+fn a_cropped_picture_is_not_mixed_with_what_is_cut_away() {
+    use gpui_kit::{PolychromeSprite, RenderImageParams};
+    let mut renderer = match gpui_wgpu::WgpuHeadlessRenderer::new() {
+        Ok(renderer) => renderer,
+        Err(error) => {
+            eprintln!("no graphics device: skipped ({error:#})");
+            return;
+        }
+    };
+    // Blue, green, red, alpha.
+    let pixels = image::RgbaImage::from_fn(4, 4, |x, y| if (1..3).contains(&x) && (1..3).contains(&y) { image::Rgba([0, 0, 255, 255]) } else { image::Rgba([255, 0, 0, 255]) });
+    let picture = gpui_kit::RenderImage::new([image::Frame::new(pixels)]);
+    let key = RenderImageParams { image_id: picture.id, frame_index: 0 };
+    let bytes = picture.as_bytes(0).expect("the pixels");
+    let tile = renderer
+        .sprite_atlas()
+        .get_or_insert_with(key.into(), &mut || Ok(Some((picture.size(0), std::borrow::Cow::Borrowed(bytes)))))
+        .expect("the atlas")
+        .expect("a tile");
+    let bounds = Bounds { origin: point(ScaledPixels(8.0), ScaledPixels(8.0)), size: size(ScaledPixels(40.0), ScaledPixels(40.0)) };
+    let mut scene = Scene::default();
+    scene.insert_primitive(PolychromeSprite {
+        order: 0,
+        flip: 0,
+        grayscale: false.into(),
+        opacity: 1.0,
+        rotation: 0.0,
+        rotation_pad: 0,
+        uv_left: 0.25,
+        uv_top: 0.25,
+        uv_width: 0.5,
+        uv_height: 0.5,
+        color_kind: 0,
+        color_params: [0.0; 16],
+        shape_handle: 0,
+        shape_start: 0,
+        shape_count: 0,
+        soft_shift: 0.0,
+        soft_sigma: 0.0,
+        bounds,
+        content_mask: ContentMask { bounds },
+        corner_radii: Corners::default(),
+        tile,
+    });
+    scene.finish();
+    let drawn = renderer.render_scene_to_image(&scene, size(DevicePixels(64), DevicePixels(64))).expect("drawing");
+    let reds = drawn.enumerate_pixels().filter(|(_, _, p)| p.0 == [255, 0, 0, 255]).count();
+    assert_eq!(reds, 1600, "the corner is {:?}", drawn.get_pixel(8, 8));
+}

@@ -28,6 +28,10 @@ on:
         description: 'The release whose files get BOMs (e.g. v0.8.12)'
         required: true
         type: string
+      android_run_id:
+        description: 'Optional android.yml run ID to also generate/attest android-arm64 & android-x86_64 BOMs for the Google Play AAB'
+        required: false
+        type: string
 
 permissions: {}
 
@@ -45,11 +49,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag }}
+          ANDROID_RUN_ID: ${{ inputs.android_run_id }}
         run: |
           mkdir -p dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist \
             --pattern '*-Windows.zip*' --pattern '*-Windows-arm64.zip*' --pattern '*-macOS.zip*' \
             --pattern '*-Linux.AppImage*' --pattern '*-Linux-x86_64.flatpak*' --pattern '*-Linux-aarch64.flatpak*' --pattern '*-Web.zip*'
+          if [ -n "$ANDROID_RUN_ID" ]; then
+            gh run download "$ANDROID_RUN_ID" --repo "$GITHUB_REPOSITORY" -n ibisOffice-Android-AAB -D dist
+          fi
 
       - name: Keep the release files for the next job
         timeout-minutes: 20
@@ -170,13 +178,23 @@ jobs:
           done
           make flatpak-x64 "dist/ibisOffice-$V-Linux-x86_64.flatpak" --appdir "$RUNNER_TEMP/flatpak-x86_64/files"
           make flatpak-arm64 "dist/ibisOffice-$V-Linux-aarch64.flatpak" --appdir "$RUNNER_TEMP/flatpak-aarch64/files"
+          if [ -f "dist/ibisOffice-$V-Android.aab" ]; then
+            make android-arm64 "dist/ibisOffice-$V-Android.aab"
+            make android-x86_64 "dist/ibisOffice-$V-Android.aab"
+          fi
           ls -l boms
 
       - name: Check the BOMs
         timeout-minutes: 30
+        env:
+          V: ${{ steps.v.outputs.version }}
         run: |
+          extra=()
+          if [ -f "dist/ibisOffice-$V-Android.aab" ]; then
+            extra+=(--expect-android)
+          fi
           "$RUNNER_TEMP/venv/bin/python" -I "$GITHUB_WORKSPACE/bom-writer/scripts/check-bom.py" --schema "$RUNNER_TEMP/schema" \
-            --release dist --cargo --expect-all \
+            --release dist --cargo --expect-all "${extra[@]}" \
             --payload "linux-x64-appimage=$RUNNER_TEMP/squashfs-root" \
             --payload "flatpak-x64=$RUNNER_TEMP/flatpak-x86_64/files" \
             --payload "flatpak-arm64=$RUNNER_TEMP/flatpak-aarch64/files" \
@@ -211,6 +229,8 @@ jobs:
           - { platform: linux-x64-appimage, file: Linux.AppImage }
           - { platform: flatpak-x64, file: Linux-x86_64.flatpak }
           - { platform: flatpak-arm64, file: Linux-aarch64.flatpak }
+          - { platform: android-arm64, file: Android.aab }
+          - { platform: android-x86_64, file: Android.aab }
     steps:
       - name: Download the BOMs
         timeout-minutes: 10
@@ -224,11 +244,17 @@ jobs:
         env:
           PLATFORM: ${{ matrix.platform }}
         run: |
+          if [ ! -f "boms/$PLATFORM.sbom.cdx.json" ]; then
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           d=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["metadata"]["component"]["hashes"][0]["content"])' \
             "boms/$PLATFORM.sbom.cdx.json")
+          echo "present=true" >> "$GITHUB_OUTPUT"
           echo "digest=sha256:$d" >> "$GITHUB_OUTPUT"
 
       - name: Attest the SBOM
+        if: steps.digest.outputs.present == 'true'
         timeout-minutes: 10
         uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2.4.0
         with:
@@ -250,12 +276,15 @@ jobs:
           name: ibisOffice-boms
           path: boms
 
-      - name: Attach the 14 BOMs
+      - name: Attach the BOMs
         timeout-minutes: 10
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag }}
+          ANDROID_RUN_ID: ${{ inputs.android_run_id }}
         run: |
+          expected=14
+          if [ -n "$ANDROID_RUN_ID" ]; then expected=18; fi
           n=$(ls boms/*.cdx.json | wc -l)
-          if [ "$n" -ne 14 ]; then echo "$n BOMs, not 14" >&2; exit 1; fi
+          if [ "$n" -ne "$expected" ]; then echo "$n BOMs, not $expected" >&2; exit 1; fi
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" boms/*.cdx.json --clobber

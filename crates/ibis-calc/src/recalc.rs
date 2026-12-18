@@ -57,11 +57,7 @@ fn dependencies(book: &dyn Book, sheet: usize, at: (u32, u32), expr: &Expr, out:
         match s {
             None => Some((sheet, sheet)),
             Some(r) if r.book.is_some() => None,
-            Some(r) => {
-                let a = book.sheet_index(&r.first)?;
-                let b = r.last.as_ref().map_or(Some(a), |l| book.sheet_index(l))?;
-                Some((a.min(b), a.max(b)))
-            }
+            Some(r) => book.sheet_range(&r.first, r.last.as_deref()),
         }
     };
     match expr {
@@ -72,7 +68,7 @@ fn dependencies(book: &dyn Book, sheet: usize, at: (u32, u32), expr: &Expr, out:
         }
         Expr::Name { sheet: s, name } => {
             let scope = match s {
-                Some(r) => book.sheet_index(&r.first),
+                Some(r) => book.sheet_range(&r.first, r.last.as_deref()).map(|(a, _)| a),
                 None => Some(sheet),
             };
             match book.defined_name(name, scope) {
@@ -618,14 +614,20 @@ impl DependencyIndex {
 
     /// Identify dirty formula cells affected by `changed` cells.
     pub fn find_dirty(&self, changed: &[CellId]) -> HashSet<CellId> {
+        if self.parsed.is_empty() {
+            return HashSet::new();
+        }
         let mut dirty: HashSet<CellId> = changed.iter().copied().filter(|c| self.parsed.contains_key(c)).collect();
+        if self.volatile.is_empty() && self.sheets.iter().all(|s| s.wide_formulas.is_empty() && s.by_col.is_empty()) {
+            return dirty;
+        }
         let mut frontier: Vec<CellId> = changed.to_vec();
         let mut first_round = true;
 
         while !frontier.is_empty() {
             let mut next = Vec::new();
-            // The changed cells by (sheet, column, row), to ask whether any lies in an area.
-            let by_column: std::collections::BTreeSet<(usize, u32, u32)> = frontier.iter().map(|&(s, r, c)| (s, c, r)).collect();
+            // Built lazily only if a wide/volatile candidate formula actually queries a narrow area.
+            let mut by_column: Option<std::collections::BTreeSet<(usize, u32, u32)>> = None;
 
             // Formulas that must be asked whether they refer to a changed cell: volatile ones and
             // ones on wide areas. The rest are found by the column and row of the changed cell.
@@ -661,7 +663,8 @@ impl DependencyIndex {
                 let hit = (first_round && d.volatile)
                     || d.areas.iter().any(|&(s0, s1, r0, c0, r1, c1)| {
                         if (c1 - c0) < 64 && (s1 - s0) < 64 {
-                            (s0..=s1).any(|s| (c0..=c1).any(|c| by_column.range((s, c, r0)..=(s, c, r1)).next().is_some()))
+                            let idx = by_column.get_or_insert_with(|| frontier.iter().map(|&(s, r, c)| (s, c, r)).collect());
+                            (s0..=s1).any(|s| (c0..=c1).any(|c| idx.range((s, c, r0)..=(s, c, r1)).next().is_some()))
                         } else {
                             frontier.iter().any(|&(s, r, c)| (s0..=s1).contains(&s) && (r0..=r1).contains(&r) && (c0..=c1).contains(&c))
                         }

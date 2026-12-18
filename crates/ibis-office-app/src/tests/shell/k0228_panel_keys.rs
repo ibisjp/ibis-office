@@ -449,7 +449,7 @@ fn t24_t25_t27_checkbox_screens() {
         let ids: Vec<&str> = cols[3].split(';').filter(|s| !s.is_empty()).collect();
         tsv_rows.push((cols[0], cols[1], cols[2], ids, cols[4]));
     }
-    assert_eq!(tsv_rows.len(), 27, "TSV must list all 27 former Checkbox::new production files");
+    assert_eq!(tsv_rows.len(), 26, "TSV must list all 26 former Checkbox::new production files");
 
     let mut verified_files: BTreeSet<String> = BTreeSet::new();
     let mut verified_ids: Vec<(String, String)> = Vec::new();
@@ -538,14 +538,6 @@ fn t24_t25_t27_checkbox_screens() {
                 s.size(1100., 1200.);
                 let _probe = buttons::Probe::new();
                 s.update(|e, _, cx| e.open_ruler_panel(cx));
-                s.settle();
-                run_ids(&mut s, file, ids, None, &mut record);
-            }
-            "docx_compress" => {
-                let mut s = Scenario::open("test/editing/docx-report.docx");
-                s.size(1100., 1200.);
-                let _probe = buttons::Probe::new();
-                s.update(|e, w, cx| e.open_docx_compress_panel(w, cx));
                 s.settle();
                 run_ids(&mut s, file, ids, None, &mut record);
             }
@@ -673,14 +665,24 @@ fn t24_t25_t27_checkbox_screens() {
 
             // --- SHELL (4 files) ---
             "shell_compress" => {
-                let mut s = Scenario::open("test/editing/pptx-picture-color-effects.pptx");
-                s.size(1100., 1200.);
-                let _probe = buttons::Probe::new();
-                let pic = s.with(|e, _| e.slide().shapes.iter().find(|sh| matches!(sh.kind, ibis_doc_model::ShapeKind::Picture(_))).unwrap().id);
-                s.update(move |e, _, _| e.selection = Some(pic));
-                s.update(|e, w, cx| e.open_compress_panel(w, cx));
-                s.settle();
-                run_ids(&mut s, file, ids, None, &mut record);
+                {
+                    let mut s = Scenario::open("test/editing/pptx-picture-color-effects.pptx");
+                    s.size(1100., 1200.);
+                    let _probe = buttons::Probe::new();
+                    let pic = s.with(|e, _| e.slide().shapes.iter().find(|sh| matches!(sh.kind, ibis_doc_model::ShapeKind::Picture(_))).unwrap().id);
+                    s.update(move |e, _, _| e.selection = Some(pic));
+                    s.update(|e, w, cx| e.open_compress_panel(w, cx));
+                    s.settle();
+                    run_ids(&mut s, file, ids, None, &mut record);
+                }
+                {
+                    let mut s = Scenario::open("test/editing/docx-report.docx");
+                    s.size(1100., 1200.);
+                    let _probe = buttons::Probe::new();
+                    s.update(|e, w, cx| e.open_docx_compress_panel(w, cx));
+                    s.settle();
+                    run_ids(&mut s, file, &["docx-compress-delete"], None, &mut record);
+                }
             }
             "shell_header_footer" => {
                 let mut s = Scenario::open("test/editing/pptx-plan.pptx");
@@ -825,7 +827,7 @@ fn t24_t25_t27_checkbox_screens() {
                 let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
                 std::fs::create_dir_all(&dir).unwrap();
                 let csv_path = dir.join("k0228-filter.csv");
-                std::fs::write(&csv_path, "Name,Amount\nApple,10\nBanana,20\nCherry,30\n").unwrap();
+                crate::shell::scenario::write_input(&csv_path, "Name,Amount\nApple,10\nBanana,20\nCherry,30\n").unwrap();
                 let mut s = Scenario::open("target/scenario-input/k0228-filter.csv");
                 s.size(1100., 1400.);
                 let _probe = buttons::Probe::new();
@@ -997,7 +999,7 @@ fn t24_t25_t27_checkbox_screens() {
     }
 
     assert!(ring_verified, "T27 focus ring was not verified");
-    assert_eq!(verified_files.len(), 27, "all 27 former Checkbox::new files must be opened and verified; unopened={unopened:?}");
+    assert_eq!(verified_files.len(), 26, "all 26 former Checkbox::new files must be opened and verified; unopened={unopened:?}");
 
     // T25: compare TSV & verified files against all repo files calling checkbox_button* / checkbox_of.
     let repo_checkbox_files = collect_checkbox_files_in_repo();

@@ -4086,13 +4086,15 @@ fn fix_xlsx_sec021_accessibility_check() {
         assert!(!panel.report.tips.is_empty(), "should detect unclear hyperlink tip");
 
         // エラー、警告、ヒントそれぞれについて検証
-        let has_img_error = panel.report.errors.iter().any(|err| err.title.contains("テスト図形"));
+        // (#417: the title is the rule's own words in the program's language, and the card shows what it is about under it.)
+        use ibis_formats::accessibility::AccessibilityRuleId;
+        let has_img_error = panel.report.errors.iter().any(|err| err.rule == AccessibilityRuleId::MissingAltText && err.target_name.contains("テスト図形"));
         assert!(has_img_error, "must detect missing alt text for 'テスト図形'");
 
-        let has_tbl_warning = panel.report.warnings.iter().any(|w| w.title.contains("Table_NoHeader"));
+        let has_tbl_warning = panel.report.warnings.iter().any(|w| w.rule == AccessibilityRuleId::MissingTableHeader && w.target_name.contains("Table_NoHeader"));
         assert!(has_tbl_warning, "must detect table without headers");
 
-        let has_hl_tip = panel.report.tips.iter().any(|t| t.title.contains("B21"));
+        let has_hl_tip = panel.report.tips.iter().any(|t| t.rule == AccessibilityRuleId::AmbiguousLinkText && t.target_name.contains("B21"));
         assert!(has_hl_tip, "must detect unclear hyperlink at B21");
     });
 
@@ -4108,15 +4110,14 @@ fn fix_xlsx_sec021_accessibility_check() {
         assert_eq!(panel.selected_issue, Some(0));
     });
 
-    // 5. パネルを閉じる
-    s.update(|e, _window, cx| {
-        e.close_xlsx_accessibility_panel(cx);
+    // 5. パネルを閉じる（右上の × の共通出口）
+    s.update(|e, window, cx| {
+        e.close_right_pane(window, cx);
     });
     s.settle();
 
     s.with(|e, _| {
         assert!(!e.sidebar_open, "sidebar should be closed");
-        assert!(e.wb().panels.accessibility.is_none(), "accessibility panel should be cleared");
     });
 }
 
@@ -5874,7 +5875,7 @@ fn fix_xlsx_file011_csv_and_tsv() {
     let sjis_csv_path = dir.join("file011_sjis.csv");
     let sjis_content = "品名,数量,単価,小計\r\nりんご,5,120,=B2*C2\r\n\"温州,みかん\",3,100,=B3*C3\r\n";
     let sjis_bytes = ibis_formats::csv::encode_sjis(sjis_content);
-    std::fs::write(&sjis_csv_path, &sjis_bytes).unwrap();
+    crate::shell::scenario::write_input(&sjis_csv_path, &sjis_bytes).unwrap();
 
     // 1. Shift_JIS CSV を開く
     let mut s = Scenario::open("target/scenario-input/file011_sjis.csv");
@@ -6495,7 +6496,7 @@ fn issue27_new(kind: ibis_formats::Kind) -> Scenario {
     s
 }
 
-fn issue27_make_edit(s: &mut Scenario, kind: ibis_formats::Kind) {
+pub(super) fn issue27_make_edit(s: &mut Scenario, kind: ibis_formats::Kind) {
     match kind {
         ibis_formats::Kind::Pdf | ibis_formats::Kind::Diagram => unreachable!("a PDF is only viewed and a drawing is not made here: the scenarios do not make one"),
         ibis_formats::Kind::Workbook => {
@@ -6722,7 +6723,7 @@ fn close_file_drops_recovery_state() {
     for kind in [ibis_formats::Kind::Document, ibis_formats::Kind::Workbook, ibis_formats::Kind::Presentation] {
         let mut s = issue27_new(kind);
         let snapshot = dir.join(format!("{kind:?}_autorecover_1.tmp"));
-        std::fs::write(&snapshot, b"snapshot").unwrap();
+        std::fs::write(&snapshot, b"snapshot").unwrap(); // input-ok: what the app has to delete, not a file to open
         let file = snapshot.clone();
         s.update(move |e, _, _| {
             e.active_autorecover_file = Some(file);
@@ -7071,7 +7072,7 @@ fn fix_textbox_08_docx_ime_composing_visible_and_commit() {
     let (marked, composing_text, underlined, color_rgb, has_caret_bounds) = s.with(|e, _| {
         let marked = e.text_editing().unwrap().marked.clone();
         let (_, _, comp) = e.resources.edited_box.as_ref().expect("resources.edited_box populated");
-        let body = comp.as_ref().expect("composing body present while IME active");
+        let (_, body) = comp.as_ref().expect("composing body present while IME active");
         let run = &body.paragraphs[0].runs[0];
         let color = run.style.color.unwrap_or(body.style.color);
         (marked, body.text(), run.style.underline, color.0, e.caret_bounds().is_some())

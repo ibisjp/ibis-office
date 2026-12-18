@@ -38,6 +38,43 @@ pub enum DiagramSide {
 /// A shape's id: its own number in the diagram, never used again by another shape of it.
 pub type DiagramShapeId = u32;
 
+/// The encoded format of a picture shape embedded in a `.vsdx` diagram (Visio-compatible PNG or JPEG, K0230 RV1/RV6).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum DiagramPictureFormat {
+    Png,
+    Jpeg,
+}
+
+impl DiagramPictureFormat {
+    pub fn extension(self) -> &'static str {
+        match self {
+            Self::Png => "png",
+            Self::Jpeg => "jpg",
+        }
+    }
+}
+
+/// A picture stored inside a [`DiagramShape`]: shared across undo/redo snapshots via `Arc<[u8]>` so
+/// history never copies image bytes (K0230 RV1/RV5).
+#[derive(Clone, PartialEq, Eq)]
+pub struct DiagramPicture {
+    pub bytes: std::sync::Arc<[u8]>,
+    pub format: DiagramPictureFormat,
+    /// Original pixel dimensions `(width, height)`.
+    pub pixels: (u32, u32),
+}
+
+// `Debug` by hand: the bytes through `DebugBytes`, which the undo history counts by their length (#350).
+impl std::fmt::Debug for DiagramPicture {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DiagramPicture")
+            .field("bytes", &crate::command::DebugBytes(&self.bytes))
+            .field("format", &self.format)
+            .field("pixels", &self.pixels)
+            .finish()
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct DiagramShape {
     pub id: DiagramShapeId,
@@ -51,12 +88,17 @@ pub struct DiagramShape {
     /// The colour of the label (the Character Color of the file; black unless the shape was given another).
     pub text_color: [u8; 3],
     pub label: String,
+    /// Present for a picture shape (`ForeignData` Bitmap in `.vsdx`); `None` for geometric stencil shapes.
+    pub picture: Option<DiagramPicture>,
 }
 
 /// The colour a label has when nothing else is given: black, as Visio's Character Color is.
 pub const DEFAULT_TEXT_COLOR: [u8; 3] = [0, 0, 0];
 
 impl DiagramShape {
+    pub fn is_picture(&self) -> bool {
+        self.picture.is_some()
+    }
     pub fn right(&self) -> f64 {
         self.x + self.width
     }
@@ -136,9 +178,45 @@ impl Diagram {
         }
         let id = self.next_id;
         self.next_id += 1;
-        self.shapes.push(DiagramShape { id, kind, x: x.max(0.0), y: y.max(0.0), width: width.max(MIN_SHAPE), height: height.max(MIN_SHAPE), fill, text_color: DEFAULT_TEXT_COLOR, label: label.to_string() });
+        self.shapes.push(DiagramShape { id, kind, x: x.max(0.0), y: y.max(0.0), width: width.max(MIN_SHAPE), height: height.max(MIN_SHAPE), fill, text_color: DEFAULT_TEXT_COLOR, label: label.to_string(), picture: None });
         self.grow_page()?;
         Ok(id)
+    }
+
+    /// Put a picture shape on the page (Z-order shared with other shapes; never carries a label, K0230 RV1).
+    pub fn place_picture(&mut self, x: f64, y: f64, width: f64, height: f64, picture: DiagramPicture) -> Result<DiagramShapeId, DiagramError> {
+        if self.shapes.len() >= MAX_ITEMS
+            || picture.bytes.is_empty()
+            || picture.pixels.0 == 0
+            || picture.pixels.1 == 0
+            || !(x.is_finite() && y.is_finite() && width.is_finite() && height.is_finite())
+        {
+            return Err(DiagramError::Refused);
+        }
+        let id = self.next_id;
+        self.next_id += 1;
+        self.shapes.push(DiagramShape {
+            id,
+            kind: DiagramShapeKind::Rectangle,
+            x: x.max(0.0),
+            y: y.max(0.0),
+            width: width.max(MIN_SHAPE),
+            height: height.max(MIN_SHAPE),
+            fill: [255, 255, 255],
+            text_color: DEFAULT_TEXT_COLOR,
+            label: String::new(),
+            picture: Some(picture),
+        });
+        self.grow_page()?;
+        Ok(id)
+    }
+
+    /// Total encoded media bytes across all placed picture shapes (matches the `.vsdx` page decode budget).
+    pub fn total_picture_bytes(&self) -> usize {
+        self.shapes
+            .iter()
+            .filter_map(|s| s.picture.as_ref())
+            .fold(0usize, |acc, p| acc.saturating_add(p.bytes.len()))
     }
 
     /// Give a shape the colour its label is drawn in.
@@ -178,7 +256,11 @@ impl Diagram {
         if label.chars().count() > 4096 {
             return Err(DiagramError::Refused);
         }
-        self.shape_mut(id)?.label = label.to_string();
+        let shape = self.shape_mut(id)?;
+        if shape.is_picture() {
+            return Err(DiagramError::Refused);
+        }
+        shape.label = label.to_string();
         Ok(())
     }
 
@@ -243,7 +325,32 @@ impl Diagram {
 
     /// A diagram from shapes and connectors given in order (numbered 1 to n): what a reader of a file builds.
     pub fn from_parts(page: (f64, f64), shapes: Vec<(DiagramShapeKind, f64, f64, f64, f64, [u8; 3], [u8; 3], String)>, connectors: Vec<DiagramConnector>) -> Diagram {
-        let shapes: Vec<DiagramShape> = shapes.into_iter().enumerate().map(|(i, (kind, x, y, width, height, fill, text_color, label))| DiagramShape { id: i as DiagramShapeId + 1, kind, x, y, width, height, fill, text_color, label }).collect();
+        let shapes = shapes.into_iter().map(|(kind, x, y, width, height, fill, text_color, label)| (kind, x, y, width, height, fill, text_color, label, None)).collect();
+        Self::from_parts_with_pictures(page, shapes, connectors)
+    }
+
+    /// A diagram from shapes (including picture shapes) and connectors given in order (numbered 1 to n).
+    pub fn from_parts_with_pictures(
+        page: (f64, f64),
+        shapes: Vec<(DiagramShapeKind, f64, f64, f64, f64, [u8; 3], [u8; 3], String, Option<DiagramPicture>)>,
+        connectors: Vec<DiagramConnector>,
+    ) -> Diagram {
+        let shapes: Vec<DiagramShape> = shapes
+            .into_iter()
+            .enumerate()
+            .map(|(i, (kind, x, y, width, height, fill, text_color, label, picture))| DiagramShape {
+                id: i as DiagramShapeId + 1,
+                kind,
+                x,
+                y,
+                width,
+                height,
+                fill,
+                text_color,
+                label,
+                picture,
+            })
+            .collect();
         let next_id = shapes.len() as DiagramShapeId + 1;
         Diagram { page, shapes, connectors, next_id }
     }

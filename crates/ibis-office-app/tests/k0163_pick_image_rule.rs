@@ -27,12 +27,13 @@ fn every_picture_chooser_has_the_picture_filter() {
         ("ibis-office-pptx/src/slide_zoom.rs", &["pick_zoom_image"]),
         ("ibis-office-pptx/src/clips.rs", &["pick_clip_poster_image"]),
         ("ibis-office-xlsx/src/shape_edit.rs", &["pick_sheet_picture", "pick_sheet_pictures_in_cells"]),
+        ("ibis-office-vsdx/src/picture.rs", &["pick_diagram_picture"]),
     ];
     for (file, names) in table {
         let text = source(file);
         for name in *names {
             let body = function(&text, name);
-            assert!(body.contains("self.pick_image_paths("), "{file} {name}: the one picture chooser");
+            assert!(body.contains(".pick_image_paths("), "{file} {name}: the one picture chooser");
             assert!(!body.contains("prompt_for_paths("), "{file} {name}: no chooser of its own");
         }
     }
@@ -41,8 +42,8 @@ fn every_picture_chooser_has_the_picture_filter() {
 #[test]
 fn only_the_listed_choosers_use_the_picture_filter() {
     let mut total = 0;
-    for file in ["ibis-office-docx/src/editing.rs", "ibis-office-pptx/src/editing.rs", "ibis-office-pptx/src/slide_zoom.rs", "ibis-office-pptx/src/clips.rs", "ibis-office-xlsx/src/shape_edit.rs"] {
-        total += source(file).matches("self.pick_image_paths(").count();
+    for file in ["ibis-office-docx/src/editing.rs", "ibis-office-pptx/src/editing.rs", "ibis-office-pptx/src/slide_zoom.rs", "ibis-office-pptx/src/clips.rs", "ibis-office-xlsx/src/shape_edit.rs", "ibis-office-vsdx/src/picture.rs"] {
+        total += source(file).matches(".pick_image_paths(").count();
     }
     // The chooser itself (the shell) is the only place that asks the platform: the OS layers hold no words.
     let shell = source("ibis-office-shell/src/pick_image.rs");
@@ -56,5 +57,5 @@ fn only_the_listed_choosers_use_the_picture_filter() {
         let text = source(layer);
         assert!(!text.contains("\"heic\"") && !text.contains("is_picture_filter") && !text.contains("PICTURES"), "{layer}: no list of picture formats");
     }
-    assert_eq!(total, 11, "the picture choosers (a new one: add it to the table above and to the design's list)");
+    assert_eq!(total, 12, "the picture choosers (a new one: add it to the table above and to the design's list)");
 }

@@ -64,7 +64,7 @@ impl<'a> Archive<'a> {
     /// The compressed bytes of `entry` (inside the file: checked when the archive was opened).
     fn raw(&self, entry: &Entry) -> Result<Cow<'_, [u8]>, Error> {
         match &self.source {
-            Source::Bytes(data, _) => data.get(entry.data()).map(Cow::Borrowed).ok_or_else(|| Error::new(format!("{} を展開できません", entry.name))),
+            Source::Bytes(data, _) => data.get(entry.data()).map(Cow::Borrowed).ok_or_else(|| Error::new(format!("cannot decompress {}", entry.name))),
             Source::Positioned(archive) => archive.raw(entry).map_err(from_ooxml_error),
         }
     }
@@ -109,7 +109,7 @@ impl<'a> Archive<'a> {
         let reader = match &self.source {
             Source::Positioned(archive) => archive.open(entry),
             Source::Bytes(data, _) => {
-                let raw = data.get(entry.data()).ok_or_else(|| Error::new(format!("{name} を展開できません")))?;
+                let raw = data.get(entry.data()).ok_or_else(|| Error::new(format!("cannot decompress {name}")))?;
                 ibis_ooxml::zip::EntryReader::from_parts(&entry.name, raw, entry.method, entry.size as u64, self.limit as u64, entry.crc)
             }
         };
@@ -121,7 +121,7 @@ impl<'a> Archive<'a> {
         let Some(entry) = self.entry(name) else { return Ok(None) };
         let limit = limit.min(self.limit);
         if entry.size > limit || (entry.method == 0 && entry.compressed_size > limit) {
-            return Err(Error::new(format!("{name} が大きすぎます")));
+            return Err(Error::new(format!("{name} is too large")));
         }
         // Where the host bounds the memory (a Quick Look extension): the part is refused when its bytes do not fit in what is left (no more than the bytes of the entry are asked for).
         let _claim = ibis_ooxml::memory_guard::claim_part(&entry.name, entry.size as u64).map_err(Error::new)?;
@@ -200,13 +200,16 @@ mod tests {
         let mut zip = writer.finish().unwrap();
         let archive = Archive::new(&zip).unwrap();
         assert_eq!(archive.read_bounded("xml", 10).unwrap().as_deref(), Some(body.as_slice()));
-        assert!(archive.read_bounded("xml", 9).unwrap_err().to_string().contains("大きすぎます"));
+        let too_large = archive.read_bounded("xml", 9).unwrap_err().to_string();
+        assert!(too_large.contains("too large"), "expected English error, got: {too_large}");
+        assert!(too_large.is_ascii(), "CLI error must not contain Japanese text: {too_large}");
 
         let cd = u32_at(&zip, zip.len() - 6).unwrap() as usize;
         for size in [0u32, 9, 11] {
             zip[cd + 24..cd + 28].copy_from_slice(&size.to_le_bytes());
-            assert!(Archive::new(&zip).unwrap().read_bounded("xml", 11)
-                .unwrap_err().to_string().contains("展開できません"));
+            let err = Archive::new(&zip).unwrap().read_bounded("xml", 11).unwrap_err().to_string();
+            assert!(err.contains("cannot decompress"), "expected English error, got: {err}");
+            assert!(err.is_ascii(), "CLI error must not contain Japanese text: {err}");
         }
     }
 

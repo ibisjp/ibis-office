@@ -90,9 +90,21 @@ fn center(b: Bounds<Pixels>) -> (f32, f32) {
     (f32::from(b.center().x), f32::from(b.center().y))
 }
 
-/// Press the ▾ and the menu's item `id`.
+/// Right-click tab 0 to open the unified tab context menu (`K0267`).
+fn open_tab_menu(s: &mut Scenario) -> Bounds<Pixels> {
+    buttons::clear();
+    s.update(|_, _, cx| cx.notify());
+    s.settle();
+    assert!(buttons::bounds("title-file-menu").is_none(), "K0267: desktop must not draw isolated title-file-menu caret");
+    let tab = buttons::bounds("doc-tab-0").unwrap_or_else(|| panic!("doc-tab-0 must be rendered (probes: {:?})", buttons::all()));
+    s.right_click(center(tab));
+    s.settle();
+    tab
+}
+
+/// Right-click tab 0 and pick the file-name menu item `id` (`K0267`).
 fn pick(s: &mut Scenario, id: &str) {
-    buttons::click(s, "title-file-menu");
+    open_tab_menu(s);
     buttons::click(s, &format!("menu-item-shell.file-name-menu.{id}"));
 }
 
@@ -131,16 +143,12 @@ fn flow(kind: Kind, confirm_with_enter: bool) {
     let _ = std::fs::remove_file(old.with_file_name(format!("renamed file{ext}")));
     s.screenshot("1-title-with-button");
 
-    // The ▾ is right of the name, in the title row.
-    let caret = buttons::bounds("title-file-menu").expect("the ▾ is drawn when the file has a path");
-    assert!(caret.bottom() <= px(40.), "the ▾ is in the title row: {caret:?}");
-    // The menu hangs from the button's lower left corner (dropdown_list::below_button).
-    buttons::click(&mut s, "title-file-menu");
+    // K0267: no isolated ▾ on desktop; right-clicking tab 0 opens the unified menu with file-name items at top.
+    let tab = open_tab_menu(&mut s);
     let first = buttons::bounds("menu-item-shell.file-name-menu.copy-name").expect("ファイル名をコピー is in the menu"); // i18n-ok (Japanese text under test or a name table that matches labels)
     assert!(buttons::bounds("menu-item-shell.file-name-menu.copy-path").is_some());
     assert!(buttons::bounds("menu-item-shell.file-name-menu.rename").is_some());
-    assert!(first.origin.y >= caret.bottom() - px(2.), "the menu is under the button: {first:?} {caret:?}");
-    assert!((f32::from(first.origin.x) - f32::from(caret.origin.x)).abs() <= 32., "the menu's left edge is at the button's (the item's text starts right of the icon column): {first:?} {caret:?}");
+    assert!(first.origin.y >= tab.top(), "the menu opens from the tab: {first:?} {tab:?}");
     s.screenshot("2-menu");
     buttons::click(&mut s, "menu-item-shell.file-name-menu.copy-name");
 
@@ -316,12 +324,22 @@ fn errors(kind: Kind) {
     let _: &Path = &folder;
 }
 
-/// A new document has no file: no ▾ (nothing to copy or rename). The three screens.
+/// A new unsaved document has no isolated ▾; tab right-click enables copy-name and disables copy-path / rename (`K0267` R6).
 fn no_file_no_button() {
     for kind in [Kind::Document, Kind::Workbook, Kind::Presentation] {
         let _probe = buttons::Probe::new();
         let mut s = Scenario::new_document(kind);
         assert!(buttons::bounds("title-file-menu").is_none(), "{kind:?}: no ▾ for a document with no file");
+        open_tab_menu(&mut s);
+        assert!(buttons::bounds("menu-item-shell.file-name-menu.copy-name").is_some(), "{kind:?}: copy-name present");
+        assert!(buttons::bounds("menu-item-shell.file-name-menu.copy-path").is_some(), "{kind:?}: copy-path present");
+        assert!(buttons::bounds("menu-item-shell.file-name-menu.rename").is_some(), "{kind:?}: rename present");
+        let disabled = buttons::disabled_ids();
+        assert!(!disabled.iter().any(|id| id == "menu-item-shell.file-name-menu.copy-name"), "{kind:?}: copy-name must be enabled");
+        assert!(disabled.iter().any(|id| id == "menu-item-shell.file-name-menu.copy-path"), "{kind:?}: copy-path must be disabled");
+        assert!(disabled.iter().any(|id| id == "menu-item-shell.file-name-menu.rename"), "{kind:?}: rename must be disabled");
+        s.key("escape");
+        s.settle();
         s.screenshot("new-document");
     }
 }

@@ -67,7 +67,7 @@ fn kind_of(name: &str) -> Result<SqlInputKind, ToolError> {
 fn read_delimited(path: &std::path::Path) -> Result<QTable, ToolError> {
     let bytes = std::fs::read(path).map_err(|e| ToolError::new("file_not_found", format!("{}: {e}", path.display())))?;
     let text = String::from_utf8_lossy(bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&bytes)).into_owned();
-    let delimiter = if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("tsv")) { '\t' } else { ',' };
+    let delimiter = if path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::document_types::is_tsv) { '\t' } else { ',' };
     let records = ibis_formats::csv::parse_with_delimiter(&text, delimiter);
     let mut records = records.into_iter();
     let head = records.next().ok_or_else(|| ToolError::invalid("the file is empty"))?;
@@ -132,7 +132,12 @@ fn list_sql_queries(service: &mut Service, args: &Value) -> Result<Value, ToolEr
 
 fn existing_path(service: &Service, path: &str, kind_name: &str) -> Result<std::path::PathBuf, ToolError> {
     let _ = kind_of(kind_name)?;
-    paths::resolve(&service.allow_dirs, path, &["csv", "tsv", "txt", "parquet", "sqlite", "sqlite3", "db", "arrow", "ipc", "feather", "jsonl", "ndjson", "avro", "mdb", "accdb"], true)
+    paths::resolve(
+        &service.allow_dirs,
+        path,
+        ibis_formats::document_types::subset_extensions(ibis_formats::document_types::PickerSubset::SqlDataSources),
+        true,
+    )
 }
 
 fn add_sql_query(service: &mut Service, args: &Value) -> Result<Value, ToolError> {

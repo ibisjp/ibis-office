@@ -31,6 +31,8 @@ fn ours(book: &str, without_gdi: bool) -> Vec<(f32, f32)> {
     std::fs::create_dir_all(&dir).unwrap();
     let mut command = Command::new(env!("CARGO_BIN_EXE_ibisOffice"));
     command.args(["--export", "pdf", "--out-dir"]).arg(&dir).arg(root().join("test/fixtures/office-truth/364-place").join(book));
+    // Excel's PDFs are of a PC of a Japanese region: its default paper is A4, whatever this PC's is.
+    command.env("IBIS_DEFAULT_PAPER_SIZE", "9");
     if without_gdi {
         command.env("IBIS_WITHOUT_GDI", "1");
     } else {

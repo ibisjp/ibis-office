@@ -529,11 +529,15 @@ pub(crate) fn chart_ex_with(kind: NewChartKind, cells: &ExCells, subtotals: bool
         }
         None => String::new(),
     };
-    // A blank value has no point.
-    let value_points: String = cells.values.1.iter().enumerate().filter_map(|(i, v)| v.map(|v| format!("<cx:pt idx=\"{i}\">{v}</cx:pt>"))).collect();
-    // A treemap's and a sunburst's values are sizes.
+    // A blank value has no point; when there are no values (empty chartEx from an empty cell, K0236),
+    // omit `<cx:lvl>` to match Excel 365's `<cx:numDim type="..."><cx:f>_xlchart.v1.0</cx:f></cx:numDim>`.
     let dim_type = if matches!(kind, NewChartKind::Treemap | NewChartKind::Sunburst) { "size" } else { "val" };
-    let val_dim = format!("<cx:numDim type=\"{dim_type}\"><cx:f>{}</cx:f><cx:lvl ptCount=\"{n}\" formatCode=\"General\">{value_points}</cx:lvl></cx:numDim>", cells.values.0);
+    let val_dim = if cells.values.1.is_empty() {
+        format!("<cx:numDim type=\"{dim_type}\"><cx:f>{}</cx:f></cx:numDim>", cells.values.0)
+    } else {
+        let value_points: String = cells.values.1.iter().enumerate().filter_map(|(i, v)| v.map(|v| format!("<cx:pt idx=\"{i}\">{v}</cx:pt>"))).collect();
+        format!("<cx:numDim type=\"{dim_type}\"><cx:f>{}</cx:f><cx:lvl ptCount=\"{n}\" formatCode=\"General\">{value_points}</cx:lvl></cx:numDim>", cells.values.0)
+    };
     let series_name = match &cells.name {
         Some((f, text)) => format!("<cx:tx><cx:txData><cx:f>{f}</cx:f><cx:v>{}</cx:v></cx:txData></cx:tx>", super::pptx_new::escape(text)),
         None => String::new(),
@@ -572,8 +576,14 @@ pub(crate) fn chart_ex_with(kind: NewChartKind, cells: &ExCells, subtotals: bool
         ),
     };
     let external = book_rel.map(|rel| format!("<cx:externalData r:id=\"{rel}\" cx:autoUpdate=\"0\"/>")).unwrap_or_default();
+    let title_elem = if name.is_empty() {
+        "<cx:title pos=\"t\" align=\"ctr\" overlay=\"0\"/>".to_string()
+    } else {
+        format!("<cx:title pos=\"t\" align=\"ctr\" overlay=\"0\"><cx:tx><cx:txData><cx:v>{name}</cx:v></cx:txData></cx:tx></cx:title>")
+    };
+    let legend_elem = if cells.values.1.is_empty() { "" } else { "<cx:legend pos=\"t\" align=\"ctr\" overlay=\"0\"/>" };
     format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<cx:chartSpace xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:cx=\"http://schemas.microsoft.com/office/drawing/2014/chartex\"><cx:chartData>{external}<cx:data id=\"0\">{cat_dim}{val_dim}</cx:data></cx:chartData><cx:chart><cx:title pos=\"t\" align=\"ctr\" overlay=\"0\"><cx:tx><cx:txData><cx:v>{name}</cx:v></cx:txData></cx:tx></cx:title><cx:plotArea><cx:plotAreaRegion>{series}</cx:plotAreaRegion>{axes}</cx:plotArea><cx:legend pos=\"t\" align=\"ctr\" overlay=\"0\"/></cx:chart></cx:chartSpace>"
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<cx:chartSpace xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:cx=\"http://schemas.microsoft.com/office/drawing/2014/chartex\"><cx:chartData>{external}<cx:data id=\"0\">{cat_dim}{val_dim}</cx:data></cx:chartData><cx:chart>{title_elem}<cx:plotArea><cx:plotAreaRegion>{series}</cx:plotAreaRegion>{axes}</cx:plotArea>{legend_elem}</cx:chart></cx:chartSpace>"
     )
 }
 
@@ -1175,9 +1185,10 @@ fn add_chart_ex_part(package: &mut Package, slide: &str, kind: NewChartKind) -> 
 
 /// A new chart part (`xl/charts/chartN.xml`) of `kind` for a sheet's drawing
 /// `drawing`, with no workbook of its own (it takes its data from the
-/// sheet's cells, its series' references written after); returns the
-/// relationship's id and the part.
-pub(crate) fn add_sheet_chart_part(package: &mut Package, drawing: &str, kind: NewChartKind) -> Result<(String, String), Error> {
+/// sheet's cells, its series' references written after; when `empty` is true,
+/// all template `<c:ser>` and `<c:legend>` are stripped to match Excel's blank chart, K0236);
+/// returns the relationship's id and the part.
+pub(crate) fn add_sheet_chart_part(package: &mut Package, drawing: &str, kind: NewChartKind, empty: bool) -> Result<(String, String), Error> {
     let chart = next_part_name(package, "xl/charts/chart1.xml");
     let mut text = chart_xml("rId1", kind);
     if let (Some(a), Some(b)) = (text.find("<c:externalData"), text.find("</c:externalData>")) {
@@ -1188,6 +1199,19 @@ pub(crate) fn add_sheet_chart_part(package: &mut Package, drawing: &str, kind: N
     // and draw an opaque white card with the app's neutral gray, 1-point frame.
     // These are application UI choices, not inferred Office rendering coefficients.
     let root=doc.root_element().ok_or_else(||Error::new("グラフのXMLが空です"))?;
+    if empty {
+        if let Some(plot) = doc.path(root, &["chart", "plotArea"]) {
+            let sers: Vec<_> = doc.descendants(plot).into_iter().filter(|&n| doc.local_name(n) == "ser").collect();
+            for ser in sers {
+                doc.detach(ser);
+            }
+        }
+        if let Some(chart_node) = doc.child(root, "chart")
+            && let Some(legend) = doc.child(chart_node, "legend")
+        {
+            doc.detach(legend);
+        }
+    }
     super::pptx_chart::write_series_fill(&mut doc,root,&ibis_doc_model::Fill::Solid(ibis_doc_model::Color::opaque(ibis_doc_model::Rgb(0xffffff))),"c:","a")?;
     super::pptx_chart::write_series_stroke(&mut doc,root,Some(&ibis_doc_model::Stroke::solid(ibis_doc_model::Color::opaque(ibis_doc_model::Rgb(0xdadce0)),ibis_doc_model::EMU_PER_POINT)),"c:","a")?;
     let style=doc.append_element(root,"c:style");doc.set_attr(style,"val","2");

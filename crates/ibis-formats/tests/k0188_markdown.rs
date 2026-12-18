@@ -98,7 +98,7 @@ fn k0188_c4_saving_writes_no_justify_unless_the_user_asked() {
 fn k0188_c7_one_template_for_every_way_to_open_markdown() {
     let source = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/markdown.rs")).unwrap();
     let code = source.split("#[cfg(test)]").next().unwrap();
-    assert!(!code.contains("blank_file(") && code.contains("blank_markdown_file()"), "markdown.rs makes its own document from the new-document template");
+    assert!(!code.contains("blank_file(") && code.contains("blank_markdown_file"), "markdown.rs makes its own document from the new-document template");
 }
 
 // ---- R1: links to headings ----
@@ -254,4 +254,54 @@ fn k0188_a3_saving_writes_the_anchor_tags_as_they_were_and_no_bookmark_attribute
         assert!(written.contains(&tag), "{tag:?} is not written back:\n{written}");
     }
     assert!(!written.contains("{#legacy"), "{written}");
+}
+
+// ---- A7 / C5: unmodified Save As .docx after window rebase ----
+
+#[test]
+fn k0188_a7_anchors_rebased_save_as_docx_keeps_body_bookmarks_and_links() {
+    let o = opened("anchors.md");
+    assert!(o.source.preserves_blank_baseline(), "Markdown source must keep its blank baseline across rebase");
+    let rebased = std::sync::Arc::new(o.source).rebased(&o.presentation);
+    let docx = rebased.save(&o.presentation, ibis_formats::SaveOptions::default()).unwrap();
+    let again = ibis_formats::open(docx).unwrap();
+    let doc = again.presentation.flow.as_ref().unwrap();
+    let bookmarks: Vec<String> = all_paragraphs(doc).iter().flat_map(|p| p.bookmarks.iter().cloned()).collect();
+    let links: Vec<String> = all_paragraphs(doc)
+        .iter()
+        .flat_map(|p| p.runs.iter())
+        .filter_map(|r| match &r.link {
+            Some(Link::Anchor(a)) => Some(a.clone()),
+            _ => None,
+        })
+        .collect();
+    assert!(all_paragraphs(doc).len() > 20, "saved docx must keep the Markdown body, got {} paragraphs", all_paragraphs(doc).len());
+    for wanted in ["1-p1-概要", "hello-world", "同じ見出し", "同じ見出し-1", "同じ見出し-2", "legacy-name", "legacy-id", "my-anchor"] {
+        assert!(bookmarks.iter().any(|b| b == wanted), "bookmark {wanted:?} missing after rebased save: {bookmarks:?}");
+        assert!(links.iter().any(|l| l == wanted), "anchor link {wanted:?} missing after rebased save: {links:?}");
+    }
+}
+
+#[test]
+fn k0188_c5_justify_rebased_save_as_docx_keeps_body_and_left_normal() {
+    let o = opened("justify.md");
+    let rebased = std::sync::Arc::new(o.source).rebased(&o.presentation);
+    let docx = rebased.save(&o.presentation, ibis_formats::SaveOptions::default()).unwrap();
+    // styles.xml's Normal style must not carry `jc both` (Word opens it left aligned).
+    let pkg = ibis_formats::ibis_ooxml::Package::open(docx.clone()).unwrap();
+    let styles_xml = String::from_utf8(pkg.read("word/styles.xml").unwrap().to_vec()).unwrap();
+    let normal_start = styles_xml.find(r#"w:name w:val="Normal""#).expect("Normal style in styles.xml");
+    let normal_end = normal_start + styles_xml[normal_start..].find("</w:style>").expect("end of Normal style");
+    assert!(!styles_xml[normal_start..normal_end].contains(r#"w:val="both""#), "Normal style must not have jc both: {}", &styles_xml[normal_start..normal_end]);
+    let again = ibis_formats::open(docx).unwrap();
+    let doc = again.presentation.flow.as_ref().unwrap();
+    let paras = all_paragraphs(doc);
+    assert!(paras.iter().any(|p| p.text().contains("これは長い段落です")), "saved docx lost justify.md body");
+    for p in &paras {
+        if p.text().contains("意図して両端揃えにした段落です") {
+            assert_eq!(p.align, FlowAlign::Justify, "explicit {{align=justify}} must stay justified");
+        } else if p.text().contains("これは長い段落です") || p.text().contains("箇条書きの長い項目です") || p.text().contains("引用の長い段落です") {
+            assert_ne!(p.align, FlowAlign::Justify, "ordinary paragraph must stay left-aligned: {:?}", p.text());
+        }
+    }
 }

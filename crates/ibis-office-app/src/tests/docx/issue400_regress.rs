@@ -68,7 +68,7 @@ fn export_bytes(data: &[u8], name: &str) -> Vec<Vec<CharBox>> {
         outline_pages: false,
         notes_source: None,
         pdfa: None,
-        handout_marks: Default::default(),
+        handout_marks: Default::default(), markup_view: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     read_pdf(&std::fs::read(out_dir.join(format!("{name}.pdf"))).expect("the PDF"))
@@ -172,9 +172,8 @@ fn issue400_regress_t10_another_paragraphs_picture_sends_a_line_of_text_on() {
 }
 
 /// T11: the cover picture with a line of text (Charlie) in its paragraph and no break: Word keeps Charlie on the picture's page (page 2,
-/// at the top of the text, under the picture), Bravo on page 3. ibisOffice puts Charlie on page 3 (before and after 11-25: not the regression).
+/// at the top of the text, under the picture), Bravo on page 3.
 #[cfg_attr(windows, test)]
-#[ignore = "#400: 実装待ち（段落自身の図に押されて次のページに出る文字の行。11-25 より前から）"]
 fn issue400_regress_t11_a_line_of_text_beside_its_own_cover_picture_stays_on_its_page() {
     assert_layout("p05-cover-square-text", 3, &[("Charlie", 2), ("Bravo", 3)]);
 }

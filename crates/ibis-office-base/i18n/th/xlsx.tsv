@@ -1708,6 +1708,7 @@ xlsx.solver.goal-value	ค่าเท่ากับ
 xlsx.solver.variables	โดยเปลี่ยนเซลล์ตัวแปร
 xlsx.solver.constraints	ภายใต้เงื่อนไข
 xlsx.solver.cell-reference	การอ้างอิงเซลล์
+xlsx.solver.relation	ความสัมพันธ์
 xlsx.solver.constraint-value	เงื่อนไข (ตัวเลขหรือเซลล์)
 xlsx.solver.add	เพิ่ม
 xlsx.solver.change	เปลี่ยน
@@ -2451,6 +2452,7 @@ _xlsx.col-headers-enabled	เปิดหัวคอลัมน์แล้ว
 _xlsx.col-headers-disabled	ปิดหัวคอลัมน์แล้ว
 _xlsx.pivot-style-applied	ใช้สไตล์ PivotTable "{style}" แล้ว
 _xlsx.cannot-use-on-multiple-selections	ใช้คำสั่งนี้กับการเลือกหลายรายการไม่ได้
+xlsx.selection.overlapping	ใช้คำสั่งนี้กับการเลือกที่ซ้อนทับกันไม่ได้
 xlsx.match-entire-cell	จับคู่เนื้อหาทั้งเซลล์
 xlsx.find-all	ค้นหาทั้งหมด
 _xlsx.find-matches-count#other	พบ {n} เซลล์
@@ -3203,11 +3205,11 @@ xlsx.verifiable-credential.import-unverified	นำเข้าแม้ตร�
 xlsx.verifiable-credential.imported	นำเข้าสู่แผ่นงานแล้ว
 xlsx.verifiable-credential.failure.no-issuer-key	ไม่มีกุญแจสาธารณะของผู้ออก จึงไม่ได้ตรวจลายเซ็น
 xlsx.verifiable-credential.failure.issuer-signature	ลายเซ็นของผู้ออกไม่ตรงกัน
-xlsx.verifiable-credential.failure.hash-algorithm	ไม่รองรับอัลกอริทึมแฮช (_sd_alg)
+xlsx.verifiable-credential.failure.hash-algorithm	ไม่รองรับอัลกอริทึมแฮช
 xlsx.verifiable-credential.failure.unreferenced-disclosure	มีการเปิดเผยที่ไม่ได้อ้างถึงในเนื้อหาที่ลงนาม
 xlsx.verifiable-credential.failure.repeated-disclosure	มีการเปิดเผยซ้ำสองครั้ง
-xlsx.verifiable-credential.failure.expired	หมดอายุแล้ว (exp)
-xlsx.verifiable-credential.failure.not-yet-valid	ยังไม่มีผล (nbf)
+xlsx.verifiable-credential.failure.expired	หมดอายุแล้ว
+xlsx.verifiable-credential.failure.not-yet-valid	ยังไม่มีผล
 xlsx.verifiable-credential.failure.key-binding-missing	ไม่มีลายเซ็นของผู้ถือ (Key Binding JWT)
 xlsx.verifiable-credential.failure.key-binding-form	ลายเซ็นของผู้ถือ (Key Binding JWT) มีรูปแบบไม่ถูกต้อง
 xlsx.verifiable-credential.failure.key-binding-signature	ลายเซ็นของผู้ถือ (Key Binding JWT) ไม่ตรงกับกุญแจใน cnf
@@ -3215,6 +3217,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	ลายเซ็นขอ�
 xlsx.verifiable-credential.failure.audience	ผู้รับ (aud) ไม่ตรงกัน
 xlsx.verifiable-credential.failure.nonce	nonce ไม่ตรงกัน
 xlsx.verifiable-credential.failure.digests	แฮชของรายการ mdoc ไม่ตรงกัน
+xlsx.verifiable-credential.failure.validity-form	อ่านช่วงเวลาที่มีผลไม่ได้
+xlsx.verifiable-credential.failure.document-type	ชนิดเอกสาร (docType) ไม่ตรงกับที่ลงนามไว้
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	การอ้างสิทธิ์ (PID)
 xlsx.verifiable-credential.template.header-element	องค์ประกอบ (ISO 18013-5)
@@ -3247,3 +3251,10 @@ xlsx.verifiable-credential.template.sample-authority	คณะกรรมกา
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	ป้อนตัวเลขตั้งแต่ 0 ขึ้นไปสำหรับระยะขอบ
 xlsx.cell.calculating	กำลังคำนวณ…
+xlsx.verifiable-credential.delete-key-confirm	ลบคีย์นี้หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้
+xlsx.verifiable-credential.claims-truncated	แสดง {shown} จาก {total} รายการ (ที่เหลือเปลี่ยนในชีตหรือคำขอ)
+xlsx.ods-unkept.sparklines	เส้นแบบประกายไฟ
+xlsx.ods-unkept.pivot-tables	ตาราง PivotTable
+xlsx.xls-unkept.cells-out-of-range	เซลล์ที่เกิน 65,536 แถวหรือ 256 คอลัมน์
+xlsx.xls-unkept.sparklines	เส้นแบบประกายไฟ
+xlsx.xls-unkept.tables	ตาราง

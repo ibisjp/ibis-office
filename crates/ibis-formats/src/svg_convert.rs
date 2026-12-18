@@ -24,10 +24,8 @@ pub fn convert_svg_to_shapes(
     frame: EmuRect,
 ) -> Result<Vec<Shape>, Error> {
     let text = std::str::from_utf8(svg_data).map_err(|e| Error::new(format!("SVG の文字コードが不正です: {e}")))?;
-    // Nested without end the file overflows the stack of the readers (GitHub issue #351): refused past `MAX_ELEMENT_NESTING`.
-    if ibis_ooxml::nesting::element_nesting_exceeds(text.as_bytes(), ibis_ooxml::nesting::MAX_ELEMENT_NESTING) {
-        return Err(Error::new("SVG の要素の入れ子が深すぎます"));
-    }
+    // Refuse excessive nesting, per-element attributes, or total element counts before parsing (GitHub issue #351, K0192).
+    ibis_ooxml::nesting::check("SVG", text).map_err(Error::new)?;
     let doc = roxmltree::Document::parse(text).map_err(|e| Error::new(format!("SVG を解析できません: {e}")))?;
     let root = doc.root_element();
     if root.tag_name().name() != "svg" {

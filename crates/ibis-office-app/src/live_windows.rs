@@ -14,7 +14,19 @@ pub(crate) struct AppWindows<'a>(pub(crate) &'a mut App);
 
 impl LiveDocuments for AppWindows<'_> {
     fn list(&mut self) -> Vec<LiveInfo> {
-        ibis_office_shell::live_access::list(self.0).into_iter().map(|w| LiveInfo { id: w.id, name: w.name, path: w.path, kind: w.kind, dirty: w.dirty, usable: w.has_source }).collect()
+        ibis_office_shell::live_access::list(self.0)
+            .into_iter()
+            .map(|w| LiveInfo {
+                id: w.id,
+                name: w.name,
+                path: w.path,
+                kind: w.kind,
+                dirty: w.dirty,
+                usable: w.has_source,
+                window: w.window,
+                active: w.active,
+            })
+            .collect()
     }
 
     fn take(&mut self, id: &str) -> Result<LiveDocument, ToolError> {
@@ -44,6 +56,53 @@ impl LiveDocuments for AppWindows<'_> {
 
     fn assistant_result(&mut self, run_id: &str, after: u64) -> Result<Value, ToolError> {
         ibis_office_shell::assistant_access::result(self.0, run_id, after).map_err(|(code, message)| ToolError::new(code, message))
+    }
+
+    fn measure_slide_texts(&mut self, presentation: &ibis_doc_model::Presentation, slide_index: usize) -> Option<ibis_doc_service::SlideTextMeasurements> {
+        use ibis_doc_service::TextFitStatus;
+        use ibis_office_render::shape_view::{RenderedTextFit, Resources};
+        let resources = Resources::new(presentation, self.0);
+        let measured = resources.measure_slide_text_fit(presentation, slide_index);
+        let mut map = ibis_doc_service::SlideTextMeasurements::new();
+        for (id, fit) in measured {
+            let status = match fit {
+                RenderedTextFit::Checked {
+                    available_width,
+                    available_height,
+                    measured_width,
+                    measured_height,
+                    overflow_x,
+                    overflow_y,
+                    overflows,
+                } => TextFitStatus::Checked {
+                    available_width,
+                    available_height,
+                    measured_width,
+                    measured_height,
+                    overflow_x,
+                    overflow_y,
+                    overflows,
+                },
+                RenderedTextFit::Unsupported(reason) => TextFitStatus::Unsupported { reason },
+                RenderedTextFit::NoText => TextFitStatus::NoText,
+            };
+            map.insert(id, status);
+        }
+        Some(map)
+    }
+
+    fn render_slide_png(&mut self, presentation: &ibis_doc_model::Presentation, slide_number: usize, width_px: u32) -> Result<Option<Vec<u8>>, ToolError> {
+        #[cfg(all(headless_export, not(target_os = "macos")))]
+        {
+            crate::export::export_single_slide_png(presentation.clone(), slide_number, width_px)
+                .map(Some)
+                .map_err(|e| ToolError::new("internal", e))
+        }
+        #[cfg(not(all(headless_export, not(target_os = "macos"))))]
+        {
+            let _ = (presentation, slide_number, width_px);
+            Ok(None)
+        }
     }
 }
 

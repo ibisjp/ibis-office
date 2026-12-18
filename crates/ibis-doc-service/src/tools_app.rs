@@ -15,7 +15,8 @@ use crate::catalog::{Access, Tool, boolean, document_id, object, string};
 use crate::error::ToolError;
 use std::path::PathBuf;
 
-use crate::paths::{self, DOCUMENT_EXTENSIONS};
+use ibis_formats::document_types::{self, PickerSubset};
+use crate::paths;
 use crate::service::{Args, Fingerprint, Open, RevisionInfo, Service, hex};
 
 fn no_running_app() -> ToolError {
@@ -135,13 +136,13 @@ pub(crate) fn tools() -> Vec<Tool> {
         Tool { name: "app_get_document_info", description: "The kind, size, state (unsaved changes, signature, macros) and undo state of an open document.", access: Access::Read, returns_content: false, schema: &|| object(&[document_id()], &["document_id"]), run: get_document_info },
         Tool {
             name: "app_save_document",
-            description: "Save an open document to `path`. A new name is the default; writing over an existing file needs overwrite: true (\"force\" also when the file changed since it was opened).",
+            description: "Save an open document to `path` (or, when `path` is omitted, overwrite the opened file for writable formats, or write `<stem>.<ext>` beside it for unwritable imported formats). With an explicit `path`, writing over an existing file needs overwrite: true (\"force\" also when the file changed since it was opened).",
             access: Access::File,
             returns_content: false,
             schema: &|| {
                 object(
-                    &[document_id(), ("path", string("Where to save.")), ("overwrite", json!({ "description": "true to replace an existing file; \"force\" to replace even one changed on disk since it was opened.", "enum": [true, false, "force"] }))],
-                    &["document_id", "path"],
+                    &[document_id(), ("path", string("Where to save (optional for a file opened from disk).")), ("overwrite", json!({ "description": "true to replace an existing file; \"force\" to replace even one changed on disk since it was opened.", "enum": [true, false, "force"] })), ("allow_loss", boolean("A Marp deck saved as its Markdown (.md): write it even when the Markdown cannot keep some of its edits (a shape moved, a paragraph aligned, a shape added...); they are listed in warnings. Without it such a save is refused with code marp_edits_lost; a .pptx path keeps everything."))],
+                    &["document_id"],
                 )
             },
             run: save_document,
@@ -156,7 +157,7 @@ pub(crate) fn tools() -> Vec<Tool> {
         },
         Tool {
             name: "app_export_document",
-            description: "Write an open document (as it is now, saved or not) as a PDF, or as PNG pictures (one a page: path name-01.png, name-02.png, ...). pdfa-2b and pdfa-3b write a PDF/A for archiving (3b embeds the document as it is now, under its name); a document that cannot meet PDF/A's conditions is not written. Needs the ibisOffice program next to this server.",
+            description: "Write an open document (as it is now, saved or not) as a PDF, or as PNG pictures (one a page: path name-01.png, name-02.png, ...). pdf-ua-1 writes a tagged PDF/UA-1 (ISO 14289-1) accessible PDF; pdfa-2a writes a combined PDF/A-2a + PDF/UA-1 tagged archival PDF; pdfa-2b and pdfa-3b write PDF/A for archiving (3b embeds the document as it is now, under its name). A document that cannot meet the standard's conditions is not written. Needs the ibisOffice program next to this server.",
             access: Access::File,
             returns_content: false,
             schema: &|| {
@@ -177,23 +178,67 @@ pub(crate) fn tools() -> Vec<Tool> {
             },
             run: export_document,
         },
+        Tool {
+            name: "app_export_markdown_comparison",
+            description: "Compare two Markdown files (before and after) and write a .docx with native Word tracked changes (w:ins / w:del).",
+            access: Access::File,
+            returns_content: false,
+            schema: &|| {
+                object(
+                    &[
+                        ("before_path", string("Path to the original Markdown file (.md / .markdown) inside an allowed folder.")),
+                        ("after_path", string("Path to the revised Markdown file (.md / .markdown) inside an allowed folder.")),
+                        ("output_path", string("Where to write the comparison .docx inside an allowed folder.")),
+                        ("author", string("Tracked-changes author name (default Reviewer).")),
+                        ("date", string("ISO-8601 UTC timestamp for tracked changes (default 2026-01-01T00:00:00Z).")),
+                        ("overwrite", boolean("Replace an existing file at output_path (default false).")),
+                    ],
+                    &["before_path", "after_path", "output_path"],
+                )
+            },
+            run: export_markdown_comparison,
+        },
+        Tool {
+            name: "app_export_structured_markdown",
+            description: "Export a .docx (by document_id or source_path) to structured Markdown with external image assets, tracked-changes mode (critic / accept / reject), and optional heading promotion.",
+            access: Access::File,
+            returns_content: false,
+            schema: &|| {
+                object(
+                    &[
+                        document_id(),
+                        ("source_path", string("Path to a .docx/.docm/.dotx file inside an allowed folder (alternative to document_id).")),
+                        ("output_path", string("Where to write the .md / .markdown file inside an allowed folder.")),
+                        ("assets_dir", string("Relative subfolder under output_path's folder for extracted images (default assets).")),
+                        ("track_changes", json!({ "enum": ["critic", "accept", "reject"], "description": "How tracked changes are exported (default critic)." })),
+                        ("promote_headings", boolean("Promote standalone numbered/article bold paragraphs to Markdown headings (default false).")),
+                        ("overwrite", boolean("Replace an existing file at output_path (default false).")),
+                    ],
+                    &["output_path"],
+                )
+            },
+            run: export_structured_markdown_tool,
+        },
         Tool { name: "app_undo_document", description: "Undo the last edits (one tool call is one step).", access: Access::Edit, returns_content: false, schema: &|| object(&[document_id(), ("count", crate::catalog::integer("How many steps (default 1)."))], &["document_id"]), run: undo_document },
         Tool { name: "app_redo_document", description: "Redo what was undone.", access: Access::Edit, returns_content: false, schema: &|| object(&[document_id(), ("count", crate::catalog::integer("How many steps (default 1)."))], &["document_id"]), run: redo_document },
     ]
 }
 
 /// The kinds `app_add_document` makes, as the tool's `kind` says them (the same words as `app_get_document_info`'s `kind`).
-pub const NEW_KINDS: [&str; 4] = ["docx", "xlsx", "pptx", "vsdx"];
+pub const NEW_KINDS: [&str; 4] = document_types::NEW_DOCUMENT_KINDS;
 
 /// The kind a `kind` argument of `app_add_document` names (K0196).
 pub fn new_kind_of(args: &Value) -> Result<Kind, ToolError> {
     match args.opt_str("kind")? {
-        Some("docx") => Ok(Kind::Document),
-        Some("xlsx") => Ok(Kind::Workbook),
-        Some("pptx") => Ok(Kind::Presentation),
-        Some("vsdx") => Ok(Kind::Diagram),
-        Some(other) => Err(ToolError::invalid(format!("kind {other:?} cannot be made: it is one of docx, xlsx, pptx, vsdx"))),
-        None => Err(ToolError::invalid("kind is needed: one of docx, xlsx, pptx, vsdx")),
+        Some(other) => {
+            if NEW_KINDS.iter().any(|k| k.eq_ignore_ascii_case(other))
+                && let Some(kind) = Kind::from_own_extension(other)
+            {
+                return Ok(kind);
+            }
+            Err(ToolError::invalid(format!("kind {other:?} cannot be made: it is one of {}", NEW_KINDS.join(", "))))
+        }
+        None => Err(ToolError::invalid(format!("kind is needed: one of {}", NEW_KINDS.join(", ")))),
     }
 }
 
@@ -224,13 +269,7 @@ pub fn kind_word(kind: Kind) -> &'static str {
 }
 
 fn kind_name(kind: Kind) -> &'static str {
-    match kind {
-        Kind::Document => "docx",
-        Kind::Workbook => "xlsx",
-        Kind::Presentation => "pptx",
-        Kind::Pdf => "pdf",
-        Kind::Diagram => "vsdx",
-    }
+    kind.own_extension()
 }
 
 fn get_version(service: &mut Service, _: &Value) -> Result<Value, ToolError> {
@@ -345,8 +384,15 @@ fn open_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
         return Ok(info);
     }
     let git = matches!(version, Version::Git(_));
-    // Markdown too: a Marp deck opens as a presentation, other Markdown as a document (GitHub #404).
-    let openable: Vec<&str> = DOCUMENT_EXTENSIONS.iter().copied().chain(["md", "markdown"]).collect();
+    // K0173 R11/R12 + K0189 T18: every editable format from the single table (excluding read-only PDF / fixed-layout / foreign viewers) opens via the single `open_policy`.
+    let openable: Vec<&str> = document_types::mcp_openable_extensions()
+        .into_iter()
+        .filter(|ext| {
+            let Some(kind) = ibis_formats::Kind::from_extension(ext) else { return false };
+            let facts = ibis_formats::save_format::SaveFacts { kind, marp: false, law: false };
+            ibis_formats::save_format::open_policy(facts, &format!("file.{ext}")) != ibis_formats::save_format::OpenPolicy::ReadOnly
+        })
+        .collect();
     let located = paths::locate(&service.allow_dirs, args.opt_str("folder")?, args.str_arg("path")?, &openable, !git)?;
     let path = located.real.clone();
     if service.documents.len() >= service.limits.max_documents {
@@ -389,16 +435,33 @@ fn open_data(service: &mut Service, data: Vec<u8>, path: PathBuf, revision: Revi
         return Err(ToolError::new("file_too_large", format!("the file would expand to {expanded} bytes (more than {} times its size)", service.limits.max_expansion)));
     }
     let fingerprint = Fingerprint::of_file(&path, &data);
-    let has_macros = Kind::has_macros(path.extension().and_then(|e| e.to_str()).unwrap_or(""));
-    let is_table = path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::Kind::is_text_table_extension);
-    let is_markdown = path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("md") || e.eq_ignore_ascii_case("markdown"));
-    let opened = (if is_table {
+    let ext = path.extension().and_then(|e| e.to_str());
+    let has_macros = Kind::has_macros(ext.unwrap_or(""));
+    let is_table = ext.is_some_and(ibis_formats::Kind::is_text_table_extension);
+    let is_markdown = ext.is_some_and(document_types::is_markdown);
+    let opened = (if let Some(hangul) = ibis_formats::hwp::Format::detect(ext, &data) {
+        hangul.open(&data)
+    } else if ibis_formats::wpd::detect(ext, &data) {
+        ibis_formats::wpd::open(&data)
+    } else if ibis_formats::eml::detect(ext, &data) {
+        ibis_formats::eml::open(&data)
+    } else if ext.is_some_and(ibis_formats::epub::is_extension) || ibis_formats::epub::is_epub(&data) {
+        ibis_formats::open(data)
+    } else if is_table {
         ibis_odf::open_progressive_table_with(data, usize::MAX, None).map(|(opened, _)| opened)
     } else if is_markdown {
         // Its pictures read from its folder, as the window reads them.
         ibis_formats::markdown::open_markdown_file(data, path.parent())
+    } else if let Some(format) = ibis_formats::docx_convert::DocxConvertFormat::from_path(&path).and_then(|f| f.by_content(&data)) {
+        if format == ibis_formats::docx_convert::DocxConvertFormat::Odt {
+            ibis_odf::import_odt(&data)
+        } else {
+            ibis_formats::docx_convert::import_docx_format(&data, format)
+        }
     } else {
-        ibis_odf::open(data)
+        // The service has no UI language: it makes new files as `ibis_formats::blank_file` does (Japanese), and reads an ODP's theme for
+        // the same language.
+        ibis_odf::open_for_locale(data, "ja")
     })
     .map_err(|e| {
         let message = e.to_string();
@@ -469,14 +532,39 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
         Some(Value::String(s)) if s == "force" => "force",
         Some(_) => return Err(ToolError::invalid("overwrite is true, false or \"force\"")),
     };
+    let allow_loss = args.opt_bool("allow_loss")?.unwrap_or(false);
     // What a document is saved as is chosen by the name, as every save chooses it (`ibis_formats::save_format`, `crate::save_bytes`): the extensions it is written as are taken (D6).
-    let facts = {
+    let (facts, default_path, implicit_overwrite) = {
         let open = service.open_document(id)?;
         let name = open.path.file_name().map(|n| n.to_string_lossy().into_owned());
-        ibis_formats::save_format::SaveFacts::of(open.document.presentation(), name.as_deref())
+        let facts = ibis_formats::save_format::SaveFacts::of(open.document.presentation(), name.as_deref());
+        let (default_path, implicit_overwrite) = if args.opt_str("path")?.is_none() {
+            if open.path.as_os_str().is_empty() {
+                return Err(ToolError::invalid("path is required for a new document"));
+            }
+            let orig_name = name.as_deref().unwrap_or("");
+            // K0173 D9/R11/R12: follow the single `open_policy` when `path` is omitted.
+            match ibis_formats::save_format::open_policy(facts, orig_name) {
+                ibis_formats::save_format::OpenPolicy::ReadOnly => {
+                    return Err(ToolError::new("read_only", format!("{} is read-only and cannot be saved in place", paths::shown(&open.path))));
+                }
+                ibis_formats::save_format::OpenPolicy::Overwrite => (Some(open.path.to_string_lossy().into_owned()), true),
+                ibis_formats::save_format::OpenPolicy::AskSaveAs(_) | ibis_formats::save_format::OpenPolicy::NewFromTemplate => {
+                    let proposed = ibis_formats::save_format::proposed_save_name(facts, orig_name);
+                    (Some(open.path.with_file_name(proposed).to_string_lossy().into_owned()), false)
+                }
+            }
+        } else {
+            (None, false)
+        };
+        (facts, default_path, implicit_overwrite)
+    };
+    let path_arg = match args.opt_str("path")? {
+        Some(p) => p.to_string(),
+        None => default_path.ok_or_else(|| ToolError::invalid("path is required"))?,
     };
     let extensions = ibis_formats::save_format::writable_extensions(facts);
-    let target = paths::resolve(&service.allow_dirs, args.str_arg("path")?, &extensions, false)?;
+    let target = paths::resolve(&service.allow_dirs, &path_arg, &extensions, false)?;
     let has_exporter = service.exporter.is_some();
     let open = service.open_document(id)?;
     let same_file = target == open.path;
@@ -494,16 +582,17 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
                 return Err(ToolError::new("revision_mismatch", format!("the file on disk has file_sha256 {on_disk} but expected_revision is {expected}: read it again")));
             }
         }
-        if overwrite == "no" {
+        if overwrite == "no" && !implicit_overwrite {
             return Err(ToolError::new("not_allowed_path", format!("{} exists: pass overwrite: true to replace it", target.display())));
         }
         if same_file && overwrite != "force" && !open.fingerprint.still(&target) {
             return Err(ToolError::new("file_changed_on_disk", "the file changed on disk after it was opened: pass overwrite: \"force\" to replace it anyway"));
         }
     }
-    // A Marp deck as it was opened, saved as a .pptx: made by the program's `--export pptx` (`export_document`), which fits its boxes by the drawing
-    // as the window does (this server draws no text), so the window, the command line and this server write one .pptx (GitHub #404 E7).
-    let fitted_deck = has_exporter && open.document.presentation().marp.is_some() && !open.document.is_dirty() && open.path.is_file() && target.extension().is_some_and(|e| e.eq_ignore_ascii_case("pptx"));
+    // A Marp deck saved as a .pptx (whether unedited or edited through MCP): made by the program's `--export pptx` (`export_document`), which fits
+    // its shrinking boxes by the drawing as the window does (this server draws no text), so the window, the command line and this server write one
+    // fitted .pptx (GitHub #404 E7 / MCP post-edit fit).
+    let fitted_deck = has_exporter && open.document.presentation().marp.is_some() && document_types::path_has_ext(&target, document_types::EXT_PPTX);
     if fitted_deck {
         export_document(service, &json!({ "document_id": id, "format": "pptx", "path": target.to_string_lossy(), "overwrite": true }))?;
         let bytes = std::fs::metadata(&target).map_err(|e| ToolError::new("internal", e.to_string()))?.len();
@@ -511,6 +600,18 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
     }
     let name = target.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let model = open.document.presentation();
+    // A Marp deck written as its Markdown: what the Markdown does not keep of the edits is not dropped without a word (K0284).
+    let mut warnings = Vec::new();
+    if model.marp.is_some() && ibis_formats::save_format::choose(facts, &name) == Ok(ibis_formats::save_format::SaveFormat::MarpMarkdown) {
+        let losses = ibis_formats::marp::loss::losses(model, open.path.parent());
+        if !losses.is_empty() {
+            let list = ibis_formats::marp::loss::describe(&losses);
+            if !allow_loss {
+                return Err(ToolError::new("marp_edits_lost", format!("{} would lose edits its Markdown cannot say: {list}. Save it as a .pptx to keep them, or pass allow_loss: true to write the Markdown anyway", paths::shown(&target))));
+            }
+            warnings.push(json!({ "code": "marp_edits_lost", "message": format!("the Markdown does not keep these edits: {list}") }));
+        }
+    }
     let sheet = model.workbook.as_ref().map(|w| w.active_tab).unwrap_or(0);
     let request = crate::save_bytes::SaveRequest { model, source: Some(&open.source), name: &name, facts, sheet, copy: false };
     let bytes = match crate::save_bytes::bytes(&request) {
@@ -525,7 +626,6 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
     if same_file {
         open.fingerprint = Fingerprint::of_file(&target, &bytes);
     }
-    let mut warnings = Vec::new();
     if open.signed {
         warnings.push(json!({ "code": "signatures_removed", "message": "the file was digitally signed; a saved edit removes the signature" }));
     }
@@ -533,7 +633,7 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
 }
 
 /// The file written whole next to `target` and put in its place by a rename: a failure leaves the old file as it was.
-fn write_replacing(target: &std::path::Path, bytes: &[u8]) -> Result<(), ToolError> {
+pub(crate) fn write_replacing(target: &std::path::Path, bytes: &[u8]) -> Result<(), ToolError> {
     let name = target.file_name().and_then(|n| n.to_str()).unwrap_or("document");
     let temp = target.with_file_name(format!(".{name}.ibis-saving"));
     let write = || -> std::io::Result<()> {
@@ -571,19 +671,19 @@ fn valid_paper(text: &str) -> bool {
 /// A folder of this export's own under the app's temporary folder (`ibis_doc_model::app_temp`, not the shared system one): its name cannot be guessed and it is made new (it fails if the name is taken, and another is tried), with the owner alone
 /// allowed in (unix), so that another user of a shared temporary folder cannot have it made beforehand or put another in its place (GitHub issue #335).
 #[cfg(not(target_family = "wasm"))]
-fn make_work_dir(id: &str) -> std::io::Result<PathBuf> {
+pub(crate) fn make_work_dir(id: &str) -> std::io::Result<PathBuf> {
     ibis_doc_model::app_temp::new_work_dir(&format!("ibisoffice-export-{id}"))
 }
 
 /// (The browser has no exporter program and no folders: the export is not made there.)
 #[cfg(target_family = "wasm")]
-fn make_work_dir(_id: &str) -> std::io::Result<PathBuf> {
+pub(crate) fn make_work_dir(_id: &str) -> std::io::Result<PathBuf> {
     Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "an export is not made in the browser"))
 }
 
 /// The formats `app_export_document` writes: those of the program's `--export` it runs (`cli_help::EXPORT_FORMATS` of ibis-office-app) that make a PDF or pictures.
 /// `pptx`: a presentation as a .pptx (a Marp deck's boxes fitted by the drawing, as the window fits them: GitHub #404).
-pub const EXPORT_FORMATS: [&str; 5] = ["pdf", "png", "pdfa-2b", "pdfa-3b", "pptx"];
+pub const EXPORT_FORMATS: [&str; 7] = document_types::MCP_EXPORT_FORMATS;
 
 #[allow(clippy::disallowed_methods)] // runs the exporter program: never in the browser
 fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
@@ -597,8 +697,8 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
     // A PDF/A is a PDF file (#378).
     let extension_of_output = match format {
         "png" => "png",
-        "pptx" => "pptx",
-        _ => "pdf",
+        f if f == document_types::EXT_PPTX => document_types::EXT_PPTX,
+        _ => document_types::EXT_PDF,
     };
     let target = paths::resolve(&service.allow_dirs, args.str_arg("path")?, &[extension_of_output], false)?;
     let overwrite = args.opt_bool("overwrite")?.unwrap_or(false);
@@ -629,20 +729,21 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
     let exporter = service.exporter.clone().ok_or_else(|| ToolError::new("unsupported_operation", "this server has no ibisOffice program to export with"))?;
     let stem = target.file_stem().and_then(|s| s.to_str()).unwrap_or("document").to_string();
     let open = service.open_document(id)?;
-    // A Marp deck (GitHub #404) is given to the exporter as its Markdown, read from its own folder (its pictures are there) while it is as it was
-    // opened; changed, as the .pptx it is now (the program fits only a deck it reads as one).
+    // A Marp deck (GitHub #404) is given to the exporter as its Markdown from its own folder while untouched (so relative pictures resolve);
+    // once edited, it is passed as a temporary .pptx with `IBIS_FIT_TEXT_BOXES=1` so edits are kept and shrinking text boxes are refitted.
     let deck = open.document.presentation().marp.is_some();
     let (bytes, extension) = if deck && !open.document.is_dirty() && open.path.is_file() {
-        (Vec::new(), "md".to_string())
+        (Vec::new(), document_types::EXT_MD.to_string())
     } else if deck {
-        // save-bytes-ok: the document given to the exporter (a PDF or a picture is written, not this).
-        (open.source.save(open.document.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| ToolError::new("internal", e.to_string()))?, "pptx".to_string())
+        // save-bytes-ok: the document given to the exporter (a PDF, PNG or fitted .pptx is written, not this).
+        (open.source.save(open.document.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| ToolError::new("internal", e.to_string()))?, document_types::EXT_PPTX.to_string())
     } else {
         let bytes = open.source.save(open.document.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| ToolError::new("internal", e.to_string()))?;
-        (bytes, open.path.extension().and_then(|e| e.to_str()).unwrap_or("docx").to_string())
+        (bytes, open.path.extension().and_then(|e| e.to_str()).unwrap_or(document_types::EXT_DOCX).to_string())
     };
-    let original_deck = deck && extension == "md";
-    if paper.is_some() && !matches!(extension.as_str(), "pptx" | "ppt" | "odp") {
+    let original_deck = deck && extension == document_types::EXT_MD;
+    let fit_edited_deck = deck && !original_deck;
+    if paper.is_some() && !document_types::is_slide_deck_paper_extension(&extension) {
         return Err(ToolError::new("unsupported_operation", "paper is for a presentation: the page of a document or a sheet is its own page setup's"));
     }
     // The document as it is now is written to a folder of its own, drawn there, and what is drawn is moved to where it was asked.
@@ -665,6 +766,9 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
         };
         let mut command = Command::new(&exporter);
         command.arg("--export").arg(format).arg("--out-dir").arg(&out_dir);
+        if fit_edited_deck {
+            command.env("IBIS_FIT_TEXT_BOXES", "1");
+        }
         if let Some(range) = &range {
             command.arg("--range").arg(range);
         }
@@ -734,6 +838,39 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
     Ok(json!({ "exported": true, "files": places.iter().map(|p| paths::shown(p)).collect::<Vec<_>>() }))
 }
 
+/// GitHub issue #432 (`tasks/doc/test-design/issue-432-win-save-icon-pos.md`, T07): the MCP save writes a file that is there over itself, through the shared overwrite. Ignored
+/// until that is made; the one who makes it takes the `#[ignore]` away.
+#[cfg(test)]
+mod issue432_tests {
+    fn folder(name: &str) -> std::path::PathBuf {
+        let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/save-tests/issue432-mcp")).join(name);
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    #[ignore = "#432: waiting for the shared overwrite in place"]
+    fn issue432_t07_the_mcp_save_writes_the_file_over_itself() {
+        let dir = folder("t07");
+        let path = dir.join("book.xlsx");
+        std::fs::write(&path, b"old bytes").unwrap();
+        #[cfg(unix)]
+        let before = std::os::unix::fs::MetadataExt::ino(&std::fs::metadata(&path).unwrap());
+        // A hard link sees the new bytes only when the file itself was written (on every OS).
+        let other = dir.join("same book.xlsx");
+        std::fs::hard_link(&path, &other).unwrap();
+        super::write_replacing(&path, b"new").unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"new");
+        assert_eq!(std::fs::read(&other).unwrap(), b"new", "the save put another file in the place of the one that was there");
+        #[cfg(unix)]
+        assert_eq!(std::os::unix::fs::MetadataExt::ino(&std::fs::metadata(&path).unwrap()), before);
+        let mut names: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        names.sort();
+        assert_eq!(names, ["book.xlsx", "same book.xlsx"], "nothing is left beside the file");
+    }
+}
+
 #[cfg(test)]
 mod work_dir_tests {
     /// #335: the export's folder is made new each time under a name nobody can guess (no fixed `ibisoffice-export-<id>` that another user could make first).
@@ -756,7 +893,7 @@ mod work_dir_tests {
 
 
 /// The folder a folder tool works in: `folder` (real, under an allowed one), or the only allowed folder.
-fn folder_root(service: &Service, args: &Value) -> Result<PathBuf, ToolError> {
+pub(crate) fn folder_root(service: &Service, args: &Value) -> Result<PathBuf, ToolError> {
     let allow = &service.allow_dirs;
     if allow.is_empty() {
         return Err(ToolError::new("not_allowed_path", "no folder is allowed: start the server with --allow-dir"));
@@ -773,7 +910,7 @@ fn folder_root(service: &Service, args: &Value) -> Result<PathBuf, ToolError> {
     }
 }
 
-fn refused((code, message): crate::folder::Refused) -> ToolError {
+pub(crate) fn refused((code, message): crate::folder::Refused) -> ToolError {
     ToolError::new(code, message)
 }
 
@@ -823,7 +960,7 @@ fn get_pdf_text(service: &mut Service, args: &Value) -> Result<Value, ToolError>
         return Err(ToolError::new("no_running_app", "a PDF of a window is read through the running ibisOffice (--running-app); give path for a file"));
     }
     let path = args.opt_str("path")?.ok_or_else(|| ToolError::invalid("give a document_id or a path"))?;
-    let real = paths::resolve(&service.allow_dirs, path, &["pdf"], true)?;
+    let real = paths::resolve(&service.allow_dirs, path, &[document_types::EXT_PDF], true)?;
     pdf_text_of_file(service, &real, args)
 }
 
@@ -839,4 +976,142 @@ pub(crate) fn pdf_text_of_bytes(service: &Service, bytes: &[u8], args: &Value) -
         return Err(ToolError::invalid("the PDF is too large to read"));
     }
     Ok(text_page(&pdf_text(bytes)?, count(args, "offset", 0), count(args, "limit", crate::folder::READ_CHARS)))
+}
+
+fn validate_relative_assets_dir(raw: &str) -> Result<String, ToolError> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.contains('\0') || trimmed.contains('\\') || trimmed.starts_with('/') || trimmed.contains(':') {
+        return Err(ToolError::invalid("assets_dir must be a safe relative subfolder name"));
+    }
+    let mut parts = Vec::new();
+    for seg in trimmed.split('/') {
+        if seg.is_empty() || seg == "." || seg == ".." || seg.chars().any(char::is_control) {
+            return Err(ToolError::invalid("assets_dir must not contain '.', '..', empty segments, or control characters"));
+        }
+        parts.push(seg);
+    }
+    Ok(parts.join("/"))
+}
+
+const ASSET_EXTENSIONS: &[&str] = &["png", "jpg", "gif", "bmp", "svg", "webp", "tif", "emf", "wmf", "bin"];
+
+pub(crate) fn read_bounded_file(path: &std::path::Path, limits: &crate::Limits, check_zip_expansion: bool) -> Result<Vec<u8>, ToolError> {
+    let size = std::fs::metadata(path)
+        .map_err(|e| ToolError::new("file_not_found", format!("{}: {e}", path.display())))?
+        .len();
+    if size > limits.max_file_size {
+        return Err(ToolError::new("file_too_large", format!("{size} bytes; the limit is {} (--max-file-size)", limits.max_file_size)));
+    }
+    let data = std::fs::read(path).map_err(|e| ToolError::new("file_not_found", format!("{}: {e}", path.display())))?;
+    if data.len() as u64 > limits.max_file_size {
+        return Err(ToolError::new("file_too_large", format!("{} bytes; the limit is {} (--max-file-size)", data.len(), limits.max_file_size)));
+    }
+    if check_zip_expansion
+        && let Some(expanded) = paths::expanded_size(&data)
+        && expanded > (data.len() as u64).saturating_mul(limits.max_expansion).max(1 << 20)
+    {
+        return Err(ToolError::new("file_too_large", format!("the file would expand to {expanded} bytes (more than {} times its size)", limits.max_expansion)));
+    }
+    Ok(data)
+}
+
+fn export_markdown_comparison(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    let md_exts = document_types::subset_extensions(PickerSubset::Markdown);
+    let before_path = paths::resolve(&service.allow_dirs, args.str_arg("before_path")?, md_exts, true)?;
+    let after_path = paths::resolve(&service.allow_dirs, args.str_arg("after_path")?, md_exts, true)?;
+    let output_path = paths::resolve(&service.allow_dirs, args.str_arg("output_path")?, &[document_types::EXT_DOCX], false)?;
+    let overwrite = args.opt_bool("overwrite")?.unwrap_or(false);
+    if output_path.exists() && !overwrite {
+        return Err(ToolError::new("file_exists", format!("{} already exists (give overwrite: true)", output_path.display())));
+    }
+
+    let before_bytes = read_bounded_file(&before_path, &service.limits, false)?;
+    let after_bytes = read_bounded_file(&after_path, &service.limits, false)?;
+    let before_md = std::str::from_utf8(&before_bytes).map_err(|_| ToolError::invalid("before_path is not valid UTF-8"))?;
+    let after_md = std::str::from_utf8(&after_bytes).map_err(|_| ToolError::invalid("after_path is not valid UTF-8"))?;
+
+    let mut options = ibis_formats::markdown::MarkdownCompareOptions::default();
+    if let Some(author) = args.opt_str("author")?.filter(|s| !s.is_empty()) {
+        options.author = author.to_string();
+    }
+    if let Some(date) = args.opt_str("date")?.filter(|s| !s.is_empty()) {
+        options.date = date.to_string();
+    }
+
+    let docx_bytes = ibis_formats::markdown::compare_markdown_to_docx(
+        before_md,
+        after_md,
+        before_path.parent(),
+        after_path.parent(),
+        &options,
+    )
+    .map_err(|e| ToolError::new("internal", e.to_string()))?;
+
+    std::fs::write(&output_path, &docx_bytes).map_err(|e| ToolError::new("internal", format!("{}: {e}", output_path.display())))?;
+    Ok(json!({
+        "path": paths::shown(&output_path),
+        "bytes": docx_bytes.len(),
+    }))
+}
+
+fn export_structured_markdown_tool(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
+    let output_path = paths::resolve(&service.allow_dirs, args.str_arg("output_path")?, document_types::subset_extensions(PickerSubset::Markdown), false)?;
+    let overwrite = args.opt_bool("overwrite")?.unwrap_or(false);
+    if output_path.exists() && !overwrite {
+        return Err(ToolError::new("file_exists", format!("{} already exists (give overwrite: true)", output_path.display())));
+    }
+
+    let assets_dir = match args.opt_str("assets_dir")? {
+        Some(raw) => validate_relative_assets_dir(raw)?,
+        None => "assets".to_string(),
+    };
+    let track_changes = match args.opt_str("track_changes")?.unwrap_or("critic") {
+        "critic" => ibis_formats::markdown::TrackChangesMode::Critic,
+        "accept" => ibis_formats::markdown::TrackChangesMode::Accept,
+        "reject" => ibis_formats::markdown::TrackChangesMode::Reject,
+        other => return Err(ToolError::invalid(format!("track_changes must be critic, accept, or reject (got {other})"))),
+    };
+    let promote_headings = args.opt_bool("promote_headings")?.unwrap_or(false);
+
+    let presentation = match (args.opt_str("document_id")?, args.opt_str("source_path")?) {
+        (Some(id), None) => service.open_document(id)?.document.presentation().clone(),
+        (None, Some(src)) => {
+            let real = paths::resolve(&service.allow_dirs, src, document_types::subset_extensions(PickerSubset::McpDocxSources), true)?;
+            let data = read_bounded_file(&real, &service.limits, true)?;
+            ibis_formats::open(data).map_err(|e| ToolError::new("unsupported_format", e.to_string()))?.presentation
+        }
+        (Some(_), Some(_)) => return Err(ToolError::invalid("give either document_id or source_path, not both")),
+        (None, None) => return Err(ToolError::invalid("give document_id or source_path")),
+    };
+
+    let options = ibis_formats::markdown::StructuredMarkdownOptions {
+        track_changes,
+        promote_headings,
+        assets_dir,
+    };
+    let exported = ibis_formats::markdown::export_structured_markdown(&presentation, &options)
+        .map_err(|e| ToolError::new("internal", e.to_string()))?;
+
+    let out_dir = output_path
+        .parent()
+        .ok_or_else(|| ToolError::new("not_allowed_path", "output_path has no parent folder"))?;
+    let mut written_assets = Vec::with_capacity(exported.assets.len());
+    for asset in &exported.assets {
+        let dest = out_dir.join(&asset.relative_path);
+        if let Some(parent) = dest.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| ToolError::new("internal", format!("{}: {e}", parent.display())))?;
+        }
+        let dest_str = dest.to_str().ok_or_else(|| ToolError::new("not_allowed_path", "asset path is not valid UTF-8"))?;
+        let checked_dest = paths::resolve(&service.allow_dirs, dest_str, ASSET_EXTENSIONS, false)?;
+        std::fs::write(&checked_dest, &asset.data).map_err(|e| ToolError::new("internal", format!("{}: {e}", checked_dest.display())))?;
+        written_assets.push(asset.relative_path.clone());
+    }
+    std::fs::write(&output_path, exported.markdown.as_bytes())
+        .map_err(|e| ToolError::new("internal", format!("{}: {e}", output_path.display())))?;
+
+    Ok(json!({
+        "path": paths::shown(&output_path),
+        "bytes": exported.markdown.len(),
+        "assets": written_assets,
+    }))
 }

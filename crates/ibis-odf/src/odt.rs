@@ -52,6 +52,17 @@ pub fn is_odt(data: &[u8]) -> bool {
 /// Open OpenDocument Text (`.odt`) bytes as an editable Word document (`Opened`).
 pub fn import_odt(data: &[u8]) -> Result<Opened, Error> {
     let docx_bytes = import_odt_to_docx_bytes(data)?;
-    ibis_formats::open(docx_bytes)
+    ibis_formats::open(docx_bytes).map(with_reader_note_paragraphs)
+}
+
+/// `opened`, read from an .odt, with its notes marked as ending with the empty paragraph the import adds to every note (`odt_import`, the `note` arm, as
+/// Word's reader of an .odt does): the .odt writer leaves out that paragraph, and only in these notes (#249). Every way an .odt is opened goes through here
+/// (`import_odt`, `open_for_locale`, `open_progressive_with_locale`).
+pub(crate) fn with_reader_note_paragraphs(mut opened: Opened) -> Opened {
+    if let Some(flow) = opened.presentation.flow.as_mut() {
+        let flow = std::sync::Arc::make_mut(flow);
+        flow.odt_reader_note_paragraphs = [flow.footnotes.iter().map(|n| n.id).collect(), flow.endnotes.iter().map(|n| n.id).collect()];
+    }
+    opened
 }
 

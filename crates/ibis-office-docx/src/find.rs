@@ -560,6 +560,32 @@ pub(crate) fn find_all_with_options(
                         i += 1;
                     }
                 }
+                // Also match inside math formulas (OMML and MathType #403 R12), selecting the math run.
+                if let Some(p) = flow_command::paragraph(doc, id) {
+                    let needle_str: String = needle.iter().collect();
+                    let mut math_hits: Vec<(FlowPos, FlowPos)> = Vec::new();
+                    let mut run_off = 0usize;
+                    for r in &p.runs {
+                        let rlen = r.len();
+                        let hidden_del = !view.showing_markup()
+                            && matches!(r.revision.as_ref().map(|v| &v.kind), Some(ibis_doc_model::RevisionKind::Delete));
+                        if !hidden_del
+                            && let ibis_doc_model::FlowRunKind::Math { math, .. } = &r.kind
+                        {
+                            let linear = math.linear();
+                            let hay = if case_sensitive { linear } else { linear.to_lowercase() };
+                            if !needle_str.is_empty() && hay.contains(&needle_str) {
+                                math_hits.push((FlowPos::new(id, run_off), FlowPos::new(id, run_off + rlen)));
+                            }
+                        }
+                        run_off += rlen;
+                    }
+                    if !math_hits.is_empty() {
+                        let start_idx = out.iter().position(|(a, _)| a.para == id).unwrap_or(out.len());
+                        out.extend(math_hits);
+                        out[start_idx..].sort_by_key(|(a, b)| (a.offset, b.offset));
+                    }
+                }
             }
         }
     }
@@ -1261,7 +1287,7 @@ impl BaseEditor {
             state.comments = None;
             state.helper.go_to = None;
         }
-        self.sidebar_open = true;
+        self.promote_right_pane("find_panel");
         if let Some(query) = self.doc_state().and_then(|s| s.find.as_ref()).map(|f| f.query.clone()) {
             if let Some(text) = prefill {
                 query.update(cx, |q, cx| q.set_value(text.clone(), window, cx));
@@ -1375,14 +1401,15 @@ impl BaseEditor {
                 }))).into_any_element()]))
             .child(query_section)
             .when(replace_mode, |d| d.child(rep_section)).child(common_options)
-            .child(h_flex().gap_1().flex_wrap()
-                .child(crate::shell::chrome::find_nav_button("find-previous", crate::shell::chrome::FindNav::Previous).on_click(cx.listener(|this, _, _, cx| this.find_next(false, cx))))
-                .child(crate::shell::chrome::find_nav_button("find-next", crate::shell::chrome::FindNav::Next).when(replace_mode, |b| b.tooltip(crate::shell::i18n::text("docx.find.replace-next"))).on_click(cx.listener(move |e,_,_,cx|{
-                    if replace_mode {let value=e.doc_state().and_then(|s|s.find.as_ref()).map(|f|f.replacement.read(cx).value().to_string()).unwrap_or_default();e.replace_current(&value,cx);}
-                    e.find_next(next_forward,cx);
-                })))
-                .when(replace_mode,|d|d.child(crate::shell::chrome::action_button("replace-all").label(crate::shell::i18n::text("docx.find.dir.all")).on_click(cx.listener(|e,_,_,cx|{let Some(f)=e.doc_state().and_then(|s|s.find.as_ref())else{return;};let(q,t)=(f.query.read(cx).value().to_string(),f.replacement.read(cx).value().to_string());e.replace_all(&q,&t,cx);}))))
-            )
+            .child(crate::shell::chrome::keep_field_focus(
+                h_flex().gap_1().flex_wrap()
+                    .child(crate::shell::chrome::find_nav_button("find-previous", crate::shell::chrome::FindNav::Previous).on_click(cx.listener(|this, _, _, cx| this.find_next(false, cx))))
+                    .child(crate::shell::chrome::find_nav_button("find-next", crate::shell::chrome::FindNav::Next).when(replace_mode, |b| b.tooltip(crate::shell::i18n::text("docx.find.replace-next"))).on_click(cx.listener(move |e,_,_,cx|{
+                        if replace_mode {let value=e.doc_state().and_then(|s|s.find.as_ref()).map(|f|f.replacement.read(cx).value().to_string()).unwrap_or_default();e.replace_current(&value,cx);}
+                        e.find_next(next_forward,cx);
+                    })))
+                    .when(replace_mode,|d|d.child(crate::shell::chrome::action_button("replace-all").label(crate::shell::i18n::text("docx.find.dir.all")).on_click(cx.listener(|e,_,_,cx|{let Some(f)=e.doc_state().and_then(|s|s.find.as_ref())else{return;};let(q,t)=(f.query.read(cx).value().to_string(),f.replacement.read(cx).value().to_string());e.replace_all(&q,&t,cx);})))),
+            ))
             .child(div().text_sm().child(status))
             ;
 

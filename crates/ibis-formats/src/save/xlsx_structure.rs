@@ -760,7 +760,8 @@ fn add_sheet(package: &mut Package, map: &mut SourceMap, index: usize, name: &st
     let view = doc.append_element(views, "sheetView");
     doc.set_attr(view, "workbookViewId", "0");
     let format = doc.append_element(root, "sheetFormatPr");
-    let row_pt = content.default_row as f64 / ibis_doc_model::EMU_PER_POINT as f64;
+    let declared_or_screen = if content.declared_default_row.0 > 0 { content.declared_default_row.0 } else { content.default_row };
+    let row_pt = declared_or_screen as f64 / ibis_doc_model::EMU_PER_POINT as f64;
     doc.set_attr(format, "defaultRowHeight", &format!("{}", (row_pt * 100.0).round() / 100.0));
     // The columns' width as the model has it (the first sheet's), which a
     // new sheet in Excel would not have otherwise.

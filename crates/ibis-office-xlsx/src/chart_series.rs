@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Chart tabs and a transactional, single-series editor.
+use crate::shell::chrome::TypedNumber as _;
 use super::chart_edit::*;
 use crate::shell::{
     chrome::{self, SidebarPanel},
@@ -121,7 +122,7 @@ impl BaseEditor {
             let read = |i: &Entity<InputState>| i.read(cx).value().trim().to_string();
             let fill = read(&edit.fill);
             let stroke = read(&edit.stroke);
-            let width = read(&edit.line_width).parse::<f64>().ok();
+            let width = read(&edit.line_width).parse_typed::<f64>().ok();
             let parse = |s: &str| {
                 u32::from_str_radix(s.trim_start_matches('#'), 16)
                     .ok()
@@ -170,7 +171,7 @@ impl BaseEditor {
                 (
                     edit.line_width.clone(),
                     s.stroke.as_ref().map_or("0".into(), |s| {
-                        ibis_calc::number_to_xml(s.width as f64 / 12700.)
+                        crate::shell::chrome::number_text(ibis_calc::number_to_xml(s.width as f64 / 12700.))
                     }),
                 ),
             ];
@@ -370,7 +371,7 @@ impl BaseEditor {
     }
     pub(crate) fn chart_series_table(&self, cx: &Context<Self>) -> impl IntoElement {
         use chrome::data_table::{DataTable, no_drag};
-        use chrome::virtual_table::{TableColumn, TableRow};
+        use chrome::virtual_table::{TableCell, TableColumn, TableRow};
         let p = self.wb().chart_edit.as_ref().unwrap();
         let chart = self.sheet_chart().unwrap().1;
         let total = chart.groups.iter().map(|g| g.series.len()).sum::<usize>();
@@ -407,17 +408,17 @@ impl BaseEditor {
             let (items, editor) = (items.clone(), editor.clone());
             move |range: std::ops::Range<usize>, _: &mut Window, _: &mut App| -> Vec<TableRow> {
                 range.filter_map(|i| items.get(i).cloned().map(|it| (i, it))).map(|(i, (name, kind, kind_label, axis, swatch))| {
-                    let swatch_cell = div().size(px(9.)).flex_none().rounded(px(2.)).bg(rgb(swatch)).into_any_element();
-                    let name_cell = div().id(("chart-series-name", i)).w_full().min_w_0().truncate().child(SharedString::from(name.clone())).into_any_element();
-                    let kind_cell = no_drag(chrome::action_button(("chart-series-type", i)).ghost().small().px_0().w(px(18.)).icon(crate::shell::icons::Material(kind)).tooltip(crate::shell::i18n::text(kind_label))).into_any_element();
-                    let axis_cell = no_drag(chrome::action_button(("chart-series-axis", i)).ghost().small().w(px(18.)).px_0()
+                    let swatch_cell = TableCell::element(div().size(px(9.)).flex_none().rounded(px(2.)).bg(rgb(swatch)));
+                    let name_cell = TableCell::text(name.clone()).id(("chart-series-name", i));
+                    let kind_cell = TableCell::element(no_drag(chrome::action_button(("chart-series-type", i)).ghost().small().px_0().w(px(18.)).icon(crate::shell::icons::Material(kind)).tooltip(crate::shell::i18n::text(kind_label))));
+                    let axis_cell = TableCell::element(no_drag(chrome::action_button(("chart-series-axis", i)).ghost().small().w(px(18.)).px_0()
                         .label(crate::shell::i18n::text(match axis {
                             "chart.ui.right-value-axis" => "chart.ui.right-short",
                             "chart.ui.top-value-axis" => "chart.ui.top-short",
                             "chart.ui.bottom-value-axis" => "chart.ui.bottom-short",
                             _ => "chart.ui.left-short",
                         }))
-                        .tooltip(crate::shell::i18n::text(axis))).into_any_element();
+                        .tooltip(crate::shell::i18n::text(axis))));
                     let (open, edit, delete) = (editor.clone(), editor.clone(), editor.clone());
                     let mut row = TableRow::new(vec![swatch_cell, name_cell, kind_cell, axis_cell])
                                       .on_click(move |ev, w, cx| {
@@ -438,7 +439,7 @@ impl BaseEditor {
         DataTable::reorder_list(
             "chart-series-rows",
             vec![TableColumn::fixed("swatch", 14.), TableColumn::flex("name"), TableColumn::fixed("type", 22.), TableColumn::fixed("axis", 22.)],
-            vec![div().child(crate::shell::i18n::text("xlsx.chart-series")).into_any_element(), div().into_any_element(), div().into_any_element(), div().into_any_element()],
+            vec![TableCell::empty(), TableCell::text(crate::shell::i18n::text("xlsx.chart-series")), TableCell::empty(), TableCell::empty()],
             &p.series_reorder,
             total,
             build,
@@ -518,9 +519,10 @@ impl BaseEditor {
                 series: refs,
             },
         );
+        let slide = self.current_slide;
         self.document
             .execute(vec![Command::SetShapeKind {
-                slide: self.current_slide,
+                slide,
                 shape,
                 kind: Box::new(ShapeKind::Chart(Box::new(chart))),
             }])
@@ -622,7 +624,7 @@ impl BaseEditor {
                 series
                     .stroke
                     .as_ref()
-                    .map(|s| ibis_calc::number_to_xml(s.width as f64 / 12700.))
+                    .map(|s| crate::shell::chrome::number_text(ibis_calc::number_to_xml(s.width as f64 / 12700.)))
                     .unwrap_or_else(|| "0".into()),
                 cx,
                 window,
@@ -651,7 +653,7 @@ impl BaseEditor {
                     .error_bars
                     .as_ref()
                     .and_then(|e| e.value)
-                    .map_or("1".into(), |n| ibis_calc::number_to_xml(n.0)),
+                    .map_or("1".into(), |n| crate::shell::chrome::number_text(ibis_calc::number_to_xml(n.0))),
                 cx,
                 window,
             ),
@@ -803,11 +805,11 @@ impl BaseEditor {
                 .is_some_and(|r| ibis_formats::parse_ref(r).is_some())
         };
         let width = read(&edit.line_width)
-            .parse::<f64>()
+            .parse_typed::<f64>()
             .ok()
             .filter(|n| n.is_finite() && *n >= 0.);
         let marker = read(&edit.marker_size)
-            .parse::<u32>()
+            .parse_typed::<u32>()
             .ok()
             .filter(|n| (2..=72).contains(n));
         if (refs.categories.is_some() && !valid(&refs.categories)) || !valid(&refs.values) || (from_inputs && (width.is_none() || marker.is_none()))
@@ -852,12 +854,12 @@ impl BaseEditor {
             }
         }
         if let Some(t) = s.trendline.as_mut() {
-            t.order = read(&edit.order).parse::<u8>().unwrap_or(2).clamp(2, 6);
-            t.period = read(&edit.period).parse::<u32>().unwrap_or(2).max(2);
+            t.order = read(&edit.order).parse_typed::<u8>().unwrap_or(2).clamp(2, 6);
+            t.period = read(&edit.period).parse_typed::<u32>().unwrap_or(2).max(2);
         }
         if let Some(e) = s.error_bars.as_mut() {
             e.value = read(&edit.error_value)
-                .parse::<f64>()
+                .parse_typed::<f64>()
                 .ok()
                 .filter(|n| n.is_finite() && *n >= 0.)
                 .map(Number);

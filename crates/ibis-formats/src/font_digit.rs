@@ -22,6 +22,9 @@ use std::collections::HashMap;
 #[cfg(windows)]
 static GDI: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
+/// How many times `gdi_face_class` has gone to GDI (a test counts them: a caller that keeps the answer asks once for a typeface).
+pub static GDI_FACE_CLASS_CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
 /// Whether Excel for Windows' measures are asked of GDI here: on Windows, unless `IBIS_WITHOUT_GDI` is set (to anything but `0`) or `set_without_gdi(true)` was called. Without
 /// GDI every measure of this module is `None` and the callers take the path of macOS, Linux and the browser (the font file's values, the table of the typefaces Office ships), so
 /// that path can be run and compared with Excel's PDFs on the PC that has Excel (GitHub issue #364: macOS' rows were taller than Windows' with the same workbook).
@@ -754,22 +757,43 @@ pub fn excel_missing_glyph_typeface(font: &str) -> Option<&'static str> {
 
 /// The advance of `c` in `font` (regular, upright) at `ppem` pixels of the device, as GDI gives it after the hinting (`GetCharWidth32`): Excel for Windows lays a printed cell's
 /// text out by these (K0177: Excel 365's PDF of `test/fixtures/xlsx-k-305side/vc.xlsx`, Times New Roman 14 pt at 117 printer pixels: a digit 59 px, `-` 39 px, where the outline's
-/// advances rounded are 58.5 and 39.0). `None` where GDI is not asked, where the face GDI chooses for the name is not the typeface itself (`GetTextFace`), or where the typeface has
-/// no glyph for `c` (GDI would take another face for it).
+/// advances rounded are 58.5 and 39.0; GitHub issue #189: Arial 14 pt at 117 printer pixels, `x` 57 px where the outline's rounded is 59). Where GDI is not available (macOS, Linux,
+/// the browser, or `IBIS_WITHOUT_GDI=1`), runs the font file's own TrueType hinting via `set_hinted_advance`. `None` where neither can measure, where the face GDI chooses for the
+/// name is not the typeface itself (`GetTextFace`), or where the typeface has no glyph for `c` (GDI would take another face for it).
 pub fn gdi_hinted_advance(font: &str, ppem: u32, c: char) -> Option<u32> {
     use std::collections::HashMap;
     use std::sync::Mutex;
-    static MEASURED: Mutex<Option<HashMap<(String, u32, char), Option<u32>>>> = Mutex::new(None);
-    if !gdi_available() || ppem == 0 || ppem > 2000 || (c as u32) > 0xFFFF || c.is_control() {
+    // limit-ok: one entry per (typeface, ppem, char, gdi_available) of printed cells laid out
+    static MEASURED: Mutex<Option<HashMap<(String, u32, char, bool), Option<u32>>>> = Mutex::new(None);
+    if ppem == 0 || ppem > 2000 || (c as u32) > 0xFFFF || c.is_control() {
         return None;
     }
-    let key = (font.trim().to_string(), ppem, c);
+    let gdi = gdi_available();
+    let key = (font.trim().to_string(), ppem, c, gdi);
+    if key.0.is_empty() {
+        return None;
+    }
     if let Some(known) = MEASURED.lock().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(|m| m.get(&key).copied()) {
         return known;
     }
-    let width = measure_hinted_advance(&key.0, ppem, c);
+    let width = if gdi {
+        measure_hinted_advance(&key.0, ppem, c)
+    } else {
+        HINTED_ADVANCE.get().and_then(|f| f(&key.0, ppem, c))
+    };
     MEASURED.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(HashMap::new).insert(key, width);
     width
+}
+
+/// TrueType-hinted advance of `c` in `font` (regular, upright) at `ppem` pixels from the typeface's file, used by `gdi_hinted_advance` where GDI is not available
+/// (set by the render crate: `font_metrics::face_hinted_advance`).
+pub type HintedAdvance = fn(&str, u32, char) -> Option<u32>;
+
+static HINTED_ADVANCE: std::sync::OnceLock<HintedAdvance> = std::sync::OnceLock::new();
+
+/// Sets `HintedAdvance` (the first call counts).
+pub fn set_hinted_advance(f: HintedAdvance) {
+    let _ = HINTED_ADVANCE.set(f);
 }
 
 #[cfg(windows)]
@@ -831,14 +855,23 @@ fn measure_hinted_advance(_font: &str, _ppem: u32, _c: char) -> Option<u32> {
 /// Excel measures and draws a cell's text so (Excel 365's PDF of a sweep of column widths: 15 kana of ＭＳ ゴシック 11, and of Calibri 11 drawn in ＭＳ ゴシック, wrap below a room of 240
 /// pixels and fit in one of 240; GitHub issue #407 T14: a Calibri cell of 72 kana is 6 lines in a column of 30, not 5). `None` for any other typeface, or one neither GDI nor the tables know.
 pub fn fixed_pitch_half_px(font: &str, ppem: u32) -> Option<u32> {
-    let font = font.trim();
-    if font.is_empty() || ppem == 0 {
+    if ppem == 0 {
         return None;
     }
-    // (GDI names the face it chose in the system's language: ＭＳ ゴシック for `MS Gothic`, which `gdi_face_class` does not take for the name; the file and the table know both.)
-    let (_, _, proportion, code_pages) = gdi_face_class(font).or_else(|| FACE_CLASS.get()?(font))?;
     // The half-width advance is OS/2's xAvgCharWidth, half the em (128 of 256 in ＭＳ ゴシック and ＭＳ 明朝), in whole pixels rounded half up (GDI's tmAveCharWidth: 8 at 15).
-    (proportion == 9 && code_pages & (1 << 17) != 0).then_some(ppem.div_ceil(2))
+    is_fixed_pitch_japanese(font).then_some(ppem.div_ceil(2))
+}
+
+/// Whether `font` is a fixed-pitch Japanese typeface (PANOSE bProportion 9 with the code page 932), the part of `fixed_pitch_half_px` that does not depend on the size: it asks GDI (a device
+/// context, a font, two reads of its OS/2 table, the GDI lock) or the tables, so a caller that asks for each line keeps the answer (`GDI_FACE_CLASS_CALLS` counts the asks of GDI).
+pub fn is_fixed_pitch_japanese(font: &str) -> bool {
+    let font = font.trim();
+    if font.is_empty() {
+        return false;
+    }
+    // (GDI names the face it chose in the system's language: ＭＳ ゴシック for `MS Gothic`, which `gdi_face_class` does not take for the name; the file and the table know both.)
+    let Some((_, _, proportion, code_pages)) = gdi_face_class(font).or_else(|| FACE_CLASS.get()?(font)) else { return false };
+    proportion == 9 && code_pages & (1 << 17) != 0
 }
 
 /// Whether GDI files `font` in the Swiss family (`gdi_family_is_swiss_by_class`): from the face GDI chose where GDI is there, else from the typeface's file or the table of the
@@ -870,6 +903,7 @@ fn gdi_face_class(font: &str) -> Option<(u8, u8, u8, u32)> {
     if name.len() < 2 || name.len() > 32 {
         return None;
     }
+    GDI_FACE_CLASS_CALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let _turn = GDI.lock().unwrap_or_else(|e| e.into_inner());
     // SAFETY: plain GDI calls on objects made and freed here.
     unsafe {

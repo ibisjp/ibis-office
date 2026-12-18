@@ -17,23 +17,26 @@ use crate::export::{Format, finish_pdf, render};
 
 /// The PDF of `job` (the file's bytes, the slides and the arguments the desktop's `--export` run takes) for the file called
 /// `file_name`, made in the page. `extra_args` are the arguments of the file's format.
-pub(crate) fn make(job: PdfJob, file_name: String, extra_args: Vec<&'static str>) -> PdfFuture {
+pub(crate) fn make(job: PdfJob, file_name: String, extra_args: Vec<String>) -> PdfFuture {
     Box::pin(async move { make_now(job, file_name, extra_args).await })
 }
 
-async fn make_now(job: PdfJob, file_name: String, extra_args: Vec<&'static str>) -> Result<WebPdf, String> {
-    let presentation = ibis_odf::read(&job.bytes).map_err(|e| e.to_string())?;
-    let mut arguments: Vec<String> = vec!["--export".into(), "pdf".into()];
-    if let Some(args) = &job.args {
-        arguments.extend(args.iter().cloned());
-    } else if let Some(slides) = &job.slides {
-        arguments.push("--range".into());
-        arguments.push(slides.iter().map(|n| n.to_string()).collect::<Vec<_>>().join(","));
-    }
-    arguments.extend(extra_args.iter().map(|a| a.to_string()));
+async fn make_now(job: PdfJob, file_name: String, extra_args: Vec<String>) -> Result<WebPdf, String> {
+    let presentation = ibis_odf::read_for_locale(&job.bytes, crate::shell::i18n::language().code()).map_err(|e| e.to_string())?;
+    let export_format = if crate::pdf_vector::PdfAPart::of_format(job.format).is_some() {
+        job.format
+    } else {
+        "pdf"
+    };
+    let mut arguments: Vec<String> = vec!["--export".into(), export_format.into()];
+    arguments.extend(job.cli_args(&extra_args));
     let args = crate::parse_args_from(arguments)?;
     let name = std::path::Path::new(&file_name).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "document".into());
-    let options = crate::export_options(&args, Format::Pdf, ".".into(), name, Some(file_name), &job.bytes)?;
+    let mut options = crate::export_options(&args, Format::Pdf, ".".into(), name, Some(file_name.clone()), &job.bytes)?;
+    if let Some(part) = crate::pdf_vector::PdfAPart::of_format(export_format) {
+        let source = (part == crate::pdf_vector::PdfAPart::A3b).then(|| (file_name, job.bytes.clone()));
+        options.pdfa = Some(crate::pdf_vector::PdfA { part, source });
+    }
     let mut writer = render(presentation, &options)?.writer.ok_or("the PDF was not made")?;
     crate::web_pdf_fonts::give_fonts(&mut writer).await;
     let finished = finish_pdf(writer)?;

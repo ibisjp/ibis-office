@@ -40,8 +40,8 @@ pub fn open(data: &[u8], definition: Option<&Path>) -> Result<Opened, String> {
 
 pub(crate) fn open_with(data: &[u8], definition: Option<&Path>, shared: Option<&Path>) -> Result<Opened, String> {
     let preview = read_preview(data, definition, shared)?;
-    let bytes = ibis_formats::blank_file(Kind::Document).map_err(|e| e.to_string())?;
-    let mut opened = ibis_formats::open(bytes).map_err(|e| e.to_string())?;
+    let bytes = ibis_formats::blank_file_for_locale(Kind::Document, crate::i18n::language().code()).map_err(|e| e.to_string())?;
+    let mut opened = ibis_formats::open_blank_for_import(bytes).map_err(|e| e.to_string())?;
     let flow = opened.presentation.flow.as_mut().ok_or("Cannot create the XML preview")?;
     let mut body = Vec::new();
     let mut line = |label: &str, value: &str, path: Option<&str>| {
@@ -132,4 +132,32 @@ fn literal(text: &str) -> String {
         result.push_str(" …");
     }
     result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn xml_preview_rebased_save_keeps_fields() {
+        let opened = open_with(b"<invoice><total>12345</total></invoice>", None, None).unwrap();
+        assert!(opened.source.preserves_blank_baseline());
+        let rebased = Arc::new(opened.source).rebased(&opened.presentation);
+        let docx = rebased.save(&opened.presentation, ibis_formats::SaveOptions::default()).unwrap();
+        let again = ibis_formats::open(docx).unwrap();
+        let text: String = again
+            .presentation
+            .flow
+            .as_ref()
+            .unwrap()
+            .body
+            .iter()
+            .filter_map(|b| match b {
+                Block::Paragraph(p) => Some(p.text()),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(text.contains("12345"), "rebased XML preview lost fields on save: {text:?}");
+    }
 }

@@ -8,6 +8,7 @@
 #
 #   scripts/check-bom.py --schema <folder> [--release <folder>] [--payload <platform>=<folder>]... [--cargo] [--expect-all] <BOM folder>
 #   scripts/check-bom.py --self-test --schema <folder>
+#   scripts/check-bom.py --self-test --no-schema
 #
 # --schema     bom-1.6.schema.json, spdx.schema.json and jsf-0.82.schema.json of github.com/CycloneDX/specification (Apache-2.0; sbom.yml
 #              takes them from the tag 1.6.1 at a fixed commit). Needs the Python package jsonschema (MIT).
@@ -40,7 +41,10 @@ FILES = {  # platform -> the release file, by its version
     "windows-x64": "ibisOffice-{v}-Windows.zip", "windows-arm64": "ibisOffice-{v}-Windows-arm64.zip", "macos-arm64": "ibisOffice-{v}-macOS.zip",
     "wasm": "ibisOffice-{v}-Web.zip", "linux-x64-appimage": "ibisOffice-{v}-Linux.AppImage",
     "flatpak-x64": "ibisOffice-{v}-Linux-x86_64.flatpak", "flatpak-arm64": "ibisOffice-{v}-Linux-aarch64.flatpak",
+    "android-arm64": "ibisOffice-{v}-Android.aab", "android-x86_64": "ibisOffice-{v}-Android.aab",
 }
+# Android is distributed exclusively via Google Play (.aab, #435 D1=Option C), not attached to GitHub Releases.
+STORE_ONLY_PLATFORMS = {"android-arm64", "android-x86_64"}
 
 
 def load(name):
@@ -246,6 +250,8 @@ def check_crates(bom, platform, context):
     selections = [(p,) for p in packages] if platform == "wasm" else [packages]
     for selection in selections:
         command = ["cargo", "tree", "--locked", "--color", "never", "--target", target, "-e", "normal,no-proc-macro", "--prefix", "none", "--format", "{p}"]
+        if no_default:
+            command.append("--no-default-features")
         for p in selection:
             command += ["-p", p]
         for line in subprocess.check_output(command, text=True, encoding="utf-8").splitlines():
@@ -315,7 +321,10 @@ def run(args):
     for platform in BOM.PLATFORMS:
         pair = {kind: folder / f"{platform}.{kind}.cdx.json" for kind in ("sbom", "cbom")}
         if not any(p.exists() for p in pair.values()):
-            if args.expect_all:
+            required = (args.expect_all and platform not in STORE_ONLY_PLATFORMS) or (
+                args.expect_android and platform in STORE_ONLY_PLATFORMS
+            )
+            if required:
                 print(f"{platform}: no SBOM nor CBOM")
                 failed = True
             continue
@@ -336,7 +345,7 @@ def run(args):
                 else:
                     if boms[kind]["metadata"]["component"]["hashes"][0]["content"] != BOM.sha256(release):
                         errors.append(f"the hash is not that of {release.name}")
-                    if release.suffix == ".zip":
+                    if release.suffix in (".zip", ".aab", ".apk"):
                         errors += check_payload(boms[kind], zip_files(release))
             if platform in payloads:
                 errors += check_payload(boms[kind], folder_files(payloads[platform]))
@@ -359,7 +368,7 @@ def run(args):
 
 def self_test(schema_folder):
     """The checks refuse what they are for (T4, T5, T8, T13, T14, T16 of the test design): each broken copy of a small good BOM fails."""
-    schema = validator(schema_folder)
+    schema = validator(schema_folder) if schema_folder else None
     allowed = allowed_licences()
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     version = next(line.split("\t", 1)[1].strip() for line in Path("crates/build-version.txt").read_text().splitlines() if line.startswith("Windows\t"))
@@ -399,8 +408,6 @@ def self_test(schema_folder):
 
     cases = {
         "T4 no specVersion": lambda b: b.pop("specVersion"),
-        "T4 hashes.alg SHA256": lambda b: b["metadata"]["component"]["hashes"][0].update(alg="SHA256"),
-        "T4 type lib": lambda b: b["components"][1].update(type="lib"),
         "T5 a dangling reference": lambda b: b["dependencies"][0]["dependsOn"].append("pkg:cargo/gone@1.0.0"),
         "T5 a bom-ref twice": lambda b: b["components"].append(copy.deepcopy(b["components"][1])),
         "T8 GPL": lambda b: b["components"].append({"type": "library", "bom-ref": "pkg:cargo/gpl@1.0.0", "name": "gpl", "version": "1.0.0",
@@ -416,27 +423,41 @@ def self_test(schema_folder):
         "T16 no serialNumber (0.8.11)": lambda b: b.pop("serialNumber"),
         "R2 another commit": lambda b: b["metadata"]["properties"][0].update(value="0" * 40),
     }
+    if schema is not None:
+        cases["T4 hashes.alg SHA256"] = lambda b: b["metadata"]["component"]["hashes"][0].update(alg="SHA256")
+        cases["T4 type lib"] = lambda b: b["components"][1].update(type="lib")
     for name, change in cases.items():
         assert errors(broken(change)), f"{name}: accepted"
     assert expression_allowed("(MIT OR Apache-2.0) AND Unicode-3.0", allowed)
     assert expression_allowed("Apache-2.0 WITH LLVM-exception", allowed)
     assert not expression_allowed("GPL-2.0-only OR LGPL-2.1-only", allowed)
-    print(f"check-bom self-test: OK ({len(cases)} broken BOMs refused)")
+    # Policy (#285): BOMs must not carry export-control classifications.
+    good_json = json.dumps(good, ensure_ascii=False)
+    for forbidden in ("EAR Cat", "export control", "export-control"):
+        assert forbidden.lower() not in good_json.lower(), f"unexpected export-control string in BOM: {forbidden}"
+    mode = "with schema" if schema is not None else "no schema"
+    print(f"check-bom self-test: OK ({len(cases)} broken BOMs refused, {mode})")
     return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("boms", nargs="?")
-    parser.add_argument("--schema", required=True)
+    parser.add_argument("--schema")
+    parser.add_argument("--no-schema", action="store_true", help="allow --self-test without CycloneDX JSON schema files")
     parser.add_argument("--release")
     parser.add_argument("--payload", action="append", default=[])
     parser.add_argument("--cargo", action="store_true")
     parser.add_argument("--expect-all", action="store_true")
+    parser.add_argument("--expect-android", action="store_true")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
+        if not args.schema and not args.no_schema:
+            parser.error("--self-test requires --schema <folder> or --no-schema")
         return self_test(args.schema)
+    if not args.schema:
+        parser.error("--schema is required")
     if not args.boms:
         parser.error("the BOM folder")
     return run(args)

@@ -4,7 +4,7 @@
 //! Lossless PDF container supporting lazy object resolution, revision snapshots,
 //! and non-destructive incremental updates.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
 use crate::cos::{CosDict, CosObj, Lexer, ObjectId, StreamData, Token, parse_indirect_object, write_cos};
@@ -20,6 +20,78 @@ pub enum SaveMode {
     Incremental,
     /// Rewrite the entire PDF from scratch (drops revision history and invalidates signatures).
     FullRewrite,
+}
+
+/// Hidden metadata and document-level structures to remove during a full rewrite (#405 Step A1 / R9).
+///
+/// All fields default to `false` so standard [`SaveMode::FullRewrite`] preserves existing metadata verbatim.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct StripMetadataOptions {
+    /// Omit trailer `/Info` (and drop unreferenced `/Info` objects during GC).
+    pub strip_info: bool,
+    /// Remove `/Metadata` (XMP streams) from Catalog, pages, XObjects, and reachable dictionaries/streams.
+    pub strip_xmp_metadata: bool,
+    /// Remove `/StructTreeRoot` and `/MarkInfo` from Catalog, and `/StructParents`/`/StructParent` from dicts.
+    pub strip_struct_tree: bool,
+    /// Remove `/Outlines` (bookmarks) from Catalog.
+    pub strip_outlines: bool,
+    /// Remove `/PieceInfo` (application-private metadata) from Catalog, pages, XObjects, and reachable dicts.
+    pub strip_piece_info: bool,
+    /// Remove `/Thumb` (page thumbnail images) from page dictionaries.
+    pub strip_thumbnails: bool,
+    /// Remove `/PageLabels` from Catalog.
+    pub strip_page_labels: bool,
+    /// Remove `/EmbeddedFiles` and `/JavaScript` from Catalog `/Names` (and JavaScript `/OpenAction`).
+    pub strip_embedded_files_and_js: bool,
+}
+
+impl StripMetadataOptions {
+    /// Strip all supported hidden metadata and document structures for irreversible redaction (#405 R9).
+    pub const fn all() -> Self {
+        Self {
+            strip_info: true,
+            strip_xmp_metadata: true,
+            strip_struct_tree: true,
+            strip_outlines: true,
+            strip_piece_info: true,
+            strip_thumbnails: true,
+            strip_page_labels: true,
+            strip_embedded_files_and_js: true,
+        }
+    }
+
+    /// Whether any stripping rule is enabled.
+    pub const fn is_any(&self) -> bool {
+        self.strip_info
+            || self.strip_xmp_metadata
+            || self.strip_struct_tree
+            || self.strip_outlines
+            || self.strip_piece_info
+            || self.strip_thumbnails
+            || self.strip_page_labels
+            || self.strip_embedded_files_and_js
+    }
+}
+
+/// Options controlling [`PdfContainer::save_full_rewrite_with_options`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RewriteOptions {
+    /// Keep only indirect objects reachable from trailer `/Root` (and `/Info` unless stripped),
+    /// renumbering them sequentially starting at `1 0 obj` so orphaned / old-revision objects
+    /// cannot survive in the output bytes (#405 R11).
+    pub garbage_collect: bool,
+    /// Hidden metadata / document-level structures to remove prior to GC and serialization (#405 R9).
+    pub strip: StripMetadataOptions,
+}
+
+impl RewriteOptions {
+    /// Full rewrite with reachability GC, sequential renumbering, and all hidden metadata stripped (#405 Step A1).
+    pub const fn sanitized() -> Self {
+        Self {
+            garbage_collect: true,
+            strip: StripMetadataOptions::all(),
+        }
+    }
 }
 
 /// Lossless PDF container keeping original bytes, revision history, and pending edits.
@@ -129,7 +201,27 @@ impl PdfContainer {
     /// The whole file written again with the encryption `encryption` (of the file it was opened from): the strings and the
     /// streams encrypted with its key, its `/Encrypt` dictionary and `/ID`. A signature does not survive, as in a full rewrite.
     pub fn save_encrypted(&mut self, encryption: &Encryption) -> Result<Vec<u8>> {
-        self.save_full_rewrite_with(Some(encryption))
+        self.save_full_rewrite_with_options(Some(encryption), RewriteOptions::default())
+    }
+
+    /// Rewrite the entire PDF from scratch with reachability GC, sequential object renumbering,
+    /// and all hidden metadata stripped (#405 Step A1). Does not mutate `self`.
+    pub fn save_sanitized(&mut self, encryption: Option<&Encryption>) -> Result<Vec<u8>> {
+        self.save_full_rewrite_with_options(encryption, RewriteOptions::sanitized())
+    }
+
+    /// Unified full-rewrite engine supporting optional encryption, reachability GC + sequential
+    /// renumbering, and selective metadata stripping (#405 Step A1). Does not mutate `self`.
+    pub fn save_full_rewrite_with_options(
+        &mut self,
+        encryption: Option<&Encryption>,
+        options: RewriteOptions,
+    ) -> Result<Vec<u8>> {
+        if options.garbage_collect {
+            self.save_full_rewrite_gc(encryption, options.strip)
+        } else {
+            self.save_full_rewrite_flat(encryption, options.strip)
+        }
     }
 
     /// Whether the file is encrypted (its objects are decrypted as they are read).
@@ -349,11 +441,26 @@ impl PdfContainer {
     }
 
     fn save_full_rewrite(&mut self) -> Result<Vec<u8>> {
-        self.save_full_rewrite_with(None)
+        self.save_full_rewrite_with_options(None, RewriteOptions::default())
     }
 
-    fn save_full_rewrite_with(&mut self, encryption: Option<&Encryption>) -> Result<Vec<u8>> {
-        use std::io::Write as _;
+    fn save_full_rewrite_flat(
+        &mut self,
+        encryption: Option<&Encryption>,
+        strip: StripMetadataOptions,
+    ) -> Result<Vec<u8>> {
+        let latest_trailer = self.revisions[self.latest_revision_index()].trailer.clone();
+        let root_id = latest_trailer.get_ref(b"Root");
+        let names_dict_id = if strip.strip_embedded_files_and_js
+            && let Some(rid) = root_id
+        {
+            self.resolve(rid)?
+                .as_dict()
+                .and_then(|d| d.get_ref(b"Names"))
+        } else {
+            None
+        };
+
         let mut all_nums: Vec<u32> = self
             .revisions
             .iter()
@@ -364,23 +471,261 @@ impl PdfContainer {
         all_nums.sort_unstable();
         all_nums.dedup();
 
+        let mut objects: Vec<(ObjectId, CosObj)> = Vec::new();
+        for num in all_nums {
+            let id = self.latest_object_id(num);
+            if strip.strip_info && latest_trailer.get_ref(b"Info") == Some(id) {
+                continue;
+            }
+            let mut obj = self.resolve(id)?;
+            if matches!(obj, CosObj::Null) {
+                continue;
+            }
+            // Skip internal XRef/ObjStm objects when writing a flat xref table.
+            if is_internal_xref_or_objstm(&obj) {
+                continue;
+            }
+            if strip.is_any() {
+                self.apply_strip_rules(&mut obj, Some(id) == root_id, Some(id) == names_dict_id, strip)?;
+            }
+            objects.push((id, obj));
+        }
+
+        let root_ref = latest_trailer.get(b"Root").cloned();
+        let info_ref = if strip.strip_info {
+            None
+        } else {
+            latest_trailer.get(b"Info").cloned()
+        };
+        self.emit_rewritten_pdf(objects, root_ref, info_ref, encryption)
+    }
+
+    fn save_full_rewrite_gc(
+        &mut self,
+        encryption: Option<&Encryption>,
+        strip: StripMetadataOptions,
+    ) -> Result<Vec<u8>> {
+        let latest_trailer = self.revisions[self.latest_revision_index()].trailer.clone();
+        let root_id = latest_trailer
+            .get_ref(b"Root")
+            .ok_or_else(|| Error::new("trailer missing /Root catalog"))?;
+        let info_id = if strip.strip_info {
+            None
+        } else {
+            latest_trailer.get_ref(b"Info")
+        };
+
+        // Pre-resolve Catalog's /Names indirect dict ID if present so we can strip /EmbeddedFiles & /JavaScript.
+        let root_obj_check = self.resolve(root_id)?;
+        if root_obj_check.as_dict().is_none() {
+            return Err(Error::new("/Root catalog is not a dictionary"));
+        }
+        let mut names_dict_id = if strip.strip_embedded_files_and_js {
+            root_obj_check.as_dict().and_then(|d| d.get_ref(b"Names"))
+        } else {
+            None
+        };
+
+        // Iterative BFS reachability traversal starting strictly from /Root (and /Info if kept).
+        // Metadata stripping runs on each resolved object *before* scanning its child references so
+        // stripped subtrees (/Metadata, /StructTreeRoot, /Outlines, /PieceInfo, /Thumb, /EmbeddedFiles,
+        // /JavaScript, etc.) are never visited and leave zero bytes in the output.
+        let mut queue: VecDeque<ObjectId> = VecDeque::new();
+        let mut seen: HashSet<ObjectId> = HashSet::new();
+        let mut remap: HashMap<ObjectId, u32> = HashMap::new();
+        let mut collected: Vec<(u32, CosObj)> = Vec::new();
+        let mut child_refs: Vec<ObjectId> = Vec::new();
+
+        seen.insert(root_id);
+        queue.push_back(root_id);
+        if let Some(iid) = info_id
+            && seen.insert(iid)
+        {
+            queue.push_back(iid);
+        }
+
+        let mut next_new_num = 1u32;
+        while let Some(old_id) = queue.pop_front() {
+            if old_id.num == 0 {
+                continue;
+            }
+            let mut obj = self.resolve(old_id)?;
+            if matches!(obj, CosObj::Null) || is_internal_xref_or_objstm(&obj) {
+                continue;
+            }
+            let is_root = old_id == root_id;
+            let is_names_dict = names_dict_id == Some(old_id);
+            if strip.is_any() {
+                self.apply_strip_rules(&mut obj, is_root, is_names_dict, strip)?;
+                if is_root && obj.as_dict().and_then(|d| d.get(b"Names")).is_none() {
+                    names_dict_id = None;
+                }
+            }
+
+            let new_num = next_new_num;
+            next_new_num = next_new_num
+                .checked_add(1)
+                .ok_or_else(|| Error::new("PDF object count overflow during GC rewrite"))?;
+            remap.insert(old_id, new_num);
+
+            child_refs.clear();
+            collect_refs(&obj, &mut child_refs);
+            for &child_id in &child_refs {
+                if child_id.num > 0 && seen.insert(child_id) {
+                    queue.push_back(child_id);
+                }
+            }
+            collected.push((new_num, obj));
+        }
+
+        let new_root_num = *remap
+            .get(&root_id)
+            .ok_or_else(|| Error::new("/Root catalog could not be collected during GC"))?;
+        let root_ref = Some(CosObj::Ref(ObjectId::new(new_root_num, 0)));
+        let info_ref = info_id
+            .and_then(|iid| remap.get(&iid).copied())
+            .map(|new_num| CosObj::Ref(ObjectId::new(new_num, 0)));
+
+        let mut objects: Vec<(ObjectId, CosObj)> = Vec::new();
+        for (new_num, mut obj) in collected {
+            remap_refs(&mut obj, &remap);
+            objects.push((ObjectId::new(new_num, 0), obj));
+        }
+
+        self.emit_rewritten_pdf(objects, root_ref, info_ref, encryption)
+    }
+
+    /// Apply configured metadata stripping rules to a cloned `CosObj` prior to GC / emission.
+    fn apply_strip_rules(
+        &mut self,
+        obj: &mut CosObj,
+        is_root: bool,
+        is_names_dict: bool,
+        strip: StripMetadataOptions,
+    ) -> Result<()> {
+        if is_root {
+            if let Some(root_dict) = obj.as_dict_mut() {
+                if strip.strip_struct_tree {
+                    root_dict.remove(b"StructTreeRoot");
+                    root_dict.remove(b"MarkInfo");
+                }
+                if strip.strip_outlines {
+                    root_dict.remove(b"Outlines");
+                }
+                if strip.strip_page_labels {
+                    root_dict.remove(b"PageLabels");
+                }
+                if strip.strip_embedded_files_and_js {
+                    // Handle inline or indirect /Names dictionary.
+                    match root_dict.get(b"Names").cloned() {
+                        Some(CosObj::Dict(mut names)) => {
+                            names.remove(b"EmbeddedFiles");
+                            names.remove(b"JavaScript");
+                            if strip.strip_xmp_metadata {
+                                names.remove(b"Metadata");
+                            }
+                            if strip.strip_piece_info {
+                                names.remove(b"PieceInfo");
+                            }
+                            if names.entries().is_empty() {
+                                root_dict.remove(b"Names");
+                            } else {
+                                root_dict.set(b"Names".to_vec(), CosObj::Dict(names));
+                            }
+                        }
+                        Some(CosObj::Ref(names_id)) => {
+                            let resolved = self.resolve(names_id)?;
+                            if let Some(mut names) = resolved.as_dict().cloned() {
+                                names.remove(b"EmbeddedFiles");
+                                names.remove(b"JavaScript");
+                                if strip.strip_xmp_metadata {
+                                    names.remove(b"Metadata");
+                                }
+                                if strip.strip_piece_info {
+                                    names.remove(b"PieceInfo");
+                                }
+                                if names.entries().is_empty() {
+                                    root_dict.remove(b"Names");
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
+                    // Drop /OpenAction if it is a JavaScript action (preserving normal page destinations).
+                    let is_js_open_action = match root_dict.get(b"OpenAction").cloned() {
+                        Some(CosObj::Dict(act)) => act.get_name(b"S") == Some(b"JavaScript"),
+                        Some(CosObj::Ref(act_id)) => self
+                            .resolve(act_id)?
+                            .as_dict()
+                            .is_some_and(|d| d.get_name(b"S") == Some(b"JavaScript")),
+                        _ => false,
+                    };
+                    if is_js_open_action {
+                        root_dict.remove(b"OpenAction");
+                    }
+                }
+            }
+        }
+        if is_names_dict && strip.strip_embedded_files_and_js
+            && let Some(names_dict) = obj.as_dict_mut()
+        {
+            names_dict.remove(b"EmbeddedFiles");
+            names_dict.remove(b"JavaScript");
+        }
+
+        // Iteratively strip per-dictionary keys (/Metadata, /PieceInfo, /StructParents, /StructParent, /Thumb)
+        // across the object and any nested inline dictionaries/arrays (zero Rust stack recursion).
+        let mut stack: Vec<&mut CosObj> = vec![obj];
+        while let Some(cur) = stack.pop() {
+            match cur {
+                CosObj::Dict(d) | CosObj::Stream { dict: d, .. } => {
+                    if strip.strip_xmp_metadata {
+                        d.remove(b"Metadata");
+                    }
+                    if strip.strip_piece_info {
+                        d.remove(b"PieceInfo");
+                    }
+                    if strip.strip_struct_tree {
+                        d.remove(b"StructParents");
+                        d.remove(b"StructParent");
+                    }
+                    if strip.strip_thumbnails && d.get_name(b"Type") == Some(b"Page") {
+                        d.remove(b"Thumb");
+                    }
+                    for v in d.values_mut() {
+                        if matches!(v, CosObj::Dict(_) | CosObj::Array(_) | CosObj::Stream { .. }) {
+                            stack.push(v);
+                        }
+                    }
+                }
+                CosObj::Array(arr) => {
+                    for v in arr.iter_mut() {
+                        if matches!(v, CosObj::Dict(_) | CosObj::Array(_) | CosObj::Stream { .. }) {
+                            stack.push(v);
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
+    fn emit_rewritten_pdf(
+        &self,
+        objects: Vec<(ObjectId, CosObj)>,
+        root_ref: Option<CosObj>,
+        info_ref: Option<CosObj>,
+        encryption: Option<&Encryption>,
+    ) -> Result<Vec<u8>> {
+        use std::io::Write as _;
+
         // limit-ok: sized by the file's own length, which the caller already holds in memory
         let mut out = Vec::with_capacity(self.raw.len());
         out.extend_from_slice(b"%PDF-1.7\n%\xE2\xE3\xCF\xD3\n");
 
         let mut offsets: BTreeMap<u32, (u16, usize)> = BTreeMap::new();
-        for num in all_nums {
-            let id = self.latest_object_id(num);
-            let obj = self.resolve(id)?;
-            if matches!(obj, CosObj::Null) {
-                continue;
-            }
-            // Skip internal XRef/ObjStm objects when writing a flat xref table.
-            if let Some(dict) = obj.as_dict()
-                && matches!(dict.get_name(b"Type"), Some(b"XRef" | b"ObjStm"))
-            {
-                continue;
-            }
+        for (id, obj) in objects {
             let obj = match encryption {
                 Some(encryption) => encrypt_object(&encryption.decryptor, id, obj, &self.raw)?,
                 None => obj,
@@ -414,14 +759,13 @@ impl PdfContainer {
             }
         }
 
-        let latest = &self.revisions[self.latest_revision_index()];
         let mut trailer = CosDict::new();
         trailer.set(b"Size".to_vec(), CosObj::Int(max_num as i64));
-        if let Some(root) = latest.trailer.get(b"Root") {
-            trailer.set(b"Root".to_vec(), root.clone());
+        if let Some(root) = root_ref {
+            trailer.set(b"Root".to_vec(), root);
         }
-        if let Some(info) = latest.trailer.get(b"Info") {
-            trailer.set(b"Info".to_vec(), info.clone());
+        if let Some(info) = info_ref {
+            trailer.set(b"Info".to_vec(), info);
         }
         if let (Some(encryption), Some(id)) = (encryption, encrypt_ref) {
             trailer.set(b"Encrypt".to_vec(), CosObj::Ref(id));
@@ -484,6 +828,70 @@ impl PdfContainer {
             }
         }
         Ok(CosObj::Null)
+    }
+}
+
+/// Whether `obj` is an internal PDF cross-reference or object stream omitted from flat rewrites.
+fn is_internal_xref_or_objstm(obj: &CosObj) -> bool {
+    obj.as_dict()
+        .is_some_and(|d| matches!(d.get_name(b"Type"), Some(b"XRef" | b"ObjStm")))
+}
+
+/// Iteratively collect every `CosObj::Ref` inside `obj` in deterministic traversal order (zero recursion).
+///
+/// For `CosObj::Stream`, `/Length` is skipped because `write_cos` always emits `/Length` as a direct
+/// integer; traversing an indirect `/Length N 0 R` would otherwise emit an unreferenced orphan object.
+fn collect_refs(obj: &CosObj, out: &mut Vec<ObjectId>) {
+    let mut stack: Vec<&CosObj> = vec![obj];
+    while let Some(cur) = stack.pop() {
+        match cur {
+            CosObj::Ref(id) => out.push(*id),
+            CosObj::Array(arr) => {
+                for item in arr.iter().rev() {
+                    stack.push(item);
+                }
+            }
+            CosObj::Dict(d) => {
+                for (_, val) in d.entries().iter().rev() {
+                    stack.push(val);
+                }
+            }
+            CosObj::Stream { dict, .. } => {
+                for (k, val) in dict.entries().iter().rev() {
+                    if k.as_slice() != b"Length" {
+                        stack.push(val);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Iteratively rewrite every `CosObj::Ref` inside `obj` using `remap`; unmapped refs become `CosObj::Null`.
+fn remap_refs(obj: &mut CosObj, remap: &HashMap<ObjectId, u32>) {
+    let mut stack: Vec<&mut CosObj> = vec![obj];
+    while let Some(cur) = stack.pop() {
+        match cur {
+            CosObj::Ref(old) => {
+                if let Some(&new_num) = remap.get(old) {
+                    *old = ObjectId::new(new_num, 0);
+                } else {
+                    *cur = CosObj::Null;
+                }
+            }
+            CosObj::Array(arr) => {
+                for item in arr.iter_mut() {
+                    stack.push(item);
+                }
+            }
+            CosObj::Dict(d) | CosObj::Stream { dict: d, .. } => {
+                for val in d.values_mut() {
+                    stack.push(val);
+                }
+            }
+            _ => {}
+        }
     }
 }
 

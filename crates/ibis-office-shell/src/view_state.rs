@@ -37,13 +37,17 @@ impl BaseEditor {
     /// Put `view` back on what was read (the sheet, slide, selection, then the zoom and the scroll).
     pub(crate) fn restore_view_state(&mut self, view: &ViewState, window: &mut Window, cx: &mut Context<Self>) {
         // The screen's own part: a screen leaves a value that is not its own (kept by another kind of screen).
-        if let Some(kept) = view.format.as_deref() {
-            with_format!(self, view_put_back(self, kept, window, cx));
+        // A screen that restores zoom and scroll itself (workbooks, by visible row/column, K0234) returns true.
+        let handled = view
+            .format
+            .as_deref()
+            .is_some_and(|kept| with_format!(self, view_put_back(self, kept, view.zoom, view.scroll, window, cx)));
+        if !handled {
+            // A worksheet opens at its own zoom (`show_page`): the zoom the window had is put back over it.
+            self.zoom = view.zoom;
+            self.workspace_scroll.set_offset(view.scroll);
+            self.clamp_workspace_scroll();
         }
-        // A worksheet opens at its own zoom (`show_page`): the zoom the window had is put back over it.
-        self.zoom = view.zoom;
-        self.workspace_scroll.set_offset(view.scroll);
-        self.clamp_workspace_scroll();
         cx.notify();
     }
 }

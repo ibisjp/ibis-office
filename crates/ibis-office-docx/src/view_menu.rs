@@ -41,6 +41,10 @@ pub(crate) fn connect(editor: &BaseEditor, menus: &mut Menus) {
     check(menus, "docx.view.read-mode", editor.is_read_mode());
     check(menus, "docx.print-layout", editor.is_print_layout_mode());
     check(menus, "docx.view.web-layout", editor.is_web_layout_mode());
+    let web_width = editor.current_web_layout_width_setting();
+    check(menus, "docx.view.web-layout-width-standard", web_width == crate::shell::settings::WebLayoutWidth::Standard);
+    check(menus, "docx.view.web-layout-width-wide", web_width == crate::shell::settings::WebLayoutWidth::Wide);
+    check(menus, "docx.view.web-layout-width-window", web_width == crate::shell::settings::WebLayoutWidth::Window);
     check(menus, "docx.view.outline", editor.is_outline_mode());
     check(menus, "docx.view.draft", editor.is_draft_mode());
     check(menus, "docx.view.focus", editor.is_focus_mode());

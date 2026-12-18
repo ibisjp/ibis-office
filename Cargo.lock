@@ -1310,6 +1310,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "cfb"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0f13298d9178622b7916ec5d01d470425c04273c8ed07e87b1c38b34c4f4612b"
+dependencies = [
+ "fnv",
+ "uuid",
+ "web-time",
+]
+
+[[package]]
 name = "cfg-if"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3215,6 +3226,7 @@ dependencies = [
  "gpui-pre-sum-tree",
  "html5ever",
  "instant",
+ "js-sys",
  "lsp-types",
  "markdown",
  "markup5ever_rcdom",
@@ -3231,6 +3243,7 @@ dependencies = [
  "smol",
  "tracing",
  "unicode-segmentation",
+ "wasm-bindgen",
  "web-time",
  "windows 0.58.0",
 ]
@@ -4002,12 +4015,6 @@ dependencies = [
 
 [[package]]
 name = "hayro-jpeg2000"
-version = "0.3.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c75ab947623ef4ccaa7acf0579edf7cbb5a73838e3839a7be73335e522f433a1"
-
-[[package]]
-name = "hayro-jpeg2000"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a290bb5f51468fc428edf8099674e85ce10fdf5257d9b3cc144a3b7eb94f1776"
@@ -4029,7 +4036,7 @@ checksum = "c55fe29b7de834c2dd0f248c06ac6f2d67e6943ddfecfc409bdba7d58fdc4f9e"
 dependencies = [
  "hayro-ccitt",
  "hayro-jbig2",
- "hayro-jpeg2000 0.6.0",
+ "hayro-jpeg2000",
  "memchr",
  "miniz_oxide 0.8.9",
  "rustc-hash 2.1.3",
@@ -4356,12 +4363,17 @@ dependencies = [
  "ibis-doc-model",
  "ibis-odf",
  "ibis-ooxml",
+ "ibis-pdf",
+ "ibis-pixels",
  "image",
  "j2k-rs",
  "jxl-oxide",
  "lewton",
  "log",
  "miniz_oxide 0.8.9",
+ "mt-core",
+ "mt-mtef",
+ "mt-omml",
  "percent-encoding",
  "pulldown-cmark",
  "pure_jpegls",
@@ -4370,6 +4382,8 @@ dependencies = [
  "serde-saphyr 2.2.0",
  "serde_json",
  "sha2 0.10.9",
+ "tiny-skia",
+ "ttf-parser",
 ]
 
 [[package]]
@@ -4444,6 +4458,7 @@ dependencies = [
  "core-video",
  "futures",
  "gpui-android",
+ "gpui-base",
  "gpui-ios",
  "gpui-kit",
  "gpui-pre",
@@ -4474,6 +4489,7 @@ dependencies = [
  "ibis-office-vsdx",
  "ibis-office-xlsx",
  "ibis-ooxml",
+ "ibis-pdf",
  "ibis-secret-store",
  "ibis-vsdx",
  "ibis-xps",
@@ -4506,6 +4522,7 @@ name = "ibis-office-base"
 version = "0.8.0"
 dependencies = [
  "gpui-kit",
+ "ibis-calc",
  "ibis-doc-model",
  "ibis-formats",
  "image",
@@ -4704,6 +4721,7 @@ dependencies = [
  "gpui-kit",
  "ibis-doc-model",
  "ibis-formats",
+ "ibis-office-base",
  "ibis-office-shell",
  "ibis-vsdx",
 ]
@@ -4723,7 +4741,10 @@ dependencies = [
  "ibis-office-shell",
  "ibis-vc",
  "image",
+ "js-sys",
  "log",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "zeroize",
 ]
 
@@ -4749,11 +4770,14 @@ dependencies = [
  "aes",
  "cbc",
  "hayro-interpret",
+ "hayro-syntax",
  "icu_normalizer",
+ "krilla",
  "kurbo 0.13.1",
  "md-5",
  "miniz_oxide 0.8.9",
  "sha2 0.10.9",
+ "skrifa 0.42.1",
 ]
 
 [[package]]
@@ -4763,6 +4787,7 @@ dependencies = [
  "gif 0.14.2",
  "ibis-ooxml",
  "image",
+ "image-webp",
  "jpeg-decoder",
  "miniz_oxide 0.8.9",
  "png 0.17.16",
@@ -4773,6 +4798,7 @@ dependencies = [
 name = "ibis-quicklook"
 version = "0.8.0"
 dependencies = [
+ "ibis-doc-model",
  "ibis-office-app",
  "ibis-office-base",
  "ibis-office-pdf",
@@ -4791,11 +4817,15 @@ dependencies = [
 name = "ibis-vc"
 version = "0.8.0"
 dependencies = [
+ "hmac",
  "ibis-calc",
  "ibis-doc-model",
  "p256",
  "ring",
+ "serde",
  "serde_json",
+ "sha2 0.10.9",
+ "wasm-bindgen",
  "zeroize",
 ]
 
@@ -5261,7 +5291,7 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 name = "j2k-rs"
 version = "0.8.0"
 dependencies = [
- "hayro-jpeg2000 0.3.5",
+ "hayro-jpeg2000",
 ]
 
 [[package]]
@@ -6150,6 +6180,33 @@ checksum = "bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b"
 dependencies = [
  "num-traits",
  "pxfm",
+]
+
+[[package]]
+name = "mt-core"
+version = "1.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e41a9f85a5878cd7a5bb5b35a19f48161fd49699381e3cd57fcfa6575b423b86"
+
+[[package]]
+name = "mt-mtef"
+version = "1.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "99c413c175e0841217a4e0ee9722a9ee6c924f1ef5af62c15f0e46aa38419f07"
+dependencies = [
+ "cfb 0.15.0",
+ "mt-core",
+ "uuid",
+]
+
+[[package]]
+name = "mt-omml"
+version = "1.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4d9f1cdbd8e3672395ff6c5c864e61378bf8b156fa5b3a2b1dd122097ea7752a"
+dependencies = [
+ "mt-core",
+ "quick-xml 0.42.0",
 ]
 
 [[package]]

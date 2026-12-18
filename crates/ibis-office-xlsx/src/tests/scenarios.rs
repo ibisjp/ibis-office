@@ -258,10 +258,15 @@ impl SheetSteps for Scenario {
 #[path="k0020_enter_mode_clauses.rs"] mod k0020_enter_mode_clauses;
 #[path = "issue291_outline_design.rs"]
 mod issue291_outline_design;
+#[path = "issue430_header_selection.rs"]
+mod issue430_header_selection;
+#[path = "issue440_442_tabs_and_panes.rs"]
+mod issue440_442_tabs_and_panes;
 #[path = "k0113_outline_hit.rs"]
 mod k0113_outline_hit;
 #[path="k0044_bar_clause.rs"] mod k0044_bar_clause;
 #[path="k0032_chart_menu.rs"] mod k0032_chart_menu;
+#[path="k0236_empty_chart.rs"] mod k0236_empty_chart;
 #[path="issue157_fonts_late.rs"] mod issue157_fonts_late;
 #[path="k0055_machine_readability.rs"] mod k0055_machine_readability;
 #[path="k0072_vc.rs"] mod k0072_vc;
@@ -282,7 +287,9 @@ mod k0113_outline_hit;
 #[path="issue214_active_tab.rs"] mod issue214_active_tab;
 #[path="issue186_drag_autoscroll.rs"] mod issue186_drag_autoscroll;
 #[path="issue367_chart_clip_drag.rs"] mod issue367_chart_clip_drag;
+#[path="k0232_shape_paste_place.rs"] mod k0232_shape_paste_place;
 #[path="issue273_limited_grid.rs"] mod issue273_limited_grid;
+#[path="k0172_limited_grid_border.rs"] mod k0172_limited_grid_border;
 #[path="issue284_ignore_blank.rs"] mod issue284_ignore_blank;
 #[path="issue284_dropdown_close.rs"] mod issue284_dropdown_close;
 #[path="issue367_sheet_groups.rs"] mod issue367_sheet_groups;
@@ -290,6 +297,10 @@ mod k0113_outline_hit;
 #[path="issue291_button_size.rs"] mod issue291_button_size;
 #[path="issue305_screen.rs"] mod issue305_screen;
 #[path="k0179_screen.rs"] mod k0179_screen;
+#[path="k0231_screen.rs"] mod k0231_screen;
+#[path="k0259_margin.rs"] mod k0259_margin;
+#[path="k0266_header_shift_scroll.rs"] mod k0266_header_shift_scroll;
+#[path="issue426_screen.rs"] mod issue426_screen;
 #[path="glyph_widths_fit.rs"] mod glyph_widths_fit;
 #[path="issue185_formula_case.rs"] mod issue185_formula_case;
 #[path="issue148_at_pointing.rs"] mod issue148_at_pointing;
@@ -323,6 +334,7 @@ mod k0113_outline_hit;
 #[path="dropdown_position_20261106.rs"] mod dropdown_position_20261106;
 #[path="issue303_table_rows.rs"] mod issue303_table_rows;
 #[path="issue290_theme.rs"] mod issue290_theme;
+#[path="issue454_number_region.rs"] mod issue454_number_region;
 #[path="issue389_theme_shapes.rs"] mod issue389_theme_shapes;
 #[path="issue345_at.rs"] mod issue345_at;
 #[path="issue395_at_call.rs"] mod issue395_at_call;
@@ -350,6 +362,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::sheet_tab_drag_follows_pointer_and_commits",tab_dnd_and_shift_select::tab_drag_follows_pointer_and_commits),
         ("xlsx::sheet_tab_drag_escape_restores",tab_dnd_and_shift_select::tab_drag_escape_restores),
         ("xlsx::sheet_tab_drag_scrolling_strip_and_protection",tab_dnd_and_shift_select::tab_drag_scrolling_strip_and_protection),
+        ("xlsx::k0257_t06_t07_sheet_tab_one_third_and_protection",tab_dnd_and_shift_select::k0257_t06_t07_sheet_tab_one_third_and_protection),
         ("xlsx::shift_arrows_follow_the_moving_end",tab_dnd_and_shift_select::shift_arrows_follow_the_moving_end),
         ("xlsx::shift_arrows_follow_past_hidden_and_merged",tab_dnd_and_shift_select::shift_arrows_follow_past_hidden_and_merged),
         ("xlsx::line_chart_selected_numeric_columns",line_chart_insertion::selected_numeric_columns),
@@ -478,6 +491,13 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::issue273_off_by_default_keeps_the_whole_grid",issue273_limited_grid::off_by_default_keeps_the_whole_grid),
         ("xlsx::issue273_t01_on_a_new_sheet_is_5_by_10",issue273_limited_grid::on_a_new_sheet_is_5_by_10),
         ("xlsx::k0172_t100_t101_no_grid_line_outside_the_grid",issue273_limited_grid::no_grid_line_outside_the_grid),
+        ("xlsx::k0172_grid_lines_zooms_and_edges",k0172_limited_grid_border::grid_lines_zooms_and_edges),
+        ("xlsx::k0172_headers_bands_corner_and_interaction",k0172_limited_grid_border::headers_bands_corner_and_interaction),
+        ("xlsx::k0172_scroll_and_frozen_panes",k0172_limited_grid_border::scroll_and_frozen_panes),
+        ("xlsx::k0172_formats_selection_overflow_rtl_and_hidden",k0172_limited_grid_border::formats_selection_overflow_rtl_and_hidden),
+        ("xlsx::k0172_resize_undo_sheets_dark_and_off",k0172_limited_grid_border::resize_undo_sheets_dark_and_off),
+        ("xlsx::k0172_rtl_right_aligned_plus_hit_test_and_drag",k0172_limited_grid_border::rtl_right_aligned_plus_hit_test_and_drag),
+        ("xlsx::k0172_off_to_on_clamps_outside_selection_and_setting_cache",k0172_limited_grid_border::off_to_on_clamps_outside_selection_and_setting_cache),
         ("xlsx::issue273_t02_t04_the_settings_make_the_size_of_a_new_sheet",issue273_limited_grid::the_settings_make_the_size_of_a_new_sheet),
         ("xlsx::issue273_t16_t20_the_edge_stops_tab_enter_and_the_arrows",issue273_limited_grid::the_edge_stops_tab_enter_and_the_arrows),
         ("xlsx::issue273_t53_t54_data_outside_the_size_is_shown",issue273_limited_grid::data_outside_the_size_is_shown),
@@ -555,6 +575,10 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::k0165_the_nearer_knob_is_taken",k0165_touch_knob::the_nearer_knob_is_taken),
         ("xlsx::k0165_the_knob_is_one_part_for_both_corners",k0165_touch_knob::the_knob_is_one_part_for_both_corners),
         ("xlsx::k0165_the_bottom_right_knob_still_changes_the_range_from_the_first_cell",k0165_touch_knob::the_bottom_right_knob_still_changes_the_range_from_the_first_cell),
+        ("xlsx::k0165_t4_top_left_knob_auto_scrolls_at_top_and_left_edges",k0165_touch_knob::top_left_knob_auto_scrolls_at_top_and_left_edges),
+        ("xlsx::k0165_t7_finger_outside_reach_scrolls_without_changing_range",k0165_touch_knob::finger_outside_reach_scrolls_without_changing_range),
+        ("xlsx::k0165_t9_a1_top_left_knob_wins_over_header_corner",k0165_touch_knob::a1_top_left_knob_wins_over_header_corner),
+        ("xlsx::k0165_t10_freeze_panes_merged_cells_and_rtl_sheet",k0165_touch_knob::freeze_panes_merged_cells_and_rtl_sheet),
         ("xlsx::issue214_a_file_saved_on_the_third_sheet_opens_on_it",issue214_active_tab::a_file_saved_on_the_third_sheet_opens_on_it),
         ("xlsx::issue214_a_new_workbook_saved_on_the_third_sheet_opens_on_it",issue214_active_tab::a_new_workbook_saved_on_the_third_sheet_opens_on_it),
         ("xlsx::issue300_caches_follow_the_changes",issue300_caches::caches_follow_the_changes),
@@ -576,6 +600,37 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::issue367_a_held_chart_scrolls_at_the_edge",issue367_chart_clip_drag::a_held_chart_scrolls_at_the_edge),
         ("xlsx::issue367_every_way_in_copies_the_chart",issue367_chart_clip_drag::every_way_in_copies_the_chart),
         ("xlsx::issue367_chart_pasted_in_another_file_and_saved",issue367_chart_clip_drag::chart_pasted_in_another_file_and_saved),
+        ("xlsx::k0231_drawn_round_rect_aligns_with_image_markers",k0231_screen::drawn_round_rect_aligns_with_image_markers),
+        ("xlsx::k0259_red_rect_vertical_margins_95_zoom",k0259_margin::red_rect_vertical_margins_95_zoom),
+        ("xlsx::k0259_red_rect_vertical_margins_across_zooms",k0259_margin::red_rect_vertical_margins_across_zooms),
+        ("xlsx::k0259_row_pitch_to_image_ratio_matches_excel",k0259_margin::row_pitch_to_image_ratio_matches_excel),
+        ("xlsx::k0259_red_rect_horizontal_margins_preserved",k0259_margin::red_rect_horizontal_margins_preserved),
+        ("xlsx::k0266_t01_row_header_shift_down_up_keeps_scroll_x_zero",k0266_header_shift_scroll::t01_row_header_shift_down_up_keeps_scroll_x_zero),
+        ("xlsx::k0266_t02_row_header_shift_down_up_keeps_mid_scroll_x",k0266_header_shift_scroll::t02_row_header_shift_down_up_keeps_mid_scroll_x),
+        ("xlsx::k0266_t03_shift_space_row_select_shift_down_keeps_scroll_x",k0266_header_shift_scroll::t03_shift_space_row_select_shift_down_keeps_scroll_x),
+        ("xlsx::k0266_t04_row_select_shift_pagedown_pageup_keeps_scroll_x",k0266_header_shift_scroll::t04_row_select_shift_pagedown_pageup_keeps_scroll_x),
+        ("xlsx::k0266_t05_row_select_ctrl_shift_down_up_keeps_scroll_x",k0266_header_shift_scroll::t05_row_select_ctrl_shift_down_up_keeps_scroll_x),
+        ("xlsx::k0266_t06_col_header_shift_right_left_keeps_scroll_y_zero",k0266_header_shift_scroll::t06_col_header_shift_right_left_keeps_scroll_y_zero),
+        ("xlsx::k0266_t07_col_header_shift_right_left_keeps_mid_scroll_y",k0266_header_shift_scroll::t07_col_header_shift_right_left_keeps_mid_scroll_y),
+        ("xlsx::k0266_t08_ctrl_space_col_select_shift_right_keeps_scroll_y",k0266_header_shift_scroll::t08_ctrl_space_col_select_shift_right_keeps_scroll_y),
+        ("xlsx::k0266_t09_col_select_ctrl_shift_right_left_keeps_scroll_y",k0266_header_shift_scroll::t09_col_select_ctrl_shift_right_left_keeps_scroll_y),
+        ("xlsx::k0266_t10_normal_cell_shift_arrows_scroll_both_axes",k0266_header_shift_scroll::t10_normal_cell_shift_arrows_scroll_both_axes),
+        ("xlsx::k0266_t11_orthogonal_and_boundary_shift_arrows",k0266_header_shift_scroll::t11_orthogonal_and_boundary_shift_arrows),
+        ("xlsx::k0266_t12_header_shift_click_keeps_orthogonal_scroll",k0266_header_shift_scroll::t12_header_shift_click_keeps_orthogonal_scroll),
+        ("xlsx::k0266_t13_freeze_panes_header_shift_arrows_keep_orthogonal_scroll",k0266_header_shift_scroll::t13_freeze_panes_header_shift_arrows_keep_orthogonal_scroll),
+        ("xlsx::k0266_t14_split_panes_header_shift_arrows_keep_orthogonal_scroll",k0266_header_shift_scroll::t14_split_panes_header_shift_arrows_keep_orthogonal_scroll),
+        ("xlsx::k0266_t15_rtl_sheet_header_shift_arrows_keep_orthogonal_scroll",k0266_header_shift_scroll::t15_rtl_sheet_header_shift_arrows_keep_orthogonal_scroll),
+        ("xlsx::k0266_t16_hidden_lines_and_merged_cells_keep_orthogonal_scroll",k0266_header_shift_scroll::t16_hidden_lines_and_merged_cells_keep_orthogonal_scroll),
+        ("xlsx::k0266_t17_header_shift_scroll_preserves_clean_state",k0266_header_shift_scroll::t17_header_shift_scroll_preserves_clean_state),
+        ("xlsx::k0266_t18_select_all_shift_arrow_does_not_jump_scroll",k0266_header_shift_scroll::t18_select_all_shift_arrow_does_not_jump_scroll),
+        ("xlsx::k0232_same_cell_bottom_right_and_staircase",k0232_shape_paste_place::same_cell_bottom_right_and_staircase),
+        ("xlsx::k0232_moved_cell_and_return_to_same_cell",k0232_shape_paste_place::moved_cell_and_return_to_same_cell),
+        ("xlsx::k0232_cut_same_and_moved_cell",k0232_shape_paste_place::cut_same_and_moved_cell),
+        ("xlsx::k0232_multi_shapes_and_group",k0232_shape_paste_place::multi_shapes_and_group),
+        ("xlsx::k0232_chain_breaks_recopy_and_undo",k0232_shape_paste_place::chain_breaks_recopy_and_undo),
+        ("xlsx::k0232_external_clipboard_and_other_window",k0232_shape_paste_place::external_clipboard_and_other_window),
+        ("xlsx::k0232_all_shape_kinds",k0232_shape_paste_place::all_shape_kinds),
+        ("xlsx::k0232_save_reopen_and_edge_cases",k0232_shape_paste_place::save_reopen_and_edge_cases),
         ("xlsx::chart_insertion_defaults_axes",chart_insert_defaults::insertion_and_axes),
         ("xlsx::chart_range_handles_and_cancel",range_field::range_picker_handles_and_cancel),
         ("xlsx::chart_format_live",chart_format::live),
@@ -628,6 +683,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::fix5_frozen_wheel_past_top", fix5_frozen_wheel_past_top),
         ("xlsx::fix2_border_width_steady_with_zoom", fix2_border_width_steady_with_zoom),
         ("xlsx::table013_custom_list_sort", table013_custom_list_sort),
+        ("xlsx::issue437_custom_lists_are_in_the_screens_language", issue437_custom_lists_in_the_language),
         ("xlsx::formula016_calculation_options", formula016_calculation_options),
         ("xlsx::formula017_iterative_calculation", formula017_iterative_calculation),
         ("xlsx::formula019_precision_as_displayed", formula019_precision_as_displayed),
@@ -707,6 +763,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::page_setup_margin_menu_presets", page_setup_dialog::margin_menu_presets),
         ("xlsx::issue406_presets_set_all_six_margins", issue406_margins::presets_set_all_six_margins),
         ("xlsx::issue406_presets_show_their_values", issue406_margins::presets_show_their_values),
+        ("xlsx::k0240_dialog_shows_no_preset_values", issue406_margins::dialog_shows_no_preset_values),
         ("xlsx::issue406_fields_in_the_ruler_unit", issue406_margins::fields_in_the_ruler_unit),
         ("xlsx::issue406_typed_margin_is_applied", issue406_margins::typed_margin_is_applied),
         ("xlsx::issue406_margins_refused_and_full_width", issue406_margins::margins_refused_and_full_width),
@@ -835,6 +892,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::clip023_paste_options", clip023_paste_options),
         ("xlsx::qa001_quick_analysis", qa001_quick_analysis),
         ("xlsx::func001_function_arguments_panel", func001_function_arguments_panel),
+        ("xlsx::func002_the_function_list_by_keys_and_pointer", func002_the_function_list_by_keys_and_pointer),
         ("xlsx::file008_macro_workbook_save", file008_macro_workbook_save),
         ("xlsx::sec018_page_order", sec018_page_order),
         ("xlsx::menu001_connected_items", menu001_connected_items),
@@ -1160,6 +1218,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0020_enter_mode_clauses::all());
     all.extend(k0044_bar_clause::all());
     all.extend(issue291_outline_design::all());
+    all.extend(issue430_header_selection::all());
+    all.extend(issue440_442_tabs_and_panes::all());
     all.extend(k0113_outline_hit::all());
     all.extend(issue284_ignore_blank::all());
     all.extend(issue284_dropdown_close::all());
@@ -1168,8 +1228,10 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue291_button_size::all());
     all.extend(issue305_screen::all());
     all.extend(k0179_screen::all());
+    all.extend(issue426_screen::all());
     all.extend(issue303_table_rows::all());
     all.extend(issue290_theme::all());
+    all.extend(issue454_number_region::all());
     all.extend(issue389_theme_shapes::all());
     all.extend(issue345_at::all());
     all.extend(issue395_at_call::all());
@@ -1180,6 +1242,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0085_tab_flicker::all());
     all.extend(k0079_tab_reorder_touch::all());
     all.extend(k0032_chart_menu::all());
+    all.extend(k0236_empty_chart::all());
     all.extend(issue157_fonts_late::all());
     all.extend(k0055_machine_readability::all());
     all.extend(k0072_vc::all());
@@ -2422,7 +2485,7 @@ fn xsc61_csv() {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     let source = dir.join("xsc61.csv");
-    std::fs::write(&source, "\u{feff}品名,数量,入荷日,コード\r\nりんご,3,2026/9/30,0123\r\n\"み,かん\",12.5,2026/10/1,0456\r\n").unwrap();
+    crate::shell::scenario::write_input(&source, "\u{feff}品名,数量,入荷日,コード\r\nりんご,3,2026/9/30,0123\r\n\"み,かん\",12.5,2026/10/1,0456\r\n").unwrap();
     let mut s = Scenario::open("target/scenario-input/xsc61.csv");
     assert_eq!(s.value("A1"), CellValue::Text("品名".into()));
     assert_eq!(s.value("B2"), CellValue::Number(3.0));
@@ -2869,10 +2932,10 @@ fn cell018_date_time_keys() {
     s.key("escape");
     s.click_cell("C5");
     s.key("ctrl-space");
-    assert_eq!(s.with(|e, _| e.selected_lines(ibis_doc_model::sheet_command::Axis::Columns)), Some((2, 2)));
+    assert_eq!(s.with(|e, _| e.whole_lines(ibis_doc_model::sheet_command::Axis::Columns)), [(2, 2)]);
     s.click_cell("C5");
     s.key("shift-space");
-    assert_eq!(s.with(|e, _| e.selected_lines(ibis_doc_model::sheet_command::Axis::Rows)), Some((4, 4)));
+    assert_eq!(s.with(|e, _| e.whole_lines(ibis_doc_model::sheet_command::Axis::Rows)), [(4, 4)]);
     // NOW() is today and the time of day.
     s.click_cell("D1");
     s.enter("=NOW()", "enter");
@@ -4202,7 +4265,7 @@ fn xsc32_large_table() {
     for i in 0..10_000 {
         csv.push_str(&format!("{},{},{}\n", shops[i % 4], items[i % 3], i % 10 + 1));
     }
-    std::fs::write(dir.join("xsc32.csv"), csv).unwrap();
+    crate::shell::scenario::write_input(dir.join("xsc32.csv"), csv).unwrap();
     let mut s = Scenario::open("target/scenario-input/xsc32.csv");
     s.click_cell("E1");
     s.enter("=SUMIFS(C2:C10001,A2:A10001,\"北\",B2:B10001,\"りんご\")", "enter");
@@ -10945,7 +11008,7 @@ fn filter_dialogs_use_the_shared_dialog() {
     for i in 0..20 {
         csv.push_str(&format!("n{i},{}\n", 100 * (i + 1)));
     }
-    std::fs::write(dir.join("filter-dialogs.csv"), csv).unwrap();
+    crate::shell::scenario::write_input(dir.join("filter-dialogs.csv"), csv).unwrap();
     let mut s = Scenario::open("target/scenario-input/filter-dialogs.csv");
     s.click_cell("A1");
     s.menu("xlsx.filter");
@@ -11029,7 +11092,7 @@ fn xsc24_filter_panel() {
         let (month, day) = (7 + i % 4, 1 + i % 28);
         csv.push_str(&format!("2026/{month}/{day},{},{},{}\n", staff[i % 8], customers[i % 5], 1000 + i * 7));
     }
-    std::fs::write(dir.join("xsc24-sales.csv"), csv).unwrap();
+    crate::shell::scenario::write_input(dir.join("xsc24-sales.csv"), csv).unwrap();
     crate::shell::settings::set(crate::filter::LIVE_UPDATE_KEY, "1");
     let mut s = Scenario::open("target/scenario-input/xsc24-sales.csv");
     s.click_cell("A1");
@@ -15327,6 +15390,31 @@ fn table014_case_sensitive_sort() {
     assert!(s.with(|e, _| !e.sidebar_open));
 }
 
+/// #437: the first custom lists of the sort are in the screen's language (they were Japanese in every language), as Excel's (Windows, 12-17): Polish days and
+/// months; English ones in English; Japanese as Excel's, with the quarters, which only Japanese has; a language with no calendar names of its own has English ones.
+fn issue437_custom_lists_in_the_language() {
+    use crate::shell::i18n::{self, Language};
+    i18n::show(Language::Polish);
+    let pl = crate::sort_edit::custom_list_presets();
+    i18n::show(Language::English);
+    let en = crate::sort_edit::custom_list_presets();
+    i18n::show(Language::Vietnamese);
+    let vi = crate::sort_edit::custom_list_presets();
+    i18n::show(Language::Japanese);
+    let ja = crate::sort_edit::custom_list_presets();
+    assert_eq!(pl[0], "ndz, pon, wt, śr, czw, pt, sob");
+    assert!(pl[1].starts_with("niedziela, poniedziałek") && pl[1].ends_with("sobota"), "{}", pl[1]);
+    assert!(pl[2].starts_with("sty, lut") && pl[2].ends_with("gru"), "{}", pl[2]);
+    assert_eq!(pl.len(), 3, "no quarters but in Japanese: {pl:?}");
+    assert_eq!(en, ["Sun, Mon, Tue, Wed, Thu, Fri, Sat", "Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday", "Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec"].map(String::from));
+    assert_eq!(vi, en, "no Vietnamese calendar names: the English ones");
+    assert_eq!(ja.len(), 4, "Japanese has the quarters: {ja:?}");
+    assert_eq!((ja[0].as_str(), ja[3].as_str()), ("日, 月, 火, 水, 木, 金, 土", "第1四半期, 第2四半期, 第3四半期, 第4四半期")); // i18n-ok（Excel の日本語のリスト）
+    for list in pl.iter().chain(&en).chain(&vi) {
+        assert!(!list.chars().any(|c| ('\u{3040}'..='\u{30ff}').contains(&c) || ('\u{4e00}'..='\u{9fff}').contains(&c)), "no Japanese outside Japanese: {list}");
+    }
+}
+
 fn table013_custom_list_sort() {
     let mut s = new_sheet();
     let rows = [
@@ -18591,7 +18679,7 @@ fn chtype022_radar_chart_styles_and_rendering() {
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:radarChart><c:radarStyle val="standard"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>S1</c:v></c:tx><c:cat><c:strLit><c:ptCount val="3"/><c:pt idx="0"><c:v>A</c:v></c:pt><c:pt idx="1"><c:v>B</c:v></c:pt><c:pt idx="2"><c:v>C</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="3"/><c:pt idx="0"><c:v>10</c:v></c:pt><c:pt idx="1"><c:v>20</c:v></c:pt><c:pt idx="2"><c:v>30</c:v></c:pt></c:numLit></c:val></c:ser><c:axId val="111"/><c:axId val="222"/></c:radarChart><c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="222"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/></c:catAx><c:valAx><c:axId val="222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="111"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend></c:chart></c:chartSpace>"#;
     let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let bytes = ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", xml);
-    std::fs::write(&source, bytes).unwrap();
+    crate::shell::scenario::write_input(&source, bytes).unwrap();
 
     let mut s = Scenario::open("target/scenario-input/chtype022-radar.xlsx");
 
@@ -18664,7 +18752,7 @@ fn chtype011_of_pie_chart_styles_and_rendering() {
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:ofPieChart><c:ofPieType val="pie"/><c:splitType val="pos"/><c:splitPos val="2"/><c:secondPieSize val="75"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>S1</c:v></c:tx><c:cat><c:strLit><c:ptCount val="4"/><c:pt idx="0"><c:v>A</c:v></c:pt><c:pt idx="1"><c:v>B</c:v></c:pt><c:pt idx="2"><c:v>C</c:v></c:pt><c:pt idx="3"><c:v>D</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="4"/><c:pt idx="0"><c:v>40</c:v></c:pt><c:pt idx="1"><c:v>30</c:v></c:pt><c:pt idx="2"><c:v>20</c:v></c:pt><c:pt idx="3"><c:v>10</c:v></c:pt></c:numLit></c:val></c:ser></c:ofPieChart></c:plotArea><c:legend><c:legendPos val="r"/><c:overlay val="0"/></c:legend></c:chart></c:chartSpace>"#;
     let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let bytes = ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", xml);
-    std::fs::write(&source, bytes).unwrap();
+    crate::shell::scenario::write_input(&source, bytes).unwrap();
 
     let mut s = Scenario::open("target/scenario-input/chtype011-of-pie.xlsx");
 
@@ -18751,7 +18839,7 @@ fn chtype018_stock_chart_hlc_and_ohlc() {
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:stockChart><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>高値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>30</c:v></c:pt><c:pt idx="1"><c:v>35</c:v></c:pt></c:numLit></c:val></c:ser><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:v>安値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>20</c:v></c:pt><c:pt idx="1"><c:v>22</c:v></c:pt></c:numLit></c:val></c:ser><c:ser><c:idx val="2"/><c:order val="2"/><c:tx><c:v>終値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>25</c:v></c:pt><c:pt idx="1"><c:v>31</c:v></c:pt></c:numLit></c:val></c:ser><c:hiLowLines/><c:axId val="100000001"/><c:axId val="100000002"/></c:stockChart><c:catAx><c:axId val="100000001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="100000002"/></c:catAx><c:valAx><c:axId val="100000002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:crossAx val="100000001"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend></c:chart></c:chartSpace>"#;
     let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let bytes = ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", xml);
-    std::fs::write(&source, bytes).unwrap();
+    crate::shell::scenario::write_input(&source, bytes).unwrap();
 
     let mut s = Scenario::open("target/scenario-input/chtype018-stock.xlsx");
 
@@ -18852,7 +18940,7 @@ fn chtype020_stock_chart_volume_vhlc_and_vohlc() {
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:barChart><c:barDir val="col"/><c:grouping val="clustered"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>出来高</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>1000</c:v></c:pt><c:pt idx="1"><c:v>1500</c:v></c:pt></c:numLit></c:val></c:ser><c:axId val="100000001"/><c:axId val="100000002"/></c:barChart><c:stockChart><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:v>高値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>30</c:v></c:pt><c:pt idx="1"><c:v>35</c:v></c:pt></c:numLit></c:val></c:ser><c:ser><c:idx val="2"/><c:order val="2"/><c:tx><c:v>安値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>20</c:v></c:pt><c:pt idx="1"><c:v>22</c:v></c:pt></c:numLit></c:val></c:ser><c:ser><c:idx val="3"/><c:order val="3"/><c:tx><c:v>終値</c:v></c:tx><c:cat><c:strLit><c:ptCount val="2"/><c:pt idx="0"><c:v>日1</c:v></c:pt><c:pt idx="1"><c:v>日2</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="2"/><c:pt idx="0"><c:v>25</c:v></c:pt><c:pt idx="1"><c:v>31</c:v></c:pt></c:numLit></c:val></c:ser><c:hiLowLines/><c:axId val="100000001"/><c:axId val="100000003"/></c:stockChart><c:catAx><c:axId val="100000001"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="100000002"/></c:catAx><c:valAx><c:axId val="100000002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:crossAx val="100000001"/></c:valAx><c:valAx><c:axId val="100000003"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="r"/><c:crossAx val="100000001"/><c:crosses val="max"/></c:valAx></c:plotArea><c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend></c:chart></c:chartSpace>"#;
     let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let bytes = ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", xml);
-    std::fs::write(&source, bytes).unwrap();
+    crate::shell::scenario::write_input(&source, bytes).unwrap();
 
     let mut s = Scenario::open("target/scenario-input/chtype020-volume-stock.xlsx");
 
@@ -18968,7 +19056,7 @@ fn chtype021_surface_and_contour_charts() {
     let xml = r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:surface3DChart><c:wireframe val="0"/><c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>系列1</c:v></c:tx><c:cat><c:strLit><c:ptCount val="3"/><c:pt idx="0"><c:v>X1</c:v></c:pt><c:pt idx="1"><c:v>X2</c:v></c:pt><c:pt idx="2"><c:v>X3</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="3"/><c:pt idx="0"><c:v>10</c:v></c:pt><c:pt idx="1"><c:v>20</c:v></c:pt><c:pt idx="2"><c:v>15</c:v></c:pt></c:numLit></c:val></c:ser><c:ser><c:idx val="1"/><c:order val="1"/><c:tx><c:v>系列2</c:v></c:tx><c:cat><c:strLit><c:ptCount val="3"/><c:pt idx="0"><c:v>X1</c:v></c:pt><c:pt idx="1"><c:v>X2</c:v></c:pt><c:pt idx="2"><c:v>X3</c:v></c:pt></c:strLit></c:cat><c:val><c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="3"/><c:pt idx="0"><c:v>30</c:v></c:pt><c:pt idx="1"><c:v>25</c:v></c:pt><c:pt idx="2"><c:v>35</c:v></c:pt></c:numLit></c:val></c:ser><c:axId val="111"/><c:axId val="222"/><c:axId val="333"/></c:surface3DChart><c:catAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="222"/></c:catAx><c:valAx><c:axId val="222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:crossAx val="111"/></c:valAx><c:serAx><c:axId val="333"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="222"/></c:serAx></c:plotArea><c:legend><c:legendPos val="r"/><c:overlay val="0"/></c:legend></c:chart></c:chartSpace>"#;
     let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let bytes = ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", xml);
-    std::fs::write(&source, bytes).unwrap();
+    crate::shell::scenario::write_input(&source, bytes).unwrap();
 
     let mut s = Scenario::open("target/scenario-input/chtype021-surface-scenario.xlsx");
 
@@ -20224,7 +20312,7 @@ fn pivot020_pivot_chart_create_and_sync() {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     let reopen_input = dir.join("pivot020-created-reopen.xlsx");
-    std::fs::copy(&saved_path, &reopen_input).unwrap();
+    crate::shell::scenario::write_input(&reopen_input, std::fs::read(&saved_path).unwrap()).unwrap();
     let mut s2 = Scenario::open("target/scenario-input/pivot020-created-reopen.xlsx");
     let target2 = (s2.with(|e, _| e.current_slide), 0);
     s2.update(move |e, _, cx| {
@@ -20861,7 +20949,7 @@ fn chtype003_three_d_charts() {
     let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     for (name, xml) in cases {
         let path = dir.join(format!("chtype003-{name}3d.xlsx"));
-        std::fs::write(&path, ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", &xml)).unwrap();
+        crate::shell::scenario::write_input(&path, ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", &xml)).unwrap();
         let mut s = Scenario::open(&format!("target/scenario-input/chtype003-{name}3d.xlsx"));
         s.settle();
         let index = s.with(|e, _| e.slide().shapes.iter().position(|sh| matches!(sh.kind, ShapeKind::Chart(_)))).unwrap();
@@ -20894,7 +20982,7 @@ fn chtype003_3d_rotation_settings_and_series_depth() {
 
     let original = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
     let path = dir.join("chtype003-series-depth.xlsx");
-    std::fs::write(&path, ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", &chart_xml)).unwrap();
+    crate::shell::scenario::write_input(&path, ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", &chart_xml)).unwrap();
 
     let mut s = Scenario::open("target/scenario-input/chtype003-series-depth.xlsx");
     s.settle();
@@ -21054,7 +21142,7 @@ fn chtype017_bubble_spheres() {
         let ser = format!(r#"<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>S</c:v></c:tx>{}{}{}<c:bubble3D val="{}"/></c:ser>"#, lit("xVal", &[1.0, 2.0, 3.0]), lit("yVal", &[3.0, 5.0, 4.0]), lit("bubbleSize", &[10.0, 30.0, 20.0]), u8::from(on));
         let xml = format!(r#"<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:plotArea><c:bubbleChart>{ser}<c:axId val="111"/><c:axId val="222"/></c:bubbleChart><c:valAx><c:axId val="111"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/><c:crossAx val="222"/></c:valAx><c:valAx><c:axId val="222"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="l"/><c:crossAx val="111"/></c:valAx></c:plotArea></c:chart></c:chartSpace>"#);
         let path = dir.join(format!("chtype017-{name}.xlsx"));
-        std::fs::write(&path, ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", &xml)).unwrap();
+        crate::shell::scenario::write_input(&path, ibis_formats::test_files::xlsx_with_chart_xml(&original, "xl/charts/chart1.xml", &xml)).unwrap();
         let mut s = Scenario::open(&format!("target/scenario-input/chtype017-{name}.xlsx"));
         s.settle();
         let index = s.with(|e, _| e.slide().shapes.iter().position(|sh| matches!(sh.kind, ShapeKind::Chart(_)))).unwrap();
@@ -21210,7 +21298,7 @@ fn file_open_csv_and_tsv() {
         assert_eq!(ibis_formats::Kind::from_extension(extension), Some(ibis_formats::Kind::Workbook), "{extension}");
         let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join(format!("file-open.{extension}")), text).unwrap();
+        crate::shell::scenario::write_input(dir.join(format!("file-open.{extension}")), text).unwrap();
         let mut s = Scenario::open(&format!("target/scenario-input/file-open.{extension}"));
         s.settle();
         assert!(s.with(|e, _| e.is_workbook()), "{extension}: opened as a workbook");
@@ -21224,7 +21312,7 @@ fn csv_cell_of_many_lines() {
     let lines: Vec<String> = (0..100).map(|i| format!("line {i}")).collect();
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("many-lines.csv"), format!("a,b\r\nx,y\r\nz,\"{}\"\r\nw,v\r\n", lines.join("\n"))).unwrap();
+    crate::shell::scenario::write_input(dir.join("many-lines.csv"), format!("a,b\r\nx,y\r\nz,\"{}\"\r\nw,v\r\n", lines.join("\n"))).unwrap();
     let mut s = Scenario::open("target/scenario-input/many-lines.csv");
     s.settle();
     let row = s.with(|e, _| sheet_of_slide(e.slide()).unwrap().rows[2]);
@@ -21250,7 +21338,7 @@ fn formula_bar_expand_many_lines() {
     let lines: Vec<String> = (0..10).map(|i| format!("line {i}")).collect();
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("bar-lines.csv"), format!("a,b\r\nx,y\r\nz,\"{}\"\r\n", lines.join("\n"))).unwrap();
+    crate::shell::scenario::write_input(dir.join("bar-lines.csv"), format!("a,b\r\nx,y\r\nz,\"{}\"\r\n", lines.join("\n"))).unwrap();
     let mut s = Scenario::open("target/scenario-input/bar-lines.csv");
     s.settle();
     s.click_cell("B3");
@@ -21455,12 +21543,12 @@ fn formula006_typed_external_reference() {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input/external");
     std::fs::create_dir_all(&dir).unwrap();
     let sales = std::fs::read(crate::shell::scenario::fixture("test/editing/xlsx-sales.xlsx")).unwrap();
-    std::fs::write(dir.join("Main.xlsx"), &sales).unwrap();
-    std::fs::write(dir.join("Budget.xlsx"), &sales).unwrap();
+    crate::shell::scenario::write_input(dir.join("Main.xlsx"), &sales).unwrap();
+    crate::shell::scenario::write_input(dir.join("Budget.xlsx"), &sales).unwrap();
     let mut s = Scenario::open("target/scenario-input/external/Main.xlsx");
     // The other workbook beside the one opened (the scenario works on a copy of it).
     let beside = s.with(|e, _| e.path.clone()).and_then(|p| p.parent().map(|d| d.join("Budget.xlsx"))).expect("a path");
-    std::fs::write(beside, &sales).unwrap();
+    crate::shell::scenario::write_input(beside, &sales).unwrap();
     s.click_cell("J1");
     s.enter("=[Budget.xlsx]月次売上!B4+1", "enter");
     assert_eq!(number_at(&mut s, "J1"), 1_250_001.0);
@@ -23002,6 +23090,32 @@ fn func001_function_arguments_panel() {
     assert_eq!(s.value("C1"), CellValue::Number(12.0));
     s.key("cmd-z");
     assert_eq!(s.value("C1"), CellValue::Empty);
+}
+
+/// 関数の挿入 after the list became the shared table (#456): a click on a row chooses its function (the row is marked), Enter in the search
+/// box puts in the first one found, as before. (The list never took the arrow keys or a double click: Enter in the box is the keyboard's way.)
+fn func002_the_function_list_by_keys_and_pointer() {
+    use crate::shell::scenario::button_probe as buttons;
+    let _probe = buttons::Probe::new();
+    let mut s = new_sheet();
+    s.click_cell("C1");
+    s.menu("xlsx.insert-function");
+    s.settle();
+    let chosen = |s: &mut Scenario| s.with(|e, _| e.wb().panels.function.as_ref().and_then(|p| p.chosen.map(|f| f.name)));
+    assert_eq!(chosen(&mut s), None);
+    let second = super::function_dialog::matching("")[1].name;
+    let row = buttons::bounds("function-list-cell-name-1").expect("the list's second row");
+    s.click((f32::from(row.center().x), f32::from(row.center().y)));
+    s.settle();
+    assert_eq!(chosen(&mut s), Some(second), "a click on the second row chooses it");
+    assert_eq!(s.with(|e, _| e.wb().panels.function.as_ref().map(|p| p.args.len())), Some(super::function_dialog::matching("")[1].min_args.max(1) as usize));
+    s.click_cell("C2");
+    s.menu("xlsx.insert-function");
+    s.settle();
+    s.enter("sumif", "enter");
+    s.settle();
+    assert!(s.with(|e, _| e.wb().panels.function.is_none()), "Enter in the search box puts the first one in and closes the panel");
+    assert!(s.formula("C2").is_some_and(|f| f.starts_with("SUMIF(")), "{:?}", s.formula("C2"));
 }
 
 /// XLSX-FUNCAT-001〜011, XLSX-FORMULA-007, XLSX-FORMULA-008, XLSX-FORMULA-024:

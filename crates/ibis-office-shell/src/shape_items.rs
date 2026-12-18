@@ -35,6 +35,31 @@ pub const SHAPES: &[(&str, &str, &str)] = &[
 /// A pasted copy on the same slide is moved this much down and right.
 pub const PASTE_OFFSET: i64 = 182_880;
 
+/// Fit `(w, h)` inside `(max_w, max_h)` preserving aspect ratio without upscaling (K0230 §2 / R4).
+pub fn fit_within_aspect(w: i64, h: i64, max_w: i64, max_h: i64) -> (i64, i64) {
+    if w <= 0 || h <= 0 || max_w <= 0 || max_h <= 0 {
+        return (w.max(1), h.max(1));
+    }
+    if w <= max_w && h <= max_h {
+        return (w, h);
+    }
+    let scale = (max_w as f64 / w as f64).min(max_h as f64 / h as f64);
+    (((w as f64 * scale).round() as i64).max(1), ((h as f64 * scale).round() as i64).max(1))
+}
+
+/// Place a floating picture of natural/capped size `(w, h)` centered at `drop_at` (with
+/// `step * PASTE_OFFSET` down-right cascade for the 2nd+ image in a multi-file drop),
+/// shrunk to fit if larger than `visible` and clamped so the whole rectangle lies inside `visible` (K0230 §2 / R3-R5).
+pub fn place_dropped_floating(w: i64, h: i64, drop_at: (i64, i64), visible: EmuRect, step: usize) -> EmuRect {
+    let (fw, fh) = fit_within_aspect(w, h, visible.width, visible.height);
+    let shift = PASTE_OFFSET.saturating_mul(step as i64);
+    let raw_x = drop_at.0 - fw / 2 + shift;
+    let raw_y = drop_at.1 - fh / 2 + shift;
+    let max_x = visible.x + (visible.width - fw).max(0);
+    let max_y = visible.y + (visible.height - fh).max(0);
+    EmuRect::new(raw_x.clamp(visible.x, max_x), raw_y.clamp(visible.y, max_y), fw, fh)
+}
+
 
 /// ワードアートのプリセットスタイル (WordArt styles)
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -346,10 +371,13 @@ fn is_svg_header(data: &[u8]) -> bool {
         || (data.len() > 4 && data[..1024.min(data.len())].windows(4).any(|w| w == b"<svg"))
 }
 
-/// The pixel size of a PNG, JPEG, GIF, BMP or SVG picture, from its header.
+/// The pixel size of a PNG, JPEG, GIF, BMP, TIFF, SVG, EMF or WMF picture, validated against headers,
+/// container integrity, and `ibis_formats::image_limit::within`.
 pub fn validated_picture_size(format: ibis_doc_model::MediaFormat, data: &[u8]) -> Option<(u32, u32)> {
     use ibis_doc_model::MediaFormat;
     // A metafile is as large as the picture it draws (an EMF or WMF of a freeform pasted from Office).
+    // Embedded raster bitmaps inside EMF are checked against `image_limit::within`; scalable vector SVG
+    // logical coordinates (e.g. 0.01 mm units > 16384) are allowed here and bounded at rasterization time.
     if matches!(format, MediaFormat::Emf | MediaFormat::Wmf) {
         return metafile_picture_size(format, data);
     }
@@ -358,12 +386,32 @@ pub fn validated_picture_size(format: ibis_doc_model::MediaFormat, data: &[u8]) 
         MediaFormat::Jpeg => data.starts_with(&[0xff, 0xd8, 0xff]),
         MediaFormat::Gif => data.starts_with(b"GIF87a") || data.starts_with(b"GIF89a"),
         MediaFormat::Bmp => data.starts_with(b"BM"),
+        MediaFormat::Tiff => data.starts_with(b"II*\0") || data.starts_with(b"MM\0*"),
         MediaFormat::Svg => is_svg_header(data),
         _ => false,
     };
     if !signature { return None; }
+    if format == MediaFormat::Tiff {
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let (width, height) = image::ImageReader::with_format(std::io::Cursor::new(data), image::ImageFormat::Tiff).into_dimensions().ok()?;
+            if width == 0 || height == 0 || !ibis_formats::image_limit::within(width, height) {
+                return None;
+            }
+            // Full decode rejects truncated strips on small/medium TIFFs while avoiding gigabyte allocations on very large valid TIFFs.
+            if (width as u64).saturating_mul(height as u64) <= 4096 * 4096 {
+                let decoded = image::load_from_memory_with_format(data, image::ImageFormat::Tiff).ok()?;
+                return Some((decoded.width(), decoded.height()));
+            }
+            return Some((width, height));
+        }
+        #[cfg(target_family = "wasm")]
+        return None;
+    }
     let (width, height) = picture_size(data)?;
-    if width == 0 || height == 0 { return None; }
+    if width == 0 || height == 0 || !ibis_formats::image_limit::within(width, height) {
+        return None;
+    }
     if format == MediaFormat::Png {
         // Reject truncated containers on every platform before storing media.
         let mut at = 8usize;
@@ -381,36 +429,45 @@ pub fn validated_picture_size(format: ibis_doc_model::MediaFormat, data: &[u8]) 
         }
         if !have_data || !have_end { return None; }
     }
-    #[cfg(all(any(target_os = "macos", windows), feature = "export"))]
+    #[cfg(all(any(target_os = "macos", windows, target_os = "linux"), feature = "export"))]
     {
         if format == MediaFormat::Svg {
             return Some((width, height));
         }
-        // All four codecs are already enabled by the native dependency graph.
-        let decoder = match format { MediaFormat::Png => image::ImageFormat::Png, MediaFormat::Jpeg => image::ImageFormat::Jpeg, MediaFormat::Gif => image::ImageFormat::Gif, MediaFormat::Bmp => image::ImageFormat::Bmp, _ => return None };
+        // All five raster codecs are enabled by the native dependency graph.
+        let decoder = match format {
+            MediaFormat::Png => image::ImageFormat::Png,
+            MediaFormat::Jpeg => image::ImageFormat::Jpeg,
+            MediaFormat::Gif => image::ImageFormat::Gif,
+            MediaFormat::Bmp => image::ImageFormat::Bmp,
+            MediaFormat::Tiff => image::ImageFormat::Tiff,
+            _ => return None,
+        };
         // The size is read from the header first: a picture past the limit is refused before anything is decoded (`image_limit`). One inside it is then decoded whole, so that a
         // broken or cut-short file (a JPEG, GIF or BMP with half its bytes, whose header is whole) is refused, not stored (fe6201ee0 read the header only and let them in).
         let (width, height) = image::ImageReader::with_format(std::io::Cursor::new(data), decoder).into_dimensions().ok()?;
         if !ibis_formats::image_limit::within(width, height) {
             return None;
         }
+        // jpeg-ok: only whether it can be read, and its size
         let decoded = image::load_from_memory_with_format(data, decoder).ok()?;
         Some((decoded.width(), decoded.height()))
     }
-    #[cfg(not(all(any(target_os = "macos", windows), feature = "export")))]
+    #[cfg(not(all(any(target_os = "macos", windows, target_os = "linux"), feature = "export")))]
     Some((width, height))
 }
 
 /// The pixel size (96 dpi) of what an EMF or WMF draws: of its SVG, or of the one bitmap it holds.
 fn metafile_picture_size(format: ibis_doc_model::MediaFormat, data: &[u8]) -> Option<(u32, u32)> {
-    let size = match format {
+    match format {
         ibis_doc_model::MediaFormat::Emf => match ibis_emf::emf_picture(data)? {
-            ibis_emf::Picture::Svg(svg) => picture_size(svg.as_bytes()),
-            ibis_emf::Picture::Image(_, bytes) => picture_size(&bytes),
+            ibis_emf::Picture::Svg(svg) => picture_size(svg.as_bytes()).filter(|&(w, h)| w > 0 && h > 0),
+            ibis_emf::Picture::Image(_, bytes) => {
+                picture_size(&bytes).filter(|&(w, h)| ibis_formats::image_limit::within(w, h))
+            }
         },
-        _ => picture_size(ibis_emf::wmf_to_svg(data)?.as_bytes()),
-    }?;
-    (size.0 > 0 && size.1 > 0).then_some(size)
+        _ => picture_size(ibis_emf::wmf_to_svg(data)?.as_bytes()).filter(|&(w, h)| w > 0 && h > 0),
+    }
 }
 
 pub fn picture_size(data: &[u8]) -> Option<(u32, u32)> {
@@ -669,21 +726,36 @@ pub enum ShapeThumb {
 /// outline of a new shape), inside a margin. The three screens' galleries are made of this one part.
 pub fn shape_thumb(editor: &crate::editor::BaseEditor, thumb: ShapeThumb, width: f32) -> gpui_kit::AnyElement {
     use gpui_kit::{div, IntoElement as _, ParentElement as _, Styled as _};
-    /// The picture's frame in EMU, 4:3 (the same unit the shapes are laid out in).
-    const WIDTH_EMU: i64 = 4_572_000;
-    let height_emu = WIDTH_EMU * 3 / 4;
-    let scale = width / WIDTH_EMU as f32;
-    // The margin: a tenth of the width at the sides and of the height above and below.
-    let (mx, my) = (WIDTH_EMU / 10, height_emu / 10);
-    let frame = EmuRect::new(mx, my, WIDTH_EMU - 2 * mx, height_emu - 2 * my);
+    let scale = width / THUMB_WIDTH_EMU as f32;
     // The colours a shape is inserted in, of the file's theme (they change with its colour scheme, GitHub issue #389).
-    let (fill_color, line_color) = ibis_doc_model::new_shape_colors(&crate::format::theme_ten(editor));
+    let shape = thumb_shape(&crate::format::theme_ten(editor), thumb);
+    div().size_full().child(ibis_office_render::shape_view::shape_element(&shape, shape.frame, scale, &editor.resources, None)).into_any_element()
+}
+
+/// The width of a gallery's picture in EMU (the same unit the shapes are laid out in); it is 4:3.
+pub const THUMB_WIDTH_EMU: i64 = 4_572_000;
+
+/// The shape a gallery's picture draws (`shape_thumb`), at its place in a picture [`THUMB_WIDTH_EMU`] wide and 4:3, in the colours of the theme `ten` (the pickers' order).
+pub fn thumb_shape(ten: &[ibis_doc_model::Rgb; 10], thumb: ShapeThumb) -> Shape {
+    let height_emu = THUMB_WIDTH_EMU * 3 / 4;
+    // The margin: a tenth of the width at the sides and of the height above and below.
+    let (mx, my) = (THUMB_WIDTH_EMU / 10, height_emu / 10);
+    let room = EmuRect::new(mx, my, THUMB_WIDTH_EMU - 2 * mx, height_emu - 2 * my);
+    let mut frame = room;
+    let (fill_color, line_color) = ibis_doc_model::new_shape_colors(ten);
     let kind = match thumb {
         ShapeThumb::Preset(preset) => {
             let geometry = ibis_formats::preset_geometry(preset).unwrap_or(Geometry::Rect);
+            // A shape that reaches out of its frame (the point of a callout, GitHub issue #452) is made smaller, so that all of it is in the picture's room.
+            if let Geometry::Formula(formula) = &geometry {
+                frame = frame_holding_outline(formula, room);
+            }
             ShapeKind::Auto(AutoShape::new(geometry, Fill::Solid(fill_color), Some(Stroke::solid(line_color, 12_700))))
         }
         ShapeThumb::Line { preset, arrow } => {
+            // A line has no fill, and the picture's white turns dark in the dark appearance (`palette::rgb`): there the theme's dark line is drawn in the chrome's
+            // counterpart of it (the lightness turned over, the hue kept), or it is about as dark as the picture under it (GitHub issue #452).
+            let line_color = if crate::palette::is_dark() { ibis_doc_model::Color { rgb: ibis_doc_model::Rgb(crate::palette::darker(line_color.rgb.0)), theme: None, ..line_color } } else { line_color };
             let mut stroke = Stroke::solid(line_color, 19_050);
             if arrow {
                 stroke.tail = ibis_doc_model::LineEnd::parse(Some("triangle"), None, None);
@@ -699,5 +771,379 @@ pub fn shape_thumb(editor: &crate::editor::BaseEditor, thumb: ShapeThumb, width:
     if matches!(thumb, ShapeThumb::Line { .. }) {
         shape.flip_v = true;
     }
-    div().size_full().child(ibis_office_render::shape_view::shape_element(&shape, frame, scale, &editor.resources, None)).into_any_element()
+    shape
+}
+
+/// The frame for `formula` that puts the whole of its outline inside `room`: `room` itself when the outline stays in its frame, otherwise a frame made smaller about
+/// the same proportions (the preset's formulas are of the frame's size, so the shape keeps its form) and moved so that the outline's box is centred in `room`.
+fn frame_holding_outline(formula: &ibis_doc_model::FormulaGeometry, room: EmuRect) -> EmuRect {
+    let (w, h) = (room.width as f64, room.height as f64);
+    let (mut x0, mut y0, mut x1, mut y1) = (0.0f64, 0.0f64, w, h);
+    for outline in formula.outline(w, h) {
+        for (x, y) in outline.subpaths.iter().flat_map(|p| p.points.iter().copied()) {
+            (x0, y0, x1, y1) = (x0.min(x), y0.min(y), x1.max(x), y1.max(y));
+        }
+    }
+    let scale = (w / (x1 - x0)).min(h / (y1 - y0));
+    if !(scale.is_finite() && scale < 1.0) {
+        return room;
+    }
+    let (nw, nh) = (w * scale, h * scale);
+    // The outline's box in the smaller frame, and its centre put on the room's centre.
+    let (bx0, by0, bw, bh) = (x0 * scale, y0 * scale, (x1 - x0) * scale, (y1 - y0) * scale);
+    let x = room.x as f64 + (w - bw) / 2.0 - bx0;
+    let y = room.y as f64 + (h - bh) / 2.0 - by0;
+    EmuRect::new(x.round() as i64, y.round() as i64, nw.round() as i64, nh.round() as i64)
+}
+
+/// Encode RGBA pixels as PNG bytes (K0230 RV10).
+fn encode_rgba_png(rgba: &[u8], width: u32, height: u32) -> Option<Vec<u8>> {
+    use image::ImageEncoder as _;
+    let mut png = Vec::new();
+    image::codecs::png::PngEncoder::new(&mut png)
+        .write_image(rgba, width, height, image::ExtendedColorType::Rgba8)
+        .ok()?;
+    Some(png)
+}
+
+/// Rasterize an SVG to PNG bytes at its validated natural pixel size using GPUI's built-in `SvgRenderer` (no extra dependencies).
+fn rasterize_svg_to_png(svg_bytes: &[u8], (w, h): (u32, u32)) -> Option<(Vec<u8>, (u32, u32))> {
+    if w == 0 || h == 0 || !ibis_formats::image_limit::within(w, h) {
+        return None;
+    }
+    let renderer = gpui_kit::SvgRenderer::new(std::sync::Arc::new(()));
+    let parsed = renderer.parse_svg(svg_bytes).ok()?;
+    let target = gpui_kit::SvgSize::ExactSize(gpui_kit::size(
+        gpui_kit::DevicePixels(w as i32),
+        gpui_kit::DevicePixels(h as i32),
+    ));
+    let rendered = renderer.render_parsed(&parsed, target).ok()?;
+    let px_size = rendered.size(0);
+    let rw = u32::try_from(px_size.width.0).ok().filter(|&v| v > 0)?;
+    let rh = u32::try_from(px_size.height.0).ok().filter(|&v| v > 0)?;
+    if !ibis_formats::image_limit::within(rw, rh) {
+        return None;
+    }
+    let bgra = rendered.pixels(0)?;
+    let bgra_slice: &[u8] = &bgra;
+    if bgra_slice.len() != (rw as usize).saturating_mul(rh as usize).saturating_mul(4) {
+        return None;
+    }
+    // limit-ok: rw * rh is bounded by ibis_formats::image_limit::within(rw, rh) above.
+    let mut rgba = Vec::with_capacity(bgra_slice.len());
+    for chunk in bgra_slice.chunks_exact(4) {
+        rgba.extend_from_slice(&[chunk[2], chunk[1], chunk[0], chunk[3]]);
+    }
+    let png = encode_rgba_png(&rgba, rw, rh)?;
+    Some((png, (rw, rh)))
+}
+
+/// Read EXIF Orientation tag (1..=8) from a JPEG APP1 segment if present.
+fn jpeg_exif_orientation(data: &[u8]) -> Option<u16> {
+    let mut i = 2usize;
+    while i + 4 <= data.len() {
+        if data[i] != 0xff {
+            i += 1;
+            continue;
+        }
+        let marker = data[i + 1];
+        if marker == 0xda || marker == 0xd9 {
+            break;
+        }
+        if marker == 0xd8 || marker == 0x01 || (0xd0..=0xd7).contains(&marker) {
+            i += 2;
+            continue;
+        }
+        let len = ((data[i + 2] as usize) << 8) | data[i + 3] as usize;
+        if len < 2 || i + 2 + len > data.len() {
+            break;
+        }
+        if marker == 0xe1 && len >= 16 && data.get(i + 4..i + 10) == Some(b"Exif\0\0") {
+            let tiff = &data[i + 10..i + 2 + len];
+            let le = match tiff.get(0..2) {
+                Some(b"II") => true,
+                Some(b"MM") => false,
+                _ => return None,
+            };
+            let u16_at = |o: usize| -> Option<u16> {
+                let b: [u8; 2] = tiff.get(o..o + 2)?.try_into().ok()?;
+                Some(if le { u16::from_le_bytes(b) } else { u16::from_be_bytes(b) })
+            };
+            let u32_at = |o: usize| -> Option<u32> {
+                let b: [u8; 4] = tiff.get(o..o + 4)?.try_into().ok()?;
+                Some(if le { u32::from_le_bytes(b) } else { u32::from_be_bytes(b) })
+            };
+            let ifd0 = u32_at(4)? as usize;
+            let count = u16_at(ifd0)? as usize;
+            for idx in 0..count {
+                let entry = ifd0 + 2 + idx * 12;
+                if u16_at(entry)? == 0x0112 {
+                    return u16_at(entry + 8);
+                }
+            }
+            return None;
+        }
+        i += 2 + len;
+    }
+    None
+}
+
+/// Detect media format from filename extension or magic header bytes (K0230 RV10).
+fn detect_picture_format(name: &str, data: &[u8]) -> ibis_doc_model::MediaFormat {
+    use ibis_doc_model::MediaFormat;
+    let by_ext = MediaFormat::from_path(name);
+    if !matches!(by_ext, MediaFormat::Other) {
+        return by_ext;
+    }
+    if data.starts_with(b"\x89PNG\r\n\x1a\n") {
+        MediaFormat::Png
+    } else if data.starts_with(&[0xff, 0xd8, 0xff]) {
+        MediaFormat::Jpeg
+    } else if data.starts_with(b"GIF87a") || data.starts_with(b"GIF89a") {
+        MediaFormat::Gif
+    } else if data.starts_with(b"BM") {
+        MediaFormat::Bmp
+    } else if data.starts_with(b"II*\0") || data.starts_with(b"MM\0*") {
+        MediaFormat::Tiff
+    } else if is_svg_header(data) {
+        MediaFormat::Svg
+    } else {
+        MediaFormat::Other
+    }
+}
+
+/// Normalize a validated raster format (PNG/JPEG/GIF/BMP/TIFF) into PNG or RGB JPEG without recursion.
+fn prepare_raster_vsdx_bitmap(
+    format: ibis_doc_model::MediaFormat,
+    data: Vec<u8>,
+    pixels: (u32, u32),
+) -> Option<(ibis_doc_model::diagram::DiagramPicture, bool)> {
+    use ibis_doc_model::MediaFormat;
+    use ibis_doc_model::diagram::{DiagramPicture, DiagramPictureFormat};
+    match format {
+        MediaFormat::Png => Some((
+            DiagramPicture {
+                bytes: std::sync::Arc::from(data),
+                format: DiagramPictureFormat::Png,
+                pixels,
+            },
+            false,
+        )),
+        MediaFormat::Jpeg => {
+            let orient = jpeg_exif_orientation(&data).unwrap_or(1);
+            let needs_norm = ibis_office_render::cmyk_jpeg::is_cmyk(&data) || matches!(orient, 2..=8);
+            if !needs_norm {
+                return Some((
+                    DiagramPicture {
+                        bytes: std::sync::Arc::from(data),
+                        format: DiagramPictureFormat::Jpeg,
+                        pixels,
+                    },
+                    false,
+                ));
+            }
+            #[cfg(not(target_family = "wasm"))]
+            {
+                let mut img = ibis_office_render::cmyk_jpeg::jpeg_pixels(&data)?;
+                img = match orient {
+                    2 => img.fliph(),
+                    3 => img.rotate180(),
+                    4 => img.flipv(),
+                    5 => img.rotate90().fliph(),
+                    6 => img.rotate90(),
+                    7 => img.rotate270().fliph(),
+                    8 => img.rotate270(),
+                    _ => img,
+                };
+                let rgba = img.to_rgba8();
+                let (w, h) = rgba.dimensions();
+                if !ibis_formats::image_limit::within(w, h) {
+                    return None;
+                }
+                let png = encode_rgba_png(rgba.as_raw(), w, h)?;
+                Some((
+                    DiagramPicture {
+                        bytes: std::sync::Arc::from(png),
+                        format: DiagramPictureFormat::Png,
+                        pixels: (w, h),
+                    },
+                    true,
+                ))
+            }
+            #[cfg(target_family = "wasm")]
+            {
+                if let Some(png) = ibis_office_render::cmyk_jpeg::as_png(&data) {
+                    return Some((DiagramPicture { bytes: std::sync::Arc::from(png), format: DiagramPictureFormat::Png, pixels }, true));
+                }
+                Some((
+                    DiagramPicture {
+                        bytes: std::sync::Arc::from(data),
+                        format: DiagramPictureFormat::Jpeg,
+                        pixels,
+                    },
+                    false,
+                ))
+            }
+        }
+        MediaFormat::Gif | MediaFormat::Bmp | MediaFormat::Tiff => {
+            #[cfg(not(target_family = "wasm"))]
+            {
+                let img_fmt = match format {
+                    MediaFormat::Gif => image::ImageFormat::Gif,
+                    MediaFormat::Bmp => image::ImageFormat::Bmp,
+                    MediaFormat::Tiff => image::ImageFormat::Tiff,
+                    _ => return None,
+                };
+                // jpeg-ok: a GIF, a BMP or a TIFF
+                let rgba = image::load_from_memory_with_format(&data, img_fmt).ok()?.to_rgba8();
+                let (w, h) = rgba.dimensions();
+                if !ibis_formats::image_limit::within(w, h) {
+                    return None;
+                }
+                let png = encode_rgba_png(rgba.as_raw(), w, h)?;
+                Some((
+                    DiagramPicture {
+                        bytes: std::sync::Arc::from(png),
+                        format: DiagramPictureFormat::Png,
+                        pixels: (w, h),
+                    },
+                    true,
+                ))
+            }
+            #[cfg(target_family = "wasm")]
+            {
+                let _ = data;
+                None
+            }
+        }
+        _ => None,
+    }
+}
+
+/// Validate and normalize an image into a Visio-compatible bitmap (PNG or JPEG) for `.vsdx` diagrams (K0230 RV9/RV10/Q3-a).
+/// Returns `(picture, converted_to_png)`. Non-PNG/JPEG formats (GIF, BMP, TIFF, SVG, EMF, WMF) and
+/// CMYK/EXIF-rotated JPEGs are converted to PNG via the shared decoders (`validated_picture_size`, `ibis_emf`, `image`, `SvgRenderer`).
+pub fn prepare_vsdx_bitmap(
+    name: &str,
+    data: Vec<u8>,
+) -> Option<(ibis_doc_model::diagram::DiagramPicture, bool)> {
+    use ibis_doc_model::MediaFormat;
+    use ibis_doc_model::diagram::{DiagramPicture, DiagramPictureFormat};
+    if data.is_empty() {
+        return None;
+    }
+    let format = detect_picture_format(name, &data);
+    let pixels = validated_picture_size(format, &data)?;
+    if !ibis_formats::image_limit::within(pixels.0, pixels.1) {
+        return None;
+    }
+    match format {
+        MediaFormat::Png | MediaFormat::Jpeg | MediaFormat::Gif | MediaFormat::Bmp | MediaFormat::Tiff => {
+            prepare_raster_vsdx_bitmap(format, data, pixels)
+        }
+        MediaFormat::Svg => {
+            let (png, (w, h)) = rasterize_svg_to_png(&data, pixels)?;
+            Some((
+                DiagramPicture {
+                    bytes: std::sync::Arc::from(png),
+                    format: DiagramPictureFormat::Png,
+                    pixels: (w, h),
+                },
+                true,
+            ))
+        }
+        MediaFormat::Emf => {
+            let (png, (w, h)) = match ibis_emf::emf_picture(&data)? {
+                ibis_emf::Picture::Svg(svg) => rasterize_svg_to_png(svg.as_bytes(), pixels)?,
+                ibis_emf::Picture::Image(fmt, img_bytes) => {
+                    let media_fmt = match fmt {
+                        ibis_emf::ImageFormat::Png => MediaFormat::Png,
+                        ibis_emf::ImageFormat::Jpeg => MediaFormat::Jpeg,
+                        ibis_emf::ImageFormat::Gif => MediaFormat::Gif,
+                        ibis_emf::ImageFormat::Bmp => MediaFormat::Bmp,
+                        ibis_emf::ImageFormat::Tiff => MediaFormat::Tiff,
+                    };
+                    let inner_px = validated_picture_size(media_fmt, &img_bytes)?;
+                    if !ibis_formats::image_limit::within(inner_px.0, inner_px.1) {
+                        return None;
+                    }
+                    let (pic, _) = prepare_raster_vsdx_bitmap(media_fmt, img_bytes, inner_px)?;
+                    if pic.format == DiagramPictureFormat::Png {
+                        (pic.bytes.to_vec(), pic.pixels)
+                    } else {
+                        #[cfg(not(target_family = "wasm"))]
+                        {
+                            let rgba = ibis_office_render::cmyk_jpeg::jpeg_pixels(&pic.bytes)?.to_rgba8();
+                            let (rw, rh) = rgba.dimensions();
+                            (encode_rgba_png(rgba.as_raw(), rw, rh)?, (rw, rh))
+                        }
+                        #[cfg(target_family = "wasm")]
+                        return Some((pic, true));
+                    }
+                }
+            };
+            Some((
+                DiagramPicture {
+                    bytes: std::sync::Arc::from(png),
+                    format: DiagramPictureFormat::Png,
+                    pixels: (w, h),
+                },
+                true,
+            ))
+        }
+        MediaFormat::Wmf => {
+            let svg = ibis_emf::wmf_to_svg(&data)?;
+            let (png, (w, h)) = rasterize_svg_to_png(svg.as_bytes(), pixels)?;
+            Some((
+                DiagramPicture {
+                    bytes: std::sync::Arc::from(png),
+                    format: DiagramPictureFormat::Png,
+                    pixels: (w, h),
+                },
+                true,
+            ))
+        }
+        _ => None,
+    }
+}
+
+/// Decode a PNG or JPEG diagram bitmap into a GPUI [`gpui_kit::RenderImage`] for rendering on the VSDX canvas (K0230).
+pub fn decode_diagram_render_image(
+    format: ibis_doc_model::diagram::DiagramPictureFormat,
+    bytes: &[u8],
+) -> Option<std::sync::Arc<gpui_kit::RenderImage>> {
+    use ibis_doc_model::diagram::DiagramPictureFormat;
+    #[cfg(not(target_family = "wasm"))]
+    {
+        let fmt = match format {
+            DiagramPictureFormat::Png => image::ImageFormat::Png,
+            DiagramPictureFormat::Jpeg => image::ImageFormat::Jpeg,
+        };
+        let (w, h) = image::ImageReader::with_format(std::io::Cursor::new(bytes), fmt)
+            .into_dimensions()
+            .ok()?;
+        if !ibis_formats::image_limit::within(w, h) {
+            return None;
+        }
+        let mut rgba = match format {
+            DiagramPictureFormat::Jpeg => ibis_office_render::cmyk_jpeg::jpeg_pixels(bytes)?,
+            // jpeg-ok: a PNG
+            DiagramPictureFormat::Png => image::load_from_memory_with_format(bytes, fmt).ok()?,
+        }
+        .to_rgba8();
+        // GPUI RenderImage expects BGRA byte order.
+        for px in rgba.pixels_mut() {
+            px.0.swap(0, 2);
+        }
+        Some(std::sync::Arc::new(gpui_kit::RenderImage::new([image::Frame::new(rgba)])))
+    }
+    #[cfg(target_family = "wasm")]
+    {
+        let gpui_fmt = match format {
+            DiagramPictureFormat::Png => gpui_kit::ImageFormat::Png,
+            DiagramPictureFormat::Jpeg => gpui_kit::ImageFormat::Jpeg,
+        };
+        let img = gpui_kit::Image::from_bytes(gpui_fmt, bytes.to_vec());
+        img.to_image_data(gpui_kit::SvgRenderer::new(std::sync::Arc::new(()))).ok()
+    }
 }

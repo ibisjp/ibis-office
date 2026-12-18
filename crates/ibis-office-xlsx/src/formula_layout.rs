@@ -262,7 +262,7 @@ impl BaseEditor {
                         .get(row)
                         .zip(self.wb().bar_shapes.get(target))
                     {
-                        let x = current.x_for_index(byte_at(&lines[row].1, column));
+                        let x = current.caret_x_for_index(byte_at(&lines[row].1, column));
                         let byte = target_shape.closest_index_for_x(x).min(line.len());
                         start + line[..byte].encode_utf16().count()
                     } else {

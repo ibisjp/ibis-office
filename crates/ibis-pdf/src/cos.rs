@@ -117,9 +117,18 @@ impl CosDict {
         }
     }
 
+    /// Remove all entries matching `key` (preventing duplicate-key smuggling) and return the last removed value.
     pub fn remove(&mut self, key: &[u8]) -> Option<CosObj> {
-        let pos = self.entries.iter().position(|(k, _)| k.as_slice() == key)?;
-        Some(self.entries.remove(pos).1)
+        let mut last = None;
+        let mut i = 0;
+        while i < self.entries.len() {
+            if self.entries[i].0.as_slice() == key {
+                last = Some(self.entries.remove(i).1);
+            } else {
+                i += 1;
+            }
+        }
+        last
     }
 }
 

@@ -153,9 +153,12 @@ impl BaseEditor {
         if let Some(error) = error {
             body = body.child(div().text_color(rgb(0xb3261e)).child(error));
         }
-        let panel_actions = crate::shell::chrome::action_bar()
-                .action(crate::shell::chrome::ActionDefinition::new("pptx-layout-apply", crate::shell::i18n::text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_layout_rename(w, cx))))
-                .action(crate::shell::chrome::ActionDefinition::new("pptx-layout-cancel", crate::shell::i18n::text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_layout_rename(w, cx))));
+        let panel_actions = crate::shell::chrome::ActionBar::ok_cancel(
+            "pptx-layout",
+            cx.listener(|e, _, w, cx| e.apply_layout_rename(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_layout_rename(w, cx)),
+        )
+        .ok_id("pptx-layout-apply");
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("pptx.selection-pane.rename"), body.into_any_element(), panel_actions))
     }
 }

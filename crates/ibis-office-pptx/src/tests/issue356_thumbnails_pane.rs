@@ -152,8 +152,6 @@ fn tooltip_says_what_a_click_does() {
     assert!(!crate::shell::i18n::text("_shell.show-thumbnails-pane").is_empty());
 }
 
-const LANGUAGES: [&str; 19] = ["ar", "de", "en", "es", "fr", "he", "hi", "id", "it", "ja", "ko", "nl", "pt", "ru", "th", "tr", "vi", "zh-Hans", "zh-Hant"];
-
 fn tsv(lang: &str, file: &str) -> std::collections::HashMap<String, String> {
     let path = crate::shell::scenario::repo_root().join(format!("crates/ibis-office-base/i18n/{lang}/{file}"));
     std::fs::read_to_string(&path)
@@ -167,7 +165,7 @@ fn tsv(lang: &str, file: &str) -> std::collections::HashMap<String, String> {
 fn tooltips_in_every_language() {
     let ids = [("shell.tsv", "_shell.show-thumbnails-pane"), ("shell.tsv", "_shell.hide-thumbnails-pane"), ("shell.tsv", "_shell.show-navigation-pane"), ("shell.tsv", "_shell.hide-navigation-pane"), ("pptx.tsv", "pptx.thumbnails-pane")];
     let en: Vec<String> = ids.iter().map(|(f, id)| tsv("en", f).get(*id).cloned().unwrap_or_default()).collect();
-    for lang in LANGUAGES {
+    for lang in crate::shell::i18n::Language::ALL.iter().map(|l| l.code()) {
         for ((file, id), en) in ids.iter().zip(&en) {
             let text = tsv(lang, file).get(*id).cloned().unwrap_or_else(|| panic!("T5: {lang}/{file} has no {id}"));
             assert!(!text.trim().is_empty(), "T5: {lang} {id} is empty");

@@ -486,11 +486,8 @@ impl BaseEditor {
         let field = self.pptx().and_then(|s| s.notes_field.as_ref()).map(|f| (f.slide, f.language, f.state.clone()));
         match field {
             Some((slide, shown, state)) if slide == current && shown == language => {
-                // Undo and redo change the notes under the field.
-                let focused = state.read(cx).focus_handle(cx).is_focused(window);
-                if !focused && state.read(cx).value().as_ref() != notes {
-                    state.update(cx, |s, cx| s.set_value(notes, window, cx));
-                }
+                // Undo and redo change the notes under the field; shield pending-blur transitions (#406).
+                crate::shell::text_field_registry::sync_textarea_value(&state, notes, false, window, cx);
                 Some(state)
             }
             _ => {
@@ -498,11 +495,24 @@ impl BaseEditor {
                     self.commit_notes(window, cx);
                 }
                 let state = cx.new(|cx| TextareaState::new(window, cx).placeholder(crate::shell::i18n::text("pptx.notes.click-add-notes")).default_value(notes));
-                let subscription = cx.subscribe_in(&state, window, |this, _, event: &InputEvent, window, cx| match event {
+                let editor_weak = cx.weak_entity();
+                crate::shell::text_field_registry::register_commit(
+                    state.entity_id(),
+                    std::rc::Rc::new(move |window, cx| {
+                        let _ = editor_weak.update(cx, |this, cx| {
+                            this.commit_notes(window, cx);
+                            this.end_notes_typing();
+                        });
+                    }),
+                    cx,
+                );
+                let subscription = cx.subscribe_in(&state, window, |this, input, event: &InputEvent, window, cx| match event {
                     InputEvent::Change => this.commit_notes(window, cx),
                     InputEvent::Blur => {
-                        this.commit_notes(window, cx);
-                        this.end_notes_typing();
+                        if !crate::shell::text_field_registry::was_just_blurred(input.entity_id(), cx) {
+                            this.commit_notes(window, cx);
+                            this.end_notes_typing();
+                        }
                     }
                     _ => {}
                 });
@@ -569,6 +579,7 @@ impl BaseEditor {
         let size = self.presentation().size_of(&slide);
         let preview_w = 460.0f32;
         let scale = (preview_w / size.width.max(1) as f32).min(300.0 / size.height.max(1) as f32);
+        self.note_slide_scale(scale);
         let (width, height) = (size.width as f32 * scale, size.height as f32 * scale);
 
         let allowed = self.allowed_slide_pictures().cloned();

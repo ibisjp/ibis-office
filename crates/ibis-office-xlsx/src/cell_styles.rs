@@ -286,7 +286,7 @@ impl BaseEditor {
         body = body.child(check_btn("include-alignment", "btn-align", p.include_alignment, crate::shell::i18n::format("_xlsx.alignment-align-desc", &[("align_desc", &align_desc)])));
 
         let font_name = base.font.clone().unwrap_or_else(|| crate::shell::i18n::text("_xlsx.default-font").to_string());
-        let mut font_desc = format!("{} {}pt", font_name, base.font_size as f64 / 100.0);
+        let mut font_desc = format!("{} {}pt", font_name, crate::shell::chrome::number_text((base.font_size as f64 / 100.0).to_string()));
         if base.bold { font_desc.push_str(&crate::shell::i18n::text("_xlsx.bold")); }
         if base.italic { font_desc.push_str(&crate::shell::i18n::text("_xlsx.italic")); }
         body = body.child(check_btn("include-font", "btn-font", p.include_font, crate::shell::i18n::format("_xlsx.font-font-desc", &[("font_desc", &font_desc)])));

@@ -1417,6 +1417,7 @@ fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Resu
             };
             if let Some(slide_obj) = presentation.slide_mut(slide) {
                 slide_obj.shape_placements.insert(shape, crate::model::ObjectPlacement::MoveAndSize);
+                slide_obj.shape_anchors.remove(&shape);
                 if let Some(sh) = slide_obj.shapes.iter_mut().find(|s| s.id == shape) {
                     let col_idx = column as usize;
                     let row_idx = row as usize;
@@ -1441,6 +1442,13 @@ fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Resu
             }
             if let Some(slide_obj) = presentation.slide_mut(slide) {
                 slide_obj.shape_placements.insert(shape, crate::model::ObjectPlacement::MoveOnly);
+                if let (Some(sheet), Some(sh)) = (
+                    slide_obj.shapes.iter().find_map(|s| match &s.kind { ShapeKind::Sheet(sh) => Some(sh.clone()), _ => None }),
+                    slide_obj.shape(shape).cloned(),
+                ) {
+                    let anchor = crate::sheet_anchor::anchor_from_frame(&sheet, sh.frame, sh.rotation, crate::model::ObjectPlacement::MoveOnly);
+                    slide_obj.shape_anchors.insert(shape, anchor);
+                }
             }
             Ok(inverse)
         }
@@ -1758,31 +1766,25 @@ fn clear_spilled(sheet: &mut Sheet, anchor: (u32, u32), old: CellRange, keep: Op
         return Vec::new();
     }
     let mut out = Vec::new();
-    // A spill of a million cells: taking them away one by one shifts the rest of the (sorted) cells each time,
-    // so the cells to remove are collected and taken out in one pass (#44).
-    let mut removed = std::collections::HashSet::new();
-    for row in old.first_row..=old.last_row {
-        for column in old.first_column..=old.last_column {
-            if (row, column) == anchor || keep.is_some_and(|k| (k.first_row..=k.last_row).contains(&row) && (k.first_column..=k.last_column).contains(&column)) {
-                continue;
-            }
-            let Some(cell) = sheet.cell(row, column).cloned() else { continue };
-            if cell.formula.is_some() {
-                continue;
-            }
-            if cell.style != 0 {
-                // The cell stays where it is, so this does not move the others.
-                let emptied = SheetCell { value: CellValue::Empty, text: String::new(), kind: CellKind::Empty, phonetic: None, runs: None, ..cell };
-                sheet.put_cell(row, column, Some(emptied));
-            } else {
-                removed.insert((row, column));
-            }
-            out.push((row, column));
+    // Single linear pass over sorted `sheet.cells` (no HashSet, binary searches, or clones for million-cell spills: #44, #137).
+    let in_old = |row: u32, column: u32| (old.first_row..=old.last_row).contains(&row) && (old.first_column..=old.last_column).contains(&column);
+    let in_keep = |row: u32, column: u32| keep.is_some_and(|k| (k.first_row..=k.last_row).contains(&row) && (k.first_column..=k.last_column).contains(&column));
+    sheet.cells.retain_mut(|cell| {
+        if !in_old(cell.row, cell.column) || (cell.row, cell.column) == anchor || in_keep(cell.row, cell.column) || cell.formula.is_some() {
+            return true;
         }
-    }
-    if !removed.is_empty() {
-        sheet.cells.retain(|c| !removed.contains(&(c.row, c.column)));
-    }
+        out.push((cell.row, cell.column));
+        if cell.style != 0 {
+            cell.value = CellValue::Empty;
+            cell.text.clear();
+            cell.kind = CellKind::Empty;
+            cell.phonetic = None;
+            cell.runs = None;
+            true
+        } else {
+            false
+        }
+    });
     out
 }
 
@@ -1791,6 +1793,7 @@ fn clear_spilled(sheet: &mut Sheet, anchor: (u32, u32), old: CellRange, keep: Op
 /// cell there holds something else (or the sheet ends), when the formula
 /// shows `#SPILL!`. Returns the value the anchor shows and the other cells
 /// whose values changed.
+// limit-ok: `existing` and `values` are already allocated in memory and bounded by Excel sheet bounds (`off_sheet` check)
 fn spill(sheet: &mut Sheet, anchor: (u32, u32), value: CellValue, spill: Option<&(usize, usize, Vec<CellValue>)>, d1904: bool) -> (CellValue, Vec<(u32, u32)>) {
     let Some(old) = sheet.spills.get(&anchor).copied() else { return (value, Vec::new()) };
     let was_blocked = sheet.cell(anchor.0, anchor.1).is_some_and(|c| c.value == CellValue::Error(crate::sheet::CellError::Spill));
@@ -1801,12 +1804,16 @@ fn spill(sheet: &mut Sheet, anchor: (u32, u32), value: CellValue, spill: Option<
     let range = CellRange { first_row: anchor.0, first_column: anchor.1, last_row: anchor.0 + rows - 1, last_column: anchor.1 + columns - 1 };
     let in_old = |row: u32, column: u32| !was_blocked && (old.first_row..=old.last_row).contains(&row) && (old.first_column..=old.last_column).contains(&column);
     let off_sheet = range.last_row >= 1_048_576 || range.last_column >= 16_384;
-    let blocked = off_sheet
-        || (range.first_row..=range.last_row).any(|row| {
-            (range.first_column..=range.last_column).any(|column| {
-                (row, column) != anchor && !in_old(row, column) && sheet.cell(row, column).is_some_and(|c| c.formula.is_some() || !c.value.is_empty())
-            })
-        });
+    let blocked = off_sheet || {
+        let start = sheet.cells.partition_point(|c| (c.row, c.column) < (range.first_row, range.first_column));
+        sheet.cells[start..].iter().take_while(|c| c.row <= range.last_row).any(|c| {
+            c.column >= range.first_column
+                && c.column <= range.last_column
+                && (c.row, c.column) != anchor
+                && !in_old(c.row, c.column)
+                && (c.formula.is_some() || !c.value.is_empty())
+        })
+    };
     let mut changed = clear_spilled(sheet, anchor, old, (!blocked).then_some(range), d1904);
     if blocked {
         sheet.spills.insert(anchor, range);
@@ -1815,19 +1822,41 @@ fn spill(sheet: &mut Sheet, anchor: (u32, u32), value: CellValue, spill: Option<
     // The rows and columns the spill reaches are not added to `sheet.rows`/`columns` (issue #137): they have no size of their own,
     // so they keep the default (`row_offsets` and `cell_bounds_emu` already measure past the end that way). Growing the list to a
     // million entries made every frame (and every key press) walk it, and it stayed that long after the formula was deleted.
-    for (i, v) in values.iter().enumerate() {
-        let (row, column) = (anchor.0 + i as u32 / columns, anchor.1 + i as u32 % columns);
-        if (row, column) == anchor {
-            continue;
+    if values.len() > 1 {
+        // Linear sorted merge over `sheet.cells` and row-major `values` avoids O(N log N) binary searches and O(N*M) mid-vector shifts.
+        let existing = std::mem::take(&mut *sheet.cells);
+        let mut merged = Vec::with_capacity(existing.len().saturating_add(values.len()));
+        changed.reserve(values.len().saturating_sub(1));
+        let mut iter = existing.into_iter().peekable();
+        for (i, v) in values.iter().enumerate() {
+            let pos = (anchor.0 + i as u32 / columns, anchor.1 + i as u32 % columns);
+            if pos == anchor {
+                continue;
+            }
+            while iter.peek().is_some_and(|c| (c.row, c.column) < pos) {
+                merged.push(iter.next().unwrap());
+            }
+            if iter.peek().is_some_and(|c| (c.row, c.column) == pos) {
+                let mut cell = iter.next().unwrap();
+                if cell.value != *v {
+                    let style = cell.style;
+                    cell.text = display_text(v, &sheet.styles[style as usize], d1904);
+                    cell.value = v.clone();
+                    cell.kind = CellKind::of(v);
+                    cell.formula = None;
+                    cell.runs = None;
+                    cell.phonetic = None;
+                    changed.push(pos);
+                }
+                merged.push(cell);
+            } else {
+                let text = display_text(v, &sheet.styles[0], d1904);
+                merged.push(SheetCell { runs: None, phonetic: None, row: pos.0, column: pos.1, value: v.clone(), text, kind: CellKind::of(v), formula: None, style: 0 });
+                changed.push(pos);
+            }
         }
-        let existing = sheet.cell(row, column);
-        if existing.is_some_and(|c| c.value == *v) {
-            continue;
-        }
-        let style = existing.map_or(0, |c| c.style);
-        let text = display_text(v, &sheet.styles[style as usize], d1904);
-        sheet.put_cell(row, column, Some(SheetCell { runs: None, phonetic: None, row, column, value: v.clone(), text, kind: CellKind::of(v), formula: None, style }));
-        changed.push((row, column));
+        merged.extend(iter);
+        *sheet.cells = merged;
     }
     sheet.spills.insert(anchor, range);
     (values[0].clone(), changed)
@@ -2194,6 +2223,8 @@ fn move_chart(
             let name = from_mut.shape_names.remove(&shape_id);
             let alt = from_mut.shape_alt_texts.remove(&shape_id);
             let placement = from_mut.shape_placements.remove(&shape_id);
+            let anchor = from_mut.shape_anchors.remove(&shape_id);
+            let two_cell = from_mut.shape_two_cell.remove(&shape_id);
             let print = from_mut.shape_prints.remove(&shape_id);
             let aspect = from_mut.aspect_locked.remove(&shape_id);
             let hidden = from_mut.hidden_shapes.remove(&shape_id);
@@ -2218,6 +2249,8 @@ fn move_chart(
             if let Some(n) = name { to_mut.shape_names.insert(shape_id, n); }
             if let Some(a) = alt { to_mut.shape_alt_texts.insert(shape_id, a); }
             if let Some(p) = placement { to_mut.shape_placements.insert(shape_id, p); }
+            if let Some(a) = anchor { to_mut.shape_anchors.insert(shape_id, a); }
+            if two_cell { to_mut.shape_two_cell.insert(shape_id); }
             if let Some(pr) = print { to_mut.shape_prints.insert(shape_id, pr); }
             if aspect { to_mut.aspect_locked.insert(shape_id); }
             if hidden { to_mut.hidden_shapes.insert(shape_id); }
@@ -2238,6 +2271,8 @@ fn move_chart(
             let shape_name = from_mut.shape_names.remove(&shape_id);
             let alt = from_mut.shape_alt_texts.remove(&shape_id);
             let placement = from_mut.shape_placements.remove(&shape_id);
+            let anchor = from_mut.shape_anchors.remove(&shape_id);
+            let two_cell = from_mut.shape_two_cell.remove(&shape_id);
             let print = from_mut.shape_prints.remove(&shape_id);
             let aspect = from_mut.aspect_locked.remove(&shape_id);
             let hidden = from_mut.hidden_shapes.remove(&shape_id);
@@ -2277,6 +2312,8 @@ fn move_chart(
             if let Some(n) = shape_name { new_slide_obj.shape_names.insert(shape_id, n); }
             if let Some(a) = alt { new_slide_obj.shape_alt_texts.insert(shape_id, a); }
             if let Some(p) = placement { new_slide_obj.shape_placements.insert(shape_id, p); }
+            if let Some(a) = anchor { new_slide_obj.shape_anchors.insert(shape_id, a); }
+            if two_cell { new_slide_obj.shape_two_cell.insert(shape_id); }
             if let Some(pr) = print { new_slide_obj.shape_prints.insert(shape_id, pr); }
             if aspect { new_slide_obj.aspect_locked.insert(shape_id); }
             if hidden { new_slide_obj.hidden_shapes.insert(shape_id); }
@@ -3276,6 +3313,9 @@ pub fn filtered_rows_on(sheet: &Sheet, f: &crate::sheet::AutoFilter, today: Opti
 
 fn set_auto_filter(presentation: &mut Presentation, slide: SlideId, filter: Option<crate::sheet::AutoFilter>) -> Result<Command, EditError> {
     let inverse = snapshot(presentation);
+    if let Some(s) = presentation.slide_mut(slide) {
+        s.ensure_sheet_anchors();
+    }
     let d1904 = date1904(presentation);
     {
         let sheet = sheet_mut(presentation, slide)?;
@@ -3479,6 +3519,9 @@ fn break_external_link(presentation: &mut Presentation, index: usize) -> Result<
 
 fn set_table_filter(presentation: &mut Presentation, slide: SlideId, index: usize, filter: Option<crate::sheet::AutoFilter>) -> Result<Command, EditError> {
     let inverse = snapshot(presentation);
+    if let Some(s) = presentation.slide_mut(slide) {
+        s.ensure_sheet_anchors();
+    }
     let d1904 = date1904(presentation);
     {
         let sheet = sheet_mut(presentation, slide)?;
@@ -3720,6 +3763,9 @@ fn advanced_filter(
 
     match copy_to {
         None => {
+            if let Some(s) = presentation.slide_mut(slide) {
+                s.ensure_sheet_anchors();
+            }
             let sheet = sheet_mut(presentation, slide)?;
             let data_rows: Vec<u32> = ((list_range.first_row + 1)..=list_range.last_row).collect();
             let default_size = if sheet.default_row > 0 { sheet.default_row } else { EMPTY_ROW };
@@ -5554,6 +5600,15 @@ fn structure(presentation: &mut Presentation, slide: SlideId, insert: bool, axis
     }
     let edit = if insert { StructureEdit::Insert { sheet: index, axis, at, count } } else { StructureEdit::Delete { sheet: index, axis, at, count } };
     let mut changed = apply_structure(presentation, &edit);
+    {
+        let sheet = sheet_mut(presentation, slide)?;
+        if let Some((columns, rows)) = sheet.frozen {
+            sheet.frozen = Some(match axis {
+                Axis::Columns => (frozen_after_structure(columns, insert, at, count), rows),
+                Axis::Rows => (columns, frozen_after_structure(rows, insert, at, count)),
+            });
+        }
+    }
     // A constant array may need new spill cells even when its text is unchanged.
     changed.extend(sheet_mut(presentation, slide)?.spills.keys().map(|&(r, c)| (index, r, c)));
     changed.sort_unstable();
@@ -5563,6 +5618,20 @@ fn structure(presentation: &mut Presentation, slide: SlideId, insert: bool, axis
     recalculate_cells(presentation, &changed)?;
     refresh_data_tables(presentation, slide, &mut Undo::default())?;
     Ok(inverse)
+}
+
+/// Where the panes are frozen along one axis after lines are put in or taken out (#442; Excel 16.0.20625, `ActiveWindow.SplitRow`/`SplitColumn`):
+/// lines put in before the last frozen one are frozen too (before the first that scrolls they are not); the frozen lines taken out are no longer
+/// counted, but one stays frozen when all of them go. An axis not frozen stays so.
+fn frozen_after_structure(frozen: u32, insert: bool, at: u32, count: u32) -> u32 {
+    if frozen == 0 {
+        return 0;
+    }
+    if insert {
+        return if at < frozen { frozen.saturating_add(count) } else { frozen };
+    }
+    let gone = frozen.min(at.saturating_add(count)).saturating_sub(at.min(frozen));
+    (frozen - gone).max(1)
 }
 
 fn put_cells(presentation: &mut Presentation, slide: SlideId, cells: Vec<PutCell>) -> Result<Command, EditError> {
@@ -5652,7 +5721,7 @@ fn fit_frame(presentation: &mut Presentation, slide: SlideId) {
         }
         if !cell_images.is_empty() {
             for shape in s.shapes.iter_mut() {
-                if matches!(shape.kind, ShapeKind::Picture(_)) {
+                if matches!(shape.kind, ShapeKind::Picture(_)) && !s.shape_anchors.contains_key(&shape.id) {
                     let cx = shape.frame.x + shape.frame.width / 2;
                     let cy = shape.frame.y + shape.frame.height / 2;
                     for img in &cell_images {
@@ -5673,6 +5742,7 @@ fn fit_frame(presentation: &mut Presentation, slide: SlideId) {
                 }
             }
         }
+        s.sync_anchored_shapes();
     }
 }
 
@@ -5687,6 +5757,9 @@ fn sizes_now(sheet: &Sheet, axis: Axis, first: u32, count: usize) -> (Vec<Emu>, 
 }
 
 fn restore_sizes(presentation: &mut Presentation, slide: SlideId, axis: Axis, first: u32, new_sizes: Vec<Emu>, new_hidden: Vec<Option<Emu>>, new_custom: Vec<bool>, new_widened: Vec<bool>) -> Result<Command, EditError> {
+    if let Some(s) = presentation.slide_mut(slide) {
+        s.ensure_sheet_anchors();
+    }
     let sheet = sheet_mut(presentation, slide)?;
     let len = match axis {
         Axis::Rows => sheet.rows.len(),
@@ -5778,6 +5851,9 @@ fn set_size_marked(presentation: &mut Presentation, slide: SlideId, axis: Axis, 
     };
     let (old_custom, old_widened) = marks_now(sheet_mut(presentation, slide)?, axis, first, (last - first + 1) as usize);
     let visibility_changed = old.iter().any(|&was| (was == 0) != (size == 0));
+    if let Some(s) = presentation.slide_mut(slide) {
+        s.ensure_sheet_anchors();
+    }
     // Hiding or showing rows calculates again (SUBTOTAL and the like), which is undone from a picture of the whole book; a size alone from the sizes it replaces (a copy of the book is a copy of every cell).
     let inverse = if axis == Axis::Rows && visibility_changed {
         snapshot(presentation)
@@ -5983,6 +6059,9 @@ fn move_cells(presentation: &mut Presentation, slide: SlideId, from: CellRange, 
 
 fn hide(presentation: &mut Presentation, slide: SlideId, axis: Axis, first: u32, last: u32, hide: bool) -> Result<Command, EditError> {
     let inverse = snapshot(presentation);
+    if let Some(s) = presentation.slide_mut(slide) {
+        s.ensure_sheet_anchors();
+    }
     let sheet = sheet_mut(presentation, slide)?;
     let (sizes, hidden, default) = match axis {
         Axis::Rows => (&mut sheet.rows, &mut sheet.hidden_rows, sheet.default_row),
@@ -6034,6 +6113,9 @@ fn outline_runs(levels: &std::collections::BTreeMap<u32, u8>, level: u8) -> Vec<
 /// Hide (`true`) or show (`false`) the lines named in `wanted` and set the collapsed marks in `flags`, as one edit. Refused when nothing changes.
 fn set_outline_state(presentation: &mut Presentation, slide: SlideId, axis: Axis, wanted: &[(u32, bool)], flags: &std::collections::BTreeMap<u32, bool>) -> Result<Command, EditError> {
     let inverse = snapshot(presentation);
+    if let Some(s) = presentation.slide_mut(slide) {
+        s.ensure_sheet_anchors();
+    }
     {
         let sheet = sheet_mut(presentation, slide)?;
         let (sizes, hidden, default, marks) = match axis {
@@ -9327,6 +9409,7 @@ mod tests {
             ex_format: None,
             excel_layout: false,
             word_layout: false,
+            lang_is_ja: false,
             cell_refs: Vec::new(),
             ex_source: None,
         };

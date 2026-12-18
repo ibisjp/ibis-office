@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use std::rc::Rc;
 
 use gpui_kit::component::input::{InputEvent, InputState};
-use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme as _, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use ibis_calc::functions::table::{FUNCTIONS, FunctionInfo};
@@ -36,7 +36,8 @@ pub(crate) struct FunctionPanel {
     /// The function chosen, and the boxes of its arguments.
     pub(crate) chosen: Option<&'static FunctionInfo>,
     pub(crate) args: Vec<Entity<InputState>>,
-    scroll:ScrollHandle,
+    /// The list of functions (#456: the shared table): its scroll goes back to the top as the search changes.
+    table:crate::shell::chrome::virtual_table::TableState,
     subscriptions: Vec<Subscription>,
     pub(crate) message: String,
     pub(crate) ui: Rc<RefCell<BTreeMap<String, Bounds<Pixels>>>>,
@@ -92,7 +93,7 @@ impl BaseEditor {
         let sub = Subscription::join(
             cx.subscribe_in(&search, window, |e, _, event: &InputEvent, _, cx| {
                 if matches!(event, InputEvent::Change) {
-                    if let Some(p)=e.wb_mut().panels.function.as_mut(){p.scroll.set_offset(Point::default());}
+                    if let Some(p)=e.wb_mut().panels.function.as_mut(){p.table.scroll_to(0);}
                     cx.notify();
                 }
             }),
@@ -101,7 +102,7 @@ impl BaseEditor {
                 if let Some(name)=first{e.function_choose(name,w,cx);e.function_ok(w,cx);}
             }),
         );
-        let panel = FunctionPanel { scroll:ScrollHandle::new(),search, chosen: None, args: Vec::new(), subscriptions: vec![sub], message: String::new(), ui: Default::default() };
+        let panel = FunctionPanel { table:Default::default(),search, chosen: None, args: Vec::new(), subscriptions: vec![sub], message: String::new(), ui: Default::default() };
         let s = self.wb_mut();
         s.custom_format = None;
         s.page_setup = false;
@@ -259,19 +260,29 @@ impl BaseEditor {
                             ui.borrow_mut().insert(id.clone(), bounds);
                         })
         };
-        let mut list=v_flex().w_full();
+        // The shared table (#456): the name and the description on one line each, the description cut with a tooltip of all of it.
+        use crate::shell::chrome::virtual_table::{TableCell, TableColumn, TableRow};
         let matches=matching(&query);
-        if matches.is_empty(){list=list.child(div().p_3().text_color(theme.muted_foreground).child(text("xlsx.function.not-found")));}
-        for (index,info) in matches.into_iter().enumerate(){
-            let name=info.name;
-            let highlighted=chosen.is_some_and(|c|c.name==name)||(index==0&&chosen.is_none());
-            list=list.child(h_flex().id(SharedString::from(format!("function-{name}"))).h(px(28.)).px_2().gap_2().items_center().cursor_pointer().text_sm()
-                .when(highlighted,|d|d.bg(theme.accent)).hover(|d|d.bg(theme.accent))
-                .on_mouse_down(MouseButton::Left,cx.listener(move |e,_,w,cx|e.function_choose(name,w,cx)))
-                .child(div().w(px(132.)).flex_none().font_weight(FontWeight::MEDIUM).child(name))
-                .child(div().flex_1().min_w_0().overflow_hidden().whitespace_nowrap().text_color(theme.muted_foreground).child(description(info).unwrap_or_default())));
-        }
-        let list=crate::shell::chrome::table_list("function-list",list.into_any_element(),p.scroll.clone());
+        let count=matches.len();
+        let chosen_name=chosen.map(|c|c.name);
+        let editor=cx.weak_entity();
+        let build=move|range:std::ops::Range<usize>,_:&mut Window,_:&mut App|->Vec<TableRow>{
+            range.filter_map(|index|matches.get(index).map(|info|(index,*info))).map(|(index,info)|{
+                let name=info.name;
+                let highlighted=chosen_name==Some(name)||(index==0&&chosen_name.is_none());
+                let choose=editor.clone();
+                TableRow::new(vec![
+                    TableCell::text(name).text_sm().font_weight(FontWeight::MEDIUM),
+                    TableCell::text(description(info).unwrap_or_default()).text_sm().secondary(),
+                ])
+                .selected(highlighted)
+                .on_click(move|_,w,cx|{let _=choose.update(cx,|e,cx|e.function_choose(name,w,cx));})
+            }).collect()
+        };
+        let list=crate::shell::chrome::data_table::DataTable::virtualized("function-list",vec![TableColumn::fixed("name",140.),TableColumn::flex("description")],Vec::<TableCell>::new(),p.table.clone(),count,build,cx)
+            .headerless()
+            .fit_rows(10)
+            .empty(div().p_3().text_color(theme.muted_foreground).child(text("xlsx.function.not-found")).into_any_element());
         let mut body = v_flex().h_full().min_h_0()
             .gap_2()
             .px(px(18.))

@@ -451,6 +451,7 @@ fn windows(s: &mut Scenario) -> usize {
 
 /// Opening a file that a window has open (Finder / `open`, the Open dialog, the recent files, a drop) makes no window: it raises that window.
 fn raises_the_open_window() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let (a, b) = samples(Kind::Document);
     let mut s = Scenario::open(a);
     let path = file_of(&mut s);

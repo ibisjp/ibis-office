@@ -15,10 +15,14 @@ mod dialog_apply;
 mod k0215_rows_everywhere;
 #[path = "tests/shell/k0145_same_heights.rs"]
 mod k0145_same_heights;
+#[path = "tests/shell/k0237_stacked_latin.rs"]
+mod k0237_stacked_latin;
 #[path = "tests/shell/host.rs"]
 mod host_scenarios;
 #[path = "tests/shell/font_setup.rs"]
 mod font_setup_scenarios;
+#[path = "tests/shell/issue257_mj_setup.rs"]
+mod issue257_mj_setup;
 #[path = "tests/shell/shared_equation_editor.rs"]
 mod shared_equation_editor;
 #[path = "tests/shell/hyperlinks.rs"]
@@ -27,6 +31,10 @@ mod hyperlink_scenarios;
 mod sidebars_scenarios;
 #[path = "tests/shell/k0228_panel_keys.rs"]
 mod k0228_panel_keys;
+#[path = "tests/shell/k0235_chart_data_menu.rs"]
+mod k0235_chart_data_menu;
+#[path = "tests/shell/k0160_youtube26.rs"]
+mod k0160_youtube26;
 #[path = "tests/shell/dialog.rs"]
 mod dialog_scenarios;
 #[path = "tests/shell/merge_workflow.rs"]
@@ -61,6 +69,8 @@ mod k0054_open_replace;
 mod issue182_reconvert;
 #[path = "tests/shell/issue201_close_inactive.rs"]
 mod issue201_close_inactive;
+#[path = "tests/shell/copy_picture_fonts.rs"]
+mod copy_picture_fonts;
 #[path = "tests/shell/plane16_font.rs"]
 mod plane16_font;
 #[path = "tests/shell/ui_script_fonts.rs"]
@@ -71,6 +81,14 @@ mod issue143_140;
 mod access_key_scenarios;
 #[path = "tests/shell/issue235_pdf.rs"]
 mod issue235_pdf;
+#[path = "tests/shell/autorecover_names.rs"]
+mod autorecover_names;
+#[path = "tests/shell/issue405_redaction_ui.rs"]
+mod issue405_redaction_ui;
+#[path = "tests/shell/issue434_locale_defaults.rs"]
+mod issue434_locale_defaults;
+#[path = "tests/shell/issue437_polish_l10n.rs"]
+mod issue437_polish_l10n;
 #[path = "tests/shell/issue235_viewer.rs"]
 mod issue235_viewer;
 #[path = "tests/shell/k0200_save_progress.rs"]
@@ -101,15 +119,45 @@ mod issue358_export_scenarios;
 mod k0140_candidate_rect;
 #[path = "tests/shell/realistic_input.rs"]
 mod realistic_input;
+#[path = "tests/shell/k0140_box_composing.rs"]
+mod k0140_box_composing;
 #[path = "tests/shell/k0140_docx_shape.rs"]
 mod k0140_docx_shape;
 #[path = "tests/shell/mobile_touch_batch2.rs"]
 mod mobile_touch_batch2;
 #[path = "tests/shell/mobile_touch_batch3.rs"]
 mod mobile_touch_batch3;
+#[path = "tests/shell/k0239_focus.rs"]
+mod k0239_focus;
+#[path = "tests/shell/k0169_tab_fields.rs"]
+mod k0169_tab_fields;
+#[path = "tests/shell/issue406_tab_blur_commit.rs"]
+mod issue406_tab_blur_commit;
+#[path = "tests/shell/k0264_icon_button_toast.rs"]
+mod k0264_icon_button_toast;
+#[path = "tests/shell/k0267_tab_file_name_menu.rs"]
+mod k0267_tab_file_name_menu;
+#[path = "tests/shell/k0269_mobile_tablet_tabs.rs"]
+mod k0269_mobile_tablet_tabs;
+#[path = "tests/shell/k0229_panel_close.rs"]
+mod k0229_panel_close;
+#[path = "tests/shell/k0222_panel_close.rs"]
+mod k0222_panel_close;
+#[path = "tests/shell/k0247_k0251_right_pane_print.rs"]
+mod k0247_k0251_right_pane_print;
+#[path = "tests/shell/k0245_k0246_print_dialogs.rs"]
+mod k0245_k0246_print_dialogs;
 #[cfg(feature = "momentum-tuning")]
 #[path = "tests/shell/momentum_params_reach.rs"]
 mod momentum_params_reach;
+#[path = "tests/shell/k0156_scroll_physics.rs"]
+mod k0156_scroll_physics;
+#[path = "tests/shell/k0152_pressed_colour.rs"]
+mod k0152_pressed_colour;
+#[path = "tests/shell/k0230_image_drop.rs"]
+mod k0230_image_drop;
+#[path = "tests/shell/k0242_map_chart.rs"]
+mod k0242_map_chart;
 #[path = "tests/shell/k0153_batch4.rs"]
 mod k0153_batch4;
 #[cfg(all(target_os = "linux", target_env = "gnu"))]
@@ -211,6 +259,8 @@ mod k0140_ime_commit_on_focus;
 mod k0140_double_commit;
 #[path = "tests/shell/k0140_late_commit.rs"]
 mod k0140_late_commit;
+#[path = "tests/shell/k0168_ime_complete.rs"]
+mod k0168_ime_complete;
 #[path = "tests/shell/k0138_markdown.rs"]
 mod k0138_markdown;
 #[path = "tests/shell/k0138_ai_panel.rs"]
@@ -235,6 +285,8 @@ mod k0116_box_entry_rule;
 mod k_kbd_close;
 #[path = "tests/shell/k0162_dialog_close_keyboard.rs"]
 mod k0162_dialog_close_keyboard;
+#[path = "tests/shell/k0166_touch_reorder.rs"]
+mod k0166_touch_reorder;
 #[path = "tests/shell/k_live_undo.rs"]
 mod k_live_undo;
 #[path = "tests/xlsx/issue372_pixels.rs"]
@@ -255,6 +307,8 @@ mod k_formula_bar_kbd;
 mod k0088_title_name_tap;
 #[path = "tests/shell/k0076_mobile_menu.rs"]
 mod k0076_mobile_menu;
+#[path = "tests/shell/issue435_d4_shown_shortcut.rs"]
+mod issue435_d4_shown_shortcut;
 #[path = "tests/shell/k0078_menu_scroll_finger.rs"]
 mod k0078_menu_scroll_finger;
 #[path = "tests/shell/k0084_splitter_touch.rs"]
@@ -284,12 +338,22 @@ mod issue365_transparency;
 mod k0180_numeric_undo;
 #[path = "tests/shell/issue367_paste_screens.rs"]
 mod issue367_paste_screens;
+#[path = "tests/shell/k0252_picture_copy_paste.rs"]
+mod k0252_picture_copy_paste;
+#[path = "tests/shell/k0252_picture_copy_paste_touch.rs"]
+mod k0252_picture_copy_paste_touch;
 #[path = "tests/shell/k0132_shapes.rs"]
 mod k0132_shapes;
 #[path = "tests/shell/issue366_shape_click.rs"]
 mod issue366_shape_click;
+#[path = "tests/shell/k0129_cs_style.rs"]
+mod k0129_cs_style;
+#[path = "tests/shell/k0129_glyph_order.rs"]
+mod k0129_glyph_order;
 #[path = "tests/shell/k0129_rtl_caret.rs"]
 mod k0129_rtl_caret;
+#[path = "tests/shell/renamed_runner.rs"]
+mod renamed_runner;
 #[path = "tests/shell/pii_check.rs"]
 mod pii_check;
 #[path = "tests/shell/dicom_dialog.rs"]
@@ -306,6 +370,8 @@ mod issue418_staged_window;
 mod issue374_zip;
 #[path = "tests/shell/k0106_associations.rs"]
 mod k0106_associations;
+#[path = "tests/shell/k0238_settings_assoc_fit.rs"]
+mod k0238_settings_assoc_fit;
 #[path = "tests/shell/pdf_cache_bench.rs"]
 mod pdf_cache_bench;
 #[path = "tests/shell/pdf_cache_redraw.rs"]
@@ -316,6 +382,8 @@ mod office_picture_redraw;
 mod issue384_picture_redraw;
 #[path = "tests/shell/pptx_page_flicker.rs"]
 mod pptx_page_flicker;
+#[path = "tests/shell/k0254_svg_slide_flicker.rs"]
+mod k0254_svg_slide_flicker;
 #[path = "tests/shell/issue310_find_focus.rs"]
 mod issue310_find_focus;
 #[path = "tests/shell/issue392_typing.rs"]
@@ -351,7 +419,9 @@ mod registry_guard;
 #[path = "tests/shell/linux_files_guard.rs"]
 mod linux_files_guard;
 #[path = "tests/shell/k0068_font_memory.rs"]
-mod k0068_font_memory;
+pub(crate) mod k0068_font_memory;
+#[path = "tests/shell/k0273_metrics.rs"]
+mod k0273_metrics;
 #[path = "tests/shell/k0119_pdf.rs"]
 mod k0119_pdf;
 #[path = "tests/shell/k0119_screens.rs"]
@@ -360,28 +430,78 @@ mod k0119_screens;
 mod k0293_xml_view;
 #[path = "tests/shell/k0039_region.rs"]
 mod k0039_region;
+#[path = "tests/shell/issue454_decimal_separator.rs"]
+mod issue454_decimal_separator;
+#[path = "tests/shell/issue454_number_region.rs"]
+mod issue454_number_region;
 #[path = "tests/shell/k0111_linux_associations.rs"]
 mod k0111_linux_associations;
+#[path = "tests/shell/k0189_open_list.rs"]
+mod k0189_open_list;
 #[path = "tests/shell/k0283_folder_access.rs"]
 mod k0283_folder_access;
 #[path = "tests/shell/k0194_ai_tools.rs"]
 mod k0194_ai_tools;
 #[path = "tests/shell/k0158_ai_tools.rs"]
 mod k0158_ai_tools;
+#[path = "tests/shell/issue390_pptx_layout.rs"]
+mod issue390_pptx_layout;
 #[path = "tests/shell/k0202_vsdx_menus.rs"]
 mod k0202_vsdx_menus;
 #[path = "tests/shell/k0204_k0205_vsdx.rs"]
 mod k0204_k0205_vsdx;
+#[path = "tests/shell/k0230_vsdx_picture.rs"]
+mod k0230_vsdx_picture;
+#[path = "tests/shell/k0274_visio_pictures.rs"]
+mod k0274_visio_pictures;
+#[path = "tests/shell/k0214_stage0_tab_document.rs"]
+mod k0214_stage0_tab_document;
+#[path = "tests/shell/k0214_stage1_tabs.rs"]
+mod k0214_stage1_tabs;
+#[path = "tests/shell/k0214_stage2b_drag.rs"]
+mod k0214_stage2b_drag;
+#[path = "tests/shell/k0256_tab_bar_popup_menu.rs"]
+mod k0256_tab_bar_popup_menu;
+#[path = "tests/shell/k0257_unified_tab_drag.rs"]
+mod k0257_unified_tab_drag;
+#[path = "tests/shell/issue417_a11y_panel.rs"]
+mod issue417_a11y_panel;
+#[path = "tests/shell/k0258_ctrl_tab_window_list.rs"]
+mod k0258_ctrl_tab_window_list;
+#[path = "tests/shell/k0262_gemini_roundtrip.rs"]
+mod k0262_gemini_roundtrip;
+#[path = "tests/shell/k0263_ai_tool_declarations.rs"]
+mod k0263_ai_tool_declarations;
 #[path = "tests/shell/save_as_markdown.rs"]
 mod save_as_markdown;
 #[path = "tests/shell/save_format_by_name.rs"]
 mod save_format_by_name;
+#[path = "tests/shell/k0173_foreign_name_save.rs"]
+mod k0173_foreign_name_save;
+#[path = "tests/shell/k0260_eml_ui.rs"]
+mod k0260_eml_ui;
+#[path = "tests/pptx/k0265_master_bg_alpha.rs"]
+mod k0265_master_bg_alpha;
+#[path = "tests/pptx/issue453_prompts.rs"]
+mod issue453_prompts;
+#[path = "tests/shell/issue450_cmyk_inserted.rs"]
+mod issue450_cmyk_inserted;
+#[path = "tests/shell/issue447_448_452_menus.rs"]
+mod issue447_448_452_menus;
+#[path = "tests/shell/issue377_wpd.rs"]
+mod issue377_wpd;
+#[path = "tests/shell/k0221_compress.rs"]
+mod k0221_compress;
+#[path = "tests/shell/k0221_action_bar.rs"]
+mod k0221_action_bar;
 #[path = "tests/shell/key_overlap_rule.rs"]
 mod key_overlap_rule;
 #[path = "tests/shell/save_failed.rs"]
 mod save_failed;
 #[path = "tests/shell/k0068_fixed_layout_pdf.rs"]
 mod k0068_fixed_layout_pdf;
+#[path = "tests/shell/k0276_export_keeps_pages.rs"]
+mod k0276_export_keeps_pages;
 #[path = "tests/shell/k0102_safe_area_colours.rs"]
 mod k0102_safe_area_colours;
 #[path = "tests/shell/k0114_linux_write.rs"]
@@ -416,6 +536,8 @@ mod native_jtd_scenarios;
 mod native_oasys_scenarios;
 #[path = "tests/shell/file_watch.rs"]
 mod file_watch_scenarios;
+#[path = "tests/shell/k0234_filter_reload.rs"]
+mod k0234_filter_reload;
 #[path = "tests/shell/title_file_menu.rs"]
 mod title_file_menu;
 #[path = "tests/shell/dropdown.rs"]
@@ -436,14 +558,31 @@ mod issue385_bullets;
 mod issue66_emoji_pitch;
 #[path = "tests/shell/k0188_markdown.rs"]
 mod k0188_markdown;
+#[path = "tests/shell/issue421_extended_markdown.rs"]
+mod issue421_extended_markdown;
 #[path = "tests/shell/issue404_marp_open.rs"]
 mod issue404_marp_open;
+#[path = "tests/shell/k0284_marp_save_loss.rs"]
+mod k0284_marp_save_loss;
 #[path = "tests/shell/issue397_math_on_screen.rs"]
 mod issue397_math_on_screen;
 #[path = "tests/shell/k0129_overflow.rs"]
 mod k0129_overflow;
+#[path = "tests/shell/issue455_altgr.rs"]
+mod issue455_altgr;
+#[path = "tests/shell/issue456_table_cells.rs"]
+mod issue456_table_cells;
+#[path = "tests/shell/issue431_zoom_base.rs"]
+mod issue431_zoom_base;
+#[cfg(windows)]
+#[path = "tests/shell/issue443_shell_new.rs"]
+mod issue443_shell_new;
+#[path = "tests/shell/issue445_front.rs"]
+mod issue445_front;
 #[path = "tests/shell/k0190_k0191_window_size.rs"]
 mod k0190_k0191_window_size;
+#[path = "tests/shell/k0233_window_state.rs"]
+mod k0233_window_state;
 #[path = "tests/shell/scenario_fix.rs"]
 pub(crate) mod scenario_fix;
 #[path = "tests/shell/scenario_open_save.rs"]
@@ -470,11 +609,13 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue387_formats::all());
     all.extend(dialog_scenarios::all());
     all.extend(k0145_same_heights::all());
+    all.extend(k0237_stacked_latin::all());
     all.push(("shell::submenu_viewport_fit",crate::shell::scenario::menu_viewport::run));
     all.extend(hyperlink_scenarios::all());
     all.extend(dialog_apply::all());
     all.extend(k0215_rows_everywhere::all());
     all.extend(font_setup_scenarios::all());
+    all.extend(issue257_mj_setup::all());
     all.extend(ui_refinements::all());
     all.extend(issue229_law_save::all());
     all.extend(layout_refinements::all());
@@ -490,11 +631,16 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue182_reconvert::all());
     all.extend(issue201_close_inactive::all());
     all.extend(host_scenarios::all());
+    all.extend(copy_picture_fonts::all());
     all.extend(plane16_font::all());
     all.extend(ui_script_fonts::all());
     all.extend(issue143_140::all());
     all.extend(access_key_scenarios::all());
     all.extend(issue235_pdf::all());
+    all.extend(autorecover_names::all());
+    all.extend(issue405_redaction_ui::all());
+    all.extend(issue434_locale_defaults::all());
+    all.extend(issue437_polish_l10n::all());
     all.extend(issue235_viewer::all());
     all.extend(k0200_save_progress::all());
     all.extend(issue292_drawing_window::all());
@@ -509,9 +655,16 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue365_transparency::all());
     all.extend(k0180_numeric_undo::all());
     all.extend(issue367_paste_screens::all());
+    all.extend(k0247_k0251_right_pane_print::all());
+    all.extend(k0252_picture_copy_paste::all());
+    all.extend(k0252_picture_copy_paste_touch::all());
+    all.extend(k0245_k0246_print_dialogs::all());
     all.extend(k0132_shapes::all());
     all.extend(issue366_shape_click::all());
     all.extend(k0129_rtl_caret::all());
+    all.extend(k0129_glyph_order::all());
+    all.extend(k0129_cs_style::all());
+    all.extend(renamed_runner::all());
     all.extend(pii_check::all());
     all.extend(dicom_dialog::all());
     all.extend(k0216_dicom::all());
@@ -520,15 +673,19 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue418_staged_window::all());
     all.extend(issue374_zip::all());
     all.extend(k0106_associations::all());
+    all.extend(k0238_settings_assoc_fit::all());
     all.extend(pdf_cache_bench::all());
     all.extend(pdf_cache_redraw::all());
     all.extend(office_picture_redraw::all());
     all.extend(issue384_picture_redraw::all());
     all.extend(pptx_page_flicker::all());
+    all.extend(k0254_svg_slide_flicker::all());
     all.extend(issue310_find_focus::all());
     all.extend(issue392_typing::all());
     all.extend(k0148_binding::all());
     all.extend(k0148_settings_window::all());
+    all.extend(k0152_pressed_colour::all());
+    all.extend(k0230_image_drop::all());
     all.extend(k0153_batch4::all());
     all.extend(k0150_keep_running::all());
     all.extend(k0149_csv_setting::all());
@@ -542,27 +699,53 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0401_sheet_scroll::all());
     all.extend(office_image_bench::all());
     all.extend(k0068_font_memory::all());
+    all.extend(k0273_metrics::all());
     all.extend(k0119_pdf::all());
     all.extend(k0119_screens::all());
     all.extend(k0293_xml_view::all());
     all.extend(k0039_region::all());
+    all.extend(issue454_decimal_separator::all());
+    all.extend(issue454_number_region::all());
     all.extend(k0111_linux_associations::all());
     all.extend(k0283_folder_access::all());
     all.extend(k0194_ai_tools::all());
     all.extend(k0158_ai_tools::all());
+    all.extend(issue390_pptx_layout::all());
     all.extend(k0202_vsdx_menus::all());
     all.extend(k0204_k0205_vsdx::all());
+    all.extend(k0230_vsdx_picture::all());
+    all.extend(k0214_stage0_tab_document::all());
+    all.extend(k0214_stage1_tabs::all());
+    all.extend(k0214_stage2b_drag::all());
+    all.extend(k0256_tab_bar_popup_menu::all());
+    all.extend(k0257_unified_tab_drag::all());
+    all.extend(issue417_a11y_panel::all());
+    all.extend(k0258_ctrl_tab_window_list::all());
+    all.extend(k0262_gemini_roundtrip::all());
+    all.extend(k0263_ai_tool_declarations::all());
     all.extend(crate::shell::scenario::k0194_ai_reach_scenarios::all());
     all.extend(crate::shell::scenario::k0195_web_search_scenarios::all());
     all.extend(crate::shell::scenario::k0196_ai_new_document_scenarios::all());
     all.extend(crate::shell::scenario::k0206_send_limit_scenarios::all());
+    all.extend(crate::shell::scenario::k0248_tool_limit_scenarios::all());
     all.extend(crate::shell::scenario::k0212_host_folder_scenarios::all());
     all.extend(crate::shell::scenario::k0207_ai_panel_look_scenarios::all());
+    all.extend(crate::shell::scenario::k0249_ai_panel_hide_and_plus_scenarios::all());
     all.extend(save_as_markdown::all());
     all.extend(save_format_by_name::all());
+    all.extend(k0173_foreign_name_save::all());
+    all.extend(k0260_eml_ui::all());
+    all.extend(k0265_master_bg_alpha::all());
+    all.extend(issue453_prompts::all());
+    all.extend(issue450_cmyk_inserted::all());
+    all.extend(issue447_448_452_menus::all());
+    all.extend(issue377_wpd::all());
+    all.extend(k0221_compress::all());
+    all.extend(k0221_action_bar::all());
     all.extend(key_overlap_rule::all());
     all.extend(save_failed::all());
     all.extend(k0068_fixed_layout_pdf::all());
+    all.extend(k0276_export_keeps_pages::all());
     all.extend(k0102_safe_area_colours::all());
     all.extend(k0114_linux_write::all());
     all.extend(k0130_local_save::all());
@@ -578,6 +761,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue105_editor::all());
     all.extend(find_shortcuts::all());
     all.extend(file_watch_scenarios::all());
+    all.extend(k0234_filter_reload::all());
     all.extend(title_file_menu::all());
     all.extend(comments_common::all());
     all.push(("shell::dropdown_item_attributes",dropdown::run));
@@ -601,10 +785,19 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue385_bullets::all());
     all.extend(issue66_emoji_pitch::all());
     all.extend(k0188_markdown::all());
+    all.extend(issue421_extended_markdown::all());
     all.extend(issue404_marp_open::all());
+    all.extend(k0284_marp_save_loss::all());
     all.extend(issue397_math_on_screen::all());
     all.extend(k0129_overflow::all());
+    all.extend(issue455_altgr::all());
+    all.extend(issue456_table_cells::all());
+    all.extend(issue431_zoom_base::all());
+    #[cfg(windows)]
+    all.extend(issue443_shell_new::all());
+    all.extend(issue445_front::all());
     all.extend(k0190_k0191_window_size::all());
+    all.extend(k0233_window_state::all());
     all.extend(scenario_fix::all());
     all.extend(scenario_open_save::all());
     all.extend(issue232_signature::all());
@@ -621,11 +814,21 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue358_export_scenarios::all());
     all.extend(k0140_candidate_rect::all());
     all.extend(realistic_input::all());
+    all.extend(k0140_box_composing::all());
     all.extend(k0140_docx_shape::all());
     all.extend(mobile_touch_batch2::all());
     all.extend(mobile_touch_batch3::all());
+    all.extend(k0239_focus::all());
+    all.extend(k0169_tab_fields::all());
+    all.extend(issue406_tab_blur_commit::all());
+    all.extend(k0264_icon_button_toast::all());
+    all.extend(k0267_tab_file_name_menu::all());
+    all.extend(k0269_mobile_tablet_tabs::all());
+    all.extend(k0229_panel_close::all());
+    all.extend(k0222_panel_close::all());
     #[cfg(feature = "momentum-tuning")]
     all.extend(momentum_params_reach::all());
+    all.extend(k0156_scroll_physics::all());
     #[cfg(all(target_os = "linux", target_env = "gnu"))]
     all.extend(linux_window_memory::all());
     all.extend(narrow_page_fit::all());
@@ -655,6 +858,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0140_ime_commit_on_focus::all());
     all.extend(k0140_double_commit::all());
     all.extend(k0140_late_commit::all());
+    all.extend(k0168_ime_complete::all());
     all.extend(k0138_markdown::all());
     all.extend(k0138_ai_panel::all());
     all.extend(issue331_attr::all());
@@ -668,6 +872,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0116_text_handles::all());
     all.extend(k_kbd_close::all());
     all.extend(k0162_dialog_close_keyboard::all());
+    all.extend(k0166_touch_reorder::all());
     all.extend(k_live_undo::all());
     all.extend(issue372_entries::all());
     all.extend(k0179_t12_outputs::all());
@@ -677,11 +882,13 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k_formula_bar_kbd::all());
     all.extend(k0088_title_name_tap::all());
     all.extend(k0076_mobile_menu::all());
+    all.extend(issue435_d4_shown_shortcut::all());
     all.extend(k0078_menu_scroll_finger::all());
     all.extend(k0084_splitter_touch::all());
     all.extend(k0131_swipe_bars::all());
     all.extend(issue382_trackpad::all());
     all.extend(k0113_platform_table::all());
+    all.extend(k0189_open_list::all());
     all.extend(k0064_keyboard_toolbar_scenarios::all());
     all.extend(k0065_touch_scroll::all());
     all.extend(ios_edit_marks::all());
@@ -692,6 +899,12 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(menu_contexts_scenarios::all());
     all.extend(sidebars_scenarios::all());
     all.extend(k0228_panel_keys::all());
+    all.extend(k0235_chart_data_menu::all());
+    all.extend(k0160_youtube26::all());
+    all.extend(k0242_map_chart::all());
+    all.extend(crate::docx_k0242_map_chart::scenarios());
+    all.extend(crate::docx_k0192_phase_h4::scenarios());
+    all.extend(crate::pptx_issue249_chart_outer_manual_layout::scenarios());
     all.extend(issue295_word_count::all());
     all.extend(issue234_backspace_pages::all());
     all.extend(crate::shell::scenario::title_buttons_scenarios::all());
@@ -707,6 +920,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     }
     // The document's layout checks that export a page stay in the app (tasks/doc/crate-split-plan.md, 15.2).
     all.extend(shared_equation_editor::all());
+    all.extend(crate::docx_issue436_pdf_markup_mode::scenarios::all());
+    all.extend(crate::docx_k0261_web_layout::scenarios());
+    all.extend(crate::docx_markdown_line_spacing::scenarios());
     #[cfg(not(windows))]
     all.extend(crate::docx_layout_tests::all());
     #[cfg(not(windows))]
@@ -730,15 +946,29 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 /// run with `--ignored` or `--include-ignored`.
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     let mut out: Vec<(&'static str, fn())> = vec![("shell::dump_all_right_panels", panel_catalog::dump_all_right_panels)];
+    // K0274: 実装待ち（tasks/doc/test-design/K0274.md）。
+    out.extend(k0274_visio_pictures::ignored());
     out.extend(k0129_languages::ignored());
+    out.extend(issue232_signature::ignored());
+    out.extend(issue377_wpd::ignored());
+    // #454 T24: run on Linux with `LC_NUMERIC=de_DE.UTF-8` (tasks/doc/requests/issue-454-os-region-check.md).
+    out.extend(issue454_number_region::ignored());
+    // K0129: waiting for the implementation (tasks/doc/test-design/K0129-rtl-glyph-order.md).
+    out.extend(k0129_glyph_order::ignored());
     out.extend(issue392_typing::ignored());
     out.extend(delete_all_format::ignored());
     out.extend(mobile_touch_batch::ignored());
     out.extend(mobile_touch_batch3::ignored());
     out.extend(pptx_page_flicker::ignored());
+    // K0254: 実装待ち（tasks/doc/test-design/K0254.md）。
+    // K0254 scenarios moved to all().
     #[cfg(feature = "momentum-tuning")]
     out.extend(momentum_params_reach::ignored());
     out.extend(k0129_overflow::ignored());
+    out.extend(issue456_table_cells::ignored());
+    out.extend(issue431_zoom_base::ignored());
+    #[cfg(windows)]
+    out.extend(issue443_shell_new::ignored());
     out.extend(limits_nested_tables::ignored());
     out.extend(ui_followup::ignored());
     out.extend(issue234_backspace_pages::ignored());
@@ -765,6 +995,7 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     out.extend(k0073_long_press::ignored());
     out.extend(k0116_text_handles::ignored());
     out.extend(k0068_fixed_layout_pdf::ignored());
+    out.extend(k0276_export_keeps_pages::ignored());
     out.extend(k0089_formula_bar_bottom::ignored());
     out.extend(k0081_narrow_title_icon::ignored());
     out.extend(k0080_narrow_statusbar::ignored());
@@ -794,10 +1025,13 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     out.extend(k_formula_bar_kbd::ignored());
     out.extend(k0088_title_name_tap::ignored());
     out.extend(k0076_mobile_menu::ignored());
-    out.extend(k0078_menu_scroll_finger::ignored());
     out.extend(k0084_splitter_touch::ignored());
     out.extend(k0131_swipe_bars::ignored());
     out.extend(k0113_platform_table::ignored());
+    // K0249: 実装待ち (design tasks/doc/test-design/K0249.md).
+    // K0249 scenarios moved to all().
+    out.extend(k0252_picture_copy_paste::ignored());
+    out.extend(k0252_picture_copy_paste_touch::ignored());
     out.extend(crate::pptx_scenarios::ignored());
     for (_, driver) in crate::shell::format::drivers() {
         out.extend(driver.ignored_scenarios());

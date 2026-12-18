@@ -48,7 +48,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("range", string("A1 range.")),
                         ("edges", json!({ "type": "array", "minItems": 1, "items": { "enum": EDGES } })),
                         ("style", string("The line style (default thin); none removes the line.")),
-                        ("color", json!({ "description": "\"#RRGGBB\" (default black). A theme colour is written as the colour it has now.", "type": ["string", "object"] })),
+                        ("color", json!({ "description": "\"#RRGGBB\" (default black), or { \"theme\", \"brightness\" }.", "oneOf": [{ "type": "string" }, { "type": "object", "properties": { "theme": { "type": "string" }, "brightness": { "type": "number", "minimum": -1, "maximum": 1 } }, "required": ["theme"] }] })),
                     ],
                     &["document_id", "sheet", "range"],
                 )
@@ -82,7 +82,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                         ("gridlines", boolean("Show the grid lines.")),
                         ("headings", boolean("Show the row numbers and column letters.")),
                         ("zoom", json!({ "type": ["integer", "null"], "minimum": 10, "maximum": 400 })),
-                        ("tab_color", json!({ "description": "\"#RRGGBB\" or null.", "type": ["string", "object", "null"] })),
+                        ("tab_color", json!({ "description": "\"#RRGGBB\", { \"theme\", \"brightness\" }, or null.", "oneOf": [{ "type": "string" }, { "type": "object", "properties": { "theme": { "type": "string" }, "brightness": { "type": "number", "minimum": -1, "maximum": 1 } }, "required": ["theme"] }, { "type": "null" }] })),
                         ("show_formulas", boolean("Show formulas in place of their values.")),
                         ("show_zeros", boolean("Show zero values.")),
                         ("right_to_left", boolean("The sheet runs from right to left (sheetView rightToLeft): column A at the right edge.")),
@@ -103,7 +103,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
                     &[
                         document_id(),
                         sheet_arg(),
-                        ("paper", json!({ "description": "A paper's name, or { width, height } in points.", "type": ["string", "object"] })),
+                        ("paper", json!({ "description": "A paper's name, or { width, height } in points.", "oneOf": [{ "type": "string" }, { "type": "object", "properties": { "width": size(), "height": size() }, "required": ["width", "height"] }] })),
                         ("orientation", json!({ "enum": ["portrait", "landscape"] })),
                         ("margins", json!({ "type": "object", "properties": { "left": size(), "right": size(), "top": size(), "bottom": size(), "header": size(), "footer": size() }, "additionalProperties": false })),
                         ("scale", json!({ "type": "integer", "minimum": 10, "maximum": 400 })),

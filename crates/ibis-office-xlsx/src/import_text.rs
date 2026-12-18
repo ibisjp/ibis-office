@@ -243,7 +243,7 @@ impl BaseEditor {
         {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
-                directories: false, extensions: Vec::new(),
+                directories: false, filters: crate::shell::open_filters::subset_filters("file.open-filter.subset.delimited-text", ibis_formats::document_types::PickerSubset::DelimitedText),
                 multiple: false,
                 prompt: Some(crate::shell::i18n::text("_xlsx.load").to_string().into()),
             });
@@ -433,7 +433,7 @@ impl BaseEditor {
         let dropdown=|id:&'static str,label:SharedString,entries|crate::shell::chrome::Dropdown::from_entries(id,label,entries,true,0,&cx.weak_entity()).wide();
         let encoding_label=crate::shell::i18n::format("import-text.encoding", &[("encoding", &"")]).trim_end_matches(['：',':',' ']).to_string();
         let mut body=crate::shell::chrome::panel_form().p_0()
-            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("_shell.file"),crate::shell::chrome::text_field(&p.file_path).full_width().path_picker("import-text-pick",crate::shell::chrome::PathMode::File,&["csv","tsv","txt"],cx,|e,path,w,cx|e.load_import_text_path(path,w,cx))))
+            .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("_shell.file"),crate::shell::chrome::text_field(&p.file_path).full_width().path_picker("import-text-pick",crate::shell::chrome::PathMode::File,crate::shell::open_filters::subset_filters("file.open-filter.subset.delimited-text",ibis_formats::document_types::PickerSubset::DelimitedText),cx,|e,path,w,cx|e.load_import_text_path(path,w,cx))))
             .child(crate::shell::chrome::dropdown_row(encoding_label,mark("import-text-encoding",dropdown("import-text-encoding",crate::shell::i18n::text(encoding),encoding_choices).into_any_element())))
             .child(crate::shell::chrome::dropdown_row(crate::shell::i18n::text("query.field.separator"),mark("import-text-delimiter",dropdown("import-text-delimiter",crate::shell::i18n::text(delimiter),delimiter_choices).into_any_element())))
             .when(!p.query, |body| body.child(crate::shell::chrome::dropdown_row(crate::shell::i18n::text("fix.series.type"),mark("import-text-fixed",dropdown("import-text-fixed",crate::shell::i18n::text(if p.fixed{"fix.text-columns.fixed-width"}else{"fix.text-columns.delimiters"}),mode_choices).into_any_element()))))

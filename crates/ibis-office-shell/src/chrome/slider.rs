@@ -29,7 +29,7 @@ const GAP: Pixels = px(8.);
 
 /// A slider on `state`, drawn bare (the track only). `.value(cx)` adds the value at the left.
 pub fn slider(id: impl Into<SharedString>, state: &Entity<SliderState>) -> ValueSlider {
-    ValueSlider { id: id.into(), state: state.clone(), unit: None, unit_width: px(18.), editor: None, disabled: false, track_min: TRACK_MIN_WIDTH, mixed: false }
+    ValueSlider { id: id.into(), state: state.clone(), unit: None, unit_width: px(18.), editor: None, disabled: false, track_min: TRACK_MIN_WIDTH, mixed: false, aria_label: None }
 }
 
 /// The height of the place of a slider that takes the press with a mouse (the track of the slider part).
@@ -48,6 +48,8 @@ pub struct ValueSlider {
     track_min: Pixels,
     /// The objects the slider edits have different values (`Shown::Mixed`), see [`ValueSlider::mixed`].
     mixed: bool,
+    /// Accessible name forwarded to the underlying `Slider` for UI Automation / screen readers (`#417` T23).
+    aria_label: Option<SharedString>,
 }
 /// Whether the user has moved a mixed slider (a drag, a typed or stepped number): from then on it is drawn as an ordinary one.
 /// Kept per slider state, so the screen only says `mixed(shown.is_mixed())` at every render.
@@ -93,6 +95,18 @@ impl ValueSlider {
         self.disabled = disabled;
         self
     }
+    /// Set the accessible name announced by screen readers and UI Automation (`#417` T23).
+    pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
+        let label = label.into();
+        if !label.is_empty() {
+            self.aria_label = Some(label);
+        }
+        self
+    }
+    /// Whether an explicit accessible name has already been set.
+    pub(crate) fn has_aria_label(&self) -> bool {
+        self.aria_label.is_some()
+    }
     /// The narrowest this slider is drawn: what a row needs to keep it on one line with its label.
     pub(crate) fn min_width(&self) -> Pixels {
         if self.editor.is_some() { VALUE_WIDTH + GAP + self.track_min } else { self.track_min }
@@ -109,7 +123,7 @@ pub(crate) fn decimals_of(step: f32) -> usize {
 
 /// The value as the slider shows it, with its unit.
 pub(crate) fn value_text(value: f32, step: f32, unit: Option<&str>) -> String {
-    format!("{value:.*}{}", decimals_of(step), unit.unwrap_or(""))
+    format!("{}{}", number_text(format!("{value:.*}", decimals_of(step))), unit.unwrap_or(""))
 }
 
 /// Set `value` (clamped to the range, rounded to the step) and tell the subscribers, as a drag does.
@@ -266,7 +280,11 @@ impl RenderOnce for ValueSlider {
             !touch.read(cx).touched
         };
         // With fingers the place that takes a touch is a finger's size high (the groove and the thumb are drawn as they were): K0113 D06.
-        let track = Slider::new(&self.state).disabled(self.disabled).bg(primary).min_h(px(ibis_office_base::touch_mode::control_size(TRACK_HIT_HEIGHT)));
+        let track = Slider::new(&self.state)
+            .disabled(self.disabled)
+            .when_some(self.aria_label, |s, label| s.accessibility_label(label))
+            .bg(primary)
+            .min_h(px(ibis_office_base::touch_mode::control_size(TRACK_HIT_HEIGHT)));
         // Mixed and not moved: the real slider stays on top (invisible, it still takes the drag and the click) and the screen
         // shows a groove split at 50 % (the left half a little darker grey, the right half as the ordinary right groove) with
         // a ring for the thumb (no fill). The first move sets a value and draws the ordinary slider.
@@ -321,14 +339,26 @@ impl RenderOnce for ValueSlider {
         let view = window.use_keyed_state(key, cx, move |window, cx| {
             let input = cx.new(|cx| InputState::new(window, cx));
             let subscriptions = vec![
-                cx.subscribe_in(&input, window, |this: &mut ValueView, _, event: &InputEvent, window, cx| {
-                    if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) { this.commit(window, cx); }
+                cx.subscribe_in(&input, window, |this: &mut ValueView, input, event: &InputEvent, window, cx| {
+                    let blur = matches!(event, InputEvent::Blur) && !crate::text_field_registry::was_just_blurred(input.entity_id(), cx);
+                    if matches!(event, InputEvent::PressEnter { .. }) || blur { this.commit(window, cx); }
                 }),
                 // The number follows the track while it is dragged.
                 cx.observe(&state, |_, _, cx| cx.notify()),
             ];
             ValueView { id, state, unit: None, unit_width: px(18.), disabled: false, editing: false, blank: false, given: String::new(), input, _subscriptions: subscriptions }
         });
+        {
+            let input_id = view.read(cx).input.entity_id();
+            let view_weak = view.downgrade();
+            crate::text_field_registry::register_commit(
+                input_id,
+                Rc::new(move |w, cx| {
+                    let _ = view_weak.update(cx, |v, cx| v.commit(w, cx));
+                }),
+                cx,
+            );
+        }
         view.update(cx, |v, _| {
             v.unit = self.unit;
             v.unit_width = self.unit_width;

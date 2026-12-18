@@ -105,16 +105,16 @@ fn mac_formats_keep_the_old_rows_and_add_vsdx() {
     assert_eq!(find("ofd"), &["ofd"]);
     assert!(find("xps").contains(&"jp.ne.ibis.ibisOffice.xps"));
     assert!(find("xdw").contains(&"jp.ne.ibis.ibisOffice.xdw"));
-    for p in ["docx", "xlsx", "csv", "pptx", "ofd", "xps", "xdw", "pdf", "markdown", "hangul", "ichitaro", "epub", "oasys"] {
+    for p in ["docx", "xlsx", "csv", "pptx", "ofd", "xps", "xdw", "pdf", "markdown", "hangul", "ichitaro", "epub", "wordperfect", "oasys"] {
         assert!(mac_formats().iter().any(|(_, i, _)| *i == p), "{p}");
     }
 }
 
-/// T7 (R1): the category is offered on Windows, Mac and Android, not on Linux, iOS and the web.
+/// T7 (R1) + K0114 / K0238 (RN11): the category is offered on Windows, Mac, Android, and Linux, not on iOS and the web.
 #[test]
 fn k0111_category_is_offered_on_windows_mac_and_android_only() {
     use Platform::*;
-    for (p, offered) in [(Windows, true), (Mac, true), (Android, true), (Linux, false), (Ios, false), (Web, false)] {
+    for (p, offered) in [(Windows, true), (Mac, true), (Android, true), (Linux, true), (Ios, false), (Web, false)] {
         assert_eq!(available_on(p), offered, "{p:?}");
     }
 }

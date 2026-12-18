@@ -445,7 +445,7 @@ impl BaseEditor {
         self.end_text_edit(window, cx);
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_shell.insert").to_string().into()) });
+            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_shell.insert").to_string().into()) });
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -482,7 +482,7 @@ impl BaseEditor {
         let _ = audio;
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_shell.insert").to_string().into()) });
+            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_shell.insert").to_string().into()) });
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -857,7 +857,7 @@ impl BaseEditor {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
                 directories: false,
-                extensions: vec!["glb".into(), "gltf".into(), "obj".into(), "3mf".into()],
+                filters: crate::shell::open_filters::extensions_filters("file.open-filter.subset.3d-model", &["glb", "gltf", "obj", "3mf"]),
                 multiple: false,
                 prompt: Some(crate::shell::i18n::text("_shell.insert").to_string().into()),
             });
@@ -900,7 +900,7 @@ impl BaseEditor {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
                 directories: false,
-                extensions: Vec::new(),
+                filters: Vec::new(),
                 multiple: false,
                 prompt: Some(crate::shell::i18n::text("_shell.insert").to_string().into()),
             });

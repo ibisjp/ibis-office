@@ -19,7 +19,7 @@ fn workbook(name: &str) -> std::path::PathBuf {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(name);
-    std::fs::write(&path, "名前,金額\n佐藤,100\n鈴木,200\n").unwrap(); // i18n-ok (test data)
+    crate::shell::scenario::write_input(&path, "名前,金額\n佐藤,100\n鈴木,200\n").unwrap(); // i18n-ok (test data)
     path
 }
 

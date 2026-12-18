@@ -6,6 +6,7 @@
 //! - DOCX-SEC-015: 両面・部単位印刷 (片面/両面長辺/両面短辺/手動、部単位 1,2,3 vs ページごと 1,1,2,2、部数)
 //! - DOCX-SEC-016: 1枚に複数ページ (1, 2, 4, 6, 8, 16 ページ/枚、ページの境界線、用紙サイズ拡大縮小)
 
+use std::rc::Rc;
 use std::sync::Arc;
 
 use crate::shell::chrome::checkbox_button;
@@ -643,28 +644,36 @@ impl BaseEditor {
             );
         }
 
-        // 絞り込み (奇数・偶数ページ DOCX-SEC-013)
+        use crate::shell::chrome::segment_control::{Mode, SegmentItem};
+        use crate::shell::chrome::{Dropdown, DropdownItem, SegmentControlRow, fit_dropdown_row};
+        let segments = |items: Vec<SegmentItem>| SegmentControlRow::new(Mode::Intrinsic).children(items);
+
+        // 絞り込み (奇数・偶数ページ DOCX-SEC-013, K0246)
+        let subset_seg = |id: &'static str, key: &'static str, choice: DocxPageSubset| {
+            SegmentItem::label(id, text(key), settings.subset == choice).on_click(cx.listener(move |this, _, _, cx| {
+                this.edit_docx_print_settings(|s| s.subset = choice, cx);
+            }))
+        };
         body = body.child(
             v_flex()
                 .gap_1()
                 .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.print-panel.section.subset").to_string()))
-                .child(
-                    h_flex()
-                        .gap_1()
-                        .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("docx-print-subset-all", settings.subset == DocxPageSubset::All, false, text("docx.print-panel.subset.all"), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.subset = DocxPageSubset::All, cx);
-                                }))).into_any_element(), (crate::shell::chrome::radio_button("docx-print-subset-odd", settings.subset == DocxPageSubset::OddOnly, false, text("docx.print-panel.subset.odd"), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.subset = DocxPageSubset::OddOnly, cx);
-                                }))).into_any_element(), (crate::shell::chrome::radio_button("docx-print-subset-even", settings.subset == DocxPageSubset::EvenOnly, false, text("docx.print-panel.subset.even"), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.subset = DocxPageSubset::EvenOnly, cx);
-                                }))).into_any_element()])),
-                ),
+                .child(segments(vec![
+                    subset_seg("docx-print-subset-all", "docx.print-panel.subset.all", DocxPageSubset::All),
+                    subset_seg("docx-print-subset-odd", "docx.print-panel.subset.odd", DocxPageSubset::OddOnly),
+                    subset_seg("docx-print-subset-even", "docx.print-panel.subset.even", DocxPageSubset::EvenOnly),
+                ])),
         );
 
         // The file's CMYK setting (shared with the other screens' print panels).
         body = body.child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("shell.print.cmyk-heading"))).child(self.print_cmyk_section("docx-print", cx));
 
-        // --- セクション 2: 部数・両面印刷 (DOCX-SEC-015) ---
+        // --- セクション 2: 部数・両面印刷 (DOCX-SEC-015, K0246) ---
+        let duplex_seg = |id: &'static str, key: &'static str, choice: DocxDuplex| {
+            SegmentItem::label(id, text(key), settings.duplex == choice).on_click(cx.listener(move |this, _, _, cx| {
+                this.edit_docx_print_settings(|s| s.duplex = choice, cx);
+            }))
+        };
         body = body.child(
             v_flex()
                 .gap_1()
@@ -681,65 +690,49 @@ impl BaseEditor {
                             this.edit_docx_print_settings(|s| s.collate = !on, cx);
                         }
                     }))]))
-                .child(
-                    h_flex()
-                        .gap_1()
-                        .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("docx-print-duplex-one", settings.duplex == DocxDuplex::OneSided, false, text("docx.print-panel.duplex.one-sided"), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.duplex = DocxDuplex::OneSided, cx);
-                                }))).into_any_element(), (crate::shell::chrome::radio_button("docx-print-duplex-long", settings.duplex == DocxDuplex::BothSidesLongEdge, false, text("docx.print-panel.duplex.both-long"), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.duplex = DocxDuplex::BothSidesLongEdge, cx);
-                                }))).into_any_element()])),
-                )
-                .child(
-                    h_flex()
-                        .gap_1()
-                        .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("docx-print-duplex-short", settings.duplex == DocxDuplex::BothSidesShortEdge, false, text("docx.print-panel.duplex.both-short"), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.duplex = DocxDuplex::BothSidesShortEdge, cx);
-                                }))).into_any_element(), (crate::shell::chrome::radio_button("docx-print-duplex-manual", settings.duplex == DocxDuplex::Manual, false, text("docx.print-panel.duplex.manual"), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.duplex = DocxDuplex::Manual, cx);
-                                }))).into_any_element()])),
-                ),
+                .child(segments(vec![
+                    duplex_seg("docx-print-duplex-one", "docx.print-panel.duplex.one-sided", DocxDuplex::OneSided),
+                    duplex_seg("docx-print-duplex-long", "docx.print-panel.duplex.both-long", DocxDuplex::BothSidesLongEdge),
+                    duplex_seg("docx-print-duplex-short", "docx.print-panel.duplex.both-short", DocxDuplex::BothSidesShortEdge),
+                    duplex_seg("docx-print-duplex-manual", "docx.print-panel.duplex.manual", DocxDuplex::Manual),
+                ])),
         );
 
-        // --- セクション 3: 1枚に複数ページ (DOCX-SEC-016) ---
-        let nup_label = |n: Option<u8>| {
-            match n {
-                None | Some(1) => text("docx.print-panel.nup.1"),
-                Some(2) => text("docx.print-panel.nup.2"),
-                Some(4) => text("docx.print-panel.nup.4"),
-                Some(6) => text("docx.print-panel.nup.6"),
-                Some(8) => text("docx.print-panel.nup.8"),
-                Some(16) => text("docx.print-panel.nup.16"),
-                _ => text("docx.print-panel.nup.1"),
-            }
+        // --- セクション 3: 1枚に複数ページ (DOCX-SEC-016, K0246) ---
+        const NUP_CHOICES: [(Option<u8>, &str); 6] = [
+            (None, "docx.print-panel.nup.1"),
+            (Some(2), "docx.print-panel.nup.2"),
+            (Some(4), "docx.print-panel.nup.4"),
+            (Some(6), "docx.print-panel.nup.6"),
+            (Some(8), "docx.print-panel.nup.8"),
+            (Some(16), "docx.print-panel.nup.16"),
+        ];
+        let current_nup = match settings.pages_per_sheet {
+            Some(1) => None,
+            other => other,
         };
+        let current_nup_label = NUP_CHOICES
+            .iter()
+            .find(|&&(val, _)| val == current_nup)
+            .map(|&(_, key)| text(key))
+            .unwrap_or_else(|| text("docx.print-panel.nup.1"));
+        let editor = cx.weak_entity();
+        let nup_items: Vec<DropdownItem> = NUP_CHOICES
+            .iter()
+            .map(|&(val, key)| {
+                DropdownItem::new(text(key))
+                    .checked(current_nup == val)
+                    .on_select(Rc::new(move |this, _, cx| {
+                        this.edit_docx_print_settings(|s| s.pages_per_sheet = val, cx);
+                    }))
+            })
+            .collect();
 
         body = body.child(
             v_flex()
                 .gap_1()
                 .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text("docx.print-panel.section.nup").to_string()))
-                .child(
-                    h_flex()
-                        .gap_1()
-                        .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("docx-print-nup-1", settings.pages_per_sheet.is_none(), false, nup_label(None), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.pages_per_sheet = None, cx);
-                                }))).into_any_element(), (crate::shell::chrome::radio_button("docx-print-nup-2", settings.pages_per_sheet == Some(2), false, nup_label(Some(2)), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.pages_per_sheet = Some(2), cx);
-                                }))).into_any_element(), (crate::shell::chrome::radio_button("docx-print-nup-4", settings.pages_per_sheet == Some(4), false, nup_label(Some(4)), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.pages_per_sheet = Some(4), cx);
-                                }))).into_any_element()])),
-                )
-                .child(
-                    h_flex()
-                        .gap_1()
-                        .child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button("docx-print-nup-6", settings.pages_per_sheet == Some(6), false, nup_label(Some(6)), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.pages_per_sheet = Some(6), cx);
-                                }))).into_any_element(), (crate::shell::chrome::radio_button("docx-print-nup-8", settings.pages_per_sheet == Some(8), false, nup_label(Some(8)), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.pages_per_sheet = Some(8), cx);
-                                }))).into_any_element(), (crate::shell::chrome::radio_button("docx-print-nup-16", settings.pages_per_sheet == Some(16), false, nup_label(Some(16)), cx.listener(|this, _, _, cx| {
-                                    this.edit_docx_print_settings(|s| s.pages_per_sheet = Some(16), cx);
-                                }))).into_any_element()])),
-                )
+                .child(fit_dropdown_row("", Dropdown::new("docx-print-nup", current_nup_label, nup_items, &editor).fit_items()))
                 .child(crate::shell::chrome::checkbox_row("", [checkbox_button("docx-print-page-border", text("docx.print-panel.page-border"), settings.page_border, false,
                     cx.listener({
                         let on = settings.page_border;

@@ -22,12 +22,18 @@ actions!(
         Open,
         /// Make a new, empty Word document (ファイル > 新規作成 > ドキュメント).
         NewDocument,
-        /// The start window's ファイル > 新しい文書 (⌘D, only in the start window): a new, empty document.
+        /// The start window's ファイル > 新しい文書 (NSMenu / menu item): a new, empty document.
         StartNewDocument,
-        /// The start window's ファイル > 新しいスプレッドシート (⌘E, only in the start window).
+        /// The start window's ファイル > 新しいスプレッドシート (NSMenu / menu item).
         StartNewWorkbook,
-        /// The start window's ファイル > 新しいプレゼンテーション (⌘P, only in the start window).
+        /// The start window's ファイル > 新しいプレゼンテーション (NSMenu / menu item).
         StartNewPresentation,
+        /// Start-window-only keyboard shortcuts (⌘D / ⌘E / ⌘P in `START_CONTEXT`), separate from
+        /// `StartNew*` so macOS `NSMenu` does not assign `⌘P` as a keyEquivalent to `StartNewPresentation`
+        /// ahead of `Print` (K0247 R11).
+        StartKeyNewDocument,
+        StartKeyNewWorkbook,
+        StartKeyNewPresentation,
         /// Android's Back (K0133 item 12; the key `androidback` that `gpui-android` sends for it): one press closes the topmost thing or leaves (`BaseEditor::handle_back`).
         AndroidBack,
         /// The start window's ファイル > 新しい図面 (K0133 item 4: no key; the macOS app menu has it too): a new, empty drawing.

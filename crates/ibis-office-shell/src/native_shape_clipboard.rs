@@ -493,6 +493,17 @@ pub(crate) fn write(bytes: &[u8], text: Option<&str>) -> bool {
     platform::write(bytes, text)
 }
 
+/// Clear any simulated Office shape payload when plain text / cells overwrite the clipboard in scenarios
+/// (matching the real OS pasteboard, where writing text clears previous native formats).
+pub fn clear_simulated() {
+    #[cfg(feature = "scenarios")]
+    SIMULATED.with(|s| {
+        if s.borrow().is_some() {
+            *s.borrow_mut() = Some(None);
+        }
+    });
+}
+
 // The HTML a scenario's fake clipboard holds (`Some(None)`: a clipboard with no HTML), and what a copy wrote.
 #[cfg(feature = "scenarios")]
 thread_local! {static SIMULATED_HTML:std::cell::RefCell<Option<Option<String>>>=const{std::cell::RefCell::new(None)};}
@@ -743,19 +754,24 @@ pub fn svg_as_png(svg: &str, width: f32, height: f32, scale: f32) -> Option<Imag
 
 /// The picture of `shapes` for the clipboard. It is drawn in a headless app of its own, whose start (`app_init`) follows that
 /// app's window appearance (light) and so would turn the process-wide appearance of the chrome light under a window that is
-/// dark (#200): the appearance is kept as it was.
+/// dark (#200): the appearance is kept as it was. It draws with the text system of `cx` (the window's app): the same fonts, those a
+/// document embeds or the user has downloaded included, under the same numbers. With a text system for each copy the next one took the lines
+/// shaped for the last from the cache (a panic, or the letters of another font), and every copy loaded the fonts anew.
 #[cfg(headless_export)]
 pub fn image_fallback(
     presentation: &ibis_doc_model::Presentation,
     shapes: &[ibis_doc_model::Shape],
+    cx: &App,
 ) -> Option<Image> {
-    crate::palette::keep_appearance(|| draw_image_fallback(presentation, shapes))
+    let text_system = cx.text_system().platform_text_system().clone();
+    crate::palette::keep_appearance(|| draw_image_fallback(presentation, shapes, text_system))
 }
 
 #[cfg(headless_export)]
 fn draw_image_fallback(
     presentation: &ibis_doc_model::Presentation,
     shapes: &[ibis_doc_model::Shape],
+    text_system: std::sync::Arc<dyn PlatformTextSystem>,
 ) -> Option<Image> {
     use crate::render::shape_view::{Resources, shape_element};
     use std::{rc::Rc, sync::Arc};
@@ -782,9 +798,8 @@ fn draw_image_fallback(
     }
     // 96 dpi in the model, 2x for an image fallback on high-density displays.
     let scale = (2.0f32 / 9525.).min(8192. / w.max(h) as f32);
-    let platform = gpui_kit::platform::current_platform(false);
     let mut app = HeadlessAppContext::with_platform(
-        platform.text_system(),
+        text_system,
         Arc::new(crate::icons::Assets::new("")),
         crate::headless::headless_renderer,
     );
@@ -817,7 +832,7 @@ fn draw_image_fallback(
 // Opt-in OS integration check; the caller saves/restores the user's pasteboard.
 #[cfg(all(target_os = "macos", feature = "scenarios"))]
 pub fn verify_system_formats(image: &Image, native: &[u8]) {
-    let system = gpui_kit::platform::current_platform(false);
+    let system = gpui_kit::platform::current_platform(false); // text-system-ok: only its pasteboard is used (a test on macOS)
     system.write_to_clipboard(ClipboardItem::new_image(image));
     assert!(platform::write(native, Some("Office vector text")));
     for kind in [

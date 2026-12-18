@@ -15,6 +15,7 @@ pub(super) fn add_list(numbering: &mut Numbering, levels: Vec<ListLevel>) -> u32
         AbstractList {
             levels,
             num_style_link: None,
+            style_link: None,
         },
     );
     numbering.nums.insert(

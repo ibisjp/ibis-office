@@ -101,8 +101,8 @@ fn setup(which: Splitter, touch_on: bool) -> Scenario {
 /// Where the splitter is drawn: (center x, center y, width, height).
 fn bounds(s: &mut Scenario, which: Splitter) -> (f32, f32, f32, f32) {
     buttons::clear();
-    s.update(|_, _, cx| cx.notify());
-    s.settle();
+    s.update_without_settle(|_, _, cx| cx.notify());
+    s.draw_once();
     let b = buttons::bounds(which.id()).unwrap_or_else(|| panic!("setup: {which:?} is drawn ({}): {:?}", which.id(), buttons::all()));
     (f32::from(b.center().x), f32::from(b.center().y), f32::from(b.size.width), f32::from(b.size.height))
 }
@@ -212,23 +212,34 @@ fn sp2_hit_width() {
 fn s5_catch_follows_the_table() {
     use ibis_office_base::touch_mode::{Platform, PlatformOverride, touch_reach};
     let _probe = buttons::Probe::new();
-    for platform in [Platform::Ios, Platform::Android, Platform::Windows, Platform::Macos, Platform::Linux, Platform::Web] {
-        let _table = PlatformOverride::new(platform);
-        let reach = touch_reach();
-        for which in [Splitter::PaneList, Splitter::Notes] {
-            for (across, caught) in [(-(reach - 2.0), true), (reach - 2.0, true), (-(reach + 10.0), false), (reach + 10.0, false)] {
-                let _fresh = Fresh::new("shell::k0113_s5");
-                let mut s = setup(which, true);
-                let before = place(&mut s, which);
-                let from = at(&mut s, which, across);
-                let d = if matches!(which, Splitter::Notes) { -40.0 } else { 40.0 };
-                finger_drag(&mut s, which, from, d, 500, true);
-                run(&mut s, 300);
+    let _fresh = Fresh::new("shell::k0113_s5");
+    // Open once per splitter (2 opens instead of 48) so uncaught drags on one splitter cannot interfere with the other,
+    // and alternate caught drag directions (+40 / -40) so each splitter returns to its starting place after every caught pair.
+    for which in [Splitter::PaneList, Splitter::Notes] {
+        let mut s = setup(which, true);
+        let base_d = if matches!(which, Splitter::Notes) { -40.0 } else { 40.0 };
+        for platform in [Platform::Ios, Platform::Android, Platform::Windows, Platform::Macos, Platform::Linux, Platform::Web] {
+            let _table = PlatformOverride::new(platform);
+            let reach = touch_reach();
+            for (idx, (across, caught)) in [(-(reach - 2.0), true), (reach - 2.0, true), (-(reach + 10.0), false), (reach + 10.0, false)].into_iter().enumerate() {
+                let b = bounds(&mut s, which);
+                let before = if which.vertical_line() { b.0 } else { b.1 };
+                let from = if which.vertical_line() { (b.0 + across, b.1) } else { (b.0, b.1 + across) };
+                let d = if caught && idx == 1 { -base_d } else { base_d };
+                // 10 frames at 60fps (160 ms, 4 px/step) is a smooth finger drag without rendering 31 redundant slide frames per case.
+                finger_drag(&mut s, which, from, d, 160, true);
+                s.advance_ms(300);
                 let moved = place(&mut s, which) - before;
                 if caught {
                     assert!((moved - d).abs() < 2.0, "{platform:?} {which:?}: a finger {across} pt from the line caught it ({moved} for {d}; reach {reach})");
                 } else {
                     assert!(moved.abs() < 1.0, "{platform:?} {which:?}: a finger {across} pt from the line did not catch it ({moved}; reach {reach})");
+                    // Let any fling momentum started on the slide/list expire so the next touch does not catch a coasting fling.
+                    s.advance_ms(2000);
+                    if s.with(|e, _| e.open_menu.is_some() || !e.selected_ids().is_empty() || e.text_editing().is_some()) {
+                        s.update(|e, _, cx| e.close_menu(cx));
+                        s.key("escape");
+                    }
                 }
             }
         }

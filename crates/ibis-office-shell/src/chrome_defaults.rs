@@ -65,7 +65,7 @@ pub(crate) fn menus(editor: &BaseEditor) -> Menus {
                 item("tools.word-count", "numbers").shortcut("⇧⌘C").into(),
                 SEP,
                 item("tools.accessibility", "accessibility_new").into(),
-                item("tools.settings", "settings").shortcut("⌘,").on(|this, window, cx| this.open_settings(0, window, cx)).into(),
+                item("tools.settings", "settings").shortcut("⌘,").on(|_, _, cx| crate::settings_dialog::open(cx)).into(),
             ],
             MenuId::Window => window_menu(editor),
             // The tabs of the redesigned bar (`menu_layout.rs`) have no section of their own in the commands' source.
@@ -369,6 +369,21 @@ fn window_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     entries.extend([
         item("window.tile-side-by-side", "vertical_split").on(|_, window, cx| BaseEditor::arrange_windows_of(crate::arrange_kind::ArrangeKind::Vertical, window, cx)).into(),
         item("window.tile-stacked", "horizontal_split").on(|_, window, cx| BaseEditor::arrange_windows_of(crate::arrange_kind::ArrangeKind::Horizontal, window, cx)).into(),
+        item("window.merge-all-windows", "call_merge").disabled({
+            let mut windows = Vec::new();
+            for d in &editor.open_documents {
+                if !windows.contains(&d.id) {
+                    windows.push(d.id);
+                }
+            }
+            windows.len() < 2
+        }).on(|this, window, cx| {
+            this.merge_all_windows_into_current(window, cx);
+        }).into(),
+        item("window.move-tab-to-new-window", "open_in_new").disabled(editor.tab_count() < 2).on(|this, window, cx| {
+            let idx = this.active_tab_index();
+            this.detach_tab_to_new_window(idx, window, cx);
+        }).into(),
         item("window.bring-all-front", "flip_to_front").disabled(editor.open_documents.len() < 2).on(|this, window, cx| this.bring_all_windows_front(window, cx)).into(),
         item("window.close-all", "close").shortcut("⌥⌘W").on(|this, window, cx| this.close_all_documents(window, cx)).into(),
     ]);

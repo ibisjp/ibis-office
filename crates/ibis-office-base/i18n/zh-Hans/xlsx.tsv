@@ -1708,6 +1708,7 @@ xlsx.solver.goal-value	目标值
 xlsx.solver.variables	通过更改可变单元格
 xlsx.solver.constraints	遵守约束
 xlsx.solver.cell-reference	单元格引用
+xlsx.solver.relation	关系
 xlsx.solver.constraint-value	约束（数字或单元格）
 xlsx.solver.add	添加
 xlsx.solver.change	更改
@@ -2451,6 +2452,7 @@ _xlsx.col-headers-enabled	已启用列标题
 _xlsx.col-headers-disabled	已禁用列标题
 _xlsx.pivot-style-applied	已应用数据透视表样式“{style}”
 _xlsx.cannot-use-on-multiple-selections	无法对多重选定区域使用该命令
+xlsx.selection.overlapping	无法对重叠的选定区域使用该命令
 xlsx.match-entire-cell	单元格匹配
 xlsx.find-all	查找全部
 _xlsx.find-matches-count#other	找到 {n} 个单元格
@@ -3203,11 +3205,11 @@ xlsx.verifiable-credential.import-unverified	即使未验证也导入
 xlsx.verifiable-credential.imported	已导入到工作表。
 xlsx.verifiable-credential.failure.no-issuer-key	没有签发者公钥，因此未检查签名。
 xlsx.verifiable-credential.failure.issuer-signature	签发者签名不匹配。
-xlsx.verifiable-credential.failure.hash-algorithm	不支持该哈希算法（_sd_alg）。
+xlsx.verifiable-credential.failure.hash-algorithm	不支持该哈希算法。
 xlsx.verifiable-credential.failure.unreferenced-disclosure	包含签名内容中未引用的公开项。
 xlsx.verifiable-credential.failure.repeated-disclosure	同一公开项出现了两次。
-xlsx.verifiable-credential.failure.expired	已过期（exp）。
-xlsx.verifiable-credential.failure.not-yet-valid	尚未生效（nbf）。
+xlsx.verifiable-credential.failure.expired	已过期。
+xlsx.verifiable-credential.failure.not-yet-valid	尚未生效。
 xlsx.verifiable-credential.failure.key-binding-missing	缺少持有者签名（Key Binding JWT）。
 xlsx.verifiable-credential.failure.key-binding-form	持有者签名（Key Binding JWT）格式不正确。
 xlsx.verifiable-credential.failure.key-binding-signature	持有者签名（Key Binding JWT）与 cnf 中的密钥不匹配。
@@ -3215,6 +3217,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	持有者签名不属于此�
 xlsx.verifiable-credential.failure.audience	受众（aud）不一致。
 xlsx.verifiable-credential.failure.nonce	nonce 不一致。
 xlsx.verifiable-credential.failure.digests	mdoc 项目的摘要不匹配。
+xlsx.verifiable-credential.failure.validity-form	无法读取有效期。
+xlsx.verifiable-credential.failure.document-type	文档类型 (docType) 与已签名的类型不一致。
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	属性 (PID Claim)
 xlsx.verifiable-credential.template.header-element	项目 (ISO 18013-5 Element)
@@ -3247,3 +3251,10 @@ xlsx.verifiable-credential.template.sample-authority	东京都公安委员会
 xlsx.margin-value	{side}：{length}
 xlsx.page-setup.margin-negative	请为页边距输入 0 或更大的数字。
 xlsx.cell.calculating	正在计算…
+xlsx.verifiable-credential.delete-key-confirm	要删除此密钥吗？此操作无法撤销。
+xlsx.verifiable-credential.claims-truncated	已显示 {total} 项中的前 {shown} 项（其余请在工作表或请求中切换）。
+xlsx.ods-unkept.sparklines	迷你图
+xlsx.ods-unkept.pivot-tables	数据透视表
+xlsx.xls-unkept.cells-out-of-range	超出 65,536 行或 256 列的单元格
+xlsx.xls-unkept.sparklines	迷你图
+xlsx.xls-unkept.tables	表格

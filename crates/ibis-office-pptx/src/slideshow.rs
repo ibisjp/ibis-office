@@ -148,6 +148,12 @@ pub struct Slideshow {
     /// Counts each slide shown, so that a timer set for one (`advTm`) does
     /// nothing once another is shown.
     shown: usize,
+    /// Measures the elapsed time on the executor clock from entering the slide (`time_slideshow`)
+    /// to its first non-holding painted frame, so `time_slideshow` counts from the first frame
+    /// (`morph_clock` / `anim_clock` origin) instead of cutting off the transition or automatic animation (K0220).
+    pending_first_frame: std::cell::RefCell<Option<(usize, Box<dyn FnOnce(&BackgroundExecutor) -> std::time::Duration>)>>,
+    /// Measured draw delay `(shown, delay)` recorded on the first non-holding painted frame of `shown`.
+    first_frame_delay: std::cell::Cell<Option<(usize, std::time::Duration)>>,
     /// The presenter's view, and when the show started (its clock).
     pub(crate) presenter: bool,
     /// The presenter's view's notes: the text size (pt), the teleprompter (自動スクロール: the speed in pt per second
@@ -215,6 +221,12 @@ impl Slideshow {
     /// Whether any ink stroke has been drawn on any slide during this show.
     pub(crate) fn has_inks(&self) -> bool {
         self.slide_inks.values().any(|v| !v.is_empty())
+    }
+
+    /// Whether the black end-of-slideshow screen is currently displayed.
+    #[cfg(feature = "scenarios")]
+    pub(crate) fn is_at_end(&self) -> bool {
+        self.at_end
     }
 }
 
@@ -471,7 +483,7 @@ impl BaseEditor {
     }
 
     fn start_show_mode(&mut self, fullscreen_main: bool, custom_show: Option<u32>, reading_view: bool, window: &mut Window, cx: &mut Context<Self>) {
-        if self.slideshow().is_some() || !self.has_document || self.loading || !self.pages_are_slides() {
+        if self.slideshow().is_some() || !self.has_document || self.loading || !self.pages_are_slides() || self.presentation().slides.is_empty() {
             return;
         }
         self.commit_edit(window, cx);
@@ -517,6 +529,8 @@ impl BaseEditor {
             transition_at: None,
             changes: 0,
             shown: 0,
+            pending_first_frame: std::cell::RefCell::new(None),
+            first_frame_delay: std::cell::Cell::new(None),
             presenter: false,
             notes_size: 20.0,
             teleprompter: None,
@@ -1045,11 +1059,13 @@ impl BaseEditor {
 
     /// The next slide (`forward`) or the previous one of the slide show.
     pub(crate) fn step_slideshow(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let groups = animation_groups(&self.document.presentation().slide(self.current_slide).map(|s| s.animations.clone()).unwrap_or_default());
+        let cur_slide = self.current_slide;
+        let groups = animation_groups(&self.document.presentation().slide(cur_slide).map(|s| s.animations.clone()).unwrap_or_default());
         let show_props = &self.document.presentation().show_properties;
         let is_loop = show_props.loop_continuously || matches!(show_props.show_type, ibis_doc_model::ShowType::Kiosk { .. });
         let show_anim = show_props.show_animation;
-        let Some(show) = Slideshow::of_mut(&mut *self.format) else { return };
+        let tab = self.active_tab_mut();
+        let Some(show) = Slideshow::of_mut(&mut *tab.format) else { return };
         if show.rehearsal.as_ref().is_some_and(|r| r.dialog_open) {
             return;
         }
@@ -1058,22 +1074,22 @@ impl BaseEditor {
             return cx.notify();
         }
 
-        let show_slides = presentation_show_slides(self.document.presentation(), show.custom_show);
+        let show_slides = presentation_show_slides(tab.document.presentation(), show.custom_show);
         let first_in_range = show_slides.first().copied();
-        let cur_pos = show_slides.iter().position(|&id| id == self.current_slide);
+        let cur_pos = show_slides.iter().position(|&id| id == cur_slide);
         let mut next = cur_pos.and_then(|pos| show_slides.get(pos + 1)).copied();
         let mut previous = cur_pos.and_then(|pos| if pos > 0 { show_slides.get(pos - 1).copied() } else { None });
         // A hidden slide: the way on is the slide next to it, hidden or not (PowerPoint, measured: from the hidden 6 the next is the hidden 7,
         // then 8); the way back is the shown slide before it. Past a custom show's list a slide is out of the show: next/previous are by position.
-        if cur_pos.is_none() && let Some(at) = self.document.presentation().slide_index(self.current_slide) {
-            let pres = self.document.presentation();
+        if cur_pos.is_none() && let Some(at) = tab.document.presentation().slide_index(cur_slide) {
+            let pres = tab.document.presentation();
             let index_of = |id: &ibis_doc_model::SlideId| pres.slide_index(*id).unwrap_or(usize::MAX);
             let (_, max_idx) = presentation_slide_bounds(pres);
             next = if show.custom_show.is_none() && at < max_idx { pres.slides.get(at + 1).map(|s| s.id) } else { show_slides.iter().copied().find(|id| index_of(id) > at) };
             previous = show_slides.iter().rev().copied().find(|id| index_of(id) < at);
         }
         // Going back goes through the slides seen (so the hidden ones seen are gone back through); with none seen, it is the shown slide before.
-        let seen_at = if forward { None } else { show.history.iter().rposition(|&id| id != self.current_slide && self.document.presentation().slide(id).is_some()) };
+        let seen_at = if forward { None } else { show.history.iter().rposition(|&id| id != cur_slide && tab.document.presentation().slide(id).is_some()) };
         if let Some(i) = seen_at {
             previous = Some(show.history[i]);
         }
@@ -1096,12 +1112,12 @@ impl BaseEditor {
         if forward && show.rehearsal.is_some() {
             let rehearsal = show.rehearsal.as_mut().unwrap();
             let elapsed_ms = rehearsal.slide_elapsed().as_millis().max(1000) as u32;
-            rehearsal.recorded_timings.insert(self.current_slide, elapsed_ms);
+            rehearsal.recorded_timings.insert(cur_slide, elapsed_ms);
         }
         // If Return to Zoom is armed and the trigger slide just completed, return to the zoom source slide (PPTX-TRANS-016).
         if forward && !show.at_end {
             if let Some(ret) = show.zoom_return.as_ref() {
-                if self.current_slide == ret.trigger_slide_id {
+                if cur_slide == ret.trigger_slide_id {
                     let return_to = ret.return_slide_id;
                     let ret = ret.clone();
                     show.zoom_return = None;
@@ -1110,11 +1126,11 @@ impl BaseEditor {
                         rehearsal.slide_accumulated = std::time::Duration::ZERO;
                         rehearsal.slide_paused = None;
                     }
-                    show.came_from = Some(self.current_slide);
- show.history.push(self.current_slide);
+                    show.came_from = Some(cur_slide);
+                    show.history.push(cur_slide);
                     show.changes += 1;
                     // The slide shrinks back into the card it grew from.
-                    show.zoom_anim = ret.card.filter(|(_, d)| *d > 0).map(|(frame, duration_ms)| ZoomAnim { grows: false, other: self.current_slide, frame, duration_ms, changes: show.changes });
+                    show.zoom_anim = ret.card.filter(|(_, d)| *d > 0).map(|(frame, duration_ms)| ZoomAnim { grows: false, other: cur_slide, frame, duration_ms, changes: show.changes });
                     self.current_slide = return_to;
                     self.enter_slide_animations(true, cx);
                     self.time_slideshow(window, cx);
@@ -1133,7 +1149,7 @@ impl BaseEditor {
                 }
                 if is_loop {
                     show.at_end = false;
-                    self.current_slide = first_in_range.unwrap_or(self.current_slide);
+                    self.current_slide = first_in_range.unwrap_or(cur_slide);
                     self.enter_slide_animations(true, cx);
                 } else {
                     return self.request_end_slideshow(window, cx);
@@ -1147,8 +1163,8 @@ impl BaseEditor {
                         rehearsal.slide_accumulated = std::time::Duration::ZERO;
                         rehearsal.slide_paused = None;
                     }
-                    show.came_from = Some(self.current_slide);
- show.history.push(self.current_slide);
+                    show.came_from = Some(cur_slide);
+                    show.history.push(cur_slide);
                     show.changes += 1;
                     self.current_slide = id;
                     self.enter_slide_animations(true, cx);
@@ -1162,10 +1178,10 @@ impl BaseEditor {
                         return cx.notify();
                     }
                     if is_loop {
-                        show.came_from = Some(self.current_slide);
- show.history.push(self.current_slide);
+                        show.came_from = Some(cur_slide);
+                        show.history.push(cur_slide);
                         show.changes += 1;
-                        self.current_slide = first_in_range.unwrap_or(self.current_slide);
+                        self.current_slide = first_in_range.unwrap_or(cur_slide);
                         self.enter_slide_animations(true, cx);
                     } else {
                         show.at_end = true;
@@ -1466,6 +1482,7 @@ impl BaseEditor {
 
     /// Mouse release during the slide show: finishes active drawing stroke.
     pub(crate) fn mouse_up_slideshow(&mut self, pos: Point<Pixels>, audience: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let slide_id = self.current_slide;
         let Some(show) = Slideshow::of_mut(&mut *self.format) else { return };
         if let Some(start) = show.drag_start.take() {
             let dist = f32::from(pos.x - start.x).hypot(f32::from(pos.y - start.y));
@@ -1476,7 +1493,6 @@ impl BaseEditor {
         }
         if let Some(stroke) = show.active_stroke.take() {
             if !stroke.points.is_empty() {
-                let slide_id = self.current_slide;
                 show.slide_inks.entry(slide_id).or_default().push(stroke);
                 cx.notify();
             }
@@ -1513,12 +1529,13 @@ impl BaseEditor {
 
     /// Jump to a chosen slide from the grid overview and close the grid.
     pub(crate) fn select_slide_in_grid(&mut self, id: ibis_doc_model::SlideId, window: &mut Window, cx: &mut Context<Self>) {
+        let cur_slide = self.current_slide;
         let Some(show) = Slideshow::of_mut(&mut *self.format) else { return };
         show.grid_open = false;
         show.at_end = false;
         show.blank = None;
-        show.came_from = Some(self.current_slide);
- show.history.push(self.current_slide);
+        show.came_from = Some(cur_slide);
+        show.history.push(cur_slide);
         show.changes += 1;
         show.zoom = 1.0;
         show.pan = (0.0, 0.0);
@@ -1551,21 +1568,54 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// Move on by itself from the slide shown after its time (`advTm`),
-    /// counted from when its transition has played.
+    /// Move on by itself from the slide shown after its transition and the longer of
+    /// its automatic advance time (`advTm`) and its automatic animations (`played_ms + max(advTm, auto_anim_ms)`),
+    /// counted from its first non-holding painted frame (K0220).
     fn time_slideshow(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.presentation().show_properties.use_timings {
             return;
         }
-        let Some(show) = Slideshow::of_mut(&mut *self.format) else { return };
+        let show_anim = self.presentation().show_properties.show_animation;
+        let tab = self.active_tab_mut();
+        let Some(show) = Slideshow::of_mut(&mut *tab.format) else { return };
         show.shown += 1;
+        *show.pending_first_frame.borrow_mut() = None;
+        show.first_frame_delay.set(None);
         if show.at_end {
             return;
         }
-        let Some(after) = self.document.presentation().slide(self.current_slide).and_then(|s| s.transition.as_ref()).and_then(|t| t.after.map(|a| a + t.played_ms())) else { return };
+        let Some(after) = tab
+            .document
+            .presentation()
+            .slide(tab.current_slide)
+            .and_then(|s| auto_advance_delay_ms(s, show_anim))
+        else {
+            return;
+        };
         let shown = show.shown;
+        let entered = cx.background_executor().now();
+        *show.pending_first_frame.borrow_mut() = Some((
+            shown,
+            Box::new(move |exec: &BackgroundExecutor| exec.now().saturating_duration_since(entered)),
+        ));
         cx.spawn_in(window, async move |this, cx| {
             cx.background_executor().timer(std::time::Duration::from_millis(after as u64)).await;
+            // Align the advance timer with the first non-holding painted frame (when `morph_clock` and
+            // `anim_clock` start), so VSync wait or K0217 slide-hold never shortens the slide's visible time.
+            let extra = this
+                .read_with(cx, |this, _| {
+                    this.slideshow()
+                        .filter(|s| s.shown == shown && s.blank.is_none())
+                        .and_then(|s| s.first_frame_delay.get().filter(|(id, _)| *id == shown).map(|(_, d)| d))
+                })
+                .ok()
+                .flatten()
+                .unwrap_or(std::time::Duration::ZERO);
+            if !extra.is_zero() {
+                // Cap above the 200 ms slide-hold ceiling so a paused/suspended process never stalls.
+                let extra = extra.min(std::time::Duration::from_millis(500));
+                cx.background_executor().timer(extra).await;
+            }
             this.update_in(cx, |this, window, cx| {
                 if this.slideshow().is_some_and(|s| s.shown == shown && s.blank.is_none()) {
                     this.step_slideshow(true, window, cx);
@@ -1750,6 +1800,14 @@ impl BaseEditor {
             return Some(root.child(self.presenter_view(show, window, cx)).into_any_element());
         }
         let holding = self.is_holding_previous_slide();
+        if !holding {
+            if let Some((shown, measure)) = show.pending_first_frame.borrow_mut().take() {
+                if shown == show.shown {
+                    let delay = measure(cx.background_executor());
+                    show.first_frame_delay.set(Some((shown, delay)));
+                }
+            }
+        }
         let slide = self.displayed_slide();
         let size = self.presentation().size_of(slide);
         let view = window.viewport_size();
@@ -1762,6 +1820,7 @@ impl BaseEditor {
         let ox = (w - zw) / 2.0 + pan.0;
         let oy = (h - zh) / 2.0 + pan.1;
         let zoomed_scale = scale * zoom;
+        self.note_slide_scale(zoomed_scale);
         // The time since the animations last played began (the slide before is shown with all of its played), and whether one is
         // still running (another frame is wanted).
         let animating = std::cell::Cell::new(false);
@@ -1771,7 +1830,10 @@ impl BaseEditor {
         let dt = show.last_frame.get().map_or(frame_ms, |(at, _)| (at.elapsed().as_secs_f32() * 1000.0).clamp(4.0, 50.0));
         show.last_frame.set(Some((now, dt)));
         let _picture = ibis_doc_model::animation_preset::PictureInterval::set(f64::from(show.picture_ms.unwrap_or(frame_ms)));
-        let elapsed = {
+        let elapsed = if holding {
+            // While holding the previous slide (K0217), draw it settled without starting the incoming slide's animation clock early.
+            f32::MAX
+        } else {
             let mut clock = show.anim_clock.borrow_mut();
             if clock.as_ref().is_none_or(|(played, _)| *played != show.played) {
                 *clock = Some((show.played, crate::clock::Instant::now()));
@@ -3132,6 +3194,28 @@ impl BaseEditor {
 pub(crate) struct AnimationGroup {
     pub(crate) auto: bool,
     pub(crate) effects: Vec<(usize, u32, u32)>,
+}
+
+/// Total duration (milliseconds) of automatic animations (those before the first click) on `slide`,
+/// or `0` when there are none or animations are disabled.
+pub(crate) fn automatic_animation_ms(animations: &[ibis_doc_model::Animation]) -> u32 {
+    animation_groups(animations)
+        .into_iter()
+        .take_while(|g| g.auto)
+        .flat_map(|g| g.effects.into_iter().map(|(_, _, end)| end))
+        .max()
+        .unwrap_or(0)
+}
+
+/// How long an automatically advancing slide stays before moving on (milliseconds):
+/// `transition.played_ms() + max(advTm, automatic_animation_ms)`.
+/// Matches PowerPoint 365 (K0220 T03): automatic animations (`WithPrevious` / `AfterPrevious`)
+/// finish playing before advancing even when `advTm` is shorter.
+pub(crate) fn auto_advance_delay_ms(slide: &ibis_doc_model::Slide, show_animation: bool) -> Option<u32> {
+    let t = slide.transition.as_ref()?;
+    let adv_tm = t.after?;
+    let auto_anim_ms = if show_animation { automatic_animation_ms(&slide.animations) } else { 0 };
+    Some(t.played_ms().saturating_add(adv_tm.max(auto_anim_ms)))
 }
 
 /// A slide's effects in groups, timed as PowerPoint times them: 直前の動作と

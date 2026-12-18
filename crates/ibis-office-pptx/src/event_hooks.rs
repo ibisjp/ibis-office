@@ -12,13 +12,14 @@ use crate::ext::*;
 impl BaseEditor {
     /// Escape, before the window's dialogs: the slide show in progress takes it.
     pub(crate) fn pptx_cancel_tool_early(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let cur_slide = self.current_slide;
         if let Some(show) = super::slideshow::Slideshow::of_mut(&mut *self.format) {
             if let Some(rehearsal) = show.rehearsal.as_mut() {
                 if rehearsal.dialog_open {
                     { self.discard_rehearsal_timings(window, cx); return true; }
                 } else {
                     let elapsed_ms = (rehearsal.slide_accumulated + rehearsal.slide_started.elapsed()).as_millis().max(1000) as u32;
-                    rehearsal.recorded_timings.insert(self.current_slide, elapsed_ms);
+                    rehearsal.recorded_timings.insert(cur_slide, elapsed_ms);
                     rehearsal.dialog_open = true;
                     let total = rehearsal.total_accumulated + rehearsal.total_started.elapsed();
                     rehearsal.final_total = Some(total);

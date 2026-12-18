@@ -7,6 +7,8 @@ fn main() {
     match std::env::args().nth(1).as_deref() {
         Some("macos") => print!("{}", ibis_formats::document_types::macos_fragment()),
         Some("ios") => print!("{}", ibis_formats::document_types::ios_fragment()),
+        Some("android") => print!("{}", ibis_formats::document_types::android_manifest_mimes()),
+        Some("android-send") => print!("{}", ibis_formats::document_types::android_send_manifest_mimes()),
         Some("linux-desktop-mime") => println!("{}", ibis_formats::document_types::linux_desktop_mime_line()),
         Some("linux-mime-xml") => print!("{}", ibis_formats::document_types::linux_mime_xml()),
         Some("windows-kinds") => {
@@ -15,7 +17,7 @@ fn main() {
             }
         }
         _ => {
-            eprintln!("usage: ibis-document-types macos|ios|linux-desktop-mime|linux-mime-xml|windows-kinds");
+            eprintln!("usage: ibis-document-types macos|ios|android|android-send|linux-desktop-mime|linux-mime-xml|windows-kinds");
             std::process::exit(64);
         }
     }

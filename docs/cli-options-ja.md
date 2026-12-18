@@ -31,6 +31,9 @@ ibisOffice [OPTIONS] [FILE]
 # ヘッドレス・エクスポート（画面を出さずにファイルを出力して終了）
 ibisOffice --export <format> [EXPORT_OPTIONS] <FILE>
 
+# ヘッドレス検査（画面を出さずに検査して終了。全合格は 0、未達ありは 1、入力エラーは 2）
+ibisOffice --check pdf-ua [--out-file <report.json>] <FILE>
+
 # UI スナップショット（画面を出さずにエディタUIのスナップショットを保存）
 ibisOffice --export ui [--out-dir <dir>] [--steps <steps>] [<FILE>]
 
@@ -52,7 +55,7 @@ ibisOffice -- -report.docx
 
 `-` で始まり、オプションにない引数は、ファイル名にならずエラー（終了コード 2）になります。
 
-`ibisOffice --mcp` は、AI エージェントが文書を読み書きするための MCP サーバーを起動します（`--tool-categories` を付けると、203 ツールを一度に保持できないクライアント向けに `tools/list` でカテゴリー検索の 2 ツールだけを返します）。すべての MCP オプションは `ibisOffice --mcp --help` で表示します。詳しくは [MCP サーバー](mcp-ja.md) を参照してください。
+`ibisOffice --mcp` は、AI エージェントが文書を読み書きするための MCP サーバーを起動します（`--tool-categories` を付けると、222 ツールを一度に保持できないクライアント向けに `tools/list` でカテゴリー検索の 2 ツールだけを返します）。すべての MCP オプションは `ibisOffice --mcp --help` で表示します。詳しくは [MCP サーバー](mcp-ja.md) を参照してください。
 
 ### 対応ファイル形式
 - **文書（DOCX 系）**: `.docx`・`.doc`・`.odt`・`.rtf`・`.md`（Markdown）・`.epub`（リフロー型 EPUB 3）・`.hwp`・`.hwpx`・`.jtd`・`.oas` / `.oa2`（富士通 OASYS、読み取り専用）・法令 XML / Lawtext
@@ -72,6 +75,8 @@ ibisOffice -- -report.docx
 | `--slide` | `<number>` | 起動時に指定したスライド番号（1 始まり）を直接表示します（PowerPoint 向け）。 |
 | `--read-only` | （なし） | 閲覧だけのために開きます。編集はできず、サイドパネルは閉じたままです。 |
 | `--background` | （なし） | 窓を他のアプリの後ろに開きます。ibisOffice は前面に出ず、どの窓もキーボードのフォーカスを取りません。起動済みのアプリに後から渡したファイルも同じで、利用者が自分で前に出す（Dock のアイコン、窓の一覧、Cmd+Tab）まで続きます。Mac では `open -g` も付けて起動します（`open -g -n ibisOffice.app --args --background FILE`）。`--export`・`--mcp` では無視されます。 |
+| `--no-font-prompt` | （なし） | 起動時の初回フォント設定ダイアログ（セットアップ）の自動表示を抑止します（`--slide`・`--background` 指定時も自動で抑止されます）。メニューの **ヘルプ → セットアップ** からはいつでも手動で開けます。 |
+| `--check` | `pdf-ua` | 画面を出さずに `<FILE>` の PDF/UA（ISO 14289-1）構造・メタデータ 8 項目（`/Lang`・`/MarkInfo /Marked`・`/StructTreeRoot`・`/ViewerPreferences /DisplayDocTitle`・`/Outlines`・`/Info /Title`・XMP `pdfuaid:part`・XMP `dc:title`）を検査し、JSON を標準出力（または `--out-file`）へ出力します。全項目合格は終了コード `0`、未達ありは `1`、空・破損・暗号化 PDF 等は `2` を返します。 |
 
 **例:**
 ```bash
@@ -90,14 +95,20 @@ ibisOffice --read-only report.docx
 
 | オプション | 引数 | 説明 |
 |---|---|---|
-| `--export` | `<format>` | エクスポート形式を指定します（必須）。<br>・`pdf`: ベクターグラフィックスと埋め込みフォントを含む高品質 PDF<br>・`pdfa-2b`: 長期保存用の PDF/A-2b（ISO 19005-2）として書き出すベクター PDF。すべてのフォントを埋め込み、sRGB の出力インテントを付け、文書のプロパティ（タイトル・作成者・日時）を XMP に入れる。条件を満たせない文書（埋め込みを許さないフォント、どのフォントにも無い文字）は書き出さず、理由を出して失敗する<br>・`pdfa-3b`: 同じく PDF/A-3b（ISO 19005-3）。変換元のファイルを元の名前のまま、ソースとして埋め込む（`/AFRelationship /Source`）<br>・`png`: 各ページ/スライドを PNG 画像として連番出力<br>・`pdf-image`: ページを画像化して埋め込んだ PDF<br>・`html`: 文書を 1 つの HTML ページ（グラフと SmartArt は画像）として `--out-dir` に `<名前>.html` で書き出す。表計算の場合は `--range` の最初の番号でシートを選ぶ<br>・`md`（`markdown` も可）: Markdown を `<名前>.md` で書き出す。DOCX・XLSX・PPTX・PDF・XPS・OFD・Markdown・法令 XML・Lawtext のファイルを受け付ける（[固定レイアウト文書を Markdown に書き出す](#固定レイアウト文書を-markdown-に書き出す)を参照）<br>・`txt`（`text` も可）: PDF・XPS・OFD の文字だけを `<名前>.txt` で書き出す（同じ節を参照）<br>・`lawxml`: 法令 XML を `<名前>.xml` で書き出す。入力は `md` と同じ<br>・`lawtext`: Lawtext を `<名前>.lawtext` で書き出す。入力は `md` と同じ<br>・`sbom-review`: 2 つのリリースの CycloneDX SBOM と OSV-Scanner の結果を比べた Markdown またはブック<br>・`sbom-table`: CycloneDX の SBOM・CBOM、または OSV-Scanner の JSON をブックにする<br>・`row-heights`: `.xlsx`・`.xls` の各シートの各行の高さ（ポイント）。ibisOffice がファイルを開いたときの高さ（[ブックの行の高さ](#ブックの行の高さrow-heights)を参照）<br>・`ui`: エディタの UI 画面のスナップショット |
+| `--export` | `<format>` | エクスポート形式を指定します（必須）。<br>・`pdf`: ベクターグラフィックスと埋め込みフォントを含む高品質 PDF<br>・`pdf-ua-1`: アクセシビリティ対応のタグ付き PDF/UA-1（ISO 14289-1）。論理構造ツリー・アウトライン・`/Lang`・`/DisplayDocTitle`・図の `/Alt`・表見出し `TH` の `/Scope`・リンク `/Contents` を出力。必須のタイトル・言語・代替テキストが欠けている場合は書き出さず理由を示して失敗する<br>・`pdfa-2a`: 長期保存とアクセシビリティを両立する PDF/A-2a（ISO 19005-2 Level A）＋PDF/UA-1 タグ付きアーカイブ PDF<br>・`pdfa-2b`: 長期保存用の PDF/A-2b（ISO 19005-2）として書き出すベクター PDF。すべてのフォントを埋め込み、sRGB の出力インテントを付け、文書のプロパティ（タイトル・作成者・日時）を XMP に入れる。条件を満たせない文書（埋め込みを許さないフォント、どのフォントにも無い文字）は書き出さず、理由を出して失敗する<br>・`pdfa-3b`: 同じく PDF/A-3b（ISO 19005-3）。変換元のファイルを元の名前のまま、ソースとして埋め込む（`/AFRelationship /Source`）<br>・`png`: 各ページ/スライドを PNG 画像として連番出力<br>・`pdf-image`: ページを画像化して埋め込んだ PDF<br>・`html`: 文書を 1 つの HTML ページ（グラフと SmartArt は画像）として `--out-dir` に `<名前>.html` で書き出す。表計算の場合は `--range` の最初の番号でシートを選ぶ<br>・`md`（`markdown` も可）: Markdown を `<名前>.md` で書き出す。DOCX・XLSX・PPTX・PDF・XPS・OFD・Markdown・法令 XML・Lawtext のファイルを受け付ける（[固定レイアウト文書を Markdown に書き出す](#固定レイアウト文書を-markdown-に書き出す)を参照）<br>・`pptx`: プレゼンテーション（`.pptx`・`.odp`・Marp `.md`）を `--out-dir`（または `--out-file`）に `<名前>.pptx` で書き出す<br>・`docx`: プレゼンテーション（`:::handout` ブロックを含む／含まない Marp `.md`・`.pptx`・`.odp`）から配布資料 `.docx` を生成、または文書（通常 `.md`・`.docx`・`.odt`・`.rtf`・`.txt`）を `--out-dir`（または `--out-file`）に `<名前>.docx` で書き出す（`--range`・`--include-notes`・`--include-thumbnails`・`--no-slide-summary` 対応）<br>・`txt`（`text` も可）: PDF・XPS・OFD の文字だけを `<名前>.txt` で書き出す（同じ節を参照）<br>・`lawxml`: 法令 XML を `<名前>.xml` で書き出す。入力は `md` と同じ<br>・`lawtext`: Lawtext を `<名前>.lawtext` で書き出す。入力は `md` と同じ<br>・`sbom-review`: 2 つのリリースの CycloneDX SBOM と OSV-Scanner の結果を比べた Markdown またはブック<br>・`sbom-table`: CycloneDX の SBOM・CBOM、または OSV-Scanner の JSON をブックにする<br>・`tls-cbom`: オフライン TLS 走査結果（`sslyze` JSON・`testssl.sh` JSON・`sslscan` XML）を CycloneDX 1.6 観測 CBOM JSON（`.xlsx` 指定時は `--hosts` CSV 結合集計ブック）へ変換する<br>・`cbom-plan`: 外部 YAML プロファイル（`ibis.cbom.ledger.v1`、`--profile`）で CBOM JSON から PQC 移行計画 `.xlsx` を生成する（`--previous` で前版 `bom-ref` 引き継ぎ対応）<br>・`cbom-check`: 外部 YAML 検査プロファイル（`ibis.cbom.compliance.v1`、`--profile`）で CBOM JSON を検査し、違反があれば非ゼロ終了コードを返す（CI ゲート向け）<br>・`row-heights`: `.xlsx`・`.xls` の各シートの各行の高さ（ポイント）。ibisOffice がファイルを開いたときの高さ（[ブックの行の高さ](#ブックの行の高さrow-heights)を参照）<br>・`ui`: エディタの UI 画面のスナップショット |
 | `--out-dir` | `<dir>` | 出力先ディレクトリを指定します（デフォルト: カレントディレクトリ `.`）。ディレクトリが存在しない場合は自動作成されます。 |
-| `--out-file` | `<file>` | `sbom-review`・`sbom-table`・`row-heights` の出力先。`sbom-review`: `.xlsx` ならブック、それ以外は Markdown。省略時は標準出力。`sbom-table`: 必須で、`.xlsx` の名前にします。`row-heights`: 省略時は標準出力。`sbom-review` と `sbom-table` は既存のファイルを上書きしません。 |
+| `--out-file` | `<file>` | `pptx`・`docx`・`sbom-review`・`sbom-table`・`row-heights` の出力先。`pptx`: 省略時は `--out-dir` の `<名前>.pptx`。`docx`: 省略時は `--out-dir` の `<名前>.docx`。`sbom-review`: `.xlsx` ならブック、それ以外は Markdown。省略時は標準出力。`sbom-table`: 必須で、`.xlsx` の名前にします。`row-heights`: 省略時は標準出力。`sbom-review` と `sbom-table` は既存のファイルを上書きしません。 |
 | `--old-sbom`、`--new-sbom`、`--old-scan`、`--new-scan` | `<file>` | `--export sbom-review` の 4 つの JSON の入力。 |
+| `--profile` | `<file>` | `--export cbom-plan`（`ibis.cbom.ledger.v1`）または `--export cbom-check`（`ibis.cbom.compliance.v1`）用の外部 YAML プロファイル。サンプルは `publish/docs/templates/cbom/` に同梱。 |
+| `--hosts` | `<file>` | `--export tls-cbom` で `.xlsx` 集計ブックを出力するときに結合するホスト属性 CSV（`host,system_name,owner,group`、任意）。 |
+| `--previous` | `<file>` | `--export cbom-plan` で人手記入列を `bom-ref` で引き継ぐための前版計画 `.xlsx`（任意）。 |
 | `--width` | `<px>` | `png` と `pdf-image` の画像の横幅ピクセル数を指定します。アスペクト比は自動維持されます。省略時は解像度（`--dpi`）から決まります。 |
 | `--dpi` | `<N>` | `png` と `pdf-image` の画像の解像度（dpi）。画像の大きさは、ページの大きさ（インチ）×`N` です。省略時は **設定 → 保存 → 書き出す画像の解像度** の値です（既定は `400`）。`--width` があれば `--width` を使います。1 億ピクセルを超える画像は、縦横比を保って縮めます。 |
 | `--range` | `<range>` | 出力するスライドまたはページの範囲を指定します（例: `1`, `1,3-5`, `2-`）。省略時は全ページ/全スライドが出力されます。以前の名前 `--slides` も使えますが、警告が出ます。 |
 | `--include-layout` | （なし） | スライドのレイアウト情報を付加してエクスポートします。以前の名前 `--layout` も使えますが、警告が出ます。 |
+| `--include-notes` | （なし） | `--export docx` 時：発表者ノート（`<!-- ... -->`）を配布資料に含めます（既定は除外）。 |
+| `--include-thumbnails` | （なし） | `--export docx` 時：各スライドのレンダリング済みサムネイル画像を配布資料に埋め込みます。 |
+| `--no-slide-summary` | （なし） | `--export docx` 時：スライド要点（箇条書き・本文・表）を省略し、章見出しと `:::handout` 本文のみを出力します。 |
 
 **例:**
 ```bash
@@ -162,6 +173,9 @@ Microsoft Office の印刷・エクスポート詳細設定に準拠した出力
 | `--print-backgrounds` | 背景の色とイメージ（ページ背景）を出力に含めます（Word の「背景の色とイメージを印刷する」オプション準拠）。 |
 | `--print-hidden-text` | 隠し文字を出力に含めます（Word の「隠し文字を印刷する」オプション準拠）。 |
 | `--no-print-markup` | 変更履歴やコメント（校閲マークアップ）を出力から除外します（Word の「変更履歴とコメントを印刷する」をオフにする設定準拠）。 |
+| `--markup-mode <all\|simple\|none\|original>` | DOCX 書き出し時の校閲マークアップ表示モードを指定します（デフォルト: `all`）。`all`: すべての変更履歴/コメント、`simple`: シンプルな変更履歴/コメント、`none`: 変更履歴/コメントなし、`original`: オリジナル。 |
+| `--markup-reviewer <name>` | DOCX 書き出し時に変更履歴・コメントを表示する校閲者を絞り込みます（複数回指定可）。 |
+| `--markup-no-reviewers` | DOCX 書き出し時にすべての校閲者の変更履歴・コメントを非表示にします（すべての校閲者のチェックを外した状態相当）。 |
 
 **例:**
 ```bash

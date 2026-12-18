@@ -127,6 +127,8 @@ pub fn text_field_row(label: impl Into<SharedString>, field: TextField) -> Contr
 /// the gap and the slider's minimum width ([`ValueSlider::min_width`]) fit the pane, TWO lines when they do not.
 #[track_caller]
 pub fn slider_row(label: impl Into<SharedString>, slider: super::ValueSlider) -> ControlRow {
+    let label = label.into();
+    let slider = if slider.has_aria_label() { slider } else { slider.aria_label(label.clone()) };
     let min = slider.min_width();
     adaptive(label, div().flex_1().min_w(min).child(slider))
 }

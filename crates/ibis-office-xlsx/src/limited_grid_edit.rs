@@ -9,6 +9,7 @@ use gpui_kit::*;
 use ibis_doc_model::grid_size::{MAX_GRID_COLUMNS, MAX_GRID_ROWS};
 use ibis_doc_model::{Command, SheetCommand, sheet_command::Axis};
 
+use super::line_ranges::LineUse;
 use crate::ext::*;
 use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::{format, text};
@@ -172,23 +173,21 @@ impl BaseEditor {
 /// lines it removes from the grid (never to less than 1 line), and the data the sheet still has keeps the grid large enough (`size`).
 #[ibis_office_macros::editor_ext(GridLines)]
 impl BaseEditor {
-    pub(crate) fn grid_follow_lines(&mut self, axis: Axis, at: u32, count: u32, insert: bool, commands: &mut Vec<Command>) -> bool {
+    pub(crate) fn grid_follow_lines(&mut self, axis: Axis, places: &[(u32, u32)], insert: bool, commands: &mut Vec<Command>) -> bool {
         if !crate::shell::settings_dialog::limited_grid() {
             return true;
         }
         let (columns, rows) = self.grid_caps();
         let (size, max) = if axis == Axis::Columns { (columns, MAX_GRID_COLUMNS) } else { (rows, MAX_GRID_ROWS) };
         let new_size = if insert {
-            if at > size {
-                return true;
-            }
-            if size + count > max {
+            let more: u32 = places.iter().filter(|p| p.0 <= size).map(|p| p.1).sum();
+            if size + more > max {
                 self.status = Some(text(if axis == Axis::Columns { "xlsx.grid.at-limit-columns" } else { "xlsx.grid.at-limit-rows" }).into());
                 return false;
             }
-            size + count
+            size + more
         } else {
-            let gone = size.saturating_sub(at).min(count);
+            let gone: u32 = places.iter().map(|&(at, count)| size.saturating_sub(at).min(count)).sum();
             size.saturating_sub(gone).max(1)
         };
         if new_size != size {
@@ -200,6 +199,10 @@ impl BaseEditor {
 
     /// 上に・下に（左に・右に）n 行（列）を挿入…: asks how many, then inserts them at the selected line (or after it).
     pub(crate) fn grid_insert_lines_ask(&mut self, axis: Axis, after: bool, window: &mut Window, cx: &mut Context<Self>) {
+        // One number cannot be the count of several ranges.
+        if self.command_lines(axis, LineUse::Single, cx).is_none() {
+            return;
+        }
         let (columns, rows) = self.grid_caps();
         let room = if axis == Axis::Columns { MAX_GRID_COLUMNS.saturating_sub(columns) } else { MAX_GRID_ROWS.saturating_sub(rows) };
         if room == 0 {
@@ -212,19 +215,7 @@ impl BaseEditor {
     }
 
     pub(crate) fn grid_insert_lines(&mut self, axis: Axis, after: bool, n: u32, cx: &mut Context<Self>) {
-        let guard = if axis == Axis::Rows { super::protection::Guarded::InsertRows } else { super::protection::Guarded::InsertColumns };
-        if self.protection_refuses(guard, cx) {
-            return;
-        }
-        self.commit_cell_edit(cx);
-        let Some(r) = self.selected_range() else { return };
-        let (first, last) = if axis == Axis::Rows { (r.first_row, r.last_row) } else { (r.first_column, r.last_column) };
-        let at = if after { last + 1 } else { first };
-        let slide = self.current_slide;
-        let mut commands = vec![Command::Sheet(SheetCommand::Insert { sheet: slide, axis, at, count: n })];
-        if self.grid_follow_lines(axis, at, n, true, &mut commands) {
-            self.run_sheet(commands, cx);
-        }
-        cx.notify();
+        let Some(&(first, last)) = self.lines_to_change(axis, true, LineUse::Single, cx).as_deref().and_then(|s| s.first()) else { return };
+        self.insert_at(axis, &[(if after { last + 1 } else { first }, n)], cx);
     }
 }

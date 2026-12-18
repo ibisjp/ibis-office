@@ -55,11 +55,17 @@ fn the_front_windows_bounds_are_read_in_one_place_and_the_opening_waits_for_a_le
     assert!(loose.is_empty(), "a way to a new window that does not go through the entries of app.rs:\n{}", loose.join("\n"));
 }
 
+fn non_test_code(source: &str) -> String {
+    let main_part = source.split("#[cfg(all(test,").next().unwrap_or(source).split("#[cfg(test)]").next().unwrap_or(source);
+    main_part.lines().filter(|line| !line.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n")
+}
+
 /// K0191 T32 (R9): the size of a new window is decided in ONE place. The settings' size is read in one function (`document_bounds`, which is the only reader of `app.window-bounds`' value and the only place of the
 /// first-run default); no entry passes a width or bounds; the cascade takes the new window's size as an argument and never uses the front window's size for it; the start window's bounds come from one function.
 #[test]
 fn the_size_of_a_new_window_is_decided_in_one_place() {
-    let app = std::fs::read_to_string(crates().join("ibis-office-shell/src/app.rs")).unwrap();
+    let raw = std::fs::read_to_string(crates().join("ibis-office-shell/src/app.rs")).unwrap();
+    let app = non_test_code(&raw);
     assert_eq!(app.matches("remembered_bounds(cx)").count(), 1, "the settings' bounds are read in one place: document_bounds");
     assert_eq!(app.matches("1280.").count(), 1, "the first-run width is one constant");
     assert_eq!(app.matches("start_window_bounds(cx)").count(), 1, "the start window's bounds come from one function, called from open_window_at");

@@ -23,6 +23,7 @@ pub mod host_chat;
 #[cfg(not(target_family = "wasm"))]
 pub mod folder;
 pub mod host_folder;
+pub mod host_document;
 #[cfg(not(target_family = "wasm"))]
 pub mod link;
 /// The browser build has no link to an outside program (no `ibisOffice --mcp --running-app`): the events and states of a run go nowhere.
@@ -41,6 +42,7 @@ pub mod link {
 pub mod client;
 pub mod panel;
 pub mod send_log;
+pub mod usage_log;
 pub mod tool_words;
 pub mod tools;
 pub mod settings_page;

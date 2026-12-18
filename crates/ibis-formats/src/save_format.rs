@@ -83,13 +83,8 @@ impl Refusal {
     }
 }
 
-/// The extensions that name a format of some kind (written, or read only): a name with one of them that the kind does not write is refused. The others
-/// (`saved.foo`) name no format, and the package is written under them as they are.
-const FORMAT_EXTENSIONS: &[&str] = &["xlt", "xla", "xlam", "ppa", "ppam", "txt", "text", "rtf", "html", "htm", "xml", "lawtext", "json", "svg", "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "emf", "wmf"];
-
 fn names_a_format(extension: &str) -> bool {
-    let e = extension.to_ascii_lowercase();
-    Kind::OPENABLE_EXTENSIONS.contains(&e.as_str()) || FORMAT_EXTENSIONS.contains(&e.as_str())
+    ibis_doc_model::document_types::names_a_format(extension)
 }
 
 /// The extension of `name` (the part after its last dot, when there is something before the dot), as it is written.
@@ -107,37 +102,33 @@ pub fn choose(facts: SaveFacts, name: &str) -> Result<SaveFormat, Refusal> {
         return Ok(own_format(facts));
     };
     let e = ext.to_ascii_lowercase();
-    let written = match facts.kind {
-        Kind::Pdf => Some(SaveFormat::PdfOriginal),
-        Kind::Diagram => return if e == "vsdx" { Ok(SaveFormat::Vsdx) } else { Err(Refusal::DrawingAsVsdxOnly) },
-        Kind::Document => match e.as_str() {
-            "docx" | "docm" => Some(SaveFormat::DocumentPackage),
-            "dotx" | "dotm" => Some(SaveFormat::Template),
-            "odt" => Some(SaveFormat::Odt),
-            "md" | "markdown" => Some(SaveFormat::Markdown),
-            "xml" if facts.law => Some(SaveFormat::LawXml),
-            "lawtext" if facts.law => Some(SaveFormat::Lawtext),
-            "txt" if facts.law && name.to_ascii_lowercase().ends_with(".law.txt") => Some(SaveFormat::Lawtext),
-            _ => None,
-        },
-        Kind::Workbook => match e.as_str() {
-            "xlsx" | "xlsm" => Some(SaveFormat::Package),
-            "xltx" | "xltm" => Some(SaveFormat::Template),
-            "xls" => Some(SaveFormat::Xls),
-            "ods" => Some(SaveFormat::Ods),
-            "csv" => Some(SaveFormat::Csv),
-            "tsv" | "tab" | "txt" => Some(SaveFormat::Tsv),
-            _ => None,
-        },
-        Kind::Presentation => match e.as_str() {
-            "pptx" | "pptm" => Some(SaveFormat::PresentationPackage),
-            "potx" | "potm" => Some(SaveFormat::Template),
-            "ppsx" | "ppsm" => Some(SaveFormat::Slideshow),
-            "odp" => Some(SaveFormat::Odp),
-            "md" | "markdown" if facts.marp => Some(SaveFormat::MarpMarkdown),
-            _ => None,
-        },
-    };
+    let name_lower = name.to_ascii_lowercase();
+    let kind: ibis_doc_model::document_types::DocKind = facts.kind.into();
+    if facts.kind == Kind::Diagram {
+        return match ibis_doc_model::document_types::choose_save(kind, &e, &name_lower, facts.law, facts.marp) {
+            Some(_) => Ok(SaveFormat::Vsdx),
+            None => Err(Refusal::DrawingAsVsdxOnly),
+        };
+    }
+    let written = ibis_doc_model::document_types::choose_save(kind, &e, &name_lower, facts.law, facts.marp).map(|c| match c {
+        ibis_doc_model::document_types::SaveChoice::Package => SaveFormat::Package,
+        ibis_doc_model::document_types::SaveChoice::DocumentPackage => SaveFormat::DocumentPackage,
+        ibis_doc_model::document_types::SaveChoice::PresentationPackage => SaveFormat::PresentationPackage,
+        ibis_doc_model::document_types::SaveChoice::Template => SaveFormat::Template,
+        ibis_doc_model::document_types::SaveChoice::Slideshow => SaveFormat::Slideshow,
+        ibis_doc_model::document_types::SaveChoice::Odt => SaveFormat::Odt,
+        ibis_doc_model::document_types::SaveChoice::Ods => SaveFormat::Ods,
+        ibis_doc_model::document_types::SaveChoice::Odp => SaveFormat::Odp,
+        ibis_doc_model::document_types::SaveChoice::Markdown => SaveFormat::Markdown,
+        ibis_doc_model::document_types::SaveChoice::MarpMarkdown => SaveFormat::MarpMarkdown,
+        ibis_doc_model::document_types::SaveChoice::LawXml => SaveFormat::LawXml,
+        ibis_doc_model::document_types::SaveChoice::Lawtext => SaveFormat::Lawtext,
+        ibis_doc_model::document_types::SaveChoice::Csv => SaveFormat::Csv,
+        ibis_doc_model::document_types::SaveChoice::Tsv => SaveFormat::Tsv,
+        ibis_doc_model::document_types::SaveChoice::Xls => SaveFormat::Xls,
+        ibis_doc_model::document_types::SaveChoice::Vsdx => SaveFormat::Vsdx,
+        ibis_doc_model::document_types::SaveChoice::PdfOriginal => SaveFormat::PdfOriginal,
+    });
     match written {
         Some(format) => Ok(format),
         // D2: the one place a name of another format is refused (were it to be written as the package, this line would say so).
@@ -157,22 +148,81 @@ fn own_format(facts: SaveFacts) -> SaveFormat {
 
 /// The kind's own extension, put on a name typed without one.
 pub fn own_extension(kind: Kind) -> &'static str {
-    match kind {
-        Kind::Document => "docx",
-        Kind::Workbook => "xlsx",
-        Kind::Presentation => "pptx",
-        Kind::Pdf => "pdf",
-        Kind::Diagram => "vsdx",
-    }
+    kind.own_extension()
 }
 
 /// Every extension written for a document of `facts` (lower case): what the MCP server takes in `app_save_document` (D6).
 pub fn writable_extensions(facts: SaveFacts) -> Vec<&'static str> {
-    const ALL: &[&str] = &[
-        "docx", "docm", "dotx", "dotm", "odt", "md", "markdown", "xml", "lawtext", "xlsx", "xlsm", "xltx", "xltm", "xls", "ods", "csv", "tsv", "tab", "txt", "pptx", "pptm", "potx",
-        "potm", "ppsx", "ppsm", "odp", "vsdx", "pdf",
-    ];
-    ALL.iter().copied().filter(|e| choose(facts, &format!("a.{e}")).is_ok()).collect()
+    ibis_doc_model::document_types::WRITABLE_CANDIDATE_EXTENSIONS.iter().copied().filter(|e| choose(facts, &format!("a.{e}")).is_ok()).collect()
+}
+
+/// What opening a file under `name` does for its displayed name and for ⌘S (K0173 R12: the one rule shared by desktop, browser, host, and MCP).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OpenPolicy {
+    /// Keep the file's own name and path; ⌘S writes over it in its own format.
+    Overwrite,
+    /// Keep the file's own name and remember its folder (no writable path); ⌘S announces the new format (`target_ext`) and opens Save As.
+    AskSaveAs(&'static str),
+    /// Keep the file's own name; read-only (never overwritten).
+    ReadOnly,
+    /// A template: opens as a new untitled document of the kind.
+    NewFromTemplate,
+}
+
+/// The one policy deciding how an opened file of `facts` and `name` is named and saved (K0173 R12).
+///
+/// - Templates (`is_template`: OOXML, legacy `.dot`/`.pot`, ODF `.ott`/`.otp`/`.ots`) open as new untitled documents (`NewFromTemplate`).
+/// - Fixed-layout / foreign read-only formats (`Kind::Pdf`, `.jtd`/`.jtt`/`.jttc`, `.oas`/`.oa2`, `.xdw`/`.xbd`, `.ofd`, `.xps`/`.oxps`) stay read-only (`ReadOnly`).
+/// - Writable formats (`choose(facts, name).is_ok()`) keep their own name & path and overwrite in place (`Overwrite`).
+/// - Unwritable imported formats (`.hwp`, `.hwpx`, `.epub`, `.doc`, `.rtf`, `.txt`/`.text`/`.log`, `.html`/`.htm`, non-law `.xml`, `.ppt`, `.pps`, `.xlsb`, `.xlk`, workbook `.json`) keep their own name on open and ask for Save As as the kind's own extension (`AskSaveAs`).
+pub fn open_policy(facts: SaveFacts, name: &str) -> OpenPolicy {
+    if let Some(ext) = extension_of(name) {
+        let lower = ext.to_ascii_lowercase();
+        if crate::is_template(&lower) {
+            return OpenPolicy::NewFromTemplate;
+        }
+        if ibis_doc_model::document_types::is_read_only_extension(&lower) {
+            return OpenPolicy::ReadOnly;
+        }
+    }
+    if facts.kind == Kind::Pdf {
+        return OpenPolicy::ReadOnly;
+    }
+    match choose(facts, name) {
+        Ok(_) => OpenPolicy::Overwrite,
+        Err(_) => OpenPolicy::AskSaveAs(own_extension(facts.kind)),
+    }
+}
+
+/// Whether `name` can be overwritten in its own format under `facts` (K0173).
+pub fn can_overwrite_name(facts: SaveFacts, name: &str) -> bool {
+    open_policy(facts, name) == OpenPolicy::Overwrite
+}
+
+/// The file name proposed by Save As / download / MCP default save for a document of `facts` opened as `name`.
+///
+/// For `AskSaveAs(ext)` this replaces the extension with `.{ext}` (e.g. `hancom-sample.hwpx` → `hancom-sample.docx`);
+/// for `Overwrite` and others it keeps `name` as is (e.g. `report.odt` → `report.odt`).
+pub fn proposed_save_name(facts: SaveFacts, name: &str) -> String {
+    match open_policy(facts, name) {
+        OpenPolicy::AskSaveAs(ext) => {
+            let file = name.rsplit(['/', '\\']).next().unwrap_or(name);
+            match file.rsplit_once('.') {
+                Some((stem, _)) if !stem.is_empty() => format!("{stem}.{ext}"),
+                _ if !file.is_empty() => format!("{file}.{ext}"),
+                _ => format!("document.{ext}"),
+            }
+        }
+        _ => name.to_string(),
+    }
+}
+
+/// Lower-case dotted format label for `name` (e.g. `".hwpx"`), used in the R4 save-as notice.
+pub fn format_label(name: &str) -> String {
+    match extension_of(name) {
+        Some(ext) => format!(".{}", ext.to_ascii_lowercase()),
+        None => String::new(),
+    }
 }
 
 /// Whether the document was read from a law file: a `.lawtext` (`.law.txt`) name, or law Markdown (its first blocks say 法令番号:).

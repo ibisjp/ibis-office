@@ -221,7 +221,7 @@ impl BaseEditor {
             .child(
                 v_flex()
                     .gap_1()
-                    .child(crate::shell::chrome::text_field_row(text("docx.template.path_label"), crate::shell::chrome::text_field(&path_input).full_width().path_picker("template-browse", crate::shell::chrome::PathMode::File, &["dotx","dotm","docx","docm"],cx,|_,_,_,_|{})))
+                    .child(crate::shell::chrome::text_field_row(text("docx.template.path_label"), crate::shell::chrome::text_field(&path_input).full_width().path_picker("template-browse", crate::shell::chrome::PathMode::File, crate::shell::open_filters::subset_filters("file.open-filter.subset.document-templates", ibis_formats::document_types::PickerSubset::DocumentTemplates),cx,|_,_,_,_|{})))
                     .child(
                         crate::shell::chrome::action_bar()
                             .action(

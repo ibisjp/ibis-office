@@ -2,14 +2,15 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! The built-in styles of Word (K0144): what the document does not have is written into it, as Word defines it, when a style button of a name Word has is pressed (Heading 4, Quote, Strong...). The definitions are the
-//! data `data/builtin_styles.xml` (the `w:style` elements Word wrote; where they come from, the version of Word and the hash of what it wrote, is `data/BUILTIN-STYLES-SOURCE.txt`), read by the one reading of a style that
-//! the document's styles part has (`docx::flow_style_of`): no value of a style is written in the source.
+//! measured data `data/builtin_styles.xml` (Japanese UI template, Normal id `a`; source `data/BUILTIN-STYLES-SOURCE.txt`) and `data/builtin_styles_en.xml` (English en-US UI template, Normal id `Normal`; source
+//! `data/BUILTIN-STYLES-EN-SOURCE.txt`), read by the one reading of a style that the document's styles part has (`docx::flow_style_of`): no value of a style is written in the source.
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use ibis_doc_model::{FlowStyle, FlowStyles, StyleKind};
 
 const DATA: &str = include_str!("../data/builtin_styles.xml");
+const DATA_EN: &str = include_str!("../data/builtin_styles_en.xml");
 
 /// A built-in style as Word defines it.
 #[derive(Clone, Debug)]
@@ -21,25 +22,42 @@ pub struct Builtin {
     pub link: Option<String>,
 }
 
+fn parse_builtin(xml: &str) -> HashMap<String, Builtin> {
+    let mut out = HashMap::new();
+    let Ok(doc) = roxmltree::Document::parse(xml) else { return out };
+    let theme = crate::theme::Theme::word_default();
+    for node in doc.root_element().children().filter(|n| n.is_element() && n.tag_name().name() == "style") {
+        let attr = |name: &str| node.attributes().find(|a| a.name() == name).map(|a| a.value().to_string());
+        let Some(id) = attr("styleId") else { continue };
+        let kind = match attr("type").as_deref() {
+            Some("character") => StyleKind::Character,
+            _ => StyleKind::Paragraph,
+        };
+        let style = crate::docx::flow_style_of(node, &id, kind, &theme);
+        let link = node.children().find(|n| n.is_element() && n.tag_name().name() == "link").and_then(|n| n.attributes().find(|a| a.name() == "val").map(|a| a.value().to_string()));
+        out.insert(id.clone(), Builtin { id, style, link });
+    }
+    out
+}
+
 fn all_builtin() -> &'static HashMap<String, Builtin> {
     static ALL: OnceLock<HashMap<String, Builtin>> = OnceLock::new();
-    ALL.get_or_init(|| {
-        let mut out = HashMap::new();
-        let Ok(doc) = roxmltree::Document::parse(DATA) else { return out };
-        let theme = crate::theme::Theme::word_default();
-        for node in doc.root_element().children().filter(|n| n.is_element() && n.tag_name().name() == "style") {
-            let attr = |name: &str| node.attributes().find(|a| a.name() == name).map(|a| a.value().to_string());
-            let Some(id) = attr("styleId") else { continue };
-            let kind = match attr("type").as_deref() {
-                Some("character") => StyleKind::Character,
-                _ => StyleKind::Paragraph,
-            };
-            let style = crate::docx::flow_style_of(node, &id, kind, &theme);
-            let link = node.children().find(|n| n.is_element() && n.tag_name().name() == "link").and_then(|n| n.attributes().find(|a| a.name() == "val").map(|a| a.value().to_string()));
-            out.insert(id.clone(), Builtin { id, style, link });
-        }
-        out
-    })
+    ALL.get_or_init(|| parse_builtin(DATA))
+}
+
+fn all_builtin_en() -> &'static HashMap<String, Builtin> {
+    static ALL: OnceLock<HashMap<String, Builtin>> = OnceLock::new();
+    ALL.get_or_init(|| parse_builtin(DATA_EN))
+}
+
+/// Whether the document's Normal style is the Japanese template's (`a`).
+fn is_japanese_template(styles: &FlowStyles) -> bool {
+    styles.default_paragraph.as_deref() == Some("a")
+}
+
+/// The measured catalog for a document: Japanese template (`builtin_styles.xml`) when Normal is `a`, else English template (`builtin_styles_en.xml`).
+fn catalog_for(styles: &FlowStyles) -> &'static HashMap<String, Builtin> {
+    if is_japanese_template(styles) { all_builtin() } else { all_builtin_en() }
 }
 
 use ibis_doc_model::flow::style_key as key;
@@ -52,21 +70,44 @@ pub fn xml_of(id: &str) -> Option<&'static str> {
     Some(&DATA[start..end])
 }
 
-/// The built-in style called `name` (its Word name or its English id).
-pub fn find(name: &str) -> Option<&'static Builtin> {
+fn find_in(catalog: &'static HashMap<String, Builtin>, name: &str) -> Option<&'static Builtin> {
     let mut wanted = key(name);
     // The headings as a Japanese Word's screen names them (見出し 4) are the same styles. // i18n-ok（Word の画面の名前の照合）
     if let Some(n) = wanted.strip_prefix("見出し") {
         wanted = format!("heading{n}");
     }
-    all_builtin().values().find(|b| key(&b.id) == wanted || key(&b.style.name) == wanted)
+    catalog.values().find(|b| key(&b.id) == wanted || key(&b.style.name) == wanted)
 }
 
-/// Every built-in style the data has (paragraph and character styles; the linked character styles of the headings and the like are among them).
-pub fn all() -> Vec<&'static Builtin> {
-    let mut list: Vec<&Builtin> = all_builtin().values().collect();
+/// The built-in style called `name` (its Word name or its English id) from the Japanese template catalog.
+pub fn find(name: &str) -> Option<&'static Builtin> {
+    find_in(all_builtin(), name)
+}
+
+/// The built-in style called `name` from the catalog matching `styles` (Japanese template when Normal is `a`, else English template).
+pub fn find_for(styles: &FlowStyles, name: &str) -> Option<&'static Builtin> {
+    find_in(catalog_for(styles), name)
+}
+
+fn sorted_catalog(catalog: &'static HashMap<String, Builtin>) -> Vec<&'static Builtin> {
+    let mut list: Vec<&Builtin> = catalog.values().collect();
     list.sort_by(|a, b| a.style.ui_priority.unwrap_or(99).cmp(&b.style.ui_priority.unwrap_or(99)).then_with(|| a.id.cmp(&b.id)));
     list
+}
+
+/// Every built-in style the Japanese template data has (paragraph and character styles; the linked character styles of the headings and the like are among them).
+pub fn all() -> Vec<&'static Builtin> {
+    sorted_catalog(all_builtin())
+}
+
+/// Every built-in style the English template data has.
+pub fn all_en() -> Vec<&'static Builtin> {
+    sorted_catalog(all_builtin_en())
+}
+
+/// Every built-in style from the catalog matching `styles` (Japanese template when Normal is `a`, else English template).
+pub fn all_for(styles: &FlowStyles) -> Vec<&'static Builtin> {
+    sorted_catalog(catalog_for(styles))
 }
 
 /// The id the document has for a built-in style: a style of the same kind whose name is Word's (`heading 1`, `Heading 1`, `heading-1`), whatever the id it has (`1`, `a` for Normal in a Japanese Word's documents). A style that only has
@@ -82,29 +123,20 @@ pub fn ensure(styles: &FlowStyles, name: &str) -> Option<(Vec<(String, FlowStyle
     if let Some(id) = styles.paragraph_style_named(name) {
         return Some((Vec::new(), id.to_string()));
     }
-    let builtin = find(name)?;
+    let builtin = find_for(styles, name)?;
     if let Some(id) = document_style_of(styles, builtin) {
         return Some((Vec::new(), id));
     }
     missing_for(styles, name)
 }
 
-/// Whether the document's Normal style is the Japanese template's (`a`): the data is that template's (see `builtin_styles_english`).
-fn is_japanese_template(styles: &FlowStyles) -> bool {
-    styles.default_paragraph.as_deref() == Some("a")
-}
-
-/// `missing_for` for each of `names`, one after the other (what an earlier one added is there for the later ones), the definitions of an English template's document with its own values for the few the Japanese one differs in.
+/// `missing_for` for each of `names`, one after the other (what an earlier one added is there for the later ones).
 fn missing_all(styles: &FlowStyles, names: &[String]) -> Vec<(String, FlowStyle)> {
     let mut work = styles.clone();
-    let english = !is_japanese_template(styles);
     let mut out: Vec<(String, FlowStyle)> = Vec::new();
     for name in names {
         let Some((added, _)) = missing_for(&work, name) else { continue };
-        for (id, mut style) in added {
-            if english && key(&style.name) == key(name) {
-                crate::builtin_styles_english::over(&style.name.clone(), &mut style);
-            }
+        for (id, style) in added {
             work.styles.insert(id.clone(), style.clone());
             out.push((id, style));
         }
@@ -160,7 +192,7 @@ pub fn missing_toa_styles(styles: &FlowStyles) -> Vec<(String, FlowStyle)> {
 /// The built-in styles of `kind` that Word offers in its style gallery (`w:qFormat`) and the document lacks, in Word's order (its `w:uiPriority`, then its name), except those named in `except` (the ones a list always shows): what the
 /// gallery adds to the document's own (K0144 R8). Offering them writes nothing: a style is written into the document when it is pressed.
 pub fn gallery_missing(styles: &FlowStyles, kind: StyleKind, except: &[&str]) -> Vec<&'static Builtin> {
-    let mut list: Vec<&Builtin> = all_builtin().values().filter(|b| b.style.kind == kind && b.style.quick && document_style_of(styles, b).is_none() && !except.iter().any(|e| key(e) == key(&b.style.name))).collect();
+    let mut list: Vec<&Builtin> = catalog_for(styles).values().filter(|b| b.style.kind == kind && b.style.quick && document_style_of(styles, b).is_none() && !except.iter().any(|e| key(e) == key(&b.style.name))).collect();
     list.sort_by(|a, b| a.style.ui_priority.unwrap_or(99).cmp(&b.style.ui_priority.unwrap_or(99)).then_with(|| a.id.len().cmp(&b.id.len())).then_with(|| a.id.cmp(&b.id)));
     list
 }
@@ -169,14 +201,15 @@ pub fn gallery_missing(styles: &FlowStyles, kind: StyleKind, except: &[&str]) ->
 /// follows it where the document lacks them, then the style, then its linked character style), and the id the style itself has in the document. Nothing is added for a style the document has already (by name: the
 /// id may be another, `a` for Normal in a Japanese Word's documents); an id that is taken by another style is made another (`_` after it). `None`: the document has the style (or there is none of that name): nothing to add.
 pub fn missing_for(styles: &FlowStyles, name: &str) -> Option<(Vec<(String, FlowStyle)>, String)> {
-    let wanted = find(name)?;
+    let catalog = catalog_for(styles);
+    let wanted = find_in(catalog, name)?;
     if document_style_of(styles, wanted).is_some() {
         return None;
     }
     let mut added: Vec<(String, FlowStyle)> = Vec::new();
     let mut assigned: HashMap<String, String> = HashMap::new();
     // The id a built-in id (or name) has in the document: the document's own style of that name, else a new one.
-    fn plan(builtin: &Builtin, styles: &FlowStyles, added: &mut Vec<(String, FlowStyle)>, assigned: &mut HashMap<String, String>, depth: usize) -> String {
+    fn plan(catalog: &'static HashMap<String, Builtin>, builtin: &Builtin, styles: &FlowStyles, added: &mut Vec<(String, FlowStyle)>, assigned: &mut HashMap<String, String>, depth: usize) -> String {
         if let Some(id) = assigned.get(&builtin.id) {
             return id.clone();
         }
@@ -194,8 +227,8 @@ pub fn missing_for(styles: &FlowStyles, name: &str) -> Option<(Vec<(String, Flow
             for (field, target) in [("based_on", builtin.style.based_on.clone()), ("next", builtin.style.next.clone())] {
                 let Some(target) = target else { continue };
                 // The style it refers to: the document's own of that name, or the built-in one (added before it).
-                let resolved = match all_builtin().get(&target) {
-                    Some(other) if other.id != builtin.id => Some(plan(other, styles, added, assigned, depth + 1)),
+                let resolved = match catalog.get(&target) {
+                    Some(other) if other.id != builtin.id => Some(plan(catalog, other, styles, added, assigned, depth + 1)),
                     _ => styles.styles.contains_key(&target).then_some(target),
                 };
                 match field {
@@ -207,11 +240,11 @@ pub fn missing_for(styles: &FlowStyles, name: &str) -> Option<(Vec<(String, Flow
         added.push((id.clone(), style));
         id
     }
-    let id = plan(wanted, styles, &mut added, &mut assigned, 0);
-    if let Some(link) = wanted.link.as_deref().and_then(|l| all_builtin().get(l)) {
+    let id = plan(catalog, wanted, styles, &mut added, &mut assigned, 0);
+    if let Some(link) = wanted.link.as_deref().and_then(|l| catalog.get(l)) {
         // The linked character style: it refers back to the style (its `based_on` is the default character style, which a document without it leaves to the model).
         let before = added.len();
-        let char_id = plan(link, styles, &mut added, &mut assigned, 1);
+        let char_id = plan(catalog, link, styles, &mut added, &mut assigned, 1);
         let _ = (before, char_id);
     }
     Some((added, id))
@@ -237,6 +270,11 @@ mod tests {
         assert!(all().len() >= 60, "{}", all().len());
         let source = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/data/BUILTIN-STYLES-SOURCE.txt")).unwrap();
         assert!(source.contains("SHA-256") && source.contains("Microsoft 365") && source.contains("2026-12-01"), "{source}");
+        let source_en = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/data/BUILTIN-STYLES-EN-SOURCE.txt")).unwrap();
+        assert!(source_en.contains("SHA-256") && source_en.contains("Microsoft 365") && source_en.contains("1033") && source_en.contains("2026-12-12"), "{source_en}");
+        assert!(super::all_en().len() >= 60, "{}", super::all_en().len());
+        let en_h1 = super::find_for(&FlowStyles::default(), "heading 1").expect("English Heading 1");
+        assert_eq!(en_h1.style.run.size, Some(2000), "20 pt as English Microsoft 365 Word wrote (40 half-points)");
     }
 
     /// K0144 R1, R3, R9: what a blank document lacks is the style, its linked character style and the style it is based on; a document that has the style (by name, whatever its id) lacks nothing; an id that is taken is changed.
@@ -297,13 +335,15 @@ mod tests {
         english.styles.insert("Normal".into(), FlowStyle { kind: StyleKind::Paragraph, name: "Normal".into(), ..FlowStyle::default() });
         english.default_paragraph = Some("Normal".into());
         let header = missing_header_footer_styles(&english, true);
-        assert_eq!(header.iter().find(|(_, s)| s.name == "footer").unwrap().1.para.tabs.iter().map(|t| t.position / 635).collect::<Vec<_>>(), [4513, 9026]);
+        let footer_style = &header.iter().find(|(_, s)| s.name == "footer").unwrap().1;
+        assert_eq!(footer_style.para.tabs.iter().map(|t| t.position / 635).collect::<Vec<_>>(), [4252, 8504], "measured English Word footer tabs");
+        assert_eq!(footer_style.para.after, Some(0), "measured English Word footer spacing after=0");
         let toc = missing_toc_styles_for_levels(&english, [2]);
         let toc2 = &toc.iter().find(|(_, s)| s.name == "toc 2").unwrap().1;
-        assert_eq!((toc2.para.left, toc2.para.after), (Some(220 * 635), Some(100 * 635)));
+        assert_eq!((toc2.para.left, toc2.para.after), (Some(240 * 635), Some(100 * 635)), "measured English Word toc 2: 240 twips indent, 100 twips after");
     }
 
-    /// K0144 Q5: caption and table of figures styles are Word's measured ones (a Japanese template's: bold caption, a hanging indent for the table of figures), an English template's has its own look on top.
+    /// K0144 Q5: caption and table of figures styles are Word's measured ones for both Japanese and English templates.
     #[test]
     fn caption_and_table_of_figures_styles_are_the_data() {
         use super::{missing_caption_styles, missing_table_of_figures_styles};
@@ -320,7 +360,10 @@ mod tests {
         english.default_paragraph = Some("Normal".into());
         let caption = missing_caption_styles(&english);
         let caption = &caption.iter().find(|(_, s)| s.name == "caption").unwrap().1;
-        assert_eq!((caption.run.italic, caption.run.size), (Some(true), Some(900)));
+        assert_eq!((caption.run.italic, caption.run.size, caption.para.after), (Some(true), Some(900), Some(200 * 635)), "measured English Word caption: italic 9pt, after 10pt");
+        let figures_en = missing_table_of_figures_styles(&english);
+        let tof_en = &figures_en.iter().find(|(_, s)| s.name == "table of figures").unwrap().1;
+        assert_eq!((tof_en.para.first_line, tof_en.para.after), (None, Some(0)), "measured English Word table of figures: no indent, after 0");
         assert!(missing_caption_styles(&{ let mut has = english.clone(); has.styles.insert("Caption".into(), FlowStyle { kind: StyleKind::Paragraph, name: "caption".into(), ..FlowStyle::default() }); has }).is_empty());
     }
 }

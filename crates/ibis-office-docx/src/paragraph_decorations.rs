@@ -194,7 +194,7 @@ pub(super) fn menu(editor:&BaseEditor)->Vec<MenuEntry> {
         .checked(!borders.is_empty() && borders.iter().all(|b|b.is_some_and(|b|b.style==style))).on(move|this,_,cx|this.set_paragraph_border_style(Some(style),cx)).into()).collect();
     types.push(MenuItem::tr("docx.paragraph.border.none").disabled(!enabled).checked(!borders.is_empty() && borders.iter().all(Option::is_none)).on(|this,_,cx|this.set_paragraph_border_style(None,cx)).into());
     let widths:Vec<MenuEntry>=[("docx.paragraph.border-width.half","0.5 pt",6350),("docx.paragraph.border-width.one","1 pt",12700),("docx.paragraph.border-width.one-half","1.5 pt",19050),("docx.paragraph.border-width.three","3 pt",38100)].into_iter()
-        .map(|(id,label,w)|MenuItem::new(id,crate::shell::i18n::text(label)).disabled(!enabled).checked(!borders.is_empty() && borders.iter().all(|b|b.is_some_and(|b|b.width==w)))
+        .map(|(id,label,w)|MenuItem::new(id,crate::shell::chrome::number_text(label)).disabled(!enabled).checked(!borders.is_empty() && borders.iter().all(|b|b.is_some_and(|b|b.width==w)))
         .on(move|this,_,cx|this.set_paragraph_border_width(w,cx)).into()).collect();
     let colors: Vec<MenuEntry> = {
         use crate::shell::color_palette::{Palette, PickColor, Swatch, theme_rows};

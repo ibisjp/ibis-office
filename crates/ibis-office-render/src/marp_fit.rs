@@ -56,9 +56,8 @@ pub fn fits(resources: &Resources, body: &TextBody, width: i64, height: i64, tex
     text_height(resources, body, inner_w, text) <= inner_h
 }
 
-/// Fit the boxes of `presentation`, a Marp deck not yet fitted (nothing else is changed); `true` when it was one.
-pub fn fit(presentation: &mut Presentation, resources: &Resources) -> bool {
-    let Some(origin) = presentation.marp.clone().filter(|o| !o.fitted) else { return false };
+/// Fit every shrinking text box (`TextAutofit::Shrink`) and table in `presentation` to its frame using real glyph metrics.
+pub fn fit_shrink_boxes(presentation: &mut Presentation, resources: &Resources) {
     let text = resources.window_text_system();
     for slide in &mut presentation.slides {
         for shape in &mut slide.shapes {
@@ -119,6 +118,12 @@ pub fn fit(presentation: &mut Presentation, resources: &Resources) -> bool {
             }
         }
     }
+}
+
+/// Fit the boxes of `presentation`, a Marp deck not yet fitted (nothing else is changed); `true` when it was one.
+pub fn fit(presentation: &mut Presentation, resources: &Resources) -> bool {
+    let Some(origin) = presentation.marp.clone().filter(|o| !o.fitted) else { return false };
+    fit_shrink_boxes(presentation, resources);
     // What the slides are made as now: the fitted slides.
     let mut origin = (*origin).clone();
     for own in &mut origin.slides {

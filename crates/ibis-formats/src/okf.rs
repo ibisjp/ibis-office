@@ -8,7 +8,7 @@ use serde_json::{Map, Value};
 
 /// Structured frontmatter for a concept. The original source belongs to the caller.
 pub fn concept(path: &str, text: &str) -> Result<Option<Value>, crate::Error> {
-    if !path.ends_with(".md")
+    if !ibis_doc_model::document_types::name_has_ext(path, ibis_doc_model::document_types::EXT_MD)
         || path.split('/').any(|name| name.starts_with('.'))
         || matches!(path.rsplit('/').next(), Some("index.md" | "log.md"))
     {
@@ -87,7 +87,8 @@ pub fn reference_path(files: &[String], complete: bool, from: &str, reference: &
         if target.is_empty() {
             return Ok(from.to_owned());
         }
-        let matches_path = |path: &str| path == target || path.strip_suffix(".md") == Some(target);
+        let md_suffix = format!(".{}", ibis_doc_model::document_types::EXT_MD);
+        let matches_path = |path: &str| path == target || path.strip_suffix(&md_suffix) == Some(target);
         if target.contains('/') {
             return files.iter().find(|path| matches_path(path)).cloned().ok_or_else(|| "Wiki link target was not found in the open folder.".into());
         }

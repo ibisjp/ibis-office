@@ -18,7 +18,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 
 use gpui_kit::SharedString;
 
-/// The 19 languages of the UI, in the order of `i18n/languages.tsv` (the README's language line). K0129.
+/// The 20 languages of the UI, in the order of `i18n/languages.tsv` (the README's language line). K0129, #437.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Language {
     English,
@@ -29,6 +29,7 @@ pub enum Language {
     French,
     Italian,
     Dutch,
+    Polish,
     Portuguese,
     Russian,
     Vietnamese,
@@ -44,7 +45,7 @@ pub enum Language {
 
 impl Language {
     /// Every language, in the order of `languages.tsv`.
-    pub const ALL: [Language; 19] = [
+    pub const ALL: [Language; 20] = [
         Language::English,
         Language::Japanese,
         Language::Indonesian,
@@ -53,6 +54,7 @@ impl Language {
         Language::French,
         Language::Italian,
         Language::Dutch,
+        Language::Polish,
         Language::Portuguese,
         Language::Russian,
         Language::Vietnamese,
@@ -78,6 +80,7 @@ impl Language {
             Language::French => 0x040C,
             Language::Italian => 0x0410,
             Language::Dutch => 0x0413,
+            Language::Polish => 0x0415,
             Language::Portuguese => 0x0416,
             Language::Russian => 0x0419,
             Language::Vietnamese => 0x042A,
@@ -92,6 +95,33 @@ impl Language {
         }
     }
 
+    /// The language's BCP 47 tag with the region of its Windows language ID (`windows_language_id`): what a file says its text is in, as Office writes it (a caption track's
+    /// `srclang`: #437, where the captions of every screen language were `ja-JP`).
+    pub fn tag(self) -> &'static str {
+        match self {
+            Language::English => "en-US",
+            Language::Japanese => "ja-JP",
+            Language::Indonesian => "id-ID",
+            Language::German => "de-DE",
+            Language::Spanish => "es-ES",
+            Language::French => "fr-FR",
+            Language::Italian => "it-IT",
+            Language::Dutch => "nl-NL",
+            Language::Polish => "pl-PL",
+            Language::Portuguese => "pt-BR",
+            Language::Russian => "ru-RU",
+            Language::Vietnamese => "vi-VN",
+            Language::Turkish => "tr-TR",
+            Language::Hebrew => "he-IL",
+            Language::Arabic => "ar-SA",
+            Language::Hindi => "hi-IN",
+            Language::Thai => "th-TH",
+            Language::SimplifiedChinese => "zh-CN",
+            Language::TraditionalChinese => "zh-TW",
+            Language::Korean => "ko-KR",
+        }
+    }
+
     /// The code of the language: the folder of its tables and the value of the setting (`languages.tsv`).
     pub fn code(self) -> &'static str {
         match self {
@@ -103,6 +133,7 @@ impl Language {
             Language::French => "fr",
             Language::Italian => "it",
             Language::Dutch => "nl",
+            Language::Polish => "pl",
             Language::Portuguese => "pt",
             Language::Russian => "ru",
             Language::Vietnamese => "vi",
@@ -139,6 +170,7 @@ impl Language {
             "fr" => Language::French,
             "it" => Language::Italian,
             "nl" => Language::Dutch,
+            "pl" => Language::Polish,
             "pt" => Language::Portuguese,
             "ru" => Language::Russian,
             "vi" => Language::Vietnamese,
@@ -169,7 +201,7 @@ pub fn own_name(language: Language) -> &'static str {
     names.iter().find(|(code, _)| *code == language.code()).map_or("", |(_, name)| name)
 }
 
-/// The language a host page of the web version asks for (`IbisOfficeOptions.locale`): a code of the 19, or `auto` (the browser's languages); `None` for any other value (the setting is
+/// The language a host page of the web version asks for (`IbisOfficeOptions.locale`): a code of the 20, or `auto` (the browser's languages); `None` for any other value (the setting is
 /// left as it is).
 pub fn host_locale(value: &str) -> Option<LanguageSetting> {
     match value.trim() {
@@ -250,6 +282,7 @@ fn files_of(language: Language) -> [&'static str; 7] {
         Language::French => other_files!("fr"),
         Language::Italian => other_files!("it"),
         Language::Dutch => other_files!("nl"),
+        Language::Polish => other_files!("pl"),
         Language::Portuguese => other_files!("pt"),
         Language::Russian => other_files!("ru"),
         Language::Vietnamese => other_files!("vi"),
@@ -277,15 +310,17 @@ type Table = HashMap<&'static str, &'static str>;
 /// Whether the program holds the tables of `language` (the browser's holds English's and Japanese's only; the others come by `provide_table`).
 fn embedded(language: Language) -> bool {
     #[cfg(test)]
-    if LAZY_FOR_TEST.load(Ordering::Relaxed) {
+    if LAZY_FOR_TEST.get() {
         return matches!(language, Language::English | Language::Japanese);
     }
     !cfg!(target_family = "wasm") || matches!(language, Language::English | Language::Japanese)
 }
 
-/// A test makes the languages besides English and Japanese come by `provide_table`, as in the browser.
+// A test makes the languages besides English and Japanese come by `provide_table`, as in the browser: on its own thread, so the tests that run beside it keep their tables.
 #[cfg(test)]
-static LAZY_FOR_TEST: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+thread_local! {
+    static LAZY_FOR_TEST: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
 
 /// The table of `language`, read the first time it is asked for (the files are in the program; only the languages used are parsed). A language the program does not hold is an
 /// empty table until `provide_table` gives it (what it lacks is English's).
@@ -299,8 +334,8 @@ fn table_of(language: Language) -> &'static Table {
     }
 }
 
-static TABLES: [OnceLock<Table>; 19] = [const { OnceLock::new() }; 19];
-static PROVIDED: [OnceLock<Table>; 19] = [const { OnceLock::new() }; 19];
+static TABLES: [OnceLock<Table>; Language::ALL.len()] = [const { OnceLock::new() }; Language::ALL.len()];
+static PROVIDED: [OnceLock<Table>; Language::ALL.len()] = [const { OnceLock::new() }; Language::ALL.len()];
 
 fn provided_slot(language: Language) -> &'static OnceLock<Table> {
     &PROVIDED[Language::ALL.iter().position(|l| *l == language).unwrap_or(0)]
@@ -406,14 +441,28 @@ pub fn show(language: Language) {
     set_language(language);
 }
 
+/// Texts whose `1.1`, `3.0` and `5.0` are no amounts (the numbers of headings, the version of a license and of a file format): shown as the tables have them.
+const NOT_AMOUNTS: [&str; 4] = ["docx.heading-numbers", "_shell.number-headings-1-1-1-1-1-1", "about.license", "_shell.hwp-protected-unsupported"];
+
+/// The words `text` of `key` as they are shown: the numbers in them with the decimal separator of the region, whatever the language writes (GitHub issue #454:
+/// `0,5 pt` in the menus of the English UI in Poland, as in the fields), and the keys of the system.
+fn as_shown(key: &str, text: &'static str) -> std::borrow::Cow<'static, str> {
+    use std::borrow::Cow;
+    let words = if NOT_AMOUNTS.contains(&key) { Cow::Borrowed(text) } else { ibis_calc::ui_number::message(text) };
+    match words {
+        Cow::Borrowed(words) => localize_keys(words, cfg!(target_os = "macos")),
+        Cow::Owned(words) => Cow::Owned(localize_keys(&words, cfg!(target_os = "macos")).into_owned()),
+    }
+}
+
 /// The text of `key` in the language shown.
 pub fn text(key: &str) -> SharedString {
     let found = lookup_in(language(), key);
     #[cfg(feature = "scenarios")]
     log::record(language() != Language::Japanese, key, found);
     match found {
-        Some(text) => match localize_keys(text, cfg!(target_os = "macos")) {
-            std::borrow::Cow::Borrowed(_) => SharedString::new_static(text),
+        Some(text) => match as_shown(key, text) {
+            std::borrow::Cow::Borrowed(words) => SharedString::new_static(words),
             std::borrow::Cow::Owned(own) => SharedString::from(own),
         },
         None => SharedString::from(key.to_string()),
@@ -424,7 +473,7 @@ pub fn text(key: &str) -> SharedString {
 /// screen that tries more than one key for a command's name.
 pub fn lookup_words(key: &str) -> Option<SharedString> {
     let found = lookup_in(language(), key)?;
-    Some(SharedString::from(localize_keys(found, cfg!(target_os = "macos")).into_owned()))
+    Some(SharedString::from(as_shown(key, found).into_owned()))
 }
 
 /// The id whose Japanese words are `words` exactly (the first by id), for a table that must keep ids and not words (`toolbar_defaults.rs`).
@@ -624,6 +673,15 @@ pub fn plural_category(language: Language, n: u64) -> &'static str {
             2 => "two",
             _ => "other",
         },
+        Language::Polish => {
+            if n == 1 {
+                "one"
+            } else if (2..=4).contains(&n10) && !(12..=14).contains(&n100) {
+                "few"
+            } else {
+                "many"
+            }
+        }
         Language::Russian => {
             if n10 == 1 && n100 != 11 {
                 "one"
@@ -649,7 +707,7 @@ pub fn plural_categories(language: Language) -> &'static [&'static str] {
     match language {
         Language::Japanese | Language::SimplifiedChinese | Language::TraditionalChinese | Language::Korean | Language::Vietnamese | Language::Thai | Language::Indonesian => &["other"],
         Language::Hebrew => &["one", "two", "other"],
-        Language::Russian => &["one", "few", "many"],
+        Language::Polish | Language::Russian => &["one", "few", "many"],
         Language::Arabic => &["zero", "one", "two", "few", "many", "other"],
         _ => &["one", "other"],
     }
@@ -659,7 +717,10 @@ pub fn plural_categories(language: Language) -> &'static [&'static str] {
 /// the category), with `args` and `{n}` filled in (an `n` in `args` is shown in place of the number). `n` none (no number yet, a field being typed): the form `other`. A text with a number of things in it is a counted key, not
 /// `format` with a `{n}` (a language says "1 Spalte" and "2 Spalten").
 pub fn plural(key: &str, n: Option<u64>, args: &[(&str, &dyn std::fmt::Display)]) -> String {
-    let language = language();
+    plural_in(language(), key, n, args)
+}
+
+fn plural_in(language: Language, key: &str, n: Option<u64>, args: &[(&str, &dyn std::fmt::Display)]) -> String {
     let category = n.map_or("other", |n| plural_category(language, n));
     let form = |language: Language, category: &str| lookup_in(language, &format!("{key}#{category}"));
     let found = form(language, category).or_else(|| form(language, "other")).or_else(|| plural_categories(language).iter().find_map(|c| form(language, c)));
@@ -674,6 +735,72 @@ pub fn plural(key: &str, n: Option<u64>, args: &[(&str, &dyn std::fmt::Display)]
         out = out.replace("{n}", &n.to_string());
     }
     out
+}
+
+/// Localize canonical English accessibility target labels produced by `ibis_formats::accessibility`
+/// (`"Document properties"`, `"{n} empty paragraphs"`, `"Table (RxC)"`, `"Slide N"`, `"Picture"`,
+/// `"Shape"`, `"Chart"`, etc.) for the active UI language while keeping user-defined names intact (#417 M3).
+pub fn localize_accessibility_target(target_name: &str) -> String {
+    localize_accessibility_target_in(language(), target_name)
+}
+
+fn localize_accessibility_leaf(language: Language, target_name: &str) -> String {
+    let tr = |key: &str| -> String {
+        lookup_in(language, key)
+            .or_else(|| lookup_in(Language::English, key))
+            .unwrap_or(key)
+            .to_string()
+    };
+    match target_name {
+        "Document properties" => return tr("a11y.target.document-properties"),
+        "Picture" => return tr("a11y.target.picture"),
+        "Shape" => return tr("a11y.target.shape"),
+        "Chart" => return tr("a11y.target.chart"),
+        _ => {}
+    }
+    if let Some(num) = target_name.strip_suffix(" empty paragraphs")
+        && let Ok(n) = num.parse::<u64>()
+    {
+        return plural_in(language, "a11y.target.empty-paragraphs", Some(n), &[]);
+    }
+    if let Some(inner) = target_name.strip_prefix("Table (").and_then(|s| s.strip_suffix(')'))
+        && let Some((rows, cols)) = inner.split_once('x')
+        && !rows.is_empty()
+        && !cols.is_empty()
+        && rows.bytes().all(|b| b.is_ascii_digit())
+        && cols.bytes().all(|b| b.is_ascii_digit())
+    {
+        return tr("a11y.target.table-size")
+            .replace("{rows}", rows)
+            .replace("{cols}", cols);
+    }
+    target_name.to_string()
+}
+
+/// As [`localize_accessibility_target`], for an explicit `language` (used by unit tests across all 20 locales).
+pub fn localize_accessibility_target_in(language: Language, target_name: &str) -> String {
+    if let Some(after) = target_name.strip_prefix("Slide ") {
+        let digits_len = after.bytes().take_while(|b| b.is_ascii_digit()).count();
+        if digits_len > 0 {
+            let num = &after[..digits_len];
+            let tail = &after[digits_len..];
+            let slide_label = lookup_in(language, "a11y.target.slide")
+                .or_else(|| lookup_in(Language::English, "a11y.target.slide"))
+                .unwrap_or("Slide {n}")
+                .replace("{n}", num);
+            if tail.is_empty() {
+                return slide_label;
+            }
+            if let Some(rest) = tail.strip_prefix(" / ") {
+                let localized_rest = localize_accessibility_leaf(language, rest);
+                return format!("{slide_label} / {localized_rest}");
+            }
+            if let Some(rest) = tail.strip_prefix(": ") {
+                return format!("{slide_label}: {rest}");
+            }
+        }
+    }
+    localize_accessibility_leaf(language, target_name)
 }
 
 /// Whether `text` is an id of the tables (a key of the id's shape that either
@@ -838,7 +965,19 @@ mod web {
 
 #[cfg(test)]
 mod tests {
-    use super::{EN, FILES, JA, Language, LanguageSetting, files_of, language_of_preferences, localize_keys, lookup_in, posix_preferred_languages, rows};
+    use super::{as_shown, EN, FILES, JA, Language, LanguageSetting, files_of, language_of_preferences, localize_keys, lookup_in, posix_preferred_languages, rows};
+
+    /// #437: each language's tag is its own (a caption track says what language it is in), with the region of its Windows language ID.
+    #[test]
+    fn each_language_has_its_tag() {
+        let tags: Vec<&str> = Language::ALL.iter().map(|l| l.tag()).collect();
+        for (l, t) in Language::ALL.iter().zip(&tags) {
+            let lang = t.split('-').next().unwrap();
+            assert!(l.code().starts_with(lang) || (lang == "zh" && l.code().starts_with("zh")), "{l:?}: {t}");
+        }
+        assert_eq!(tags.iter().collect::<std::collections::HashSet<_>>().len(), tags.len(), "no two alike");
+        assert_eq!(Language::Polish.tag(), "pl-PL");
+    }
 
     /// GitHub issue #150: the Mac's marks become Ctrl, Alt and Shift off the Mac, in a shortcut alone and in a sentence.
     #[test]
@@ -932,7 +1071,7 @@ mod tests {
     fn language_setting_round_trips_every_code_of_languages_tsv() {
         let list = include_str!("../i18n/languages.tsv");
         let codes: Vec<&str> = list.lines().filter(|l| !l.starts_with('#') && !l.is_empty()).filter_map(|l| l.split('\t').next()).collect();
-        assert_eq!(codes.len(), 19);
+        assert_eq!(codes.len(), 20);
         assert_eq!(Language::ALL.map(|l| l.code()).to_vec(), codes, "the languages and languages.tsv are the same list in the same order");
         for code in codes {
             let language = Language::from_code(code).unwrap_or_else(|| panic!("{code} is a language"));
@@ -941,11 +1080,13 @@ mod tests {
         }
         assert_eq!(LanguageSetting::parse("system"), LanguageSetting::System);
         assert_eq!(LanguageSetting::System.as_str(), "system");
-        for odd in ["xx", "", "JA ", "zh", "english", "ja-JP"] {
+        for odd in ["xx", "", "JA ", "zh", "english", "ja-JP", "pl-PL", "PL"] {
             assert_eq!(LanguageSetting::parse(odd), LanguageSetting::System, "{odd:?}");
         }
         // (A value with spaces round it is read as the code it holds: the file is edited by hand.)
         assert_eq!(LanguageSetting::parse(" de "), LanguageSetting::Fixed(Language::German));
+        assert_eq!(LanguageSetting::parse(" pl "), LanguageSetting::Fixed(Language::Polish));
+        assert_eq!(Language::Polish.windows_language_id(), 0x0415);
     }
 
     /// K0129 T2 (table 4-1 of the test design): the first of the preferred languages that is one of the 19, else English.
@@ -957,7 +1098,9 @@ mod tests {
             ("de-DE", Language::German), ("de-AT", Language::German), ("de-CH", Language::German),
             ("es-ES", Language::Spanish), ("es-MX", Language::Spanish), ("es-419", Language::Spanish),
             ("fr-FR", Language::French), ("fr-CA", Language::French), ("pt-BR", Language::Portuguese), ("pt-PT", Language::Portuguese),
-            ("it-IT", Language::Italian), ("nl-NL", Language::Dutch), ("nl-BE", Language::Dutch), ("ru-RU", Language::Russian), ("tr-TR", Language::Turkish),
+            ("it-IT", Language::Italian), ("nl-NL", Language::Dutch), ("nl-BE", Language::Dutch),
+            ("pl", Language::Polish), ("PL", Language::Polish), ("pl-PL", Language::Polish), ("pl_PL", Language::Polish), ("pl_PL.UTF-8", Language::Polish), ("pl_PL.UTF-8@euro", Language::Polish),
+            ("ru-RU", Language::Russian), ("tr-TR", Language::Turkish),
             ("vi-VN", Language::Vietnamese), ("ko-KR", Language::Korean), ("th-TH", Language::Thai), ("hi-IN", Language::Hindi), ("ar-SA", Language::Arabic), ("ar-EG", Language::Arabic),
             ("id-ID", Language::Indonesian), ("in", Language::Indonesian), ("he-IL", Language::Hebrew), ("iw", Language::Hebrew),
             ("zh-CN", Language::SimplifiedChinese), ("zh-SG", Language::SimplifiedChinese), ("zh-Hans", Language::SimplifiedChinese), ("zh-Hans-CN", Language::SimplifiedChinese),
@@ -967,7 +1110,9 @@ mod tests {
         ] {
             assert_eq!(of(&[tag]), want, "{tag}");
         }
-        assert_eq!(of(&["sv-SE", "de-DE"]), Language::German, "the first of the list that is one of the 19");
+        assert_eq!(of(&["sv-SE", "de-DE"]), Language::German, "the first of the list that is one of the 20");
+        assert_eq!(of(&["sv-SE", "pl-PL"]), Language::Polish, "Polish resolved after unsupported tag");
+        assert_eq!(of(&["cs-CZ"]), Language::English);
         assert_eq!(of(&["sv-SE"]), Language::English);
         assert_eq!(of(&["nb-NO"]), Language::English);
         assert_eq!(of(&[] as &[&str]), Language::English);
@@ -982,6 +1127,9 @@ mod tests {
             language_of_preferences(&posix_preferred_languages(|name| vars.iter().find(|(k, _)| k == name).map(|(_, v)| v.clone())))
         };
         assert_eq!(from(&[("LANG", "de_DE.UTF-8")]), Language::German);
+        assert_eq!(from(&[("LANG", "pl_PL.UTF-8")]), Language::Polish);
+        assert_eq!(from(&[("LANG", "pl_PL.UTF-8@euro")]), Language::Polish);
+        assert_eq!(from(&[("LANGUAGE", "sv:pl:de"), ("LANG", "ko_KR.UTF-8")]), Language::Polish);
         assert_eq!(from(&[("LANG", "zh_TW.UTF-8")]), Language::TraditionalChinese);
         assert_eq!(from(&[("LANG", "pt_BR.UTF-8@euro")]), Language::Portuguese);
         assert_eq!(from(&[("LANG", "zh_CN.UTF-8")]), Language::SimplifiedChinese);
@@ -998,6 +1146,38 @@ mod tests {
         assert_eq!(from(&[]), Language::English);
     }
 
+    /// GitHub issue #454 (T28): the amounts of every text of every language are shown with the region's decimal separator. A text with digits around a separator that
+    /// is not changed is of a key listed here: groups of three digits, a list, a date, a tag, a version, the numbers of headings, the text of a caption file.
+    #[test]
+    fn issue454_the_amounts_of_the_texts_have_the_regions_separator() {
+        use ibis_calc::region::{Region, with_region};
+        let keeps = [
+            "_pptx.caption-template", "_shell.hwp-protected-unsupported", "_shell.number-headings-1-1-1-1-1-1", "docx.heading-numbers", "about.license", "a11y.rule.",
+            "_xlsx.enter-a-date-such-as-10-7-2026", "_xlsx.please-enter-a-date-such-as-2026-10-7", "_xlsx.sheet-name-cell-range-exceeds-the-older-version-",
+            "_xlsx.this-sheet-has-count-cells-beyond-the-excel-97-2#", "docx.print-panel.collate", "editor.csv.loading-first", "medical.dicom.warning.burned-in", "pptx.chart.axis.max-1000",
+            "pptx.print-panel.", "xlsx.analysis.message.random-size", "xlsx.xls-unkept.cells-out-of-range",
+        ];
+        let has = |text: &str, separator: char| text.as_bytes().windows(3).any(|w| w[0].is_ascii_digit() && w[1] == separator as u8 && w[2].is_ascii_digit());
+        for (name, wrong) in [("de-DE", '.'), ("en-US", ',')] {
+            with_region(Region::named(name).unwrap(), || {
+                let mut amounts = 0;
+                for language in Language::ALL {
+                    for (key, text) in files_of(language).into_iter().flat_map(rows) {
+                        let shown = as_shown(key, text);
+                        assert!(!has(&shown, wrong) || keeps.iter().any(|k| key.starts_with(k)), "{language:?} {key} in {name}: {shown}");
+                        amounts += usize::from(has(text, '.') || has(text, ','));
+                    }
+                }
+                assert!(amounts > 1000, "the texts with a fraction: {amounts}");
+            });
+        }
+        // The contrast of a rule of WCAG is an amount, the number of the rule is not.
+        with_region(Region::named("de-DE").unwrap(), || {
+            let shown = as_shown("a11y.rule.insufficient-contrast.desc", lookup_in(Language::English, "a11y.rule.insufficient-contrast.desc").unwrap());
+            assert!(shown.contains("4,5:1") && shown.contains("3,0:1") && shown.contains("WCAG 1.4.3"), "{shown}");
+        });
+    }
+
     /// K0129 T7: a key a language's table lacks is shown in English, never in Japanese; the Japanese table's lacks are English too. Every language has the keys of English.
     #[test]
     fn a_missing_key_falls_back_to_english() {
@@ -1005,6 +1185,7 @@ mod tests {
         assert_eq!(lookup_in(Language::Japanese, "OK"), lookup_in(Language::English, "OK"));
         assert!(lookup_in(Language::Japanese, "OK").is_some());
         assert_eq!(lookup_in(Language::German, "a.key.that.is.nowhere"), None);
+        assert_eq!(lookup_in(Language::Polish, "a.key.that.is.nowhere"), None);
         let en: std::collections::HashSet<&str> = EN.iter().flat_map(|t| rows(t)).map(|(k, _)| k).collect();
         for language in Language::ALL {
             let keys: std::collections::HashSet<&str> = files_of(language).iter().flat_map(|t| rows(t)).map(|(k, _)| k).collect();
@@ -1024,19 +1205,20 @@ mod tests {
         }
     }
 
-    /// K0129 T11: the host's `locale` is a code of the 19 or `auto`; another value changes nothing. The names of the languages are the ones of `languages.tsv`.
+    /// K0129 T11: the host's `locale` is a code of the 20 or `auto`; another value changes nothing. The names of the languages are the ones of `languages.tsv`.
     #[test]
-    fn host_locale_takes_the_19_codes_and_auto() {
+    fn host_locale_takes_the_20_codes_and_auto() {
         use super::{host_locale, own_name};
         for language in Language::ALL {
             assert_eq!(host_locale(language.code()), Some(LanguageSetting::Fixed(language)));
             assert!(!own_name(language).is_empty(), "{}", language.code());
         }
         assert_eq!(host_locale("auto"), Some(LanguageSetting::System));
-        for odd in ["xx", "", "JA", "zh"] {
+        for odd in ["xx", "", "JA", "PL", "pl-PL", "zh"] {
             assert_eq!(host_locale(odd), None, "{odd:?}");
         }
         assert_eq!(own_name(Language::German), "Deutsch");
+        assert_eq!(own_name(Language::Polish), "Polski");
         assert_eq!(own_name(Language::Hebrew), "עברית");
     }
 
@@ -1045,10 +1227,7 @@ mod tests {
     #[test]
     fn a_language_the_program_lacks_is_english_until_its_table_comes() {
         use super::{LAZY_FOR_TEST, provide_table, table_is_there};
-        use std::sync::atomic::Ordering;
-        static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
-        let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
-        LAZY_FOR_TEST.store(true, Ordering::Relaxed);
+        LAZY_FOR_TEST.set(true);
         let key = "settings.language.system";
         let english = lookup_in(Language::English, key);
         assert!(english.is_some());
@@ -1063,7 +1242,17 @@ mod tests {
         assert_eq!(lookup_in(Language::Italian, other), lookup_in(Language::English, other), "a key its table lacks is English's");
         assert!(!provide_table(Language::Italian, "x.y\tz\n".into()), "a table is given once");
         assert!(!provide_table(Language::English, "x.y\tz\n".into()), "English's is in the program");
-        LAZY_FOR_TEST.store(false, Ordering::Relaxed);
+        // #437 T06: Polish lazy table fallback to English before `provide_table`, then Polish, keeping English for unprovided keys.
+        assert!(!table_is_there(Language::Polish));
+        assert_eq!(lookup_in(Language::Polish, key), english, "Polish no table yet: English's words");
+        assert!(provide_table(Language::Polish, format!("{key}\tSystemowy\n")));
+        assert!(table_is_there(Language::Polish));
+        assert_eq!(lookup_in(Language::Polish, key), Some("Systemowy"));
+        assert_eq!(lookup_in(Language::Polish, other), lookup_in(Language::English, other), "Polish missing key stays English");
+        // The tests that run beside this one have the program's tables (`a11y_target_labels_localize_across_all_languages` read English's words of German now and then).
+        let beside = std::thread::spawn(move || (table_is_there(Language::German), lookup_in(Language::German, key))).join().expect("the other thread");
+        assert!(beside.0 && beside.1.is_some() && beside.1 != english, "another thread: {beside:?}");
+        assert!(!table_is_there(Language::German), "this thread");
     }
 
     /// K0129 (the browser): the page's decision of the language (`www/language.ts`) and the program's are the same for the tags of www/test/language-tags.tsv (the same file is read by
@@ -1094,6 +1283,7 @@ mod tests {
             (Language::German, "Grafik 3", "Diagramm 3", "Reihe3", "Tabelle3"),
             (Language::French, "Image 3", "Graphique 3", "Série3", "Feuil3"),
             (Language::Spanish, "Imagen 3", "Gráfico 3", "Serie3", "Hoja3"),
+            (Language::Polish, "Obraz 3", "Wykres 3", "Seria3", "Arkusz3"),
             (Language::Russian, "Рисунок 3", "Диаграмма 3", "Ряд3", "Лист3"),
         ] {
             let names = super::doc_names_of(language);
@@ -1108,6 +1298,9 @@ mod tests {
         ibis_formats::set_doc_names(Some(super::doc_names_of(Language::German)));
         assert_eq!(ibis_formats::sheet_name(2), "Tabelle2");
         assert_eq!(ibis_formats::series_name(1), "Reihe1");
+        ibis_formats::set_doc_names(Some(super::doc_names_of(Language::Polish)));
+        assert_eq!(ibis_formats::sheet_name(2), "Arkusz2");
+        assert_eq!(ibis_formats::series_name(1), "Seria1");
         ibis_formats::set_doc_names(None);
         assert_eq!(ibis_formats::sheet_name(2), "Sheet2");
     }
@@ -1117,6 +1310,44 @@ mod tests {
     fn direction_of_each_language() {
         for language in Language::ALL {
             assert_eq!(language.is_rtl(), matches!(language, Language::Hebrew | Language::Arabic), "{}", language.code());
+        }
+    }
+
+    /// #417 M3: canonical English accessibility target labels localize across all 20 languages
+    /// while preserving user-defined names, headings, and cell references unchanged.
+    #[test]
+    fn a11y_target_labels_localize_across_all_languages() {
+        assert_eq!(super::localize_accessibility_target_in(Language::Japanese, "Document properties"), "文書のプロパティ");
+        assert_eq!(super::localize_accessibility_target_in(Language::Japanese, "3 empty paragraphs"), "空の段落 3 個");
+        assert_eq!(super::localize_accessibility_target_in(Language::Japanese, "Table (3x2)"), "表 (3×2)");
+        assert_eq!(super::localize_accessibility_target_in(Language::Japanese, "Slide 2"), "スライド 2");
+        assert_eq!(super::localize_accessibility_target_in(Language::Japanese, "Slide 2 / Picture"), "スライド 2 / 画像");
+        assert_eq!(super::localize_accessibility_target_in(Language::Japanese, "Slide 3: Intro"), "スライド 3: Intro");
+        assert_eq!(super::localize_accessibility_target_in(Language::Japanese, "Shape"), "図形");
+        assert_eq!(super::localize_accessibility_target_in(Language::Japanese, "Chart"), "グラフ");
+
+        assert_eq!(super::localize_accessibility_target_in(Language::English, "Document properties"), "Document properties");
+        assert_eq!(super::localize_accessibility_target_in(Language::English, "1 empty paragraphs"), "1 empty paragraph");
+        assert_eq!(super::localize_accessibility_target_in(Language::English, "3 empty paragraphs"), "3 empty paragraphs");
+        assert_eq!(super::localize_accessibility_target_in(Language::German, "Document properties"), "Dokumenteigenschaften");
+        assert_eq!(super::localize_accessibility_target_in(Language::Polish, "3 empty paragraphs"), "3 puste akapity");
+
+        for language in Language::ALL {
+            let props = super::localize_accessibility_target_in(language, "Document properties");
+            assert!(!props.is_empty() && !props.starts_with("a11y."), "{}: {props}", language.code());
+            let empty = super::localize_accessibility_target_in(language, "3 empty paragraphs");
+            assert!(empty.contains('3') && !empty.starts_with("a11y."), "{}: {empty}", language.code());
+            let tbl = super::localize_accessibility_target_in(language, "Table (4x5)");
+            assert!(tbl.contains('4') && tbl.contains('5') && !tbl.starts_with("a11y."), "{}: {tbl}", language.code());
+            let slide = super::localize_accessibility_target_in(language, "Slide 7 / Shape");
+            assert!(slide.contains('7') && slide.contains(" / ") && !slide.starts_with("a11y."), "{}: {slide}", language.code());
+            if language != Language::English {
+                assert_ne!(props, "Document properties", "{}: must not stay English", language.code());
+            }
+            // User-defined names, heading jumps, cell references, and empty strings pass through untouched.
+            for passthrough in ["", "H1 -> H3", "Sheet1 A1", "CustomLogo"] {
+                assert_eq!(super::localize_accessibility_target_in(language, passthrough), passthrough);
+            }
         }
     }
 }

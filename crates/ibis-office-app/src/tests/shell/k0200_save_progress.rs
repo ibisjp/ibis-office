@@ -350,6 +350,7 @@ fn exports() {
 
 /// T7 (R12): two windows: A's save and B's save at once each go on their own bar (each as T1 for its own file); B's automatic recovery copy, written while A saves, moves neither.
 fn two_windows() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open(FILES[0]);
     change(&mut s, FILES[0]);
     let a = s.with(|e, _| e.progress.clone());

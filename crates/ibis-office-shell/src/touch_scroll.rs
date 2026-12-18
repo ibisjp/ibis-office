@@ -75,11 +75,11 @@ pub struct TouchScroll {
     swallow: bool,
 }
 
-/// A handle held within this many pixels of the page's top or bottom edge scrolls the page on (the nearer the edge, the faster).
-const EDGE_ZONE: f32 = 40.;
+/// A handle or dragged row held within this many pixels of the top or bottom edge scrolls on (the nearer the edge, the faster).
+pub(crate) const EDGE_ZONE: f32 = 40.;
 /// The most the page scrolls in one tick of the held handle, in pixels (at the edge itself): a design choice of this app, about 1500 px a second at the edge, not measured on iOS.
 const EDGE_STEP: f32 = 24.;
-const EDGE_TICK: std::time::Duration = std::time::Duration::from_millis(16);
+pub(crate) const EDGE_TICK: std::time::Duration = std::time::Duration::from_millis(16);
 
 impl TouchScroll {
     /// The modifiers of the mouse a touch drag sends.
@@ -293,18 +293,36 @@ impl BaseEditor {
         }
     }
 
-    /// One tick of a handle held near the page's top or bottom edge: the page scrolls on, and the mouse is sent at the finger's place again so that the selection widens to the text now
-    /// under it.
+    /// One tick of a handle held near any edge of the workspace: the page scrolls on (vertically and/or horizontally),
+    /// and the mouse is sent at the finger's place again so that the selection widens to the cell/text now under it.
     fn edge_scroll_tick(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if !self.touch_scroll.dragging || !self.touch_scroll.pressed || !self.touch_scroll.extend {
             self.touch_scroll.edge = None;
             return;
         }
         let Some(bounds) = self.workspace_bounds else { return };
+        let (left, right, x) = (f32::from(bounds.left()), f32::from(bounds.right()), f32::from(self.touch_scroll.finger.x));
         let (top, bottom, y) = (f32::from(bounds.top()), f32::from(bounds.bottom()), f32::from(self.touch_scroll.finger.y));
-        let depth = if y > bottom - EDGE_ZONE { -((y - (bottom - EDGE_ZONE)) / EDGE_ZONE).clamp(0., 1.) } else if y < top + EDGE_ZONE { ((top + EDGE_ZONE - y) / EDGE_ZONE).clamp(0., 1.) } else { return };
+        let depth_x = if x > right - EDGE_ZONE {
+            -((x - (right - EDGE_ZONE)) / EDGE_ZONE).clamp(0., 1.)
+        } else if x < left + EDGE_ZONE {
+            ((left + EDGE_ZONE - x) / EDGE_ZONE).clamp(0., 1.)
+        } else {
+            0.
+        };
+        let depth_y = if y > bottom - EDGE_ZONE {
+            -((y - (bottom - EDGE_ZONE)) / EDGE_ZONE).clamp(0., 1.)
+        } else if y < top + EDGE_ZONE {
+            ((top + EDGE_ZONE - y) / EDGE_ZONE).clamp(0., 1.)
+        } else {
+            0.
+        };
+        if depth_x == 0. && depth_y == 0. {
+            return;
+        }
         let mut offset = self.workspace_scroll.offset();
-        offset.y += px(depth * EDGE_STEP);
+        offset.x += px(depth_x * EDGE_STEP);
+        offset.y += px(depth_y * EDGE_STEP);
         self.workspace_scroll.set_offset(offset);
         self.clamp_workspace_scroll();
         let position = self.at_line(self.touch_scroll.finger);

@@ -8,6 +8,7 @@ ibis-office-docx/src/merge_panel/workflow.rs	2	0	docx	mail merge: preview, steps
 ibis-office-docx/src/merge_panel/workflow/review.rs	1	0	docx	mail merge: recipients
 ibis-office-docx/src/page_setup.rs	1	1	docx	page setup: direction, gutter, orientation, multiple pages, vertical alignment, apply to, ruled-line colour
 ibis-office-docx/src/picture_panel.rs	4	4	docx	picture format: border, crop unit, saturation, soft edge
+ibis-office-docx/src/print_panel.rs	1	0	docx	print dialog: page subset, duplex (K0246)
 ibis-office-docx/src/style_new.rs	1	0	docx	new style: paragraph or character
 ibis-office-docx/src/tab_panel.rs	2	2	docx	tabs: alignment, leader
 ibis-office-pptx/src/animation_ui.rs	2	2	pptx	animation: direction, sequence
@@ -30,5 +31,5 @@ ibis-office-xlsx/src/chart_series.rs	6	5	xlsx	series: axis to edit, axes (unlabe
 ibis-office-xlsx/src/forecast_sheet.rs	3	3	xlsx	forecast sheet: three rows
 ibis-office-xlsx/src/header_footer_edit.rs	1	1	xlsx	header and footer: pages
 ibis-office-xlsx/src/move_chart.rs	1	0	xlsx	move chart
-ibis-office-xlsx/src/print.rs	1	0	xlsx	page setup (the label is the label_form row's, D7)
+ibis-office-xlsx/src/print.rs	2	0	xlsx	print dialog (paper, margins, scale; K0245) and page setup (the label is the label_form row's, D7)
 ibis-office-xlsx/src/sparkline_dialog.rs	3	3	xlsx	sparklines: type, marker colours, line weight

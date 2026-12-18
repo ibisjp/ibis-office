@@ -5,6 +5,144 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.8.13] - 2026-12-18
+
+The large changes of this version:
+
+- **Files open in tabs** in one window on the desktop. Drag a tab to reorder it, to move it to another window, or out to a window of its own; a setting opens every file in its own window as before. Phones, tablets and narrow windows have file tabs too.
+- **Accessibility**: a pane on all three screens finds what is hard to read for people who use assistive technology (WCAG 2.1 AA, JIS X 8341-3) and fixes some of it with one click, and documents export as tagged PDF/UA-1 and PDF/A-2a (#417).
+- **PDF redaction**: Tools > Redact removes text, pictures and drawings from the PDF itself and checks that nothing is left before the file is written (#405).
+- **More files in**: mail (.eml), WordPerfect 6.x (#377), editable MathType equations (#403), and pictures dropped from the file manager onto a document, sheet, slide or drawing.
+- **OpenDocument** files (.odt, .ods, .odp) are read and written much closer to Microsoft Office (#249).
+- **Right-to-left text**: Arabic and Hebrew words are drawn in their right order on Windows too, with the caret and the selection where you see the letters; right-to-left tables and the direction of a cell are kept. Arabic ligatures are still to come.
+- **Windows Explorer**: what made it stop responding when its preview pane showed a document through ibisOffice is fixed (#445).
+
+### Added
+
+#### All apps
+
+- iOS: the dark appearance of the device is followed while the app runs.
+- File tabs on the desktop: several files in one window, a list of the open files on Ctrl+Tab, and a right-click menu on a tab (close, copy the file name or path, rename). Settings > General chooses tabs or separate windows.
+- File tabs on phones, tablets and windows narrower than 720 pixels.
+- Accessibility pane: 19 checks of documents, sheets and slides (alternative text, headings, table headers, contrast and more), with a jump to the place and one-click fixes (#417).
+- Export tagged, accessible PDF: PDF/UA-1 (`--export pdf-ua-1`) and PDF/A-2a together with PDF/UA-1 (`--export pdfa-2a`), with headings, lists, tables, alternative text and links in the structure tree (#417).
+- PDF redaction (Tools > Redact): mark areas, or pick from a list of likely personal information. Text, pictures and vector drawings under the marks are removed, not covered; the result is checked before it is written, and an audit record (JSON, without the removed text) is written beside it. The original PDF is not changed (#405).
+- Polish, the 20th language of the user interface, with its README (#437; thanks to pmrochen).
+- Number fields show and take the decimal separator of your region, on the desktop, phones, tablets and the Web (#454).
+- Pictures dropped from Explorer, Finder or another file manager go into a document, sheet, slide or drawing.
+- Open mail files (.eml) as documents: sender, date, subject, text and pictures. Pictures on the internet are read only when you press the button for it. Explorer and Quick Look preview them.
+- Open WordPerfect 6.x documents (.wpd, .wp6) as new editable documents, with their tables and WPG 2 pictures; what could not be carried over is said when the file opens. This is the first stage (#377).
+- Map charts of Microsoft Office (countries of the world and the 47 prefectures of Japan) are drawn on all three screens.
+- The Open dialogs of every screen and OS list the same formats under names, with "All supported" first.
+- A window that was maximized opens maximized again (#353).
+- AI Assistant: a setting for how many tool calls one turn may make, the same tools as the MCP server from the start of a conversation, and a copy button that says it has copied.
+
+#### Documents (.docx)
+
+- MathType equations are read as equations, edited, and written back as MathType objects (#403).
+- Web layout shows the text as one continuous page without page breaks; drag its left or right edge to set the width. Markdown, mail and text files open in it.
+- The display of tracked changes (All, Simple, No Markup, Original) and the chosen reviewers also apply to PDF export, printing and the Web version (#436).
+- Tables that run from right to left: drawing, column resizing, selection, shading and saving (#355).
+- Markdown: HTML tags in the text, alert and container blocks, `<kbd>`, BibTeX citations, Quarto cross references (#421), and pictures in a parent folder (`../`).
+- Tab and Shift+Tab move between the fields of a form.
+- Print: the page range and two-sided choices are buttons side by side.
+- Fujitsu OASYS documents show their box-drawing characters (#375).
+
+#### Spreadsheets (.xlsx)
+
+- The full dictionary of variant characters (with IPA's MJ reduction map, CC BY-SA 2.1 JP) can be installed from Help > Setup; it is off by default and downloaded only when chosen, with its license texts. `IBIS.FIELDMATCH` uses it from the next calculation (#257).
+- The text direction of a cell (left to right, right to left) is read, drawn and kept, in .xlsx, .xls, .xlsb and .ods.
+- A chart inserted from empty cells is an empty chart, as in Microsoft Excel; choose its data afterwards.
+- Print: the paper, margins and scaling choices are buttons side by side.
+- Verifiable credentials also work in the Web version. Private keys are kept by the browser and cannot be read out.
+
+#### Presentations (.pptx)
+
+- Saving a Marp deck to its .md asks first when some edits cannot be written in Markdown (positions, sizes, alignment, colors, added shapes): it lists them by slide and offers to save as .pptx, to save to .md and lose them, or to cancel. AutoSave does not write such a deck and says so; MCP returns the edits that would be lost.
+- Marp decks: diagrams (`arch`, `bench`, Graphviz `dot`, D2) drawn without any other program, layouts and brand files in YAML, a handout document from the `:::handout` blocks of the same source, and a deck from a folder of Markdown notes (#404).
+
+#### Drawings (.vsdx)
+
+- Pictures: insert from the menu or drop a file. They are kept in the .vsdx file and exported to PDF.
+
+#### Command line and MCP
+
+- MCP: 222 tools, 19 more than the 203 of 0.8.12. New: the layout of a slide (what runs off the slide or is hidden behind other shapes) and its picture (#390), replacing one slide of a Marp deck, slides from a folder and the handout (#404), the accessibility checks of documents, sheets and slides and the PDF/UA check (#417), PDF redaction (#405), tracked changes from two versions of a Markdown file and structured Markdown from a document (#420), and the cryptography inventory tools below (#428).
+- Cryptography inventories for post-quantum migration: `--export tls-cbom`, `cbom-plan` and `cbom-check` turn TLS scan results into a CBOM, a plan workbook that carries your entries over, and a pass or fail against a YAML profile (#428).
+- `--check pdf-ua` inspects a PDF for PDF/UA without a window and returns the result as an exit code and JSON (#417).
+- `--export docx` makes the handout of a Marp deck (#404); `--markup-mode`, `--markup-reviewer` and `--markup-no-reviewers` choose the tracked changes of an export (#436); `--no-font-prompt` starts without the font setup dialog.
+
+#### Web version
+
+- Self-hosting: a script downloads the transition sounds and fonts with their licences, checks them, and writes lists with relative addresses (#425).
+
+### Changed
+
+- Files open in tabs by default on the desktop. Settings > General > Multiple files goes back to separate windows.
+- New documents, sheets and presentations use the default typefaces and formats of the interface language, as Microsoft Office does: Calibri (drawn as Carlito where it is not installed) for most languages, and each language's own for Chinese and Korean. Japanese is unchanged (#434).
+- Formatting marks are off by default except in Japanese, so the ¶ button hides every mark. A choice you made is kept (#438).
+- A Markdown document is set in a sans-serif typeface, with more space between lines, paragraphs, tables and pictures.
+- Panes close only by the × at their top right, and the OK, Cancel and Apply buttons of every dialog are in one row of the same order.
+- Files of other formats keep their own name in the title, and saving asks in the same way for every format.
+- Less work for the processor: a presentation that is only open or being typed in no longer keeps it busy (#392), a slide with WMF or EMF pictures comes up faster, and typing in long documents is lighter.
+- Less memory for large pictures: CMYK JPEG, TIFF, BMP, WebP, and JPEG 2000, JPEG XL and JPEG-LS in DICOM are reduced while they are read (#369).
+
+### Fixed
+
+- .docx: seven built-in character styles of Microsoft Word (Strong, Emphasis, Subtle and Intense Emphasis, Subtle and Intense Reference, Book Title) are shown in your language in the style list.
+- Web version: the archive includes every script the app loads.
+- All apps: a picture in CMYK JPEG that is inserted, pasted or dropped has its right colours at once, not only after the file is opened again (#450).
+- All apps: text in a typeface the PC does not have is drawn in one that is there, of the same width where there is one, and keeps its bold (#446). Where Microsoft Word chooses a substitute for a typeface, documents are measured and drawn with the same one.
+- All apps: right-to-left text: letters inside a word were in the wrong order on Windows, the caret and the selection are now at the letters you see, and the size, bold and italic of complex scripts are used as Microsoft Word uses them.
+- All apps: Alt+letter menu keys follow the translated names of menus, and no two items of a menu share one (#447). Menu items that fit are no longer cut with "…" (#448).
+- All apps: captions of the picture tiles (Insert > Shapes, Insert > Chart) are whole, and shapes show in the dark appearance (#452).
+- All apps: tables in dialogs show the whole text of a cut cell as a tooltip, and the headings of Solver fit in every language (#456).
+- All apps: a number typed in a dialog's field is kept when you leave the field with Tab (#406); a click outside a field takes the keyboard off it; text being composed with an input method is completed when you move to another field or application.
+- All apps: the recovery copy of an earlier crash is no longer written over when a document of the same name is opened.
+- All apps: the keyboard stays in the comment field after a comment is sent.
+- AI Assistant: errors from Gemini when it used tools, or web search together with tools.
+- Windows: Explorer could stop responding while the preview pane showed a document, and a document opened from Explorer could stay behind other windows (#445).
+- Windows: letters a typeface does not have (Thai, Hindi, Arabic, Hebrew and others) were drawn as other letters in bold or italic. Marks of Thai and Hindi can still overlap.
+- Windows: the AltGr key types its letters (ą, ć, ś, @, €) in slides and shapes instead of running Ctrl+Alt commands (#455).
+- Windows: the automatic update failed with "The requested operation requires elevation (os error 740)" (#433).
+- Windows: a click or Space just after a video started played it from the beginning instead of pausing it.
+- macOS: File > Print did nothing while the keyboard was in a field of a pane.
+- macOS: a click of the trackpad no longer changes the window to its touch layout when Touch operation is automatic (#408).
+- macOS: Quick Look previews files up to 256 MB, and shows Markdown and TSV as one page without page breaks. .markdown files list ibisOffice under "Open With".
+- Linux: with `--background` the window stays behind and does not take the keyboard on X11.
+- .docx: page layout is closer to Microsoft Word in many places: shapes and frames in headers and footers, floating tables, spacing and borders of tables and table styles, text boxes, footnote separators, tabs, lines kept together and the line height of several typefaces (#400).
+- .docx: files in the Strict Open XML format are read with their right sizes, and their shapes are no longer filled with black (#400).
+- .docx: a cross reference to the number of a clause shows the number. It became the text of the whole paragraph, and stayed so in the file when saved after F9.
+- .docx: a comment added while saving a copy of a document keeps its place (#419).
+- .docx: a picture copied or cut is pasted in the same document again.
+- .docx: ruby over a word set in several typefaces was drawn several times; ruby of EPUB and Markdown files no longer overlaps its text.
+- .docx: new manuscript paper has Microsoft Word's bands between its lines (#326).
+- .docx: links inside text boxes work in an exported PDF, also those to bookmarks (#227).
+- .docx: the arrow of a Markdown vector is centred over its letter, and `\overrightarrow`, `\pmod`, `\ell` and limits under a function are set as Microsoft Word sets them (#398, #399).
+- .docx: a new text box is one line high, as in Microsoft Word.
+- .docx: EPUB books with many chapters open much faster (#376).
+- .xlsx: right click works on several selected rows or columns that are apart: the command goes to all of them, and all their headings are highlighted (#430).
+- .xlsx: the tab of the current sheet always comes into view, whichever way you change the sheet (#440).
+- .xlsx: frozen panes follow rows and columns inserted or deleted in them (#442), and a drag that starts in frozen rows scrolls back as in Microsoft Excel (#441).
+- .xlsx: pictures and shapes follow "Move and size with cells" when rows or columns are resized, hidden, filtered, inserted or deleted (#439).
+- .xlsx: shapes are placed and sized by their cells as Microsoft Excel does at every zoom, and a copied shape is pasted where Microsoft Excel puts it.
+- .xlsx: the Japanese title of a bar chart's vertical axis no longer overlaps itself (#426).
+- .xlsx: formatted text in Microsoft Excel 95 files (.xls) is no longer lost, and their typefaces' character sets are used (#423).
+- .xlsx: lines break where Microsoft Excel breaks them on screen and paper in more cases, turned text is placed closer to it at more angles (#189), and Latin letters stand upright in stacked vertical cells.
+- .xlsx: changing sheets and zooming are fast again in sheets with fixed-pitch Japanese typefaces (slower in 0.8.12).
+- .xlsx: selecting with Shift+arrow from a row's heading no longer scrolls sideways; the place is kept when a file changed by another program is read again; Enter in the name box or a sheet's name no longer moves the selection down a row.
+- .xlsx: a limited grid ends at its last row and column for borders, headings and text too (#273).
+- .xlsx: verifiable credentials: the validity dates, document type and every digest of an mdoc are checked when it is verified, and malformed SD-JWTs are refused with the reason (#444). The random values of an issued mdoc now come from the cryptographic random number generator of the OS or the browser, which settles the known issue of 0.8.12.
+- .pptx: empty placeholders show their prompts in the language of the interface (#453).
+- .pptx: a half-transparent gradient of a background or a table cell was painted twice and came out too dark.
+- .pptx: slides with SVG, EMF or edited pictures no longer flicker when you change slides, and automatic slide timings follow Microsoft PowerPoint's.
+- .pptx: where two cells of a table share an edge, the line Microsoft PowerPoint shows is drawn.
+- .pptx: changing a line spacing between points and a multiple starts from the usual value of the new unit.
+- .ods: charts of saved files appear in Microsoft Excel, and whole-column formats and very many merged cells are saved. .odt: mirrored shapes and tracked deletions of paragraphs are kept. .odp: charts, tables, pictures and tab stops are read as Microsoft PowerPoint reads them. The start angle of a pie chart may still differ in Microsoft Excel (#249).
+- Web: Enter in the font size box could delete the selected text.
+- Web: an exported PDF holds Chinese and Korean letters, emoji and symbols that were left blank, and the text inside SVG diagrams.
+- Web: in a browser on a Mac, Command+A, C, X, V and Z work in the text fields of dialogs and panes.
+
 ## [0.8.12] - 2026-12-12
 
 The large changes of this version:
@@ -145,7 +283,7 @@ The large changes of this version:
 - Medical Image (DICOM) dialog: drag to place, eight handles to resize, Delete or right click to remove an area, zoom and pan, and a tag table with search and sort; the spreadsheet screen has the command too (#246).
 - `IBIS.FIELDMATCH` knows variant forms of characters (髙/高, 﨑/崎) through a bundled dictionary, also on iOS and Android (#257).
 - Windows: Settings > File associations lists the formats by Open, Explorer thumbnail and preview pane; ibisOffice appears in "Open with" and shows thumbnails and previews of Office files and DocuWorks. Linux has the same page for the default app and thumbnails.
-- macOS and iOS: Quick Look thumbnails and previews of the first page.
+- macOS and iOS: Quick Look thumbnails and previews of the first page (the macOS download carries the Quick Look extensions from 0.8.12; the 0.8.11 download did not have them).
 - macOS: the app stays running when its last window is closed; the Dock icon, New, Open and Recent bring a window back.
 - Windows on ARM: a 64-bit ARM (ARM64) build with its own update package (#282).
 - `ibisOffice -h`, `--help`, `-V` and `--version` answer without opening a window; an unknown option is an error.

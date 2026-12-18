@@ -492,7 +492,11 @@ pub fn evaluate_in(eg: Node, size: (f64, f64), excel: bool) -> Option<Geometry> 
                     pt_xml(&mut b.cmds, start, origin, scale);
                     let _ = write!(b.cmds, "</a:{tag}>");
                     b.open = true;
-                    for (c1, c2, e) in arc_curves((p[0], p[1]), (rx, ry), t0, t1 - t0) {
+                    // An arc of more than a turn draws the same ellipse again: it is drawn once. PowerPoint writes a whole ellipse as `0 23592960` (360 in its
+                    // 16.16 fixed point, every `U` of the cloud callouts it saves), which as degrees is 65,536 turns: 786,432 curves for one shape.
+                    let tau = std::f64::consts::TAU;
+                    let sweep = (t1 - t0).clamp(-tau, tau);
+                    for (c1, c2, e) in arc_curves((p[0], p[1]), (rx, ry), t0, sweep) {
                         b.cmds.push_str("<a:cubicBezTo>");
                         pt_xml(&mut b.cmds, c1, origin, scale);
                         pt_xml(&mut b.cmds, c2, origin, scale);
@@ -580,5 +584,23 @@ mod tests {
         // Without the flag the shape is stretched: right is 21600.
         let g = evaluate_in(eg, (3000.0, 1000.0), false).unwrap();
         assert_eq!(g.path_w, g.path_h);
+    }
+
+    /// A `U` ellipse as PowerPoint saves the bubbles of a cloud callout (`0 23592960`, 360 in 16.16 fixed point) is one whole ellipse: four quarter
+    /// curves ending where it started, not 65,536 turns (786,432 curves for the shape, an archive over the 20-times limit). A sweep of exactly a turn is the same.
+    #[test]
+    fn an_ellipse_of_more_than_a_turn_is_drawn_once() {
+        for end in ["23592960", "360"] {
+            let xml = format!(
+                r#"<d xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"><draw:enhanced-geometry svg:viewBox="0 0 21600 21600" draw:enhanced-path="U 10800 10800 1800 1800 0 {end} Z N"/></d>"#
+            );
+            let doc = roxmltree::Document::parse(&xml).unwrap();
+            let eg = doc.descendants().find(|n| n.tag_name().name() == "enhanced-geometry").unwrap();
+            let g = evaluate_in(eg, (1000.0, 1000.0), false).unwrap();
+            assert_eq!(g.paths.matches("<a:cubicBezTo>").count(), 4, "{end}: {}", g.paths);
+            let start = g.paths.split("</a:moveTo>").next().unwrap().rsplit("<a:pt ").next().unwrap().to_string();
+            let end_pt = g.paths.rsplit("<a:pt ").next().unwrap().split("/>").next().unwrap().to_string() + "/>";
+            assert_eq!(start, end_pt, "{end}: the ellipse ends where it starts: {}", g.paths);
+        }
     }
 }

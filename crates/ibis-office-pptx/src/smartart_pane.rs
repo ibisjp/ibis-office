@@ -197,7 +197,7 @@ impl BaseEditor {
             body = body.child(table_top);
             {
                 use crate::shell::chrome::data_table::DataTable;
-                use crate::shell::chrome::virtual_table::{TableColumn, TableRow};
+                use crate::shell::chrome::virtual_table::{TableCell, TableColumn, TableRow};
                 let editor = cx.entity().downgrade();
                 let items = std::rc::Rc::new(items);
                 let count = items.len();
@@ -205,8 +205,8 @@ impl BaseEditor {
                     let (items, editor) = (items.clone(), editor.clone());
                     move |range: std::ops::Range<usize>, _: &mut Window, _: &mut App| -> Vec<TableRow> {
                         range.filter_map(|i| items.get(i).map(|text| (i, text.clone()))).map(|(i, text)| {
-                            let number = div().w_full().text_sm().text_color(rgb(0x5f6368)).child(format!("{}.", i + 1)).into_any_element();
-                            let name = div().w_full().min_w_0().overflow_hidden().text_sm().child(text.clone()).into_any_element();
+                            let number = TableCell::text(format!("{}.", i + 1)).text_sm().text_color(0x5f6368);
+                            let name = TableCell::text(text.clone()).text_sm();
                             let (select, delete) = (editor.clone(), editor.clone());
                             let mut row = TableRow::new(vec![number, name])
                                 .selected(selected_idx == Some(i))

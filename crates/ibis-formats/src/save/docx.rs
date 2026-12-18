@@ -121,13 +121,17 @@ fn same_document(a: &FlowDocument, b: &FlowDocument) -> bool {
         read_only_recommended,
         update_fields,
         note_separators,
+        note_separator_blocks: _,
+        // What the .odt writer leaves out of a note read from an .odt; a .docx keeps the paragraph, as Word saves a note of an .odt.
+        odt_reader_note_paragraphs: _,
         mail_merge_type,
         mail_merge_field_map,
         lock_tracking,
         doc_variables,
         attached_template,
         link_styles,
-        view_mode,
+        view_mode: _,
+        view_mode_explicit: _,
         protection,
         formatting_protection,
         interaction_mode,
@@ -159,8 +163,12 @@ fn same_document(a: &FlowDocument, b: &FlowDocument) -> bool {
         adjust_line_height_in_table: _,
         do_not_use_html_paragraph_auto_spacing: _,
         split_pg_break_and_para_mark: _,
+        no_tab_hang_ind: _,
+        decimal_symbol: _,
         compat_mode: _,
+        do_not_shade_form_data: _,
         theme_fonts: _,
+        inline_group_extents: _,
     } = a;
     *page == b.page
         && *page_revision == b.page_revision
@@ -201,7 +209,7 @@ fn same_document(a: &FlowDocument, b: &FlowDocument) -> bool {
         && *doc_variables == b.doc_variables
         && *attached_template == b.attached_template
         && *link_styles == b.link_styles
-        && *view_mode == b.view_mode
+        && a.effective_saved_view_mode() == b.effective_saved_view_mode()
         && *protection == b.protection
         && *formatting_protection == b.formatting_protection
         && *interaction_mode == b.interaction_mode
@@ -495,7 +503,7 @@ enum AtomKey {
     Char(char),
     Tab,
     PositionalTab(ibis_doc_model::TabAlign, bool, bool),
-    LineBreak,
+    LineBreak(ibis_doc_model::BreakClear),
     PageBreak,
     ColumnBreak,
     Picture(MediaId, i64, i64, ibis_doc_model::PictureLook),
@@ -514,7 +522,7 @@ enum AtomKey {
     DropDownList(Vec<(String, String)>, usize, bool, Option<Box<ibis_doc_model::ControlInfo>>),
     DatePicker(String, String, String, Option<Box<ibis_doc_model::ControlInfo>>),
     RichText(String, bool, Option<Box<ibis_doc_model::ControlInfo>>),
-    Math(ibis_doc_model::math::Math, bool),
+    Math(ibis_doc_model::math::Math, bool, Option<Box<ibis_doc_model::MathOle>>),
     PlainText(String, bool, Option<Box<ibis_doc_model::ControlInfo>>),
     PictureControl(MediaId, i64, i64, ibis_doc_model::PictureLook, bool, Option<Box<ibis_doc_model::ControlInfo>>),
     BuildingBlockGallery(String, String, String, bool, Option<Box<ibis_doc_model::ControlInfo>>),
@@ -540,7 +548,8 @@ fn atoms(p: &FlowParagraph) -> Vec<Atom<'_>> {
             FlowRunKind::Text(t) => out.extend(t.chars().map(|c| (AtomKey::Char(c), f.0, f.1, f.2, f.3))),
             FlowRunKind::Tab => out.push((AtomKey::Tab, f.0, f.1, f.2, f.3)),
             FlowRunKind::PositionalTab { align, relative_to_margin, leader } => out.push((AtomKey::PositionalTab(*align, *relative_to_margin, *leader), f.0, f.1, f.2, f.3)),
-            FlowRunKind::LineBreak => out.push((AtomKey::LineBreak, f.0, f.1, f.2, f.3)),
+            FlowRunKind::LineBreak => out.push((AtomKey::LineBreak(ibis_doc_model::BreakClear::None), f.0, f.1, f.2, f.3)),
+            FlowRunKind::ClearBreak(clear) => out.push((AtomKey::LineBreak(*clear), f.0, f.1, f.2, f.3)),
             FlowRunKind::PageBreak => out.push((AtomKey::PageBreak, f.0, f.1, f.2, f.3)),
             FlowRunKind::ColumnBreak => out.push((AtomKey::ColumnBreak, f.0, f.1, f.2, f.3)),
             FlowRunKind::Picture { media, size, look } => out.push((AtomKey::Picture(*media, size.width, size.height, look.clone()), f.0, f.1, f.2, f.3)),
@@ -555,6 +564,8 @@ fn atoms(p: &FlowParagraph) -> Vec<Atom<'_>> {
             FlowRunKind::Field { instruction, shown } => out.push((AtomKey::Field(instruction.clone(), shown.clone(), run.field_locked), f.0, f.1, f.2, f.3)),
             FlowRunKind::PageRef { bookmark, shown } => out.push((AtomKey::PageRef(bookmark.clone(), shown.clone(), run.field_locked), f.0, f.1, f.2, f.3)),
             FlowRunKind::NoteRef { endnote, id } => out.push((AtomKey::NoteRef(*endnote, *id), f.0, f.1, f.2, f.3)),
+            // Only in a separator's paragraphs, which are written by their kind (`write_note_separator`).
+            FlowRunKind::NoteSeparatorLine { .. } => {}
             FlowRunKind::NoteMark => out.push((AtomKey::NoteMark, f.0, f.1, f.2, f.3)),
             FlowRunKind::Ruby { base, text, size, raise, align, font } => out.push((AtomKey::Ruby(base.clone(), text.clone(), *size, *raise, *align, font.clone()), f.0, f.1, f.2, f.3)),
             FlowRunKind::CommentStart(id) => out.push((AtomKey::CommentStart(*id), f.0, f.1, f.2, f.3)),
@@ -564,7 +575,7 @@ fn atoms(p: &FlowParagraph) -> Vec<Atom<'_>> {
             FlowRunKind::DropDownList { items, selected, combo } => out.push((AtomKey::DropDownList(items.clone(), *selected, *combo, run.control.clone()), f.0, f.1, f.2, f.3)),
             FlowRunKind::DatePicker { full_date, date_format, text } => out.push((AtomKey::DatePicker(full_date.clone(), date_format.clone(), text.clone(), run.control.clone()), f.0, f.1, f.2, f.3)),
             FlowRunKind::RichText { text, placeholder } => out.push((AtomKey::RichText(text.clone(), *placeholder, run.control.clone()), f.0, f.1, f.2, f.3)),
-            FlowRunKind::Math { math, display } => out.push((AtomKey::Math(math.clone(), *display), f.0, f.1, f.2, f.3)),
+            FlowRunKind::Math { math, display, ole } => out.push((AtomKey::Math(math.clone(), *display, ole.clone()), f.0, f.1, f.2, f.3)),
             FlowRunKind::PlainText { text, placeholder } => out.push((AtomKey::PlainText(text.clone(), *placeholder, run.control.clone()), f.0, f.1, f.2, f.3)),
         }
     }
@@ -689,9 +700,14 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         write_zoom(package, map, current.view_zoom)?;
     }
     let rethemed_base;
-    let base = if baseline.theme_colors != current.theme_colors {
+    let base = if baseline.theme_colors != current.theme_colors || baseline.theme_fonts != current.theme_fonts {
         let mut cloned = (**base).clone();
-        cloned.retheme(&current.theme_colors);
+        if baseline.theme_colors != current.theme_colors {
+            cloned.retheme(&current.theme_colors);
+        }
+        if baseline.theme_fonts != current.theme_fonts {
+            cloned.retheme_fonts(current.theme_fonts.as_ref());
+        }
         rethemed_base = std::sync::Arc::new(cloned);
         &rethemed_base
     } else {
@@ -828,7 +844,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         if !urls.is_empty() {
             let rels = package.relationships(&part)?;
             for url in urls {
-                let rid = match rels.iter().find(|r| r.external && r.kind == HYPERLINK_REL && r.target == url) {
+                let rid = match rels.iter().find(|r| r.external && crate::package::rel_kind_eq(&r.kind, HYPERLINK_REL) && r.target == url) {
                     Some(r) => r.id.clone(),
                     None => package.add_relationship(&part, HYPERLINK_REL, &url, true)?,
                 };
@@ -840,7 +856,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         if !subdoc_targets.is_empty() {
             let rels = package.relationships(&part)?;
             for target in subdoc_targets {
-                let rid = match rels.iter().find(|r| r.external && r.kind == SUBDOC_REL && r.target == target) {
+                let rid = match rels.iter().find(|r| r.external && crate::package::rel_kind_eq(&r.kind, SUBDOC_REL) && r.target == target) {
                     Some(r) => r.id.clone(),
                     None => package.add_relationship(&part, SUBDOC_REL, &target, true)?,
                 };
@@ -865,6 +881,25 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
                 chart_rels.insert(id.0, rel);
                 continue;
             }
+            if let Some(original) = entry.copy_of {
+                // A copy of a chart of this document (K0252): copy its chart part (and owned style/colors/workbook parts).
+                let src_part = existing_chart_part(package, map, old, original).map_err(|_| unsupported("グラフの複製・貼り付け"))?;
+                let kind = package
+                    .relationships(&part)?
+                    .into_iter()
+                    .find(|r| !r.external && r.target_part(&part).as_deref() == Some(src_part.as_str()))
+                    .map(|r| r.kind)
+                    .unwrap_or_else(|| super::pptx_new_chart::REL_CHART.to_string());
+                let chart_part = super::pptx::copy_owned_part(package, &src_part)?;
+                if let Some((_, before)) = old_charts.iter().find(|(o, _)| *o == original)
+                    && before != after
+                {
+                    super::pptx_shapes::write_chart_changes(package, &chart_part, before, after, None)?;
+                }
+                let rel = package.add_relationship(&part, &kind, &super::pptx::relative(&part, &chart_part), false)?;
+                chart_rels.insert(id.0, rel);
+                continue;
+            }
             let (rel, chart_part) = super::pptx_new_chart::add_chart_part_at(package, &part, entry.kind, "word/charts/chart1.xml", "word/embeddings/Microsoft_Excel_Worksheet1.xlsx")?;
             if let Some(template) = &entry.template {
                 super::pptx_shapes::write_chart_changes(package, &chart_part, template, after, super::pptx_chart_data::matching(chart_data, *id, after))?;
@@ -880,14 +915,18 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         }
         NEW_CHART_RELS.with(|r| *r.borrow_mut() = chart_rels);
         let pristine = package.xml(&part)?;
-        let doc = package.xml_mut(&part)?;
-        let root = doc.root_element();
-        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: if fresh { root } else { None }, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), old_shape_groups: &base.shape_groups, new_shape_groups: &cur.shape_groups, ids: ParaIds::default() };
-        writer.resolve_nodes();
-        writer.list(old, new)?;
-        if body {
-            writer.sections(base, cur, &wanted)?;
-        }
+        let ole_updates = {
+            let doc = package.xml_mut(&part)?;
+            let root = doc.root_element();
+            let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: if fresh { root } else { None }, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &base.shape_groups, new_shape_groups: &cur.shape_groups, ids: ParaIds::default() };
+            writer.resolve_nodes();
+            writer.list(old, new)?;
+            if body {
+                writer.sections(base, cur, &wanted)?;
+            }
+            writer.take_ole_updates()?
+        };
+        apply_ole_math_updates(package, &part, ole_updates)?;
     }
     if base.watermark != cur.watermark || base.section_watermarks != cur.section_watermarks {
         let mut parts: Vec<&String> = part_of.iter().filter(|((_, k), _)| !k.is_footer()).map(|(_, p)| p).collect();
@@ -979,8 +1018,8 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
     if base.no_line_end != cur.no_line_end {
         write_kinsoku_setting(package, map, "noLineBreaksAfter", cur.no_line_end.as_deref())?;
     }
-    if base.view_mode != cur.view_mode {
-        write_view_setting(package, map, cur.view_mode)?;
+    if base.effective_saved_view_mode() != cur.effective_saved_view_mode() {
+        write_view_setting(package, map, cur.effective_saved_view_mode())?;
     }
     if base.doc_variables != cur.doc_variables {
         write_doc_variables(package, map, &cur.doc_variables)?;
@@ -1041,7 +1080,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         if !urls.is_empty() {
             let rels = package.relationships(&part)?;
             for url in urls {
-                let rid = match rels.iter().find(|r| r.external && r.kind == HYPERLINK_REL && r.target == url) {
+                let rid = match rels.iter().find(|r| r.external && crate::package::rel_kind_eq(&r.kind, HYPERLINK_REL) && r.target == url) {
                     Some(r) => r.id.clone(),
                     None => package.add_relationship(&part, HYPERLINK_REL, &url, true)?,
                 };
@@ -1049,41 +1088,45 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
             }
         }
         let pristine = package.xml(&part)?;
-        let doc = package.xml_mut(&part)?;
-        let root = doc.root_element().ok_or_else(|| unsupported("空の脚注のパーツ"))?;
-        let element = if endnote { "endnote" } else { "footnote" };
-        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_notes, new_blocks: &new_notes, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
-        writer.resolve_nodes();
-        let find = |w: &Writer, id: u32| {
-            w.doc.elements(root).find(|&e| {
-                w.doc.namespace(e) == Some(W_NS)
-                    && w.doc.local_name(e) == element
-                    && word_attr_name(w.doc, e, "id").and_then(|a| w.doc.attr(e, a)) == Some(id.to_string().as_str())
-            })
-        };
-        for note in old {
-            if !new.iter().any(|n| n.id == note.id)
-                && let Some(e) = find(&writer, note.id)
-            {
-                writer.doc.detach(e);
-            }
-        }
-        for note in new {
-            let was = old.iter().find(|n| n.id == note.id);
-            if was == Some(note) {
-                continue;
-            }
-            let e = match find(&writer, note.id) {
-                Some(e) if was.is_some() => e,
-                _ => {
-                    let e = writer.doc.append_element(root, &format!("w:{element}"));
-                    writer.doc.set_attr(e, "w:id", &note.id.to_string());
-                    e
-                }
+        let ole_updates = {
+            let doc = package.xml_mut(&part)?;
+            let root = doc.root_element().ok_or_else(|| unsupported("空の脚注のパーツ"))?;
+            let element = if endnote { "endnote" } else { "footnote" };
+            let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_notes, new_blocks: &new_notes, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
+            writer.resolve_nodes();
+            let find = |w: &Writer, id: u32| {
+                w.doc.elements(root).find(|&e| {
+                    w.doc.namespace(e) == Some(W_NS)
+                        && w.doc.local_name(e) == element
+                        && word_attr_name(w.doc, e, "id").and_then(|a| w.doc.attr(e, a)) == Some(id.to_string().as_str())
+                })
             };
-            writer.empty_parent = Some(e);
-            writer.list(was.map_or(&[][..], |w| w.blocks.as_slice()), &note.blocks)?;
-        }
+            for note in old {
+                if !new.iter().any(|n| n.id == note.id)
+                    && let Some(e) = find(&writer, note.id)
+                {
+                    writer.doc.detach(e);
+                }
+            }
+            for note in new {
+                let was = old.iter().find(|n| n.id == note.id);
+                if was == Some(note) {
+                    continue;
+                }
+                let e = match find(&writer, note.id) {
+                    Some(e) if was.is_some() => e,
+                    _ => {
+                        let e = writer.doc.append_element(root, &format!("w:{element}"));
+                        writer.doc.set_attr(e, "w:id", &note.id.to_string());
+                        e
+                    }
+                };
+                writer.empty_parent = Some(e);
+                writer.list(was.map_or(&[][..], |w| w.blocks.as_slice()), &note.blocks)?;
+            }
+            writer.take_ole_updates()?
+        };
+        apply_ole_math_updates(package, &part, ole_updates)?;
     }
     if base.comments != cur.comments {
         write_comments(package, map, &base.comments, &cur.comments, &pictures)?;
@@ -1123,7 +1166,7 @@ fn write_comments(package: &mut Package, map: &SourceMap, old: &[ibis_doc_model:
         index_blocks(&c.blocks, &mut new_blocks);
     }
     let mut effective: HashMap<u32, String> = HashMap::new();
-    {
+    let comment_ole_updates = {
         let added = HashMap::new();
         let svg_media = HashSet::new();
         let link_rels = HashMap::new();
@@ -1134,7 +1177,7 @@ fn write_comments(package: &mut Package, map: &SourceMap, old: &[ibis_doc_model:
             doc.set_attr(root, "xmlns:w14", W14_NS);
         }
         let w14 = doc.lookup_prefix(root, W14_NS).unwrap_or_else(|| "w14".into());
-        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
+        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
         writer.resolve_nodes();
         let find = |w: &Writer, id: u32| w.doc.elements(root).find(|&e| w.doc.local_name(e) == "comment" && w.doc.attr_local(e, "id") == Some(id.to_string().as_str()));
         for c in old {
@@ -1181,7 +1224,9 @@ fn write_comments(package: &mut Package, map: &SourceMap, old: &[ibis_doc_model:
                 }
             }
         }
-    }
+        writer.take_ole_updates()?
+    };
+    apply_ole_math_updates(package, &part, comment_ole_updates)?;
     // commentsExtended.xml, from the comments now.
     let ext = |cs: &[ibis_doc_model::Comment], eff: &HashMap<u32, String>| -> Vec<(Option<String>, Option<String>, bool)> {
         let para = |c: &ibis_doc_model::Comment| eff.get(&c.id).cloned().or_else(|| c.para_id.clone());
@@ -1241,34 +1286,40 @@ fn new_notes_part(package: &mut Package, map: &SourceMap, endnote: bool) -> Resu
     package.set_xml(&part, doc);
     package.set_override(&part, &format!("application/vnd.openxmlformats-officedocument.wordprocessingml.{kind}+xml"))?;
     package.add_relationship(&map.body_part, &format!("http://schemas.openxmlformats.org/officeDocument/2006/relationships/{kind}"), &format!("{kind}.xml"), false)?;
-    // settings.xml: w:footnotePr (w:endnotePr) naming the separators.
+    name_separators(package, map, endnote, &["-1", "0"])?;
+    Ok(part)
+}
+
+/// Name the separators of the ids `ids` in `settings.xml` (`w:footnotePr/w:footnote`, `w:endnotePr/w:endnote`): Word uses no other ones.
+fn name_separators(package: &mut Package, map: &SourceMap, endnote: bool, ids: &[&str]) -> Result<(), Error> {
     const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
+    let (element, pr_name) = if endnote { ("endnote", "endnotePr") } else { ("footnote", "footnotePr") };
     let main = map.body_part.clone();
-    if let Some(settings) = package.relationships(&main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(&main)) {
-        let doc = package.xml_mut(&settings)?;
-        if let Some(root) = doc.root_element() {
-            let pr_name = if endnote { "endnotePr" } else { "footnotePr" };
-            if doc.elements(root).all(|c| doc.local_name(c) != pr_name) {
-                const AFTER: &[&str] = &["endnotePr", "compat", "docVars", "rsids", "mathPr", "attachedSchema", "themeFontLang", "clrSchemeMapping", "doNotIncludeSubdocsInStats", "doNotAutoCompressPictures", "forceUpgrade", "captions", "readModeInkLockDown", "smartTagType", "schemaLibrary", "shapeDefaults", "doNotEmbedSmartTags", "decimalSymbol", "listSeparator"];
-                let after: &[&str] = if endnote { &AFTER[1..] } else { AFTER };
-                let before = doc.elements(root).find(|&c| after.contains(&doc.local_name(c)));
-                let pr = doc.append_element(root, &format!("w:{pr_name}"));
+    let Some(settings) = package.relationships(&main)?.into_iter().find(|r| crate::package::rel_kind_eq(&r.kind, SETTINGS_REL) && !r.external).and_then(|r| r.target_part(&main)) else { return Ok(()) };
+    let doc = package.xml_mut(&settings)?;
+    let Some(root) = doc.root_element() else { return Ok(()) };
+    let found = doc.elements(root).find(|&c| doc.local_name(c) == pr_name);
+    let pr = match found {
+        Some(pr) => pr,
+        None => {
+            const AFTER: &[&str] = &["endnotePr", "compat", "docVars", "rsids", "mathPr", "attachedSchema", "themeFontLang", "clrSchemeMapping", "doNotIncludeSubdocsInStats", "doNotAutoCompressPictures", "forceUpgrade", "captions", "readModeInkLockDown", "smartTagType", "schemaLibrary", "shapeDefaults", "doNotEmbedSmartTags", "decimalSymbol", "listSeparator"];
+            let after: &[&str] = if endnote { &AFTER[1..] } else { AFTER };
+            let before = doc.elements(root).find(|&c| after.contains(&doc.local_name(c)));
+            let pr = doc.append_element(root, &format!("w:{pr_name}"));
+            if let Some(b) = before {
                 doc.detach(pr);
-                for id in ["-1", "0"] {
-                    let e = doc.append_element(pr, &format!("w:{element}"));
-                    doc.set_attr(e, "w:id", id);
-                }
-                match before {
-                    Some(b) => doc.insert_before(b, pr),
-                    None => {
-                        let end = doc.children(root).len();
-                        doc.insert(root, end, pr);
-                    }
-                }
+                doc.insert_before(b, pr);
             }
+            pr
+        }
+    };
+    for id in ids {
+        if !doc.elements(pr).any(|c| doc.local_name(c) == element && doc.attr(c, "w:id").is_some_and(|had| had.trim() == *id)) {
+            let e = doc.append_element(pr, &format!("w:{element}"));
+            doc.set_attr(e, "w:id", id);
         }
     }
-    Ok(part)
+    Ok(())
 }
 
 /// A new header or footer part (empty, its paragraphs written later), with
@@ -1435,7 +1486,14 @@ fn write_note_separator(package: &mut Package, map: &SourceMap, endnote: bool, k
         let r = doc.append_element(paragraph, "w:r");
         doc.append_element(r, mark);
     }
-    Ok(())
+    // Word takes the line only from a separator the settings name.
+    match doc.attr(note, "w:id").map(|id| id.trim().to_string()) {
+        Some(id) => {
+            settings_part(package, &map.body_part)?;
+            name_separators(package, map, endnote, &[&id])
+        }
+        None => Ok(()),
+    }
 }
 
 /// Set (`Some`) or take away (`None`) the kind of the mail merge's main document in `settings.xml`
@@ -1709,7 +1767,7 @@ fn write_document_protection(
 /// type are added with it. Every writer of a setting takes the part here.
 fn settings_part(package: &mut Package, main: &str) -> Result<String, Error> {
     const SETTINGS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings";
-    if let Some(part) = package.relationships(main)?.into_iter().find(|r| r.kind == SETTINGS_REL && !r.external).and_then(|r| r.target_part(main)) {
+    if let Some(part) = package.relationships(main)?.into_iter().find(|r| crate::package::rel_kind_eq(&r.kind, SETTINGS_REL) && !r.external).and_then(|r| r.target_part(main)) {
         return Ok(part);
     }
     let dir = main.rsplit_once('/').map_or("", |(dir, _)| dir);
@@ -2074,6 +2132,12 @@ struct Writer<'a> {
     /// The paragraph's pictures changed in place (made bigger, turned…): the old element of each, by the new atom's index. Its own element is written
     /// again (a `w:object` stays an OLE object, #402), not the first picture of the file with the same media.
     picture_twins: HashMap<usize, NodeId>,
+    /// MathType OLE equations (`w:object`, #403) edited in place within the paragraph: maps new atom index to its original `<w:object>` node.
+    math_ole_twins: HashMap<usize, NodeId>,
+    /// Pending MathType OLE part updates (`oleObject*.bin` + preview PNG) collected while writing this XML part, applied to the package afterward.
+    ole_edits: Vec<OleMathEdit>,
+    /// Deferred error from shape/text-box MathType OLE edits where the caller returns `()`.
+    ole_error: Option<Error>,
     /// The group hierarchies (`wpg:wgp`) in the baseline and current documents.
     old_shape_groups: &'a [ibis_doc_model::ShapeGroup],
     new_shape_groups: &'a [ibis_doc_model::ShapeGroup],
@@ -2081,11 +2145,12 @@ struct Writer<'a> {
     ids: ParaIds,
 }
 
-/// The `w14:paraId` values of a part's paragraphs and rows, loaded when the first copy needs a new one.
+/// Cached per-part unique IDs (`w14:paraId` and `w:bookmarkStart/@w:id`), loaded lazily once.
 #[derive(Default)]
 struct ParaIds {
     used: Option<HashSet<u32>>,
     next: u32,
+    next_bookmark: Option<u64>,
 }
 
 /// The `w14:textId` Word gives what it makes new (an empty new paragraph, a cell of a new row).
@@ -2573,10 +2638,13 @@ impl Writer<'_> {
     // limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
     fn list(&mut self, old: &[Block], new: &[Block]) -> Result<(), Error> {
         // Blocks gone.
-        let new_ids: HashSet<u32> = new.iter().map(block_id).collect();
+        let mut new_by_id: HashMap<u32, &Block> = HashMap::with_capacity(new.len());
+        for b in new {
+            new_by_id.entry(block_id(b)).or_insert(b);
+        }
         for (j, b) in old.iter().enumerate() {
             let id = block_id(b);
-            if !new_ids.contains(&id) {
+            if !new_by_id.contains_key(&id) {
                 if self.new_blocks.contains_key(&id) {
                     return Err(unsupported("段落の移動"));
                 }
@@ -2586,7 +2654,7 @@ impl Writer<'_> {
                 // not joined (not measured).
                 if let (Block::Paragraph(gone), Some(Block::Paragraph(before))) = (b, j.checked_sub(1).map(|j| &old[j]))
                     && !gone.runs.is_empty()
-                    && let Some(Block::Paragraph(after)) = new.iter().find(|n| block_id(n) == before.id)
+                    && let Some(Block::Paragraph(after)) = new_by_id.get(&before.id).copied()
                     && after.text() == before.text() + &gone.text()
                     && let Some(&kept) = self.nodes.get(&before.id)
                     && let Some((_, gone_id)) = para_id_attr(self.doc, node, "paraId")
@@ -2608,12 +2676,18 @@ impl Writer<'_> {
         if kept.is_empty() && !new.is_empty() && self.empty_parent.is_none() {
             return Err(unsupported("段落をすべて置き換える変更"));
         }
+        let first_old_para: Option<&FlowParagraph> = new.iter().find_map(|b| match self.old_blocks.get(&block_id(b)) {
+            Some(Block::Paragraph(t)) if old_order.contains_key(&t.id) => Some(t),
+            _ => None,
+        });
+        let mut last_old_para: Option<&FlowParagraph> = None;
         let mut previous: Option<NodeId> = None;
         let mut holders: HashMap<u32, NodeId> = HashMap::new();
         for (i, block) in new.iter().enumerate() {
             let id = block_id(block);
             let node = match (self.old_blocks.get(&id).copied().filter(|_| old_order.contains_key(&id)), block) {
                 (Some(Block::Paragraph(was)), Block::Paragraph(p)) => {
+                    last_old_para = Some(was);
                     let node = *self.nodes.get(&id).ok_or_else(|| unsupported("元の場所が分からない段落の変更"))?;
                     if was != p || self.paragraph_group_changed(was, p) {
                         let source = &self.map.paragraphs[&id];
@@ -2632,10 +2706,7 @@ impl Writer<'_> {
                     // A new table: its cells' paragraphs are written from the
                     // nearest paragraph of the list (their formatting then
                     // set to the new paragraphs').
-                    let template = new[..i].iter().rev().chain(new[i + 1..].iter()).find_map(|b| match self.old_blocks.get(&block_id(b)) {
-                        Some(Block::Paragraph(t)) if old_order.contains_key(&t.id) => Some(t),
-                        _ => None,
-                    });
+                    let template = last_old_para.or(first_old_para);
                     // No paragraph to copy (a new header): the cells' paragraphs are
                     // written from nothing.
                     if template.is_none() && self.empty_parent.is_none() {
@@ -2658,10 +2729,7 @@ impl Writer<'_> {
                 (None, Block::Paragraph(p)) => {
                     // A new paragraph: a copy of its neighbour's element
                     // (the paragraph it was split from), written over.
-                    let template = new[..i].iter().rev().chain(new[i + 1..].iter()).find_map(|b| match self.old_blocks.get(&block_id(b)) {
-                        Some(Block::Paragraph(t)) if old_order.contains_key(&t.id) => Some(t),
-                        _ => None,
-                    });
+                    let template = last_old_para.or(first_old_para);
                     let Some(template) = template else {
                         // No paragraph to copy (a new header): a new element,
                         // written from nothing.
@@ -2709,7 +2777,7 @@ impl Writer<'_> {
                     // A split (#221): which of the parts keeps the paragraph's paraId. `holders` has, for each paragraph copied from,
                     // the element that has its paraId now (a paragraph split into several).
                     if let Some(&first) = self.nodes.get(&template.id)
-                        && let Some(Block::Paragraph(first_now)) = new.iter().find(|n| block_id(n) == template.id)
+                        && let Some(Block::Paragraph(first_now)) = new_by_id.get(&template.id).copied()
                     {
                         let holder = holders.get(&template.id).copied().unwrap_or(first);
                         let holder_text_empty = if holder == first { first_now.text().is_empty() } else { false };
@@ -2762,6 +2830,12 @@ impl Writer<'_> {
     fn sections(&mut self, base: &FlowDocument, cur: &FlowDocument, wanted: &[(u32, [Option<String>; 6])]) -> Result<(), Error> {
         let old_sections: HashMap<u32, (ibis_doc_model::SectionBreak, Option<std::sync::Arc<ibis_doc_model::SectionSetup>>)> =
             base.body.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some((p.id, (p.section_break, p.section.clone()))) } else { None }).collect();
+        let mut cur_paras: HashMap<u32, &FlowParagraph> = HashMap::with_capacity(cur.body.len());
+        for b in &cur.body {
+            if let Block::Paragraph(p) = b {
+                cur_paras.entry(p.id).or_insert(p);
+            }
+        }
         // The relationship each kind resolves to before each section.
         let mut resolved: [Option<String>; 6] = Default::default();
         for (id, refs) in wanted {
@@ -2774,7 +2848,7 @@ impl Writer<'_> {
                 let changed = last_view(base) != last_view(cur) || base.linked != cur.linked || PartKind::ALL.iter().any(|k| !cur.linked[k.index()] && self.map.section_parts.get(&(0, k.index())).is_none());
                 (sect, last_view(base), last_view(cur), changed)
             } else {
-                let Some(Block::Paragraph(p)) = cur.body.iter().find(|b| matches!(b, Block::Paragraph(p) if p.id == *id)) else { continue };
+                let Some(&p) = cur_paras.get(id) else { continue };
                 let Some(setup) = &p.section else { continue };
                 let node = self.written.get(id).or_else(|| self.nodes.get(id)).copied().ok_or_else(|| unsupported("セクションの変更"))?;
                 let Some(sect) = self.doc.child(node, "pPr").and_then(|ppr| self.doc.child(ppr, "sectPr")) else { return Err(unsupported("セクションの変更")) };
@@ -2807,12 +2881,11 @@ impl Writer<'_> {
         // after the section before (the model's, on that one's last
         // paragraph), written where that changed or either is new.
         let ids = ibis_doc_model::flow_command::sections(cur);
-        let break_of = |doc: &FlowDocument, id: u32| doc.body.iter().find_map(|b| if let Block::Paragraph(p) = b && p.id == id && p.section.is_some() { Some(p.section_break) } else { None });
         for k in 1..ids.len() {
             let (prev, id) = (ids[k - 1], ids[k]);
-            let want = break_of(cur, prev).unwrap_or_default();
-            let was = break_of(base, prev);
-            let existed = id == 0 || break_of(base, id).is_some();
+            let want = cur_paras.get(&prev).filter(|p| p.section.is_some()).map(|p| p.section_break).unwrap_or_default();
+            let was = old_sections.get(&prev).filter(|(_, s)| s.is_some()).map(|(b, _)| *b);
+            let existed = id == 0 || old_sections.get(&id).is_some_and(|(_, s)| s.is_some());
             if was == Some(want) && existed {
                 continue;
             }
@@ -2882,7 +2955,7 @@ impl Writer<'_> {
         let was = (old.revision != new.revision && new.revision.is_some()).then(|| self.doc.deep_clone(sect));
         let (a, b) = (&old.page, &new.page);
         // (見開きページ and とじしろの位置 are the settings', written apart.)
-        let same_rest = ibis_doc_model::PageSetup { size: a.size, top: a.top, right: a.right, bottom: a.bottom, left: a.left, header: a.header, footer: a.footer, first_page: a.first_page, gutter: a.gutter, v_align: a.v_align, mirror_margins: a.mirror_margins, gutter_at_top: a.gutter_at_top, multiple_pages: a.multiple_pages, book_fold_sheets: a.book_fold_sheets, footnotes: a.footnotes, endnotes: a.endnotes, direction: a.direction, line_numbers: a.line_numbers, columns: a.columns, borders: a.borders, borders_from_text: a.borders_from_text, line_pitch: a.line_pitch, char_space: a.char_space, doc_grid_type: a.doc_grid_type, drawing_grid: a.drawing_grid, ..*b } == *a;
+        let same_rest = ibis_doc_model::PageSetup { size: a.size, top: a.top, right: a.right, bottom: a.bottom, left: a.left, top_exact: a.top_exact, bottom_exact: a.bottom_exact, header: a.header, footer: a.footer, first_page: a.first_page, gutter: a.gutter, v_align: a.v_align, mirror_margins: a.mirror_margins, gutter_at_top: a.gutter_at_top, multiple_pages: a.multiple_pages, book_fold_sheets: a.book_fold_sheets, footnotes: a.footnotes, endnotes: a.endnotes, direction: a.direction, line_numbers: a.line_numbers, columns: a.columns, borders: a.borders, borders_from_text: a.borders_from_text, line_pitch: a.line_pitch, char_space: a.char_space, doc_grid_type: a.doc_grid_type, drawing_grid: a.drawing_grid, ..*b } == *a;
         if !same_rest {
             return Err(unsupported("ページ設定の変更"));
         }
@@ -2897,7 +2970,16 @@ impl Writer<'_> {
                 self.doc.remove_attr(e, "w:orient");
             }
         }
-        let margins = [(a.top, b.top, "w:top"), (a.right, b.right, "w:right"), (a.bottom, b.bottom, "w:bottom"), (a.left, b.left, "w:left"), (a.header, b.header, "w:header"), (a.footer, b.footer, "w:footer"), (a.gutter, b.gutter, "w:gutter")];
+        let signed = |v: i64, exact: bool| if exact { -v } else { v };
+        let margins = [
+            (signed(a.top, a.top_exact), signed(b.top, b.top_exact), "w:top"),
+            (a.right, b.right, "w:right"),
+            (signed(a.bottom, a.bottom_exact), signed(b.bottom, b.bottom_exact), "w:bottom"),
+            (a.left, b.left, "w:left"),
+            (a.header, b.header, "w:header"),
+            (a.footer, b.footer, "w:footer"),
+            (a.gutter, b.gutter, "w:gutter"),
+        ];
         if margins.iter().any(|(x, y, _)| x != y) {
             let e = self.ensure(sect, "pgMar", SECT_ORDER);
             for (x, y, name) in margins {
@@ -3268,6 +3350,7 @@ impl Writer<'_> {
                 Some(&r) => {
                     self.row_cells(rows[r].0, &was.rows[r], row, was, t, &rows[r].1, &pristine_rows[r].1)?;
                     self.row_props(rows[r].0, &was.rows[r], row);
+                    self.skipped_widths(rows[r].0, was, &was.rows[r], t, row);
                     rows[r].0
                 }
                 None => {
@@ -3306,6 +3389,7 @@ impl Writer<'_> {
                         self.doc.detach(extra);
                     }
                     self.row_props(tr, template_row, row);
+                    self.skipped_widths(tr, was, template_row, t, row);
                     tr
                 }
             };
@@ -3350,6 +3434,18 @@ impl Writer<'_> {
 
     fn table_props(&mut self, node: NodeId, was: &FlowTable, t: &FlowTable) {
         const TBL_PR_ORDER: &[&str] = &["tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize", "tblStyleColBandSize", "tblW", "jc", "tblCellSpacing", "tblInd", "tblBorders", "shd", "tblLayout", "tblCellMar", "tblLook", "tblCaption", "tblDescription", "tblPrChange"];
+        if was.bidi_visual != t.bidi_visual {
+            let pr = match self.doc.child(node, "tblPr") {
+                Some(p) => p,
+                None => self.doc.insert_element(node, 0, &self.w("tblPr")),
+            };
+            if t.bidi_visual {
+                let e = self.ensure(pr, "bidiVisual", TBL_PR_ORDER);
+                self.doc.remove_attr(e, "w:val");
+            } else {
+                self.remove_child(pr, "bidiVisual");
+            }
+        }
         if was.align != t.align {
             let pr = match self.doc.child(node, "tblPr") {
                 Some(p) => p,
@@ -3362,21 +3458,6 @@ impl Writer<'_> {
                 _ => "left",
             };
             self.doc.set_attr(jc, "w:val", val);
-        }
-        if was.indent != t.indent {
-            let pr = match self.doc.child(node, "tblPr") {
-                Some(p) => p,
-                None => self.doc.insert_element(node, 0, &self.w("tblPr")),
-            };
-            let first_margin = t.rows.first().and_then(|r| r.cells.first()).map_or(0, |c| c.margins[3]);
-            let ind = if self.map.table_indent_to_edge { t.indent } else { t.indent + first_margin };
-            if ind != 0 {
-                let e = self.ensure(pr, "tblInd", TBL_PR_ORDER);
-                self.doc.set_attr(e, "w:w", &(ind / 635).to_string());
-                self.doc.set_attr(e, "w:type", "dxa");
-            } else if let Some(e) = self.doc.child(pr, "tblInd") {
-                self.doc.detach(e);
-            }
         }
         // 表スタイル (w:tblStyle)
         let was_style_id = was.style.as_ref().map(|s| s.id.as_str());
@@ -3452,20 +3533,24 @@ impl Writer<'_> {
                 }
             }
         }
-        // 表の字下げ (w:tblInd)
-        if was.indent != t.indent {
+        // 表の字下げ (w:tblInd). Before Word 2013 it is to the first cell's text, which the table's edge is `text_inset` out of (a table in a cell: to its edge): where that changed (the
+        // spacing between the cells, the cell's left border or margin) the number changes for the edge to stay where it is shown.
+        let nested = self.doc.parent(node).is_some_and(|p| self.doc.local_name(p) == "tc");
+        let to_text = !self.map.table_indent_to_edge && !nested;
+        let inset = |t: &FlowTable| if to_text { t.text_inset() } else { 0 };
+        if was.indent != t.indent || inset(was) != inset(t) {
             const TBL_PR_ORDER: &[&str] = &["tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize", "tblStyleColBandSize", "tblW", "jc", "tblCellSpacing", "tblInd", "tblBorders", "shd", "tblLayout", "tblCellMar", "tblLook", "tblCaption", "tblDescription", "tblPrChange"];
             let pr = match self.doc.child(node, "tblPr") {
                 Some(p) => p,
                 None => self.doc.insert_element(node, 0, &self.w("tblPr")),
             };
-            let first_margin = t.rows.first().and_then(|r| r.cells.first()).map_or(0, |c| c.margins[3]);
-            let ind = if self.map.table_indent_to_edge { t.indent } else { t.indent + first_margin };
-            if ind == 0 {
+            let ind = t.indent + inset(t);
+            // (Without a `w:tblInd` the table's edge is at the text's, not its first cell's text: 0 is said.)
+            if ind == 0 && !to_text {
                 self.remove_child(pr, "tblInd");
             } else {
                 let e = self.ensure(pr, "tblInd", TBL_PR_ORDER);
-                self.doc.set_attr(e, "w:w", &(ind / 635).to_string());
+                self.doc.set_attr(e, "w:w", &(ind as f64 / 635.0).round().to_string());
                 self.doc.set_attr(e, "w:type", "dxa");
             }
         }
@@ -3480,9 +3565,21 @@ impl Writer<'_> {
                 Some(f) => {
                     let tblp = self.ensure(pr, "tblpPr", TBL_PR_ORDER);
                     Self::apply_table_float(&mut self.doc, tblp, f);
+                    match f.overlap {
+                        ibis_doc_model::TableOverlap::Never => {
+                            let ov = self.ensure(pr, "tblOverlap", TBL_PR_ORDER);
+                            self.doc.set_attr(ov, "w:val", "never");
+                        }
+                        ibis_doc_model::TableOverlap::Overlap => {
+                            if was.floating.is_some_and(|w| w.overlap == ibis_doc_model::TableOverlap::Never) {
+                                self.remove_child(pr, "tblOverlap");
+                            }
+                        }
+                    }
                 }
                 None => {
                     self.remove_child(pr, "tblpPr");
+                    self.remove_child(pr, "tblOverlap");
                 }
             }
         }
@@ -3605,8 +3702,7 @@ impl Writer<'_> {
                 let format = |c: &FlowCell| FlowCell { id: 0, blocks: Vec::new(), ..c.clone() };
                 // A cell's width is its grid columns' (a column's width changed: every cell of it changed, as Word records it).
                 let width = |table: &FlowTable, row: &FlowRow, cell: &FlowCell| {
-                    let at: usize = row.cells.iter().take_while(|c| c.id != cell.id).map(|c| c.span.max(1) as usize).sum();
-                    table.columns.iter().skip(at).take(cell.span.max(1) as usize).sum::<i64>()
+                    row.cells.iter().position(|c| c.id == cell.id).and_then(|place| Self::cells_widths(table, row).nth(place))
                 };
                 if format(bc) == format(cell) && width(before, b, bc) == width(t, row, cell) {
                     continue;
@@ -3704,15 +3800,58 @@ impl Writer<'_> {
         Ok(())
     }
 
+    /// The widths a row says its skipped grid columns have (`w:wBefore`, `w:wAfter`, ECMA-376 Part 1 §17.4.86, §17.4.85) follow the grid, as a cell's `w:tcW` does: Word places
+    /// the row's first cell by them.
+    fn skipped_widths(&mut self, tr: NodeId, was: &FlowTable, was_row: &FlowRow, t: &FlowTable, row: &FlowRow) {
+        if was.columns == t.columns && (was_row.grid_before, was_row.grid_after) == (row.grid_before, row.grid_after) {
+            return;
+        }
+        let Some(pr) = self.doc.child(tr, "trPr") else { return };
+        let total = t.columns.len();
+        let before = (row.grid_before as usize).min(total);
+        let after = (row.grid_after as usize).min(total - before);
+        for (name, columns) in [("wBefore", &t.columns[..before]), ("wAfter", &t.columns[total - after..])] {
+            let Some(e) = self.doc.child(pr, name) else { continue };
+            if columns.is_empty() {
+                self.remove_child(pr, name);
+            } else {
+                self.doc.set_attr(e, "w:w", &(columns.iter().sum::<i64>() / 635).to_string());
+                self.doc.set_attr(e, "w:type", "dxa");
+            }
+        }
+    }
+
     /// The row's repeating as a header and its splitting (`w:trPr`), from
     /// `was`'s (the row's element is `was`'s or a copy of it).
     fn row_props(&mut self, tr: NodeId, was: &FlowRow, row: &FlowRow) {
-        if was.header == row.header && was.cant_split == row.cant_split && was.height == row.height && was.revision == row.revision {
+        if was.header == row.header
+            && was.cant_split == row.cant_split
+            && was.height == row.height
+            && was.revision == row.revision
+            && was.grid_before == row.grid_before
+            && was.grid_after == row.grid_after
+        {
             return;
         }
         const TR_ORDER: &[&str] = &["tblPrEx", "trPr", "tc", "customXml", "sdt", "bookmarkStart"];
         const TR_PR_ORDER: &[&str] = &["cnfStyle", "divId", "gridBefore", "gridAfter", "wBefore", "wAfter", "cantSplit", "trHeight", "tblHeader", "tblCellSpacing", "jc", "hidden", "ins", "del", "trPrChange"];
         let pr = self.ensure(tr, "trPr", TR_ORDER);
+        if was.grid_before != row.grid_before {
+            if row.grid_before == 0 {
+                self.remove_child(pr, "gridBefore");
+            } else {
+                let e = self.ensure(pr, "gridBefore", TR_PR_ORDER);
+                self.doc.set_attr(e, "w:val", &row.grid_before.to_string());
+            }
+        }
+        if was.grid_after != row.grid_after {
+            if row.grid_after == 0 {
+                self.remove_child(pr, "gridAfter");
+            } else {
+                let e = self.ensure(pr, "gridAfter", TR_PR_ORDER);
+                self.doc.set_attr(e, "w:val", &row.grid_after.to_string());
+            }
+        }
         if was.height != row.height {
             match row.height {
                 ibis_doc_model::RowHeight::Auto => self.remove_child(pr,"trHeight"),
@@ -3786,10 +3925,48 @@ impl Writer<'_> {
         // The runs of the copy that hold none of the new paragraph's text (a
         // floating shape, a field's result…) stay with the original.
         let runs_before: Vec<NodeId> = self.doc.descendants(node).into_iter().filter(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "r").collect();
+        // Template comment markers cloned from `template`: only those preserved by `paragraph_runs`
+        // and still present in `new` stay on the copy; newly inserted comment markers are untouched (#419).
+        let comment_marks_before: Vec<NodeId> = self
+            .doc
+            .descendants(node)
+            .into_iter()
+            .filter(|&n| self.doc.is_element(n) && matches!(self.doc.local_name(n), "commentRangeStart" | "commentRangeEnd" | "commentReference"))
+            .collect();
         let used = self.paragraph_runs(node, template, new, atoms)?;
         for r in runs_before {
             if !used.contains(&r) && self.doc.parent(r).is_some() {
                 self.doc.detach(r);
+            }
+        }
+        let new_has_comment_mark = |kind: &str, id: Option<u32>| {
+            let Some(id) = id else { return false };
+            new.runs.iter().any(|r| match (kind, &r.kind) {
+                ("commentRangeStart", ibis_doc_model::FlowRunKind::CommentStart(i))
+                | ("commentRangeEnd", ibis_doc_model::FlowRunKind::CommentEnd(i))
+                | ("commentReference", ibis_doc_model::FlowRunKind::CommentRef(i)) => *i == id,
+                _ => false,
+            })
+        };
+        for m in comment_marks_before {
+            if self.doc.parent(m).is_none() {
+                continue;
+            }
+            let kind = self.doc.local_name(m);
+            let is_ref = kind == "commentReference";
+            let id = self.doc.attr_local(m, "id").and_then(|v| v.parse::<u32>().ok());
+            let parent = self.doc.parent(m);
+            let kept_in_used = used.contains(&m) || (is_ref && parent.is_some_and(|p| used.contains(&p)));
+            let in_new = new_has_comment_mark(kind, id);
+            if !kept_in_used || !in_new {
+                self.doc.detach(m);
+                if is_ref
+                    && let Some(r) = parent
+                    && self.doc.local_name(r) == "r"
+                    && !self.doc.children(r).iter().any(|&c| self.doc.is_element(c) && self.doc.local_name(c) != "rPr")
+                {
+                    self.doc.detach(r);
+                }
             }
         }
         // What the copy must not keep goes before the new paragraph's own
@@ -3927,6 +4104,13 @@ impl Writer<'_> {
                 self.remove_child(pr, "noWrap");
             }
         }
+        if old.hide_mark != new.hide_mark {
+            if new.hide_mark {
+                self.ensure(pr, "hideMark", ORDER);
+            } else {
+                self.remove_child(pr, "hideMark");
+            }
+        }
         // The cell's width follows the grid.
         if was.columns != t.columns || old.span != new.span || old.id != new.id {
             let row_width: i64 = t.columns.iter().sum();
@@ -3942,6 +4126,12 @@ impl Writer<'_> {
     /// `w:tblW` from the table's preferred width: twips for a width of its own (a column added as Word's Columns.Add does, K0158 D6), else
     /// `auto` (a new table, Word's Tables.Add).
     fn set_table_width(doc: &mut XmlDocument, width: NodeId, t: &FlowTable) {
+        // A fixed table of a width in percent of the text's (fiftieths of one; #178): its `w:tblLayout` fixed is written with the borders.
+        if let (None, Some(percent)) = (&t.autofit, t.fixed_percent) {
+            doc.set_attr(width, "w:w", &percent.to_string());
+            doc.set_attr(width, "w:type", "pct");
+            return;
+        }
         match t.autofit.as_ref().map(|f| f.width) {
             Some(ibis_doc_model::PreferredWidth::Fixed(emu)) => {
                 doc.set_attr(width, "w:w", &(emu / 635).to_string());
@@ -3957,15 +4147,18 @@ impl Writer<'_> {
     /// A cell's width: the grid columns it covers in its row.
     fn cell_width(&self, t: &FlowTable, cell: &FlowCell) -> Option<i64> {
         let row = t.rows.iter().find(|r| r.cells.iter().any(|c| c.id == cell.id))?;
-        let mut at = 0usize;
-        for c in &row.cells {
+        let place = row.cells.iter().position(|c| c.id == cell.id)?;
+        Self::cells_widths(t, row).nth(place)
+    }
+
+    /// The widths of `row`'s cells, in order: the grid columns each covers, by its place in the row (after the row's skipped columns).
+    fn cells_widths<'t>(t: &'t FlowTable, row: &'t FlowRow) -> impl Iterator<Item = i64> + 't {
+        row.cells.iter().scan(row.grid_before as usize, move |at, c| {
             let span = c.span.max(1) as usize;
-            if c.id == cell.id {
-                return Some(t.columns.iter().skip(at).take(span).sum());
-            }
-            at += span;
-        }
-        None
+            let width = t.columns.iter().skip(*at).take(span).sum();
+            *at += span;
+            Some(width)
+        })
     }
 
     /// The element of a new table, its cells' paragraphs written from
@@ -3991,6 +4184,13 @@ impl Writer<'_> {
         if let Some(f) = &t.floating {
             let tblp = self.doc.append_element(pr, &w("tblpPr"));
             Self::apply_table_float(&mut self.doc, tblp, f);
+            if f.overlap == ibis_doc_model::TableOverlap::Never {
+                let ov = self.doc.append_element(pr, &w("tblOverlap"));
+                self.doc.set_attr(ov, "w:val", "never");
+            }
+        }
+        if t.bidi_visual {
+            self.doc.append_element(pr, &w("bidiVisual"));
         }
         let width = self.doc.append_element(pr, &w("tblW"));
         Self::set_table_width(&mut self.doc, width, t);
@@ -4009,8 +4209,7 @@ impl Writer<'_> {
             self.doc.set_attr(e, "w:type", "dxa");
         }
         // Before Word 2013, the indent is to the first cell's text.
-        let first_margin = t.rows.first().and_then(|r| r.cells.first()).map_or(0, |c| c.margins[3]);
-        let ind = if self.map.table_indent_to_edge { t.indent } else { t.indent + first_margin };
+        let ind = if self.map.table_indent_to_edge { t.indent } else { t.indent + t.text_inset() };
         if ind != 0 {
             let e = self.doc.append_element(pr, &w("tblInd"));
             self.doc.set_attr(e, "w:w", &(ind / 635).to_string());
@@ -4030,6 +4229,11 @@ impl Writer<'_> {
                 }
                 None => self.doc.set_attr(e, "w:val", "nil"),
             }
+        }
+        // A fixed table in percent of the text's width (above, `w:tblW`): its grid is cut or stretched to it, not fitted to its content (#178).
+        if t.autofit.is_none() && t.fixed_percent.is_some() {
+            let layout = self.doc.append_element(pr, &w("tblLayout"));
+            self.doc.set_attr(layout, "w:type", "fixed");
         }
         // The cell margins at the sides the table's cells have (Word's 108 twips): written in the table, so that a file whose styles have no default table style (or none of the
         // named one), which would give none, reads them back (#227).
@@ -4055,11 +4259,14 @@ impl Writer<'_> {
         for row in &t.rows {
             let tr = self.doc.append_element(tbl, &w("tr"));
             self.row_props(tr, &FlowRow::default(), row);
-            for cell in &row.cells {
+            // Each cell's width is that of the grid columns it covers, by its place in the row (a table made by an import may not have
+            // numbered its cells: found by its id, every cell was the first's width, `.eml`'s header table).
+            let widths: Vec<i64> = Self::cells_widths(t, row).collect();
+            for (cell, width) in row.cells.iter().zip(widths) {
                 let tc = self.doc.append_element(tr, &w("tc"));
                 let tc_pr = self.doc.append_element(tc, &w("tcPr"));
                 let tw = self.doc.append_element(tc_pr, &w("tcW"));
-                self.doc.set_attr(tw, "w:w", &(self.cell_width(t, cell).unwrap_or(0) / 635).to_string());
+                self.doc.set_attr(tw, "w:w", &(width / 635).to_string());
                 self.doc.set_attr(tw, "w:type", "dxa");
                 if cell.span > 1 {
                     let e = self.doc.append_element(tc_pr, &w("gridSpan"));
@@ -4110,6 +4317,9 @@ impl Writer<'_> {
                     let value = if cell.anchor == ibis_doc_model::CellAnchor::Center { "center" } else { "bottom" };
                     self.doc.set_attr(e, "w:val", value);
                 }
+                if cell.hide_mark {
+                    self.ensure(tc_pr, "hideMark", TC_PR_ORDER);
+                }
                 for block in &cell.blocks {
                     match block {
                         Block::Paragraph(p) => match &copied {
@@ -4159,10 +4369,13 @@ impl Writer<'_> {
                 ibis_doc_model::TableAlign::End => "right",
                 ibis_doc_model::TableAlign::Inside => "inside",
                 ibis_doc_model::TableAlign::Outside => "outside",
+                ibis_doc_model::TableAlign::Inline => "left",
             };
             doc.set_attr(tblp, "w:tblpXSpec", val);
+            doc.remove_attr(tblp, "w:tblpX");
         } else {
             doc.set_attr(tblp, "w:tblpX", &(f.x / 635).to_string());
+            doc.remove_attr(tblp, "w:tblpXSpec");
         }
 
         if let Some(spec) = f.y_align {
@@ -4172,10 +4385,13 @@ impl Writer<'_> {
                 ibis_doc_model::TableAlign::End => "bottom",
                 ibis_doc_model::TableAlign::Inside => "inside",
                 ibis_doc_model::TableAlign::Outside => "outside",
+                ibis_doc_model::TableAlign::Inline => "inline",
             };
             doc.set_attr(tblp, "w:tblpYSpec", val);
+            doc.remove_attr(tblp, "w:tblpY");
         } else {
             doc.set_attr(tblp, "w:tblpY", &(f.y / 635).to_string());
+            doc.remove_attr(tblp, "w:tblpYSpec");
         }
 
         doc.set_attr(tblp, "w:leftFromText", &(f.distance[0] / 635).to_string());
@@ -4884,6 +5100,7 @@ impl Writer<'_> {
         self.update_shape_rotation(node, shape, old);
         self.update_shape_look(node, shape, old);
         if let Some(body) = body {
+            self.update_txbx_ole_math(node, body);
             self.update_text_box(node, shape, body, old_body);
         } else {
             self.update_shape_frame(node, shape);
@@ -5413,8 +5630,19 @@ impl Writer<'_> {
         }
         let added: Vec<&String> = new.bookmarks.iter().filter(|b| !old.bookmarks.contains(b)).collect();
         if !added.is_empty() {
-            let root = self.doc.root_element().unwrap_or(XmlDocument::ROOT);
-            let mut next = self.doc.descendants(root).into_iter().filter(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "bookmarkStart").filter_map(|n| self.doc.attr_local(n, "id").and_then(|v| v.parse::<u64>().ok())).max().map_or(0, |m| m + 1);
+            let mut next = match self.ids.next_bookmark {
+                Some(n) => n,
+                None => {
+                    let root = self.doc.root_element().unwrap_or(XmlDocument::ROOT);
+                    self.doc
+                        .descendants(root)
+                        .into_iter()
+                        .filter(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "bookmarkStart")
+                        .filter_map(|n| self.doc.attr_local(n, "id").and_then(|v| v.parse::<u64>().ok()))
+                        .max()
+                        .map_or(0, |m| m + 1)
+                }
+            };
             for name in added {
                 let at = first_index(self.doc);
                 let start = self.doc.insert_element(p, at, &w("bookmarkStart"));
@@ -5432,6 +5660,7 @@ impl Writer<'_> {
                 }
                 next += 1;
             }
+            self.ids.next_bookmark = Some(next);
         }
         if old.field_start != new.field_start {
             let Some(instr) = &new.field_start else { return Err(unsupported("目次のフィールドの始まりの削除")) };
@@ -5479,7 +5708,9 @@ impl Writer<'_> {
     }
 
     /// Remove from a copied paragraph what must be unique or belongs to the
-    /// original (bookmarks, comment ranges, ids, a section break).
+    /// original (bookmarks, permissions, sub-documents, ids, a section break).
+    /// Comment markers are reconciled in `write_copy` so markers belonging to `new`
+    /// stay while unreferenced template markers are dropped (#419).
     fn clean_copy(&mut self, p: NodeId) {
         // (`w14:paraId` and `w14:textId` stay: `renew_para_ids` gave the copy its own when it was made.)
         if para_id_attr(self.doc, p, "paraId").is_none()
@@ -5491,7 +5722,7 @@ impl Writer<'_> {
             self.doc.remove_attr(p, attr);
         }
         for node in self.doc.descendants(p) {
-            if matches!(self.doc.local_name(node), "bookmarkStart" | "bookmarkEnd" | "commentRangeStart" | "commentRangeEnd" | "commentReference" | "permStart" | "permEnd" | "subDoc") {
+            if matches!(self.doc.local_name(node), "bookmarkStart" | "bookmarkEnd" | "permStart" | "permEnd" | "subDoc") {
                 self.doc.detach(node);
             }
         }
@@ -5551,7 +5782,134 @@ impl Writer<'_> {
         Ok(used)
     }
 
+    /// Fast path for writing newly-created simple runs (`Text`, `Tab`, `LineBreak`, `ClearBreak`
+    /// without links, revisions, or controls) into an empty paragraph without expanding every UTF-8
+    /// character into an individual `AtomKey` (#376 R06). Produces XML identical to the general path.
+    fn try_write_fresh_simple_runs(&mut self, p: NodeId, old: &FlowParagraph, new: &FlowParagraph, sources: &[AtomSource]) -> Option<HashSet<NodeId>> {
+        if !sources.is_empty() || !old.runs.is_empty() || self.paragraph_group_changed(old, new) {
+            return None;
+        }
+        if self.doc.children(p).iter().any(|&c| self.doc.is_element(c) && self.doc.local_name(c) != "pPr") {
+            return None;
+        }
+        if !new.runs.iter().all(|r| {
+            r.link.is_none()
+                && r.revision.is_none()
+                && r.control.is_none()
+                && matches!(r.kind, FlowRunKind::Text(_) | FlowRunKind::Tab | FlowRunKind::LineBreak | FlowRunKind::ClearBreak(_))
+        }) {
+            return None;
+        }
+        let mark_rpr = self.doc.child(p, "pPr").and_then(|ppr| self.doc.child(ppr, "rPr"));
+        let r_tag = self.w("r");
+        let t_tag = self.w("t");
+        let tab_tag = self.w("tab");
+        let br_tag = self.w("br");
+        let sh_tag = self.w("softHyphen");
+
+        let flush_text = |doc: &mut XmlDocument, run: NodeId, text: &mut String| {
+            if !text.is_empty() {
+                let t = doc.append_element(run, &t_tag);
+                if needs_space_preserve(text) {
+                    doc.set_attr(t, "xml:space", "preserve");
+                }
+                doc.set_text(t, text);
+                text.clear();
+            }
+        };
+
+        let mut text = String::new();
+        let mut active: Option<(NodeId, &RunFormat, &Option<String>, bool)> = None;
+
+        let finish_run = |doc: &mut XmlDocument, active: &mut Option<(NodeId, &RunFormat, &Option<String>, bool)>, text: &mut String| {
+            if let Some((run, _, _, has_content)) = active.take() {
+                let wrote_text = !text.is_empty();
+                flush_text(doc, run, text);
+                if has_content || wrote_text {
+                    let end = doc.children(p).len();
+                    doc.insert(p, end, run);
+                }
+            }
+        };
+
+        for r in &new.runs {
+            if let FlowRunKind::Text(s) = &r.kind
+                && s.is_empty()
+            {
+                continue;
+            }
+            let same_group = active.as_ref().is_some_and(|(_, f, c, _)| *f == &r.format && *c == &r.char_style);
+            if !same_group {
+                finish_run(self.doc, &mut active, &mut text);
+                let run = self.doc.append_element(p, &r_tag);
+                self.doc.detach(run);
+                if let Some(mark) = mark_rpr {
+                    let rpr = self.doc.deep_clone(mark);
+                    for child in self.doc.children(rpr).to_vec() {
+                        if self.doc.is_element(child) && matches!(self.doc.local_name(child), "ins" | "del" | "moveFrom" | "moveTo" | "rPrChange") {
+                            self.doc.detach(child);
+                        }
+                    }
+                    self.doc.insert(run, 0, rpr);
+                }
+                self.run_props(run, &old.mark_format, &None, &r.format, &r.char_style, false);
+                active = Some((run, &r.format, &r.char_style, false));
+            }
+            let (run, _, _, has_content) = active.as_mut().expect("active run initialized");
+            match &r.kind {
+                FlowRunKind::Text(s) => {
+                    if !s.contains(ibis_doc_model::OPTIONAL_HYPHEN) {
+                        text.push_str(s);
+                    } else {
+                        for (idx, part) in s.split(ibis_doc_model::OPTIONAL_HYPHEN).enumerate() {
+                            if idx > 0 {
+                                if !text.is_empty() {
+                                    flush_text(self.doc, *run, &mut text);
+                                    *has_content = true;
+                                }
+                                self.doc.append_element(*run, &sh_tag);
+                                *has_content = true;
+                            }
+                            text.push_str(part);
+                        }
+                    }
+                }
+                FlowRunKind::Tab => {
+                    if !text.is_empty() {
+                        flush_text(self.doc, *run, &mut text);
+                    }
+                    self.doc.append_element(*run, &tab_tag);
+                    *has_content = true;
+                }
+                FlowRunKind::LineBreak => {
+                    if !text.is_empty() {
+                        flush_text(self.doc, *run, &mut text);
+                    }
+                    self.doc.append_element(*run, &br_tag);
+                    *has_content = true;
+                }
+                FlowRunKind::ClearBreak(clear) => {
+                    if !text.is_empty() {
+                        flush_text(self.doc, *run, &mut text);
+                    }
+                    let br = self.doc.append_element(*run, &br_tag);
+                    if let Some(val) = clear.to_xml() {
+                        self.doc.set_attr(br, "w:type", "textWrapping");
+                        self.doc.set_attr(br, "w:clear", val);
+                    }
+                    *has_content = true;
+                }
+                _ => unreachable!("filtered above"),
+            }
+        }
+        finish_run(self.doc, &mut active, &mut text);
+        Some(HashSet::new())
+    }
+
     fn paragraph_runs(&mut self, p: NodeId, old: &FlowParagraph, new: &FlowParagraph, sources: &[AtomSource]) -> Result<HashSet<NodeId>, Error> {
+        if let Some(used) = self.try_write_fresh_simple_runs(p, old, new, sources) {
+            return Ok(used);
+        }
         let old_atoms = atoms(old);
         let new_atoms = atoms(new);
         let mut used: HashSet<NodeId> = HashSet::new();
@@ -5649,6 +6007,27 @@ impl Writer<'_> {
             {
                 twin_taken.insert(i);
                 self.picture_twins.insert(j, node);
+            }
+        }
+        // MathType OLE equations edited in place (#403): match each edited Math run to its original `<w:object>` by `source_key`.
+        self.math_ole_twins.clear();
+        fn math_ole_key(key: &AtomKey) -> Option<&str> {
+            match key {
+                AtomKey::Math(_, _, Some(ole)) => ole.source_key.as_deref(),
+                _ => None,
+            }
+        }
+        let mut math_twin_taken: HashSet<usize> = HashSet::new();
+        for (j, (key, ..)) in new_atoms.iter().enumerate() {
+            let Some(skey) = math_ole_key(key).filter(|_| kept[j].is_none()) else { continue };
+            let twin = old_atoms.iter().enumerate().position(|(i, (old, ..))| {
+                !old_kept.contains(&i) && !math_twin_taken.contains(&i) && math_ole_key(old) == Some(skey) && node_of[i].is_some()
+            });
+            if let Some(i) = twin
+                && let Some(node) = node_of[i]
+            {
+                math_twin_taken.insert(i);
+                self.math_ole_twins.insert(j, node);
             }
         }
         // Fields (their elements found before any is taken out, as paths
@@ -5812,7 +6191,7 @@ impl Writer<'_> {
                 },
                 None => {
                     let before = hosts.last().copied().filter(|h| matches!(h, Host::Run(_)));
-                    let after = || kept[j + 1..].iter().flatten().find_map(|&i| run_of[i]).map(Host::Run);
+                    let after = || following_runs[j].and_then(|i| run_of[i]).map(Host::Run);
                     before.or_else(after).unwrap_or(Host::Mark)
                 }
             };
@@ -5995,7 +6374,25 @@ impl Writer<'_> {
         }
         // New runs formatted from the paragraph mark: before the next run
         // written, else after the last one, else at the end.
+        // limit-ok: sized by what is already in memory (segments of the paragraph)
+        let mut next_run_after = vec![None; segments.len()];
+        let mut upcoming_run: Option<NodeId> = None;
+        for s in (0..segments.len()).rev() {
+            next_run_after[s] = upcoming_run;
+            if let Host::Run(r) = segments[s].0
+                && let Some(n) = first_of.get(&r).copied().or(Some(r)).filter(|n| self.doc.parent(*n).is_some())
+            {
+                upcoming_run = Some(n);
+            }
+        }
+        let mut prev_run: Option<NodeId> = None;
         for (s, (host, list)) in segments.iter().enumerate() {
+            if let Host::Run(r) = host {
+                if let Some(n) = last_of.get(r).copied().or(Some(*r)).filter(|n| self.doc.parent(*n).is_some()) {
+                    prev_run = Some(n);
+                }
+                continue;
+            }
             if *host != Host::Mark {
                 continue;
             }
@@ -6019,14 +6416,8 @@ impl Writer<'_> {
             if !self.doc.children(run).iter().any(|&c| self.doc.is_element(c) && self.doc.local_name(c) != "rPr") && made.is_empty() {
                 continue;
             }
-            let next = segments[s + 1..].iter().find_map(|(h, _)| match h {
-                Host::Run(r) => first_of.get(r).copied().or(Some(*r)).filter(|n| self.doc.parent(*n).is_some()),
-                _ => None,
-            });
-            let prev = segments[..s].iter().rev().find_map(|(h, _)| match h {
-                Host::Run(r) => last_of.get(r).copied().or(Some(*r)).filter(|n| self.doc.parent(*n).is_some()),
-                _ => None,
-            });
+            let next = next_run_after[s];
+            let prev = prev_run;
             let mut all = vec![run];
             all.extend(made);
             segment_nodes.insert(s, all.clone());
@@ -6080,7 +6471,7 @@ impl Writer<'_> {
                 if original.is_none() { match &link {
                     Link::Url(url) => {
                         let Some(rid) = self.link_rels.get(url) else { return Err(unsupported("リンク")) };
-                        let r = self.doc.lookup_prefix(parent, "http://schemas.openxmlformats.org/officeDocument/2006/relationships").unwrap_or_else(|| "r".into());
+                        let r = lookup_rel_prefix(self.doc, parent).unwrap_or_else(|| "r".into());
                         self.doc.set_attr(h, &format!("{r}:id"), rid);
                     }
                     Link::Anchor(a) => self.doc.set_attr(h, "w:anchor", a),
@@ -6281,7 +6672,24 @@ impl Writer<'_> {
                         }
                     }
                 }
-                AtomKey::LineBreak | AtomKey::PageBreak | AtomKey::ColumnBreak => {
+                AtomKey::LineBreak(clear) => {
+                    flush(self, run, &mut text);
+                    match original.filter(|&n| matches!(self.doc.local_name(n), "br" | "cr")) {
+                        Some(n) => {
+                            let c = self.doc.deep_clone(n);
+                            let end = self.doc.children(run).len();
+                            self.doc.insert(run, end, c);
+                        }
+                        None => {
+                            let br = self.doc.append_element(run, &self.w("br"));
+                            if let Some(val) = clear.to_xml() {
+                                self.doc.set_attr(br, "w:type", "textWrapping");
+                                self.doc.set_attr(br, "w:clear", val);
+                            }
+                        }
+                    }
+                }
+                AtomKey::PageBreak | AtomKey::ColumnBreak => {
                     flush(self, run, &mut text);
                     match original.filter(|&n| matches!(self.doc.local_name(n), "br" | "cr")) {
                         Some(n) => {
@@ -6715,7 +7123,10 @@ impl Writer<'_> {
                             if *showing {
                                 self.doc.append_element(pr, &self.w("showingPlcHdr"));
                             }
-                            self.doc.append_element(pr, &self.w("text"));
+                            let text_el = self.doc.append_element(pr, &self.w("text"));
+                            if control.as_ref().is_some_and(|c| c.multi_line) {
+                                self.doc.set_attr(text_el, "w:multiLine", "1");
+                            }
 
                             let content = self.doc.append_element(sdt, &self.w("sdtContent"));
                             let r = self.doc.append_element(content, &self.w("r"));
@@ -7240,38 +7651,55 @@ impl Writer<'_> {
                         self.doc.insert(run, end, node);
                     }
                 }
-                AtomKey::Math(math, display) => {
+                AtomKey::Math(math, display, ole) => {
                     flush(self, run, &mut text);
-                    let node = if let Some(n) = original.filter(|&n| matches!(self.doc.local_name(n), "oMath" | "oMathPara")) {
-                        self.doc.deep_clone(n)
-                    } else {
-                        // The colour the run has (the whole formula's) goes on the runs that have none of their own.
-                        let coloured;
-                        let math = match new_atoms[j].1.color {
-                            Some(color) => {
-                                coloured = math.with_default_color(color);
-                                &coloured
-                            }
-                            None => math,
-                        };
-                        let xml = if *display {
-                            crate::math_xml::write_math(math)
-                        } else {
-                            crate::math_xml::write_math_inline(math)
-                        };
-                        let temp_doc = ibis_ooxml::XmlDocument::parse(xml.as_bytes()).map_err(|_| unsupported("数式の挿入"))?;
-                        let root = temp_doc.root_element().ok_or_else(|| unsupported("数式の挿入"))?;
-                        self.doc.import(&temp_doc, root)
-                    };
-                    extra.push(node);
-                    let next = self.doc.deep_clone(first_run);
-                    for child in self.doc.children(next).to_vec() {
-                        if !(self.doc.is_element(child) && self.doc.local_name(child) == "rPr") {
-                            self.doc.detach(child);
+                    // MathType OLE equation backed by an original `<w:object>` inside `<w:r>` (#403):
+                    // untouched keeps the exact `<w:object>` and its OLE/preview parts byte-for-byte (R3);
+                    // edited rewrites `Equation Native` and regenerates the preview PNG + VML size (R4/R5).
+                    let ole_node = original
+                        .or_else(|| self.math_ole_twins.get(&j).copied())
+                        .filter(|&n| self.doc.local_name(n) == "object");
+                    if let (Some(ole_meta), Some(orig_obj)) = (ole.as_deref(), ole_node) {
+                        let obj = self.doc.deep_clone(orig_obj);
+                        if !ole_meta.is_untouched(math) {
+                            let font_size_pt = new_atoms[j].1.size.map(|s| s as f32 / 100.0).unwrap_or(11.0);
+                            let color = new_atoms[j].1.color;
+                            self.queue_ole_math_edit(obj, math, font_size_pt, color)?;
                         }
+                        let end = self.doc.children(run).len();
+                        self.doc.insert(run, end, obj);
+                    } else {
+                        let node = if let Some(n) = original.filter(|&n| matches!(self.doc.local_name(n), "oMath" | "oMathPara")) {
+                            self.doc.deep_clone(n)
+                        } else {
+                            // The colour the run has (the whole formula's) goes on the runs that have none of their own.
+                            let coloured;
+                            let math = match new_atoms[j].1.color {
+                                Some(color) => {
+                                    coloured = math.with_default_color(color);
+                                    &coloured
+                                }
+                                None => math,
+                            };
+                            let xml = if *display {
+                                crate::math_xml::write_math(math)
+                            } else {
+                                crate::math_xml::write_math_inline(math)
+                            };
+                            let temp_doc = ibis_ooxml::XmlDocument::parse(xml.as_bytes()).map_err(|_| unsupported("数式の挿入"))?;
+                            let root = temp_doc.root_element().ok_or_else(|| unsupported("数式の挿入"))?;
+                            self.doc.import(&temp_doc, root)
+                        };
+                        extra.push(node);
+                        let next = self.doc.deep_clone(first_run);
+                        for child in self.doc.children(next).to_vec() {
+                            if !(self.doc.is_element(child) && self.doc.local_name(child) == "rPr") {
+                                self.doc.detach(child);
+                            }
+                        }
+                        extra.push(next);
+                        run = next;
                     }
-                    extra.push(next);
-                    run = next;
                 }
                 AtomKey::CommentStart(id) | AtomKey::CommentEnd(id) => {
                     // Between runs: what follows goes into a new run after it.
@@ -7331,23 +7759,7 @@ impl Writer<'_> {
                         ibis_doc_model::FormFieldKind::CheckBox { .. } => " FORMCHECKBOX ".to_string(),
                         ibis_doc_model::FormFieldKind::DropDown { .. } => " FORMDROPDOWN ".to_string(),
                     };
-                    let shown = match &ff.kind {
-                        ibis_doc_model::FormFieldKind::TextInput { value, default, .. } => {
-                            if value.is_empty() {
-                                if !default.is_empty() {
-                                    default.clone()
-                                } else {
-                                    "\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}".to_string()
-                                }
-                            } else {
-                                value.clone()
-                            }
-                        }
-                        ibis_doc_model::FormFieldKind::CheckBox { .. } => String::new(),
-                        ibis_doc_model::FormFieldKind::DropDown { items, selected, .. } => {
-                            items.get(*selected).cloned().unwrap_or_default()
-                        }
-                    };
+                    let shown = ff.kind.shown_text();
 
                     // 1. begin run with ffData
                     let r_begin = self.doc.deep_clone(run);
@@ -7381,17 +7793,18 @@ impl Writer<'_> {
                                 self.doc.set_attr(m, "w:val", &max_length.to_string());
                             }
                         }
-                        ibis_doc_model::FormFieldKind::CheckBox { checked, default, size_auto } => {
+                        ibis_doc_model::FormFieldKind::CheckBox { checked, default, size_auto, size } => {
                             let cb = self.doc.append_element(ff_data, &self.w("checkBox"));
                             if *size_auto {
                                 self.doc.append_element(cb, &self.w("sizeAuto"));
+                            } else if let Some(sz) = size {
+                                let s = self.doc.append_element(cb, &self.w("size"));
+                                self.doc.set_attr(s, "w:val", &sz.to_string());
                             }
                             let def = self.doc.append_element(cb, &self.w("default"));
                             self.doc.set_attr(def, "w:val", if *default { "1" } else { "0" });
-                            if *checked {
-                                let chk = self.doc.append_element(cb, &self.w("checked"));
-                                self.doc.set_attr(chk, "w:val", "1");
-                            }
+                            let chk = self.doc.append_element(cb, &self.w("checked"));
+                            self.doc.set_attr(chk, "w:val", if *checked { "1" } else { "0" });
                         }
                         ibis_doc_model::FormFieldKind::DropDown { items, selected, default } => {
                             let dd = self.doc.append_element(ff_data, &self.w("ddList"));
@@ -7755,10 +8168,22 @@ impl Writer<'_> {
             }
         }
         if f0.bold != f1.bold {
-            self.toggle(rpr, &["b", "bCs"], f1.bold, o);
+            self.toggle(rpr, &["b"], f1.bold, o);
+        }
+        if f0.cs_bold != f1.cs_bold {
+            self.toggle(rpr, &["bCs"], f1.cs_bold, o);
         }
         if f0.italic != f1.italic {
-            self.toggle(rpr, &["i", "iCs"], f1.italic, o);
+            self.toggle(rpr, &["i"], f1.italic, o);
+        }
+        if f0.cs_italic != f1.cs_italic {
+            self.toggle(rpr, &["iCs"], f1.cs_italic, o);
+        }
+        if f0.rtl != f1.rtl {
+            self.toggle(rpr, &["rtl"], f1.rtl, o);
+        }
+        if f0.complex_script != f1.complex_script {
+            self.toggle(rpr, &["cs"], f1.complex_script, o);
         }
         if f0.strike != f1.strike {
             self.toggle(rpr, &["strike"], f1.strike, o);
@@ -7774,6 +8199,12 @@ impl Writer<'_> {
         }
         if f0.hidden != f1.hidden {
             self.toggle(rpr, &["vanish"], f1.hidden, o);
+        }
+        if f0.spec_vanish != f1.spec_vanish {
+            self.toggle(rpr, &["specVanish"], f1.spec_vanish, o);
+        }
+        if f0.web_hidden != f1.web_hidden {
+            self.toggle(rpr, &["webHidden"], f1.web_hidden, o);
         }
         if f0.outline != f1.outline {
             self.toggle(rpr, &["outline"], f1.outline, o);
@@ -7923,7 +8354,15 @@ impl Writer<'_> {
         }
         if f0.underline != f1.underline || f0.underline_style != f1.underline_style || f0.underline_color != f1.underline_color {
             match f1.underline {
-                None => self.remove_child(rpr, "u"),
+                None => {
+                    if let Some(Some(c)) = f1.underline_color {
+                        let e = self.ensure(rpr, "u", o);
+                        self.doc.remove_attr(e, "w:val");
+                        self.doc.set_attr(e, "w:color", &format!("{:06X}", c.0));
+                    } else {
+                        self.remove_child(rpr, "u");
+                    }
+                }
                 Some(false) => self.val(rpr, "u", Some("none"), o),
                 Some(true) => {
                     let e = self.ensure(rpr, "u", o);
@@ -8038,11 +8477,11 @@ impl Writer<'_> {
                 if let Some(rid) = self.link_rels.get(&format!("subdoc:{}", sub.target)) {
                     let name = self.w("subDoc");
                     let sd = self.doc.append_element(p, &name);
-                    let r = match self.doc.lookup_prefix(p, "http://schemas.openxmlformats.org/officeDocument/2006/relationships") {
+                    let r = match lookup_rel_prefix(self.doc, p) {
                         Some(prefix) => prefix,
                         None => {
                             if let Some(root) = self.doc.root_element() {
-                                self.doc.set_attr(root, "xmlns:r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships");
+                                self.doc.set_attr(root, "xmlns:r", R_NS);
                             }
                             "r".into()
                         }
@@ -8227,26 +8666,40 @@ impl Writer<'_> {
                     }
                 }
                 _ => {
-                    self.remove_child(ppr, "framePr");
+                    if b.frame.is_none() && b.frame_patch.is_none() && !b.framed.unwrap_or(false) {
+                        self.remove_child(ppr, "framePr");
+                    }
                 }
             }
         }
-        if a.before != b.before || a.after != b.after || a.line != b.line {
+        if a.before != b.before || a.after != b.after || a.auto_before != b.auto_before || a.auto_after != b.auto_after || a.line != b.line {
             let sp = self.ensure(ppr, "spacing", o);
             if a.before != b.before {
                 self.doc.remove_attr(sp, "w:beforeLines");
-                self.doc.remove_attr(sp, "w:beforeAutospacing");
                 match b.before {
                     Some(v) => self.doc.set_attr(sp, "w:before", &(v / 635).to_string()),
                     None => self.doc.remove_attr(sp, "w:before"),
                 }
             }
+            if a.auto_before != b.auto_before || a.before != b.before {
+                match b.auto_before {
+                    Some(true) => self.doc.set_attr(sp, "w:beforeAutospacing", "1"),
+                    Some(false) => self.doc.set_attr(sp, "w:beforeAutospacing", "0"),
+                    None => self.doc.remove_attr(sp, "w:beforeAutospacing"),
+                }
+            }
             if a.after != b.after {
                 self.doc.remove_attr(sp, "w:afterLines");
-                self.doc.remove_attr(sp, "w:afterAutospacing");
                 match b.after {
                     Some(v) => self.doc.set_attr(sp, "w:after", &(v / 635).to_string()),
                     None => self.doc.remove_attr(sp, "w:after"),
+                }
+            }
+            if a.auto_after != b.auto_after || a.after != b.after {
+                match b.auto_after {
+                    Some(true) => self.doc.set_attr(sp, "w:afterAutospacing", "1"),
+                    Some(false) => self.doc.set_attr(sp, "w:afterAutospacing", "0"),
+                    None => self.doc.remove_attr(sp, "w:afterAutospacing"),
                 }
             }
             if a.line != b.line {
@@ -8464,6 +8917,17 @@ fn namespace_attr_name<'a>(doc: &'a XmlDocument, node: NodeId, namespace: &str, 
 }
 
 const W_NS: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+const W_STRICT_NS: &str = "http://purl.oclc.org/ooxml/wordprocessingml/main";
+const R_NS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const R_STRICT_NS: &str = "http://purl.oclc.org/ooxml/officeDocument/relationships";
+
+fn lookup_word_prefix(doc: &XmlDocument, node: NodeId) -> Option<String> {
+    doc.lookup_prefix(node, W_NS).or_else(|| doc.lookup_prefix(node, W_STRICT_NS))
+}
+
+fn lookup_rel_prefix(doc: &XmlDocument, node: NodeId) -> Option<String> {
+    doc.lookup_prefix(node, R_NS).or_else(|| doc.lookup_prefix(node, R_STRICT_NS))
+}
 
 /// Lists added to the document, written into `numbering.xml` (made if the
 /// document has none). Lists changed or removed are not saved yet.
@@ -8481,7 +8945,7 @@ fn write_styles(package: &mut Package, map: &SourceMap, old: &ibis_doc_model::Fl
         return Err(unsupported("スタイルの削除"));
     }
     let main = map.body_part.clone();
-    let existing = package.relationships(&main)?.into_iter().find(|r| r.kind == STYLES_REL && !r.external).and_then(|r| r.target_part(&main));
+    let existing = package.relationships(&main)?.into_iter().find(|r| crate::package::rel_kind_eq(&r.kind, STYLES_REL) && !r.external).and_then(|r| r.target_part(&main));
     // A document with no styles part (one that never had a style) gets one, as numbering.xml is made: a built-in style written into it (K0144) is saved.
     let created = existing.is_none();
     let part = match existing {
@@ -8508,7 +8972,7 @@ fn write_styles(package: &mut Package, map: &SourceMap, old: &ibis_doc_model::Fl
     let none_added = HashMap::new();
     let none_svg = HashSet::new();
     let none_links = HashMap::new();
-    let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &none_blocks, new_blocks: &none_blocks, pictures: &none_pictures, nodes: HashMap::new(), added: &none_added, svg_media: &none_svg, empty_parent: None, link_rels: &none_links, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
+    let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &none_blocks, new_blocks: &none_blocks, pictures: &none_pictures, nodes: HashMap::new(), added: &none_added, svg_media: &none_svg, empty_parent: None, link_rels: &none_links, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
     if old_defaults_run != new.defaults_run {
         let defaults = writer.ensure(root, "docDefaults", &["docDefaults", "latentStyles", "style"]);
         let run_default = writer.ensure(defaults, "rPrDefault", &["rPrDefault", "pPrDefault"]);
@@ -8625,7 +9089,7 @@ fn write_numbering(package: &mut Package, map: &SourceMap, old: &ibis_doc_model:
         return Err(unsupported("リストの定義の変更"));
     }
     let main = map.body_part.clone();
-    let existing = package.relationships(&main)?.into_iter().find(|r| r.kind == NUMBERING_REL && !r.external).and_then(|r| r.target_part(&main));
+    let existing = package.relationships(&main)?.into_iter().find(|r| crate::package::rel_kind_eq(&r.kind, NUMBERING_REL) && !r.external).and_then(|r| r.target_part(&main));
     let part = match existing {
         Some(part) => part,
         None => {
@@ -8734,6 +9198,13 @@ fn write_numbering(package: &mut Package, map: &SourceMap, old: &ibis_doc_model:
             if x.format != y.format {
                 set(doc, "numFmt", Some(&y.format), &["start"]);
             }
+            if x.lvl_restart != y.lvl_restart {
+                let v = y.lvl_restart.map(|n| n.to_string());
+                set(doc, "lvlRestart", v.as_deref(), &["start", "numFmt"]);
+            }
+            if x.is_lgl != y.is_lgl {
+                set(doc, "isLgl", y.is_lgl.then_some("1"), &["start", "numFmt", "lvlRestart", "pStyle"]);
+            }
             if x.suffix != y.suffix {
                 let v = match y.suffix {
                     ibis_doc_model::ListSuffix::Tab => None,
@@ -8787,6 +9258,59 @@ fn write_numbering(package: &mut Package, map: &SourceMap, old: &ibis_doc_model:
             }
         }
     }
+    let write_lvl = |doc: &mut XmlDocument, parent: NodeId, ilvl: u32, level: &ibis_doc_model::ListLevel| {
+        let lvl = doc.append_element(parent, &w("lvl"));
+        doc.set_attr(lvl, "w:ilvl", &ilvl.to_string());
+        for (name, value) in [("start", level.start.to_string()), ("numFmt", level.format.clone())] {
+            let e = doc.append_element(lvl, &w(name));
+            doc.set_attr(e, "w:val", &value);
+        }
+        if let Some(restart) = level.lvl_restart {
+            let e = doc.append_element(lvl, &w("lvlRestart"));
+            doc.set_attr(e, "w:val", &restart.to_string());
+        }
+        if level.is_lgl {
+            doc.append_element(lvl, &w("isLgl"));
+        }
+        if level.suffix != ibis_doc_model::ListSuffix::Tab {
+            let e = doc.append_element(lvl, &w("suff"));
+            doc.set_attr(e, "w:val", if level.suffix == ibis_doc_model::ListSuffix::Space { "space" } else { "nothing" });
+        }
+        let text = doc.append_element(lvl, &w("lvlText"));
+        // A symbol typeface's bullet: its code (see the changed levels above, #142).
+        match &level.symbol {
+            Some((_, code)) if level.format == "bullet" => doc.set_attr(text, "w:val", &code.to_string()),
+            _ => doc.set_attr(text, "w:val", &level.text),
+        }
+        if let Some(picture) = level.pic_bullet {
+            let e = doc.append_element(lvl, &w("lvlPicBulletId"));
+            doc.set_attr(e, "w:val", &picture.to_string());
+        }
+        let jc = doc.append_element(lvl, &w("lvlJc"));
+        doc.set_attr(jc, "w:val", match level.align {
+            ibis_doc_model::FlowAlign::Center => "center",
+            ibis_doc_model::FlowAlign::Right => "right",
+            _ => "left",
+        });
+        let ppr = doc.append_element(lvl, &w("pPr"));
+        let ind = doc.append_element(ppr, &w("ind"));
+        if let Some(left) = level.para.left {
+            doc.set_attr(ind, "w:left", &(left / 635).to_string());
+        }
+        match level.para.first_line {
+            Some(v) if v < 0 => doc.set_attr(ind, "w:hanging", &(-v / 635).to_string()),
+            Some(v) => doc.set_attr(ind, "w:firstLine", &(v / 635).to_string()),
+            None => {}
+        }
+        let symbol_face = level.symbol.as_ref().filter(|_| level.format == "bullet").map(|(face, _)| face);
+        if let Some(font) = symbol_face.or(level.run.font.as_ref()) {
+            let rpr = doc.append_element(lvl, &w("rPr"));
+            let rfonts = doc.append_element(rpr, &w("rFonts"));
+            doc.set_attr(rfonts, "w:ascii", font);
+            doc.set_attr(rfonts, "w:hAnsi", font);
+            doc.set_attr(rfonts, "w:hint", "default");
+        }
+    };
     for (id, list) in new.abstracts.iter().filter(|(id, _)| !old.abstracts.contains_key(id)) {
         // After the last list definition (they come before the lists).
         let last = doc.children_named(root, "abstractNum").last();
@@ -8804,51 +9328,16 @@ fn write_numbering(package: &mut Package, map: &SourceMap, old: &ibis_doc_model:
         doc.set_attr(a, "w:abstractNumId", &id.to_string());
         let t = doc.append_element(a, &w("multiLevelType"));
         doc.set_attr(t, "w:val", "hybridMultilevel");
+        if let Some(link) = &list.style_link {
+            let sl = doc.append_element(a, &w("styleLink"));
+            doc.set_attr(sl, "w:val", link);
+        }
         if let Some(link) = &list.num_style_link {
             let nsl = doc.append_element(a, &w("numStyleLink"));
             doc.set_attr(nsl, "w:val", link);
         }
         for (l, level) in list.levels.iter().enumerate() {
-            let lvl = doc.append_element(a, &w("lvl"));
-            doc.set_attr(lvl, "w:ilvl", &l.to_string());
-            for (name, value) in [("start", level.start.to_string()), ("numFmt", level.format.clone())] {
-                let e = doc.append_element(lvl, &w(name));
-                doc.set_attr(e, "w:val", &value);
-            }
-            if level.suffix != ibis_doc_model::ListSuffix::Tab {
-                let e = doc.append_element(lvl, &w("suff"));
-                doc.set_attr(e, "w:val", if level.suffix == ibis_doc_model::ListSuffix::Space { "space" } else { "nothing" });
-            }
-            let text = doc.append_element(lvl, &w("lvlText"));
-            // A symbol typeface's bullet: its code (see the changed levels above, #142).
-            match &level.symbol {
-                Some((_, code)) if level.format == "bullet" => doc.set_attr(text, "w:val", &code.to_string()),
-                _ => doc.set_attr(text, "w:val", &level.text),
-            }
-            if let Some(picture) = level.pic_bullet {
-                let e = doc.append_element(lvl, &w("lvlPicBulletId"));
-                doc.set_attr(e, "w:val", &picture.to_string());
-            }
-            let jc = doc.append_element(lvl, &w("lvlJc"));
-            doc.set_attr(jc, "w:val", "left");
-            let ppr = doc.append_element(lvl, &w("pPr"));
-            let ind = doc.append_element(ppr, &w("ind"));
-            if let Some(left) = level.para.left {
-                doc.set_attr(ind, "w:left", &(left / 635).to_string());
-            }
-            match level.para.first_line {
-                Some(v) if v < 0 => doc.set_attr(ind, "w:hanging", &(-v / 635).to_string()),
-                Some(v) => doc.set_attr(ind, "w:firstLine", &(v / 635).to_string()),
-                None => {}
-            }
-            let symbol_face = level.symbol.as_ref().filter(|_| level.format == "bullet").map(|(face, _)| face);
-            if let Some(font) = symbol_face.or(level.run.font.as_ref()) {
-                let rpr = doc.append_element(lvl, &w("rPr"));
-                let rfonts = doc.append_element(rpr, &w("rFonts"));
-                doc.set_attr(rfonts, "w:ascii", font);
-                doc.set_attr(rfonts, "w:hAnsi", font);
-                doc.set_attr(rfonts, "w:hint", "default");
-            }
+            write_lvl(doc, a, l as u32, level);
         }
     }
     for (id, num) in new.nums.iter().filter(|(id, _)| !old.nums.contains_key(id)) {
@@ -8865,12 +9354,19 @@ fn write_numbering(package: &mut Package, map: &SourceMap, old: &ibis_doc_model:
         doc.set_attr(n, "w:numId", &id.to_string());
         let a = doc.append_element(n, &w("abstractNumId"));
         doc.set_attr(a, "w:val", &num.abstract_id.to_string());
-        // 番号の振り直し・開始番号: where the list starts again.
-        for (level, start) in &num.start_overrides {
+        // 番号の振り直し・開始番号・レベル上書き: where the list starts again or overrides a level.
+        let mut override_levels: std::collections::BTreeSet<u32> = num.start_overrides.keys().copied().collect();
+        override_levels.extend(num.level_overrides.keys().copied());
+        for level in override_levels {
             let o = doc.append_element(n, &w("lvlOverride"));
             doc.set_attr(o, "w:ilvl", &level.to_string());
-            let v = doc.append_element(o, &w("startOverride"));
-            doc.set_attr(v, "w:val", &start.to_string());
+            if let Some(start) = num.start_overrides.get(&level) {
+                let v = doc.append_element(o, &w("startOverride"));
+                doc.set_attr(v, "w:val", &start.to_string());
+            }
+            if let Some(lvl) = num.level_overrides.get(&level) {
+                write_lvl(doc, o, level, lvl);
+            }
         }
     }
     Ok(())
@@ -8883,7 +9379,7 @@ thread_local! {
 
 /// The charts (shape ids and charts) in `blocks` (tables' too).
 // limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
-fn charts_in<'a>(blocks: &'a [Block], out: &mut Vec<(ibis_doc_model::ShapeId, &'a ibis_doc_model::Chart)>) {
+pub(crate) fn charts_in<'a>(blocks: &'a [Block], out: &mut Vec<(ibis_doc_model::ShapeId, &'a ibis_doc_model::Chart)>) {
     for b in blocks {
         match b {
             Block::Paragraph(p) => {
@@ -8899,7 +9395,7 @@ fn charts_in<'a>(blocks: &'a [Block], out: &mut Vec<(ibis_doc_model::ShapeId, &'
 }
 
 /// The chart part the file's chart `id` (in `old`, the blocks as read) shows: found from the `c:chart` of its drawing.
-fn existing_chart_part(package: &Package, map: &SourceMap, old: &[Block], id: ibis_doc_model::ShapeId) -> Result<String, Error> {
+pub(crate) fn existing_chart_part(package: &Package, map: &SourceMap, old: &[Block], id: ibis_doc_model::ShapeId) -> Result<String, Error> {
     // limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
     fn find(blocks: &[Block], id: ibis_doc_model::ShapeId) -> Option<(u32, usize)> {
         for b in blocks {
@@ -8950,6 +9446,11 @@ fn pictures_in(blocks: &[Block], out: &mut HashSet<MediaId>) {
                     match &r.kind {
                         FlowRunKind::Picture { media, .. } | FlowRunKind::PictureControl { media, .. } => {
                             out.insert(*media);
+                        }
+                        FlowRunKind::Math { ole: Some(ole), .. } => {
+                            if let Some((media, _)) = ole.preview {
+                                out.insert(media);
+                            }
                         }
                         FlowRunKind::Shape(shape) => {
                             if let ShapeKind::Picture(pic) = &shape.kind {
@@ -9066,7 +9567,7 @@ fn write_genko(package: &mut Package, part: &str, genko: Option<&ibis_doc_model:
     for pr in old {
         let mut run = doc.parent(pr);
         while let Some(r) = run {
-            if doc.is_element(r) && doc.local_name(r) == "r" && doc.namespace(r) == Some(W_NS) {
+            if doc.is_element(r) && doc.local_name(r) == "r" && crate::package::is_word_ns(doc.namespace(r)) {
                 break;
             }
             run = doc.parent(r);
@@ -9076,11 +9577,11 @@ fn write_genko(package: &mut Package, part: &str, genko: Option<&ibis_doc_model:
         }
     }
     let Some(g) = genko else { return Ok(()) };
-    let para = doc.descendants(root).into_iter().find(|&n| doc.is_element(n) && doc.local_name(n) == "p" && doc.namespace(n) == Some(W_NS));
+    let para = doc.descendants(root).into_iter().find(|&n| doc.is_element(n) && doc.local_name(n) == "p" && crate::package::is_word_ns(doc.namespace(n)));
     let para = match para {
         Some(p) => p,
         None => {
-            let prefix = doc.lookup_prefix(root, W_NS).unwrap_or_else(|| "w".into());
+            let prefix = lookup_word_prefix(doc, root).unwrap_or_else(|| "w".into());
             doc.append_element(root, &format!("{prefix}:p"))
         }
     };
@@ -9103,11 +9604,19 @@ pub fn genko_xml(g: &ibis_doc_model::GenkoPaper, page: &ibis_doc_model::PageSetu
     let height = (page.size.height - top - page.bottom).max(1);
     let color = format!("{:06X}", g.color.0 & 0xFF_FF_FF);
     let shape = |n: u64, part: &GenkoPart| -> String {
-        let (geometry, x, y, w, h, line_w) = match *part {
-            GenkoPart::Rect { x, y, w, h, thick } => ("rect", x, y, w, h, if thick { 12_700 } else { 6_350 }),
-            GenkoPart::Line { x, y, w, h } => ("line", x, y, w, h, 6_350),
+        let (geometry, x, y, w, h, line_w, fill_gap) = match *part {
+            GenkoPart::Rect { x, y, w, h, thick, fill_gap } => ("rect", x, y, w, h, if thick { 12_700 } else { 6_350 }, fill_gap),
+            GenkoPart::Line { x, y, w, h } => ("line", x, y, w, h, 6_350, false),
         };
-        let fill = if geometry == "rect" { r#"<a:solidFill><a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr></a:solidFill>"# } else { "" };
+        // Word 365 fills the `m + 1` inter-line gap strips with opaque white (`FFFFFF`, no `a:alpha`) so they
+        // mask the underlying character dividers, while character strips and the outer frame stay transparent (#326).
+        let fill = if geometry != "rect" {
+            ""
+        } else if fill_gap {
+            r#"<a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>"#
+        } else {
+            r#"<a:solidFill><a:srgbClr val="FFFFFF"><a:alpha val="0"/></a:srgbClr></a:solidFill>"#
+        };
         format!(
             r#"<wps:wsp><wps:cNvPr id="{n}" name="{name} {n}"/><wps:cNvSpPr/><wps:spPr><a:xfrm><a:off x="{x}" y="{y}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="{geometry}"><a:avLst/></a:prstGeom>{fill}<a:ln w="{line_w}"><a:solidFill><a:srgbClr val="{color}"/></a:solidFill></a:ln></wps:spPr><wps:bodyPr/></wps:wsp>"#,
             name = if geometry == "rect" { "Rectangle" } else { "Line" },
@@ -9148,7 +9657,7 @@ fn write_watermark(package: &mut Package, part: &str, watermark: Option<&ibis_do
     for shape in old {
         let mut run = doc.parent(shape);
         while let Some(r) = run {
-            if doc.is_element(r) && doc.local_name(r) == "r" && doc.namespace(r) == Some(W_NS) {
+            if doc.is_element(r) && doc.local_name(r) == "r" && crate::package::is_word_ns(doc.namespace(r)) {
                 break;
             }
             run = doc.parent(r);
@@ -9158,11 +9667,11 @@ fn write_watermark(package: &mut Package, part: &str, watermark: Option<&ibis_do
         }
     }
     let Some(w) = watermark else { return Ok(()) };
-    let para = doc.descendants(root).into_iter().find(|&n| doc.is_element(n) && doc.local_name(n) == "p" && doc.namespace(n) == Some(W_NS));
+    let para = doc.descendants(root).into_iter().find(|&n| doc.is_element(n) && doc.local_name(n) == "p" && crate::package::is_word_ns(doc.namespace(n)));
     let para = match para {
         Some(p) => p,
         None => {
-            let prefix = doc.lookup_prefix(root, W_NS).unwrap_or_else(|| "w".into());
+            let prefix = lookup_word_prefix(doc, root).unwrap_or_else(|| "w".into());
             doc.append_element(root, &format!("{prefix}:p"))
         }
     };
@@ -9223,6 +9732,9 @@ pub(crate) fn write_core_properties(package: &mut Package, props: &ibis_doc_mode
     }
     if let Some(d) = &props.description {
         xml.push_str(&format!("<dc:description>{}</dc:description>", xml_escape(d)));
+    }
+    if let Some(l) = &props.language {
+        xml.push_str(&format!("<dc:language>{}</dc:language>", xml_escape(l)));
     }
     if let Some(m) = &props.last_modified_by {
         xml.push_str(&format!("<cp:lastModifiedBy>{}</cp:lastModifiedBy>", xml_escape(m)));
@@ -9444,4 +9956,328 @@ fn vml_style_with_size(style: &str, cx: i64, cy: i64) -> Option<String> {
             .collect::<Vec<_>>()
             .join(";"),
     )
+}
+
+/// Pending MathType OLE edit captured while writing a WordprocessingML part (#403).
+struct OleMathEdit {
+    object_node: NodeId,
+    ole_rid: String,
+    img_rid: Option<String>,
+    math: ibis_doc_model::math::Math,
+    png: Vec<u8>,
+}
+
+/// Resolved MathType OLE part update applied to the ZIP package after the part's XML writer finishes (#403).
+#[cfg_attr(not(feature = "mathtype"), allow(dead_code))]
+struct OleMathPartUpdate {
+    object_path: Vec<u32>,
+    ole_rid: String,
+    img_rid: Option<String>,
+    math: ibis_doc_model::math::Math,
+    png: Vec<u8>,
+}
+
+impl<'a> Writer<'a> {
+    /// Update an edited `<w:object>`'s VML size (`style`, `w:dxaOrig`, `w:dyaOrig`) from a freshly
+    /// rendered preview PNG and queue the OLE compound-file + image-part writes (R4/R5, #403).
+    fn queue_ole_math_edit(
+        &mut self,
+        obj: NodeId,
+        math: &ibis_doc_model::math::Math,
+        font_size_pt: f32,
+        color: Option<ibis_doc_model::Rgb>,
+    ) -> Result<(), Error> {
+        #[cfg(not(feature = "mathtype"))]
+        {
+            let _ = (obj, math, font_size_pt, color);
+            return Err(unsupported("MathType 数式の保存"));
+        }
+        #[cfg(feature = "mathtype")]
+        {
+            let rendered = crate::mathtype_preview::render_math_preview(math, font_size_pt, color)?;
+            let cx_emu = (rendered.width_pt * 12_700.0).round().max(12_700.0) as i64;
+            let cy_emu = (rendered.height_pt * 12_700.0).round().max(12_700.0) as i64;
+            let dxa = (rendered.width_pt * 20.0).round().max(1.0) as i64;
+            let dya = (rendered.height_pt * 20.0).round().max(1.0) as i64;
+
+            // Update `w:dxaOrig` / `w:dyaOrig` on `<w:object>`.
+            let dxa_attr = word_attr_name(self.doc, obj, "dxaOrig").map(str::to_string).unwrap_or_else(|| self.w("dxaOrig"));
+            let dya_attr = word_attr_name(self.doc, obj, "dyaOrig").map(str::to_string).unwrap_or_else(|| self.w("dyaOrig"));
+            self.doc.set_attr(obj, &dxa_attr, &dxa.to_string());
+            self.doc.set_attr(obj, &dya_attr, &dya.to_string());
+
+            let mut ole_rid: Option<String> = None;
+            let mut img_rid: Option<String> = None;
+            for n in self.doc.descendants(obj) {
+                if !self.doc.is_element(n) {
+                    continue;
+                }
+                match self.doc.local_name(n) {
+                    "shape" => {
+                        let style = self.doc.attr(n, "style").map(str::to_string).unwrap_or_default();
+                        let updated = vml_style_with_size(&style, cx_emu, cy_emu).unwrap_or_else(|| {
+                            let pt = |v: f64| {
+                                let s = format!("{v:.2}");
+                                format!("{}pt", s.trim_end_matches('0').trim_end_matches('.'))
+                            };
+                            if style.trim().is_empty() {
+                                format!("width:{};height:{}", pt(rendered.width_pt), pt(rendered.height_pt))
+                            } else if !style.contains("width:") && !style.contains("height:") {
+                                format!("{};width:{};height:{}", style.trim_end_matches(';'), pt(rendered.width_pt), pt(rendered.height_pt))
+                            } else {
+                                style
+                            }
+                        });
+                        self.doc.set_attr(n, "style", &updated);
+                    }
+                    "OLEObject" => {
+                        if let Some(id) = self.doc.attr_local(n, "id").map(str::to_string) {
+                            ole_rid = Some(id);
+                        }
+                    }
+                    "imagedata" => {
+                        if let Some(id) = self.doc.attr_local(n, "id").or_else(|| self.doc.attr(n, "relid")).map(str::to_string) {
+                            img_rid = Some(id);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            let ole_rid = ole_rid.ok_or_else(|| Error::new("MathType OLEObject に r:id がありません"))?;
+            self.ole_edits.push(OleMathEdit {
+                object_node: obj,
+                ole_rid,
+                img_rid,
+                math: math.clone(),
+                png: rendered.png,
+            });
+            Ok(())
+        }
+    }
+
+    /// Update any edited MathType OLE equations inside a text box's `FlowText` blocks (R13, T17).
+    fn update_txbx_ole_math(&mut self, node: NodeId, body: &ibis_doc_model::TextBody) {
+        let Some(flow_text) = body.flow.as_ref() else { return };
+        // limit-ok: walks the document model, whose tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64)
+        fn collect_edited<'b>(
+            blocks: &'b [Block],
+            depth: usize,
+            out: &mut Vec<(&'b str, &'b ibis_doc_model::math::Math, f32, Option<ibis_doc_model::Rgb>)>,
+        ) {
+            if depth > ibis_doc_model::MAX_TABLE_NESTING {
+                return;
+            }
+            for b in blocks {
+                match b {
+                    Block::Paragraph(p) => {
+                        for r in &p.runs {
+                            if let FlowRunKind::Math { math, ole: Some(ole), .. } = &r.kind
+                                && !ole.is_untouched(math)
+                                && let Some(key) = ole.source_key.as_deref()
+                            {
+                                let size_pt = r.format.size.map(|s| s as f32 / 100.0).unwrap_or(11.0);
+                                out.push((key, math, size_pt, r.format.color));
+                            }
+                        }
+                    }
+                    Block::Table(t) => {
+                        for row in &t.rows {
+                            for cell in &row.cells {
+                                collect_edited(&cell.blocks, depth + 1, out);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let mut edited = Vec::new();
+        collect_edited(&flow_text.blocks, 0, &mut edited);
+        if edited.is_empty() {
+            return;
+        }
+        let objects: Vec<NodeId> = self
+            .doc
+            .descendants(node)
+            .into_iter()
+            .filter(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "object")
+            .collect();
+        for (source_key, math, size_pt, color) in edited {
+            let matching = objects.iter().copied().find(|&obj| {
+                self.doc.descendants(obj).into_iter().any(|d| {
+                    if !self.doc.is_element(d) || self.doc.local_name(d) != "OLEObject" {
+                        return false;
+                    }
+                    let rid = self.doc.attr_local(d, "id").unwrap_or("");
+                    let sid = self.doc.attr(d, "ShapeID").unwrap_or("");
+                    let oid = self.doc.attr(d, "ObjectID").unwrap_or("");
+                    format!("{}#{}#{}#{}", self.part, rid, sid, oid) == source_key
+                })
+            });
+            if let Some(obj) = matching
+                && let Err(err) = self.queue_ole_math_edit(obj, math, size_pt, color)
+                && self.ole_error.is_none()
+            {
+                self.ole_error = Some(err);
+            }
+        }
+    }
+
+    /// Resolve every queued [`OleMathEdit`]'s XML node to its final element path before dropping `self`.
+    fn take_ole_updates(&mut self) -> Result<Vec<OleMathPartUpdate>, Error> {
+        if let Some(err) = self.ole_error.take() {
+            return Err(err);
+        }
+        let edits = std::mem::take(&mut self.ole_edits);
+        let mut out = Vec::new();
+        for edit in edits {
+            let path = self.doc.element_path(edit.object_node);
+            if !path.is_empty() {
+                out.push(OleMathPartUpdate {
+                    object_path: path,
+                    ole_rid: edit.ole_rid,
+                    img_rid: edit.img_rid,
+                    math: edit.math,
+                    png: edit.png,
+                });
+            }
+        }
+        Ok(out)
+    }
+}
+
+/// Apply queued MathType OLE updates to the package (`oleObject*.bin` MTEF rewrite + preview PNG rewrite,
+/// cloning shared parts so untouched equations remain byte-for-byte identical, #403 R3/R4/R5).
+fn apply_ole_math_updates(package: &mut Package, part: &str, updates: Vec<OleMathPartUpdate>) -> Result<(), Error> {
+    if updates.is_empty() {
+        return Ok(());
+    }
+    #[cfg(not(feature = "mathtype"))]
+    {
+        let _ = (package, part, updates);
+        return Err(unsupported("MathType 数式の保存"));
+    }
+    #[cfg(feature = "mathtype")]
+    {
+        // Count how many elements inside `part` reference each rId so shared parts are forked instead of clobbered.
+        let mut ole_ref_counts: HashMap<String, usize> = HashMap::new();
+        let mut img_ref_counts: HashMap<String, usize> = HashMap::new();
+        {
+            let doc = package.xml(part)?;
+            for n in doc.descendants(XmlDocument::ROOT) {
+                if !doc.is_element(n) {
+                    continue;
+                }
+                match doc.local_name(n) {
+                    "OLEObject" => {
+                        if let Some(id) = doc.attr_local(n, "id") {
+                            *ole_ref_counts.entry(id.to_string()).or_insert(0) += 1;
+                        }
+                    }
+                    "imagedata" => {
+                        if let Some(id) = doc.attr_local(n, "id").or_else(|| doc.attr(n, "relid")) {
+                            *img_ref_counts.entry(id.to_string()).or_insert(0) += 1;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+
+        let dir = part.rsplit_once('/').map_or("", |(d, _)| d);
+        let next_free = |pkg: &Package, prefix: &str, ext: &str| -> String {
+            let mut n = 1usize;
+            loop {
+                let candidate = if dir.is_empty() {
+                    format!("{prefix}{n}.{ext}")
+                } else {
+                    format!("{dir}/{prefix}{n}.{ext}")
+                };
+                if pkg.read(&candidate).is_err() {
+                    return candidate;
+                }
+                n += 1;
+            }
+        };
+
+        for u in updates {
+            let rels = package.relationships(part)?;
+            let ole_rel = rels
+                .iter()
+                .find(|r| r.id == u.ole_rid && !r.external)
+                .ok_or_else(|| Error::new("MathType OLE のリレーションが見つかりません"))?;
+            let ole_target = ole_rel
+                .target_part(part)
+                .ok_or_else(|| Error::new("MathType OLE のターゲットが解決できません"))?;
+            let orig_ole = package.read(&ole_target)?;
+            let new_ole = crate::mathtype::write_mathtype_ole(&orig_ole, &u.math)?;
+
+            let mut new_ole_rid: Option<String> = None;
+            if ole_ref_counts.get(&u.ole_rid).copied().unwrap_or(0) > 1 {
+                let fresh_part = next_free(package, "embeddings/oleObject", "bin");
+                package.set_bytes(&fresh_part, new_ole);
+                if package.content_type(&fresh_part)?.is_none() {
+                    package.set_override(&fresh_part, "application/vnd.openxmlformats-officedocument.oleObject")?;
+                }
+                let rel_target = super::pptx::relative(part, &fresh_part);
+                let rid = package.add_relationship(part, &ole_rel.kind, &rel_target, false)?;
+                new_ole_rid = Some(rid);
+            } else {
+                package.set_bytes(&ole_target, new_ole);
+            }
+
+            let mut new_img_rid: Option<String> = None;
+            if let Some(ref img_rid) = u.img_rid
+                && let Some(img_rel) = rels.iter().find(|r| r.id == *img_rid && !r.external)
+                && let Some(img_target) = img_rel.target_part(part)
+            {
+                let shared = img_ref_counts.get(img_rid).copied().unwrap_or(0) > 1;
+                let is_png = img_target.to_ascii_lowercase().ends_with(".png");
+                if !shared && is_png {
+                    package.set_bytes(&img_target, u.png);
+                } else {
+                    let fresh_part = next_free(package, "media/image", "png");
+                    package.set_bytes(&fresh_part, u.png);
+                    if package.content_type(&fresh_part)?.is_none() {
+                        package.set_override(&fresh_part, "image/png")?;
+                    }
+                    let rel_target = super::pptx::relative(part, &fresh_part);
+                    let rid = package.add_relationship(part, &img_rel.kind, &rel_target, false)?;
+                    new_img_rid = Some(rid);
+                }
+            }
+
+            if new_ole_rid.is_some() || new_img_rid.is_some() {
+                let doc = package.xml_mut(part)?;
+                if let Some(obj) = doc.by_path(&u.object_path) {
+                    for n in doc.descendants(obj) {
+                        if !doc.is_element(n) {
+                            continue;
+                        }
+                        if doc.local_name(n) == "OLEObject"
+                            && let Some(ref rid) = new_ole_rid
+                        {
+                            let attr_name = doc
+                                .attributes(n)
+                                .iter()
+                                .find(|a| a.name.rsplit(':').next() == Some("id"))
+                                .map(|a| a.name.clone())
+                                .unwrap_or_else(|| "r:id".to_string());
+                            doc.set_attr(n, &attr_name, rid);
+                        } else if doc.local_name(n) == "imagedata"
+                            && let Some(ref rid) = new_img_rid
+                        {
+                            let attr_name = doc
+                                .attributes(n)
+                                .iter()
+                                .find(|a| matches!(a.name.rsplit(':').next(), Some("id" | "relid")))
+                                .map(|a| a.name.clone())
+                                .unwrap_or_else(|| "r:id".to_string());
+                            doc.set_attr(n, &attr_name, rid);
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
 }

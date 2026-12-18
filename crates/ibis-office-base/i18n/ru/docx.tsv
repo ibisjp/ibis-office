@@ -256,6 +256,10 @@ docx.section	Раздел
 docx.print-layout	Разметка страницы
 docx.view.read-mode	Режим чтения
 docx.view.web-layout	Веб-документ
+docx.view.web-layout-width	Ширина веб-документа
+docx.view.web-layout-width-standard	Стандартная (A4)
+docx.view.web-layout-width-wide	Широкая
+docx.view.web-layout-width-window	По ширине окна
 docx.view.outline	Структура
 docx.view.draft	Черновик
 docx.view.focus	Фокус
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Серый 50%
 docx.toolbar.quote	Цитата
 docx.toolbar.intense-quote	Выделенная цитата
 docx.toolbar.list-paragraph	Абзац списка
+docx.toolbar.style-strong	Строгий
+docx.toolbar.style-emphasis	Выделение
+docx.toolbar.style-subtle-emphasis	Слабое выделение
+docx.toolbar.style-intense-emphasis	Сильное выделение
+docx.toolbar.style-subtle-reference	Слабая ссылка
+docx.toolbar.style-intense-reference	Сильная ссылка
+docx.toolbar.style-book-title	Название книги
 docx.help-panels.caption	Название
 docx.toolbar.no-spacing	Без интервала
 docx.toolbar.toc-heading	Заголовок оглавления
@@ -2451,8 +2462,8 @@ docx.style-panel.theme-body-east-asian	+Основной текст (азиат�
 docx.style-panel.theme-heading-east-asian	+Заголовки (азиатский)
 docx.odt-unkept.shapes	фигуры и надписи
 docx.odt-unkept.row-lines	линии внутри строк таблиц (из документов Ichitaro)
-docx.odt-unkept.format-changes	записанные изменения форматирования абзацев, таблиц и страниц
 docx.print.comment-balloon	Примечание [{mark}]:
+docx.print.format-balloon	Формат:
 docx.show-borders-and-shading	Границы и заливка…
 docx.borders-shading.title	Границы и заливка
 docx.borders-shading.setting	Тип

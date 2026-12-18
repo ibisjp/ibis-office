@@ -446,7 +446,6 @@ pptx.chart-actions	การป้อนข้อมูลแผนภูมิ
 pptx.chart.apply	ใช้
 pptx.chart.cancel	ยกเลิก
 pptx.chart.data	แก้ไขข้อมูล…
-pptx.chart.data-quick	แก้ไขข้อมูล (ด่วน)…
 pptx.insert-chart.column	คอลัมน์จัดกลุ่ม
 pptx.insert-chart.stacked-column	คอลัมน์ซ้อน
 pptx.insert-chart.percent-stacked-column	คอลัมน์ซ้อน 100%
@@ -1604,16 +1603,6 @@ pptx.notes-header-footer	ส่วนหัวและส่วนท้าย�
 pptx.notes-marks-panel.notes-header-footer	ส่วนหัวและส่วนท้ายของบันทึกย่อ
 pptx.edit-points	แก้ไขจุด
 pptx.picture.compress	บีบอัดรูปภาพ…
-pptx.compress.compression-options	ตัวเลือกการบีบอัด
-pptx.compress.delete-cropped-areas-pictures	ลบบริเวณที่ครอบตัดของรูปภาพ
-pptx.compress.apply-only-selected-pictures	ใช้กับรูปภาพที่เลือกเท่านั้น
-pptx.compress.resolution	ความละเอียด
-pptx.compress.print-220-ppi	การพิมพ์ (220 ppi)
-pptx.compress.web-150-ppi	เว็บ (150 ppi)
-pptx.compress.e-mail-96-ppi	อีเมล (96 ppi)
-pptx.compress.compress-pictures	บีบอัดรูปภาพ
-pptx.compress.no-pictures-can-made-smaller	ไม่มีรูปภาพที่ย่อขนาดได้
-pptx.compress.compressed-n-picture-s-before#other	บีบอัดรูปภาพ {n} รูป ({before} KB เป็น {after} KB)
 transition.morph	มอร์ฟ
 transition.dir.by-object	ออบเจ็กต์
 transition.dir.by-word	คำ
@@ -1771,7 +1760,7 @@ _pptx.checked-again-count-issues#other	ตรวจสอบอีกครั�
 _pptx.slide-slide-num-shape-name	สไลด์ {slide_num} - {shape_name}
 _pptx.group-n	กลุ่ม {n}
 _pptx.name-text	{name}: {text}
-_pptx.caption-track-language	อังกฤษ
+_pptx.caption-track-language	ไทย
 _pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[คำบรรยาย]
 _pptx.stop	หยุด
 _pptx.timeline	ไทม์ไลน์
@@ -2689,6 +2678,7 @@ pptx.sidebar.text-fill	การเติมข้อความ
 shape.effects.panel-title	จัดรูปแบบรูปร่าง
 shape.effects.text	ข้อความ
 pptx.export-html	หน้าเว็บ (.html)
+pptx.export-handout-docx	เอกสารประกอบคำบรรยาย (.docx)
 pptx.html-label-chart	แผนภูมิ
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	รูปภาพ
@@ -2711,3 +2701,5 @@ pptx.marp-theme	ธีม Marp…
 pptx.marp-theme.title	ธีม Marp
 pptx.marp-theme.theme	ธีม
 pptx.marp-theme.custom	(สีที่กำหนดเอง)
+pptx.odp-unkept.transitions	การเปลี่ยนสไลด์บางรูปแบบ
+pptx.odp-unkept.comments	ข้อคิดเห็น

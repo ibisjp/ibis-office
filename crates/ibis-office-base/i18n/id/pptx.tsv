@@ -446,7 +446,6 @@ pptx.chart-actions	Input Data Bagan
 pptx.chart.apply	Terapkan
 pptx.chart.cancel	Batal
 pptx.chart.data	Edit Data…
-pptx.chart.data-quick	Edit Data (Cepat)…
 pptx.insert-chart.column	Kolom Berkelompok
 pptx.insert-chart.stacked-column	Kolom Bertumpuk
 pptx.insert-chart.percent-stacked-column	Kolom Bertumpuk 100%
@@ -1604,16 +1603,6 @@ pptx.notes-header-footer	Header dan Footer Catatan…
 pptx.notes-marks-panel.notes-header-footer	Header dan Footer Catatan
 pptx.edit-points	Edit Titik
 pptx.picture.compress	Kompres Gambar…
-pptx.compress.compression-options	Opsi Kompresi
-pptx.compress.delete-cropped-areas-pictures	Hapus area pangkas pada gambar
-pptx.compress.apply-only-selected-pictures	Terapkan hanya ke gambar yang dipilih
-pptx.compress.resolution	Resolusi
-pptx.compress.print-220-ppi	Cetak (220 ppi)
-pptx.compress.web-150-ppi	Web (150 ppi)
-pptx.compress.e-mail-96-ppi	Email (96 ppi)
-pptx.compress.compress-pictures	Kompres Gambar
-pptx.compress.no-pictures-can-made-smaller	Tidak ada gambar yang dapat dikecilkan
-pptx.compress.compressed-n-picture-s-before#other	Mengompres {n} gambar ({before} KB menjadi {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Objek
 transition.dir.by-word	Kata
@@ -2689,6 +2678,7 @@ pptx.sidebar.text-fill	Isian teks
 shape.effects.panel-title	Format bentuk
 shape.effects.text	Teks
 pptx.export-html	Halaman Web (.html)
+pptx.export-handout-docx	Selebaran (.docx)
 pptx.html-label-chart	Bagan
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Gambar
@@ -2711,3 +2701,5 @@ pptx.marp-theme	Tema Marp…
 pptx.marp-theme.title	Tema Marp
 pptx.marp-theme.theme	Tema
 pptx.marp-theme.custom	(Warna kustom)
+pptx.odp-unkept.transitions	beberapa transisi slide
+pptx.odp-unkept.comments	komentar

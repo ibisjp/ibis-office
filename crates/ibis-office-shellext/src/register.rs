@@ -543,4 +543,43 @@ mod tests {
         Store::remove_test_branch(&name);
         assert!(open(&format!("Software\\ibisOffice\\ShellExtTest\\{name}")).is_none(), "nothing is left");
     }
+
+    /// K0260 T20: `.eml` is included in `drawn_extensions()`, backs up an existing Outlook CLSID into
+    /// `ShellExtBackup`, restores the exact Outlook CLSID on unregister, and leaves `.docx` untouched.
+    #[test]
+    fn eml_t20_shellext_register_backup_restore_preserves_outlook() {
+        let drawn = ibis_formats::document_types::drawn_extensions();
+        assert!(drawn.contains(&ibis_formats::document_types::EXT_EML), "drawn_extensions must include eml");
+
+        let name = format!("k0260_t20_{}", std::process::id());
+        let store = Store::test(&name);
+        let _gone = Gone(name.clone());
+        let (dll, exe) = (Path::new("C:\\x\\ibis_office_shellext.dll"), Path::new("C:\\x\\ibisOffice.exe"));
+
+        // Existing Outlook handlers on `.eml` and another handler on `.docx`.
+        let outlook_preview = "{B9815375-5D7F-4CE2-9245-C9D4DA436934}";
+        let outlook_thumb = "{E357FCCD-A995-4576-B01F-234630154E96}";
+        let word_preview = "{84F66100-FF7C-4FB4-B0C0-02CD7FB668FE}";
+        set(&ext_key(&store, "eml", Kind::Preview), "", outlook_preview).unwrap();
+        set(&ext_key(&store, "eml", Kind::Thumbnail), "", outlook_thumb).unwrap();
+        set(&ext_key(&store, "docx", Kind::Preview), "", word_preview).unwrap();
+
+        // Register `.eml` only -> swaps `.eml` to Ours, backs up Outlook CLSIDs, does not touch `.docx`.
+        register_with(&store, dll, exe, &["eml"], &[Kind::Thumbnail, Kind::Preview]).unwrap();
+        assert_eq!(status_with(&store, "eml", Kind::Preview), State::Ours);
+        assert_eq!(status_with(&store, "eml", Kind::Thumbnail), State::Ours);
+        assert_eq!(status_with(&store, "docx", Kind::Preview), State::Other(word_preview.into()));
+
+        // Re-registering must keep the original Outlook backup, not overwrite it with Ours.
+        register_with(&store, dll, exe, &["eml"], &[Kind::Thumbnail, Kind::Preview]).unwrap();
+
+        // Unregister `.eml` -> restores Outlook CLSIDs identically and still leaves `.docx` untouched.
+        unregister_with(&store, &["eml"], &[Kind::Thumbnail, Kind::Preview]);
+        assert_eq!(status_with(&store, "eml", Kind::Preview), State::Other(outlook_preview.into()));
+        assert_eq!(status_with(&store, "eml", Kind::Thumbnail), State::Other(outlook_thumb.into()));
+        assert_eq!(status_with(&store, "docx", Kind::Preview), State::Other(word_preview.into()));
+
+        unregister_classes_with(&store);
+        Store::remove_test_branch(&name);
+    }
 }

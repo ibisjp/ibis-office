@@ -17,6 +17,19 @@ pub enum MarkupDisplayMode {
     Original = 3,   // 元の文書 (Original / 原文)
 }
 
+/// Balloon display mode for comments and formatting revisions (Word's Show Revisions in Balloons; K0192 Phase H3-1, D1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
+#[repr(u8)]
+pub enum BalloonMode {
+    /// Show only comments in right-margin balloons; formatting changes stay inline without shrinking the page.
+    #[default]
+    CommentsOnly = 0,
+    /// Show comments and formatting changes (`rPrChange`/`pPrChange`/`tblPrChange`/`sectPrChange`) in right-margin balloons.
+    CommentsAndFormatting = 1,
+    /// Show comments and revisions inline without right-margin balloons or page shrinking.
+    Inline = 2,
+}
+
 /// What one window shows of tracked changes and hidden text: the markup mode, whether hidden text is shown, and the reviewers
 /// whose changes are shown (`None`: all). It belongs to the window's own `Resources` (`Resources::markup_view`), not to the
 /// process: two documents open at once each keep their own. It is part of the layout caches' keys, so a change of it lays
@@ -26,6 +39,7 @@ pub struct MarkupView {
     pub mode: MarkupDisplayMode,
     pub show_hidden_text: bool,
     pub shown_reviewers: Option<Arc<std::collections::BTreeSet<String>>>,
+    pub balloon_mode: BalloonMode,
 }
 
 impl MarkupView {

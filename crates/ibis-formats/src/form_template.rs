@@ -23,8 +23,16 @@ pub(crate) fn valid_field_id(id: &str) -> bool {
     !id.is_empty() && id.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
 }
 
+fn is_w_tag(node: Node, name: &str) -> bool {
+    crate::package::is_word_ns(node.tag_name().namespace()) && node.tag_name().name() == name
+}
+
+fn w_attr<'a>(node: Node<'a, '_>, name: &str) -> Option<&'a str> {
+    node.attributes().find(|a| a.name() == name && crate::package::is_word_ns(a.namespace())).map(|a| a.value())
+}
+
 fn child<'a, 'input>(node: Node<'a, 'input>, name: &str) -> Option<Node<'a, 'input>> {
-    node.children().find(|n| n.has_tag_name((W, name)))
+    node.children().find(|n| is_w_tag(*n, name))
 }
 
 struct Field<'a, 'input> {
@@ -36,10 +44,10 @@ struct Field<'a, 'input> {
 
 fn fields<'a, 'input>(xml: &'a Document<'input>) -> Result<Vec<Field<'a, 'input>>, Error> {
     let mut fields = Vec::new();
-    for node in xml.descendants().filter(|n| n.has_tag_name((W, "sdt"))) {
+    for node in xml.descendants().filter(|n| is_w_tag(*n, "sdt")) {
         let Some(id) = child(node, "sdtPr")
             .and_then(|props| child(props, "tag"))
-            .and_then(|tag| tag.attribute((W, "val")))
+            .and_then(|tag| w_attr(tag, "val"))
             .and_then(|tag| tag.strip_prefix(PREFIX))
         else {
             continue;
@@ -54,12 +62,12 @@ fn fields<'a, 'input>(xml: &'a Document<'input>) -> Result<Vec<Field<'a, 'input>
                 .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
             || !node
                 .parent()
-                .is_some_and(|parent| parent.has_tag_name((W, "p")))
+                .is_some_and(|parent| is_w_tag(parent, "p"))
             || content.children().filter(Node::is_element).count() != 1
             || run
                 .children()
                 .filter(Node::is_element)
-                .any(|n| n != text && !n.has_tag_name((W, "rPr")))
+                .any(|n| n != text && !is_w_tag(n, "rPr"))
         {
             return Err(unsupported());
         }
@@ -306,10 +314,10 @@ fn expand_repeats(xml: &mut String, definition: &Value, data: &Value) -> Result<
         // The one row that holds the group's fields.
         let document = Document::parse(xml).map_err(|e| Error::new(e.to_string()))?;
         let mut rows: Vec<Node> = Vec::new();
-        for sdt in document.descendants().filter(|n| n.has_tag_name((W, "sdt"))) {
-            let tag = child(sdt, "sdtPr").and_then(|p| child(p, "tag")).and_then(|t| t.attribute((W, "val")));
+        for sdt in document.descendants().filter(|n| is_w_tag(*n, "sdt")) {
+            let tag = child(sdt, "sdtPr").and_then(|p| child(p, "tag")).and_then(|t| w_attr(t, "val"));
             if tag.is_some_and(|t| t.starts_with(&prefix)) {
-                let row = sdt.ancestors().find(|n| n.has_tag_name((W, "tr"))).ok_or_else(|| Error::new(format!("The fields of repeat {group} are not in a table row")))?;
+                let row = sdt.ancestors().find(|n| is_w_tag(*n, "tr")).ok_or_else(|| Error::new(format!("The fields of repeat {group} are not in a table row")))?;
                 if !rows.contains(&row) {
                     rows.push(row);
                 }

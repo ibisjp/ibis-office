@@ -5,7 +5,245 @@
 //! application data directory; in the browser, its localStorage). What is here is the migration at startup, which needs the
 //! version of this build (`IBIS_VERSION`, set by this crate's build.rs).
 
-pub use ibis_office_base::settings::{get, remove, set, update};
+pub use ibis_office_base::settings::get;
+
+/// K0214 (T1 / D30): how multiple files open on desktop (`"tab"` default, or `"window"`).
+pub const MULTIPLE_FILES_KEY: &str = "app.window.multiple-files";
+
+/// K0261 (R20 / D9): global Web Layout page width setting (`"standard"`, `"wide"`, `"window"`, or custom pt number).
+pub const WEB_LAYOUT_PAGE_WIDTH_KEY: &str = "docx.web-layout.page-width";
+
+/// Standard Web Layout target body width: A4 body equivalent (165 mm ≈ 467.72 pt, K0261 D1).
+pub const WEB_LAYOUT_STANDARD_WIDTH_PT: f32 = 165.0 * 72.0 / 25.4;
+/// Wide Web Layout target body width (230 mm ≈ 651.97 pt, K0261 D1).
+pub const WEB_LAYOUT_WIDE_WIDTH_PT: f32 = 230.0 * 72.0 / 25.4;
+/// Minimum Web Layout draggable body width (320 pt ≈ 113 mm, K0261 R18 / D8).
+pub const WEB_LAYOUT_MIN_WIDTH_PT: f32 = 320.0;
+/// Maximum Web Layout draggable body width (1440 pt = 20 in, K0261 R18 / D8).
+pub const WEB_LAYOUT_MAX_WIDTH_PT: f32 = 1440.0;
+/// Minimum outer viewport margin on each side of the Web Layout sheet (pixels, K0261 D1).
+pub const WEB_LAYOUT_OUTER_PADDING_PX: f32 = 28.0;
+/// Inner horizontal padding inside the Web Layout sheet (points, K0261 D1).
+pub const WEB_LAYOUT_INNER_PADDING_PT: f32 = 20.0;
+
+/// Global Web Layout page width preference stored under [`WEB_LAYOUT_PAGE_WIDTH_KEY`] (K0261 D1 / D9).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum WebLayoutWidth {
+    /// Standard A4-equivalent reading width (~165 mm / 467.72 pt).
+    Standard,
+    /// Wide reading width (~230 mm / 651.97 pt).
+    Wide,
+    /// Fill the available viewport width minus outer padding.
+    Window,
+    /// User-dragged custom width in points, clamped to `[WEB_LAYOUT_MIN_WIDTH_PT, WEB_LAYOUT_MAX_WIDTH_PT]`.
+    Custom(f32),
+}
+
+impl WebLayoutWidth {
+    /// Serialize to the global settings string value (`"standard"`, `"wide"`, `"window"`, or rounded pt number).
+    pub fn to_setting_value(self) -> String {
+        match self {
+            Self::Standard => "standard".to_string(),
+            Self::Wide => "wide".to_string(),
+            Self::Window => "window".to_string(),
+            Self::Custom(pt) => {
+                let clamped = pt.clamp(WEB_LAYOUT_MIN_WIDTH_PT, WEB_LAYOUT_MAX_WIDTH_PT);
+                let tenths = (clamped * 10.0).round();
+                if (tenths % 10.0).abs() < 0.001 {
+                    format!("{}", (tenths / 10.0) as i32)
+                } else {
+                    format!("{:.1}", tenths / 10.0)
+                }
+            }
+        }
+    }
+
+    /// Parse from the global settings value, safely falling back to [`Self::Standard`] on empty/invalid/non-positive values
+    /// and clamping extreme positive numbers to `[WEB_LAYOUT_MIN_WIDTH_PT, WEB_LAYOUT_MAX_WIDTH_PT]` (K0261 R22 / T12).
+    pub fn parse(value: Option<&str>) -> Self {
+        let Some(raw) = value.map(str::trim).filter(|s| !s.is_empty()) else {
+            return Self::Standard;
+        };
+        if raw.eq_ignore_ascii_case("standard") {
+            Self::Standard
+        } else if raw.eq_ignore_ascii_case("wide") {
+            Self::Wide
+        } else if raw.eq_ignore_ascii_case("window") {
+            Self::Window
+        } else if let Ok(v) = raw.parse::<f32>() {
+            if v.is_finite() && v > 0.0 {
+                Self::Custom(v.clamp(WEB_LAYOUT_MIN_WIDTH_PT, WEB_LAYOUT_MAX_WIDTH_PT))
+            } else {
+                Self::Standard
+            }
+        } else {
+            Self::Standard
+        }
+    }
+
+    /// Compute the effective body width in points for a viewport whose usable body width is `viewport_avail_pt`,
+    /// without mutating the stored preference (K0261 R5 / R6 / R21 / T05 / T13).
+    pub fn effective_text_width_pt(self, viewport_avail_pt: f32) -> f32 {
+        let avail = viewport_avail_pt.max(80.0);
+        match self {
+            Self::Standard => WEB_LAYOUT_STANDARD_WIDTH_PT.min(avail),
+            Self::Wide => WEB_LAYOUT_WIDE_WIDTH_PT.min(avail),
+            Self::Window => avail,
+            Self::Custom(pt) => pt.clamp(WEB_LAYOUT_MIN_WIDTH_PT, WEB_LAYOUT_MAX_WIDTH_PT).min(avail),
+        }
+    }
+
+    /// Compute the new body width in points during a symmetric edge drag (K0261 R17 / R18 / D7 / D8 / T11):
+    /// dragging the right edge by `+dx_px` widens both sides symmetrically by `+2 * dx_px / px_per_pt`;
+    /// dragging the left edge by `-dx_px` widens symmetrically by `+2 * (-dx_px) / px_per_pt`.
+    pub fn drag_width_pt(start_width_pt: f32, dx_px: f32, is_right_edge: bool, px_per_pt: f32, viewport_avail_pt: f32) -> f32 {
+        let k = px_per_pt.max(0.1);
+        let signed_dx = if is_right_edge { dx_px } else { -dx_px };
+        let delta_pt = 2.0 * signed_dx / k;
+        let max_pt = viewport_avail_pt.min(WEB_LAYOUT_MAX_WIDTH_PT).max(WEB_LAYOUT_MIN_WIDTH_PT);
+        (start_width_pt + delta_pt).clamp(WEB_LAYOUT_MIN_WIDTH_PT, max_pt)
+    }
+}
+
+/// Current global Web Layout width setting (default: [`WebLayoutWidth::Standard`], K0261 R20).
+pub fn web_layout_width() -> WebLayoutWidth {
+    WebLayoutWidth::parse(get(WEB_LAYOUT_PAGE_WIDTH_KEY).as_deref())
+}
+
+/// Persist the global Web Layout width setting (K0261 R20).
+pub fn set_web_layout_width(width: WebLayoutWidth) {
+    set(WEB_LAYOUT_PAGE_WIDTH_KEY, &width.to_setting_value());
+}
+
+/// RAII guard for temporarily overriding `docx.web-layout.page-width` in tests/scenarios and restoring on drop (K0261 T25 / T26).
+#[cfg(any(test, feature = "scenarios"))]
+pub struct WebLayoutWidthGuard(Option<String>);
+
+#[cfg(any(test, feature = "scenarios"))]
+impl WebLayoutWidthGuard {
+    pub fn new(width: Option<WebLayoutWidth>) -> Self {
+        let previous = get(WEB_LAYOUT_PAGE_WIDTH_KEY);
+        match width {
+            Some(w) => set_web_layout_width(w),
+            None => remove(WEB_LAYOUT_PAGE_WIDTH_KEY),
+        }
+        Self(previous)
+    }
+
+    pub fn standard() -> Self {
+        Self::new(Some(WebLayoutWidth::Standard))
+    }
+}
+
+#[cfg(any(test, feature = "scenarios"))]
+impl Drop for WebLayoutWidthGuard {
+    fn drop(&mut self) {
+        match self.0.as_deref() {
+            Some(prev) => set(WEB_LAYOUT_PAGE_WIDTH_KEY, prev),
+            None => remove(WEB_LAYOUT_PAGE_WIDTH_KEY),
+        }
+    }
+}
+
+/// How multiple files open on desktop (`設定 > 一般 > 複数ファイル`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MultipleFilesMode {
+    /// Open additional files as tabs in the active window (default).
+    Tab,
+    /// Open additional files in separate windows (classic behavior).
+    Window,
+}
+
+impl MultipleFilesMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Tab => "tab",
+            Self::Window => "window",
+        }
+    }
+
+    pub fn parse(value: Option<&str>) -> Self {
+        match value.map(str::trim) {
+            Some("window") => Self::Window,
+            _ => Self::Tab,
+        }
+    }
+}
+
+/// Current setting for `設定 > 一般 > 複数ファイル` (default: [`MultipleFilesMode::Tab`]).
+pub fn multiple_files_mode() -> MultipleFilesMode {
+    MultipleFilesMode::parse(get(MULTIPLE_FILES_KEY).as_deref())
+}
+
+/// Persist `設定 > 一般 > 複数ファイル`.
+pub fn set_multiple_files_mode(mode: MultipleFilesMode) {
+    set(MULTIPLE_FILES_KEY, mode.as_str());
+}
+
+/// Whether opening another document on this platform should add a tab in the current window (`K0214` / `K0269` D5).
+/// Mobile OS (iOS / Android) always opens additional files as tabs inside its single window;
+/// desktop follows `multiple_files_mode()`; Web standalone keeps browser-tab behavior (`K0016` / `N13`).
+pub fn open_multiple_files_in_tabs() -> bool {
+    if crate::mobile_os::is_mobile_os() {
+        return true;
+    }
+    !crate::mobile_os::is_single_window() && multiple_files_mode() == MultipleFilesMode::Tab
+}
+
+/// RAII guard for temporarily switching `app.window.multiple-files` in tests/scenarios and restoring the previous value on drop.
+#[cfg(any(test, feature = "scenarios"))]
+pub struct MultipleFilesModeGuard(Option<String>);
+
+#[cfg(any(test, feature = "scenarios"))]
+impl MultipleFilesModeGuard {
+    pub fn new(mode: MultipleFilesMode) -> Self {
+        let previous = get(MULTIPLE_FILES_KEY);
+        set_multiple_files_mode(mode);
+        Self(previous)
+    }
+
+    pub fn separate_windows() -> Self {
+        Self::new(MultipleFilesMode::Window)
+    }
+
+    pub fn tabs() -> Self {
+        Self::new(MultipleFilesMode::Tab)
+    }
+}
+
+#[cfg(any(test, feature = "scenarios"))]
+impl Drop for MultipleFilesModeGuard {
+    fn drop(&mut self) {
+        match self.0.as_deref() {
+            Some(prev) => set(MULTIPLE_FILES_KEY, prev),
+            None => remove(MULTIPLE_FILES_KEY),
+        }
+    }
+}
+
+fn note_if_cached(key: &str) {
+    if key == crate::settings_dialog::LIMITED_GRID_KEY {
+        crate::settings_dialog::note_limited_grid_changed();
+    }
+}
+
+/// Store a user setting, invalidating derived caches (such as `LIMITED_GRID_CACHE` for both desktop and Web `ibisOfficeSetSetting`).
+pub fn set(key: &str, value: &str) {
+    ibis_office_base::settings::set(key, value);
+    note_if_cached(key);
+}
+
+/// Update a user setting in place, invalidating derived caches when applicable.
+pub fn update(key: &str, f: impl FnOnce(Option<String>) -> Option<String>) {
+    ibis_office_base::settings::update(key, f);
+    note_if_cached(key);
+}
+
+/// Remove a user setting, invalidating derived caches when applicable.
+pub fn remove(key: &str) {
+    ibis_office_base::settings::remove(key);
+    note_if_cached(key);
+}
 
 /// Run once at application initialization, before any settings are consumed.
 /// Keep the old version until every migration succeeds.
@@ -77,5 +315,21 @@ mod tests {
         assert!(super::version_parts("0.8.10") > super::version_parts("0.8.9"));
         assert!(super::version_parts("0.8.10.1") < super::version_parts("0.8.11"));
         assert_eq!(super::version_parts("0.8.10"), super::version_parts("0.8.10.0"));
+    }
+
+    #[test]
+    fn set_update_and_remove_invalidate_limited_grid_cache() {
+        let _env = crate::test_env::settings_folder();
+        let key = crate::settings_dialog::LIMITED_GRID_KEY;
+        set(key, "0");
+        assert!(!crate::settings_dialog::limited_grid());
+        set(key, "1");
+        assert!(crate::settings_dialog::limited_grid());
+        super::update(key, |_| Some("0".to_string()));
+        assert!(!crate::settings_dialog::limited_grid());
+        super::update(key, |_| Some("1".to_string()));
+        assert!(crate::settings_dialog::limited_grid());
+        super::remove(key);
+        assert!(!crate::settings_dialog::limited_grid(), "default is off after remove");
     }
 }

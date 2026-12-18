@@ -38,6 +38,15 @@ fn only_text_and_fill_differ(a: &Table, b: &Table) -> bool {
     shape(a) == shape(b)
 }
 
+/// `new` with each edge two cells share made one line where only one side of it changed from `old` (`Table::share_edges`): PowerPoint draws the
+/// upper cell's `a:lnB` and the left cell's `a:lnR` there (`reader.rs`, the shared edges), so a changed top or left is also written as the
+/// neighbour's bottom or right. The commands keep a table's model so (`Command::SetShapeKind`); this is for a model made otherwise.
+fn shared_edges_follow(old: &Table, new: &Table) -> Table {
+    let mut out = new.clone();
+    out.share_edges(Some(old));
+    out
+}
+
 /// Write cell `tc`'s span and whether it is covered (`gridSpan`, `rowSpan`,
 /// `hMerge`, `vMerge`): `origin` is the cell covering it, if any.
 fn write_cell_merge(doc: &mut XmlDocument, tc: NodeId, cell: &TableCell, covered_from: Option<(bool, bool)>) {
@@ -309,6 +318,8 @@ pub(crate) fn write_table(doc: &mut XmlDocument, node: NodeId, old: &Table, new:
         return write_cell_text(doc, node, old, new);
     }
     if only_text_and_fill_differ(old, new) {
+        let synced = shared_edges_follow(old, new);
+        let new = &synced;
         let rows: Vec<Vec<NodeId>> = doc.children_named(tbl, "tr").map(|tr| doc.children_named(tr, "tc").collect()).collect();
         let covered = covered_from(new);
         for (r, (a, b)) in old.rows.iter().zip(&new.rows).enumerate() {
@@ -353,6 +364,18 @@ pub(crate) fn write_table(doc: &mut XmlDocument, node: NodeId, old: &Table, new:
     let column_sources = if new.column_sources.len() == new.columns.len() { new.column_sources.clone() } else { (0..new.columns.len()).map(Some).collect() };
     let columns = origins(column_sources, old_columns.len());
     let rows = origins(new.rows.iter().map(|r| r.source).collect(), old_rows.len());
+    // Each new cell's edges as the cell it is made from had them, in the new table's shape: what changed of a shared edge is told against those.
+    let mut made_from = new.clone();
+    for (i, &(from_row, _)) in rows.iter().enumerate() {
+        for (j, &(from_column, _)) in columns.iter().enumerate() {
+            let Some(old_row) = old.rows.get(from_row) else { continue };
+            if let (Some(template), Some(cell)) = (old_row.cells.get(from_column.min(old_row.cells.len().saturating_sub(1))), made_from.rows[i].cells.get_mut(j)) {
+                cell.borders = template.borders.clone();
+            }
+        }
+    }
+    let synced = shared_edges_follow(&made_from, new);
+    let new = &synced;
 
     // The grid.
     for &c in &old_columns {

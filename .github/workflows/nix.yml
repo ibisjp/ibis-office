@@ -71,13 +71,26 @@ jobs:
         run: nix build .#default -L --print-out-paths
 
       # The program starts: the MCP server answers, a document becomes a PDF, and the window opens (a software
-      # Vulkan, lavapipe, and a virtual display stand in for the screen and the GPU).
+      # Vulkan, lavapipe from the same nixpkgs as the build, and a 24-bit virtual display stand in for the GPU
+      # and the screen; Ubuntu's mesa-vulkan-drivers uses a relative `libvulkan_lvp.so` against system glibc
+      # that the Nix vulkan-loader cannot load, causing `Failed to create surface for any enabled backend: {}`).
       - name: Start the built ibisOffice
         timeout-minutes: 10
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb mesa-vulkan-drivers
-          bin=$(readlink -f result)/bin/ibisOffice
+          sudo apt-get install -y xvfb
+          pkg=$(readlink -f result)
+          bin="$pkg/bin/ibisOffice"
+          # Keep the shipped package clean: no software-rendering or Ubuntu-specific paths in the wrapper (K0244 R4).
+          if grep -Eq 'lvp_icd|LIBGL_ALWAYS_SOFTWARE|/usr/share/vulkan|VK_ICD_FILENAMES|VK_DRIVER_FILES' "$bin"; then
+            echo "unexpected software/host graphics setting in shipped wrapper: $bin" >&2
+            cat "$bin" >&2
+            exit 1
+          fi
+          test -f "$pkg/share/applications/ibisoffice.desktop"
+          test -f "$pkg/share/icons/hicolor/256x256/apps/ibisoffice.png"
+          test -f "$pkg/share/ibisOffice/artborders/OfficeOpenXML-WordprocessingMLArtBorders.zip"
+          test -f "$pkg/share/doc/ibisOffice/LICENSE"
           out=$(printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' | timeout 60 "$bin" --mcp)
           echo "$out"
           echo "$out" | grep -q '"result"'
@@ -86,5 +99,15 @@ jobs:
           timeout 120 "$bin" --export pdf --out-dir "$RUNNER_TEMP/out" test/benchmark/securities-registration-statement.docx
           ls -l "$RUNNER_TEMP/out"
           test -s "$RUNNER_TEMP/out"/*.pdf
-          export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
-          timeout 120 xvfb-run -a "$bin" --quit-after-first-frame test/benchmark/securities-registration-statement.docx
+          mesa=$(nix build --no-link --print-out-paths --inputs-from . nixpkgs#mesa)
+          icd=$(ls "$mesa"/share/vulkan/icd.d/lvp_icd*.json | head -1)
+          test -f "$icd"
+          egl=$(ls "$mesa"/share/glvnd/egl_vendor.d/*.json | tr '\n' ':' | sed 's/:$//')
+          export VK_DRIVER_FILES="$icd"
+          export VK_ICD_FILENAMES="$icd"
+          export VK_ADD_IMPLICIT_LAYER_PATH="$mesa/share/vulkan/implicit_layer.d"
+          export __EGL_VENDOR_LIBRARY_FILENAMES="$egl"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export VK_LOADER_DEBUG=error,warn
+          timeout 120 xvfb-run -a -s "-screen 0 1280x800x24" "$bin" --quit-after-first-frame test/benchmark/securities-registration-statement.docx
+          timeout 120 xvfb-run -a -s "-screen 0 1280x800x24" "$bin" --quit-after-first-frame

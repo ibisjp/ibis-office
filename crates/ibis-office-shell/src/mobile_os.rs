@@ -9,12 +9,18 @@
 
 thread_local! {
     static FORCED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static FORCED_ANDROID: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static FORCED_SINGLE_WINDOW: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether the app runs on Android (or a scenario made it so with [`ForcedAndroidOs`]).
+pub fn is_android_os() -> bool {
+    FORCED_ANDROID.with(std::cell::Cell::get) || cfg!(target_os = "android")
 }
 
 /// Whether the app runs on iOS or Android (or a scenario made it so with `force`).
 pub fn is_mobile_os() -> bool {
-    FORCED.with(std::cell::Cell::get) || cfg!(any(target_os = "ios", target_os = "android"))
+    FORCED.with(std::cell::Cell::get) || is_android_os() || cfg!(target_os = "ios")
 }
 
 /// Pure decision of whether one window alternates between the start view and the open document (K0128):
@@ -27,6 +33,12 @@ pub const fn single_window_for(mobile_os: bool, is_wasm: bool) -> bool {
 /// and the open document (iOS, Android, browser) rather than closing the window on `file.close` (K0128).
 pub fn is_single_window() -> bool {
     FORCED_SINGLE_WINDOW.with(std::cell::Cell::get) || single_window_for(is_mobile_os(), cfg!(target_family = "wasm"))
+}
+
+/// Whether global window positioning is restricted by a Wayland compositor (K0214 D47 / Q38).
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn is_wayland_compositor() -> bool {
+    cfg!(target_os = "linux") && std::env::var_os("WAYLAND_DISPLAY").is_some()
 }
 
 /// For the scenarios: behave as on iOS and Android until the guard is dropped.
@@ -74,9 +86,36 @@ impl Drop for ForcedSingleWindow {
     }
 }
 
+/// For the scenarios: behave as on Android (which is also a mobile OS) until the guard is dropped (#435 D4).
+pub struct ForcedAndroidOs {
+    prev_android: bool,
+    prev_shortcut_ctx: (bool, f32),
+}
+
+impl ForcedAndroidOs {
+    pub fn new() -> Self {
+        let prev_android = FORCED_ANDROID.with(|f| f.replace(true));
+        let prev_shortcut_ctx = crate::chrome::swap_shortcut_display_context(false, 0.0);
+        Self { prev_android, prev_shortcut_ctx }
+    }
+}
+
+impl Default for ForcedAndroidOs {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Drop for ForcedAndroidOs {
+    fn drop(&mut self) {
+        FORCED_ANDROID.with(|f| f.set(self.prev_android));
+        crate::chrome::set_shortcut_display_context(self.prev_shortcut_ctx.0, self.prev_shortcut_ctx.1);
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::single_window_for;
+    use super::{ForcedAndroidOs, ForcedMobileOs, is_android_os, is_mobile_os, single_window_for};
 
     /// K0128 C1 (`tasks/doc/test-design/k0128-close-file-single-window.md`): truth table over `mobile_os x is_wasm`.
     #[test]
@@ -85,5 +124,25 @@ mod tests {
         assert!(single_window_for(true, false));
         assert!(single_window_for(false, true));
         assert!(single_window_for(true, true));
+    }
+
+    /// #435 D4: `ForcedAndroidOs` sets both `is_android_os()` and `is_mobile_os()`, while `ForcedMobileOs` keeps `is_android_os()` false on non-Android hosts.
+    #[test]
+    fn issue435_forced_android_guard_sets_and_restores() {
+        let orig_android = is_android_os();
+        let orig_mobile = is_mobile_os();
+        {
+            let _android = ForcedAndroidOs::new();
+            assert!(is_android_os());
+            assert!(is_mobile_os());
+        }
+        assert_eq!(is_android_os(), orig_android);
+        assert_eq!(is_mobile_os(), orig_mobile);
+        {
+            let _mobile = ForcedMobileOs::new();
+            assert!(is_mobile_os());
+            assert_eq!(is_android_os(), cfg!(target_os = "android"));
+        }
+        assert_eq!(is_mobile_os(), orig_mobile);
     }
 }

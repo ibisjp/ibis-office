@@ -1,0 +1,20 @@
+Natural Earth Public Domain Terms of Use
+
+Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+
+All versions of Natural Earth raster + vector map data found on this website are in
+the public domain. You may use the maps in any manner, including modifying the
+content and design, electronic dissemination, and offset printing. The primary
+authors, Tom Patterson and Nathaniel Vaughn Kelso, and all other contributors
+renounce all financial claim to the maps and invites you to use them for personal,
+educational, and commercial purposes.
+
+No permission is needed to use Natural Earth. Crediting the authors is unnecessary.
+
+Source: https://www.naturalearthdata.com/about/terms-of-use/
+
+Note on Admin 1 attributes:
+Per the Natural Earth Terms of Use, any GADM-derived reference attribute column
+(such as `gadm_level`) in the Admin 1 States & Provinces shapefile has been
+explicitly excluded when generating `world-and-japan.geo.zst`. Only polygon
+geometry and standard geographic identifiers/names are included.

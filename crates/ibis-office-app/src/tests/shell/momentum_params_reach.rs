@@ -3,12 +3,9 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Do the eight numbers of the settings window's scroll feel (`momentum_settings::momentum_params`, kept in `gpui_kit::scroll_motion::MotionParams`) reach what a finger scrolls? Each number is set far from
 //! its default and a number of the motion is measured, on (a) a document's page (a `Div` inside gpui-base's `ScrollBounce`, `docx-body-bounce`) and (b) an open menu (a scrolling `Div` with the stretch of
-//! `div_bounce.rs`). What was found by reading and by these runs (2026-12-03):
+//! `div_bounce.rs`).
 //!
-//! * The fling (gestures.rs `ScrollPhysics`, shared by every `Div`) reads `deceleration`, `fling_v_high`, `fling_cap_time`, `boost_ratio`, `boost_factor` and `release_limit`: those scenarios pass.
-//! * The stretch past an end and its return do not: the page's is `gpui-base` `ScrollBounceMotion::default()` (tracking 0.55, response 524 ms) and the menu's is `div_bounce.rs` (`TRACKING` 0.55,
-//!   `RESPONSE_SECONDS` 0.524), neither reads `rubber_band` or `spring_period`; `scroll_motion::ScrollMotion`, which does, has no user but its own tests. Those four scenarios are in `ignored()` until
-//!   the two places read the numbers.
+//! K0156 (2026-12-13): `div_bounce.rs`, `gpui-base/src/scroll_bounce.rs`, and `gestures.rs` all delegate to `scroll_motion.rs`, so all 8 parameters (including `rubber_band` and `spring_period`) reach both pages and menus; all 14 scenarios run in `all()`.
 use crate::shell::momentum_settings;
 use crate::shell::scenario::{Scenario, button_probe as probe};
 use gpui_kit::{PlatformInput, TouchEvent, TouchId, TouchPhase, point, px};
@@ -36,17 +33,16 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::momentum_release_limit_reaches_a_menu", menu_release_limit),
         ("shell::momentum_boost_factor_reaches_a_page", page_boost_factor),
         ("shell::momentum_boost_ratio_reaches_a_page", page_boost_ratio),
-    ]
-}
-
-/// Known faults: the stretch's two numbers are not read where fingers scroll (see the head of this file).
-pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![
         ("shell::momentum_rubber_band_reaches_a_page", page_rubber_band),
         ("shell::momentum_rubber_band_reaches_a_menu", menu_rubber_band),
         ("shell::momentum_spring_period_reaches_a_page", page_spring_period),
         ("shell::momentum_spring_period_reaches_a_menu", menu_spring_period),
     ]
+}
+
+/// All previously ignored rubber-band / spring-period scenarios were promoted into `all()` by K0156.
+pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
+    Vec::new()
 }
 
 /// Puts the touch setting and the numbers back at the end of a scenario.

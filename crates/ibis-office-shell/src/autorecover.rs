@@ -152,16 +152,107 @@ pub struct RecoveredFileEntry {
     pub(crate) size_str: String,
 }
 
-/// The recovery files (`.docx`, `.xlsx`, `.pptx`) in the AutoRecover folder `dir`, the newest name first.
+/// What the recovery files of this process were when they were last written (or opened), and the file (`file_id`) each is of. Other processes write in the same folder, and the names begin with the
+/// document's name, which two documents may share: a file that is no longer as it is here is another process's by now, and is neither written over nor taken away.
+#[cfg(not(target_family = "wasm"))]
+static OURS: std::sync::Mutex<Vec<OurFile>> = std::sync::Mutex::new(Vec::new());
+
+#[cfg(not(target_family = "wasm"))]
+struct OurFile {
+    path: PathBuf,
+    file_id: u64,
+    stamp: FileStamp,
+}
+
+/// The time a file was last written and its length.
+#[cfg(not(target_family = "wasm"))]
+type FileStamp = (std::time::SystemTime, u64);
+
+#[cfg(not(target_family = "wasm"))]
+fn file_stamp(path: &Path) -> Option<FileStamp> {
+    let data = std::fs::metadata(path).ok()?;
+    Some((data.modified().ok()?, data.len()))
+}
+
+/// Whether `path` is still as it was at `stamp`. A drive with FAT keeps the time in steps of 2 seconds (Microsoft's FAT32 File System Specification, DIR_WrtTime), so the time read back later may differ by
+/// that much from the one read right after the writing.
+#[cfg(not(target_family = "wasm"))]
+fn as_it_was(path: &Path, stamp: FileStamp) -> bool {
+    const FAT_STEP: std::time::Duration = std::time::Duration::from_secs(2);
+    file_stamp(path).is_some_and(|(time, length)| length == stamp.1 && time.duration_since(stamp.0).unwrap_or_else(|earlier| earlier.duration()) <= FAT_STEP)
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn ours() -> std::sync::MutexGuard<'static, Vec<OurFile>> {
+    OURS.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// Remember `path` as it is now as the recovery file of `file_id`.
+#[cfg(not(target_family = "wasm"))]
+fn remember(path: &Path, file_id: u64) {
+    let mut ours = ours();
+    ours.retain(|f| f.path != path);
+    if let Some(stamp) = file_stamp(path) {
+        ours.push(OurFile { path: path.to_path_buf(), file_id, stamp });
+    }
+}
+
+/// Whether the recovery file `path` is there and no other process has written it since this one did. It is no longer remembered.
+#[cfg(not(target_family = "wasm"))]
+fn forget_ours(path: &Path) -> bool {
+    let known = {
+        let mut ours = ours();
+        ours.iter().position(|f| f.path == path).map(|at| ours.swap_remove(at).stamp)
+    };
+    match known {
+        Some(stamp) => as_it_was(path, stamp),
+        None => path.exists(),
+    }
+}
+
+/// Take the recovery file `path` away, if it is still this process's.
+#[cfg(not(target_family = "wasm"))]
+fn remove_ours(path: &Path) {
+    if forget_ours(path) {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
+/// A name `<before><number><after>` in `dir` that no file has, from `number` on, and the file made (empty) in the same step: two processes, or two windows, never get the same one.
+#[cfg(not(target_family = "wasm"))]
+fn claim_free_name(dir: &Path, before: &str, number: u64, after: &str) -> std::io::Result<PathBuf> {
+    let mut number = number;
+    loop {
+        let path = dir.join(format!("{before}{number}{after}"));
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(_) => return Ok(path),
+            // (Windows says "access denied" for a folder of that name.)
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists || path.exists() => number += 1,
+            Err(error) => return Err(error),
+        }
+    }
+}
+
+/// Whether the name of `path` is `<before><number><after>`.
+#[cfg(not(target_family = "wasm"))]
+fn numbered(path: &Path, before: &str, after: &str) -> bool {
+    let name = path.file_name().map(|n| n.to_string_lossy()).unwrap_or_default();
+    name.strip_prefix(before).and_then(|rest| rest.strip_suffix(after)).is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// The recovery files (`.docx`, `.xlsx`, `.pptx`) in the AutoRecover folder `dir`, the newest name first. (An empty one is a name taken for a snapshot that is being written.)
 pub fn scan_recovered_files(dir: &Path) -> Vec<RecoveredFileEntry> {
     let mut entries = Vec::new();
     let Ok(read_dir) = std::fs::read_dir(dir) else { return entries };
     for entry in read_dir.flatten() {
         let path = entry.path();
-        if path.is_file() && path.extension().is_some_and(|ext| ["docx", "xlsx", "pptx"].iter().any(|e| ext.eq_ignore_ascii_case(e))) {
+        if path.is_file() && path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::document_types::is_editable_core_extension) {
             let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
             let metadata = entry.metadata().ok();
             let size_bytes = metadata.as_ref().map(|m| m.len()).unwrap_or(0);
+            if size_bytes == 0 {
+                continue;
+            }
             let modified_str = metadata
                 .and_then(|m| m.modified().ok())
                 .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
@@ -199,18 +290,35 @@ impl BaseEditor {
         self.format_info().extension
     }
 
-    /// A snapshot of the open file in the AutoRecover folder (`<name>_autorecover_<id>.<ext>`, the same file each time).
+    /// A snapshot of the open file in the AutoRecover folder (`<name>_autorecover_<number>.<ext>`, the same file each time). The number is the first free one: a file of that name may be what an
+    /// earlier run left when it crashed, or another process's.
     #[cfg(not(target_family = "wasm"))]
     pub fn write_autorecover_snapshot(&mut self) -> Result<PathBuf, String> {
         let (stem, _) = self.name_parts();
         let config = load_autorecover_config();
         let dir = effective_autorecover_dir(&config);
         let _ = std::fs::create_dir_all(&dir);
-        let id = self.file_id;
-        let target = dir.join(format!("{stem}_autorecover_{id}.{}", self.autorecover_extension()));
+        let (before, after) = (format!("{stem}_autorecover_"), format!(".{}", self.autorecover_extension()));
+        // The file written last time (by another window of the same file too), if it is still as this process left it.
+        let last = ours().iter().find(|f| f.file_id == self.file_id && f.path.parent() == Some(dir.as_path()) && numbered(&f.path, &before, &after) && as_it_was(&f.path, f.stamp)).map(|f| f.path.clone());
+        let (target, claimed) = match last {
+            Some(path) => (path, false),
+            None => (claim_free_name(&dir, &before, self.file_id, &after).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &dir.display()), ("error", &e)]))?, true),
+        };
         // save-entry-ok: the automatic recovery copy (no name the user chose, and it is not the file)
-        self.copy_to(&target)?;
-        self.active_autorecover_file = Some(target.clone());
+        if let Err(error) = self.copy_to(&target) {
+            if claimed {
+                let _ = std::fs::remove_file(&target);
+            }
+            return Err(error);
+        }
+        remember(&target, self.file_id);
+        // The snapshot of this very file under another name (the folder or the document's name changed) is older than this one. That of a file the window showed before is left.
+        if let Some(before) = self.active_autorecover_file.replace(target.clone()).filter(|before| *before != target)
+            && ours().iter().any(|f| f.path == before && f.file_id == self.file_id)
+        {
+            remove_ours(&before);
+        }
         self.last_autorecover_ms = crate::clock::unix_millis();
         Ok(target)
     }
@@ -244,23 +352,35 @@ impl BaseEditor {
         }
     }
 
-    /// What the timer does at each look: a snapshot when one is due, and a failure to write it told like any failed save (the file is not in the AutoRecover folder: a crash would
-    /// lose the edits).
+    /// What the timer does at each look: check every tab in this window so moved/background tabs keep
+    /// receiving a single snapshot per interval without duplicate timers (`K0214` Q42).
     #[cfg(not(target_family = "wasm"))]
     pub fn autorecover_tick_told(&mut self, now_ms: u64, cx: &mut Context<Self>) {
-        if let Err(error) = self.autorecover_tick_result(now_ms) {
+        let doc_ids: Vec<u64> = self.tabs.iter().map(|t| t.document_id).collect();
+        let mut first_err: Option<String> = None;
+        for doc_id in doc_ids {
+            if let Some(Err(error)) = self.with_tab_active(doc_id, |this| this.autorecover_tick_result(now_ms)) {
+                if first_err.is_none() {
+                    first_err = Some(error);
+                }
+            }
+        }
+        if let Some(error) = first_err {
             self.tell_save_failure(&error, cx);
         }
     }
 
-    /// Start the timer of this window (once): every half minute it looks whether a snapshot is due.
+    /// Start the timer of this window (once per window, never duplicated across tabs or tab transfers; `K0214` Q42):
+    /// every half minute it looks whether a snapshot is due.
     #[cfg(not(target_family = "wasm"))]
     pub(crate) fn start_autorecover_timer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.autorecover_timer_started || cfg!(feature = "scenarios") {
+        if self.window_autorecover_timer_started || cfg!(feature = "scenarios") {
             return;
         }
-        self.autorecover_timer_started = true;
-        self.last_autorecover_ms = crate::clock::unix_millis();
+        self.window_autorecover_timer_started = true;
+        if self.last_autorecover_ms == 0 {
+            self.last_autorecover_ms = crate::clock::unix_millis();
+        }
         cx.spawn_in(window, async move |this, cx| {
             loop {
                 cx.background_executor().timer(std::time::Duration::from_millis(TICK_MS)).await;
@@ -277,9 +397,7 @@ impl BaseEditor {
     pub fn cleanup_active_autorecover_file(&mut self) {
         #[cfg(not(target_family = "wasm"))]
         if let Some(path) = self.active_autorecover_file.take() {
-            if path.exists() {
-                let _ = std::fs::remove_file(path);
-            }
+            remove_ours(&path);
         }
     }
 
@@ -289,13 +407,17 @@ impl BaseEditor {
         {
             let config = load_autorecover_config();
             if let Some(path) = self.active_autorecover_file.take() {
-                if config.keep_last_unsaved && self.document.can_undo() && path.exists() {
+                if !(config.keep_last_unsaved && self.document.can_undo()) {
+                    remove_ours(&path);
+                } else if forget_ours(&path) {
                     let dir = path.parent().unwrap_or(Path::new("."));
                     let (stem, _) = self.name_parts();
-                    let unsaved = dir.join(format!("Unsaved_{stem}_{}.{}", crate::clock::unix_millis(), self.autorecover_extension()));
-                    let _ = std::fs::rename(&path, &unsaved);
-                } else if path.exists() {
-                    let _ = std::fs::remove_file(path);
+                    // (The snapshot stays where it is if it cannot be moved.)
+                    if let Ok(unsaved) = claim_free_name(dir, &format!("Unsaved_{stem}_"), crate::clock::unix_millis(), &format!(".{}", self.autorecover_extension()))
+                        && std::fs::rename(&path, &unsaved).is_err()
+                    {
+                        let _ = std::fs::remove_file(&unsaved);
+                    }
                 }
             }
         }
@@ -416,7 +538,7 @@ impl BaseEditor {
             .child(
                 v_flex()
                     .gap(px(4.))
-                    .child(crate::chrome::text_field_row(text("shell.autorecover.location"), crate::chrome::text_field(&location_input).full_width().path_picker("autorecover-browse",crate::chrome::PathMode::Folder,&[],cx,|_,_,_,_|{})))
+                    .child(crate::chrome::text_field_row(text("shell.autorecover.location"), crate::chrome::text_field(&location_input).full_width().path_picker("autorecover-browse",crate::chrome::PathMode::Folder,Vec::new(),cx,|_,_,_,_|{})))
                     .child(crate::chrome::action_button("autorecover-reset").small().w(px(160.)).self_start().label(text("shell.autorecover.reset-location")).on_click(cx.listener(|this, _, window, cx| {
                         let default = default_autorecover_dir().to_string_lossy().into_owned();
                         if let Some(p) = this.autorecover_settings.as_ref() {
@@ -479,6 +601,7 @@ impl BaseEditor {
                 self.set_loaded_source(loaded.source);
                 self.path = None;
                 self.is_recovered = true;
+                remember(&entry.path, self.file_id);
                 self.active_autorecover_file = Some(entry.path);
                 self.recover_unsaved = None;
                 self.set_status(text("shell.autorecover.opened").to_string(), cx);
@@ -548,5 +671,39 @@ impl BaseEditor {
 
             .action(crate::chrome::dialog_cancel_definition(cx));
         Some(SidebarPanel::with_footer(text("shell.autorecover.recover-title"), body.into_any_element(), footer))
+    }
+}
+
+#[cfg(all(test, not(target_family = "wasm")))]
+mod tests {
+    /// Many at once never get the same name, and a name that is there is passed over.
+    #[test]
+    fn a_name_is_given_once() {
+        let dir = std::env::temp_dir().join(format!("ibis-autorecover-names-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("A_autorecover_3.docx"), b"left").unwrap();
+        let got: Vec<std::path::PathBuf> = std::thread::scope(|scope| {
+            let threads: Vec<_> = (0..8).map(|_| scope.spawn(|| (0..25).map(|_| super::claim_free_name(&dir, "A_autorecover_", 1, ".docx").unwrap()).collect::<Vec<_>>())).collect();
+            threads.into_iter().flat_map(|t| t.join().unwrap()).collect()
+        });
+        let different: std::collections::HashSet<_> = got.iter().collect();
+        assert_eq!((got.len(), different.len()), (200, 200));
+        assert_eq!(std::fs::read(dir.join("A_autorecover_3.docx")).unwrap(), b"left");
+        assert!(dir.join("A_autorecover_201.docx").exists() && !dir.join("A_autorecover_202.docx").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(super::claim_free_name(&dir, "A_", 1, ".docx").is_err(), "a folder that is not there is told, not waited for");
+    }
+
+    /// A time rounded as FAT does is still the same writing; another length or a later writing is not.
+    #[test]
+    fn a_file_of_ours_is_known_again() {
+        let path = std::env::temp_dir().join(format!("ibis-autorecover-stamp-{}", std::process::id()));
+        std::fs::write(&path, b"four").unwrap();
+        let (time, length) = super::file_stamp(&path).unwrap();
+        let moved = |by: u64| (time - std::time::Duration::from_secs(by), length);
+        assert!(super::as_it_was(&path, (time, length)) && super::as_it_was(&path, moved(2)) && super::as_it_was(&path, (time + std::time::Duration::from_secs(2), length)));
+        assert!(!super::as_it_was(&path, moved(3)) && !super::as_it_was(&path, (time, length + 1)));
+        let _ = std::fs::remove_file(&path);
+        assert!(!super::as_it_was(&path, (time, length)));
     }
 }

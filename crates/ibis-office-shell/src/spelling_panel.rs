@@ -197,7 +197,7 @@ impl BaseEditor {
         let p = self.shape_edit.spelling.as_ref()?;
         let current = p.current.min(p.issues.len().saturating_sub(1));
         let view = crate::spell_panel::SpellView { prefix: "pptx-spell", current, total: p.issues.len(), word: p.issues.get(current).map(|i| i.word.as_str()), suggestions: &p.suggestions };
-        let actions = crate::spell_panel::SpellActions { change: Self::spelling_change, ignore: Self::spelling_ignore, learn: Self::spelling_learn, step: Self::spelling_next, close: Self::close_spelling };
+        let actions = crate::spell_panel::SpellActions { change: Self::spelling_change, ignore: Self::spelling_ignore, learn: Self::spelling_learn, step: Self::spelling_next, close: None };
         Some(crate::spell_panel::sidebar(view, actions, cx))
     }
 }

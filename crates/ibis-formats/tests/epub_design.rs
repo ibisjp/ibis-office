@@ -234,6 +234,21 @@ fn t05_pictures_of_each_kind_in_place_proportion_kept_no_wider_than_the_text() {
     assert!(extents.iter().all(|e| e.0 <= 5.0 * 914_400.0));
 }
 
+/// What is no picture, or declares a side over the limit, leaves its alternative text, not a link whose address is the whole `data:` text (the check of K0188 T10 is after the EPUB reader).
+#[test]
+fn t05b_a_refused_picture_leaves_its_alternative_text() {
+    let book = Book::new()
+        .chapters("", "", &[r#"<body><p>前</p><p><img src="a.png" alt="文字の中身"/></p><p><img src="b.jpg" alt="ウェブの頁"/></p><p><img src="c.png" alt="大きすぎ"/></p><p>後</p></body>"#])
+        .part("OEBPS/a.png", b"root:x:0:0:root:/root:/bin/sh\n")
+        .part("OEBPS/b.jpg", b"<html><body>404</body></html>")
+        .part("OEBPS/c.png", png_header(20_000, 1));
+    let md = epub::to_markdown(&book.bytes()).unwrap();
+    assert!(!md.contains("data:"), "{md}");
+    let r = read(&book.bytes());
+    assert_eq!(texts(&r.flow), ["前", "文字の中身", "ウェブの頁", "大きすぎ", "後"]);
+    assert!(!r.document.contains("<w:drawing") && !r.document.contains("<w:hyperlink"));
+}
+
 #[test]
 fn t06_ruby() {
     let md = epub::to_markdown(&one(

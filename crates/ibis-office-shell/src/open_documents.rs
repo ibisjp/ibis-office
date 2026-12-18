@@ -15,11 +15,17 @@ use ibis_formats::Kind;
 
 use crate::editor::BaseEditor;
 
-/// A document window.
+/// A document tab in a window.
 #[derive(Clone)]
 pub struct OpenDocument {
     pub window: AnyWindowHandle,
     pub id: EntityId,
+    /// Immutable per-document id (`w<n>`, K0214 D38); equals `id.as_u64()` for the initial tab.
+    pub document_id: u64,
+    /// Position of this tab inside its window's tab bar (0-based; K0214 T6/T9).
+    pub tab_index: usize,
+    /// Whether this tab is currently active in its window (K0214 D38).
+    pub active_in_window: bool,
     pub editor: WeakEntity<BaseEditor>,
     /// The name the Window menu shows (the file's name, with `:2` for a second window on it).
     pub name: SharedString,
@@ -28,6 +34,22 @@ pub struct OpenDocument {
     pub dirty: bool,
     pub(crate) opened_seq: u64,
     pub(crate) activated_seq: u64,
+}
+
+/// Snapshot of one document tab reported by a [`BaseEditor`] window.
+#[derive(Clone)]
+pub(crate) struct TabEntry {
+    pub document_id: u64,
+    pub tab_index: usize,
+    pub active_in_window: bool,
+    pub name: SharedString,
+    pub kind: Kind,
+    pub dirty: bool,
+}
+
+/// Stable identifier string for a window (`win<entity_id>`, K0214 D38).
+pub fn window_id_string(id: EntityId) -> String {
+    format!("win{}", id.as_u64())
 }
 
 /// The open documents (the app's `Global`).
@@ -51,49 +73,103 @@ impl OpenDocuments {
         cx.try_global::<OpenDocuments>().map(|d| d.docs.iter().filter(|doc| doc.editor.upgrade().is_some()).cloned().collect()).unwrap_or_default()
     }
 
-    /// Record a document window (or update its name, kind and unsaved state). A window seen for the first time is the
-    /// newest one in both orders. `activated` says the window has just been brought to the front (it was not the active
-    /// window at the last frame and is now), which makes it the most recently used. Every window is redrawn when the
-    /// table changed, so that the lists they show (the Window menu's) follow it.
-    #[allow(clippy::too_many_arguments)]
-    pub(crate) fn sync(cx: &mut App, window: AnyWindowHandle, id: EntityId, editor: WeakEntity<BaseEditor>, name: SharedString, kind: Kind, dirty: bool, activated: bool) {
+    /// Synchronize all document tabs belonging to one window (`id`).
+    /// Preserves `opened_seq` for existing `document_id` entries across tab reorders and cross-window moves.
+    pub(crate) fn sync_window(
+        cx: &mut App,
+        window: AnyWindowHandle,
+        id: EntityId,
+        editor: WeakEntity<BaseEditor>,
+        tabs: &[TabEntry],
+        window_activated: bool,
+    ) {
         Self::ensure(cx);
         let changed = cx.update_global::<OpenDocuments, _>(|docs, _| {
-            docs.docs.retain(|d| d.editor.upgrade().is_some() || d.id == id);
-            match docs.docs.iter_mut().find(|d| d.id == id) {
-                Some(doc) => {
-                    let mut changed = doc.name != name || doc.kind != kind || doc.dirty != dirty;
-                    doc.window = window;
-                    doc.editor = editor;
-                    doc.name = name;
-                    doc.kind = kind;
-                    doc.dirty = dirty;
-                    if activated {
-                        docs.next_seq += 1;
-                        let seq = docs.next_seq;
-                        if let Some(doc) = docs.docs.iter_mut().find(|d| d.id == id) {
-                            doc.activated_seq = seq;
-                        }
+            let before_len = docs.docs.len();
+            docs.docs.retain(|d| {
+                if d.id == id {
+                    tabs.iter().any(|t| t.document_id == d.document_id)
+                } else {
+                    d.editor.upgrade().is_some()
+                }
+            });
+            let mut changed = docs.docs.len() != before_len;
+            for entry in tabs {
+                if let Some(pos) = docs.docs.iter().position(|d| d.document_id == entry.document_id) {
+                    let was_active = docs.docs[pos].active_in_window;
+                    let doc = &mut docs.docs[pos];
+                    if doc.window != window
+                        || doc.id != id
+                        || doc.tab_index != entry.tab_index
+                        || doc.active_in_window != entry.active_in_window
+                        || doc.name != entry.name
+                        || doc.kind != entry.kind
+                        || doc.dirty != entry.dirty
+                    {
                         changed = true;
                     }
-                    changed
-                }
-                None => {
+                    doc.window = window;
+                    doc.id = id;
+                    doc.tab_index = entry.tab_index;
+                    doc.active_in_window = entry.active_in_window;
+                    doc.editor = editor.clone();
+                    doc.name = entry.name.clone();
+                    doc.kind = entry.kind;
+                    doc.dirty = entry.dirty;
+                    if (window_activated && entry.active_in_window) || (!was_active && entry.active_in_window) {
+                        docs.next_seq += 1;
+                        let seq = docs.next_seq;
+                        docs.docs[pos].activated_seq = seq;
+                        changed = true;
+                    }
+                } else {
                     docs.next_seq += 1;
                     let seq = docs.next_seq;
-                    docs.docs.push(OpenDocument { window, id, editor, name, kind, dirty, opened_seq: seq, activated_seq: seq });
-                    true
+                    docs.docs.push(OpenDocument {
+                        window,
+                        id,
+                        document_id: entry.document_id,
+                        tab_index: entry.tab_index,
+                        active_in_window: entry.active_in_window,
+                        editor: editor.clone(),
+                        name: entry.name.clone(),
+                        kind: entry.kind,
+                        dirty: entry.dirty,
+                        opened_seq: seq,
+                        activated_seq: seq,
+                    });
+                    changed = true;
                 }
             }
+            changed
         });
         if changed {
             Self::redraw_all(cx);
         }
     }
 
+    /// Record a single document window (convenience wrapper over [`Self::sync_window`]).
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn sync(cx: &mut App, window: AnyWindowHandle, id: EntityId, document_id: u64, editor: WeakEntity<BaseEditor>, name: SharedString, kind: Kind, dirty: bool, activated: bool) {
+        let entry = TabEntry { document_id, tab_index: 0, active_in_window: true, name, kind, dirty };
+        Self::sync_window(cx, window, id, editor, &[entry], activated);
+    }
+
     /// Redraw every document window (after the table changed).
     fn redraw_all(cx: &mut App) {
-        let editors: Vec<WeakEntity<BaseEditor>> = Self::read(cx).into_iter().map(|d| d.editor).collect();
+        let mut seen = Vec::new();
+        let editors: Vec<WeakEntity<BaseEditor>> = Self::read(cx)
+            .into_iter()
+            .filter(|d| {
+                if seen.contains(&d.id) {
+                    false
+                } else {
+                    seen.push(d.id);
+                    true
+                }
+            })
+            .map(|d| d.editor)
+            .collect();
         cx.defer(move |cx| {
             for editor in editors {
                 editor.update(cx, |_, cx| cx.notify()).ok();
@@ -115,20 +191,35 @@ impl OpenDocuments {
         }
     }
 
-    /// The window `id` is the most recently used now.
+    /// The window `id` (its active tab) is the most recently used now.
     pub fn activate(cx: &mut App, id: EntityId) {
         Self::ensure(cx);
         cx.update_global::<OpenDocuments, _>(|docs, _| {
             docs.next_seq += 1;
             let seq = docs.next_seq;
-            if let Some(doc) = docs.docs.iter_mut().find(|d| d.id == id) {
+            let pos = docs.docs.iter().position(|d| d.id == id && d.active_in_window)
+                .or_else(|| docs.docs.iter().position(|d| d.id == id));
+            if let Some(pos) = pos {
+                docs.docs[pos].activated_seq = seq;
+            }
+        });
+        Self::redraw_all(cx);
+    }
+
+    /// The specific tab `document_id` is the most recently used now.
+    pub fn activate_document(cx: &mut App, document_id: u64) {
+        Self::ensure(cx);
+        cx.update_global::<OpenDocuments, _>(|docs, _| {
+            docs.next_seq += 1;
+            let seq = docs.next_seq;
+            if let Some(doc) = docs.docs.iter_mut().find(|d| d.document_id == document_id) {
                 doc.activated_seq = seq;
             }
         });
         Self::redraw_all(cx);
     }
 
-    /// Most recently used first (the first is the window in front).
+    /// Most recently used first (the first is the active document in front).
     pub fn mru(cx: &App) -> Vec<OpenDocument> {
         let mut docs = Self::read(cx);
         docs.sort_by_key(|d| std::cmp::Reverse(d.activated_seq));
@@ -142,10 +233,28 @@ impl OpenDocuments {
         docs
     }
 
-    /// The window after (or before) `id` in the order of opening, wrapping round at the ends.
+    /// Sort a slice of open documents by window (in the order each window first opened a document),
+    /// and within each window by `tab_index` (single source of truth for K0214 T6/T9/Q14).
+    pub(crate) fn sort_by_window_and_tab(docs: &mut [OpenDocument]) {
+        let mut window_first: std::collections::HashMap<EntityId, u64> = std::collections::HashMap::new();
+        for d in docs.iter() {
+            window_first.entry(d.id).and_modify(|s| *s = (*s).min(d.opened_seq)).or_insert(d.opened_seq);
+        }
+        docs.sort_by_key(|d| (window_first.get(&d.id).copied().unwrap_or(d.opened_seq), d.tab_index, d.opened_seq));
+    }
+
+    /// Grouped by window (in the order each window first opened a document), and within each window by `tab_index` (K0214 T6/T9).
+    pub fn by_window_and_tab(cx: &App) -> Vec<OpenDocument> {
+        let mut docs = Self::read(cx);
+        Self::sort_by_window_and_tab(&mut docs);
+        docs
+    }
+
+    /// The document after (or before) `id` in the order of opening, wrapping round at the ends.
     pub fn neighbour(cx: &App, id: EntityId, forward: bool) -> Option<OpenDocument> {
         let docs = Self::by_open_order(cx);
-        let at = docs.iter().position(|d| d.id == id)?;
+        let at = docs.iter().position(|d| d.id == id && d.active_in_window)
+            .or_else(|| docs.iter().position(|d| d.id == id))?;
         if docs.len() < 2 {
             return None;
         }

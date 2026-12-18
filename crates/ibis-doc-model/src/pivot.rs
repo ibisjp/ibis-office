@@ -3078,6 +3078,7 @@ pub fn chart_from_pivot(pivot: &PivotTable, built: &PivotBuilt) -> Chart {
         ex_format: None,
         excel_layout: false,
         word_layout: false,
+        lang_is_ja: false,
         cell_refs: Vec::new(),
         ex_source: None,
     };

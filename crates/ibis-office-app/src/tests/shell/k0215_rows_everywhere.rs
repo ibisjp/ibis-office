@@ -63,6 +63,10 @@ fn motion(s: &mut Scenario, what: &str) {
     let highlights: Vec<String> = buttons::all().into_iter().filter(|k| k.starts_with("segment-highlight-")).collect();
     for key in highlights {
         let Some(start) = buttons::bounds(&key) else { continue };
+        // A pane in view behind a modal dialog (K0247) takes no press: its controls are tried with the pane's own screen.
+        if s.with(|e, _| e.dialog_is_modal().then_some(e.dialog.bounds).flatten()).is_some_and(|d| !d.contains(&start.center())) {
+            continue;
+        }
         // A control under a dialog's footer (the dialog is held to the window's area under the toolbar, and scrolls): its chosen item pressed first brings it into view (the
         // highlight does not move: the item is the chosen one), then everything is read where it is now.
         let chosen = buttons::all().into_iter().filter(|k| !k.starts_with("segment-")).find(|k| buttons::bounds(k).is_some_and(|b| near(b, start)));
@@ -83,25 +87,40 @@ fn motion(s: &mut Scenario, what: &str) {
         // The item chosen now, pressed again afterwards: the screen is left as it was for the catalog's next screen.
         let original = buttons::all().into_iter().filter(|k| !k.starts_with("segment-")).find(|k| buttons::bounds(k).is_some_and(|b| near(b, start)));
         SEEN.with(|n| n.borrow_mut().2 += 1);
-        buttons::click(s, &id);
-        // The frame drawn by the press, then one about 30 % of the time later: one of them is on the way.
-        let shown = buttons::bounds(&key);
-        std::thread::sleep(std::time::Duration::from_millis((seconds * 300.) as u64));
-        s.update(|_, _, cx| cx.notify());
-        s.settle();
-        let middle = buttons::bounds(&key);
-        std::thread::sleep(std::time::Duration::from_millis((seconds * 1000.) as u64 + 30));
-        s.update(|_, _, cx| cx.notify());
-        s.settle();
-        let end = buttons::bounds(&key);
-        let target = buttons::bounds(&id).unwrap_or(target);
-        // The old item where it is now (the press may scroll the pane to the item).
-        let start = original.as_deref().and_then(buttons::bounds).unwrap_or(start);
-        let between = |m: Pixels, a: Pixels, b: Pixels| m > a.min(b) + px(2.) && m < a.max(b) - px(2.);
-        let on_the_way = |m: Bounds<Pixels>| if (start.origin.y - target.origin.y).abs() > px(1.) { between(m.origin.y, start.origin.y, target.origin.y) } else { between(m.origin.x, start.origin.x, target.origin.x) };
-        let moved = shown.is_some_and(on_the_way) || middle.is_some_and(on_the_way);
-        if !moved || !end.is_some_and(|e| near(e, target)) {
-            MOTION.with(|v| v.borrow_mut().push(format!("{what} {id}: from {start:?}, at the press {shown:?}, halfway {middle:?}, at the end {end:?}, the item {target:?}")));
+        // The movement takes real time and a press draws the whole window: on a busy machine the first frame after the press can come when the movement is over. Such a try says
+        // nothing about the movement, so the control is put back and pressed again, three times at most. A highlight that jumps is at the end in every one of them.
+        let mut left = 3;
+        loop {
+            left -= 1;
+            buttons::click(s, &id);
+            // The frame drawn by the press, then one about 30 % of the time later: one of them is on the way.
+            let shown = buttons::bounds(&key);
+            std::thread::sleep(std::time::Duration::from_millis((seconds * 300.) as u64));
+            s.update(|_, _, cx| cx.notify());
+            s.settle();
+            let middle = buttons::bounds(&key);
+            std::thread::sleep(std::time::Duration::from_millis((seconds * 1000.) as u64 + 30));
+            s.update(|_, _, cx| cx.notify());
+            s.settle();
+            let end = buttons::bounds(&key);
+            let target = buttons::bounds(&id).unwrap_or(target);
+            // The old item where it is now (the press may scroll the pane to the item).
+            let start = original.as_deref().and_then(buttons::bounds).unwrap_or(start);
+            let between = |m: Pixels, a: Pixels, b: Pixels| m > a.min(b) + px(2.) && m < a.max(b) - px(2.);
+            let on_the_way = |m: Bounds<Pixels>| if (start.origin.y - target.origin.y).abs() > px(1.) { between(m.origin.y, start.origin.y, target.origin.y) } else { between(m.origin.x, start.origin.x, target.origin.x) };
+            let moved = shown.is_some_and(on_the_way) || middle.is_some_and(on_the_way);
+            let arrived = end.is_some_and(|e| near(e, target));
+            if moved && arrived {
+                break;
+            }
+            let again = original.as_ref().filter(|o| left > 0 && arrived && buttons::bounds(o).is_some());
+            let Some(original) = again else {
+                MOTION.with(|v| v.borrow_mut().push(format!("{what} {id}: from {start:?}, at the press {shown:?}, halfway {middle:?}, at the end {end:?}, the item {target:?}")));
+                break;
+            };
+            buttons::click(s, original);
+            std::thread::sleep(std::time::Duration::from_millis((seconds * 1000.) as u64 + 30));
+            s.settle();
         }
         if let Some(original) = original
             && buttons::bounds(&original).is_some()

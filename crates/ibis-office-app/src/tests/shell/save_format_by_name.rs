@@ -269,14 +269,15 @@ fn t3_window_save_as() {
 fn t2_window_save() {
     let mut failures = Vec::new();
     let mut cases: Vec<(String, String, Expect)> = own_name_cases().into_iter().map(|(c, f, e)| (c.to_string(), f.to_string(), e)).collect();
-    // C50 is the host's only (E3, `t4_host_save`): the window reads an .odp as a new .pptx, whose ⌘S asks for a name (editor.rs, the files read as a conversion).
-    // C14 too: a template (.dotx) opens as a new document, whose ⌘S asks for a name.
+    // K0173 R2: .odp now also overwrites in place on desktop ⌘S, matching the host (C50).
+    cases.push(("C50".to_string(), "test/editing/pptx-plan.odp".to_string(), Odf("opendocument.presentation")));
+    // C14: a template (.dotx) opens as a new document, whose ⌘S asks for a name.
     for (case, from, name, expect) in made_cases().into_iter().filter(|(case, ..)| *case != "C14") {
         let mut s = Scenario::open(from);
         let path = s.save_as(name);
         let input = crate::shell::scenario::repo_root().join("target/scenario-input");
         std::fs::create_dir_all(&input).unwrap();
-        std::fs::copy(&path, input.join(name)).unwrap();
+        crate::shell::scenario::write_input(input.join(name), std::fs::read(&path).unwrap()).unwrap();
         cases.push((case.to_string(), format!("target/scenario-input/{name}"), expect));
     }
     let ran = cases.len();

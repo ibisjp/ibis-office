@@ -82,6 +82,43 @@ fn rgba_to_render_image(width: u32, height: u32, rgba: &[u8], reduction: u32) ->
     ibis_office_base::body_picture::picture_from_rgba(width, height, rgba, reduction)
 }
 
+/// Resolve one `DisplayCmd::DrawPicture` into `cache` at its shown device size (or its native size when `shown_size_decode` is off or `cache` is releasing pixels for export).
+#[allow(clippy::too_many_arguments)]
+pub fn cache_draw_picture(
+    cache: &mut crate::cache::FixedLayoutCache,
+    page_index: usize,
+    cmd_idx: usize,
+    bounds: PdfRect,
+    natural_file: (u32, u32),
+    matrix: [f32; 6],
+    bytes: &[u8],
+    shown_px: (u32, u32),
+    scale: f32,
+    device: f32,
+) -> crate::cache::ImageSlot {
+    use ibis_pixels::PictureTurn;
+    let turn = ibis_pixels::picture_turn(matrix);
+    let turned = matches!(turn, PictureTurn::Quarter { rotation: 90 | 270, .. });
+    let natural = if turned { (natural_file.1, natural_file.0) } else { natural_file };
+    let shown = ibis_office_base::picture_cache::shown_size_decode().then_some(shown_px);
+    cache.picture(page_index, cmd_idx, natural, shown, |target, reduction| {
+        let read = match turn {
+            PictureTurn::Quarter { rotation, flip_h, flip_v } => {
+                let read = ibis_pixels::read_at(bytes, target.map(|t| if turned { (t.1, t.0) } else { t })).ok()?;
+                ibis_pixels::orient(read, flip_h, flip_v, rotation)
+            }
+            // A mirror is the file's own frame mirrored left to right first; the GPU turns the rest.
+            PictureTurn::Frame { mirrored, .. } => ibis_pixels::orient(ibis_pixels::read_at(bytes, target).ok()?, mirrored, false, 0),
+            PictureTurn::Skew => {
+                // At the size shown (device pixels to a unit of the page), or its own when the picture is not read at the size shown.
+                let density = target.map(|_| f64::from(device) * f64::from(scale));
+                ibis_pixels::read_placed(bytes, natural_file, matrix, [bounds.x0, bounds.y0, bounds.x1, bounds.y1], density).ok()?
+            }
+        };
+        ibis_office_base::body_picture::picture_from_rgba(read.width(), read.height(), read.as_raw(), reduction)
+    })
+}
+
 /// Takes the pictures the cache dropped out of the window's sprite atlas.
 pub fn release_dropped(cache: &mut crate::cache::FixedLayoutCache, window: &mut Window) {
     for image in cache.take_dropped() {
@@ -233,30 +270,7 @@ pub fn paint_page_scene(
                 };
                 // Read at the size shown (the device pixels of the frame, seen from the way the picture is turned): a scan seen small is a small picture, never its own size.
                 let (shown_w, shown_h) = ((f32::from(frame.size.width) * device).ceil().max(1.0) as u32, (f32::from(frame.size.height) * device).ceil().max(1.0) as u32);
-                let quarter = match turn {
-                    PictureTurn::Quarter { rotation, flip_h, flip_v } => Some((rotation, flip_h, flip_v)),
-                    _ => None,
-                };
-                let turned = matches!(quarter, Some((90 | 270, _, _)));
-                let natural = if turned { (*height, *width) } else { (*width, *height) };
-                let shown = ibis_office_base::picture_cache::shown_size_decode().then_some((shown_w, shown_h));
-                let (matrix, bounds, natural_file) = (*matrix, *bounds, (*width, *height));
-                let slot = cache.picture(page_index, cmd_idx, natural, shown, |target, reduction| {
-                    let read = match turn {
-                        PictureTurn::Quarter { rotation, flip_h, flip_v } => {
-                            let read = ibis_pixels::read_at(bytes, target.map(|t| if turned { (t.1, t.0) } else { t })).ok()?;
-                            ibis_pixels::orient(read, flip_h, flip_v, rotation)
-                        }
-                        // A mirror is the file's own frame mirrored left to right first; the GPU turns the rest.
-                        PictureTurn::Frame { .. } => ibis_pixels::orient(ibis_pixels::read_at(bytes, target).ok()?, mirrored, false, 0),
-                        PictureTurn::Skew => {
-                            // At the size shown (device pixels to a unit of the page), or its own when the picture is not read at the size shown.
-                            let density = target.map(|_| f64::from(device) * f64::from(scale));
-                            ibis_pixels::read_placed(bytes, natural_file, matrix, [bounds.x0, bounds.y0, bounds.x1, bounds.y1], density).ok()?
-                        }
-                    };
-                    ibis_office_base::body_picture::picture_from_rgba(read.width(), read.height(), read.as_raw(), reduction)
-                });
+                let slot = cache_draw_picture(cache, page_index, cmd_idx, *bounds, (*width, *height), *matrix, bytes, (shown_w, shown_h), scale, device);
                 release_dropped(cache, window);
                 match slot {
                     crate::cache::ImageSlot::Ready(img) if angle != 0.0 || mirrored => {

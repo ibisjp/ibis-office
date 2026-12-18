@@ -351,21 +351,15 @@ impl BaseEditor {
 
     pub fn open_page_setup(&mut self, cx: &mut Context<Self>) {
         if let Some(s) = self.sheet_state_mut() {
-            s.names = None;
             s.validation = None;
-            s.find = None;
             s.link = None;
             s.page_setup = true;
-            s.header_footer_edit = None;
             s.margin_message = None;
         }
         // The margins as the dialog opens: a length shown as one of these stays it (`set_margin`).
         let opened = self.current_print().map(|p| margins_of(&p));
         if let Some(s) = self.sheet_state_mut() {
             s.margins_opened = opened;
-        }
-        if let Some(s) = self.sheet_state_mut() {
-            s.custom_format = None;
         }
         self.sidebar_open = true;
         cx.notify();
@@ -397,16 +391,42 @@ impl BaseEditor {
     }
 
     pub fn xlsx_print_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
+        use crate::shell::chrome::segment_control::{Mode, SegmentItem};
+        use crate::shell::chrome::SegmentControlRow;
+        use crate::shell::i18n::text;
         if !self.sheet_state()?.print_panel {
             return None;
         }
         let print = self.current_print()?;
         let what = self.print_what();
         let radio = |id: &'static str, label: &'static str, on: bool, f: Box<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>| {
-            crate::shell::chrome::radio_button(id, on, false, crate::shell::i18n::text(label), cx.listener(move |this, _, _, cx| f(this, cx))).into_any_element()
+            crate::shell::chrome::radio_button(id, on, false, text(label), cx.listener(move |this, _, _, cx| f(this, cx))).into_any_element()
         };
-        let section = |label: &'static str| div().text_sm().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text(label));
-        let papers = PAPERS.iter().map(|&(name, size)| radio(Box::leak(format!("xlsx-print-paper-{name}").into_boxed_str()), name, print.paper == size, Box::new(move |this, cx| this.set_print(|p| p.paper = size, None, cx))));
+        let seg = |id: SharedString, label: SharedString, on: bool, f: Box<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>| {
+            SegmentItem::label(id, label, on).on_click(cx.listener(move |this, _, _, cx| f(this, cx)))
+        };
+        let segments = |items: Vec<SegmentItem>| SegmentControlRow::new(Mode::Intrinsic).children(items);
+        let section = |label: &'static str| div().text_sm().font_weight(FontWeight::SEMIBOLD).child(text(label));
+        let papers = segments(
+            PAPERS
+                .iter()
+                .map(|&(name, size)| seg(SharedString::from(format!("xlsx-print-paper-{name}")), text(name), print.paper == size, Box::new(move |this, cx| this.set_print(|p| p.paper = size, None, cx))))
+                .collect(),
+        );
+        let margins = segments(
+            MARGIN_MENU_ORDER
+                .into_iter()
+                .map(|i| {
+                    let preset = &MARGINS[i];
+                    seg(SharedString::from(format!("xlsx-print-margins-{i}")), text(preset.label), preset.is_in(&print), Box::new(move |this, cx| this.set_margin_preset(i, cx)))
+                })
+                .collect(),
+        );
+        let scale = segments(vec![
+            seg("xlsx-print-scale-100".into(), text("xlsx.print-panel.scale-100"), print.fit_to.is_none() && print.scale == 100, Box::new(|this, cx| this.set_print_scale_percent(100, cx))),
+            seg("xlsx-print-fit-one".into(), text("_xlsx.fit-to-1-page"), print.fit_to == Some((1, 1)), Box::new(|this, cx| this.set_print(|p| p.fit_to = Some((1, 1)), None, cx))),
+            seg("xlsx-print-fit-width".into(), text("xlsx.scale-width-1"), print.fit_to.map(|(w, _)| w) == Some(1) && print.fit_to != Some((1, 1)), Box::new(|this, cx| this.set_print(|p| p.fit_to = Some((1, 0)), None, cx))),
+        ]);
         let body = v_flex()
             .gap_3()
             .child(section("xlsx.print-what"))
@@ -421,20 +441,12 @@ impl BaseEditor {
                 radio("xlsx-print-landscape", "_xlsx.landscape", print.landscape, Box::new(|this, cx| this.set_print(|p| p.landscape = true, None, cx))),
             ]))
             .child(section("_shell.paper-size"))
-            .child(crate::shell::chrome::radio_group_row("", papers))
+            .child(papers)
             .child(section("_shell.margins"))
-            .child(crate::shell::chrome::radio_group_row("", MARGIN_MENU_ORDER.map(|i| {
-                let preset = &MARGINS[i];
-                let label = format!("{} ({})", crate::shell::i18n::text(preset.label), preset.values_text(self.ruler_unit));
-                crate::shell::chrome::radio_button(SharedString::from(format!("xlsx-print-margins-{i}")), preset.is_in(&print), false, label, cx.listener(move |this, _, _, cx| this.set_margin_preset(i, cx))).into_any_element()
-            })))
+            .child(margins)
             .child(section("_xlsx.scale"))
-            .child(crate::shell::chrome::radio_group_row("", [
-                radio("xlsx-print-scale-100", "xlsx.print-panel.scale-100", print.fit_to.is_none() && print.scale == 100, Box::new(|this, cx| this.set_print_scale_percent(100, cx))),
-                radio("xlsx-print-fit-one", "_xlsx.fit-to-1-page", print.fit_to == Some((1, 1)), Box::new(|this, cx| this.set_print(|p| p.fit_to = Some((1, 1)), None, cx))),
-                radio("xlsx-print-fit-width", "xlsx.scale-width-1", print.fit_to.map(|(w, _)| w) == Some(1) && print.fit_to != Some((1, 1)), Box::new(|this, cx| this.set_print_fit_width(1, cx))),
-            ]))
-            .child(crate::shell::chrome::action_button("xlsx-print-page-setup").label(crate::shell::i18n::text("xlsx.page-setup")).on_click(cx.listener(|this, _, _, cx| this.open_page_setup_from_print(cx))));
+            .child(scale)
+            .child(crate::shell::chrome::action_button("xlsx-print-page-setup").label(text("xlsx.page-setup")).on_click(cx.listener(|this, _, _, cx| this.open_page_setup_from_print(cx))));
         // Printing makes a PDF; where there is no print dialog of the system to give it to, the PDF app prints it.
         #[cfg(not(target_os = "macos"))]
         let body = body.child(div().text_sm().text_color(rgb(0x5f6368)).child(crate::shell::i18n::text("xlsx.print-panel.note")));
@@ -487,13 +499,12 @@ impl BaseEditor {
                 .map(|(i, preset)| seg(format!("page-margins-{i}").into(), text(preset.label), preset.is_in(&print), Box::new(move |e, cx| e.set_margin_preset(i, cx))))
                 .collect(),
         );
-        // The six margins in the ruler's unit (#406), and the presets' values as Excel's 余白 list shows them.
+        // The six margins in the ruler's unit (#406); the presets' six values stay in the 余白 menu (K0245 drops them from the print dialog).
         let margin_fields: Vec<_> = MARGIN_SIDES
             .iter()
             .map(|&(id, label, i)| (text(label), crate::shell::chrome::length_field(format!("page-setup-margin-{id}"), self, MARGIN_READ[i], cx, move |e, emu, _, cx| e.set_margin(i, emu, cx))))
             .collect();
         let margin_message = self.sheet_state().and_then(|s| s.margin_message.clone());
-        let preset_notes: Vec<_> = MARGIN_MENU_ORDER.iter().map(|&i| note(format!("{}: {}", text(MARGINS[i].label), MARGINS[i].values_text(self.ruler_unit)).into())).collect();
         let centre = crate::shell::chrome::inline_row("", [check("center-horizontal", "fix.print.horizontal", print.centered.0, Box::new(|e, cx| e.set_print(|p| p.centered.0 = !p.centered.0, None, cx))), check("center-vertical", "fix.print.vertical", print.centered.1, Box::new(|e, cx| e.set_print(|p| p.centered.1 = !p.centered.1, None, cx)))]);
         let scale_pct = |pct: u32| seg(format!("scale-{pct}").into(), format!("{pct}%").into(), print.fit_to.is_none() && print.scale == pct, Box::new(move |e, cx| e.set_print_scale_percent(pct, cx)));
         let scale = segments(vec![
@@ -585,9 +596,6 @@ impl BaseEditor {
         ]);
 
         let mut body = label_form("page-setup").row(text("_xlsx.orientation"), orientation).row(text("_shell.paper-size"), papers).row(text("_shell.margins"), margins);
-        for n in preset_notes {
-            body = body.note(n);
-        }
         for (label, field) in margin_fields {
             body = body.row(label, field);
         }

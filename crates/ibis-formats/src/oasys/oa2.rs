@@ -74,34 +74,75 @@ fn record<'a>(remaining: &mut &'a [u8], tag: [u8; 2]) -> Result<&'a [u8], OasysE
     Ok(record)
 }
 
-// Two wrappers around text in both files (their properties are not known): `EF C0 32` .. `EF C0 33` around a star, and `EF C0 A2` with three `EF CC`
-// properties .. `EF C0 C1` around words. The text inside stays; only these exact bytes are taken as wrappers.
-const STYLED_START: &[u8] = b"\xef\xc0\xa2\xef\xcc05\x27\x22 \xef\xcc05b\x22 \xef\xcc05b\x24 ";
-const STYLED_END: &[u8] = b"\xef\xc0\xc1";
-const SYMBOL_START: &[u8] = b"\xef\xc02";
-const SYMBOL_END: &[u8] = b"\xef\xc03";
+/// Parse an inline `0xEF` formatting control sequence at the start of `bytes` (K0255):
+/// - `EF CC <2 ASCII hex digits><payload>`: length-prefixed formatting record (total length after `EF CC` includes the 2 hex length bytes, so `>= 2`).
+/// - `EF C0 <1 byte>`: 3-byte formatting/style/symbol control (includes the previously special-cased `EF C0 32`/`33`/`A2`/`C1` wrappers).
+/// - `EF AF <3 bytes>`: 5-byte control sequence (e.g. `EF AF B1 37 45` / `EF AF B1 37 46`).
+/// - `EF A0` / `A1` / `A2` / `A3` / `A9` / `BF`: 2-byte control codes.
+///
+/// Returns `Some((consumed_bytes, emit_replacement))` whenever `bytes` starts with `0xEF`.
+fn consume_ef_control(bytes: &[u8]) -> Option<(usize, bool)> {
+    if bytes.first().copied() != Some(0xef) {
+        return None;
+    }
+    let Some(&second) = bytes.get(1) else {
+        // Truncated lone `0xEF` at end of line.
+        return Some((1, true));
+    };
+    match second {
+        0xcc => {
+            if bytes.len() >= 4
+                && let (Some(hi), Some(lo)) = (hex_nibble(bytes[2]), hex_nibble(bytes[3]))
+            {
+                let total = usize::from((hi << 4) | lo);
+                if total >= 2 && 2 + total <= bytes.len() {
+                    return Some((2 + total, false));
+                }
+                if total >= 2 {
+                    // Declared length extends past end of line: consume remaining bytes safely with U+FFFD.
+                    return Some((bytes.len(), true));
+                }
+            }
+            // Truncated or malformed `EF CC` (non-hex or length < 2): consume `EF CC` safely with U+FFFD.
+            Some((2, true))
+        }
+        0xc0 => {
+            if bytes.len() >= 3 {
+                Some((3, false))
+            } else {
+                Some((bytes.len(), true))
+            }
+        }
+        0xaf => {
+            if bytes.len() >= 5 {
+                Some((5, false))
+            } else {
+                Some((bytes.len(), true))
+            }
+        }
+        0xa0 | 0xa1 | 0xa2 | 0xa3 | 0xa9 | 0xbf => Some((2, false)),
+        0x40..=0x7e | 0x80..=0xfc => Some((2, true)),
+        _ => Some((1, true)),
+    }
+}
+
+fn hex_nibble(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        _ => None,
+    }
+}
 
 fn decode_line(mut bytes: &[u8]) -> String {
-    let last_style_end = bytes.windows(STYLED_END.len()).rposition(|window| window == STYLED_END).map_or(usize::MAX, |offset| bytes.len() - offset);
-    let mut styled = false;
     let mut text = String::new();
     while let [first, rest @ ..] = bytes {
-        if !styled && bytes.len() > last_style_end && let Some(body) = bytes.strip_prefix(STYLED_START) {
-            styled = true;
-            bytes = body;
-            continue;
-        }
-        if styled && let Some(tail) = bytes.strip_prefix(STYLED_END) {
-            styled = false;
-            bytes = tail;
-            continue;
-        }
-        if let Some(body) = bytes.strip_prefix(SYMBOL_START)
-            && let [0x81, symbol @ (0x99 | 0x9a), tail @ ..] = body
-            && let Some(tail) = tail.strip_prefix(SYMBOL_END)
-        {
-            text.push(if *symbol == 0x99 { '☆' } else { '★' });
-            bytes = tail;
+        if let Some((consumed, replace)) = consume_ef_control(bytes) {
+            if replace {
+                text.push('\u{fffd}');
+            }
+            bytes = &bytes[consumed..];
             continue;
         }
         let double = matches!((*first, rest.first()), (0x81..=0x9f | 0xe0..=0xfc, Some(0x40..=0x7e | 0x80..=0xfc)));

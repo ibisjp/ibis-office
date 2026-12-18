@@ -10,9 +10,19 @@ use ibis_doc_model::{Block, FlowCell, FlowDocument, FlowParagraph, Rgb};
 /// The paper 表示 > ダークモード（ページ） draws (`page_view`).
 pub(crate) const DARK_PAPER: Rgb = Rgb(0x262626);
 
-/// The colour of the paper: the dark paper when the dark page is on, else the page's colour, else white.
+/// The colour of the paper on screen: the dark paper when the dark page is on, else the page's colour, else white.
 pub(crate) fn paper(page_color: Option<Rgb>, dark_page: bool) -> Rgb {
-    if dark_page { DARK_PAPER } else { page_color.unwrap_or(Rgb::WHITE) }
+    effective_paper(page_color, dark_page, false, false)
+}
+
+/// Effective paper colour for both screen (`page_view`) and print/PDF (`add_genko`, #326):
+/// dark mode applies only on screen, and `page_color` applies on screen or when `print_backgrounds` is enabled.
+pub(crate) fn effective_paper(page_color: Option<Rgb>, dark_page: bool, print: bool, print_backgrounds: bool) -> Rgb {
+    if dark_page && !print {
+        DARK_PAPER
+    } else {
+        page_color.filter(|_| !print || print_backgrounds).unwrap_or(Rgb::WHITE)
+    }
 }
 
 fn paragraph_fill(p: &FlowParagraph) -> Option<Rgb> {

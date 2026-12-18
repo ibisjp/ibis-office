@@ -199,7 +199,17 @@ fn one_entrance() {
             }
         }
     }
-    assert_eq!(touching, vec!["crates/ibis-office-shell/src/editor.rs".to_string()], "only the editor holds the rest");
+    touching.sort();
+    assert_eq!(
+        touching,
+        vec![
+            "crates/ibis-office-shell/src/editor.rs".to_string(),
+            "crates/ibis-office-shell/src/tab_document.rs".to_string(),
+        ],
+        "only the editor (and its per-tab TabDocument storage) holds the rest"
+    );
+    let tab_doc = read("crates/ibis-office-shell/src/tab_document.rs");
+    assert!(!tab_doc.contains("read_sheets(") && !tab_doc.contains("book_rest.as_mut("), "tab_document.rs only stores book_rest and never reads from it");
     assert!(unread_written.is_empty(), "only the reader marks a sheet not read: {unread_written:?}");
     for (file, text) in &staged_openers {
         if file.ends_with("read_file.rs") || file.ends_with("fixed_layout.rs") || file.ends_with("ibis-office-app/src/lib.rs") {

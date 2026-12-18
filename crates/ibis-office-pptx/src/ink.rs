@@ -965,7 +965,7 @@ impl BaseEditor {
                     InkCommand::new("ink-ruler-left1","−1°",true,|e,_,cx|e.pptx_ink_turn_ruler(Some(-1.),cx)),
                     InkCommand::new("ink-ruler-right1","+1°",true,|e,_,cx|e.pptx_ink_turn_ruler(Some(1.),cx)),
                 ]),
-                InkRow::Label(format!("{} {:.1} cm",text("pptx.ink.ruler-length"),ruler.length/360_000.).into()),
+                InkRow::Label(format!("{} {} cm",text("pptx.ink.ruler-length"),crate::shell::chrome::number_text(format!("{:.1}",ruler.length/360_000.))).into()),
                 InkRow::Commands(vec![
                     InkCommand::new("ink-ruler-shorter","−2 cm",true,|e,_,cx|e.pptx_ink_resize_ruler(-720_000.,cx)),
                     InkCommand::new("ink-ruler-longer","+2 cm",true,|e,_,cx|e.pptx_ink_resize_ruler(720_000.,cx)),

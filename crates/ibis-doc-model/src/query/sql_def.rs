@@ -50,17 +50,9 @@ impl SqlInputKind {
         })
     }
 
-    /// The extensions of the files of this kind.
+    /// The extensions of the files of this kind (from the single extension table, K0189).
     pub fn extensions(self) -> &'static [&'static str] {
-        match self {
-            Self::Csv => &["csv", "tsv", "txt"],
-            Self::Parquet => &["parquet"],
-            Self::Sqlite => &["sqlite", "sqlite3", "db"],
-            Self::ArrowIpc => &["arrow", "ipc", "feather"],
-            Self::JsonLines => &["jsonl", "ndjson"],
-            Self::Avro => &["avro"],
-            Self::Access => &["mdb", "accdb"],
-        }
+        crate::document_types::sql_source_extensions(self.word())
     }
 
     /// The kind of a file by its extension.

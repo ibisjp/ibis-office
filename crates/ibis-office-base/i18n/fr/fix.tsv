@@ -493,63 +493,81 @@ fix.update.latest.detail	Vous utilisez la version {current}.
 fix.update.check-failed	Impossible de rechercher les mises à jour.
 fix.update.check-failed.detail	Vérifiez votre connexion Internet, puis réessayez.
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	f
+access.menu.edit	i
+access.menu.insert	n
+access.menu.design	c
+access.menu.layout	s
+access.menu.page-layout	m
+access.menu.references	r
+access.menu.mailings	p
+access.menu.formulas	o
+access.menu.data	s
+access.menu.transitions	r
+access.menu.animations	m
+access.menu.slide-show	p
+access.menu.review	v
+access.menu.view	a
+access.menu.window	t
+access.menu.help	e
+access.menu.tools	o
 access.file.new	n
 access.file.open	o
-access.file.recent	r
+access.file.recent	u
 access.file.save	s
-access.file.save-as	a
-access.file.copy	y
+access.file.save-as	g
+access.file.copy	c
 access.file.export	e
 access.file.print	p
 access.file.info	i
-access.tools.settings	t
-access.file.close	c
-access.file.page-setup	u
+access.tools.settings	r
+access.file.close	f
+access.file.page-setup	m
 access.edit.undo	u
 access.edit.redo	r
-access.edit.cut	t
-access.edit.copy	c
-access.edit.paste	p
-access.docx.paste-special	s
-access.edit.copy-format	o
+access.edit.cut	o
+access.edit.copy	p
+access.edit.paste	c
+access.docx.paste-special	l
+access.edit.copy-format	f
 access.edit.paste-format	m
-access.edit.select-all	a
-access.edit.delete	d
+access.edit.select-all	t
+access.edit.delete	s
 access.edit.duplicate	i
-access.edit.find-replace	f
+access.edit.find-replace	e
 access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
+access.docx.find.previous	h
+access.edit.go-to	a
 access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
-access.insert.chart	c
+access.insert.image	i
+access.insert.shape	f
+access.insert.chart	g
 access.insert.link	l
 access.insert.comment	m
 access.review.comments	c
 access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.docx.bookmark	s
+access.docx.cross-reference	r
+access.docx.header-footer	e
+access.docx.page-break	d
 access.pptx.insert.wordart	w
 access.view.zoom	z
-access.view.fullscreen	f
+access.view.fullscreen	p
 access.window.new-window	n
 access.window.arrange-all	a
 access.window.cascade	c
 access.window.tile-side-by-side	s
 access.window.tile-stacked	t
-access.help.help	h
+access.help.help	a
 access.help.search	s
-access.help.shortcuts	k
+access.help.shortcuts	r
 access.help.check-update	u
-access.help.about	a
-access.tools.spelling	s
-access.tools.word-count	w
+access.help.about	p
+access.tools.spelling	o
+access.tools.word-count	n
 access.tools.dictionary	d
 access.tools.accessibility	a
 fix.update.user-files#one	Ce dossier contient {count} fichier qui ne fait pas partie d'ibisOffice. La mise à jour ne le supprimera pas. Par précaution, nous vous recommandons de le déplacer dans un autre dossier.
@@ -598,7 +616,7 @@ docx.form-fill.definition-loaded#one	Définition de {count} champ lue (type, max
 docx.form-fill.definition-loaded#other	Définition de {count} champs lue (type, maxChars, format).
 docx.form-fill.too-long#one	{chars} caractère ; la limite est de {max}.
 docx.form-fill.too-long#other	{chars} caractères ; la limite est de {max}.
-docx.form-fill.not-number	Saisissez un nombre (chiffres et point décimal, sans virgules ni unités).
+docx.form-fill.not-number	Saisissez un nombre (chiffres et séparateur décimal, sans séparateurs de milliers ni unités).
 docx.form-fill.export-refused	Non écrit : corrigez d'abord ces champs : {fields}
 fix.update.log-none	Il n'y a pas encore de journal de mise à jour.
 fix.update.log-unreadable	Impossible de lire le journal de mise à jour : {reason}

@@ -225,21 +225,37 @@ fn auto_letter(text: &str, used: &[char]) -> Option<(usize, char)> {
     initials.into_iter().find(|&(_, c)| free(c)).or_else(|| text.char_indices().find(|&(_, c)| free(c)))
 }
 
-/// The label of a menu of the menu bar with its access letter (`letter`, lower case; the table is `MenuId::access_letter`): the letter is
-/// underlined where the label has it (an English label: `Insert`, N), and put in parentheses at the end where it has not (a Japanese
-/// label: `ファイル(F)`, as Windows does). Where the OS has no access keys (`supported()` is false) the plain label.
+/// The label of a menu of the menu bar with its access letter (`letter`, lower case; resolved by `MenuId::access_letter`):
+/// the letter is underlined where the label has it (preferring a word initial, e.g. `Plik` → P, `Wstaw` → s), and put in
+/// parentheses at the end where it has not (a non-Latin label: `ファイル(F)`, as Windows does). Where the OS has no access
+/// keys (`supported()` is false) the plain label is returned.
 pub(crate) fn menu_label(label: &str, letter: char) -> Resolved {
     if !supported() {
         return Resolved { text: label.to_string(), underline: None, key: None };
     }
-    let key = letter.to_ascii_lowercase();
-    match label.char_indices().find(|(_, c)| c.is_ascii_alphabetic() && c.to_ascii_lowercase() == key) {
-        Some((at, c)) => Resolved { text: label.to_string(), underline: Some(at..at + c.len_utf8()), key: Some(key) },
-        None => {
-            let start = label.len() + 1;
-            Resolved { text: format!("{label}({})", key.to_ascii_uppercase()), underline: Some(start..start + 1), key: Some(key) }
+    mark_in(label, letter.to_ascii_lowercase())
+}
+
+/// Parse a menu bar access letter from a raw i18n table value (`access.menu.<name>`):
+/// accepts a single ASCII alphabetic letter, rejecting `'d'` (reserved for Draw) and `'j'` (reserved for coloured context menus).
+pub fn parse_bar_letter(raw: &str) -> Option<char> {
+    let mut chars = raw.chars();
+    match (chars.next(), chars.next()) {
+        (Some(c), None) if c.is_ascii_alphabetic() => {
+            let lower = c.to_ascii_lowercase();
+            if lower == 'd' || lower == 'j' { None } else { Some(lower) }
         }
+        _ => None,
     }
+}
+
+/// Resolve a menu bar tab's access letter from `access.<menu_key>` in the active UI language table,
+/// falling back to `fallback` when the key is missing or invalid (non-ASCII, multi-char, `'d'`, or `'j'`).
+pub fn bar_letter_for(menu_key: &str, fallback: char) -> char {
+    crate::i18n::lookup(&format!("access.{menu_key}"))
+        .as_deref()
+        .and_then(parse_bar_letter)
+        .unwrap_or(fallback)
 }
 
 /// The button's label content, with the access letter underlined.
@@ -349,4 +365,119 @@ pub(crate) fn resolve_level(lines: &[Line], on: bool) -> Vec<Option<Resolved>> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::chrome::MenuId;
+    use crate::i18n::{self, Language};
+
+    const LATIN_CODES: [&str; 11] = ["en", "id", "de", "es", "fr", "it", "nl", "pl", "pt", "tr", "vi"];
+    const ALL_BAR_MENUS: [MenuId; 18] = [
+        MenuId::File, MenuId::Edit, MenuId::Insert, MenuId::Design, MenuId::Layout, MenuId::PageLayout,
+        MenuId::References, MenuId::Mailings, MenuId::Formulas, MenuId::Data, MenuId::Transitions,
+        MenuId::Animations, MenuId::SlideShow, MenuId::Review, MenuId::View, MenuId::Window, MenuId::Help, MenuId::Tools,
+    ];
+
+    /// T01 (#447 R01/R02/R05): menu bar access letters resolve per language across all 20 languages,
+    /// underline inside translated words for all 11 Latin-script languages without `(X)`, keep `(X)` for
+    /// the 9 non-Latin languages, and safely reject reserved (`d`/`j`) or malformed values.
+    #[core::prelude::v1::test]
+    fn issue447_menu_bar_letters_localized_and_validated() {
+        // Validation of raw table values (R05)
+        for bad in ["", "d", "D", "j", "J", "ab", "1", "ł", "あ", " p"] {
+            assert_eq!(parse_bar_letter(bad), None, "invalid/reserved bar letter {bad:?} must be rejected");
+        }
+        assert_eq!(parse_bar_letter("p"), Some('p'));
+        assert_eq!(parse_bar_letter("P"), Some('p'));
+
+        let _on = override_supported(true);
+        for lang in Language::ALL {
+            let is_latin = LATIN_CODES.contains(&lang.code());
+            for menu in ALL_BAR_MENUS {
+                let fallback = menu.default_access_letter().expect("bar menu has fallback");
+                let raw = i18n::lookup_in(lang, &format!("access.{}", menu.key()))
+                    .unwrap_or_else(|| panic!("{}: missing access.{}", lang.code(), menu.key()));
+                let letter = parse_bar_letter(raw).unwrap_or_else(|| panic!("{}: invalid access.{} = {raw:?}", lang.code(), menu.key()));
+                assert!(letter != 'd' && letter != 'j', "{}: reserved bar letter on {}", lang.code(), menu.key());
+                let label = i18n::lookup_in(lang, menu.key()).unwrap_or_else(|| panic!("{}: missing {}", lang.code(), menu.key()));
+                let resolved = menu_label(label, letter);
+                assert_eq!(resolved.key, Some(letter));
+                let range = resolved.underline.clone().expect("underline range");
+                assert_eq!(resolved.text[range].to_ascii_lowercase(), letter.to_string());
+                if is_latin {
+                    assert_eq!(resolved.text, label, "{}: Latin menu {} ({label:?}) must not get (X) suffix (got {:?})", lang.code(), menu.key(), resolved.text);
+                } else if !label.chars().any(|c| c.is_ascii_alphabetic()) {
+                    assert!(resolved.text.ends_with(&format!("({})", letter.to_ascii_uppercase())), "{}: non-Latin menu {} should keep (X): got {:?}", lang.code(), menu.key(), resolved.text);
+                }
+                let _ = fallback;
+            }
+        }
+        // Representative concrete mappings from #447
+        assert_eq!(parse_bar_letter(i18n::lookup_in(Language::Polish, "access.menu.file").unwrap()), Some('p'));
+        assert_eq!(parse_bar_letter(i18n::lookup_in(Language::Polish, "access.menu.insert").unwrap()), Some('s'));
+        assert_eq!(parse_bar_letter(i18n::lookup_in(Language::Polish, "access.menu.design").unwrap()), Some('t'));
+        assert_eq!(parse_bar_letter(i18n::lookup_in(Language::English, "access.menu.layout").unwrap()), Some('l'));
+        assert_eq!(parse_bar_letter(i18n::lookup_in(Language::English, "access.menu.transitions").unwrap()), Some('t'));
+        assert_eq!(parse_bar_letter(i18n::lookup_in(Language::German, "access.menu.view").unwrap()), Some('a'));
+        assert_eq!(parse_bar_letter(i18n::lookup_in(Language::French, "access.menu.file").unwrap()), Some('f'));
+        assert_eq!(parse_bar_letter(i18n::lookup_in(Language::French, "access.menu.view").unwrap()), Some('a'));
+    }
+
+    /// T02 (#447 R01/R03/R05): all 20 languages' `i18n/<lang>/fix.tsv` have complete, orphan-free `access.*` keys,
+    /// zero `(X)` suffixes across all 11 Latin-script languages, and valid non-reserved `access.menu.*` values.
+    #[core::prelude::v1::test]
+    fn issue447_i18n_access_keys_complete_and_no_orphans() {
+        let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ibis-office-base/i18n");
+        let read_access = |code: &str| -> std::collections::BTreeMap<String, String> {
+            let text = std::fs::read_to_string(base.join(code).join("fix.tsv")).expect("fix.tsv");
+            let mut map = std::collections::BTreeMap::new();
+            for line in text.lines() {
+                if let Some((k, v)) = line.split_once('\t') {
+                    if k.starts_with("access.") {
+                        assert!(map.insert(k.to_string(), v.to_string()).is_none(), "{code}: duplicate {k}");
+                    }
+                }
+            }
+            map
+        };
+        let en = read_access("en");
+        assert!(!en.contains_key("access.docx.go-to"), "orphan access.docx.go-to must be removed");
+        assert!(!en.contains_key("access.docx.xref"), "orphan access.docx.xref must be removed");
+        assert!(en.contains_key("access.edit.go-to"), "access.edit.go-to must exist");
+        assert!(en.contains_key("access.docx.cross-reference"), "access.docx.cross-reference must exist");
+        for menu in ALL_BAR_MENUS {
+            assert!(en.contains_key(&format!("access.{}", menu.key())), "en missing access.{}", menu.key());
+        }
+
+        let en_keys: Vec<String> = en.keys().cloned().collect();
+        for lang in Language::ALL {
+            let code = lang.code();
+            let map = read_access(code);
+            let keys: Vec<String> = map.keys().cloned().collect();
+            assert_eq!(keys, en_keys, "{code}: access.* key set differs from en");
+            let is_latin = LATIN_CODES.contains(&code);
+            let mut paren_count = 0usize;
+            for (k, v) in &map {
+                let target_id = &k["access.".len()..];
+                let ch = if target_id.starts_with("menu.") {
+                    parse_bar_letter(v).unwrap_or_else(|| panic!("{code}: invalid bar letter {k}={v:?}"))
+                } else {
+                    let mut it = v.chars();
+                    match (it.next(), it.next()) {
+                        (Some(c), None) if c.is_ascii_alphanumeric() => c.to_ascii_lowercase(),
+                        _ => panic!("{code}: invalid access letter {k}={v:?}"),
+                    }
+                };
+                if is_latin {
+                    let label = i18n::lookup_in(lang, target_id).unwrap_or_else(|| panic!("{code}: target label {target_id} missing"));
+                    if !label.chars().any(|c| c.is_ascii_alphanumeric() && c.to_ascii_lowercase() == ch) {
+                        paren_count += 1;
+                    }
+                }
+            }
+            assert_eq!(paren_count, 0, "{code}: Latin-script language has {paren_count} access.* entries not in translated label");
+        }
+    }
 }

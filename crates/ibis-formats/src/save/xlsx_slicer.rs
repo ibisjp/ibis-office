@@ -76,11 +76,15 @@ pub(super) fn write_slicer_selection(package: &mut Package, workbook_part: &str,
 }
 
 /// A moved or resized slicer: its anchor in the sheet's drawing set anew.
-pub(super) fn write_slicer_frames(package: &mut Package, sheet_part: &str, sheet: &ibis_doc_model::Sheet, old: &[ibis_doc_model::Shape], new: &[ibis_doc_model::Shape]) -> Result<(), Error> {
+pub(super) fn write_slicer_frames(package: &mut Package, sheet_part: &str, sheet: &ibis_doc_model::Sheet, old_slide: &ibis_doc_model::Slide, new_slide: &ibis_doc_model::Slide, old: &[ibis_doc_model::Shape], new: &[ibis_doc_model::Shape]) -> Result<(), Error> {
     let moved: Vec<(&str, ibis_doc_model::EmuRect)> = new
         .iter()
         .filter_map(|n| match &n.kind {
-            ShapeKind::Slicer(s) => old.iter().find(|o| o.id == n.id).filter(|o| o.frame != n.frame).map(|o| {
+            ShapeKind::Slicer(s) => old.iter().find(|o| o.id == n.id).filter(|o| {
+                let oa = old_slide.shape_anchors.get(&n.id);
+                let na = new_slide.shape_anchors.get(&n.id);
+                oa != na || (oa.is_none() && o.frame != n.frame)
+            }).map(|o| {
                 let name = match &o.kind {
                     ShapeKind::Slicer(os) => os.name.as_str(),
                     _ => s.name.as_str(),
@@ -687,11 +691,15 @@ fn timeline_date(serial: i64) -> String {
 }
 
 /// Update the drawing anchor when a timeline shape is moved or resized.
-pub(super) fn write_timeline_frames(package: &mut Package, sheet_part: &str, sheet: &ibis_doc_model::Sheet, old: &[ibis_doc_model::Shape], new: &[ibis_doc_model::Shape]) -> Result<(), Error> {
+pub(super) fn write_timeline_frames(package: &mut Package, sheet_part: &str, sheet: &ibis_doc_model::Sheet, old_slide: &ibis_doc_model::Slide, new_slide: &ibis_doc_model::Slide, old: &[ibis_doc_model::Shape], new: &[ibis_doc_model::Shape]) -> Result<(), Error> {
     let moved: Vec<(&str, ibis_doc_model::EmuRect)> = new
         .iter()
         .filter_map(|n| match &n.kind {
-            ShapeKind::Timeline(t) => old.iter().find(|o| o.id == n.id).filter(|o| o.frame != n.frame).map(|o| {
+            ShapeKind::Timeline(t) => old.iter().find(|o| o.id == n.id).filter(|o| {
+                let oa = old_slide.shape_anchors.get(&n.id);
+                let na = new_slide.shape_anchors.get(&n.id);
+                oa != na || (oa.is_none() && o.frame != n.frame)
+            }).map(|o| {
                 let name = match &o.kind {
                     ShapeKind::Timeline(ot) => ot.name.as_str(),
                     _ => t.name.as_str(),

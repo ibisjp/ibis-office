@@ -128,12 +128,72 @@ pub fn bar_specs(kind: Kind, bar: Option<&'static [BarSlot]>) -> Vec<(&'static M
     }
 }
 
-/// The menus of the document screen, the spreadsheet screen and the presentation screen.
+/// The menus of the document screen, the spreadsheet screen, the presentation screen, and the PDF screen.
 pub const DOCUMENT_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::DOC, contexts: super::menu_layout_data::DOC_CONTEXT, bar: None };
 pub const SHEET_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::SHEET, contexts: super::menu_layout_data::SHEET_CONTEXT, bar: None };
-/// The drawing screen (.vsdx): the document's File, Edit, Window and Help (the same lines), and no other menu in the bar (K0202).
-pub const DRAWING_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::DOC, contexts: super::menu_layout_data::DOC_CONTEXT, bar: Some(DRAWING_BAR) };
-/// The four menus of a drawing's bar (also the bar of a Visio drawing opened from its file, in the PDF screen: K0202 V9).
+
+/// The PDF screen's Tools menu (#405 D1 Option B): `ツール > 墨塗り…` ONLY (never in File, never in DOCX/XLSX/PPTX/VSDX).
+const PDF_TOOLS_ITEMS: &[LayoutItem] = &[
+    LayoutItem::Cmd("tools.redact-pdf"),
+];
+
+const PDF_SPEC: &[MenuSpec] = &[
+    MenuSpec { id: MenuId::File, items: menu_items_of(super::menu_layout_data::DOC, MenuId::File) },
+    MenuSpec { id: MenuId::Edit, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Edit) },
+    MenuSpec { id: MenuId::Insert, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Insert) },
+    MenuSpec { id: MenuId::Design, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Design) },
+    MenuSpec { id: MenuId::Layout, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Layout) },
+    MenuSpec { id: MenuId::References, items: menu_items_of(super::menu_layout_data::DOC, MenuId::References) },
+    MenuSpec { id: MenuId::Mailings, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Mailings) },
+    MenuSpec { id: MenuId::Review, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Review) },
+    MenuSpec { id: MenuId::View, items: menu_items_of(super::menu_layout_data::DOC, MenuId::View) },
+    MenuSpec { id: MenuId::Tools, items: PDF_TOOLS_ITEMS },
+    MenuSpec { id: MenuId::Window, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Window) },
+    MenuSpec { id: MenuId::Help, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Help) },
+];
+
+/// The PDF screen's menus (#405 D1 Option B): the document screen's menus plus `ツール > 墨塗り…`.
+pub const PDF_MENUS: ScreenMenus = ScreenMenus { menus: PDF_SPEC, contexts: super::menu_layout_data::DOC_CONTEXT, bar: None };
+
+const fn menu_items_of(specs: &'static [MenuSpec], id: MenuId) -> &'static [LayoutItem] {
+    let mut i = 0;
+    while i < specs.len() {
+        if specs[i].id as usize == id as usize {
+            return specs[i].items;
+        }
+        i += 1;
+    }
+    &[]
+}
+
+/// The drawing screen's Insert menu (K0230 RV2): same `insert.image` submenu and label as DOCX/XLSX/PPTX.
+const DRAWING_INSERT_ITEMS: &[LayoutItem] = &[
+    LayoutItem::Sub { id: Some("insert.image"), label_key: "insert.image", items: &[
+        LayoutItem::Cmd("vsdx.picture.file"),
+    ] },
+];
+
+const DRAWING_EDIT_SPEC: &[MenuSpec] = &[
+    MenuSpec { id: MenuId::File, items: menu_items_of(super::menu_layout_data::DOC, MenuId::File) },
+    MenuSpec { id: MenuId::Edit, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Edit) },
+    MenuSpec { id: MenuId::Insert, items: DRAWING_INSERT_ITEMS },
+    MenuSpec { id: MenuId::Window, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Window) },
+    MenuSpec { id: MenuId::Help, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Help) },
+];
+
+/// The five menus of an editable drawing's bar (K0202 + K0230 RV2: File, Edit, Insert, Window, Help).
+pub const DRAWING_EDIT_BAR: &[BarSlot] = &[
+    // The page setup is the document's in レイアウト, which the drawing does not show: here it is in ファイル, before 印刷.
+    BarSlot { id: MenuId::File, extra: &[LayoutItem::Cmd("file.page-setup")], before: "file.print" },
+    BarSlot { id: MenuId::Edit, extra: &[], before: "" },
+    BarSlot { id: MenuId::Insert, extra: &[], before: "" },
+    BarSlot { id: MenuId::Window, extra: &[], before: "" },
+    BarSlot { id: MenuId::Help, extra: &[], before: "" },
+];
+
+/// The editable drawing screen (.vsdx): File, Edit, Insert (画像 > ファイルから…), Window and Help (K0202, K0230 RV2).
+pub const DRAWING_MENUS: ScreenMenus = ScreenMenus { menus: DRAWING_EDIT_SPEC, contexts: &[], bar: Some(DRAWING_EDIT_BAR) };
+/// The four menus of a read-only Visio drawing's bar (opened in the PDF preview screen: K0202 V9).
 pub const DRAWING_BAR: &[BarSlot] = &[
     // The page setup is the document's in レイアウト, which the drawing does not show: here it is in ファイル, before 印刷.
     BarSlot { id: MenuId::File, extra: &[LayoutItem::Cmd("file.page-setup")], before: "file.print" },
@@ -494,10 +554,8 @@ impl Resolver<'_> {
 }
 
 impl MenuId {
-    /// The access letter of a menu (Alt+letter on Windows and Linux; implementation-spec.md section 5). Not drawn or
-    /// bound yet (the access keys are a later stage); the table is here so that the letters of a screen's bar are
-    /// checked not to collide.
-    pub fn access_letter(self) -> Option<char> {
+    /// Fallback access letter for a static menu bar tab when the active language table has no valid `access.menu.<name>` entry.
+    pub fn default_access_letter(self) -> Option<char> {
         Some(match self {
             MenuId::File => 'f',
             MenuId::Edit => 'e',
@@ -512,8 +570,17 @@ impl MenuId {
             MenuId::Help => 'h',
             MenuId::Data | MenuId::Animations => 'a',
             MenuId::Transitions => 'k',
-            MenuId::Format | MenuId::Slide | MenuId::Arrange | MenuId::Tools => return None,
+            MenuId::Tools => 't',
+            MenuId::Format | MenuId::Slide | MenuId::Arrange => return None,
         })
+    }
+
+    /// The access letter of a menu bar tab (Alt+letter on Windows and Linux; drawn by `menu_bar.rs` and bound by `bar_keys.rs`).
+    /// Reads `access.menu.<name>` from the active UI language table (#447) and falls back to [`Self::default_access_letter`]
+    /// if missing or invalid (non-ASCII, multi-character, or reserved `'d'`/`'j'`).
+    pub fn access_letter(self) -> Option<char> {
+        let fallback = self.default_access_letter()?;
+        Some(crate::access_key::bar_letter_for(self.key(), fallback))
     }
 }
 

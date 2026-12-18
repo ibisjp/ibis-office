@@ -115,3 +115,29 @@ fn push_version_resource(res: &mut Vec<u8>, version: &str, description: &str, fi
     );
     push_resource(res, RT_VERSION, 1, &info);
 }
+
+/// Append an application manifest resource (`RT_MANIFEST` = 24, ID = 1) declaring
+/// `requestedExecutionLevel level="asInvoker" uiAccess="false"`. Without an embedded
+/// manifest, Windows' UAC Installer Detection heuristic treats executables whose name
+/// contains "Updater" as legacy installers and fails standard-user `CreateProcessW`
+/// with `ERROR_ELEVATION_REQUIRED` (`os error 740`, GitHub issue #433).
+#[allow(dead_code)]
+fn push_as_invoker_manifest_resource(res: &mut Vec<u8>, name: &str, description: &str) {
+    const RT_MANIFEST: u16 = 24;
+    const CREATEPROCESS_MANIFEST_RESOURCE_ID: u16 = 1;
+    let xml = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n\
+<assembly xmlns=\"urn:schemas-microsoft-com:asm.v1\" manifestVersion=\"1.0\">\r\n\
+  <assemblyIdentity version=\"1.0.0.0\" processorArchitecture=\"*\" name=\"{name}\" type=\"win32\"/>\r\n\
+  <description>{description}</description>\r\n\
+  <trustInfo xmlns=\"urn:schemas-microsoft-com:asm.v3\">\r\n\
+    <security>\r\n\
+      <requestedPrivileges>\r\n\
+        <requestedExecutionLevel level=\"asInvoker\" uiAccess=\"false\"/>\r\n\
+      </requestedPrivileges>\r\n\
+    </security>\r\n\
+  </trustInfo>\r\n\
+</assembly>\r\n"
+    );
+    push_resource(res, RT_MANIFEST, CREATEPROCESS_MANIFEST_RESOURCE_ID, xml.as_bytes());
+}

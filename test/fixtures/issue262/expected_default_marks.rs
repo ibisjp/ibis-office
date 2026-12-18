@@ -7,9 +7,21 @@
 pub(crate) const EXPECTED_DEFAULT: [(&str, bool); 7] = [
     ("docx.marks.tabs", false),
     ("docx.marks.spaces", false),
-    ("docx.marks.paragraph", true),    // P: on in Word (same check)
+    ("docx.marks.paragraph", true),    // P: on in Word (same check, Japanese UI)
     ("docx.marks.line-breaks", false), // L: off in Word (Japanese 16.0.20625, オプション > 表示, 2026-12-02)
     ("docx.marks.hidden-text", false),
     ("docx.marks.optional-hyphens", false),
-    ("docx.marks.anchors", true),      // A: on in Word (same check)
+    ("docx.marks.anchors", true),      // A: on in Word (same check, Japanese UI)
+];
+
+// Non-Japanese Word editions (#438): all always-shown formatting marks default to off so Show/Hide ¶ toggles cleanly.
+#[allow(dead_code)]
+pub(crate) const EXPECTED_DEFAULT_NON_JAPANESE: [(&str, bool); 7] = [
+    ("docx.marks.tabs", false),
+    ("docx.marks.spaces", false),
+    ("docx.marks.paragraph", false),
+    ("docx.marks.line-breaks", false),
+    ("docx.marks.hidden-text", false),
+    ("docx.marks.optional-hyphens", false),
+    ("docx.marks.anchors", false),
 ];

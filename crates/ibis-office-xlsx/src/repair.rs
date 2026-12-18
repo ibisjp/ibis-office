@@ -27,7 +27,7 @@ use crate::ext::*;
 static DAMAGED_WORKBOOK: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
 
 fn is_workbook_path(path: &std::path::Path) -> bool {
-    path.extension().and_then(|e| e.to_str()).is_some_and(|e| ["xlsx", "xlsm", "xltx", "xltm"].iter().any(|x| e.eq_ignore_ascii_case(x)))
+    path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::document_types::is_staged_workbook)
 }
 
 /// `path` could not be parsed.
@@ -337,7 +337,7 @@ impl BaseEditor {
                     .child(text("xlsx.repair.desc")),
             )
             .child(
-                crate::shell::chrome::text_field_row(text("xlsx.repair.file-label"), crate::shell::chrome::text_field(&file_input).full_width().path_picker("repair-browse-btn", crate::shell::chrome::PathMode::File, &[], cx, |this, path, window, cx| {
+                crate::shell::chrome::text_field_row(text("xlsx.repair.file-label"), crate::shell::chrome::text_field(&file_input).full_width().path_picker("repair-browse-btn", crate::shell::chrome::PathMode::File, crate::shell::open_filters::subset_filters("file.open-filter.subset.ooxml-workbooks", ibis_formats::document_types::PickerSubset::OoxmlWorkbooks), cx, |this, path, window, cx| {
                     if let Some(panel) = this.wb_mut().panels.repair.as_mut() {
                         let s = path.to_string_lossy().to_string();
                         panel.file_path_input.update(cx, |input, cx| input.set_value(s, window, cx));

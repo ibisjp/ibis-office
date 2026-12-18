@@ -1,30 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! The arguments of the server (design 4.2): `[--allow-dir <folder>]… [--read-only] [--max-documents N] [--max-file-size MB] [--running-app] [--http <port> [--allow-origin <origin>]…]`.
+//! The arguments of the server (design 4.2): `[--allow-dir <folder>]… [--read-only] [--running-app] [--tool-categories] [--max-documents N] [--max-file-size MB] [--http <port> [--allow-origin <origin>]…]`.
 
 use std::path::PathBuf;
 
 use ibis_doc_service::{Limits, Service};
 use serde_json::{Value, json};
 
-const HELP: &str = "ibisOffice --mcp [--allow-dir <folder>]... [--read-only] [--max-documents N] [--max-file-size MB] [--http <port> [--allow-origin <origin>]...]\n\
-ibisOffice --mcp [--allow-dir <folder>]... [--read-only] [--running-app] --call <tool> [--args <JSON>] [--folder <folder>] [--revision working-tree|git|open-document] [--commit <sha>] [--expected-revision <value>]\n\n\
-Runs a Model Context Protocol server on standard input and output (or, with --http, on 127.0.0.1): docx, xlsx and pptx files under the allowed folders can be read, edited and saved by an AI.\n\
-  --allow-dir <folder>   a folder whose files may be opened and saved (repeatable; with none, no file is reachable)\n\
-  --read-only            offer only the tools that read\n\
-  --max-documents N      documents open at once (default 8)\n\
-  --max-file-size MB     the largest file that is opened (default 200)\n\
-  --running-app         also use the documents open in the windows of the running ibisOffice of this user (unsaved changes and all): app_list_window_documents lists them, and the docx_*, xlsx_* and pptx_* tools take their document_id (w and a number). The folders and limits above are kept to for them too. Not with --http
-\n  --http <port>          listen on http://127.0.0.1:<port>/mcp (Streamable HTTP, no TLS and no sign-in: for OpenAI's Secure MCP Tunnel, whose tunnel-client calls it from this computer) instead of standard input and output; there is no default port\n\
-  --allow-origin <origin>  with --http: a web page of this origin may call (repeatable; pages of 127.0.0.1 and localhost always may, calls with no Origin always may)\n\
-  --call <tool>          call one tool once and print its result as JSON on standard output (an error: a non-zero exit code and `code: message` on standard error); nothing stays open after it, so a document_id does not reach a next run\n\
-  --args <JSON>          with --call: the tool's arguments, a JSON object (default {})\n\
-  --folder <folder>      with --call: the argument `folder`, the allowed folder a relative path is from\n\
-  --revision <kind>      with --call: the argument `revision.kind` (working-tree, git or open-document: the MCP values with - for _)\n\
-  --tool-categories      list only the two tools that find tools (app_list_tool_categories, app_list_category_tools); every tool is still called by its name\n\
-  --commit <sha>         with --call: the argument `revision.commit`, the SHA of a Git commit (hexadecimal; not a branch or tag name)\n\
-  --expected-revision <value>  with --call: the argument `expected_revision`, the state (or, for a save, the file_sha256) the change is made on; it is refused when the document is not at it\n";
+const HELP: &str = concat!(
+    "ibisOffice --mcp [--allow-dir <folder>]... [--read-only] [--running-app] [--tool-categories] [--max-documents N] [--max-file-size MB] [--http <port> [--allow-origin <origin>]...]\n",
+    "ibisOffice --mcp [--allow-dir <folder>]... [--read-only] [--running-app] --call <tool> [--args <JSON>] [--folder <folder>] [--revision working-tree|git|open-document] [--commit <sha>] [--expected-revision <value>]\n\n",
+    "Runs a Model Context Protocol server on standard input and output (or, with --http, on 127.0.0.1): docx, xlsx and pptx files under the allowed folders can be read, edited and saved by an AI.\n",
+    "  --allow-dir <folder>   a folder whose files may be opened and saved (repeatable; with none, no file is reachable)\n",
+    "  --read-only            offer only the tools that read\n",
+    "  --max-documents N      documents open at once (default 8)\n",
+    "  --max-file-size MB     the largest file that is opened (default 200)\n",
+    "  --running-app          also use the documents open in the windows of the running ibisOffice of this user (unsaved changes and all): app_list_window_documents lists them, and the docx_*, xlsx_* and pptx_* tools take their document_id (w and a number). The folders and limits above are kept to for them too. Not with --http\n",
+    "  --http <port>          listen on http://127.0.0.1:<port>/mcp (Streamable HTTP, no TLS and no sign-in: for OpenAI's Secure MCP Tunnel, whose tunnel-client calls it from this computer) instead of standard input and output; there is no default port\n",
+    "  --allow-origin <origin>  with --http: a web page of this origin may call (repeatable; pages of 127.0.0.1 and localhost always may, calls with no Origin always may)\n",
+    "  --call <tool>          call one tool once and print its result as JSON on standard output (an error: a non-zero exit code and `code: message` on standard error); nothing stays open after it, so a document_id does not reach a next run\n",
+    "  --args <JSON>          with --call: the tool's arguments, a JSON object (default {})\n",
+    "  --folder <folder>      with --call: the argument `folder`, the allowed folder a relative path is from\n",
+    "  --revision <kind>      with --call: the argument `revision.kind` (working-tree, git or open-document: the MCP values with - for _)\n",
+    "  --tool-categories      list only the two tools that find tools (app_list_tool_categories, app_list_category_tools); every tool is still called by its name\n",
+    "  --commit <sha>         with --call: the argument `revision.commit`, the SHA of a Git commit (hexadecimal; not a branch or tag name)\n",
+    "  --expected-revision <value>  with --call: the argument `expected_revision`, the state (or, for a save, the file_sha256) the change is made on; it is refused when the document is not at it\n",
+);
 
 /// What the arguments say, or why they are wrong.
 pub(crate) struct Options {
@@ -119,19 +121,15 @@ pub(crate) fn parse(args: impl IntoIterator<Item = String>) -> Result<Option<Opt
     Ok(Some(Options { dirs, read_only, limits, http, allowed_origins, running_app, tool_categories, call }))
 }
 
-/// The `ibisOffice` program that draws the exports: this program itself when it is `ibisOffice --mcp`, the `ibisOffice` next to it when it is `ibisOffice-mcp`.
-fn exporter() -> Option<PathBuf> {
-    let me = std::env::current_exe().ok()?;
-    let stem = me.file_stem()?.to_string_lossy().to_ascii_lowercase();
-    if stem == "ibisoffice" {
-        return Some(me);
-    }
-    let sibling = me.with_file_name(format!("ibisOffice{}", std::env::consts::EXE_SUFFIX));
+/// The `ibisOffice` next to this program, which draws the exports of `ibisOffice-mcp`.
+pub fn exporter_beside() -> Option<PathBuf> {
+    let sibling = std::env::current_exe().ok()?.with_file_name(format!("ibisOffice{}", std::env::consts::EXE_SUFFIX));
     sibling.is_file().then_some(sibling)
 }
 
 /// Run the server on the standard input and output; the exit code.
-pub fn run_from_args(args: impl IntoIterator<Item = String>) -> i32 {
+/// `exporter`: the `ibisOffice` program that draws the exports: the app itself for `ibisOffice --mcp` (whatever the user named it), `exporter_beside` for `ibisOffice-mcp`.
+pub fn run_from_args(args: impl IntoIterator<Item = String>, exporter: Option<PathBuf>) -> i32 {
     match parse(args) {
         Err(message) => {
             eprintln!("ibisOffice --mcp: {message}");
@@ -149,7 +147,7 @@ pub fn run_from_args(args: impl IntoIterator<Item = String>) -> i32 {
                 }
             }
             let mut service = Service::new(&dirs, read_only, limits);
-            service.set_exporter(exporter());
+            service.set_exporter(exporter);
             service.set_version(crate::VERSION);
             service.set_by_categories(tool_categories);
             if running_app {
@@ -223,5 +221,74 @@ mod tests {
         for bad in [&["--nope"][..], &["--http"], &["--http", "0"], &["--http", "x"], &["--http", "70000"], &["--allow-origin", "https://a.example"], &["--allow-dir"], &["--max-documents", "0"], &["--max-file-size", "x"]] {
             assert!(parse(args(bad)).is_err(), "{bad:?}");
         }
+    }
+
+    /// K0175 T04/T05: HELP first line includes `[--running-app]` and `[--tool-categories]`, and every flag accepted by `parse()` is documented in HELP.
+    #[test]
+    fn k0175_help_matches_all_parsed_flags() {
+        let first_line = HELP.lines().next().expect("HELP has a first line");
+        assert!(first_line.contains("[--running-app]"), "HELP first line lacks [--running-app]: {first_line}");
+        assert!(first_line.contains("[--tool-categories]"), "HELP first line lacks [--tool-categories]: {first_line}");
+        let flags = [
+            "--allow-dir",
+            "--read-only",
+            "--running-app",
+            "--tool-categories",
+            "--max-documents",
+            "--max-file-size",
+            "--http",
+            "--allow-origin",
+            "--call",
+            "--args",
+            "--folder",
+            "--revision",
+            "--commit",
+            "--expected-revision",
+        ];
+        for flag in flags {
+            assert!(
+                HELP.lines().any(|line| line.starts_with(&format!("  {flag}"))),
+                "HELP lacks description line for {flag}"
+            );
+        }
+        // Also ensure no newly added `--flag` in `parse()` is missing from `HELP`.
+        let src = include_str!("cli.rs");
+        let parse_body = src.split("match arg.as_str() {").nth(1).and_then(|s| s.split("other =>").next()).expect("match arg.as_str()");
+        for line in parse_body.lines() {
+            let trimmed = line.trim();
+            if let Some(rest) = trimmed.strip_prefix("\"--")
+                && let Some(name) = rest.split('"').next()
+            {
+                let flag = format!("--{name}");
+                if flag != "--help" {
+                    assert!(
+                        HELP.lines().any(|l| l.starts_with(&format!("  {flag}"))),
+                        "flag {flag} in parse() is not documented in HELP"
+                    );
+                }
+            }
+        }
+    }
+
+    /// K0175 T09: `--running-app` and `--tool-categories` combinations and exclusions.
+    #[test]
+    fn k0175_running_app_and_tool_categories_boundaries() {
+        let o = parse(args(&["--running-app"])).unwrap().unwrap();
+        assert!(o.running_app);
+        assert!(!o.tool_categories);
+        assert!(o.http.is_none());
+
+        let o = parse(args(&["--running-app", "--call", "app_get_version"])).unwrap().unwrap();
+        assert!(o.running_app);
+        assert_eq!(o.call.as_ref().map(|(t, _)| t.as_str()), Some("app_get_version"));
+
+        let o = parse(args(&["--tool-categories"])).unwrap().unwrap();
+        assert!(o.tool_categories);
+
+        let err = parse(args(&["--running-app", "--http", "8080"])).err().expect("running-app + http must fail");
+        assert!(err.contains("--running-app") && err.contains("--http"), "unexpected error: {err}");
+
+        assert!(parse(args(&["--running-app", "--help"])).unwrap().is_none());
+        assert!(parse(args(&["--tool-categories", "-h"])).unwrap().is_none());
     }
 }

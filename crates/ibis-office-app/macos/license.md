@@ -14,11 +14,12 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | 画面切り替えの音 18 種（Kenney・OpenGameArt の作者の音と ibis inc. の音） | プレゼンテーションの画面切り替えの音（実行ファイルに埋め込み） | CC0-1.0（ibis inc. 自作の 5 種は本体と同じ） |
 | Hancom の HWP 5.0・HWPX 公開仕様 | HWP・HWPX の取り込み（仕様書を参考にした実装。部品は含まない） | Hancom の公開文書の利用条件（表示：본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.） |
 | GJS 異体字クラスタ 基本版（dict20261129d） | 氏名の名寄せで確認が必要な異体字の候補（`IBIS.FIELDMATCH`。実行ファイルに埋め込み） | Unicode-3.0 AND BSD-3-Clause AND Apache-2.0 AND MIT AND CC0-1.0 |
+| Natural Earth v5.1.1（Admin 0 世界・Admin 1 日本 47 都道府県） | 地図グラフ（`chartEx` `regionMap`）の地域境界データ（実行ファイルに埋め込み） | Public Domain |
 | Compact ICC Profiles の sRGB-v4.icc（krilla に同梱） | PDF/A の書き出しの出力の意図（OutputIntent）の色のプロファイル（krilla が実行ファイルに埋め込む） | CC0-1.0 |
 | Lucide | アイコン（実行ファイルに埋め込み） | ISC |
 | Material Symbols（Google） | タイトル行・メニュー・ツールバー・サイドバーのアイコン（実行ファイルに埋め込み） | Apache-2.0 |
 
-## Rust の部品（688 件）
+## Rust の部品（691 件）
 
 | 名前 | 版 | ライセンス | 入手先 |
 |---|---|---|---|
@@ -105,6 +106,7 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | cbc | 0.1.2 | MIT OR Apache-2.0 | https://github.com/RustCrypto/block-modes |
 | cfb | 0.10.0 | MIT | https://github.com/mdsteele/rust-cfb |
 | cfb | 0.14.0 | MIT | https://github.com/mdsteele/rust-cfb |
+| cfb | 0.15.0 | MIT | https://github.com/mdsteele/rust-cfb |
 | cfg-if | 1.0.5 | MIT OR Apache-2.0 | https://github.com/rust-lang/cfg-if |
 | cfg_block | 0.1.1 | （license-file：LICENSE） | https://github.com/pluots/cfg_block |
 | cgl | 0.3.2 | MIT / Apache-2.0 | https://github.com/servo/cgl-rs |
@@ -277,7 +279,6 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | hayro-font | 0.6.0 | Apache-2.0 OR MIT | https://github.com/LaurenzV/hayro |
 | hayro-interpret | 0.10.0 | Apache-2.0 OR MIT | https://github.com/LaurenzV/hayro |
 | hayro-jbig2 | 0.5.0 | Apache-2.0 OR MIT | https://github.com/LaurenzV/hayro |
-| hayro-jpeg2000 | 0.3.5 | Apache-2.0 OR MIT | https://github.com/LaurenzV/hayro |
 | hayro-jpeg2000 | 0.6.0 | Apache-2.0 OR MIT | https://github.com/LaurenzV/hayro |
 | hayro-postscript | 0.2.0 | Apache-2.0 OR MIT | https://github.com/LaurenzV/hayro |
 | hayro-syntax | 0.10.0 | Apache-2.0 OR MIT | https://github.com/LaurenzV/hayro |
@@ -401,6 +402,9 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide |
 | miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide |
 | moxcms | 0.8.1 | BSD-3-Clause OR Apache-2.0 | https://github.com/awxkee/moxcms.git |
+| mt-core | 1.4.0 | MIT OR Apache-2.0 | https://github.com/ouyangjiahong26/mathtype-rs |
+| mt-mtef | 1.4.0 | MIT OR Apache-2.0 | https://github.com/ouyangjiahong26/mathtype-rs |
+| mt-omml | 1.4.0 | MIT OR Apache-2.0 | https://github.com/ouyangjiahong26/mathtype-rs |
 | multiversion | 0.9.0 | MIT OR Apache-2.0 | https://github.com/calebzulawski/multiversion |
 | multiversion-macros | 0.9.0 | MIT OR Apache-2.0 | https://github.com/calebzulawski/multiversion |
 | multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT | https://github.com/hsivonen/multiversion_no_op |
@@ -1188,6 +1192,33 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
 
+### Natural Earth v5.1.1
+
+地図グラフの境界データ（世界 242 国・地域および日本 47 都道府県）は、Natural Earth v5.1.1（https://www.naturalearthdata.com/、Public Domain）から GADM 由来列を除外し、ポリゴン座標と標準識別子・名称のみを簡略化・圧縮して同梱しています（`crates/ibis-doc-model/data/geo/`）。
+
+```text
+Natural Earth Public Domain Terms of Use
+
+Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+
+All versions of Natural Earth raster + vector map data found on this website are in
+the public domain. You may use the maps in any manner, including modifying the
+content and design, electronic dissemination, and offset printing. The primary
+authors, Tom Patterson and Nathaniel Vaughn Kelso, and all other contributors
+renounce all financial claim to the maps and invites you to use them for personal,
+educational, and commercial purposes.
+
+No permission is needed to use Natural Earth. Crediting the authors is unnecessary.
+
+Source: https://www.naturalearthdata.com/about/terms-of-use/
+
+Note on Admin 1 attributes:
+Per the Natural Earth Terms of Use, any GADM-derived reference attribute column
+(such as `gadm_level`) in the Admin 1 States & Provinces shapefile has been
+explicitly excluded when generating `world-and-japan.geo.zst`. Only polygon
+geometry and standard geographic identifiers/names are included.
+```
+
 ### Compact ICC Profiles（sRGB-v4.icc）
 
 PDF/A の出力の意図の sRGB のプロファイルは、krilla 0.8.2 が同梱する https://github.com/saucecontrol/Compact-ICC-Profiles の sRGB-v4.icc を改変せずに使っています。CC0 1.0 Universal（著作権を放棄したもの）。
@@ -1323,6 +1354,7 @@ Copyright Google LLC. Apache License 2.0（本文は下の「ライセンス本�
 - **cbc 0.1.2**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2018-2022 RustCrypto Developers / Copyright (c) 2018 Artyom Pavlov
 - **cfb 0.10.0**：Copyright (c) 2017 Matthew D. Steele
 - **cfb 0.14.0**：Copyright (c) 2017 Matthew D. Steele
+- **cfb 0.15.0**：Copyright (c) 2017 Matthew D. Steele
 - **cfg-if 1.0.5**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2014 Alex Crichton
 - **cfg_block 0.1.1**：Copyright 2022 Trevor Gross
 - **cgl 0.3.2**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2012-2013 Mozilla Foundation
@@ -1477,7 +1509,6 @@ Copyright Google LLC. Apache License 2.0（本文は下の「ライセンス本�
 - **hayro-font 0.6.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) The Hayro Authors
 - **hayro-interpret 0.10.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) The Hayro Authors
 - **hayro-jbig2 0.5.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) The Hayro Authors
-- **hayro-jpeg2000 0.3.5**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) The Hayro Authors
 - **hayro-jpeg2000 0.6.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) The Hayro Authors
 - **hayro-postscript 0.2.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) The Hayro Authors
 - **hayro-syntax 0.10.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) The Hayro Authors

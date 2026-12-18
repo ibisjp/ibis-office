@@ -31,6 +31,9 @@ ibisOffice [OPTIONS] [FILE]
 # Headless export (render and save files without opening a window)
 ibisOffice --export <format> [EXPORT_OPTIONS] <FILE>
 
+# Headless inspection (no window; exit code 0 when all checks pass, 1 when checks fail, 2 on bad input)
+ibisOffice --check pdf-ua [--out-file <report.json>] <FILE>
+
 # Headless UI snapshot (capture editor UI states to PNG)
 ibisOffice --export ui [--out-dir <dir>] [--steps <steps>] [<FILE>]
 
@@ -52,7 +55,7 @@ ibisOffice -- -report.docx
 
 An argument that begins with `-` and is not an option is an error (exit code 2), not a file name.
 
-`ibisOffice --mcp` starts the MCP server that lets an AI agent read and edit documents (`--tool-categories` exposes only the two category-finder tools in `tools/list` for clients that cannot load all 203 tools at once); `ibisOffice --mcp --help` lists all MCP options. See [MCP Server](mcp.md).
+`ibisOffice --mcp` starts the MCP server that lets an AI agent read and edit documents (`--tool-categories` exposes only the two category-finder tools in `tools/list` for clients that cannot load all 222 tools at once); `ibisOffice --mcp --help` lists all MCP options. See [MCP Server](mcp.md).
 
 ### Supported File Formats
 - **Documents**: `.docx`, `.doc`, `.odt`, `.rtf`, `.md` (Markdown), `.epub` (reflowable EPUB 3), `.hwp`, `.hwpx`, `.jtd`, `.oas` / `.oa2` (Fujitsu OASYS, read-only), Law XML / Lawtext
@@ -72,6 +75,8 @@ An argument that begins with `-` and is not an option is an error (exit code 2),
 | `--slide` | `<number>` | Open the presentation directly at the specified slide number (1-based index). |
 | `--read-only` | (none) | Open the file for viewing only: editing is turned off and the side panel stays closed. |
 | `--background` | (none) | Open the windows behind the other apps: ibisOffice does not come to the front and no window takes the keyboard focus. It stays so for the files handed to the running app afterwards, until you bring ibisOffice forward yourself (the Dock's icon, the window list, Cmd+Tab). On a Mac, start it with `open -g` as well (`open -g -n ibisOffice.app --args --background FILE`). Ignored with `--export` and `--mcp`. |
+| `--no-font-prompt` | (none) | Do not open the automatic one-time font setup dialog at startup (also suppressed automatically with `--slide` or `--background`). The dialog remains available manually via **Help → Setup**. |
+| `--check` | `pdf-ua` | Headless PDF/UA (ISO 14289-1) structural & metadata inspection of `<FILE>` without opening a window. Outputs the 8-item JSON report (`/Lang`, `/MarkInfo /Marked`, `/StructTreeRoot`, `/ViewerPreferences /DisplayDocTitle`, `/Outlines`, `/Info /Title`, XMP `pdfuaid:part`, XMP `dc:title`) to stdout (or `--out-file`) and exits with `0` if all 8 pass, `1` if any item is missing, or `2` if the PDF is empty, corrupted, or password-encrypted. |
 
 **Example:**
 ```bash
@@ -90,14 +95,20 @@ Runs completely in the background without opening any GUI window. Documents are 
 
 | Option | Argument | Description |
 |---|---|---|
-| `--export` | `<format>` | Export format (required).<br>• `pdf`: High-quality vector PDF with embedded fonts and graphics.<br>• `pdfa-2b`: The vector PDF as PDF/A-2b (ISO 19005-2, for long-term archiving): every font embedded, an sRGB output intent, the document's properties (title, author, dates) in its XMP. A document that cannot meet the conditions (a font that does not allow embedding, a character no font has) is not written: the export fails and says why.<br>• `pdfa-3b`: The same as PDF/A-3b (ISO 19005-3), with the file it was made from embedded as its source (`/AFRelationship /Source`, under its own name).<br>• `png`: Raster image sequence for each page or slide.<br>• `pdf-image`: PDF containing full-page rasterized images.<br>• `html`: The document as one HTML page (charts and SmartArt as pictures) written as `<name>.html` in `--out-dir`; for a spreadsheet, `--range` picks the sheet (its first number).<br>• `md` (or `markdown`): Markdown, written as `<name>.md`. Takes DOCX, XLSX, PPTX, PDF, XPS, OFD, Markdown, Law XML and Lawtext files (see [Export fixed-layout documents to Markdown](#export-fixed-layout-documents-to-markdown)).<br>• `txt` (or `text`): Plain text of a PDF, XPS or OFD document, written as `<name>.txt` (see the same section).<br>• `lawxml`: Law XML, written as `<name>.xml`. Takes the same inputs as `md`.<br>• `lawtext`: Lawtext, written as `<name>.lawtext`. Takes the same inputs as `md`.<br>• `sbom-review`: Markdown or workbook comparing two releases' CycloneDX SBOMs and OSV-Scanner results.<br>• `sbom-table`: A CycloneDX SBOM, CBOM or an OSV-Scanner JSON as a workbook.<br>• `row-heights`: The height of each row of each sheet of a `.xlsx` or `.xls` file, in points, as ibisOffice lays it out when it opens the file (see [Row heights of a workbook](#row-heights-of-a-workbook-row-heights)).<br>• `ui`: Snapshot of the editor UI window. |
+| `--export` | `<format>` | Export format (required).<br>• `pdf`: High-quality vector PDF with embedded fonts and graphics.<br>• `pdf-ua-1`: Tagged accessible PDF/UA-1 (ISO 14289-1) with logical structure tree, document outline, `/Lang`, `/DisplayDocTitle`, figure `/Alt`, table `TH` `/Scope`, and link `/Contents`. Fails without writing a PDF if required document title, language, or alternative text is missing.<br>• `pdfa-2a`: Combined PDF/A-2a (ISO 19005-2 Level A) + PDF/UA-1 tagged archival PDF with embedded fonts, sRGB output intent, XMP, structure tree, and outline.<br>• `pdfa-2b`: The vector PDF as PDF/A-2b (ISO 19005-2, for long-term archiving): every font embedded, an sRGB output intent, the document's properties (title, author, dates) in its XMP. A document that cannot meet the conditions (a font that does not allow embedding, a character no font has) is not written: the export fails and says why.<br>• `pdfa-3b`: The same as PDF/A-3b (ISO 19005-3), with the file it was made from embedded as its source (`/AFRelationship /Source`, under its own name).<br>• `png`: Raster image sequence for each page or slide.<br>• `pdf-image`: PDF containing full-page rasterized images.<br>• `html`: The document as one HTML page (charts and SmartArt as pictures) written as `<name>.html` in `--out-dir`; for a spreadsheet, `--range` picks the sheet (its first number).<br>• `md` (or `markdown`): Markdown, written as `<name>.md`. Takes DOCX, XLSX, PPTX, PDF, XPS, OFD, Markdown, Law XML and Lawtext files (see [Export fixed-layout documents to Markdown](#export-fixed-layout-documents-to-markdown)).<br>• `pptx`: Presentation (`.pptx`, `.odp`, or Marp `.md`) written as `<name>.pptx` in `--out-dir` (or `--out-file`).<br>• `docx`: Handout `.docx` generated from a presentation (Marp `.md` with or without `:::handout` blocks, `.pptx`, `.odp`), or a document (plain `.md`, `.docx`, `.odt`, `.rtf`, `.txt`) saved as `<name>.docx` in `--out-dir` (or `--out-file`). Supports `--range`, `--include-notes`, `--include-thumbnails`, and `--no-slide-summary`.<br>• `txt` (or `text`): Plain text of a PDF, XPS or OFD document, written as `<name>.txt` (see the same section).<br>• `lawxml`: Law XML, written as `<name>.xml`. Takes the same inputs as `md`.<br>• `lawtext`: Lawtext, written as `<name>.lawtext`. Takes the same inputs as `md`.<br>• `sbom-review`: Markdown or workbook comparing two releases' CycloneDX SBOMs and OSV-Scanner results.<br>• `sbom-table`: A CycloneDX SBOM, CBOM or an OSV-Scanner JSON as a workbook.<br>• `tls-cbom`: Normalize an offline TLS scan (`sslyze` JSON, `testssl.sh` JSON, or `sslscan` XML) to CycloneDX 1.6 observed CBOM JSON (or a host-joined summary `.xlsx` with optional `--hosts`).<br>• `cbom-plan`: Generate a YAML-profile-driven (`ibis.cbom.ledger.v1`, `--profile`) PQC migration plan `.xlsx` from a CBOM JSON, with optional `--previous` `bom-ref` carryover.<br>• `cbom-check`: Validate a CBOM JSON against a YAML compliance profile (`ibis.cbom.compliance.v1`, `--profile`), writing an optional `.json` / `.xlsx` report and exiting non-zero on violations.<br>• `row-heights`: The height of each row of each sheet of a `.xlsx` or `.xls` file, in points, as ibisOffice lays it out when it opens the file (see [Row heights of a workbook](#row-heights-of-a-workbook-row-heights)).<br>• `ui`: Snapshot of the editor UI window. |
 | `--out-dir` | `<dir>` | Target output directory (default: current directory `.`). Created automatically if it does not exist. |
-| `--out-file` | `<file>` | The file `sbom-review`, `sbom-table` and `row-heights` write. `sbom-review`: a `.xlsx` name makes a workbook, any other a Markdown report; stdout if omitted. `sbom-table`: required, and must be a `.xlsx` name. `row-heights`: stdout if omitted. `sbom-review` and `sbom-table` never overwrite an existing file. |
+| `--out-file` | `<file>` | The file `pptx`, `docx`, `sbom-review`, `sbom-table` and `row-heights` write. `pptx`: defaults to `<name>.pptx` in `--out-dir`. `docx`: defaults to `<name>.docx` in `--out-dir`. `sbom-review`: a `.xlsx` name makes a workbook, any other a Markdown report; stdout if omitted. `sbom-table`: required, and must be a `.xlsx` name. `row-heights`: stdout if omitted. `sbom-review` and `sbom-table` never overwrite an existing file. |
 | `--old-sbom`, `--new-sbom`, `--old-scan`, `--new-scan` | `<file>` | The four JSON inputs of `--export sbom-review` (see [Compare SBOMs and vulnerability scans](#compare-sboms-and-vulnerability-scans-sbom-review)). |
+| `--profile` | `<file>` | External YAML profile for `--export cbom-plan` (`ibis.cbom.ledger.v1`) or `--export cbom-check` (`ibis.cbom.compliance.v1`). Sample templates live under `publish/docs/templates/cbom/`. |
+| `--hosts` | `<file>` | Optional host attribute CSV (`host,system_name,owner,group`) joined by `--export tls-cbom` when writing a `.xlsx` summary workbook. |
+| `--previous` | `<file>` | Optional previous plan `.xlsx` passed to `--export cbom-plan` to carry over manual columns keyed by `bom-ref`. |
 | `--width` | `<px>` | Width of each picture of `png` and `pdf-image` in pixels. Aspect ratio is preserved. Without it, the width comes from the resolution (`--dpi`). |
 | `--dpi` | `<N>` | Resolution of the pictures of `png` and `pdf-image`, in dots per inch: each picture is the page's size in inches times `N`. Without it, the value in **Settings → Save → Resolution of exported pictures** is used (default: `400`). `--width` takes precedence. A picture of more than 100,000,000 pixels is scaled down, keeping its shape. |
 | `--range` | `<range>` | Slide or page range to export (e.g., `1`, `1,3-5`, `2-`). The old name `--slides` still works but prints a warning. Exports all pages/slides if omitted. |
 | `--include-layout` | (none) | Include layout information when exporting slides. The old name `--layout` still works but prints a warning. |
+| `--include-notes` | (none) | For `--export docx`: include presenter notes (`<!-- ... -->`) in the generated handout (excluded by default). |
+| `--include-thumbnails` | (none) | For `--export docx`: embed rendered slide thumbnail PNGs in the generated handout. |
+| `--no-slide-summary` | (none) | For `--export docx`: omit slide bullet/text/table summaries and output only headings and `:::handout` bodies. |
 
 **Examples:**
 ```bash
@@ -162,6 +173,9 @@ Provides fine-grained output control fully compatible with Microsoft Office prin
 | `--print-backgrounds` | Include background colors and background images in the output (Word: "Print background colors and images"). |
 | `--print-hidden-text` | Include hidden text in the output (Word: "Print hidden text"). |
 | `--no-print-markup` | Exclude revision marks and comments from the output (equivalent to disabling "Print Markup"). |
+| `--markup-mode <all\|simple\|none\|original>` | Markup display mode for DOCX export (default: `all`). `all`: All Markup; `simple`: Simple Markup; `none`: No Markup; `original`: Original. |
+| `--markup-reviewer <name>` | Restrict markup and comments in DOCX export to the named reviewer. May be specified multiple times. |
+| `--markup-no-reviewers` | Show no reviewers' markup or comments in DOCX export (equivalent to unchecking all reviewers). |
 
 **Example:**
 ```bash

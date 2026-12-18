@@ -7,6 +7,7 @@ use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
+pub mod cbom;
 mod crypto;
 mod ledger;
 pub use ledger::{can_refresh, open_action_queue, refresh_xlsx};
@@ -501,6 +502,22 @@ fn workbook<const N: usize>(tables: [Table; N]) -> Result<Vec<u8>, String> {
 }
 
 fn write_workbook(tables: impl IntoIterator<Item = Table>) -> Result<Vec<u8>, String> {
+    let owned: Vec<(String, Vec<String>, Vec<Vec<String>>)> = tables
+        .into_iter()
+        .map(|(name, headers, rows)| {
+            (
+                name.to_string(),
+                headers.iter().map(|h| (*h).to_string()).collect(),
+                rows,
+            )
+        })
+        .collect();
+    write_dynamic_workbook(owned)
+}
+
+pub(crate) fn write_dynamic_workbook(
+    tables: Vec<(String, Vec<String>, Vec<Vec<String>>)>,
+) -> Result<Vec<u8>, String> {
     use ibis_doc_model::sheet_ops::{StructureEdit, apply_structure};
     use ibis_doc_model::{
         AutoFilter, CellRange, CellStyle, CellValue, ShapeKind,
@@ -526,11 +543,13 @@ fn write_workbook(tables: impl IntoIterator<Item = Table>) -> Result<Vec<u8>, St
             bold: true,
             ..sheet.styles.first().cloned().unwrap_or_default()
         });
-        let header = headers.iter().map(|header| (*header).into()).collect();
         let mut widths = vec![12; headers.len()];
         let mut cells = Vec::new();
-        for (row, fields) in std::iter::once(header).chain(rows).enumerate() {
+        for (row, fields) in std::iter::once(headers.clone()).chain(rows).enumerate() {
             for (column, text) in fields.into_iter().enumerate() {
+                if column >= widths.len() {
+                    widths.resize(column + 1, 12);
+                }
                 if text.is_empty() {
                     continue;
                 }
@@ -568,7 +587,7 @@ fn write_workbook(tables: impl IntoIterator<Item = Table>) -> Result<Vec<u8>, St
             .into_iter()
             .map(|width| width as i64 * 76_200)
             .collect();
-        sheet.custom_columns = (0..headers.len() as u32).collect();
+        sheet.custom_columns = (0..sheet.columns.len() as u32).collect();
         sheet.frozen = Some((0, 1));
         if last_row > 0 && headers.len() > 1 {
             sheet.auto_filter = Some(AutoFilter {
@@ -592,12 +611,12 @@ fn write_workbook(tables: impl IntoIterator<Item = Table>) -> Result<Vec<u8>, St
             shape.kind = ShapeKind::Sheet(content);
             StructureEdit::RenameSheet {
                 sheet: 0,
-                name: name.into(),
+                name: name.clone(),
             }
         } else {
             StructureEdit::AddSheet {
                 sheet: index,
-                name: name.into(),
+                name: name.clone(),
                 slide: book.new_slide_id(),
                 shape: book.new_shape_id(),
                 content,

@@ -1,0 +1,169 @@
+# Word 365 (16.0.20625) after Fields.Update: the paragraph of the field, its instruction, its result
+[in C:A2]	REF _RefA2	alpha two
+[in C:A2]	REF _RefA2 \n	Article II
+[in C:A2]	REF _RefA2 \r	Article II
+[in C:A2]	REF _RefA2 \w	Article II
+[in C:A2]	REF _RefA2 \n \t	II
+[in C:A2]	REF _RefA2 \r \t	II
+[in C:A2]	REF _RefA2 \w \t	II
+[in C:A2]	REF _RefA2 \n \p	Article II above
+[in C:A2]	REF _RefA2 \r \p	Article II above
+[in C:A2]	REF _RefA2 \p	above
+[in C:A2]	REF _RefA2 \n \t \h	II
+[in C:A2]	REF _RefA2 \n \* MERGEFORMAT	Article II
+[in C:B2]	REF _RefB2	beta two
+[in C:B2]	REF _RefB2 \n	Section II.2
+[in C:B2]	REF _RefB2 \r	Section II.2
+[in C:B2]	REF _RefB2 \w	Section II.2
+[in C:B2]	REF _RefB2 \n \t	II.2
+[in C:B2]	REF _RefB2 \r \t	II.2
+[in C:B2]	REF _RefB2 \w \t	II.2
+[in C:B2]	REF _RefB2 \n \p	Section II.2 above
+[in C:B2]	REF _RefB2 \r \p	Section II.2 above
+[in C:B2]	REF _RefB2 \p	above
+[in C:B2]	REF _RefB2 \n \t \h	II.2
+[in C:B2]	REF _RefB2 \n \* MERGEFORMAT	Section II.2
+[in C:C2]	REF _RefC2	gamma two
+[in C:C2]	REF _RefC2 \n	(b)
+[in C:C2]	REF _RefC2 \r	(b)
+[in C:C2]	REF _RefC2 \w	Section II.2(b)
+[in C:C2]	REF _RefC2 \n \t	(b)
+[in C:C2]	REF _RefC2 \r \t	(b)
+[in C:C2]	REF _RefC2 \w \t	II.2(b)
+[in C:C2]	REF _RefC2 \n \p	(b) above
+[in C:C2]	REF _RefC2 \r \p	(b) above
+[in C:C2]	REF _RefC2 \p	above
+[in C:C2]	REF _RefC2 \n \t \h	(b)
+[in C:C2]	REF _RefC2 \n \* MERGEFORMAT	(b)
+[in B:A2]	REF _RefA2	alpha two
+[in B:A2]	REF _RefA2 \n	Article II
+[in B:A2]	REF _RefA2 \r	Article II
+[in B:A2]	REF _RefA2 \w	Article II
+[in B:A2]	REF _RefA2 \n \t	II
+[in B:A2]	REF _RefA2 \r \t	II
+[in B:A2]	REF _RefA2 \w \t	II
+[in B:A2]	REF _RefA2 \n \p	Article II above
+[in B:A2]	REF _RefA2 \r \p	Article II above
+[in B:A2]	REF _RefA2 \p	above
+[in B:A2]	REF _RefA2 \n \t \h	II
+[in B:A2]	REF _RefA2 \n \* MERGEFORMAT	Article II
+[in B:B2]	REF _RefB2	beta two
+[in B:B2]	REF _RefB2 \n	Section II.2
+[in B:B2]	REF _RefB2 \r	Section II.2
+[in B:B2]	REF _RefB2 \w	Section II.2
+[in B:B2]	REF _RefB2 \n \t	II.2
+[in B:B2]	REF _RefB2 \r \t	II.2
+[in B:B2]	REF _RefB2 \w \t	II.2
+[in B:B2]	REF _RefB2 \n \p	Section II.2 above
+[in B:B2]	REF _RefB2 \r \p	Section II.2 above
+[in B:B2]	REF _RefB2 \p	above
+[in B:B2]	REF _RefB2 \n \t \h	II.2
+[in B:B2]	REF _RefB2 \n \* MERGEFORMAT	Section II.2
+[in B:C2]	REF _RefC2	gamma two
+[in B:C2]	REF _RefC2 \n	(b)
+[in B:C2]	REF _RefC2 \r	Section II.2(b)
+[in B:C2]	REF _RefC2 \w	Section II.2(b)
+[in B:C2]	REF _RefC2 \n \t	(b)
+[in B:C2]	REF _RefC2 \r \t	II.2(b)
+[in B:C2]	REF _RefC2 \w \t	II.2(b)
+[in B:C2]	REF _RefC2 \n \p	(b) above
+[in B:C2]	REF _RefC2 \r \p	Section II.2(b) above
+[in B:C2]	REF _RefC2 \p	above
+[in B:C2]	REF _RefC2 \n \t \h	(b)
+[in B:C2]	REF _RefC2 \n \* MERGEFORMAT	(b)
+[in B of 3:A2]	REF _RefA2	alpha two
+[in B of 3:A2]	REF _RefA2 \n	Article II
+[in B of 3:A2]	REF _RefA2 \r	Article II
+[in B of 3:A2]	REF _RefA2 \w	Article II
+[in B of 3:A2]	REF _RefA2 \n \t	II
+[in B of 3:A2]	REF _RefA2 \r \t	II
+[in B of 3:A2]	REF _RefA2 \w \t	II
+[in B of 3:A2]	REF _RefA2 \n \p	Article II above
+[in B of 3:A2]	REF _RefA2 \r \p	Article II above
+[in B of 3:A2]	REF _RefA2 \p	above
+[in B of 3:A2]	REF _RefA2 \n \t \h	II
+[in B of 3:A2]	REF _RefA2 \n \* MERGEFORMAT	Article II
+[in B of 3:B2]	REF _RefB2	beta two
+[in B of 3:B2]	REF _RefB2 \n	Section II.2
+[in B of 3:B2]	REF _RefB2 \r	Section II.2
+[in B of 3:B2]	REF _RefB2 \w	Section II.2
+[in B of 3:B2]	REF _RefB2 \n \t	II.2
+[in B of 3:B2]	REF _RefB2 \r \t	II.2
+[in B of 3:B2]	REF _RefB2 \w \t	II.2
+[in B of 3:B2]	REF _RefB2 \n \p	Section II.2 above
+[in B of 3:B2]	REF _RefB2 \r \p	Section II.2 above
+[in B of 3:B2]	REF _RefB2 \p	above
+[in B of 3:B2]	REF _RefB2 \n \t \h	II.2
+[in B of 3:B2]	REF _RefB2 \n \* MERGEFORMAT	Section II.2
+[in B of 3:C2]	REF _RefC2	gamma two
+[in B of 3:C2]	REF _RefC2 \n	(b)
+[in B of 3:C2]	REF _RefC2 \r	Section II.2(b)
+[in B of 3:C2]	REF _RefC2 \w	Section II.2(b)
+[in B of 3:C2]	REF _RefC2 \n \t	(b)
+[in B of 3:C2]	REF _RefC2 \r \t	II.2(b)
+[in B of 3:C2]	REF _RefC2 \w \t	II.2(b)
+[in B of 3:C2]	REF _RefC2 \n \p	(b) above
+[in B of 3:C2]	REF _RefC2 \r \p	Section II.2(b) above
+[in B of 3:C2]	REF _RefC2 \p	above
+[in B of 3:C2]	REF _RefC2 \n \t \h	(b)
+[in B of 3:C2]	REF _RefC2 \n \* MERGEFORMAT	(b)
+[plain:A2]	REF _RefA2	alpha two
+[plain:A2]	REF _RefA2 \n	Article II
+[plain:A2]	REF _RefA2 \r	Article II
+[plain:A2]	REF _RefA2 \w	Article II
+[plain:A2]	REF _RefA2 \n \t	II
+[plain:A2]	REF _RefA2 \r \t	II
+[plain:A2]	REF _RefA2 \w \t	II
+[plain:A2]	REF _RefA2 \n \p	Article II above
+[plain:A2]	REF _RefA2 \r \p	Article II above
+[plain:A2]	REF _RefA2 \p	above
+[plain:A2]	REF _RefA2 \n \t \h	II
+[plain:A2]	REF _RefA2 \n \* MERGEFORMAT	Article II
+[plain:B2]	REF _RefB2	beta two
+[plain:B2]	REF _RefB2 \n	Section II.2
+[plain:B2]	REF _RefB2 \r	Section II.2
+[plain:B2]	REF _RefB2 \w	Section II.2
+[plain:B2]	REF _RefB2 \n \t	II.2
+[plain:B2]	REF _RefB2 \r \t	II.2
+[plain:B2]	REF _RefB2 \w \t	II.2
+[plain:B2]	REF _RefB2 \n \p	Section II.2 above
+[plain:B2]	REF _RefB2 \r \p	Section II.2 above
+[plain:B2]	REF _RefB2 \p	above
+[plain:B2]	REF _RefB2 \n \t \h	II.2
+[plain:B2]	REF _RefB2 \n \* MERGEFORMAT	Section II.2
+[plain:C2]	REF _RefC2	gamma two
+[plain:C2]	REF _RefC2 \n	(b)
+[plain:C2]	REF _RefC2 \r	Section II.2(b)
+[plain:C2]	REF _RefC2 \w	Section II.2(b)
+[plain:C2]	REF _RefC2 \n \t	(b)
+[plain:C2]	REF _RefC2 \r \t	II.2(b)
+[plain:C2]	REF _RefC2 \w \t	II.2(b)
+[plain:C2]	REF _RefC2 \n \p	(b) above
+[plain:C2]	REF _RefC2 \r \p	Section II.2(b) above
+[plain:C2]	REF _RefC2 \p	above
+[plain:C2]	REF _RefC2 \n \t \h	(b)
+[plain:C2]	REF _RefC2 \n \* MERGEFORMAT	(b)
+[plain:N]	REF _RefN	no number here
+[plain:N]	REF _RefN \n	0
+[plain:N]	REF _RefN \r	0
+[plain:N]	REF _RefN \w	0
+[plain:N]	REF _RefN \n \t	0
+[plain:N]	REF _RefN \r \t	0
+[plain:N]	REF _RefN \w \t	0
+[plain:N]	REF _RefN \n \p	0 above
+[plain:N]	REF _RefN \r \p	0 above
+[plain:N]	REF _RefN \p	above
+[plain:N]	REF _RefN \n \t \h	0
+[plain:N]	REF _RefN \n \* MERGEFORMAT	0
+[missing]	REF _RefZ	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \n	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \r	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \w	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \n \t	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \r \t	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \w \t	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \n \p	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \r \p	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \p	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \n \t \h	エラー! 参照元が見つかりません。
+[missing]	REF _RefZ \n \* MERGEFORMAT	エラー! 参照元が見つかりません。

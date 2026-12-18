@@ -74,7 +74,7 @@ impl LiveDocuments for Windows {
             .iter()
             .map(|(id, document)| {
                 let path = self.paths[id].clone();
-                LiveInfo { id: id.clone(), name: path.file_name().unwrap().to_string_lossy().into_owned(), path: Some(path), kind: Kind::Document, dirty: document.as_ref().is_some_and(|d| d.is_dirty()), usable: true }
+                LiveInfo { id: id.clone(), name: path.file_name().unwrap().to_string_lossy().into_owned(), path: Some(path), kind: Kind::Document, dirty: document.as_ref().is_some_and(|d| d.is_dirty()), usable: true, window: format!("win-{id}"), active: true }
             })
             .collect()
     }

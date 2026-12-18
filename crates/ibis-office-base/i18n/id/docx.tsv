@@ -256,6 +256,10 @@ docx.section	Bagian
 docx.print-layout	Tata Letak Cetak
 docx.view.read-mode	Mode Baca
 docx.view.web-layout	Tata Letak Web
+docx.view.web-layout-width	Lebar Tata Letak Web
+docx.view.web-layout-width-standard	Standar (A4)
+docx.view.web-layout-width-wide	Lebar
+docx.view.web-layout-width-window	Lebar Jendela
 docx.view.outline	Garis Besar
 docx.view.draft	Draf
 docx.view.focus	Fokus
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Abu-abu 50%
 docx.toolbar.quote	Kutipan
 docx.toolbar.intense-quote	Kutipan Menonjol
 docx.toolbar.list-paragraph	Paragraf Daftar
+docx.toolbar.style-strong	Tebal
+docx.toolbar.style-emphasis	Penekanan
+docx.toolbar.style-subtle-emphasis	Penekanan Halus
+docx.toolbar.style-intense-emphasis	Penekanan Intens
+docx.toolbar.style-subtle-reference	Referensi Halus
+docx.toolbar.style-intense-reference	Referensi Intens
+docx.toolbar.style-book-title	Judul Buku
 docx.help-panels.caption	Keterangan
 docx.toolbar.no-spacing	Tanpa Spasi
 docx.toolbar.toc-heading	Judul Daftar Isi
@@ -2405,8 +2416,8 @@ docx.style-panel.theme-body-east-asian	+Isi Asia
 docx.style-panel.theme-heading-east-asian	+Judul Asia
 docx.odt-unkept.shapes	bentuk dan kotak teks
 docx.odt-unkept.row-lines	garis yang digambar di dalam baris tabel (dari dokumen Ichitaro)
-docx.odt-unkept.format-changes	perubahan terlacak pada format paragraf, tabel, dan halaman
 docx.print.comment-balloon	Dikomentari [{mark}]:
+docx.print.format-balloon	Diformat:
 docx.show-borders-and-shading	Batas dan Bayangan…
 docx.borders-shading.title	Batas dan Bayangan
 docx.borders-shading.setting	Pengaturan

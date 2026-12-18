@@ -35,6 +35,7 @@ pub enum ImeBridgeEvent {
     Composing(String),
     Backspace,
     Enter,
+    Tab { modifiers: u32 },
 }
 
 /// The kind of the soft keyboard on the screen (K0064): the OS tells it with its frame.
@@ -101,6 +102,14 @@ pub extern "C" fn ibis_ios_keyboard_changed(height: f32, kind: i32, duration: f3
     };
     *state().keyboard.lock() = KeyboardInfo { height: height.max(0.0), kind, duration: duration.max(0.0) };
     wake_main();
+}
+
+/// K0152: the OS appearance (light / dark) as reported by `UITraitCollection.userInterfaceStyle` (`apps/ios/main.m`).
+#[unsafe(no_mangle)]
+pub extern "C" fn ibis_ios_appearance_changed(is_dark: bool) {
+    if crate::appearance::set_dark(is_dark) {
+        wake_main();
+    }
 }
 
 pub fn wake_main() {
@@ -307,6 +316,15 @@ pub extern "C" fn ibis_ios_ime_backspace() {
 #[unsafe(no_mangle)]
 pub extern "C" fn ibis_ios_ime_enter() {
     state().ime_queue.lock().push_back(ImeBridgeEvent::Enter);
+    wake_main();
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ibis_ios_ime_tab(modifiers: u32) {
+    state()
+        .ime_queue
+        .lock()
+        .push_back(ImeBridgeEvent::Tab { modifiers });
     wake_main();
 }
 

@@ -13,6 +13,7 @@
 //! its text runs, and one for each tab, break, picture and field
 //! ([`FlowParagraph::len`]).
 
+use crate::paragraph_number::{NumberExtent, ParagraphNumbers, ReferenceSwitches};
 use std::sync::Arc;
 
 use crate::command::{Command, EditError};
@@ -180,8 +181,14 @@ impl RunChange {
                 }
             }
             RunChange::Reset(what) => match what {
-                RunReset::Bold => f.bold = None,
-                RunReset::Italic => f.italic = None,
+                RunReset::Bold => {
+                    f.bold = None;
+                    f.cs_bold = None;
+                }
+                RunReset::Italic => {
+                    f.italic = None;
+                    f.cs_italic = None;
+                }
                 RunReset::Underline => {
                     f.underline = None;
                     f.underline_style = None;
@@ -210,8 +217,14 @@ impl RunChange {
                 }
             },
             RunChange::NoProofing(v) => f.no_proof = Some(*v),
-            RunChange::Bold(v) => f.bold = Some(*v),
-            RunChange::Italic(v) => f.italic = Some(*v),
+            RunChange::Bold(v) => {
+                f.bold = Some(*v);
+                f.cs_bold = Some(*v);
+            }
+            RunChange::Italic(v) => {
+                f.italic = Some(*v);
+                f.cs_italic = Some(*v);
+            }
             RunChange::Underline(v) => f.underline = Some(*v),
             RunChange::Strikethrough(v) => {
                 f.strike = Some(*v);
@@ -605,8 +618,18 @@ impl ParaChange {
         match self {
             ParaChange::Alignment(v) => d.align = Some(*v),
             ParaChange::LineSpacing(v) => d.line = Some(*v),
-            ParaChange::SpaceBefore(v) => { d.before = Some(*v); d.before_lines = None; }
-            ParaChange::SpaceAfter(v) => { d.after = Some(*v); d.after_lines = None; }
+            ParaChange::SpaceBefore(v) => {
+                let was_auto = p.auto_before;
+                p.direct.before = Some(*v);
+                p.direct.before_lines = None;
+                if was_auto { p.direct.auto_before = Some(false); }
+            }
+            ParaChange::SpaceAfter(v) => {
+                let was_auto = p.auto_after;
+                p.direct.after = Some(*v);
+                p.direct.after_lines = None;
+                if was_auto { p.direct.auto_after = Some(false); }
+            }
             ParaChange::LeftIndent(v) => d.left = Some(*v),
             ParaChange::RightIndent(v) => d.right = Some(*v),
             ParaChange::FirstLineIndent(v) => d.first_line = Some(*v),
@@ -624,6 +647,10 @@ impl ParaChange {
             ParaChange::List(Some(id)) => {
                 d.num_id = Some(*id);
                 d.level = Some(p.list.map_or(0, |l| l.level));
+                // A Markdown text's Normal has space before and after (K0272): a paragraph made an item takes the style its own lists' items have.
+                if (p.style.is_none() || p.style == styles.default_paragraph) && styles.styles.contains_key(crate::flow::MARKDOWN_LIST_ITEM_STYLE) {
+                    p.style = Some(crate::flow::MARKDOWN_LIST_ITEM_STYLE.to_string());
+                }
             }
             ParaChange::List(None) => {
                 // A style that makes the paragraph a list item is undone
@@ -636,6 +663,9 @@ impl ParaChange {
                 // again, as in Word (the bullet off, or Enter on an empty item) (#117).
                 if p.list.is_some() && p.style.is_some() && p.style.as_deref() == styles.paragraph_style_named("List Paragraph") {
                     p.style = None;
+                }
+                if p.style.as_deref() == Some(crate::flow::MARKDOWN_LIST_ITEM_STYLE) {
+                    p.style = styles.default_paragraph.clone();
                 }
             }
             ParaChange::SectionBreak(kind) => p.section_break = *kind,
@@ -908,7 +938,8 @@ pub enum FlowCommand {
     /// 差し込み印刷のフィールドと列の対応（`w:mailMerge/w:odso/w:fieldMapData`、DOCX-MERGE-009）。
     SetMailMergeFieldMap(Vec<crate::merge::FieldMapData>),
     /// 注の区切り線: the line above the footnotes (`endnote` false) or the endnotes.
-    SetNoteSeparator { endnote: bool, kind: crate::flow::NoteSeparator },
+    /// `blocks`: the separator's paragraphs to put back (undo); `None`: the ones there are, with the mark of `kind` in the first.
+    SetNoteSeparator { endnote: bool, kind: crate::flow::NoteSeparator, blocks: Option<Vec<Block>> },
     /// 文書変数（Word の ActiveDocument.Variables、w:settings の w:docVars）。
     SetDocumentVariables(std::collections::BTreeMap<String, String>),
     /// 変更履歴の記録をロック（Word の「変更履歴の記録をロック」）。
@@ -1087,9 +1118,9 @@ fn ordered(doc: &FlowDocument, a: FlowPos, b: FlowPos) -> Result<(Container, usi
 
 /// Apply a command to a document; return the command that undoes it. On
 /// error the document is unchanged.
-/// The floating picture an inline one becomes (its wrap made other than inline, its anchor set, or its wrap polygon set): the inline picture's look, all of it (its colour made
-/// clear, shadow and reflection too: they were dropped when each of the three commands made the picture itself, #365 T25), on a shape of the look's turn and flips.
-fn floating_picture(media: crate::model::MediaId, size: crate::geometry::EmuSize, look: &crate::flow::PictureLook, id: crate::model::ShapeId, anchor: crate::model::FloatingAnchor) -> crate::model::Shape {
+/// A picture run (`FlowRunKind::Picture` / `PictureControl`) as a `Shape` carrying all of its `PictureLook`
+/// attributes (crop, colour effects, soft edge, border, rotation, flips, alt text), with optional `floating` anchor.
+pub fn picture_shape(media: crate::model::MediaId, size: crate::geometry::EmuSize, look: &crate::flow::PictureLook, id: crate::model::ShapeId, floating: Option<crate::model::FloatingAnchor>) -> crate::model::Shape {
     let pic = crate::model::Picture {
         media,
         crop: look.crop,
@@ -1118,8 +1149,14 @@ fn floating_picture(media: crate::model::MediaId, size: crate::geometry::EmuSize
         flip_h: look.flip_h,
         flip_v: look.flip_v,
         kind: crate::model::ShapeKind::Picture(pic),
-        floating: Some(anchor),
+        floating,
     }
+}
+
+/// The floating picture an inline one becomes (its wrap made other than inline, its anchor set, or its wrap polygon set): the inline picture's look, all of it (its colour made
+/// clear, shadow and reflection too: they were dropped when each of the three commands made the picture itself, #365 T25), on a shape of the look's turn and flips.
+fn floating_picture(media: crate::model::MediaId, size: crate::geometry::EmuSize, look: &crate::flow::PictureLook, id: crate::model::ShapeId, anchor: crate::model::FloatingAnchor) -> crate::model::Shape {
+    picture_shape(media, size, look, id, Some(anchor))
 }
 
 pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowCommand, EditError> {
@@ -1235,11 +1272,13 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let style = Some(crate::flow::TableStyleRef { id: "TableGrid".to_string(), row_band: 1, col_band: 1 });
             // Word's new table (04A0).
             let look = crate::flow::TableLook { first_row: true, last_row: false, first_column: true, last_column: false, no_hband: false, no_vband: true };
+            // A Markdown text's Normal has space before and after (K0272): the cells take the style its own tables' cells have.
+            let cell_style = styles.styles.contains_key(crate::flow::MARKDOWN_TABLE_CELL_STYLE).then(|| crate::flow::MARKDOWN_TABLE_CELL_STYLE.to_string());
             let mut table = FlowTable { id: id(), borders: [Some(Some(line)); 6], columns: new_table_columns(width, columns), style, look, fit_to_page: true, ..FlowTable::default() };
             for _ in 0..rows {
                 let mut row = FlowRow { id: id(), ..FlowRow::default() };
                 for _ in 0..columns {
-                    let mut para = FlowParagraph { id: id(), table_style: Some("TableGrid".to_string()), ..FlowParagraph::default() };
+                    let mut para = FlowParagraph { id: id(), style: cell_style.clone(), table_style: Some("TableGrid".to_string()), ..FlowParagraph::default() };
                     para.resolve(&styles);
                     row.cells.push(FlowCell { id: id(), span: 1, margins: [0, 108 * 635, 0, 108 * 635], blocks: vec![Block::Paragraph(para)], ..FlowCell::default() });
                 }
@@ -1913,6 +1952,13 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                 }
                 if let Some(ref f) = format.font {
                     body.style.font = f.clone();
+                }
+                if let Some(ref latin) = format.latin_font {
+                    body.style.font = Some(latin.clone());
+                }
+                if let Some((ref latin, ref east_asian)) = format.script_fonts {
+                    body.style.font = latin.clone();
+                    body.style.fallback_font = east_asian.clone();
                 }
                 let total = body.text().chars().count();
                 body.format_runs(0, total, &format);
@@ -3297,9 +3343,18 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let old = std::mem::replace(&mut doc.update_fields, uf);
             Ok(FlowCommand::SetUpdateFields(old))
         }
-        FlowCommand::SetNoteSeparator { endnote, kind } => {
-            let old = std::mem::replace(&mut doc.note_separators[usize::from(endnote)], kind);
-            Ok(FlowCommand::SetNoteSeparator { endnote, kind: old })
+        FlowCommand::SetNoteSeparator { endnote, kind, blocks } => {
+            let i = usize::from(endnote);
+            let old = std::mem::replace(&mut doc.note_separators[i], kind);
+            let first = &mut doc.note_separator_blocks[i].first;
+            let old_blocks = first.clone();
+            match (blocks, first.as_mut().and_then(|b| b.iter_mut().find_map(|b| if let Block::Paragraph(p) = b { Some(p) } else { None }))) {
+                (Some(blocks), _) => *first = Some(blocks),
+                // As the file is written (`write_note_separator`): the paragraph's own properties stay.
+                (None, Some(p)) => p.runs = kind.runs(),
+                (None, None) => {}
+            }
+            Ok(FlowCommand::SetNoteSeparator { endnote, kind: old, blocks: old_blocks })
         }
         FlowCommand::SetMailMergeType(kind) => {
             let old = std::mem::replace(&mut doc.mail_merge_type, kind);
@@ -3321,6 +3376,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
         }
         FlowCommand::SetViewMode(mode) => {
             let old = std::mem::replace(&mut doc.view_mode, mode);
+            doc.view_mode_explicit = true;
             Ok(FlowCommand::SetViewMode(old))
         }
         FlowCommand::SetInteractionMode(mode) => {
@@ -3702,6 +3758,38 @@ pub fn resolved_part(doc: &FlowDocument, section: u32, kind: crate::flow::PartKi
         }
     }
     Vec::new()
+}
+
+/// All sections' setups in document order (the paragraphs that end them, then section `0`) in a single O(B + S) pass (K0192 / S8).
+pub fn all_section_setups(doc: &FlowDocument) -> Vec<crate::flow::SectionSetup> {
+    let mut out: Vec<crate::flow::SectionSetup> = doc
+        .body
+        .iter()
+        .filter_map(|b| match b {
+            Block::Paragraph(p) => p.section.as_deref().cloned(),
+            Block::Table(_) => None,
+        })
+        .collect();
+    out.push(section_setup(doc, 0).unwrap_or_default());
+    out
+}
+
+/// All sections' setups and resolved header/footer parts (each section's own or inherited from the nearest earlier section) in a single O(B + S) pass (K0192 / S8).
+pub fn all_section_setups_and_parts(doc: &FlowDocument) -> (Vec<crate::flow::SectionSetup>, Vec<[Vec<Block>; 6]>) {
+    let setups = all_section_setups(doc);
+    let mut last: [Vec<Block>; 6] = Default::default();
+    let parts: Vec<[Vec<Block>; 6]> = setups
+        .iter()
+        .map(|setup| {
+            for (k, slot) in last.iter_mut().enumerate() {
+                if let Some(blocks) = &setup.parts[k] {
+                    *slot = blocks.clone();
+                }
+            }
+            last.clone()
+        })
+        .collect();
+    (setups, parts)
 }
 
 /// `blocks` with new ids from `next` on (a copy that is a list of its own).
@@ -5489,18 +5577,24 @@ impl FlowParagraph {
         self.runs.len()
     }
 
-    /// The ruby run `offset` is strictly inside (between two of its base's characters): its index, start and end. A ruby is as many positions as its base
-    /// has characters (K0211 D24 A), and these places between them are the ones a run boundary cannot be made at.
-    pub fn ruby_around(&self, offset: usize) -> Option<(usize, usize, usize)> {
+    /// The ruby run containing character position `offset` (`start <= offset < end`): its index, start and end.
+    /// Single source of truth for mapping a paragraph offset to its enclosing ruby run (K0211 R49, T99, T112).
+    pub fn ruby_containing(&self, offset: usize) -> Option<(usize, usize, usize)> {
         let mut at = 0;
         for (i, run) in self.runs.iter().enumerate() {
             let len = run.len();
-            if offset > at && offset < at + len && matches!(run.kind, FlowRunKind::Ruby { .. }) {
+            if offset >= at && offset < at + len && matches!(run.kind, FlowRunKind::Ruby { .. }) {
                 return Some((i, at, at + len));
             }
             at += len;
         }
         None
+    }
+
+    /// The ruby run `offset` is strictly inside (between two of its base's characters): its index, start and end. A ruby is as many positions as its base
+    /// has characters (K0211 D24 A), and these places between them are the ones a run boundary cannot be made at.
+    pub fn ruby_around(&self, offset: usize) -> Option<(usize, usize, usize)> {
+        self.ruby_containing(offset).filter(|&(_, start, end)| offset > start && offset < end)
     }
 
     /// The runs `a..b` from `start` to `end` (split at both ends). A ruby partly in the range is wholly in it: formatting, a link, a character style or a
@@ -5635,7 +5729,7 @@ impl FlowParagraph {
                 FlowRunKind::NoteRef { .. } | FlowRunKind::NoteMark if note_marks => s.push('\u{2}'),
                 FlowRunKind::Text(t) => s.extend(t.chars().map(|c| if c == crate::flow::OPTIONAL_HYPHEN { '\u{ad}' } else { c })),
                 FlowRunKind::Tab | FlowRunKind::PositionalTab { .. } => s.push('\t'),
-                FlowRunKind::LineBreak => s.push('\u{b}'),
+                FlowRunKind::LineBreak | FlowRunKind::ClearBreak(_) => s.push('\u{b}'),
                 FlowRunKind::PageBreak => s.push('\u{c}'),
                 FlowRunKind::ColumnBreak => s.push('\u{e}'),
                 FlowRunKind::CheckBox { checked, checked_char, unchecked_char } => {
@@ -5660,25 +5754,10 @@ impl FlowParagraph {
                     }
                 }
                 FlowRunKind::FormField(field) => match &field.kind {
-                    crate::flow::FormFieldKind::TextInput { value, default, .. } => {
-                        if value.is_empty() {
-                            if !default.is_empty() {
-                                s.push_str(default);
-                            } else {
-                                s.push_str("\u{a0}\u{a0}\u{a0}\u{a0}\u{a0}");
-                            }
-                        } else {
-                            s.push_str(value);
-                        }
-                    }
                     crate::flow::FormFieldKind::CheckBox { checked, .. } => {
                         s.push(if *checked { '☒' } else { '☐' });
                     }
-                    crate::flow::FormFieldKind::DropDown { items, selected, .. } => {
-                        if let Some(item) = items.get(*selected) {
-                            s.push_str(item);
-                        }
-                    }
+                    kind => s.push_str(kind.shown_text()),
                 },
                 _ => s.push('\u{fffc}'),
             }
@@ -5947,6 +6026,15 @@ pub fn paragraph(doc: &FlowDocument, id: u32) -> Option<&FlowParagraph> {
         Block::Paragraph(p) => Some(p),
         _ => None,
     }
+}
+
+/// Paragraph `id` of `blocks`, in the cells of their tables too (the blocks of a text box, which `paragraph` does not look in).
+// limit-ok: walks a document tree whose nest is kept by every reader and command (`MAX_TABLE_NESTING`, `valid_groups`)
+pub fn paragraph_in(blocks: &[Block], id: u32) -> Option<&FlowParagraph> {
+    blocks.iter().find_map(|b| match b {
+        Block::Paragraph(p) => (p.id == id).then_some(p),
+        Block::Table(t) => t.rows.iter().flat_map(|r| &r.cells).find_map(|c| paragraph_in(&c.blocks, id)),
+    })
 }
 
 #[cfg(test)]
@@ -7479,6 +7567,7 @@ mod tests {
                 title: "Photo".into(),
                 tag: "photo_tag".into(),
                 lock: ControlLock::Content,
+                ..Default::default()
             })),
         });
 
@@ -7508,6 +7597,7 @@ mod tests {
                 title: "Photo".into(),
                 tag: "photo_tag".into(),
                 lock: ControlLock::Control,
+                ..Default::default()
             })),
         });
         // Deleting the picture control must be blocked
@@ -7603,6 +7693,7 @@ mod tests {
                 title: "Gallery1".into(),
                 tag: "tag1".into(),
                 lock: ControlLock::Content,
+                ..Default::default()
             })),
         });
 
@@ -7623,6 +7714,7 @@ mod tests {
                 title: "Gallery1".into(),
                 tag: "tag1".into(),
                 lock: ControlLock::Control,
+                ..Default::default()
             })),
         });
 
@@ -7732,6 +7824,7 @@ mod tests {
                 title: "RepSec".into(),
                 tag: "tag_rep".into(),
                 lock: ControlLock::Content,
+                ..Default::default()
             })),
         });
 
@@ -7812,6 +7905,7 @@ mod tests {
                 title: "Grp1".into(),
                 tag: "GRP_TAG".into(),
                 lock: ControlLock::Content,
+                ..Default::default()
             })),
         });
         assert_eq!(
@@ -7838,6 +7932,7 @@ mod tests {
                 title: "Grp1".into(),
                 tag: "GRP_TAG".into(),
                 lock: ControlLock::Control,
+                ..Default::default()
             })),
         });
         assert_eq!(
@@ -7880,6 +7975,7 @@ mod tests {
                 title: "ProtectedGroup".into(),
                 tag: "GRP_PROT".into(),
                 lock: ControlLock::Content,
+                ..Default::default()
             })),
         });
         {
@@ -8113,10 +8209,12 @@ pub fn heading_numbering(doc: &FlowDocument) -> Option<Vec<FlowCommand>> {
             run: RunFormat::default(),
             pic_bullet: None,
             symbol: None,
+            lvl_restart: None,
+            is_lgl: false,
         })
         .collect();
-    numbering.abstracts.insert(abstract_id, AbstractList { levels, num_style_link: None });
-    numbering.nums.insert(num_id, ListInstance { abstract_id, start_overrides: Default::default() });
+    numbering.abstracts.insert(abstract_id, AbstractList { levels, num_style_link: None, style_link: None });
+    numbering.nums.insert(num_id, ListInstance { abstract_id, start_overrides: Default::default(), level_overrides: Default::default() });
     let mut commands = vec![FlowCommand::SetNumbering { numbering }];
     for (n, id) in headings {
         let mut style = styles.styles.get(&id)?.clone();
@@ -8180,6 +8278,39 @@ pub fn parse_listnum(instruction: &str) -> (String, u32, Option<u32>) {
     }
     let name = list_name.unwrap_or_else(|| "Numbering_Default".to_string());
     (name, level, start_at)
+}
+
+/// The paragraphs the references of a document name, and their numbers (counted when the first reference to a number asks).
+struct References<'a> {
+    doc: &'a FlowDocument,
+    bookmarked: std::collections::HashMap<String, &'a FlowParagraph>,
+    numbers: std::cell::OnceCell<ParagraphNumbers<'a>>,
+}
+
+impl<'a> References<'a> {
+    fn of(doc: &'a FlowDocument, paragraphs: &[&'a FlowParagraph]) -> Self {
+        // Word does not tell a bookmark's cases apart.
+        let bookmarked = paragraphs.iter().flat_map(|p| p.bookmarks.iter().map(move |b| (b.to_lowercase(), *p))).collect();
+        Self { doc, bookmarked, numbers: Default::default() }
+    }
+
+    fn target(&self, bookmark: &str) -> Option<&'a FlowParagraph> {
+        self.bookmarked.get(&bookmark.to_lowercase()).copied()
+    }
+
+    /// What a `REF` with these switches shows in paragraph `from`: the one rule for a field brought up to date and for one put in. `captions` are the numbers of the `SEQ` fields.
+    fn value(&self, switches: &ReferenceSwitches, from: u32, captions: &std::collections::HashMap<(u32, usize), String>) -> Option<String> {
+        let target = self.target(&switches.target)?;
+        let position = || relative_paragraph_position(self.doc, from, target.id);
+        Some(match switches.number {
+            Some(extent) => {
+                let number = self.numbers.get_or_init(|| ParagraphNumbers::of(self.doc)).text(target.id, Some(from), extent, switches.plain)?;
+                if switches.position { format!("{number} {}", position()) } else { number }
+            }
+            None if switches.position => position().to_string(),
+            None => reference_text(target, captions),
+        })
+    }
 }
 
 /// What a `REF` to the bookmark of paragraph `p` shows: its text up to and
@@ -8365,7 +8496,7 @@ pub fn updated_fields_in_range_with(doc: &FlowDocument, range: Option<(FlowPos, 
             }
         }
     }
-    let bookmarked: HashMap<&str, &FlowParagraph> = ps.iter().flat_map(|p| p.bookmarks.iter().map(move |b| (b.as_str(), *p))).collect();
+    let references = References::of(doc, &ps);
     let mut commands = Vec::new();
     for p in &ps {
         // Only the fields change: a paragraph with none is left alone (and not copied).
@@ -8418,36 +8549,21 @@ pub fn updated_fields_in_range_with(doc: &FlowDocument, range: Option<(FlowPos, 
                 "LISTNUM" => listnum_numbers.get(&(p.id, idx)).cloned(),
                 "AUTONUM" | "AUTONUMLGL" | "AUTONUMOUT" => autonum_numbers.get(&(p.id, idx)).cloned(),
                 "REF" => {
-                    let target_name = words.get(1).copied().unwrap_or("");
-                    if let Some(target) = bookmarked.get(target_name) {
-                        let val = if words.contains(&"\\p") {
-                            relative_paragraph_position(doc, p.id, target.id).to_string()
-                        } else if words.contains(&"\\r") {
-                            let labels = crate::flow::list_labels(doc);
-                            labels.get(&target.id).cloned().unwrap_or_else(|| "1".to_string())
-                        } else {
-                            reference_text(target, &numbers)
-                        };
-                        Some(crate::field_format::apply_instruction_text_switches(val, eff_instruction))
-                    } else if let Some((_, val)) = set_bookmarks.iter().find(|(k, _)| k.eq_ignore_ascii_case(target_name)) {
-                        Some(crate::field_format::apply_instruction_text_switches(val.clone(), eff_instruction))
-                    } else {
+                    let switches = ReferenceSwitches::read(eff_instruction);
+                    if switches.unknown {
                         None
+                    } else if let Some(val) = references.value(&switches, p.id, &numbers) {
+                        Some(crate::field_format::apply_instruction_text_switches(val, eff_instruction))
+                    } else {
+                        set_bookmarks.iter().find(|(k, _)| k.eq_ignore_ascii_case(&switches.target)).map(|(_, val)| crate::field_format::apply_instruction_text_switches(val.clone(), eff_instruction))
                     }
                 },
                 "NOTEREF" => {
-                    if words.contains(&"\\p") {
-                        if let Some(bm) = words.get(1) {
-                            if let Some(target) = bookmarked.get(bm) {
-                                Some(relative_paragraph_position(doc, p.id, target.id).to_string())
-                            } else {
-                                Some("上".to_string())
-                            }
-                        } else {
-                            Some("上".to_string())
-                        }
+                    let switches = ReferenceSwitches::read(eff_instruction);
+                    if switches.position {
+                        references.target(&switches.target).filter(|_| !switches.unknown).map(|target| relative_paragraph_position(doc, p.id, target.id).to_string())
                     } else {
-                        doc.noteref_text(eff_instruction).map(|v| crate::field_format::apply_instruction_text_switches(v, eff_instruction))
+                        doc.noteref_number(eff_instruction).map(|v| crate::field_format::apply_instruction_text_switches(v, eff_instruction))
                     }
                 },
                 "STYLEREF" => doc.styleref_text_at(eff_instruction, Some(p.id)).map(|v| crate::field_format::apply_instruction_text_switches(v, eff_instruction)),
@@ -8894,8 +9010,7 @@ pub fn insert_cross_reference_target(
             (format!("NOTEREF {bookmark}{h_switch}"), num)
         }
         CrossReferenceKind::ParagraphNumber => {
-            let labels = crate::flow::list_labels(doc);
-            let num = labels.get(&target.id).cloned().unwrap_or_else(|| "1".to_string());
+            let num = ParagraphNumbers::of(doc).text(target.id, Some(at.para), NumberExtent::Relative, false).unwrap_or_else(|| "0".to_string());
             (format!("REF {bookmark} \\r{h_switch}"), num)
         }
         CrossReferenceKind::LabelAndNumber => {
@@ -9060,7 +9175,7 @@ pub fn renumber(doc: &FlowDocument, id: u32, how: Renumber) -> Option<Vec<FlowCo
             let num_id = new.nums.keys().max().map_or(1, |m| m + 1);
             let mut start_overrides = std::collections::BTreeMap::new();
             start_overrides.insert(list.level, n);
-            new.nums.insert(num_id, crate::flow::ListInstance { abstract_id, start_overrides });
+            new.nums.insert(num_id, crate::flow::ListInstance { abstract_id, start_overrides, level_overrides: Default::default() });
             commands.push(FlowCommand::SetNumbering { numbering: new });
             num_id
         }
@@ -9971,20 +10086,11 @@ pub fn evaluate_field_instruction(instruction: &str, doc: &FlowDocument, _pos: F
         }
         "STYLEREF" => crate::field_format::apply_instruction_text_switches(doc.styleref_text(instruction).unwrap_or_default(), instruction),
         "REF" => {
-            if let Some(bm) = words.get(1) {
-                for p in all_paragraphs(doc) {
-                    if p.bookmarks.iter().any(|b| b.eq_ignore_ascii_case(bm)) {
-                        if words.contains(&"\\p") {
-                            return relative_paragraph_position(doc, _pos.para, p.id).to_string();
-                        } else if words.contains(&"\\r") {
-                            let labels = crate::flow::list_labels(doc);
-                            let val = labels.get(&p.id).cloned().unwrap_or_else(|| "1".to_string());
-                            return crate::field_format::apply_instruction_text_switches(val, instruction);
-                        } else {
-                            let val = reference_text(p, &std::collections::HashMap::new());
-                            return crate::field_format::apply_instruction_text_switches(val, instruction);
-                        }
-                    }
+            let switches = ReferenceSwitches::read(instruction);
+            let bm = switches.target.as_str();
+            if !bm.is_empty() {
+                if let Some(val) = References::of(doc, &all_paragraphs(doc)).value(&switches, _pos.para, &std::collections::HashMap::new()) {
+                    return crate::field_format::apply_instruction_text_switches(val, instruction);
                 }
                 // もし段落ブックマークにない場合、SET / ASK フィールドで設定された変数も探す
                 for p in all_paragraphs(doc) {

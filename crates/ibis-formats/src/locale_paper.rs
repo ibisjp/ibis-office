@@ -7,11 +7,28 @@
 //! to: the Windows region's default paper (`LOCALE_IPAPERSIZE`: 1 Letter, 9 A4, ...). Elsewhere (macOS, Linux, the web) and
 //! when Windows does not say, the format's default, Letter.
 
-/// The `paperSize` number for a sheet that names none: the Windows region's, else 1.
+use std::sync::atomic::{AtomicI64, Ordering};
+
+/// 0: not decided yet (the environment and the region are read once).
+static SIZE: AtomicI64 = AtomicI64::new(0);
+
+/// The `paperSize` number for a sheet that names none: the Windows region's, else 1. `IBIS_DEFAULT_PAPER_SIZE` (a `paperSize` number) and `set_default_paper_size`
+/// put another in its place, so that what Excel prints in one region can be compared on a PC of another (GitHub issue #364's PDFs are of a Japanese PC).
 pub fn default_paper_size() -> i64 {
-    use std::sync::OnceLock;
-    static SIZE: OnceLock<i64> = OnceLock::new();
-    *SIZE.get_or_init(region_paper_size)
+    match SIZE.load(Ordering::Relaxed) {
+        0 => {
+            let given = std::env::var("IBIS_DEFAULT_PAPER_SIZE").ok().and_then(|v| v.parse().ok()).filter(|n| *n > 0);
+            let size = given.unwrap_or_else(region_paper_size);
+            SIZE.store(size, Ordering::Relaxed);
+            size
+        }
+        size => size,
+    }
+}
+
+/// The default paper of this process from here on, for a test of another region's.
+pub fn set_default_paper_size(size: i64) {
+    SIZE.store(size, Ordering::Relaxed);
 }
 
 #[cfg(windows)]

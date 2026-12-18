@@ -67,7 +67,7 @@ pub fn is_oasys(data: &[u8]) -> bool {
 
 /// Whether a file name's extension is one of OASYS's (`oas`, `oa2`); `.bin` is OASYS only by its bytes.
 pub fn is_extension(extension: &str) -> bool {
-    extension.eq_ignore_ascii_case("oas") || extension.eq_ignore_ascii_case("oa2")
+    ibis_doc_model::document_types::is_oasys(extension)
 }
 
 /// OASYS online's first bytes (also in the files exported with a `.BIN` name).
@@ -98,7 +98,7 @@ pub fn read(data: &[u8]) -> Result<OasysText, OasysError> {
 /// document has one.
 pub fn open(text: &OasysText) -> Result<Opened, String> {
     let bytes = crate::blank_file(Kind::Document).map_err(|error| error.to_string())?;
-    let mut opened = crate::open(bytes).map_err(|error| error.to_string())?;
+    let mut opened = crate::open_blank_for_import(bytes).map_err(|error| error.to_string())?;
     let flow = opened.presentation.flow.as_mut().ok_or("no document")?;
     let mut body = Vec::new();
     for (page_index, page) in text.pages.iter().enumerate() {
@@ -227,7 +227,8 @@ fn jis0208(high: u8, low: u8) -> Option<char> {
 
 /// Fujitsu's own codes of `form` that real files show (`data/oasys/observed.tsv`).
 fn observed(form: &str, code: u16) -> Option<char> {
-    static TABLE: OnceLock<Vec<(String, u16, char)>> = OnceLock::new();
+    use std::collections::HashMap;
+    static TABLE: OnceLock<HashMap<(&'static str, u16), char>> = OnceLock::new();
     TABLE
         .get_or_init(|| {
             include_str!("../data/oasys/observed.tsv")
@@ -236,13 +237,12 @@ fn observed(form: &str, code: u16) -> Option<char> {
                 .filter_map(|line| {
                     let mut columns = line.split('\t');
                     let (Some(form), Some(code), Some(ch)) = (columns.next(), columns.next(), columns.next()) else { return None };
-                    Some((form.to_string(), u16::from_str_radix(code, 16).ok()?, ch.chars().next()?))
+                    Some(((form, u16::from_str_radix(code, 16).ok()?), ch.chars().next()?))
                 })
                 .collect()
         })
-        .iter()
-        .find(|(f, c, _)| f == form && *c == code)
-        .map(|(_, _, ch)| *ch)
+        .get(&(form, code))
+        .copied()
 }
 
 #[cfg(test)]

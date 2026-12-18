@@ -43,9 +43,7 @@ fn styles_of(root: Node) -> HashMap<String, Props> {
 
 /// The number format code of the data style `name` of the document's automatic styles (`number:number-style`, `percentage-style`...), `None` for General.
 fn data_code(root: Node, name: &str) -> Option<String> {
-    let holder = root.children().find(|c| c.is_element() && c.tag_name().name() == "automatic-styles")?;
-    let style = holder.children().find(|s| s.is_element() && s.tag_name().namespace() == Some("urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0") && s.attribute((STYLE, "name")) == Some(name))?;
-    crate::ods::number_code(style, &HashMap::new()).filter(|code| code != "General")
+    crate::ods::chart::data_style_codes(root).remove(name).filter(|code| code != "General")
 }
 
 /// A length in points ("0.13889in", "10pt", "0.5cm").
@@ -121,6 +119,18 @@ fn line(m: &Props) -> String {
     }
 }
 
+/// The line of a regression curve's style: its width, colour and round cap. A dashed stroke is drawn whole: the corpus's only dash (`a8`,
+/// PowerPoint's own for its curves) is written back by PowerPoint as `a:custDash` with dashes and no gaps; other dashes are not measured.
+fn trend_line(m: &Props) -> String {
+    if m.get("stroke").map(String::as_str) == Some("none") {
+        return "<a:ln><a:noFill/></a:ln>".to_string();
+    }
+    let w = m.get("stroke-width").and_then(|v| points(v)).map(|p| format!(r#" w="{}""#, (p * 12_700.0).round() as i64)).unwrap_or_default();
+    let cap = if m.get("stroke-linecap").map(String::as_str) == Some("round") { r#" cap="rnd""# } else { "" };
+    let fill = m.get("stroke-color").and_then(|c| rgb(c)).map(|c| format!(r#"<a:solidFill><a:srgbClr val="{c}"/></a:solidFill>"#)).unwrap_or_default();
+    format!("<a:ln{w}{cap}>{fill}</a:ln>")
+}
+
 /// `c:spPr` of the graphic properties of a style: its fill and its outline.
 fn sp_pr(m: &Props) -> String {
     let fill = match m.get("fill").map(String::as_str) {
@@ -146,6 +156,29 @@ fn span(xml: &str, from: usize, open: &str, close: &str) -> Option<(usize, usize
     let a = xml[from..].find(open)? + from;
     let b = xml[a..].find(close)? + a + close.len();
     Some((a, b))
+}
+
+/// The plot area's box as PowerPoint reads it from an `.odp` whose plot area's style says `chart:auto-position` (ODF 1.3 19.15): the
+/// `chart:plot-area` `svg:width` and `svg:height` are the whole plot area with its axis labels (`c:layoutTarget` outer, not the inside of
+/// the axes `read` assumed), and its `svg:x` and `svg:y` are kept only when the position is not automatic (`false`); an automatic one is put
+/// at the chart's top left (x = y = 0). Measured with topptx on the 99 charts of the corpus that have a box: the 25 whose
+/// `chart:auto-position` is false keep svg:x/svg:y, the 74 whose is true have x = y = 0, all 99 have w = svg:width / chart width,
+/// h = svg:height / chart height and no `c:layoutTarget`; in PowerPoint's PDF of an `.odp` whose plot area is automatic, changing svg:x or
+/// svg:y leaves the page as it was, changing svg:width or svg:height moves the plot. A plot area without the attribute is left as it was.
+pub(crate) fn powerpoint_plot_layout(layout: ibis_formats::xls_chart::PlotLayout, content: &str) -> ibis_formats::xls_chart::PlotLayout {
+    let auto = (|| {
+        let doc = crate::parse_lenient(content, true)?;
+        let root = doc.root_element();
+        let chart_el = root.descendants().find(|n| n.is_element() && n.tag_name().namespace() == Some(CHART) && n.tag_name().name() == "chart")?;
+        let plot = chart_el.children().find(|c| c.is_element() && c.tag_name().namespace() == Some(CHART) && c.tag_name().name() == "plot-area")?;
+        let name = plot.attribute((CHART, "style-name"))?;
+        styles_of(root).get(name)?.get("auto-position").map(|v| v != "false")
+    })();
+    match auto {
+        None => layout,
+        Some(false) => ibis_formats::xls_chart::PlotLayout { inner: false, ..layout },
+        Some(true) => ibis_formats::xls_chart::PlotLayout { inner: false, x: 0.0, y: 0.0, ..layout },
+    }
 }
 
 /// `xml` (a chart part made by the `.ods` chart writer) with the formatting of the chart whose `content.xml` is `content`.
@@ -200,6 +233,40 @@ pub(crate) fn style_chart(xml: String, content: &str, reversed: bool) -> String 
         let mut new = xml[a..b].to_string();
         if let Some(odf) = odf {
             let m = style(odf);
+            // An axis whose style says `chart:visible="false"` (ODF 1.3 20.29) is a deleted axis: no line, no tick marks, no labels
+            // (measured with topptx on the 13 decks of the corpus that have one: all 47 such x and y axes are `c:delete val="1"` and
+            // every other axis is not).
+            if m.get("visible").map(String::as_str) == Some("false") {
+                new = new.replacen(r#"<c:delete val="0"/>"#, r#"<c:delete val="1"/>"#, 1);
+            }
+            // Where the axis crosses the other one (`chart:axis-position`, ODF 1.3 20.21): `end` is at the other axis's maximum, a number
+            // at that value (measured with topptx: the y axes of 054, 098, 099 and 137 with `end` are `c:crosses val="max"`, 054's y axis
+            // at 5 is `c:crossesAt val="5"`, 037's x axis at 0 `c:crossesAt val="0"`; `start` stays automatic).
+            // A y axis drawn upright is on the side its position says: `start` is `c:axPos l` crossing automatically, `end` `r` (topptx: the
+            // 12 primary and 1 secondary y axes at `start` are `l`, the 1 primary at `end` is `r`; a secondary axis is otherwise written at
+            // the right, crossing at the maximum).
+            if dimension == "y" && (new.contains(r#"<c:axPos val="l"/>"#) || new.contains(r#"<c:axPos val="r"/>"#)) {
+                match m.get("axis-position").map(String::as_str) {
+                    Some("start") => {
+                        new = new.replacen(r#"<c:axPos val="r"/>"#, r#"<c:axPos val="l"/>"#, 1).replacen(r#"<c:crosses val="max"/>"#, r#"<c:crosses val="autoZero"/>"#, 1);
+                    }
+                    Some("end") => new = new.replacen(r#"<c:axPos val="l"/>"#, r#"<c:axPos val="r"/>"#, 1),
+                    _ => {}
+                }
+            }
+            match m.get("axis-position").map(String::as_str) {
+                Some("end") => new = new.replacen(r#"<c:crosses val="autoZero"/>"#, r#"<c:crosses val="max"/>"#, 1),
+                Some(v) if v.parse::<f64>().is_ok_and(f64::is_finite) => new = new.replacen(r#"<c:crosses val="autoZero"/>"#, &format!(r#"<c:crossesAt val="{v}"/>"#), 1),
+                _ => {}
+            }
+            // Where the axis's labels are (`chart:axis-label-position`, ODF 1.3 20.20): `outside-start` beside the other axis's minimum is
+            // `c:tickLblPos low`, `outside-end` beside its maximum `high` (measured with topptx over the corpus: the 17 axes at outside-start
+            // are all `low`, the 8 at outside-end all `high`, the 297 near-axis ones `nextTo`).
+            match m.get("axis-label-position").map(String::as_str) {
+                Some("outside-start") => new = new.replacen(r#"<c:tickLblPos val="nextTo"/>"#, r#"<c:tickLblPos val="low"/>"#, 1),
+                Some("outside-end") => new = new.replacen(r#"<c:tickLblPos val="nextTo"/>"#, r#"<c:tickLblPos val="high"/>"#, 1),
+                _ => {}
+            }
             if !new.contains("<c:majorTickMark") {
                 new = new.replacen("<c:tickLblPos", &format!(r#"<c:majorTickMark val="{}"/><c:minorTickMark val="{}"/><c:tickLblPos"#, tick(m, "major"), tick(m, "minor")), 1);
             }
@@ -227,6 +294,30 @@ pub(crate) fn style_chart(xml: String, content: &str, reversed: bool) -> String 
                 xml.replace_range(a..b, &new);
             }
         }
+        // A legend placed by hand (`style:legend-expansion="custom"` with svg:x, svg:y, svg:width and svg:height, ODF 1.3 11.3) is
+        // `c:layout/c:manualLayout` with the box as fractions of the chart: PowerPoint writes exactly these (measured with topptx on the
+        // playground's earnings-presentation saved as ODP: 43.74pt / 496.15pt = 0.0882 for x, likewise y, w and h).
+        let size = |n: Node, name: &str| n.attribute((SVG, name)).and_then(points);
+        let chart_size = (size(chart_el, "width"), size(chart_el, "height"));
+        let legend_box = (size(legend, "x"), size(legend, "y"), size(legend, "width"), size(legend, "height"));
+        if let ((Some(cw), Some(ch)), (Some(x), Some(y), Some(w), Some(h))) = (chart_size, legend_box) {
+            if cw > 0.0 && ch > 0.0 && w > 0.0 && h > 0.0 {
+                if let Some((a, b)) = span(&xml, 0, "<c:legend>", "</c:legend>") {
+                    if !xml[a..b].contains("<c:layout>") {
+                        let layout = format!(
+                            r#"<c:layout><c:manualLayout><c:xMode val="edge"/><c:yMode val="edge"/><c:x val="{}"/><c:y val="{}"/><c:w val="{}"/><c:h val="{}"/></c:manualLayout></c:layout>"#,
+                            x / cw,
+                            y / ch,
+                            w / cw,
+                            h / ch
+                        );
+                        // CT_Legend: legendPos, legendEntry*, layout, overlay, spPr, txPr.
+                        let at = ["<c:overlay", "<c:spPr", "<c:txPr", "</c:legend>"].iter().filter_map(|t| xml[a..b].find(t)).min().map_or(b, |i| a + i);
+                        xml.insert_str(at, &layout);
+                    }
+                }
+            }
+        }
     }
 
     // The data labels of each series (the series the writer kept, in order).
@@ -249,16 +340,32 @@ pub(crate) fn style_chart(xml: String, content: &str, reversed: bool) -> String 
                 new.insert_str(j, &ln);
             }
         }
-        // The marker of a line or scatter series: `chart:symbol-type="named-symbol"` with `chart:symbol-name="circle"` is
-        // `<c:marker><c:symbol val="circle"/><c:size val="N"/></c:marker>` with no fill of its own, N the symbol's width in points (0.06944in
-        // = 5; measured with topptx on 007's line and scatter charts, whatever the series' fill and stroke). Other symbols are not measured.
-        if sm.get("symbol-type").map(String::as_str) == Some("named-symbol") && sm.get("symbol-name").map(String::as_str) == Some("circle") {
-            if let (Some(i), Some(j)) = (new.find("<c:marker>"), new.find("</c:marker>")) {
-                if let Some(w) = sm.get("symbol-width").and_then(|v| points(v)) {
-                    let marker = format!(r#"<c:marker><c:symbol val="circle"/><c:size val="{}"/>"#, w.round() as i64);
-                    new.replace_range(i..j, &marker);
+        // The marker of a line or scatter series: `chart:symbol-type="named-symbol"` with a `chart:symbol-name` DrawingML has too is
+        // `<c:marker><c:symbol val="NAME"/><c:size val="N"/></c:marker>` with no fill of its own, N the symbol's width in points (0.06944in
+        // = 5; measured with topptx over the corpus: 25 of 25 circles and 1 of 1 square, whatever the series' fill and stroke). A series of
+        // `chart:symbol-type="automatic"` has no `c:marker`, the chart's automatic marker (15 of 15).
+        match (sm.get("symbol-type").map(String::as_str), sm.get("symbol-name").map(String::as_str)) {
+            (Some("named-symbol"), Some(name @ ("circle" | "square" | "diamond" | "star" | "x" | "plus" | "arrow-up"))) => {
+                // The triangle as this app and LibreOffice write it (Excel 365 writes a triangle as `automatic`, and reads this one as its automatic marker; GitHub issue #249).
+                let name = if name == "arrow-up" { "triangle" } else { name };
+                if let (Some(i), Some(j)) = (new.find("<c:marker>"), new.find("</c:marker>")) {
+                    if let Some(w) = sm.get("symbol-width").and_then(|v| points(v)) {
+                        let marker = format!(r#"<c:marker><c:symbol val="{name}"/><c:size val="{}"/>"#, w.round().clamp(2.0, 72.0) as i64);
+                        new.replace_range(i..j, &marker);
+                    }
                 }
             }
+            (Some("none"), _) => {
+                if let (Some(i), Some(j)) = (new.find("<c:marker>"), new.find("</c:marker>")) {
+                    new.replace_range(i..j, r#"<c:marker><c:symbol val="none"/>"#);
+                }
+            }
+            (Some("automatic"), _) => {
+                if let (Some(i), Some(j)) = (new.find("<c:marker>"), new.find("</c:marker>")) {
+                    new.replace_range(i..j + "</c:marker>".len(), "");
+                }
+            }
+            _ => {}
         }
         if number != "none" && !new.contains("<c:dLbls>") {
             let label = s.children().find(|c| c.is_element() && c.tag_name().namespace() == Some(CHART) && c.tag_name().name() == "data-label");
@@ -292,6 +399,35 @@ pub(crate) fn style_chart(xml: String, content: &str, reversed: bool) -> String 
                     new = new.replacen(marker, &format!("{d}{marker}"), 1);
                     break;
                 }
+            }
+        }
+        // A regression curve of the series (`chart:regression-curve`, ODF 1.3 11.13) is its `c:trendline` (measured with topptx: the 14
+        // linear curves of the corpus are 14 `c:trendline` of type linear, their line the curve's style). The types ODF and DrawingML share by
+        // name are kept; the polynomial and the moving average need their degree and period, not measured, and are left out.
+        if !new.contains("<c:trendline>") {
+            let mut trends = String::new();
+            for curve in s.children().filter(|c| c.is_element() && c.tag_name().namespace() == Some(CHART) && c.tag_name().name() == "regression-curve") {
+                let cm = style(curve);
+                let kind = match cm.get("regression-type").map(String::as_str) {
+                    Some("linear") => "linear",
+                    Some("logarithmic") => "log",
+                    Some("exponential") => "exp",
+                    Some("power") => "power",
+                    _ => continue,
+                };
+                let equation = curve.children().find(|c| c.is_element() && c.tag_name().namespace() == Some(CHART) && c.tag_name().name() == "equation");
+                let shown = |a: &str| u8::from(equation.and_then(|e| e.attribute((CHART, a))) == Some("true"));
+                let _ = write!(
+                    trends,
+                    r#"<c:trendline><c:spPr>{}</c:spPr><c:trendlineType val="{kind}"/><c:dispRSqr val="{}"/><c:dispEq val="{}"/></c:trendline>"#,
+                    trend_line(cm),
+                    shown("display-r-square"),
+                    shown("display-equation")
+                );
+            }
+            // CT_Ser: … dLbls, trendline*, errBars*, cat/xVal, val/yVal ….
+            if let Some(i) = ["<c:errBars>", "<c:cat>", "<c:xVal>", "<c:val>", "<c:yVal>"].iter().filter_map(|t| new.find(t)).min() {
+                new.insert_str(i, &trends);
             }
         }
         xml.replace_range(a..b, &new);
@@ -608,5 +744,43 @@ mod tests_3d {
         let m = "matrix (0.90630677104982404 0 -0.42262044052464098 -0.39713343902554066 0.342019300324991 -0.85165006300296331 0.14454434737127708 0.9396929276126339 0.30997440771426255 0cm 0cm 0cm)";
         let (x, _) = super::view_raw(m);
         assert_eq!(90 + x.floor() as i32, 29);
+    }
+}
+
+#[cfg(test)]
+mod tests_legend {
+    /// A legend placed by hand (svg:x, svg:y, svg:width, svg:height) is a manual layout with the box as fractions of the chart, before
+    /// c:overlay as CT_Legend orders it; a legend without a box keeps its automatic place.
+    #[test]
+    fn a_legend_placed_by_hand_keeps_its_box() {
+        let content = |legend_box: &str| {
+            format!(
+                r#"<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"><office:body><office:chart><chart:chart chart:class="chart:bar" svg:width="400pt" svg:height="200pt"><chart:legend style:legend-expansion="custom"{legend_box}/><chart:plot-area/></chart:chart></office:chart></office:body></office:document-content>"#
+            )
+        };
+        let xml = r#"<c:chart><c:legend><c:legendPos val="r"/><c:overlay val="0"/></c:legend></c:chart>"#.to_string();
+        let out = super::style_chart(xml.clone(), &content(r#" svg:x="40pt" svg:y="10pt" svg:width="200pt" svg:height="20pt""#), false);
+        assert!(
+            out.contains(r#"<c:legendPos val="r"/><c:layout><c:manualLayout><c:xMode val="edge"/><c:yMode val="edge"/><c:x val="0.1"/><c:y val="0.05"/><c:w val="0.5"/><c:h val="0.1"/></c:manualLayout></c:layout><c:overlay val="0"/>"#),
+            "{out}"
+        );
+        let out = super::style_chart(xml, &content(""), false);
+        assert!(!out.contains("<c:layout>"), "{out}");
+    }
+
+    /// The plot area's box is the outer box; its place is kept only when `chart:auto-position` is false, an automatic one goes to the top
+    /// left with its size; without the attribute the box is left as it was.
+    #[test]
+    fn the_plot_area_box_keeps_its_place_only_when_not_automatic() {
+        use ibis_formats::xls_chart::PlotLayout;
+        let content = |props: &str| {
+            format!(
+                r#"<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"><office:automatic-styles><style:style style:family="chart" style:name="Plt0"><style:chart-properties{props}/></style:style></office:automatic-styles><office:body><office:chart><chart:chart chart:class="chart:bar" svg:width="400pt" svg:height="200pt"><chart:plot-area chart:style-name="Plt0" svg:x="40pt" svg:y="20pt" svg:width="300pt" svg:height="150pt"/></chart:chart></office:chart></office:body></office:document-content>"#
+            )
+        };
+        let read = PlotLayout { inner: true, x: 0.1, y: 0.1, width: 0.75, height: 0.75 };
+        assert_eq!(super::powerpoint_plot_layout(read, &content(r#" chart:auto-position="false""#)), PlotLayout { inner: false, ..read });
+        assert_eq!(super::powerpoint_plot_layout(read, &content(r#" chart:auto-position="true""#)), PlotLayout { inner: false, x: 0.0, y: 0.0, ..read });
+        assert_eq!(super::powerpoint_plot_layout(read, &content("")), read);
     }
 }

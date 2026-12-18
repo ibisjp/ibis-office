@@ -113,3 +113,71 @@ where
         on_click(event, window, cx)
     }
 }
+
+/// Clamp-step an optional list selection index by `delta` (`+1` for Down, `-1` for Up).
+pub fn step_list_index(current: Option<usize>, delta: i32, count: usize) -> Option<usize> {
+    if count == 0 {
+        return None;
+    }
+    let next = if delta >= 0 {
+        current.map_or(0, |cur| cur.saturating_add(delta as usize).min(count - 1))
+    } else {
+        current.map_or(0, |cur| cur.saturating_sub(delta.unsigned_abs() as usize))
+    };
+    Some(next)
+}
+
+/// Shared keyboard navigation for a sidebar panel's selectable item list (`#417` / `K0228`):
+/// exposes `Role::List`, `Down` / `Up` step the selection, `Enter` activates the selected item,
+/// and `Escape` returns keyboard focus to the editor canvas. Kept in one place so screen crates
+/// do not manage focus handles or list key handlers directly.
+pub fn navigable_panel_list(
+    container: Stateful<Div>,
+    cx: &mut Context<BaseEditor>,
+    item_count: usize,
+    step_selection: impl Fn(&mut BaseEditor, i32, usize) + 'static,
+    on_activate: impl Fn(&mut BaseEditor, &mut Context<BaseEditor>) + 'static,
+) -> Stateful<Div> {
+    container
+        .role(gpui_kit::Role::List)
+        .on_key_down(cx.listener(move |this, event: &KeyDownEvent, window, cx| {
+            match event.keystroke.key.as_str() {
+                "down" if item_count > 0 => {
+                    step_selection(this, 1, item_count);
+                    cx.stop_propagation();
+                    cx.notify();
+                }
+                "up" if item_count > 0 => {
+                    step_selection(this, -1, item_count);
+                    cx.stop_propagation();
+                    cx.notify();
+                }
+                "enter" if item_count > 0 => {
+                    on_activate(this, cx);
+                    cx.stop_propagation();
+                }
+                "escape" => {
+                    this.focus_handle.focus(window, cx);
+                    cx.stop_propagation();
+                }
+                _ => {}
+            }
+        }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::step_list_index;
+
+    #[test]
+    fn step_list_index_clamps_bounds() {
+        assert_eq!(step_list_index(None, 1, 0), None);
+        assert_eq!(step_list_index(None, -1, 0), None);
+        assert_eq!(step_list_index(None, 1, 3), Some(0));
+        assert_eq!(step_list_index(Some(0), 1, 3), Some(1));
+        assert_eq!(step_list_index(Some(2), 1, 3), Some(2));
+        assert_eq!(step_list_index(None, -1, 3), Some(0));
+        assert_eq!(step_list_index(Some(0), -1, 3), Some(0));
+        assert_eq!(step_list_index(Some(2), -1, 3), Some(1));
+    }
+}

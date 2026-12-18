@@ -7,6 +7,7 @@
 //! number) and its major gridlines. Each change is one step to undo;
 //! saving writes it into the chart's part (`ibis-formats` save/xlsx.rs).
 
+use crate::shell::chrome::TypedNumber as _;
 use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
@@ -204,16 +205,16 @@ pub(crate) fn series_axis(chart: &Chart) -> Option<usize> {
 }
 
 fn number_field(n: Option<Number>) -> String {
-    n.map_or(String::new(), |v| ibis_calc::number_to_xml(v.0))
+    n.map_or(String::new(), |v| crate::shell::chrome::number_text(ibis_calc::number_to_xml(v.0)))
 }
 
 /// A field's number: `None` when empty (automatic), `Err` when not a number.
 fn parse_field(text: &str) -> Result<Option<Number>, ()> {
-    let t = text.trim().replace(',', "");
-    if t.is_empty() || t == crate::shell::i18n::text("_shell.auto") || t == crate::shell::i18n::text("_shell.auto").as_ref() {
+    let t = text.trim();
+    if t.is_empty() || t == crate::shell::i18n::text("_shell.auto").as_ref() {
         return Ok(None);
     }
-    t.parse::<f64>().map(|v| Some(Number(v))).map_err(|_| ())
+    ibis_calc::ui_number::parse_grouped(t).map(|v| Some(Number(v))).map_err(|_| ())
 }
 
 #[ibis_office_macros::editor_ext(ChartEdit)]
@@ -280,7 +281,7 @@ impl BaseEditor {
         }).unwrap_or_default();
         let (of_pie_split_pos, of_pie_second_size) = chart.groups.iter().find_map(|g| {
             if matches!(g.kind, ibis_doc_model::ChartType::OfPie { .. }) {
-                let pos = g.of_pie.as_ref().and_then(|op| op.split_position).map_or(String::new(), |p| ibis_calc::number_to_xml(p.0));
+                let pos = number_field(g.of_pie.as_ref().and_then(|op| op.split_position));
                 let size = g.of_pie.as_ref().and_then(|op| op.second_size).map_or(String::new(), |s| s.to_string());
                 Some((pos, size))
             } else {
@@ -297,10 +298,10 @@ impl BaseEditor {
         let range_input = cx.new(|cx| InputState::new(window, cx));
         range_input.update(cx, |i, cx| i.set_value(range, window, cx));
         let ex = chart.ex_source.as_ref().map(|s| s.0.options()).unwrap_or_default();
-        let ex_width = match ex.bin_by { ibis_doc_model::BinBy::Width(w) => ibis_calc::number_to_xml(w.0), _ => String::new() };
+        let ex_width = match ex.bin_by { ibis_doc_model::BinBy::Width(w) => number_field(Some(w)), _ => String::new() };
         let ex_count = match ex.bin_by { ibis_doc_model::BinBy::Count(c) => c.to_string(), _ => String::new() };
-        let ex_under = ex.underflow.map_or(String::new(), |n| ibis_calc::number_to_xml(n.0));
-        let ex_over = ex.overflow.map_or(String::new(), |n| ibis_calc::number_to_xml(n.0));
+        let ex_under = number_field(ex.underflow);
+        let ex_over = number_field(ex.overflow);
         let ex_gap = ex.gap_width.map_or(String::new(), |g| g.to_string());
         let domain_scale=(number_field(cat_axis.and_then(|a|a.min)),number_field(cat_axis.and_then(|a|a.max)),number_field(cat_axis.and_then(|a|a.major_unit)));
         let panel = ChartPanel {
@@ -418,8 +419,8 @@ impl BaseEditor {
         let Some(p) = self.wb().chart_edit.as_ref() else { return };
         let read = |input: &Entity<InputState>| input.read(cx).value().trim().to_string();
         let (width, count, under, over) = (read(&p.ex_bin_width), read(&p.ex_bin_count), read(&p.ex_underflow), read(&p.ex_overflow));
-        let number = |t: &str| t.parse::<f64>().ok().filter(|v| v.is_finite());
-        let bin_by = match (number(&width).filter(|w| *w > 0.0), count.parse::<u32>().ok().filter(|c| *c >= 1)) {
+        let number = |t: &str| t.parse_typed::<f64>().ok().filter(|v| v.is_finite());
+        let bin_by = match (number(&width).filter(|w| *w > 0.0), count.parse_typed::<u32>().ok().filter(|c| *c >= 1)) {
             (Some(w), _) => ibis_doc_model::BinBy::Width(Number(w)),
             (None, Some(c)) => ibis_doc_model::BinBy::Count(c),
             _ => ibis_doc_model::BinBy::Auto,
@@ -439,7 +440,7 @@ impl BaseEditor {
     pub(crate) fn apply_chart_ex_gap_width(&mut self, cx: &mut Context<Self>) {
         let Some(p) = self.wb().chart_edit.as_ref() else { return };
         let text = p.ex_gap_width.read(cx).value().trim().to_string();
-        let gap = text.parse::<u32>().ok();
+        let gap = text.parse_typed::<u32>().ok();
         self.set_chart_ex_options(
             move |o| {
                 o.gap_width = gap;
@@ -457,12 +458,29 @@ impl BaseEditor {
         };
         let Some((shape, chart)) = self.sheet_chart().map(|(id, c)| (id, c.clone())) else { return };
         let Some(source) = self.source.clone() else { return };
-        let Some(current) = source.sheet_chart_refs(shape, &chart).and_then(|refs| ibis_formats::refs_range(&refs)) else {
+        let Some(existing_refs) = source.sheet_chart_refs(shape, &chart) else {
             return fail(self, "_xlsx.the-data-range-of-this-chart-cannot-be-changed", cx);
         };
+        let current = ibis_formats::refs_range(&existing_refs);
         let text = self.wb().chart_edit.as_ref().map(|p| p.range.read(cx).value().trim().trim_start_matches('=').to_string()).unwrap_or_default();
+        if text.is_empty() && !switch {
+            // Clearing the data range turns the chart back into a blank (0-series) chart (K0236 RL3).
+            let target = ibis_formats::sheet_chart_from_data(&chart, self.presentation(), &[]);
+            if target != chart {
+                source.set_chart_data(shape, target.clone(), ibis_formats::ChartData { workbook: Vec::new(), series: Vec::new() });
+                let slide = self.current_slide;
+                if let Err(err) = self.document.execute(vec![Command::SetShapeKind { slide, shape, kind: Box::new(ShapeKind::Chart(Box::new(target))) }]) {
+                    log::warn!("chart data edit rejected: {err}");
+                }
+            }
+            if let Some(p) = self.wb_mut().chart_edit.as_mut() {
+                p.error = None;
+            }
+            return cx.notify();
+        }
         let (sheet, range) = if switch && text.is_empty() {
-            (current.0.clone(), current.1)
+            let Some(cur) = current.as_ref() else { return };
+            (cur.0.clone(), cur.1)
         } else {
             let sheet_name = self.slide().name.clone().unwrap_or_default();
             let typed = if text.contains('!') { text.clone() } else { format!("{}!{text}", ibis_formats::quote_sheet(&sheet_name)) };
@@ -471,13 +489,14 @@ impl BaseEditor {
             };
             (sheet, range)
         };
-        let changed = (sheet.as_str(), range) != (current.0.as_str(), current.1);
+        let changed = current.as_ref().is_none_or(|c| (sheet.as_str(), range) != (c.0.as_str(), c.1));
         // A new range: series in columns when it has no more columns than rows (as Excel does); else the chart's own.
         let is_xy_or_stock = chart.groups.iter().any(|g| matches!(g.kind, ibis_doc_model::ChartType::Stock { .. } | ibis_doc_model::ChartType::Scatter { .. } | ibis_doc_model::ChartType::Bubble { .. }));
-        let by_columns = if switch { !current.2 } else if changed {
+        let cur_by_columns = current.as_ref().map_or(true, |c| c.2);
+        let by_columns = if switch { !cur_by_columns } else if changed {
             // X-Y and stock charts read their own layout: in columns unless the range is wider than tall.
             if is_xy_or_stock { range.last_row - range.first_row >= range.last_column - range.first_column } else { ibis_formats::preferred_series_columns(self.presentation(),&sheet,range) }
-        } else { current.2 };
+        } else { cur_by_columns };
         let is_scatter = chart.groups.iter().any(|g| matches!(g.kind, ibis_doc_model::ChartType::Scatter { .. }));
         let is_bubble = chart.groups.iter().any(|g| matches!(g.kind, ibis_doc_model::ChartType::Bubble { .. }));
         let stock_kind = if chart.groups.iter().any(|g| matches!(g.kind, ibis_doc_model::ChartType::Stock { .. })) {
@@ -723,7 +742,19 @@ impl BaseEditor {
         } else if let Some(last) = refs.last() {
             last.clone()
         } else {
-            return fail(self, "xlsx.chart-series-add-error", cx);
+            // Blank chart (0 series, K0236 RL3): start the first series from the current selection or A1 on this sheet.
+            let Some(sheet_name) = self.slide().name.clone() else {
+                return fail(self, "xlsx.chart-series-add-error", cx);
+            };
+            let quoted = ibis_formats::quote_sheet(&sheet_name);
+            let sel = self.selected_range().unwrap_or(CellRange { first_row: 0, first_column: 0, last_row: 0, last_column: 0 });
+            let val_ref = ibis_formats::format_ref(&quoted, sel);
+            ibis_formats::SeriesRefs {
+                name: None,
+                categories: None,
+                values: Some(val_ref.clone()),
+                sizes: is_bubble.then_some(val_ref),
+            }
         };
         refs.push(new_ref);
         let target = ibis_formats::sheet_chart_from_data(&chart, self.presentation(), &refs);
@@ -747,11 +778,13 @@ impl BaseEditor {
     /// The title shown (with the field's text, or グラフ タイトル) or not.
     pub(crate) fn set_sheet_chart_title_shown(&mut self, shown: bool, cx: &mut Context<Self>) {
         let text = self.wb().chart_edit.as_ref().map(|p| p.title.read(cx).value().to_string()).unwrap_or_default();
+        let theme_fonts = self.presentation().effective_theme_fonts().cloned();
         self.change_sheet_chart(
             |c| {
+                let style = c.title.as_ref().map_or_else(|| c.default_text_style(1400, theme_fonts.as_ref()), |t| t.style.clone());
                 c.title = shown.then(|| ChartTitle {
                     text: if text.trim().is_empty() { crate::shell::i18n::text("_xlsx.chart-title").into() } else { text.clone() },
-                    style: c.title.as_ref().map_or(ChartText { size: 1400, ..ChartText::default() }, |t| t.style.clone()),
+                    style,
                     at: None,
                 })
             },
@@ -764,15 +797,17 @@ impl BaseEditor {
         if !(1..=10).contains(&layout) {
             return;
         }
+        let theme_fonts = self.presentation().effective_theme_fonts().cloned();
         self.change_sheet_chart(
             |c| {
                 let default_title_text = crate::shell::i18n::text("_xlsx.chart-title").to_string();
                 let default_axis_text = crate::shell::i18n::text("_xlsx.axis-title").to_string();
 
                 // All 10 quick layouts show the Chart Title at top.
+                let title_style = c.title.as_ref().map_or_else(|| c.default_text_style(1400, theme_fonts.as_ref()), |t| t.style.clone());
                 c.title = Some(ChartTitle {
                     text: c.title.as_ref().map(|t| t.text.clone()).filter(|s| !s.trim().is_empty()).unwrap_or(default_title_text),
-                    style: c.title.as_ref().map_or(ChartText { size: 1400, ..ChartText::default() }, |t| t.style.clone()),
+                    style: title_style,
                     at: None,
                 });
 
@@ -786,6 +821,7 @@ impl BaseEditor {
                     4 | 5 => None,
                     _ => None,
                 };
+                let default_legend_text = c.default_text_style(900, theme_fonts.as_ref());
                 c.legend = legend_pos.map(|pos| {
                     let side = match pos {
                         LegendPosition::Bottom => Side::Bottom,
@@ -800,7 +836,7 @@ impl BaseEditor {
                             side,
                             overlay: Some(false),
                             layout: None,
-                            text: ChartText { size: 900, ..ChartText::default() },
+                            text: default_legend_text.clone(),
                             hidden: Vec::new(),
                         },
                     }
@@ -864,10 +900,11 @@ impl BaseEditor {
                     6 => Some(LabelPosition::Center),
                     _ => None,
                 };
+                let default_label_style = c.default_text_style(ChartText::default().size, theme_fonts.as_ref());
                 for series in c.groups.iter_mut().flat_map(|g| g.series.iter_mut()) {
                     series.labels = match (label_pos, series.labels.take()) {
                         (Some(pos), Some(l)) => Some(DataLabels { position: Some(pos), show_value: true, ..l }),
-                        (Some(pos), None) => Some(DataLabels { show_value: true, position: Some(pos), ..Default::default() }),
+                        (Some(pos), None) => Some(DataLabels { show_value: true, position: Some(pos), style: default_label_style.clone(), ..Default::default() }),
                         (None, _) => None,
                     };
                 }
@@ -924,8 +961,10 @@ impl BaseEditor {
 
     /// The legend at `place` (`None`: no legend).
     pub(crate) fn set_sheet_chart_legend(&mut self, place: Option<LegendPosition>, cx: &mut Context<Self>) {
+        let theme_fonts = self.presentation().effective_theme_fonts().cloned();
         self.change_sheet_chart(
             |c| {
+                let default_text = c.default_text_style(900, theme_fonts.as_ref());
                 c.legend = place.map(|p| {
                     let side = match p {
                         LegendPosition::Bottom => Side::Bottom,
@@ -935,7 +974,7 @@ impl BaseEditor {
                     };
                     match c.legend.take() {
                         Some(l) => Legend { source_position: Some(p), side, layout: None, ..l },
-                        None => Legend { source_position: Some(p), side, overlay: Some(false), layout: None, text: ChartText { size: 900, ..ChartText::default() }, hidden: Vec::new() },
+                        None => Legend { source_position: Some(p), side, overlay: Some(false), layout: None, text: default_text.clone(), hidden: Vec::new() },
                     }
                 })
             },
@@ -945,13 +984,15 @@ impl BaseEditor {
 
     /// データラベル: 位置や有無を設定.
     pub(crate) fn set_sheet_chart_labels_position(&mut self, position: Option<Option<LabelPosition>>, cx: &mut Context<Self>) {
+        let theme_fonts = self.presentation().effective_theme_fonts().cloned();
         self.change_sheet_chart(
             |c| {
+                let default_label_style = c.default_text_style(ChartText::default().size, theme_fonts.as_ref());
                 for series in c.groups.iter_mut().flat_map(|g| g.series.iter_mut()) {
                     series.labels = match (position, series.labels.take()) {
                         (None, _) => None,
                         (Some(pos), Some(l)) => Some(ibis_doc_model::DataLabels { position: pos, ..l }),
-                        (Some(pos), None) => Some(ibis_doc_model::DataLabels { show_value: true, position: pos, ..Default::default() }),
+                        (Some(pos), None) => Some(ibis_doc_model::DataLabels { show_value: true, position: pos, style: default_label_style.clone(), ..Default::default() }),
                     };
                 }
             },
@@ -1759,12 +1800,12 @@ impl BaseEditor {
         let parsed_gap: Result<Option<u32>, ()> = if gap_str.is_empty() {
             Ok(None)
         } else {
-            gap_str.parse::<u32>().map_err(|_| ()).and_then(|v| if v <= 500 { Ok(Some(v)) } else { Err(()) })
+            gap_str.parse_typed::<u32>().map_err(|_| ()).and_then(|v| if v <= 500 { Ok(Some(v)) } else { Err(()) })
         };
         let parsed_overlap: Result<Option<i32>, ()> = if overlap_str.is_empty() {
             Ok(None)
         } else {
-            overlap_str.parse::<i32>().map_err(|_| ()).and_then(|v| if (-100..=100).contains(&v) { Ok(Some(v)) } else { Err(()) })
+            overlap_str.parse_typed::<i32>().map_err(|_| ()).and_then(|v| if (-100..=100).contains(&v) { Ok(Some(v)) } else { Err(()) })
         };
         let of_pie_pos_str = p.of_pie_split_pos.read(cx).value().trim().to_string();
         let parsed_of_pie_pos = parse_field(&of_pie_pos_str);
@@ -1772,14 +1813,14 @@ impl BaseEditor {
         let parsed_of_pie_size: Result<Option<u16>, ()> = if of_pie_size_str.is_empty() {
             Ok(None)
         } else {
-            of_pie_size_str.parse::<u16>().map_err(|_| ()).and_then(|v| if (5..=200).contains(&v) { Ok(Some(v)) } else { Err(()) })
+            of_pie_size_str.parse_typed::<u16>().map_err(|_| ()).and_then(|v| if (5..=200).contains(&v) { Ok(Some(v)) } else { Err(()) })
         };
         let rot_x_str = p.three_d_rot_x.read(cx).value().trim().to_string();
         let rot_y_str = p.three_d_rot_y.read(cx).value().trim().to_string();
         let depth_str = p.three_d_depth.read(cx).value().trim().to_string();
-        let parsed_rot_x: Option<i32> = rot_x_str.parse::<i32>().ok().map(|v| v.clamp(-90, 90));
-        let parsed_rot_y: Option<i32> = rot_y_str.parse::<i32>().ok().map(|v| v.clamp(0, 360));
-        let parsed_depth: Option<u32> = depth_str.parse::<u32>().ok().map(|v| v.clamp(20, 2000));
+        let parsed_rot_x: Option<i32> = rot_x_str.parse_typed::<i32>().ok().map(|v| v.clamp(-90, 90));
+        let parsed_rot_y: Option<i32> = rot_y_str.parse_typed::<i32>().ok().map(|v| v.clamp(0, 360));
+        let parsed_depth: Option<u32> = depth_str.parse_typed::<u32>().ok().map(|v| v.clamp(20, 2000));
         let error = match (&parsed, parsed_gap, parsed_overlap, &parsed_of_pie_pos, parsed_of_pie_size) {
             (Err(()), _, _, _, _) => Some(crate::shell::i18n::text("_xlsx.enter-numbers-for-the-minimum-maximum-and-major")),
             (Ok(v), _, _, _, _) if v[0].zip(v[1]).is_some_and(|(a, b)| a.0 >= b.0) => Some(crate::shell::i18n::text("_xlsx.the-minimum-must-be-less-than-the-maximum")),
@@ -2226,9 +2267,9 @@ impl BaseEditor {
                 b.child(div().font_weight(FontWeight::SEMIBOLD).child(crate::shell::i18n::text(super::chart_series::value_axis_label(chart,false))))
                     .child(crate::shell::chrome::checkbox_row("", [checkbox_button("chart-val-title-shown", crate::shell::i18n::text("_xlsx.show-axis-title"), val_titled, false, cx.listener(move |this, _, _, cx| this.set_sheet_chart_val_axis_title_shown(!val_titled, cx)))]))
                     .child(crate::shell::chrome::text_field_row(SharedString::default(), crate::shell::chrome::text_field(&p.val_title).full_width()))
-                    .child(field_row(&crate::shell::i18n::text("xlsx.chart-axis-min"), crate::shell::chrome::text_field(&p.min).full_width()))
-                    .child(field_row(&crate::shell::i18n::text("xlsx.chart-axis-max"), crate::shell::chrome::text_field(&p.max).full_width()))
-                    .child(field_row(&crate::shell::i18n::text("_xlsx.major-unit"), crate::shell::chrome::text_field(&p.unit).full_width()))
+                    .child(field_row(&crate::shell::i18n::text("xlsx.chart-axis-min"), crate::shell::chrome::text_field(&p.min).full_width().grouped_number()))
+                    .child(field_row(&crate::shell::i18n::text("xlsx.chart-axis-max"), crate::shell::chrome::text_field(&p.max).full_width().grouped_number()))
+                    .child(field_row(&crate::shell::i18n::text("_xlsx.major-unit"), crate::shell::chrome::text_field(&p.unit).full_width().grouped_number()))
                     .child(disp_unit_buttons.label(crate::shell::i18n::text("_xlsx.display-units")))
                     .child(crate::shell::chrome::checkbox_row("", [checkbox_button("chart-gridlines", crate::shell::i18n::text("_xlsx.gridlines"), gridlines, false, cx.listener(move |this, _, _, cx| this.set_sheet_chart_gridlines(!gridlines, cx)))]))
                     .child(crate::shell::chrome::checkbox_row("", [checkbox_button("chart-val-minor-gridlines", crate::shell::i18n::text("_xlsx.minor-gridlines"), val_minor_gridlines, false, cx.listener(move |this, _, _, cx| this.set_sheet_chart_val_minor_gridlines(!val_minor_gridlines, cx)))]))
@@ -2281,5 +2322,5 @@ fn is_pareto(raw: &str) -> bool {
 /// A number field of the chart panel with ▲▼. The panel applies its fields with its buttons (適用), not on Enter, so a
 /// step only changes the field.
 fn chart_spin(input: &Entity<InputState>, id: &'static str, spec: crate::shell::chrome::SpinnerSpec, cx: &Context<BaseEditor>) -> crate::shell::chrome::TextField {
-    crate::shell::chrome::text_field(input).full_width().spinner(id, spec, cx, |e, _, _, cx| e.apply_sheet_chart_panel(cx))
+    crate::shell::chrome::text_field(input).full_width().grouped_number().spinner(id, spec, cx, |e, _, _, cx| e.apply_sheet_chart_panel(cx))
 }

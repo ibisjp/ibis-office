@@ -195,3 +195,114 @@ fn issue404_t8_a_theme_chosen_is_the_pptx_colour_scheme() {
         }
     }
 }
+
+#[test]
+fn issue404_s1_mcp_edited_deck_refits_shrinking_boxes() {
+    if ibis_doc_model::test_fixture::folder("editing").is_none() {
+        return;
+    }
+    let dir = dir("mcp_edited_fit");
+    let file = dir.join("basic.md");
+    let mut s =
+        ibis_doc_service::Service::new(&[dir.clone()], false, ibis_doc_service::Limits::default());
+    s.set_exporter(Some(PathBuf::from(env!("CARGO_BIN_EXE_ibisOffice"))));
+    let id = s
+        .call("app_open_document", &json!({ "path": file.to_string_lossy() }))
+        .unwrap()["document_id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    // Replace slide 2 via MCP with overflowing content so the document becomes dirty and requires post-edit refit.
+    let long_items: String = (1..=28)
+        .map(|i| format!("- 編集後の長文箇条書き項目 {i}：MCP 経由の差し替え後に自動縮小が再適用されることを確認するための文章です。"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let md = format!("## MCP 編集後テスト\n\n{long_items}");
+    s.call(
+        "pptx_replace_slide_markdown",
+        &json!({ "document_id": id, "slide": 2, "markdown": md }),
+    )
+    .unwrap();
+    let out = dir.join("edited.pptx");
+    s.call(
+        "app_save_document",
+        &json!({ "document_id": id, "path": out.to_string_lossy(), "overwrite": true }),
+    )
+    .unwrap();
+    let back = ibis_odf::read(&std::fs::read(&out).unwrap()).unwrap();
+    assert_eq!(back.slides.len(), 5);
+    let slide2 = &back.slides[1];
+    let body_shape = slide2
+        .shapes
+        .iter()
+        .find(|sh| sh.text_body().is_some_and(|tb| tb.paragraphs.iter().any(|p| p.runs.iter().any(|r| r.text.contains("編集後の長文箇条書き項目")))))
+        .expect("edited body shape preserved in saved pptx");
+    let scale = body_shape.text_body().unwrap().font_scale;
+    assert!(scale < 100_000, "edited Marp deck saved via MCP must refit shrinking boxes, got font_scale={scale}");
+}
+
+/// `#404` stage 3b T18: Vault-generated Marp `.md` exports cleanly via `--export pptx` and `--export pdf`.
+#[test]
+fn issue404_vault_t18_cli_export_pptx_and_pdf() {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/issue404-export/vault_t18");
+    let _ = std::fs::remove_dir_all(&base);
+    let vault = base.join("vault");
+    let out = base.join("out");
+    std::fs::create_dir_all(vault.join("concepts")).unwrap();
+    std::fs::create_dir_all(&out).unwrap();
+    std::fs::write(
+        vault.join("index.md"),
+        "---\ntitle: Vault Export Check\nsubtitle: Stage 3b T18\n---\n",
+    )
+    .unwrap();
+    std::fs::write(
+        vault.join("concepts/alpha.md"),
+        "---\ntype: concept\ntitle: Alpha Service\n---\n# Alpha Service\n- Fast pure-Rust pipeline\n- Connects to [[concepts/beta]]\n",
+    )
+    .unwrap();
+    std::fs::write(
+        vault.join("concepts/beta.md"),
+        "---\ntype: concept\ntitle: Beta Worker\n---\n# Beta Worker\n- Deterministic rendering\n",
+    )
+    .unwrap();
+    let deck_md = base.join("vault-deck.md");
+
+    let mut s = ibis_doc_service::Service::new(
+        &[base.canonicalize().unwrap()],
+        false,
+        ibis_doc_service::Limits::default(),
+    );
+    let res = s
+        .call(
+            "pptx_add_slides_from_folder",
+            &json!({
+                "folder": vault.to_string_lossy(),
+                "output_path": deck_md.to_string_lossy(),
+            }),
+        )
+        .expect("pptx_add_slides_from_folder");
+    let slide_count = res["slide_count"].as_u64().unwrap() as usize;
+    assert_eq!(slide_count, 4);
+
+    export("pptx", &deck_md, &out);
+    export("pdf", &deck_md, &out);
+
+    let pptx_bytes = std::fs::read(out.join("vault-deck.pptx")).expect("exported pptx");
+    let back = ibis_odf::read(&pptx_bytes).expect("open exported pptx");
+    assert_eq!(back.slides.len(), slide_count);
+
+    let pdf_bytes = std::fs::read(out.join("vault-deck.pdf")).expect("exported pdf");
+    assert!(pdf_bytes.starts_with(b"%PDF-"), "valid PDF header");
+    assert!(pdf_bytes.len() > 2000, "non-empty PDF ({} bytes)", pdf_bytes.len());
+    let pdf_latin = String::from_utf8_lossy(&pdf_bytes);
+    let page_objs = pdf_latin.matches("/Type /Page\n").count()
+        + pdf_latin.matches("/Type /Page ").count()
+        + pdf_latin.matches("/Type /Page/").count()
+        + pdf_latin.matches("/Type/Page\n").count()
+        + pdf_latin.matches("/Type/Page ").count()
+        + pdf_latin.matches("/Type/Page/").count();
+    assert_eq!(page_objs, slide_count, "PDF page objects match slide count");
+}
+
+

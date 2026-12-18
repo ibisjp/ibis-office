@@ -80,14 +80,11 @@ fn ink_middle((w, h, px): &(usize, usize, Vec<u8>), (x0, y0, x1, y1): (f32, f32,
 }
 
 /// The cells of `book` that are over `tolerance` points from Excel's, exported by this program with GDI or without it.
-fn far_cells(book: &str, without_gdi: bool, tolerance: f32) -> Vec<String> {
+fn far_cells(book: &str, without_gdi: bool, tolerance: f32, dir: &Path) -> Vec<String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let fixtures = root.join("test/fixtures/office-truth/189-turned-printed");
-    let dir = root.join("target/issue189-turned-books").join(book).join(format!("{}-{tolerance}", if without_gdi { "without-gdi" } else { "gdi" }));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
     let mut command = Command::new(env!("CARGO_BIN_EXE_ibisOffice"));
-    command.args(["--export", "pdf", "--out-dir"]).arg(&dir).arg(fixtures.join(format!("{book}.xlsx")));
+    command.args(["--export", "pdf", "--out-dir"]).arg(dir).arg(fixtures.join(format!("{book}.xlsx")));
     if without_gdi {
         command.env("IBIS_WITHOUT_GDI", "1");
     } else {
@@ -98,21 +95,26 @@ fn far_cells(book: &str, without_gdi: bool, tolerance: f32) -> Vec<String> {
     let pdf = dir.join(format!("{book}.pdf"));
     let truth = std::fs::read_to_string(fixtures.join("excel.tsv")).unwrap();
     // Excel's ink is measured here too, from Excel's PDF (`excel-<book>.pdf`) with the same rasterizer: `excel.tsv`'s middles are PyMuPDF's, which draws the edges of the glyphs
-    // a little otherwise than Poppler.
+    // a little otherwise than Poppler. For the 8 history-dependent cells of `angles.xlsx` (ＭＳ 明朝 20 pt at 45 and 135 deg, E_EMF3 of `issue-189-turned-advance.md`), compare at the
+    // same 0.25 pt tolerance against `excel-angles-fresh-8.pdf` (fresh Excel drawing only those 8 cells, keeping `angles.xlsx` and `excel-angles.pdf` untouched).
     let excel_pdf = fixtures.join(format!("excel-{book}.pdf"));
-    let mut pages: Vec<(usize, (usize, usize, Vec<u8>), (usize, usize, Vec<u8>))> = Vec::new();
+    let fresh8_pdf = fixtures.join("excel-angles-fresh-8.pdf");
+    let mut pages: Vec<(usize, (usize, usize, Vec<u8>), (usize, usize, Vec<u8>), Option<(usize, usize, Vec<u8>)>)> = Vec::new();
     let mut far = Vec::new();
     for line in truth.lines().skip(1).filter(|l| l.split('\t').next() == Some(book)) {
         let f: Vec<&str> = line.split('\t').collect();
         let page: usize = f[1].parse().unwrap();
         let v: Vec<f32> = f[2..8].iter().map(|s| s.parse().unwrap()).collect();
-        if pages.last().is_none_or(|(p, _, _)| *p != page) {
+        let is_fresh8 = book == "angles" && f[9] == "ＭＳ 明朝" && f[10] == "20" && matches!(f[11], "45" | "135");
+        if pages.last().is_none_or(|(p, _, _, _)| *p != page) {
             pages.clear();
-            pages.push((page, page_pixels(&pdf, page, &dir), page_pixels(&excel_pdf, page, &dir)));
+            let fresh = (book == "angles" && matches!(page, 6 | 7) && fresh8_pdf.is_file()).then(|| page_pixels(&fresh8_pdf, page, dir));
+            pages.push((page, page_pixels(&pdf, page, dir), page_pixels(&excel_pdf, page, dir), fresh));
         }
         let what = f[8..].join(" ");
         let region = (v[0], v[1], v[2], v[3]);
-        let (ex, ey) = ink_middle(&pages[0].2, region).expect("Excel's ink");
+        let excel_page = if is_fresh8 { pages[0].3.as_ref().expect("excel-angles-fresh-8.pdf page") } else { &pages[0].2 };
+        let (ex, ey) = ink_middle(excel_page, region).expect("Excel's ink");
         match ink_middle(&pages[0].1, region) {
             Some((x, y)) if (x - ex).abs() <= tolerance && (y - ey).abs() <= tolerance => {}
             Some((x, y)) => far.push(format!("{what}: {:+.2}, {:+.2}", x - ex, y - ey)),
@@ -123,76 +125,43 @@ fn far_cells(book: &str, without_gdi: bool, tolerance: f32) -> Vec<String> {
 }
 
 fn check(book: &str, without_gdi: bool, tolerance: f32) {
-    let far = far_cells(book, without_gdi, tolerance);
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/issue189-turned-books").join(book).join(format!("{}-{tolerance}", if without_gdi { "without-gdi" } else { "gdi" }));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let far = far_cells(book, without_gdi, tolerance, &dir);
     assert!(far.is_empty(), "{} cells of {book} over {tolerance} pt from Excel's ({}):\n{}", far.len(), if without_gdi { "without GDI" } else { "GDI" }, far.join("\n"));
+    // The pages at 600 dpi are 5 GB for the three books: kept only when a cell is wrong.
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// How far the cells are now at most (points): the workbooks' worst after 12-09's fixes (游ゴシック's external leading out of the turned line's pad: before, 3.6 pt; the path without
-/// GDI's rows and stacked lines from the typeface's values; 12-10, a turned line drawn in advances GDI does not hint, placed by its upright extent: angles' worst 0.60 to 0.48 pt,
-/// faces' 0.48 to 0.36). What is left is not explained yet (at angles other than 90 and 180 degrees Excel's steps between the characters are 0.2 to 2.2 printer pixels shorter than
-/// the em, alike in every typeface: 游ゴシック 105 to 165 degrees, up to 1 pt), and the strict tests below (`#[ignore]`) hold the requirement of 0.25 pt.
-const NOW: f32 = 1.05;
-
+/// Strict 0.25 pt tests (A1..A6 of `tasks/doc/test-design/issue-189-turned-advance.md`, T8..T11 of `issue-189.md`):
+/// every cell of `angles` (280 normal + 8 fresh-Excel history-independent), `faces` (288) and `yu` (432), both with GDI and without GDI, within 0.25 pt.
 #[test]
-fn issue189_turned_angles_stay_within_now() {
-    check("angles", false, NOW);
-}
-
-#[test]
-fn issue189_turned_angles_stay_within_now_without_gdi() {
-    check("angles", true, NOW);
-}
-
-#[test]
-fn issue189_turned_faces_stay_within_now() {
-    check("faces", false, NOW);
-}
-
-#[test]
-fn issue189_turned_faces_stay_within_now_without_gdi() {
-    check("faces", true, NOW);
-}
-
-#[test]
-fn issue189_turned_yu_gothic_stays_within_now() {
-    check("yu", false, NOW);
-}
-
-#[test]
-fn issue189_turned_yu_gothic_stays_within_now_without_gdi() {
-    check("yu", true, NOW);
-}
-
-/// T8.
-#[test]
-#[ignore = "#189: up to 0.48 pt remain (Excel's shorter steps at oblique angles)"]
 fn issue189_turned_angles_are_where_excel_prints_them() {
     check("angles", false, 0.25);
 }
 
-/// T9.
 #[test]
-#[ignore = "#189: up to 0.48 pt remain (Excel's shorter steps at oblique angles)"]
 fn issue189_turned_angles_are_where_excel_prints_them_without_gdi() {
     check("angles", true, 0.25);
 }
 
-/// T10.
 #[test]
-#[ignore = "#189: up to 0.36 pt remain (Excel's shorter steps at oblique angles)"]
 fn issue189_turned_faces_are_where_excel_prints_them_at_every_alignment() {
     check("faces", false, 0.25);
 }
 
-/// T11.
 #[test]
-#[ignore = "#189: up to 0.36 pt remain (Excel's shorter steps at oblique angles)"]
 fn issue189_turned_faces_are_where_excel_prints_them_at_every_alignment_without_gdi() {
     check("faces", true, 0.25);
 }
 
 #[test]
-#[ignore = "#189: Yu Gothic 105 to 165 degrees up to 1 pt remain"]
 fn issue189_turned_yu_gothic_is_where_excel_prints_it() {
     check("yu", false, 0.25);
+}
+
+#[test]
+fn issue189_turned_yu_gothic_is_where_excel_prints_it_without_gdi() {
+    check("yu", true, 0.25);
 }

@@ -1,0 +1,143 @@
+medical.dicom.tag.modality	Modalność
+medical.dicom.tag.study-description	Opis badania
+medical.dicom.tag.series-description	Opis serii
+medical.dicom.tag.slice-thickness	Grubość warstwy
+medical.dicom.tag.kvp	Napięcie lampy (KVP)
+medical.dicom.tag.photometric	Interpretacja fotometryczna
+medical.dicom.tag.rows	Wiersze
+medical.dicom.tag.columns	Kolumny
+medical.dicom.tag.bits-allocated	Przydzielone bity
+medical.dicom.warning.burned-in	BurnedInAnnotation (0028,0301) = YES: dane pacjenta mogą być wtopione w piksele obrazu. Określ obszary do zaczernienia za pomocą roi_masks.
+medical.dicom.title	Niediagnostyczny materiał DICOM do badań naukowych i prezentacji
+medical.dicom.heading	Niediagnostyczny materiał DICOM (zanonimizowany)
+medical.dicom.notice	**To nie jest SaMD i nie służy do diagnozowania**: ten widok ma pomagać w przygotowaniu prezentacji konferencyjnych, opisów przypadków i materiałów do badań klinicznych; nie można go używać do pierwotnej oceny obrazów, diagnozowania ani leczenia.
+medical.dicom.stripped-tags	Usunięte z pamięci znaczniki identyfikujące ({count}): `{tags}`
+medical.dicom.no-stripped-tags	Znaczniki identyfikujące: nie znaleziono
+medical.dicom.note	Uwaga: {text}
+medical.dicom.preview-heading	Zanonimizowany obraz podglądu
+medical.dicom.params-heading	Parametry obrazowania i obrazu (nie są to dane osobowe)
+medical.dicom.params-head	| Element | Wartość |
+medical.dicom.warning.compressed	Składnia transferu `{ts_uid}` jest skompresowana, więc obraz nie został zdekodowany w trybie Wasm ani w trybie lekkim i wyodrębniono tylko metadane (użyj nieskompresowanego obrazu lub przekonwertuj go w wersji na komputer).
+medical.dicom.warning.size	Rozmiar obrazu jest poza obsługiwanym zakresem, więc pominięto podgląd.
+medical.dicom.warning.pixels-short	Dane obrazu są krótsze niż deklarowany rozmiar, więc pominięto podgląd.
+medical.dicom.warning.pixel-format	Format pikseli (samples={samples}, bits={bits}) nie jest obsługiwany, więc wyodrębniono tylko metadane.
+medical.dicom.warning.j2k-unreadable	Nie można odczytać danych pikseli JPEG 2000, więc wyodrębniono tylko metadane.
+medical.dicom.warning.jls-unreadable	Nie można odczytać danych pikseli JPEG-LS, więc wyodrębniono tylko metadane.
+medical.dicom.warning.jxl-unreadable	Nie można odczytać danych pikseli JPEG-XL, więc wyodrębniono tylko metadane.
+medical.dicom.warning.j2k-decode	Dekodowanie JPEG 2000 nie powiodło się, więc wyodrębniono tylko metadane: {error}
+medical.dicom.warning.jls-decode	Dekodowanie JPEG-LS nie powiodło się, więc wyodrębniono tylko metadane: {error}
+medical.dicom.warning.jxl-header	Nie można odczytać nagłówka JPEG-XL, więc wyodrębniono tylko metadane: {error}
+medical.dicom.warning.jxl-frame	Nie można wyrenderować ramki JPEG-XL, więc wyodrębniono tylko metadane: {error}
+medical.dicom.warning.j2k-channels#one	Obrazu JPEG 2000 ({count} kanał) nie można przekonwertować do formatu PNG, więc wyodrębniono tylko metadane.
+medical.dicom.warning.j2k-channels#few	Obrazu JPEG 2000 ({count} kanały) nie można przekonwertować do formatu PNG, więc wyodrębniono tylko metadane.
+medical.dicom.warning.j2k-channels#many	Obrazu JPEG 2000 ({count} kanałów) nie można przekonwertować do formatu PNG, więc wyodrębniono tylko metadane.
+medical.dicom.warning.jls-channels#one	Obrazu JPEG-LS ({count} składowa) nie można przekonwertować do formatu PNG, więc wyodrębniono tylko metadane.
+medical.dicom.warning.jls-channels#few	Obrazu JPEG-LS ({count} składowe) nie można przekonwertować do formatu PNG, więc wyodrębniono tylko metadane.
+medical.dicom.warning.jls-channels#many	Obrazu JPEG-LS ({count} składowych) nie można przekonwertować do formatu PNG, więc wyodrębniono tylko metadane.
+medical.dicom.warning.jxl-channels#one	Obrazu JPEG-XL ({count} kanał) nie można przekonwertować do formatu PNG, więc wyodrębniono tylko metadane.
+medical.dicom.warning.jxl-channels#few	Obrazu JPEG-XL ({count} kanały) nie można przekonwertować do formatu PNG, więc wyodrębniono tylko metadane.
+medical.dicom.warning.jxl-channels#many	Obrazu JPEG-XL ({count} kanałów) nie można przekonwertować do formatu PNG, więc wyodrębniono tylko metadane.
+medical.fhir.default-title	Dokument HL7 FHIR
+medical.fhir.default-title-xml	Dokument HL7 FHIR XML
+medical.cda.default-title	Dokument ukierunkowanego badania profilaktycznego (HL7 CDA)
+medical.fhir.default-title-docx	Skierowanie
+medical.fhir.notice	Ten widok jest wierną, ustrukturyzowaną transkrypcją danych HL7 FHIR i nie wspiera decyzji diagnostycznych ani terapeutycznych.
+medical.fhir.authenticity#one	**Autentyczność (Provenance/Signature)**: Provenance: {provenance}, {signatures} element podpisu (podpisujący: {signers})
+medical.fhir.authenticity#few	**Autentyczność (Provenance/Signature)**: Provenance: {provenance}, {signatures} elementy podpisu (podpisujący: {signers})
+medical.fhir.authenticity#many	**Autentyczność (Provenance/Signature)**: Provenance: {provenance}, {signatures} elementów podpisu (podpisujący: {signers})
+medical.fhir.patient-heading	Dane pacjenta
+medical.fhir.patient-head	| Element | Treść |
+medical.fhir.patient-id	Identyfikator pacjenta
+medical.fhir.patient-name	Imię i nazwisko
+medical.fhir.patient-gender	Płeć
+medical.fhir.patient-birth	Data urodzenia
+medical.fhir.issuer-heading	Wystawcy i personel medyczny
+medical.fhir.issuer-head	| Typ | Nazwa |
+medical.fhir.condition-heading	Rozpoznania (Condition)
+medical.fhir.condition-head	| Rozpoznanie | Kod | Status kliniczny | Początek/zapis |
+medical.fhir.allergy-heading	Alergie i przeciwwskazania lekowe (AllergyIntolerance)
+medical.fhir.allergy-head	| Substancja | Typ | Krytyczność | Status kliniczny |
+medical.fhir.observation-heading	Wyniki badań i obserwacje (Observation)
+medical.fhir.observation-head	| Element | Kod | Wartość | Data i godzina |
+medical.fhir.medication-heading	Recepty i leki (Medication)
+medical.fhir.medication-head	| Lek | Kod | Dawkowanie | Status |
+medical.cda.time	Utworzono/wykonano: `{time}`
+medical.cda.observation-heading	Badania i obserwacje (Observation)
+medical.cda.observation-head	| Element | Kod | Wartość | Jednostka |
+medical.fhir-xml.resources-heading	Zasoby w dokumencie
+medical.fhir-xml.resources-head	| # | Typ zasobu | Identyfikator |
+medical.hl7v2.title	Inspektor komunikatów HL7 v2
+medical.hl7v2.heading	Komunikat HL7 v2 ({type})
+medical.hl7v2.control-id	Identyfikator kontrolny komunikatu: `{id}`
+medical.hl7v2.segment-count	Segmenty: {count}
+medical.hl7v2.segments-heading	Segmenty
+medical.hl7v2.segments-head	| # | Segment | Główne pola |
+medical.uke.record.information	Placówka medyczna
+medical.uke.record.common-dental	Wspólne dane rozliczenia (stomatologia/apteka)
+medical.uke.record.common	Wspólne dane rozliczenia
+medical.uke.record.insurer	Ubezpieczyciel
+medical.uke.record.public	Finansowanie publiczne
+medical.uke.record.public-extra	Finansowanie publiczne (uzupełnienie)
+medical.uke.record.eligibility	Weryfikacja uprawnień
+medical.uke.record.visit-date	Daty wizyt
+medical.uke.record.copay	Współpłacenie
+medical.uke.record.diagnosis	Rozpoznania
+medical.uke.record.procedure	Procedury
+medical.uke.record.medicine	Leki
+medical.uke.record.material	Materiały szczególne
+medical.uke.record.comment	Komentarze
+medical.uke.record.symptoms	Szczegóły objawów
+medical.uke.record.inpatient	Opłaty podstawowe za hospitalizację
+medical.uke.record.elderly	Opieka nad osobami starszymi
+medical.uke.record.dispensing	Wydawanie leków
+medical.uke.record.claim-total	Suma rozliczenia
+medical.uke.record.reception	Informacje o przyjęciu
+medical.uke.record.other	Inne rekordy
+medical.uke.sheet-detail	Szczegóły rozliczenia
+medical.uke.sheet-summary	Podsumowanie rozliczenia
+medical.uke.detail.line	Wiersz
+medical.uke.detail.kind	Typ
+medical.uke.detail.record	Rekord
+medical.uke.detail.receipt-no	Nr rozliczenia
+medical.uke.detail.main-code	Kod główny
+medical.uke.detail.master-name	Nazwa ze słownika
+medical.uke.detail.points	Punkty
+medical.uke.detail.count	Liczba
+medical.uke.detail.raw	Pola oryginalne...
+medical.uke.summary.facility-code	Kod placówki
+medical.uke.summary.facility-name	Nazwa placówki
+medical.uke.summary.billing-month	Miesiąc leczenia
+medical.uke.summary.receipt-no	Nr rozliczenia
+medical.uke.summary.patient	Imię i nazwisko pacjenta
+medical.uke.summary.sex	Płeć
+medical.uke.summary.birth	Data urodzenia
+medical.uke.summary.insurer-no	Nr ubezpieczyciela
+medical.uke.summary.claimed	Punkty zgłoszone (HO)
+medical.uke.summary.computed	Punkty zsumowane (SI/IY/TO)
+medical.uke.summary.difference	Różnica
+medical.uke.summary.diseases	Rozpoznania
+medical.uke.summary.items	Wiersze szczegółów
+medical.uke.summary.total	Suma
+medical.uke.summary.go-total	Suma punktów rekordu GO
+medical.dpc.sheet-detail	Szczegóły DPC
+medical.dpc.sheet-summary	Podsumowanie DPC
+medical.dpc.summary.patient-id	ID danych
+medical.dpc.summary.facility-code	Kod placówki
+medical.dpc.summary.item-count	Wiersze szczegółów
+medical.dpc.summary.points	Suma punktów (punkty x liczba)
+medical.pii.location.slide	Slajd {no}
+medical.pii.location.notes	Notatki slajdu {no}
+medical.pii.location.comments	Komentarze slajdu {no}
+medical.pii.location.sheet-cell	Arkusz {no} (W{row}K{column})
+medical.pii.location.text	Tekst slajdu {no}
+medical.pii.location.hidden-sheet	Arkusz `{name}`
+medical.pii.location.document	Dokument
+medical.pii.location.paragraph	Akapit {no}
+medical.pii.detail.hidden-slide	Zawiera ukryty slajd
+medical.pii.detail.notes	Notatki prelegenta zawierają tekst
+medical.pii.detail.comments#one	Zawiera {count} komentarz
+medical.pii.detail.comments#few	Zawiera {count} komentarze
+medical.pii.detail.comments#many	Zawiera {count} komentarzy
+medical.pii.detail.hidden-sheet	Zawiera ukryty arkusz
+medical.pii.detail.personal-number	Znaleziono ciąg 12 cyfr w formacie japońskiego numeru osobistego (My Number)
+medical.pii.detail.patient-id	Znaleziono tekst z identyfikatorem pacjenta lub numerem ubezpieczonego

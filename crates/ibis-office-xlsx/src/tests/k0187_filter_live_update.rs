@@ -24,7 +24,7 @@ fn b1_csv() -> String {
         csv.push_str(&format!("{},{amount},2026/10/{},{}
 ", NAMES[(i % 8) as usize], i + 1, if i % 3 == 0 { "A" } else { "B" }));
     }
-    std::fs::write(dir.join("k0187-b1.csv"), csv).unwrap();
+    crate::shell::scenario::write_input(dir.join("k0187-b1.csv"), csv).unwrap();
     "target/scenario-input/k0187-b1.csv".into()
 }
 
@@ -579,7 +579,7 @@ pub(crate) fn t55_three_thousand_rows_live() {
     for i in 0..3000usize {
         csv.push_str(&format!("{},{}\n", NAMES[i % 8], 1000 + i * 7));
     }
-    std::fs::write(dir.join("k0187-b4.csv"), csv).unwrap();
+    crate::shell::scenario::write_input(dir.join("k0187-b4.csv"), csv).unwrap();
     let mut s = Scenario::open("target/scenario-input/k0187-b4.csv");
     s.click_cell("A1");
     s.menu("xlsx.filter");
@@ -887,7 +887,7 @@ fn b5_csv() -> String {
     for i in 0..12usize {
         csv.push_str(&format!("{},{},{},{}\n", i + 1, B5_NAMES[i % 4], B5_C[i], (i + 1) * 100));
     }
-    std::fs::write(dir.join("k0187-b5.csv"), csv).unwrap();
+    crate::shell::scenario::write_input(dir.join("k0187-b5.csv"), csv).unwrap();
     "target/scenario-input/k0187-b5.csv".into()
 }
 

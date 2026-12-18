@@ -186,7 +186,7 @@ impl BaseEditor {
 pub(crate) fn guide_label(coord: i64, size: ibis_doc_model::EmuSize, horizontal: bool, unit: crate::shell::editor::RulerUnit) -> (String, &'static str) {
     let half = (if horizontal { size.height } else { size.width }) / 2;
     let d = (coord - half) as f64 / unit.emu_per_unit() as f64;
-    let text = format!("{:.2}", d.abs());
+    let text = crate::shell::chrome::number_text(format!("{:.2}", d.abs()));
     let icon = match (horizontal, d < 0.0) {
         (false, false) => "arrow_right",
         (false, true) => "arrow_left",

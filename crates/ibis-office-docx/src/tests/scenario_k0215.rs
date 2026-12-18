@@ -569,6 +569,7 @@ fn near(a: Bounds<Pixels>, b: Bounds<Pixels>) -> bool {
 
 const T_M: f32 = crate::shell::chrome::motion::SELECTION_SECONDS;
 
+/// (The caller turns the hand-moved clock on, once: on a busy machine the whole motion, 180 ms, went by before the first frame after the change.)
 /// Choose `to` (by `how`) in the control whose first item is `first`: the highlight before, about 30 % of the way and at the end, and the two items' bounds.
 fn watch(s: &mut Scenario, first: &str, from: &str, to: &str, how: &dyn Fn(&mut Scenario)) -> Result<(), String> {
     redraw(s);
@@ -581,10 +582,10 @@ fn watch(s: &mut Scenario, first: &str, from: &str, to: &str, how: &dyn Fn(&mut 
     // The frame that shows the change (a key's change is drawn at the next frame, as on the screen).
     redraw(s);
     let shown = highlight(first);
-    std::thread::sleep(std::time::Duration::from_millis((T_M * 300.) as u64));
+    s.advance_ms((T_M * 300.) as u64);
     redraw(s);
     let middle = highlight(first);
-    std::thread::sleep(std::time::Duration::from_millis((T_M * 1000.) as u64 + 30));
+    s.advance_ms((T_M * 1000.) as u64 + 30);
     redraw(s);
     let end = highlight(first);
     let between = |m: Pixels, x: Pixels, y: Pixels| m > x.min(y) + px(2.) && m < x.max(y) - px(2.);
@@ -604,6 +605,7 @@ fn watch(s: &mut Scenario, first: &str, from: &str, to: &str, how: &dyn Fn(&mut 
 fn t35_highlight_moves() {
     let _probe = buttons::Probe::new();
     let mut s = open();
+    s.use_test_clock();
     let mut bad = Vec::new();
     let press = |id: &'static str| move |s: &mut Scenario| click(s, id);
     if let Err(e) = watch(&mut s, "scope-all", "scope-all", "scope-section", &press("scope-section")) {
@@ -629,6 +631,7 @@ fn t36_across_lines() {
     let result = std::panic::catch_unwind(|| {
         let _probe = buttons::Probe::new();
         let mut s = open();
+        s.use_test_clock();
         tab(&mut s, 1);
         s.set_dialog_width(320.);
         // Tall enough that the third line of items is not under the dialog's buttons.
@@ -658,6 +661,7 @@ fn t36_across_lines() {
 fn t37_keys_move() {
     let _probe = buttons::Probe::new();
     let mut s = open();
+    s.use_test_clock();
     click(&mut s, "scope-all");
     buttons::focus(&mut s, "scope-all");
     watch(&mut s, "scope-all", "scope-all", "scope-section", &|s: &mut Scenario| {
@@ -677,11 +681,12 @@ fn t37_keys_move() {
 fn t38_not_when_shown() {
     let _probe = buttons::Probe::new();
     let mut s = open();
+    s.use_test_clock();
     let mut bad = Vec::new();
     let mut steady = |s: &mut Scenario, first: &str, current: &str, what: &str| {
         let item = item(current).unwrap();
         for wait in [0., T_M / 3., T_M] {
-            std::thread::sleep(std::time::Duration::from_millis((wait * 1000.) as u64));
+            s.advance_ms((wait * 1000.) as u64);
             redraw(s);
             let h = highlight(first);
             if !near(h, item) {
@@ -703,11 +708,12 @@ fn t38_not_when_shown() {
 fn t41_restarts() {
     let _probe = buttons::Probe::new();
     let mut s = open();
+    s.use_test_clock();
     tab(&mut s, 1);
     click(&mut s, "page-normal");
     redraw(&mut s);
     click(&mut s, "page-two-on-one");
-    std::thread::sleep(std::time::Duration::from_millis((T_M * 1000. / 3.) as u64));
+    s.advance_ms((T_M * 1000. / 3.) as u64);
     redraw(&mut s);
     let midway = highlight("page-normal");
     let (mirror, far) = (item("page-mirror").unwrap(), item("page-two-on-one").unwrap());
@@ -718,9 +724,9 @@ fn t41_restarts() {
     assert!(after.origin.x >= lo && after.origin.x <= hi && (after.origin.x - far.origin.x).abs() > px(1.), "restarted at {after:?}, not between {midway:?} and {mirror:?}");
     for id in ["page-book-fold", "page-normal", "page-reverse-book-fold"] {
         click(&mut s, id);
-        std::thread::sleep(std::time::Duration::from_millis(20));
+        s.advance_ms(20);
     }
-    std::thread::sleep(std::time::Duration::from_millis((T_M * 1000.) as u64 + 30));
+    s.advance_ms((T_M * 1000.) as u64 + 30);
     redraw(&mut s);
     let end = highlight("page-normal");
     assert!(near(end, item("page-reverse-book-fold").unwrap()), "ends on the last item: {end:?}");
@@ -746,6 +752,7 @@ fn t42_reduce_motion() {
 fn t39_program_change() {
     let _probe = buttons::Probe::new();
     let mut s = open();
+    s.use_test_clock();
     click(&mut s, "scope-all");
     watch(&mut s, "scope-all", "scope-all", "scope-section", &|s: &mut Scenario| {
         s.update(|e, _, cx| {

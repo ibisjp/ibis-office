@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! P1 paragraph spacing, line height and indentation controls.
+use crate::shell::chrome::TypedNumber as _;
 use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
@@ -29,14 +30,20 @@ pub struct ParagraphEditState {
     target: (u32, u32),
     document: std::sync::Arc<ibis_doc_model::FlowDocument>,
     initial: ([String; 6], LineRule, IndentUnit, Option<bool>, Option<bool>, Option<bool>, Option<bool>),
+    applied: bool,
     pub(super) error: Option<String>,
     _subscriptions: Vec<Subscription>,
 }
 
-fn points(emu: i64) -> String { format!("{:.2}", emu as f64 / 12_700.) }
+fn points(emu: i64) -> String { crate::shell::chrome::number_text(format!("{:.2}", emu as f64 / 12_700.)) }
 
 fn char_unit_size(p: &ibis_doc_model::FlowParagraph) -> i64 {
     if p.mark.size > 0 { p.mark.size as i64 } else { 133_350 }
+}
+
+/// A number with no decimals when it is whole, else two, as the fields show it.
+fn whole_or_hundredths(v: f64) -> String {
+    crate::shell::chrome::number_text(if (v - v.round()).abs() < 0.001 { format!("{v:.0}") } else { format!("{v:.2}") })
 }
 
 fn indent_text(emu: i64, chars: Option<i32>, unit: IndentUnit, char_emu: i64) -> String {
@@ -44,27 +51,19 @@ fn indent_text(emu: i64, chars: Option<i32>, unit: IndentUnit, char_emu: i64) ->
         IndentUnit::Chars => {
             if let Some(c) = chars {
                 let v = c as f64 / 100.0;
-                if (v - v.round()).abs() < 0.001 {
-                    format!("{:.0}", v)
-                } else {
-                    format!("{:.2}", v)
-                }
+                whole_or_hundredths(v)
             } else {
                 let v = emu as f64 / char_emu as f64;
-                if (v - v.round()).abs() < 0.001 {
-                    format!("{:.0}", v)
-                } else {
-                    format!("{:.2}", v)
-                }
+                whole_or_hundredths(v)
             }
         }
         IndentUnit::Pt => points(emu),
     }
 }
 
-fn paragraph_values(p: &ibis_doc_model::FlowParagraph, indent_unit: IndentUnit) -> ([String; 6], LineRule) {
+fn paragraph_values(p: &ibis_doc_model::FlowParagraph, indent_unit: IndentUnit, no_html_auto: bool) -> ([String; 6], LineRule) {
     let (rule, line) = match p.line {
-        LineHeight::Auto(v) => (LineRule::Multiple, format!("{:.3}", v as f64 / 240.)),
+        LineHeight::Auto(v) => (LineRule::Multiple, crate::shell::chrome::number_text(format!("{:.3}", v as f64 / 240.))),
         LineHeight::AtLeast(v) => (LineRule::AtLeast, points(v)),
         LineHeight::Exact(v) => (LineRule::Exact, points(v)),
     };
@@ -72,7 +71,7 @@ fn paragraph_values(p: &ibis_doc_model::FlowParagraph, indent_unit: IndentUnit) 
     let left = indent_text(p.left, p.left_chars, indent_unit, char_emu);
     let right = indent_text(p.right, p.right_chars, indent_unit, char_emu);
     let first = indent_text(p.first_line, p.first_line_chars, indent_unit, char_emu);
-    let values = [points(p.space_before), points(p.space_after), left, right, first, line];
+    let values = [points(p.effective_space_before(no_html_auto)), points(p.effective_space_after(no_html_auto)), left, right, first, line];
     (values, rule)
 }
 
@@ -86,13 +85,13 @@ fn parse_indent_value(raw: &str, current_unit: IndentUnit, char_emu: i64) -> Opt
     } else if let Some(stripped) = s.strip_suffix("pt") {
         (stripped.trim(), false)
     } else if let Some(stripped) = s.strip_suffix("mm") {
-        let val = stripped.trim().parse::<f64>().ok()?;
+        let val = stripped.parse_typed::<f64>().ok()?;
         let emu = (val * 36_000.0).round() as i64;
         return Some((emu, None));
     } else {
         (s, current_unit == IndentUnit::Chars)
     };
-    let val = num_str.parse::<f64>().ok().filter(|v| v.is_finite())?;
+    let val = num_str.parse_typed::<f64>().ok().filter(|v| v.is_finite())?;
     if !(-1584.0..=1584.0).contains(&val) { return None; }
     if is_chars {
         let chars = (val * 100.0).round() as i32;
@@ -119,7 +118,8 @@ impl BaseEditor {
         } else {
             IndentUnit::Pt
         };
-        let (mut values, current_rule) = paragraph_values(p, initial_unit);
+        let no_html_auto = document.do_not_use_html_paragraph_auto_spacing;
+        let (mut values, current_rule) = paragraph_values(p, initial_unit, no_html_auto);
         let mut rule_mixed = false;
         let mut contextual_spacing = Some(p.contextual_spacing);
         let mut widow_control = Some(p.widow_control);
@@ -130,7 +130,7 @@ impl BaseEditor {
             if let (Some((container, first)), Some((other, last))) = (flow_command::locate(doc, target.0), flow_command::locate(doc, target.1)) {
                 if container == other && first <= last && let Some(blocks) = flow_command::blocks(doc, container) {
                     for paragraph in super::block_tree::paragraphs(&blocks[first..=last]) {
-                        let (next, next_rule) = paragraph_values(paragraph, initial_unit);
+                        let (next, next_rule) = paragraph_values(paragraph, initial_unit, no_html_auto);
                         rule_mixed |= next_rule != current_rule;
                         for i in 0..6 {
                             if values[i] != next[i] || (i == 5 && next_rule != current_rule) { values[i].clear(); }
@@ -159,7 +159,7 @@ impl BaseEditor {
         let subscriptions = fields.iter().map(|field| crate::shell::dialog::on_field_plain_enter(field, window, cx, |this, _, window, cx| this.apply_paragraph_edit(window, cx))).collect();
         if let Some(state) = self.doc_state_mut() {
             state.paragraph_edit = Some(ParagraphEditState { fields, rule: current_rule, rule_mixed, indent_unit: initial_unit, contextual_spacing, widow_control, suppress_line_numbers, suppress_auto_hyphens, target, document,
-                initial: (values, current_rule, initial_unit, contextual_spacing, widow_control, suppress_line_numbers, suppress_auto_hyphens), error: None, _subscriptions: subscriptions });
+                initial: (values, current_rule, initial_unit, contextual_spacing, widow_control, suppress_line_numbers, suppress_auto_hyphens), applied: false, error: None, _subscriptions: subscriptions });
             state.font_edit=None; state.color_edit=None; state.picture_edit = None; state.table_size = None; state.style_edit = None; state.link = None; state.find = None; state.comments = None;
         }
         self.sidebar_open = true;
@@ -175,7 +175,9 @@ impl BaseEditor {
             let mixed = edit.rule_mixed;
             edit.rule = rule;
             edit.rule_mixed = false;
-            if switches_units || mixed { field.update(cx, |i, cx| i.set_value(if rule == LineRule::Multiple { "1" } else { "12" }, window, cx)); }
+            // Word's dialog (Microsoft 365, measured 2026-12-16) puts 3 for a multiple and 12 pt for an exact or a least height, whatever the size of the text
+            // and the value before.
+            if switches_units || mixed { field.update(cx, |i, cx| i.set_value(if rule == LineRule::Multiple { "3" } else { "12" }, window, cx)); }
         }
         cx.notify();
     }
@@ -192,23 +194,15 @@ impl BaseEditor {
             let field = fields[i].clone();
             let current = field.read(cx).value().trim().to_string();
             if current.is_empty() { continue; }
-            if let Some(val) = current.parse::<f64>().ok() {
+            if let Some(val) = current.parse_typed::<f64>().ok() {
                 let new_val = if unit == IndentUnit::Chars {
                     let emu = val * 12_700.0;
                     let chars = emu / char_emu as f64;
-                    if (chars - chars.round()).abs() < 0.001 {
-                        format!("{:.0}", chars)
-                    } else {
-                        format!("{:.2}", chars)
-                    }
+                    whole_or_hundredths(chars)
                 } else {
                     let emu = val * char_emu as f64;
                     let pt = emu / 12_700.0;
-                    if (pt - pt.round()).abs() < 0.001 {
-                        format!("{:.0}", pt)
-                    } else {
-                        format!("{:.2}", pt)
-                    }
+                    whole_or_hundredths(pt)
                 };
                 field.update(cx, |inp, cx| inp.set_value(new_val, window, cx));
             }
@@ -245,13 +239,26 @@ impl BaseEditor {
     }
 
     pub fn apply_paragraph_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(edit) = self.doc_state().and_then(|s| s.paragraph_edit.as_ref()) else { return };
+        if self.apply_paragraph_edit_impl(true, window, cx) {
+            if let Some(state) = self.doc_state_mut() {
+                state.paragraph_edit = None;
+            }
+            self.close_dialog(window, cx);
+        }
+    }
+
+    pub(crate) fn apply_paragraph_edit_keep(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.apply_paragraph_edit_impl(false, window, cx);
+    }
+
+    fn apply_paragraph_edit_impl(&mut self, close: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(edit) = self.doc_state().and_then(|s| s.paragraph_edit.as_ref()) else { return false };
         if self.flow() != Some(&edit.document) {
             if let Some(edit) = self.doc_state_mut().and_then(|s| s.paragraph_edit.as_mut()) {
                 edit.error = Some(crate::shell::i18n::text("docx.paragraph-panel.document-has-changed-reopen").into());
             }
             cx.notify();
-            return;
+            return false;
         }
         let values = edit.fields.clone().map(|field| field.read(cx).value().trim().to_string());
         let (initial, old_rule, old_indent_unit, old_contextual, old_widow, old_suppress, old_suppress_hyphens) = edit.initial.clone();
@@ -285,7 +292,7 @@ impl BaseEditor {
                     _ => {}
                 }
             } else {
-                let value = values[i].parse::<f64>().ok().filter(|v| v.is_finite());
+                let value = values[i].parse_typed::<f64>().ok().filter(|v| v.is_finite());
                 let lower = if i == 5 { 0.05 } else { 0. };
                 let upper = if i == 5 && rule == LineRule::Multiple { 132. } else { 1584. };
                 let Some(value) = value.filter(|v| (lower..=upper).contains(v)) else { invalid = true; continue };
@@ -326,27 +333,35 @@ impl BaseEditor {
                 edit.error = Some(crate::shell::i18n::text("docx.paragraph-panel.check-numbers-paragraph-selection").into());
             }
             cx.notify();
-            return;
+            return false;
         }
         let commands = changes.into_iter().flat_map(|change| self.paragraph_format_commands(first, last, change)).collect::<Vec<_>>();
         if commands.is_empty() {
+            // D3: OK with no pending edits closes cleanly without adding an undo step.
+            if close {
+                return true;
+            }
             // Nothing was edited: say so, so that the button is not silent (#261).
             if let Some(edit) = self.doc_state_mut().and_then(|s| s.paragraph_edit.as_mut()) {
                 edit.error = Some(crate::shell::i18n::text("docx.paragraph-panel.nothing-changed").into());
             }
             cx.notify();
-            return;
+            return false;
         }
         if crate::document_values::APPLY_PARAGRAPH_FORMAT.run(self, commands, cx) {
             let document = self.flow().unwrap().clone();
             if let Some(edit) = self.doc_state_mut().and_then(|s| s.paragraph_edit.as_mut()) {
                 edit.initial = (values, rule, indent_unit, edit.contextual_spacing, edit.widow_control, edit.suppress_line_numbers, edit.suppress_auto_hyphens);
                 edit.document = document;
+                edit.applied = true;
                 edit.error = None;
             }
-            if !self.dialog_is_modal() { self.focus_handle.focus(window, cx); }
+            if !close && !self.dialog_is_modal() { self.focus_handle.focus(window, cx); }
+            cx.notify();
+            return true;
         }
         cx.notify();
+        false
     }
 
     pub fn paragraph_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
@@ -355,6 +370,7 @@ impl BaseEditor {
         let rule = edit.rule;
         let mixed = edit.rule_mixed;
         let indent_unit = edit.indent_unit;
+        let applied = edit.applied;
         let error = edit.error.clone();
         use crate::shell::chrome::SpinnerSpec;
         // ▲▼ as Word's: spacing before/after by 6 pt, indents by 0.5 character or 1 pt, line spacing by 0.5 line or 1 pt.
@@ -395,16 +411,21 @@ impl BaseEditor {
                 cx.listener(move |this, _, _, cx| this.toggle_paragraph_contextual_spacing(!contextual_spacing, cx)))]))
             .children(error.map(|error| div().text_sm().child(error)))
             .child(div().text_sm().child(crate::shell::i18n::text("docx.paragraph-panel.blank-means-mixed-only-changed")));
-        let footer = crate::shell::chrome::action_bar()
-            .action(crate::shell::chrome::ActionDefinition::new("para-apply", crate::shell::i18n::text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary)
-                .on_click(cx.listener(|this, _, window, cx| this.apply_paragraph_edit(window, cx))))
-            .action(crate::shell::chrome::ActionDefinition::new("para-cancel", crate::shell::i18n::text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal)
-                .on_click(cx.listener(|this, _, window, cx| {
-                    if let Some(state) = this.doc_state_mut() { state.paragraph_edit = None; }
-                    this.close_dialog(window, cx);
-                })))
-            .action(crate::shell::chrome::ActionDefinition::new("para-tabs", crate::shell::i18n::text("docx.paragraph-panel.tabs"), crate::shell::chrome::ActionButtonKind::Normal)
-                .on_click(cx.listener(|this, _, window, cx| this.open_tab_edit_from_paragraph(window, cx))));
+        let footer = crate::shell::chrome::ActionBar::ok_close_apply(
+            "para",
+            applied,
+            cx.listener(|this, _, window, cx| this.apply_paragraph_edit(window, cx)),
+            cx.listener(|this, _, window, cx| {
+                if let Some(state) = this.doc_state_mut() {
+                    state.paragraph_edit = None;
+                }
+                this.close_dialog(window, cx);
+            }),
+            cx.listener(|this, _, window, cx| this.apply_paragraph_edit_keep(window, cx)),
+        )
+        .ok_id("para-apply")
+        .apply_id("para-apply-keep")
+        .with_extra("para-tabs", crate::shell::i18n::text("docx.paragraph-panel.tabs"), cx.listener(|this, _, window, cx| this.open_tab_edit_from_paragraph(window, cx)));
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("docx.paragraph-panel.align-indent"), body.into_any_element(), footer))
     }
 }

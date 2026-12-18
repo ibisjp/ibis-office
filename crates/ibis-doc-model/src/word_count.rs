@@ -147,7 +147,7 @@ pub fn list_label_prefixes(doc: &crate::flow::FlowDocument) -> std::collections:
             match b {
                 crate::Block::Paragraph(p) => {
                     let (Some(list), Some(label)) = (p.list, labels.get(&p.id)) else { continue };
-                    let level = numbering.nums.get(&list.num_id).and_then(|n| numbering.abstracts.get(&n.abstract_id)).and_then(|a| a.levels.get((list.level as usize).min(8)));
+                    let level = numbering.level(list.num_id, list.level);
                     let mut text: String = match level.and_then(|l| l.symbol.as_ref()) {
                         Some((_, c)) => c.to_string(),
                         None => label.chars().filter(|c| *c != '\u{fe0e}').collect(),

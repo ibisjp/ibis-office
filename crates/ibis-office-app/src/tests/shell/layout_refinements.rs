@@ -27,11 +27,14 @@ fn dictionary(){
     shot(&mut s,"autocorrect-settings");
     let tab=buttons::all().into_iter().find(|id|id.contains("autocorrect-tabs")&&id.ends_with(", 1)")).unwrap();buttons::click(&mut s,&tab);
     assert!(s.with(|e,_|e.doc_state().unwrap().autocorrect.as_ref().unwrap().dictionary_tab));
-    let header=s.with(|e,_|e.doc_state().unwrap().autocorrect.as_ref().unwrap().ui.borrow()["dictionary-header"]);
+    // The heading and the rows of the shared table (#456), where they were painted.
+    let header=buttons::bounds("autocorrect-replacements-head-replace").expect("the table's heading");
     shot(&mut s,"autocorrect-dictionary");
     s.wheel((f32::from(header.center().x),f32::from(header.bottom()+px(50.))),-10000.);
-    let (after,offset,outer,last)=s.with(|e,_|{let p=e.doc_state().unwrap().autocorrect.as_ref().unwrap();(p.ui.borrow()["dictionary-header"],p.table_scroll.offset().y,e.dialog.scroll.offset().y,p.ui.borrow()["entry-99"])});
-    assert_eq!(header,after,"table header stays fixed");assert!(offset<px(0.));assert_eq!(outer,px(0.),"dialog content does not scroll");
+    let (scrolled,outer)=s.with(|e,_|{let p=e.doc_state().unwrap().autocorrect.as_ref().unwrap();(p.table.scrolled(),e.dialog.scroll.offset().y)});
+    let after=buttons::bounds("autocorrect-replacements-head-replace").expect("the table's heading");
+    let last=buttons::bounds("autocorrect-replacements-cell-replace-99").expect("the last row, scrolled to");
+    assert_eq!(header,after,"table header stays fixed");assert!(scrolled>0.);assert_eq!(outer,px(0.),"dialog content does not scroll");
     let dialog=s.with(|e,_|e.dialog.bounds.unwrap());assert!(last.bottom()<dialog.bottom()-px(40.),"last row is above action bar");
     shot(&mut s,"autocorrect-dictionary-bottom");
     s.update(|e,_,cx|{let p=e.doc_state_mut().unwrap().autocorrect.as_mut().unwrap();p.working.table.clear();cx.notify();});

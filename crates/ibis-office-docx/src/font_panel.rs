@@ -16,6 +16,7 @@ pub struct FontEditState {
     target:(FlowPos,FlowPos),
     initial:[String;3],
     document:Arc<FlowDocument>,
+    applied:bool,
     pub(crate) error:Option<String>,
     _subscriptions:Vec<Subscription>,
 }
@@ -60,33 +61,51 @@ impl BaseEditor {
         let fields=initial.clone().map(|value|cx.new(|cx| {let mut input=InputState::new(window,cx);input.set_value(value,window,cx);input}));
         let subscriptions=fields.iter().map(|field|crate::shell::dialog::on_field_enter(field,window,cx,|this,_,window,cx| this.apply_font_edit(window,cx))).collect();
         if let Some(state)=self.doc_state_mut() {
-            state.font_edit=Some(FontEditState {fields,ui:Default::default(),target,initial,document,error:None,_subscriptions:subscriptions});
+            state.font_edit=Some(FontEditState {fields,ui:Default::default(),target,initial,document,applied:false,error:None,_subscriptions:subscriptions});
             state.color_edit=None;state.paragraph_edit=None;state.picture_edit=None;state.table_size=None;state.style_edit=None;state.link=None;state.find=None;state.comments=None;
         }
         self.sidebar_open=true;cx.notify();
     }
-    pub(crate) fn apply_font_edit(&mut self,window:&mut Window,cx:&mut Context<Self>) {
-        let Some(edit)=self.doc_state().and_then(|s|s.font_edit.as_ref()) else{return};
+    pub(crate) fn apply_font_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.apply_font_edit_impl(true, window, cx) {
+            if let Some(state) = self.doc_state_mut() {
+                state.font_edit = None;
+            }
+            self.close_dialog(window, cx);
+        }
+    }
+    pub(crate) fn apply_font_edit_keep(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.apply_font_edit_impl(false, window, cx);
+    }
+    fn apply_font_edit_impl(&mut self, close: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(edit)=self.doc_state().and_then(|s|s.font_edit.as_ref()) else{return false};
         let values=edit.fields.clone().map(|field|field.read(cx).value().trim().to_string());
         let changed=[values[0]!=edit.initial[0],values[1]!=edit.initial[1],values[2]!=edit.initial[2]];
         let invalid=values.iter().enumerate().any(|(i,value)|changed[i] && (value.is_empty() || value.chars().count()>128 || value.chars().any(char::is_control)));
         if invalid || self.ordered_selection()!=Some(edit.target) || self.flow()!=Some(&edit.document) {
             if let Some(edit)=self.doc_state_mut().and_then(|s|s.font_edit.as_mut()) {edit.error=Some(crate::shell::i18n::text("docx.font-panel.check-font-name-selection-if").into());}
-            cx.notify();return;
+            cx.notify();return false;
         }
         // The Latin typeface is written as `ascii` and `hAnsi` together, as `RunChange::Font` does (a `hAnsi` of the styles must not stay under it).
         let properties=RunFormat {font:changed[0].then(||values[0].clone()),h_ansi_font:changed[0].then(||values[0].clone()),east_asian_font:changed[1].then(||values[1].clone()),cs_font:changed[2].then(||values[2].clone()),..Default::default()};
         if !changed.into_iter().any(|v|v) {
+            // D3: OK with no pending edits closes cleanly without adding an undo step.
+            if close {
+                return true;
+            }
             // Nothing was edited: say so, so that the button is not silent (#261).
             if let Some(edit)=self.doc_state_mut().and_then(|s|s.font_edit.as_mut()) {edit.error=Some(crate::shell::i18n::text("docx.font-panel.nothing-changed").into());}
-            cx.notify();return;
+            cx.notify();return false;
         }
         if self.apply_text_properties(properties,cx) {
             let document=self.flow().unwrap().clone();
-            if let Some(edit)=self.doc_state_mut().and_then(|s|s.font_edit.as_mut()) {edit.initial=values;edit.document=document;edit.error=None;}
-            if !self.dialog_is_modal() { self.focus_handle.focus(window,cx); }
+            if let Some(edit)=self.doc_state_mut().and_then(|s|s.font_edit.as_mut()) {edit.initial=values;edit.document=document;edit.applied=true;edit.error=None;}
+            if !close && !self.dialog_is_modal() { self.focus_handle.focus(window,cx); }
+            cx.notify();
+            return true;
         }
         cx.notify();
+        false
     }
     /// Keyboard activation of the same recent/system choices used by the font dialog popovers.
     pub(crate) fn doc_font_menu_entries(&self, id: &str) -> Option<Vec<crate::shell::chrome::MenuEntry>> {
@@ -125,20 +144,27 @@ impl BaseEditor {
                         move |bounds, _, _, _| { ui.borrow_mut().insert(menu_id, bounds); }
                     }).absolute().inset_0()))
         };
+        let applied = edit.applied;
         let body = v_flex().gap_2().px(px(18.)).py(px(8.))
             .p_0().child(div().text_sm().child(crate::shell::i18n::text("docx.font-panel.blank-means-not-specified-mixed")))
             .child(row(0, "docx.font-panel.latin-font", "docx-font-latin-list"))
             .child(row(1, "docx.font-panel.east-asian-font", "docx-font-east-asian-list"))
             .child(row(2, "docx.font-panel.complex-script-font", "docx-font-complex-script-list"))
             .children(edit.error.clone().map(|error| div().text_sm().child(error)));
-        let footer = crate::shell::chrome::action_bar()
-            .action(crate::shell::chrome::ActionDefinition::new("docx-font-apply", crate::shell::i18n::text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary)
-                .on_click(cx.listener(|this, _, window, cx| this.apply_font_edit(window, cx))))
-            .action(crate::shell::chrome::ActionDefinition::new("docx-font-cancel", crate::shell::i18n::text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal)
-                .on_click(cx.listener(|this, _, window, cx| {
-                    if let Some(state) = this.doc_state_mut() { state.font_edit = None; }
-                    this.close_dialog(window, cx);
-                })));
+        let footer = crate::shell::chrome::ActionBar::ok_close_apply(
+            "docx-font",
+            applied,
+            cx.listener(|this, _, window, cx| this.apply_font_edit(window, cx)),
+            cx.listener(|this, _, window, cx| {
+                if let Some(state) = this.doc_state_mut() {
+                    state.font_edit = None;
+                }
+                this.close_dialog(window, cx);
+            }),
+            cx.listener(|this, _, window, cx| this.apply_font_edit_keep(window, cx)),
+        )
+        .ok_id("docx-font-apply")
+        .apply_id("docx-font-apply-keep");
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("_shell.font"), body.into_any_element(), footer))
     }
 }

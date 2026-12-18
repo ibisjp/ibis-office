@@ -489,7 +489,25 @@ fix.update.latest.detail	คุณใช้เวอร์ชัน {current}
 fix.update.check-failed	ตรวจสอบการอัปเดตไม่สำเร็จ
 fix.update.check-failed.detail	โปรดตรวจสอบว่าเชื่อมต่ออินเทอร์เน็ตอยู่ แล้วลองอีกครั้ง
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	f
+access.menu.edit	e
+access.menu.insert	n
+access.menu.design	g
+access.menu.layout	p
+access.menu.page-layout	p
+access.menu.references	s
+access.menu.mailings	m
+access.menu.formulas	m
+access.menu.data	a
+access.menu.transitions	k
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	r
+access.menu.view	w
+access.menu.window	o
+access.menu.help	h
+access.menu.tools	t
 access.file.new	n
 access.file.open	o
 access.file.recent	r
@@ -516,7 +534,7 @@ access.edit.duplicate	i
 access.edit.find-replace	f
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
 access.insert.image	p
 access.insert.shape	s
@@ -528,7 +546,7 @@ access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
@@ -589,7 +607,7 @@ docx.form-fill.load-definition	อ่านนิยามฟอร์ม
 docx.form-fill.make-definition	สร้างนิยามฟอร์ม (ทุกฟิลด์เป็นข้อความ)
 docx.form-fill.definition-loaded#other	อ่านนิยามของฟิลด์ {count} ฟิลด์ (type, maxChars, format)
 docx.form-fill.too-long#other	{chars} อักขระ ขีดจำกัดคือ {max}
-docx.form-fill.not-number	ป้อนตัวเลข (ตัวเลขและจุดทศนิยม ไม่มีจุลภาคหรือหน่วย)
+docx.form-fill.not-number	ป้อนตัวเลข (ตัวเลขและตัวคั่นทศนิยม ไม่มีตัวคั่นหลักพันหรือหน่วย)
 docx.form-fill.export-refused	ยังไม่ได้เขียน: แก้ไขฟิลด์เหล่านี้ก่อน: {fields}
 fix.update.log-none	ยังไม่มีบันทึกการอัปเดต
 fix.update.log-unreadable	ไม่สามารถอ่านบันทึกการอัปเดตได้: {reason}

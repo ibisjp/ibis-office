@@ -117,7 +117,7 @@ impl BaseEditor {
             cx.notify();
             return BackOutcome::Consumed;
         }
-        if self.popup_takes_escape(cx) {
+        if self.popup_takes_escape(window, cx) {
             // Any other popup (a colour palette, a pane's list) closes with Escape, sent after this update (the key goes through the window's own dispatch).
             window.defer(cx, |window, cx| {
                 window.dispatch_keystroke(Keystroke::parse("escape").expect("a key"), cx);
@@ -148,6 +148,10 @@ impl BaseEditor {
             InteractionLayer::CommentDelete => {
                 self.comment_delete = None;
                 cx.notify();
+            }
+            InteractionLayer::TabTransfer => {
+                #[cfg(not(target_family = "wasm"))]
+                self.cancel_pending_tab_transfer(cx);
             }
             InteractionLayer::Alert => self.dismiss_alert(cx),
             InteractionLayer::Ask => self.answer_question(false, cx),

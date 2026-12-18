@@ -566,7 +566,10 @@ test('K0110: another origin: aiStreamChat goes over the port as events; an abort
 // ---------- K0130: beforeLocalSave (tasks/doc/test-design/k0130.md T-09, T-13, T-16) ----------
 
 /** The cross-origin form of the bridge with `host` (the setup of the test above), and the session the editor's side has. */
-async function connectOtherOrigin(host: IbisOfficeHost): Promise<{ session: { capabilities: readonly string[]; call(method: string, params: Record<string, unknown>, bytes?: ArrayBuffer): Promise<unknown> }; handle: { destroy(): void } }> {
+async function connectOtherOrigin(
+  host: IbisOfficeHost,
+  onEvent?: (event: IbisOfficeEvent) => void,
+): Promise<{ session: { capabilities: readonly string[]; call(method: string, params: Record<string, unknown>, bytes?: ArrayBuffer): Promise<unknown>; event(event: IbisOfficeEvent): void }; handle: { destroy(): void } }> {
   setGlobals('https://host.example');
   const hostListeners: ((event: unknown) => void)[] = [];
   const g = globalThis as unknown as Record<string, unknown>;
@@ -584,7 +587,7 @@ async function connectOtherOrigin(host: IbisOfficeHost): Promise<{ session: { ca
   };
   const loader = installHostLoader(loaderSide.win, '?host=1&origin=https%3A%2F%2Fhost.example', { timeoutScale: 0.001 })!;
   loader.setHooks(hooks());
-  const handle = await attachIframe({ contentWindow: iframeWin } as unknown as HTMLIFrameElement, { officeOrigin: 'https://office.example', host, options: { features: { print: false } } });
+  const handle = await attachIframe({ contentWindow: iframeWin } as unknown as HTMLIFrameElement, { officeOrigin: 'https://office.example', host, onEvent, options: { features: { print: false } } });
   return { session: await loader.session, handle };
 }
 
@@ -686,4 +689,129 @@ test('K0212: readFile is a capability in both forms, its answer (the bytes) arri
   const far = (await session.call('readFile', { fileId: 'f2', maxBytes: 10, purpose: 'ai' })) as { ok: boolean; bytes: ArrayBuffer };
   assert.equal(new TextDecoder().decode(far.bytes), 'The plan.');
   handle.destroy();
+});
+
+test('K0213 K-U20: multi-document host methods and events round-trip in both same-origin and cross-origin forms', async () => {
+  assert.ok(HOST_METHODS.includes('lockFile'));
+  assert.ok(HOST_METHODS.includes('releaseFile'));
+  assert.ok(HOST_METHODS.includes('deleteFile'));
+  assert.equal(callTimeoutMs('lockFile', 0), 60000);
+  assert.equal(callTimeoutMs('releaseFile', 0), 60000);
+  assert.equal(callTimeoutMs('deleteFile', 0), 60000);
+
+  const calls: { method: string; req: unknown }[] = [];
+  const makeHost = (): IbisOfficeHost => ({
+    saveFileAs: async (req) => {
+      calls.push({ method: 'saveFileAs', req: { kind: req.kind, folderId: req.folderId, name: req.name, byteLen: req.bytes.byteLength, overwriteFileId: req.overwriteFileId } });
+      return { ok: true, file: { id: 'f-new', name: req.name }, version: 'v1' };
+    },
+    lockFile: async (req) => (calls.push({ method: 'lockFile', req }), { ok: true, version: 'v2' }),
+    releaseFile: async (req) => (calls.push({ method: 'releaseFile', req }), { ok: true }),
+    deleteFile: async (req) => (calls.push({ method: 'deleteFile', req }), { ok: true }),
+    saveFile: async (req) => {
+      calls.push({ method: 'saveFile', req: { fileId: req.fileId, baseVersion: req.baseVersion, trigger: req.trigger, byteLen: req.bytes.byteLength } });
+      return { ok: true, version: 'v3' };
+    },
+    renameFile: async (req) => (calls.push({ method: 'renameFile', req }), { ok: true, name: req.name, version: 'v4' }),
+    getFileLocation: async (req) => (calls.push({ method: 'getFileLocation', req }), { ok: true, url: `https://host.example/f/${req?.fileId ?? 'primary'}` }),
+  });
+
+  // 1. Same-origin form.
+  const sameEvents: IbisOfficeEvent[] = [];
+  const { win } = fakeWindow();
+  const own = installHostLoader(win, '?host=1', { timeoutScale: 0.001 })!;
+  await win.IbisOffice!.connect({ host: makeHost(), onEvent: (e) => void sameEvents.push(e) });
+  const same = await own.session;
+  for (const m of ['lockFile', 'releaseFile', 'deleteFile', 'saveFileAs', 'saveFile', 'renameFile', 'getFileLocation']) {
+    assert.ok(same.capabilities.includes(m), `same-origin includes ${m}`);
+  }
+  assert.deepEqual(await same.call('saveFileAs', { kind: 'new', folderId: 'F-root', name: '文書 2.docx' }, new Uint8Array([1, 2, 3]).buffer), {
+    ok: true,
+    file: { id: 'f-new', name: '文書 2.docx' },
+    version: 'v1',
+  });
+  assert.deepEqual(await same.call('lockFile', { fileId: 'f-new' }), { ok: true, version: 'v2' });
+  assert.deepEqual(await same.call('saveFile', { fileId: 'f-new', baseVersion: 'v2', trigger: 'auto' }, new Uint8Array([4, 5]).buffer), { ok: true, version: 'v3' });
+  assert.deepEqual(await same.call('renameFile', { fileId: 'f-new', name: 'renamed.docx', baseVersion: 'v3' }), { ok: true, name: 'renamed.docx', version: 'v4' });
+  assert.deepEqual(await same.call('getFileLocation', { fileId: 'f-new' }), { ok: true, url: 'https://host.example/f/f-new' });
+  assert.deepEqual(await same.call('releaseFile', { fileId: 'f-new' }), { ok: true });
+  assert.deepEqual(await same.call('deleteFile', { fileId: 'f-new', ifVersion: 'v2' }), { ok: true });
+
+  same.event({ type: 'documentAdded', fileId: 'f-new', name: '文書 2.docx', kind: 'docx' });
+  same.event({ type: 'dirty', dirty: true, fileId: 'f-new' });
+  same.event({ type: 'saved', trigger: 'user', fileId: 'f-new' });
+  same.event({ type: 'documentClosed', fileId: 'f-new' });
+  assert.deepEqual(
+    sameEvents,
+    [
+      { type: 'documentAdded', fileId: 'f-new', name: '文書 2.docx', kind: 'docx' },
+      { type: 'dirty', dirty: true, fileId: 'f-new' },
+      { type: 'saved', trigger: 'user', fileId: 'f-new' },
+      { type: 'documentClosed', fileId: 'f-new' },
+    ],
+  );
+
+  // 2. Cross-origin (MessageChannel) form.
+  const crossEvents: IbisOfficeEvent[] = [];
+  const { session, handle } = await connectOtherOrigin(makeHost(), (e) => void crossEvents.push(e));
+  for (const m of ['lockFile', 'releaseFile', 'deleteFile']) {
+    assert.ok(session.capabilities.includes(m), `cross-origin includes ${m}`);
+  }
+  assert.deepEqual(await session.call('saveFileAs', { kind: 'new', folderId: 'F-root', name: 'ブック 2.xlsx' }, new Uint8Array([7, 8]).buffer), {
+    ok: true,
+    file: { id: 'f-new', name: 'ブック 2.xlsx' },
+    version: 'v1',
+  });
+  assert.deepEqual(await session.call('lockFile', { fileId: 'f-new' }), { ok: true, version: 'v2' });
+  assert.deepEqual(await session.call('saveFile', { fileId: 'f-new', baseVersion: 'v2', trigger: 'user' }, new Uint8Array([9]).buffer), { ok: true, version: 'v3' });
+  assert.deepEqual(await session.call('releaseFile', { fileId: 'f-new' }), { ok: true });
+  assert.deepEqual(await session.call('deleteFile', { fileId: 'f-new', ifVersion: 'v2' }), { ok: true });
+  session.event({ type: 'documentAdded', fileId: 'f-new', name: 'ブック 2.xlsx', kind: 'xlsx' });
+  session.event({ type: 'documentClosed', fileId: 'f-new' });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(
+    crossEvents,
+    [
+      { type: 'documentAdded', fileId: 'f-new', name: 'ブック 2.xlsx', kind: 'xlsx' },
+      { type: 'documentClosed', fileId: 'f-new' },
+    ],
+  );
+  handle.destroy();
+});
+
+test('K0213 K-U21: beforeunload aggregates dirty state per fileId across multiple tabs', async () => {
+  let unloadListener: ((event: { preventDefault(): void; returnValue: unknown }) => void) | undefined;
+  const win: LoaderWindow = {
+    parent: { postMessage: () => undefined },
+    addEventListener: (type: string, listener: unknown) => {
+      if (type === 'beforeunload') {
+        unloadListener = listener as typeof unloadListener;
+      }
+    },
+  };
+  const loader = installHostLoader(win, '?host=1', { timeoutScale: 0.001 })!;
+  await win.IbisOffice!.connect({ host: {} });
+  const session = await loader.session;
+  assert.ok(unloadListener, 'beforeunload listener installed');
+
+  const askUnload = (): boolean => {
+    let prevented = false;
+    unloadListener!({ preventDefault: () => { prevented = true; }, returnValue: undefined });
+    return prevented;
+  };
+
+  assert.equal(askUnload(), false, 'clean initially');
+  // (1) primary dirty: true
+  session.event({ type: 'dirty', dirty: true });
+  assert.equal(askUnload(), true, 'primary dirty triggers beforeunload');
+  // (2) secondary f2 dirty: true
+  session.event({ type: 'dirty', dirty: true, fileId: 'f2' });
+  // (3) primary dirty: false -> f2 is still dirty!
+  session.event({ type: 'dirty', dirty: false });
+  // (4) beforeunload MUST still fire because f2 is unsaved.
+  assert.equal(askUnload(), true, 'secondary f2 still keeps beforeunload active');
+  // (5) secondary f2 closed -> no unsaved docs left.
+  session.event({ type: 'documentClosed', fileId: 'f2' });
+  // (6) beforeunload MUST NOT fire now.
+  assert.equal(askUnload(), false, 'closing unsaved f2 clears beforeunload');
 });

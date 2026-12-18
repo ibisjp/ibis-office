@@ -570,11 +570,27 @@ fn retheme_chart(chart: &mut crate::chart::Chart, colors: &(impl Recolor + ?Size
     retheme_stroke(&mut chart.plot_border, colors);
 }
 
+impl crate::chart::Chart {
+    /// Every colour of the chart that follows a theme reference, worked out again under `colors`
+    /// (matching [`Shape::retheme`] when pasting a chart into another file).
+    pub fn retheme(&mut self, colors: &[(String, Rgb)]) {
+        retheme_chart(self, colors);
+    }
+}
+
 impl Shape {
     /// Every colour of the shape that follows a theme reference, worked out again under `colors` (a shape pasted from another file: its theme colours are those of the
     /// file pasted in, as Office's paste gives them by default).
     pub fn retheme(&mut self, colors: &[(String, Rgb)]) {
         retheme_shape(self, colors);
+    }
+
+    /// Re-resolve theme-inherited chart fonts on this shape against `theme_fonts`
+    /// while leaving direct (`ChartFontSource::Direct`) fonts unchanged.
+    pub fn retheme_fonts(&mut self, theme_fonts: Option<&crate::text::ThemeFonts>) {
+        if let ShapeKind::Chart(chart) = &mut self.kind {
+            chart.retheme_fonts(theme_fonts);
+        }
     }
 
     /// Every colour of the shape that follows a theme reference keeps the colour it has now and no longer follows the theme (the slides a theme is applied to

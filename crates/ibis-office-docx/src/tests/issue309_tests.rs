@@ -94,7 +94,7 @@ fn make(name: &str, text: &str) -> String {
     z.add("word/document.xml", EntryMeta::new(), document.as_bytes()).unwrap();
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("issue309-{name}.docx")), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("issue309-{name}.docx")), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/issue309-{name}.docx")
 }
 
@@ -110,12 +110,12 @@ fn box_width(name: &str, text: &str) -> (f32, f32, f32) {
 }
 
 /// Word's PDF of the issue's file: the box of 2 characters (36 pt) is as wide as them and the insets (36 x 2 + 11.7 pt), starting at its saved left; the one of 32 characters is
-/// as wide as its widest line (17 characters) and the insets, within the room to the right margin, the text broken there.
+/// as wide as the column (657.6 pt; Windows Word 365, 2026-12-16, K0192 H7), the text broken there. (It was held to the room to the right margin here, which Word does not do.)
 fn widened() {
     let (x, w, edge) = box_width("short", "文字");
     assert!((w - (72.0 + 11.7)).abs() < 1.0, "a box of two characters is {w} pt wide");
     assert!((x - 93.1).abs() < 0.5, "it starts at {x}");
     let (x, w, edge_long) = box_width("long", &"文字".repeat(16));
-    assert!((w - (17.0 * 36.0 + 11.7)).abs() < 1.0, "a box of 32 characters is {w} pt wide, 17 characters and the insets");
-    assert!(x + w <= edge_long + 0.1 && edge == edge_long, "inside the margin");
+    assert!((w - 657.6).abs() < 1.0, "a box of 32 characters is {w} pt wide, as wide as the column");
+    assert!((x - 93.1).abs() < 0.5 && edge == edge_long, "it starts at its saved left, past the right margin by as much as it is in from the left one: {x}");
 }

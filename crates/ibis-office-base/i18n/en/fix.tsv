@@ -493,7 +493,25 @@ fix.update.latest.detail	You have version {current}.
 fix.update.check-failed	Could not check for updates.
 fix.update.check-failed.detail	Make sure you are connected to the internet and try again.
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	f
+access.menu.edit	e
+access.menu.insert	n
+access.menu.design	g
+access.menu.layout	l
+access.menu.page-layout	p
+access.menu.references	s
+access.menu.mailings	m
+access.menu.formulas	m
+access.menu.data	a
+access.menu.transitions	t
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	r
+access.menu.view	w
+access.menu.window	o
+access.menu.help	h
+access.menu.tools	t
 access.file.new	n
 access.file.open	o
 access.file.recent	r
@@ -520,7 +538,7 @@ access.edit.duplicate	i
 access.edit.find-replace	f
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
 access.insert.image	p
 access.insert.shape	s
@@ -532,7 +550,7 @@ access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
@@ -598,7 +616,7 @@ docx.form-fill.definition-loaded#one	Read the definition of {count} field (type,
 docx.form-fill.definition-loaded#other	Read the definition of {count} fields (type, maxChars, format).
 docx.form-fill.too-long#one	{chars} character; the limit is {max}.
 docx.form-fill.too-long#other	{chars} characters; the limit is {max}.
-docx.form-fill.not-number	Enter a number (digits and a decimal point, no commas or units).
+docx.form-fill.not-number	Enter a number (digits and a decimal separator, no thousands separators or units).
 docx.form-fill.export-refused	Not written: fix these fields first: {fields}
 fix.update.log-none	There is no update log yet.
 fix.update.log-unreadable	The update log could not be read: {reason}

@@ -65,6 +65,19 @@ pub trait Book {
             if n.is_ascii() && name.is_ascii() { n.eq_ignore_ascii_case(name) } else { n.to_lowercase() == name.to_lowercase() }
         })
     }
+    /// Resolve a sheet reference (`first`, optional `last` for 3D ranges) to `(min_idx, max_idx)`.
+    /// ODF spreadsheets may name a single sheet with a literal `:` (e.g. `Q1:Q2`, `A'B:C`), which
+    /// the Excel lexer splits into `(first, Some(last))`; prefer an exact single-sheet match first.
+    fn sheet_range(&self, first: &str, last: Option<&str>) -> Option<(usize, usize)> {
+        if let Some(l) = last
+            && let Some(exact) = self.sheet_index(&format!("{first}:{l}"))
+        {
+            return Some((exact, exact));
+        }
+        let a = self.sheet_index(first)?;
+        let b = last.map_or(Some(a), |l| self.sheet_index(l))?;
+        Some((a.min(b), a.max(b)))
+    }
     /// The index a sheet of an external workbook (its name as in a formula's
     /// `[Book.xlsx]Sheet1!`) has in this book, where its cached cells are read
     /// from; past `sheet_count`. `None`: not known.
@@ -1076,14 +1089,7 @@ impl<'a> Ctx<'a> {
                 };
                 Ok((first, last))
             }
-            Some(s) => {
-                let first = self.book.sheet_index(&s.first).ok_or(CellError::Ref)?;
-                let last = match &s.last {
-                    Some(l) => self.book.sheet_index(l).ok_or(CellError::Ref)?,
-                    None => first,
-                };
-                Ok((first.min(last), first.max(last)))
-            }
+            Some(s) => self.book.sheet_range(&s.first, s.last.as_deref()).ok_or(CellError::Ref),
         }
     }
 
@@ -1119,8 +1125,8 @@ impl<'a> Ctx<'a> {
             return v.clone();
         }
         let scope = match sheet {
-            Some(s) => match self.book.sheet_index(&s.first) {
-                Some(i) => Some(i),
+            Some(s) => match self.book.sheet_range(&s.first, s.last.as_deref()) {
+                Some((i, _)) => Some(i),
                 None => return Value::Error(CellError::Ref),
             },
             None => Some(self.sheet),

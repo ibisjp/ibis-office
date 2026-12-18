@@ -300,3 +300,16 @@ fn a_chart_ex_changes_title_and_legend_and_saves() {
 fn fixtures_present() -> bool {
     ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
 }
+
+/// ODP-41 fix: a chartex chart's category labels are at the plot's low edge, not at the value axis's zero (Excel for Windows, Microsoft 365, 2026-12-16:
+/// the waterfall of `xlsx-chartex-waterfall.xlsx`, whose bars go below zero, and box and whisker charts below zero,
+/// `tasks/doc/test-design/odp-render-a-b-d-data/x-chartex-make.py`): the made category axis says so (`c:tickLblPos` low).
+#[test]
+fn a_chartex_category_axis_has_its_labels_at_the_low_edge() {
+    if !fixtures_present() { return; }
+    for file in ["xlsx-chartex-waterfall.xlsx", "xlsx-chartex-boxwhisker.xlsx", "xlsx-chartex-histogram.xlsx", "xlsx-chartex-pareto.xlsx"] {
+        let chart = chart_of(&open(file).presentation);
+        let category = chart.axes.iter().find(|a| a.kind == ibis_doc_model::AxisKind::Category && !a.deleted).unwrap_or_else(|| panic!("{file}: a category axis"));
+        assert!(category.labels_low, "{file}: the category labels are at the low edge");
+    }
+}

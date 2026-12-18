@@ -257,7 +257,7 @@ fn text_font_submenu(editor: &BaseEditor) -> MenuEntry {
 
 fn text_horizontal_align_submenu(editor: &BaseEditor) -> MenuEntry {
     let align = editor.selected_text_style().map(|s| s.align);
-    Submenu::tr("_shell.arrange", "format_align_left", vec![
+    Submenu::tr("_shell.alignment", "format_align_left", vec![
         MenuItem::tr("align.left").icon("format_align_left").checked(align == Some(TextAlign::Left)).on(|this, window, cx| {
             this.format_paragraphs(window, cx, ParagraphFormat { align: Some(TextAlign::Left), ..Default::default() })
         }).into(),
@@ -281,19 +281,19 @@ fn text_line_spacing_submenu(editor: &BaseEditor) -> MenuEntry {
         .and_then(|b| b.paragraphs.first())
         .and_then(|p| p.line_spacing);
     Submenu::tr("_shell.line-paragraph-spacing", "format_line_spacing", vec![
-        MenuItem::new("line-spacing.1", "1.0")
+        MenuItem::new("line-spacing.1", crate::shell::chrome::number_text("1.0"))
             .checked(current_ls == Some(ibis_doc_model::LineSpacing::Percent(100_000)))
             .on(|this, window, cx| this.format_paragraphs(window, cx, ParagraphFormat { line_spacing: Some(Some(ibis_doc_model::LineSpacing::Percent(100_000))), ..Default::default() }))
             .into(),
-        MenuItem::new("line-spacing.1-15", "1.15")
+        MenuItem::new("line-spacing.1-15", crate::shell::chrome::number_text("1.15"))
             .checked(current_ls == Some(ibis_doc_model::LineSpacing::Percent(115_000)))
             .on(|this, window, cx| this.format_paragraphs(window, cx, ParagraphFormat { line_spacing: Some(Some(ibis_doc_model::LineSpacing::Percent(115_000))), ..Default::default() }))
             .into(),
-        MenuItem::new("line-spacing.1-5", "1.5")
+        MenuItem::new("line-spacing.1-5", crate::shell::chrome::number_text("1.5"))
             .checked(current_ls == Some(ibis_doc_model::LineSpacing::Percent(150_000)))
             .on(|this, window, cx| this.format_paragraphs(window, cx, ParagraphFormat { line_spacing: Some(Some(ibis_doc_model::LineSpacing::Percent(150_000))), ..Default::default() }))
             .into(),
-        MenuItem::new("line-spacing.2", "2.0")
+        MenuItem::new("line-spacing.2", crate::shell::chrome::number_text("2.0"))
             .checked(current_ls == Some(ibis_doc_model::LineSpacing::Percent(200_000)))
             .on(|this, window, cx| this.format_paragraphs(window, cx, ParagraphFormat { line_spacing: Some(Some(ibis_doc_model::LineSpacing::Percent(200_000))), ..Default::default() }))
             .into(),
@@ -345,7 +345,11 @@ impl BaseEditor {
         let has_table_selected = self.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Table(_)));
         let is_table = is_table_cell_editing || has_table_selected;
         let range = edit.as_ref().is_some_and(|e| !e.range().is_empty());
-        let can_copy = if editing { range } else { has_selection && self.selected_shapes().iter().all(|s| ibis_formats::save::check_shape_insertion(s).is_ok()) };
+        let can_copy = if editing {
+            range
+        } else {
+            has_selection && crate::editing::can_copy_or_cut_shapes(&self.selected_shapes())
+        };
         let mut entries: Vec<MenuEntry> = vec![
             MenuItem::tr("edit.cut").icon("content_cut").shortcut("⌘X").disabled(!can_copy).on(|e, _, cx| {
                 if e.text_editing().is_some() {
@@ -848,7 +852,7 @@ impl BaseEditor {
         // shared 図形の書式 pane on the right (as PowerPoint's Format Shape pane), not the gradient dialog (the user, 2026-11-12).
         if has_selection && !is_table {
             entries.insert(0, MenuEntry::Separator);
-            entries.insert(0, crate::shell::shape_format_pane::shape_format_menu_item(|e, _, cx| { e.sidebar_open = true; cx.notify(); }));
+            entries.insert(0, crate::shell::shape_format_pane::shape_format_menu_item(|e, _, cx| { if let Some(s) = e.pptx_mut() { s.format_pane_open = true; } e.promote_right_pane("pptx_format_panel"); cx.notify(); }));
         }
         if self.selected_math().is_some() {
             entries.push(MenuItem::tr("pptx.math.title").icon("functions").on(|e, w, cx| e.open_pptx_math_panel_for_selected(w, cx)).into());

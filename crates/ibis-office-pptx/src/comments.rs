@@ -50,6 +50,7 @@ pub(crate) fn mark_place(slide: &ibis_doc_model::Slide, c: &SlideComment) -> Emu
 
 impl CommentFormat for PptxComments {
     type Anchor = Option<ShapeId>;
+    const PANEL_KEY: &'static str = "slide_comments_panel";
 
     fn state(editor: &BaseEditor) -> Option<&CommentsPanel> { editor.pptx()?.comments.as_ref() }
     fn state_mut(editor: &mut BaseEditor) -> Option<&mut CommentsPanel> { editor.pptx_mut()?.comments.as_mut() }

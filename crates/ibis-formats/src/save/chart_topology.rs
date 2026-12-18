@@ -130,15 +130,27 @@ pub(crate) fn sync(doc: &mut XmlDocument, after: &Chart) -> Result<(), Error> {
                 .collect::<Vec<_>>()
         })
         .collect::<Vec<_>>();
-    for (node, (kind,series)) in nodes
+    for (node, (kind, varies, series)) in nodes
         .into_iter()
-        .zip(after.groups.iter().flat_map(|g| g.series.iter().map(move|s|(g.kind,s))))
+        .zip(after.groups.iter().flat_map(|g| {
+            let varies = g.varies_by_point();
+            g.series.iter().map(move |s| (g.kind, varies, s))
+        }))
     {
         let c = doc.name(node).split_once(':').map(|(p,_)|format!("{p}:" )).unwrap_or_default();
-        super::pptx_chart::write_series_fill(doc, node, &series.fill, &c, &a)?;
-        super::pptx_chart::write_series_stroke(doc, node, series.stroke.as_ref(), &c, &a)?;
+        if !varies {
+            super::pptx_chart::write_series_fill(doc, node, &series.fill, &c, &a)?;
+        }
+        if !varies || series.stroke.is_some() {
+            super::pptx_chart::write_series_stroke(doc, node, series.stroke.as_ref(), &c, &a)?;
+        }
         super::pptx_chart::write_series_marker(doc, node, if kind.supports_markers(){series.marker.as_ref()}else{None}, &c, &a)?;
         super::pptx_chart::write_labels(doc, node, None, series.labels.as_ref())?;
+        if let (Some(dlbls), Some(labels)) = (doc.child(node, "dLbls"), series.labels.as_ref())
+            && labels.style != ibis_doc_model::ChartText::default()
+        {
+            super::chart_format::text(doc, dlbls, &labels.style, &c, &a);
+        }
         super::pptx_chart::write_trendline(doc, node, series.trendline.as_ref())?;
         super::pptx_chart::write_error_bars(doc, node, series.error_bars.as_ref())?;
     }

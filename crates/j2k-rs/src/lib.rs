@@ -11,7 +11,7 @@ pub mod encode;
 pub mod mq;
 pub mod tier2;
 
-pub use decode::{ColorSpace, DecodedImage, decode};
+pub use decode::{ColorSpace, DecodedImage, decode, decode_to_fit};
 pub use encode::{EncodeOptions, PixelFormat, encode_j2k, encode_jp2};
 
 /// Error returned by JPEG 2000 encoding or decoding.
@@ -83,5 +83,24 @@ mod tests {
         assert_eq!(dec_jp2.width, w);
         assert_eq!(dec_jp2.height, h);
         assert_eq!(dec_jp2.data, rgb);
+    }
+
+    #[test]
+    fn decode_to_fit_skips_dwt_levels_and_reduces_dimensions() {
+        let (w, h) = (256u32, 256u32);
+        let mut pixels = vec![0u8; (w * h) as usize];
+        for y in 0..h {
+            for x in 0..w {
+                pixels[(y * w + x) as usize] = if x < w / 2 { 40 } else { 210 };
+            }
+        }
+        let j2k = encode_j2k(&pixels, w, h, PixelFormat::Gray8, &EncodeOptions { decomp_levels: 3, codeblock_exp: 6 })
+            .expect("encode multi-level j2k");
+        let shrunk = decode_to_fit(&j2k, Some((64, 64))).expect("decode_to_fit");
+        assert_eq!((shrunk.width, shrunk.height), (64, 64));
+        assert_eq!(shrunk.channels, 1);
+        assert_eq!(shrunk.data.len(), 64 * 64);
+        assert!(shrunk.data[32 * 64 + 8] < 70, "left half dark: {}", shrunk.data[32 * 64 + 8]);
+        assert!(shrunk.data[32 * 64 + 56] > 180, "right half bright: {}", shrunk.data[32 * 64 + 56]);
     }
 }

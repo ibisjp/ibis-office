@@ -1722,6 +1722,7 @@ xlsx.solver.goal-value	ערך של
 xlsx.solver.variables	על ידי שינוי תאי המשתנים
 xlsx.solver.constraints	בכפוף למגבלות
 xlsx.solver.cell-reference	הפניה לתא
+xlsx.solver.relation	יחס
 xlsx.solver.constraint-value	מגבלה (מספר או תא)
 xlsx.solver.add	הוסף
 xlsx.solver.change	שנה
@@ -2481,6 +2482,7 @@ _xlsx.col-headers-enabled	כותרות עמודות הופעלו
 _xlsx.col-headers-disabled	כותרות עמודות בוטלו
 _xlsx.pivot-style-applied	הוחל סגנון טבלת הציר "{style}"
 _xlsx.cannot-use-on-multiple-selections	לא ניתן להשתמש בפקודה זו בבחירות מרובות
+xlsx.selection.overlapping	לא ניתן להשתמש בפקודה זו בבחירות חופפות
 xlsx.match-entire-cell	התאמה לתוכן התא כולו
 xlsx.find-all	מצא הכול
 _xlsx.find-matches-count#one	נמצא {n} תא
@@ -3261,11 +3263,11 @@ xlsx.verifiable-credential.import-unverified	ייבוא גם אם לא אומת
 xlsx.verifiable-credential.imported	יובא לגיליון.
 xlsx.verifiable-credential.failure.no-issuer-key	אין מפתח ציבורי של המנפיק, ולכן החתימה לא נבדקה.
 xlsx.verifiable-credential.failure.issuer-signature	חתימת המנפיק אינה תואמת.
-xlsx.verifiable-credential.failure.hash-algorithm	אלגוריתם הגיבוב (_sd_alg) אינו נתמך.
+xlsx.verifiable-credential.failure.hash-algorithm	אלגוריתם הגיבוב אינו נתמך.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	יש חשיפה שאינה מופיעה בתוכן החתום.
 xlsx.verifiable-credential.failure.repeated-disclosure	חשיפה מופיעה פעמיים.
-xlsx.verifiable-credential.failure.expired	פג תוקף (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	עדיין לא בתוקף (nbf).
+xlsx.verifiable-credential.failure.expired	פג תוקף.
+xlsx.verifiable-credential.failure.not-yet-valid	עדיין לא בתוקף.
 xlsx.verifiable-credential.failure.key-binding-missing	חתימת המחזיק (Key Binding JWT) חסרה.
 xlsx.verifiable-credential.failure.key-binding-form	חתימת המחזיק (Key Binding JWT) פגומה.
 xlsx.verifiable-credential.failure.key-binding-signature	חתימת המחזיק (Key Binding JWT) אינה תואמת את המפתח ב-cnf.
@@ -3273,6 +3275,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	חתימת המחזיק אי
 xlsx.verifiable-credential.failure.audience	הנמען (aud) שונה.
 xlsx.verifiable-credential.failure.nonce	ה-nonce שונה.
 xlsx.verifiable-credential.failure.digests	הגיבובים של פריטי ה-mdoc אינם תואמים.
+xlsx.verifiable-credential.failure.validity-form	לא ניתן לקרוא את תקופת התוקף.
+xlsx.verifiable-credential.failure.document-type	סוג המסמך (docType) אינו הסוג שנחתם.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	טענה (PID)
 xlsx.verifiable-credential.template.header-element	רכיב (ISO 18013-5)
@@ -3305,3 +3309,10 @@ xlsx.verifiable-credential.template.sample-authority	ועדת הביטחון ה�
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	הזן מספר 0 ומעלה עבור השוליים.
 xlsx.cell.calculating	מחשב…
+xlsx.verifiable-credential.delete-key-confirm	למחוק מפתח זה? לא ניתן לבטל פעולה זו.
+xlsx.verifiable-credential.claims-truncated	מוצגות {shown} מתוך {total} תביעות (השאר בגיליון או בבקשה).
+xlsx.ods-unkept.sparklines	קווים ממוזערים
+xlsx.ods-unkept.pivot-tables	טבלאות ציר
+xlsx.xls-unkept.cells-out-of-range	תאים מעבר ל-65,536 שורות או 256 עמודות
+xlsx.xls-unkept.sparklines	קווים ממוזערים
+xlsx.xls-unkept.tables	טבלאות

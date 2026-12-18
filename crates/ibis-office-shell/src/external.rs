@@ -18,31 +18,44 @@ use gpui_kit::App;
 #[cfg(not(target_family = "wasm"))]
 static LAUNCHED: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
-/// Whether this is a test run: the headless switch (`IBIS_HEADLESS`), or a program named as a test program is (see `is_test_program_name`; the app is
-/// `ibisOffice[.exe]`; a test program is named after its crate or file: `scenarios-…`, `ibis_office_shell-…`). Not by the
-/// arguments: a file named `latest.docx` is an argument too (GitHub issue #19).
+/// Set by the scenario runner as it starts (`begin_test_run`).
+#[cfg(not(target_family = "wasm"))]
+static TEST_RUN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// This process runs the scenarios, whatever its file is named: a runner copied to `scen-new.exe` was taken for the app by its name, and started Word, the browser and itself (2026-12-16).
+#[cfg(not(target_family = "wasm"))]
+pub fn begin_test_run() {
+    TEST_RUN.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether this is a test run: a test program (`is_test_program`), or the headless switch (`IBIS_HEADLESS`). Not by the arguments: a file named `latest.docx` is an argument too (GitHub issue #19).
 #[cfg(not(target_family = "wasm"))]
 pub fn running_under_test() -> bool {
-    if std::env::var_os("IBIS_HEADLESS").is_some() {
+    is_test_program() || std::env::var_os("IBIS_HEADLESS").is_some()
+}
+
+/// Whether this program is a test program, not the app: the scenario runner says so itself (`begin_test_run`), any other is told by its name. The one place that decides it: what the app may start
+/// (`may_launch`), the program that exports (`file_actions::export_program`, the AI's) and the pictures of a slide's zooms all ask here.
+#[cfg(not(target_family = "wasm"))]
+pub fn is_test_program() -> bool {
+    if TEST_RUN.load(std::sync::atomic::Ordering::Relaxed) {
         return true;
     }
     let exe = std::env::current_exe().ok();
-    let name = exe.as_deref().and_then(|p| p.file_name()).and_then(|n| n.to_str()).unwrap_or("");
-    is_test_program_name(name)
+    is_test_program_name(exe.as_deref().and_then(|p| p.file_name()).and_then(|n| n.to_str()).unwrap_or(""))
 }
 
+/// Whether a program of this name is a test program: cargo names those `<crate or test file>-<16 hex digits>`. Every other name is the app, which a user may have renamed (`ibisOffice (1).exe`,
+/// `ibisOffice latest.exe`, `ibisOffice-20261216.exe`: the last two were taken for test programs, and could not export or open a link); also the iOS app `IbisOffice` and Android's `app_process64` (K0087).
 #[cfg(not(target_family = "wasm"))]
-pub(crate) fn is_test_program_name(name: &str) -> bool {
-    // A test program is named after its crate or its test file and a hash of the build (`scenarios-1a2b3c4d…`, `ibis_office_shell-4d5e6f…`). The app is
-    // not named so: `ibisOffice[.exe]`, the iOS app `IbisOffice`, the Android process `app_process64` (K0087: they were taken for test programs because
-    // they are not named `ibisOffice…`, and then the gate never let them open anything).
+fn is_test_program_name(name: &str) -> bool {
     let name = name.strip_suffix(".exe").unwrap_or(name);
     // On Windows cargo-shim starts every test program under a fixed name, `ibis-test-run[-2…-4].exe` (`scripts/cargo-shim/fixed-name-runner.py`): without this the gate
     // was open in every such run, and a test could have started an app or the browser.
     if name == "ibis-test-run" || name.strip_prefix("ibis-test-run-").is_some_and(|n| n.len() == 1 && n.as_bytes()[0].is_ascii_digit()) {
         return true;
     }
-    name.rsplit_once('-').is_some_and(|(_, hash)| hash.len() >= 6 && hash.chars().all(|c| c.is_ascii_hexdigit()))
+    name.rsplit_once('-').is_some_and(|(_, hash)| hash.len() == 16 && hash.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
 /// Whether `what` (a few words saying what would start: `open -a …/Word.app …`, `url https://…`) may be started now. In a
@@ -119,16 +132,31 @@ mod tests {
         assert!(take_launched().is_empty());
     }
 
-    /// K0087: the apps' own programs are not test programs. The iOS app's executable is `IbisOffice` (capital I: `apps/ios/Info.plist`), the Android process
-    /// is `app_process64`: `is_test_program_name` ("not named ibisOffice") takes both for test programs, so the gate never lets them start anything: the
-    /// About window's links and ヘルプ > ソースコード open nothing there.
+    /// The names of the app, as built, as renamed by a user or by the browser that downloaded it, and as the systems call it (K0087: the iOS app's executable is `IbisOffice`, the Android process
+    /// `app_process64`); and the names of test programs, cargo's and cargo-shim's.
     #[test]
-    fn the_apps_own_program_names_are_not_test_programs() {
-        for name in ["ibisOffice", "ibisOffice.exe", "IbisOffice", "app_process64", "app_process32", "ibis-office-app"] {
-            assert!(!super::is_test_program_name(name), "{name} is the app, not a test program");
-        }
-        for name in ["scenarios-1a2b3c", "ibis_office_shell-4d5e6f", "corpus_report-7a8b9c", "ibis-test-run.exe", "ibis-test-run-2.exe", "ibis-test-run-4.exe"] {
-            assert!(super::is_test_program_name(name), "{name} is a test program");
+    fn a_test_program_is_told_by_cargos_name_and_no_name_of_the_app_is_one() {
+        for (name, test_program) in [
+            ("ibisOffice.exe", false),
+            ("ibisOffice", false),
+            ("ibisOffice-debug.exe", false),
+            ("ibisOffice (1).exe", false),
+            ("ibisOffice latest.exe", false),
+            ("ibisOffice-20261216.exe", false),
+            ("ibisOffice-test.exe", false),
+            ("office.exe", false),
+            ("IbisOffice", false),
+            ("app_process64", false),
+            ("app_process32", false),
+            ("ibis-office-app", false),
+            ("scenarios-eaed3d21c63e5346.exe", true),
+            ("scenarios-eaed3d21c63e5346", true),
+            ("ibis_office_shell-0123456789abcdef.exe", true),
+            ("ibis-test-run.exe", true),
+            ("ibis-test-run-2.exe", true),
+            ("ibis-test-run-4.exe", true),
+        ] {
+            assert_eq!(super::is_test_program_name(name), test_program, "{name}");
         }
     }
 }

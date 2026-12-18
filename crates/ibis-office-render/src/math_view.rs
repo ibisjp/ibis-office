@@ -112,9 +112,15 @@ fn cramped<T>(f: impl FnOnce() -> T) -> T {
     out
 }
 
-/// A combining mark or the like, drawn over or under its base as an accent.
+/// A combining mark or spacing accent, drawn over or under its base as an accent.
 fn is_accent_char(c: char) -> bool {
-    matches!(c as u32, 0x300..=0x36F | 0x20D0..=0x20FF | 0x2DC | 0x2C6 | 0x2C7 | 0x2D9 | 0xA8 | 0xB4 | 0x60 | 0xAF | 0x2192 | 0x2190 | 0x2194) || "⏜⏝⏞⏟⎴⎵".contains(c)
+    matches!(c as u32, 0x300..=0x36F | 0x20D0..=0x20FF | 0x2DC | 0x2C6 | 0x2C7 | 0x2D9 | 0xA8 | 0xB4 | 0x60 | 0xAF)
+}
+
+/// A non-combining horizontal stretch mark (`m:groupChr`, #399): drawn above or below the base's ink
+/// (never overlapping the base like a combining accent over its own origin), stretched to the base's width.
+fn is_stretch_mark(c: char) -> bool {
+    matches!(c, '→' | '←' | '↔' | '⏜' | '⏝' | '⏞' | '⏟' | '⎴' | '⎵')
 }
 
 // Names of functions: upright, with a thin space before their argument.
@@ -195,9 +201,9 @@ fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
             for (i, item) in items.iter().enumerate() {
                 let after_operand = i > 0 && !items[i - 1].run_text().is_some_and(|t| t.chars().last().is_some_and(is_operator));
                 laid.push(match item {
-                    Math::Text(t) => lay_text(t, size, upright, m, after_operand),
+                    Math::Text(t) => lay_text(t, size, upright || ibis_doc_model::latex::is_function_name(t), m, after_operand),
                     Math::Colored { color, body } => match &**body {
-                        Math::Text(t) => colored(lay_text(t, size, upright, m, after_operand), *color),
+                        Math::Text(t) => colored(lay_text(t, size, upright || ibis_doc_model::latex::is_function_name(t), m, after_operand), *color),
                         other => colored(lay(other, size, upright, m), *color),
                     },
                     other => lay(other, size, upright, m),
@@ -440,7 +446,8 @@ fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
             // An overbar or an underbar (`m:bar`; U+0305 is an accent, `m:acc`, as Word holds `\bar`: #398): the rule at the font's gap from the
             // base's ink (the box of a text is its ink), its thickness, and the space the font keeps beyond it.
             let overline = matches!(mark.as_str(), "\u{332}" | "‾" | "¯" | "_");
-            let grown = (*over && mark.chars().count() == 1).then(|| mark.chars().next()).flatten().filter(|c| matches!(*c as u32, 0x300..=0x36F | 0x20D0..=0x20FF));
+            let single_mark = (mark.chars().count() == 1).then(|| mark.chars().next()).flatten();
+            let grown = (*over).then_some(single_mark).flatten().filter(|c| matches!(*c as u32, 0x300..=0x36F | 0x20D0..=0x20FF));
             if overline {
                 let mx = mx();
                 let (y, rule) = if *over { (-(ba + size * (mx.overbar_gap + mx.overbar_rule)), mx.overbar_rule) } else { (bd + size * mx.underbar_gap, mx.underbar_rule) };
@@ -450,12 +457,66 @@ fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
                 } else {
                     out.descent = out.descent.max(y + size * (mx.underbar_rule + mx.underbar_extra));
                 }
+            } else if let Some(c) = single_mark.filter(|c| is_stretch_mark(*c)) {
+                // Non-combining horizontal stretch mark (`m:groupChr`, e.g. `\overrightarrow{AB}`, #399):
+                // placed clear of the base's ink (never overlapping it as a combining accent would), stretched to `w`.
+                let gap = size * if *over { mx().overbar_gap } else { mx().underbar_gap };
+                if let (Some(family), Some(count), Some(glyphs)) = (mx().family().map(str::to_string), mx().glyph_count(), mx().horizontal_accent(c, w / size)) {
+                    let gw = (glyphs.x1 - glyphs.x0) * size;
+                    let total_w = w.max(gw);
+                    if gw > w {
+                        let shift = (gw - w) / 2.0;
+                        let moved = std::mem::take(&mut out);
+                        out = MathBox { width: moved.width, ascent: moved.ascent, descent: moved.descent, pieces: moved.shifted(shift, 0.0) };
+                    }
+                    let x = (total_w - gw) / 2.0 - glyphs.x0 * size;
+                    let pieces = glyphs.parts.iter().map(|(glyph, at)| Piece::Glyph { x: at * size, y: 0.0, glyph: *glyph, size, family: family.clone(), count, fallback: c.to_string(), color: None }).collect();
+                    let ink_h = (glyphs.above + glyphs.below).max(0.0) * size;
+                    if *over {
+                        let dy = -(ba + gap + glyphs.below * size);
+                        out.put(MathBox { width: 0.0, ascent: glyphs.above * size, descent: glyphs.below.max(0.0) * size, pieces }, x, dy);
+                        out.ascent = out.ascent.max(ba + gap + ink_h);
+                    } else {
+                        let dy = bd + gap + glyphs.above * size;
+                        out.put(MathBox { width: 0.0, ascent: glyphs.above.max(0.0) * size, descent: glyphs.below * size, pieces }, x, dy);
+                        out.descent = out.descent.max(bd + gap + ink_h);
+                    }
+                    out.width = total_w;
+                } else {
+                    let g = text_box_as(&c.to_string(), "", size, false, m);
+                    let gw = g.width;
+                    let total_w = w.max(gw);
+                    if gw > w {
+                        let shift = (gw - w) / 2.0;
+                        let moved = std::mem::take(&mut out);
+                        out = MathBox { width: moved.width, ascent: moved.ascent, descent: moved.descent, pieces: moved.shifted(shift, 0.0) };
+                    }
+                    let x = (total_w - gw) / 2.0;
+                    let (ga, gd) = (g.ascent, g.descent);
+                    if *over {
+                        let dy = -(ba + gap + gd);
+                        out.put(g, x, dy);
+                        out.ascent = out.ascent.max(ba + gap + ga + gd);
+                    } else {
+                        let dy = bd + gap + ga;
+                        out.put(g, x, dy);
+                        out.descent = out.descent.max(bd + gap + ga + gd);
+                    }
+                    out.width = total_w;
+                }
             } else if let Some((c, family, count, glyphs)) = grown.and_then(|c| {
                 // A combining accent over its base, the font's own glyph of it: over a base of more than one character, grown with the
                 // font's horizontal variants and assembly to the base's width (OpenType MATH, MathVariants: "stretching accents like tilde
-                // when they are put over several characters"). Over one character it is not grown: how Word chooses a variant there is
-                // not written anywhere, and the rule its measurements suggest fails at script size and is untried with other fonts (#398).
-                let target = if single_letter(base, upright).is_some() { 0.0 } else { w / size };
+                // when they are put over several characters"). Over one character, the widest symmetric span around its top-accent
+                // attachment that stays inside `[0, adv]` (`2 * min(a, adv - a)`, using the glyph's own advance without italic
+                // correction), matching Word's single-letter variant selection (#398).
+                let target = match single_letter(base, upright) {
+                    Some(ch) => match (mx().advance(ch), mx().top_accent_x(ch)) {
+                        (Some(adv), Some(a)) => (2.0 * a.min(adv - a)).max(0.0),
+                        _ => w / size,
+                    },
+                    None => w / size,
+                };
                 Some((c, mx().family()?.to_string(), mx().glyph_count()?, mx().horizontal_accent(c, target)?))
             }) {
                 let lift = (ba - size * mx().accent_base_height).max(0.0);
@@ -498,7 +559,8 @@ fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
                 out.width = out.width.max(w);
             } else {
                 // A limit (`lim` over x→0): at script size, centred under or over the base, at the distances the font names.
-                let limit = scripted(|| lay_text(mark, size * mx().script, upright, m, false));
+                // Never propagate an upright function name's `upright = true` into its limit variables (#399 T3d1-d4).
+                let limit = scripted(|| lay_text(mark, size * mx().script, false, m, false));
                 let lw = limit.width;
                 let at = (w - lw) / 2.0;
                 if at < 0.0 {
@@ -998,9 +1060,6 @@ mod tests {
             let (below, above) = text.chars().filter_map(|c| mx().ink(c)).fold((0.0f32, 0.0f32), |(b, a), (cb, ca)| (b.max(cb), a.max(ca)));
             (w * size, above * size, below * size)
         };
-        // Over these single letters Word draws a wider variant of the accent (or its assembly) than the glyph itself; how it chooses
-        // one is not known (#398, the rest): their width, and the middle of U+0305 that follows it, are not compared yet.
-        let unknown_width: &[(&str, &str)] = &[("V", "\u{20D7}"), ("b", "\u{20D7}"), ("1", "\u{20D7}"), ("a", "\u{302}"), ("V", "\u{302}"), ("a", "\u{305}"), ("V", "\u{305}"), ("a", "\u{303}"), ("V", "\u{303}")];
         let size = 40.0;
         let mut wrong = Vec::new();
         for (base, mark, over, word) in cases {
@@ -1012,14 +1071,90 @@ mod tests {
             let (g, h) = if *over { (l.2 - a.3, l.3 - a.3) } else { (a.2 - l.3, a.3 - l.3) };
             let ours = [g, h, (a.0 + a.1) / 2.0 - (l.0 + l.1) / 2.0, a.1 - a.0, a.3 - a.2];
             for (i, (name, allowed)) in [("G", 0.03), ("H", 0.03), ("X", 0.03), ("W", 0.05), ("h", 0.05)].iter().enumerate() {
-                if matches!(*name, "W" | "X") && unknown_width.contains(&(*base, *mark)) {
-                    continue;
-                }
                 if (ours[i] - word[i]).abs() > *allowed {
                     wrong.push(format!("{base} {mark:?} {name}: {:.4}, Word {:.4}", ours[i], word[i]));
                 }
             }
         }
         assert!(wrong.is_empty(), "{wrong:#?}");
+    }
+
+    /// #398 T8 (subscript size): `\vec` inside a subscript (`x_{\vec{v}}`, `x_{\vec{V}}`, `x_{\vec{a}}`) stays strictly above
+    /// the subscript letter (`G > 0`), keeps the single base arrow glyph over narrow-attachment letters (`v`, `a`) without
+    /// over-assembling, and grows the arrow over wide-attachment `V` consistently with text size.
+    #[test]
+    fn issue398_t8_subscript_vec_geometry() {
+        if mx().family() != Some("Cambria Math") {
+            return;
+        }
+        let mut font_measure = |text: &str, size: f32, _italic: bool| -> (f32, f32, f32) {
+            let w: f32 = text.chars().map(|c| mx().advance(c).unwrap_or(0.5)).sum();
+            let (below, above) = text.chars().filter_map(|c| mx().ink(c)).fold((0.0f32, 0.0f32), |(b, a), (cb, ca)| (b.max(cb), a.max(ca)));
+            (w * size, above * size, below * size)
+        };
+        let size = 40.0;
+        let sub_size = size * mx().script;
+        for (latex, expect_grown, expected_w_em) in [
+            (r"x_{\vec{v}}", false, 0.3682f32),
+            (r"x_{\vec{a}}", false, 0.3682f32),
+            (r"x_{\vec{V}}", true, 0.5479f32),
+        ] {
+            let expr = ibis_doc_model::latex::parse_latex(latex);
+            let b = typeset(&expr, size, &mut font_measure);
+            let sub_pieces: Vec<Piece> = b
+                .pieces
+                .iter()
+                .filter(|p| match p {
+                    Piece::Text { size: s, .. } | Piece::Glyph { size: s, .. } => (*s - sub_size).abs() < 0.01,
+                    _ => false,
+                })
+                .cloned()
+                .collect();
+            let glyph_parts = sub_pieces.iter().filter(|p| matches!(p, Piece::Glyph { .. })).count();
+            assert_eq!(glyph_parts > 1, expect_grown, "{latex}: unexpected glyph assembly part count ({glyph_parts})");
+            let sub_box = MathBox { pieces: sub_pieces, ..Default::default() };
+            let a = mark_ink(&sub_box, sub_size).expect("subscript accent ink");
+            let l = text_ink(&sub_box, sub_size).expect("subscript base ink");
+            let gap = l.2 - a.3;
+            let width = a.1 - a.0;
+            assert!(gap > 0.04 && gap < 0.14, "{latex}: gap={gap:.4} em (must be positive without overlap)");
+            assert!((width - expected_w_em).abs() < 0.02, "{latex}: arrow width={width:.4} em, expected {expected_w_em:.4} em");
+        }
+    }
+
+    /// #399 T8 fixes:
+    /// (1) S14 `\overrightarrow{AB}` sits clearly above `AB` (no overlap; ascent grows above `AB`).
+    /// (2) S11 `a \equiv b \pmod{m}` draws `mod` upright and `m` italic.
+    /// (3) T3d1–d4 `\lim_{n\to\infty}` / `\max_i` / `\sup_{x\in A}` / `\liminf_n` draw function upright and limit variables italic.
+    #[test]
+    fn issue399_t8_overrightarrow_pmod_and_limlow_italic() {
+        let mut fake = |text: &str, size: f32, _italic: bool| (text.chars().count() as f32 * size * 0.5, size * 0.7, size * 0.2);
+
+        // (1) S14: `\overrightarrow{AB}` must sit above `AB`, increasing ascent well past `AB` alone.
+        let ab = typeset(&ibis_doc_model::latex::parse_latex("AB"), 12.0, &mut fake);
+        let vec_ab = typeset(&ibis_doc_model::latex::parse_latex(r"\overrightarrow{AB}"), 12.0, &mut fake);
+        assert!(vec_ab.ascent > ab.ascent + 2.0, "arrow must lift ascent above AB: vec_ab={} vs ab={}", vec_ab.ascent, ab.ascent);
+
+        // (2) S11: `a \equiv b \pmod{m}` -> `mod` upright (ASCII "mod"), `m` italic (math italic U+1D45A).
+        let pmod = typeset(&ibis_doc_model::latex::parse_latex(r"a \equiv b \pmod{m}"), 12.0, &mut fake);
+        let texts: Vec<&str> = pmod.pieces.iter().filter_map(|p| match p { Piece::Text { text, .. } => Some(text.as_str()), _ => None }).collect();
+        assert!(texts.iter().any(|t| *t == "mod"), "expected upright 'mod' in {texts:?}");
+        assert!(texts.iter().any(|t| t.contains(math_italic('m'))), "expected italic 'm' in {texts:?}");
+
+        // (3) T3d1-d4: limit variables under upright function names must be math-italic, not upright.
+        for (latex, expected_var) in [
+            (r"\lim_{n\to\infty} a_n", 'n'),
+            (r"\max_i x_i", 'i'),
+            (r"\sup_{x\in A} f", 'x'),
+            (r"\liminf_n a_n", 'n'),
+        ] {
+            let b = typeset(&ibis_doc_model::latex::parse_latex(latex), 12.0, &mut fake);
+            let italic_ch = math_italic(expected_var);
+            let has_italic_limit = b.pieces.iter().any(|p| match p {
+                Piece::Text { text, size, .. } => *size < 11.0 && text.contains(italic_ch),
+                _ => false,
+            });
+            assert!(has_italic_limit, "{latex}: limit variable '{expected_var}' must be math-italic (U+{:X}): {:?}", italic_ch as u32, b.pieces);
+        }
     }
 }

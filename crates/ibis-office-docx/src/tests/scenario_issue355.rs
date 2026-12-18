@@ -26,11 +26,18 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue355_t15_the_guide_line_shows_while_dragging_and_goes_with_the_drag", t15_guide),
         ("docx::issue355_t16_a_finger_grips_a_border_over_its_wider_target", t16_touch),
         ("docx::issue355_t3b_the_snap_grid_of_each_ruler_unit_is_the_measured_one", t_units),
+        ("docx::issue355_t05b_a_border_let_go_where_it_was_pressed_changes_no_width", t05b_release_without_moving),
+        ("docx::issue355_t06b_a_table_fitted_again_by_the_layout_follows_the_pointer_one_to_one", t06b_fitted_one_to_one),
+        ("docx::issue355_t11b_a_nested_table_follows_the_pointer_one_to_one", t11b_nested_one_to_one),
+        ("docx::issue355_t10b_a_grid_before_table_follows_the_pointer_and_snaps", t10b_grid_before_one_to_one_and_snap),
+        ("docx::issue355_t10c_the_first_cell_after_skipped_columns_has_its_leading_edge", t10c_first_cell_after_skipped_columns),
+        ("docx::issue355_t42_a_ctrl_click_in_another_cell_adds_to_the_selection", t42_ctrl_click_adds_cells),
         ("docx::issue355_t03_the_left_edge_moves_the_first_column_and_the_indent_the_top_edge_is_not_a_border", t03_edges),
         ("docx::issue355_t49_t51_grid_lines_of_merged_and_nested_tables_and_the_guide_over_them", t49_t51),
         ("docx::issue355_t17_a_dragged_width_is_saved_and_read_back", t17_saved),
         ("docx::issue355_t18_a_drag_is_in_points_at_every_zoom", t18_zoom),
         ("docx::issue355_t19_a_read_only_view_gives_no_cursor_and_no_drag", t19_read_only),
+        ("docx::issue355_t20_bidi_visual_table_layout_resize_select_shade_and_save", t20_bidi_visual_table),
         ("docx::issue355_t46_t48_the_grid_lines_are_not_in_the_saved_file", t46_not_in_file),
         ("docx::issue355_t11_t12_a_nested_table_has_its_own_borders_and_a_border_stays_in_its_range", t11_t12_nested_and_limits),
         ("docx::issue355_t44_t45_a_table_with_no_borders_has_grid_lines_on_its_bare_sides", t44_t45_bare_sides),
@@ -94,6 +101,47 @@ fn select(s: &mut Scenario, (r0, c0): (usize, usize), (r1, c1): (usize, usize)) 
 fn shade(s: &mut Scenario, color: Option<Rgb>) {
     s.update(|e, _, cx| e.edit_table(move |r, c, _| TableEdit::Shading { cells: vec![(r, c)], color }, cx));
     s.settle();
+}
+
+/// T42 (#430's twin): a click with Ctrl (Windows, Linux) or ⌘ in another cell keeps what is selected and adds to it; on a column's border it changes nothing of the selection.
+fn t42_ctrl_click_adds_cells() {
+    for adding in super::scenarios::ADDING {
+        let mut s = table();
+        select(&mut s, (0, 0), (0, 1));
+        let first = s.with(|e, _| e.selection_ranges());
+        assert_eq!(first.len(), 1);
+        let cell = FlowPos::new(first_paragraph(&mut s, 2, 2), 0);
+        let at = super::scenarios::text_screen_pos(&mut s, cell);
+        s.dispatch_click_with(at, adding);
+        assert!(s.with(|e, _| e.has_extra_selections()), "{adding:?}: the first cells stay selected");
+        assert_eq!(s.with(|e, _| e.selection_ranges()), first);
+        assert_eq!(s.selection().map(|(_, c)| c), Some(cell), "{adding:?}: the caret is in the cell pressed");
+        // A press on the border between two columns.
+        if adding.control && !cfg!(target_os = "macos") {
+            select(&mut s, (0, 0), (0, 1));
+            let before = columns(&mut s);
+            let (x, y, w, h) = cell_box(&mut s, 1, 0);
+            let border = at_page(&mut s, 0, x + w, y + h / 2.0);
+            s.dispatch_click_with(border, adding);
+            assert!(!s.with(|e, _| e.has_extra_selections()), "the press on the border adds nothing");
+            assert_eq!(s.with(|e, _| e.selection_ranges()), first);
+            assert_eq!(columns(&mut s), before);
+        }
+    }
+    // On a link of the document the press goes to its place, and nothing stays selected behind it.
+    let body = r#"<w:p><w:bookmarkStart w:id="1" w:name="here"/><w:bookmarkEnd w:id="1"/><w:r><w:t>First words</w:t></w:r></w:p><w:p><w:r><w:t>Second words</w:t></w:r></w:p><w:p><w:hyperlink w:anchor="here"><w:r><w:t>Go there</w:t></w:r></w:hyperlink></w:p>"#;
+    for adding in super::scenarios::ADDING {
+        let mut s = Scenario::open(&super::issue380_tests::make("issue355-adding-link", body, ""));
+        let ids: Vec<u32> = s.document().body.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(p.id) } else { None }).collect();
+        s.update(|e, _, cx| {
+            e.set_caret(FlowPos::new(ids[1], 0), false, cx);
+            e.set_caret(FlowPos::new(ids[1], 6), true, cx);
+        });
+        let at = super::scenarios::text_screen_pos(&mut s, FlowPos::new(ids[2], 3));
+        s.dispatch_click_with(at, adding);
+        assert_eq!(s.selection().map(|(_, c)| c), Some(FlowPos::new(ids[0], 0)), "{adding:?}: the link is followed");
+        assert!(!s.with(|e, _| e.has_extra_selections()), "{adding:?}");
+    }
 }
 
 const RED: Rgb = Rgb(0xC00000);
@@ -836,4 +884,402 @@ fn t49_t51() {
     let lines = source.find(".children(gridlines_element)").expect("the grid lines are a child of the page");
     let guide = source.find(".children(self.table_border_guide(").expect("the guide is a child of the page");
     assert!(lines < guide, "T51: the guide is made after the grid lines, so it shows over them");
+}
+
+// ---- The drag is one to one with the pointer; the layout's rounding of the edges is counted only where the snap puts the line (the review of 61fcfdd9e) ----
+//
+// Not changed by the fix (they hold on main before it, and say what the fix must not break): T5b, T6b, T11b, T10b (Alt). What the fix makes hold: T5/T13 (`t05_t13_column_drag`),
+// T3b (`t_units`), and T10b (snap on a `w:gridBefore` table with no column-0 cell on the page), where the snap lands on the grid to the twip.
+
+/// T5b: the mouse let go where it went down (with the snap and with Alt) leaves every width as it was, whatever the layout's rounding of the edges to 1/300 inch.
+fn t05b_release_without_moving() {
+    for alt in [false, true] {
+        let mut s = table();
+        let before = columns(&mut s);
+        let (x, y, w, h) = cell_box(&mut s, 0, 0);
+        let at = at_page(&mut s, 0, x + w, y + h / 2.0);
+        s.drag_with(at, at, gpui_kit::Modifiers { alt, ..Default::default() });
+        assert_eq!(columns(&mut s), before, "T5b: pressed and let go in the same place (alt {alt}): the widths are as they were");
+    }
+}
+
+/// A table wider than the text: the layout fits its columns again (`shrunk_columns`), so the border is drawn tens of points from where the widths put it.
+fn wide_table() -> Scenario {
+    let mut s = table();
+    let id = s.with(|e, _| match e.flow().expect("a document").body.iter().find(|b| matches!(b, Block::Table(_))) { Some(Block::Table(t)) => t.id, _ => panic!("a table") });
+    let wide = 900 * 12_700;
+    s.update(move |e, _, cx| {
+        e.run_flow(vec![ibis_doc_model::FlowCommand::EditTable { table: id, edit: TableEdit::ColumnWidth { column: 0, width: wide } }], cx);
+    });
+    s.settle();
+    s
+}
+
+/// T6b: in such a table the width changes by what the pointer moved (Alt: no snap), the next column by as much the other way (Next), the columns after it equally (Rest), and the table
+/// is as wide as it was.
+fn t06b_fitted_one_to_one() {
+    let mut s = wide_table();
+    let before = columns(&mut s);
+    let (x, y, w, h) = cell_box(&mut s, 0, 0);
+    assert!((w - pt(before[0])).abs() > 20.0, "T6b: the table is drawn narrower than its widths say (drawn {w} pt, widths {} pt)", pt(before[0]));
+    let (from, to) = (at_page(&mut s, 0, x + w, y + h / 2.0), at_page(&mut s, 0, x + w + 12.0, y + h / 2.0));
+    s.drag_with(from, to, gpui_kit::Modifiers { alt: true, ..Default::default() });
+    let after = columns(&mut s);
+    let moved = pt(after[0]) - pt(before[0]);
+    assert!((moved - 12.0).abs() < 0.1, "T6b: the column is as much wider as the pointer moved ({moved} pt of 12)");
+    assert!((pt(before[1]) - pt(after[1]) - moved).abs() < 0.1, "T6b: the next column is as much narrower ({} -> {})", pt(before[1]), pt(after[1]));
+    assert!((after.iter().sum::<i64>() - before.iter().sum::<i64>()).abs() <= 635, "T6b: the table is as wide as it was");
+    drop(s);
+    if !cfg!(target_os = "macos") {
+        let mut s = wide_table();
+        let before = columns(&mut s);
+        let (x, y, w, h) = cell_box(&mut s, 0, 0);
+        let (from, to) = (at_page(&mut s, 0, x + w, y + h / 2.0), at_page(&mut s, 0, x + w + 12.0, y + h / 2.0));
+        s.drag_with(from, to, gpui_kit::Modifiers { alt: true, control: true, ..Default::default() });
+        let after = columns(&mut s);
+        let moved = pt(after[0]) - pt(before[0]);
+        assert!((moved - 12.0).abs() < 0.1, "T6b Ctrl: the column is as much wider as the pointer moved ({moved} pt of 12)");
+        assert!((pt(after[1]) - pt(after[2])).abs() < 0.1, "T6b Ctrl: the columns after it are narrower by the same");
+        assert!((after.iter().sum::<i64>() - before.iter().sum::<i64>()).abs() < 3 * 635, "T6b Ctrl: the table is as wide as it was");
+    }
+}
+
+/// T11b: the inner table of a cell follows the pointer one to one (Alt), as the outer one does; its left edge is not the page's, so nothing may be counted from the leftmost cell.
+fn t11b_nested_one_to_one() {
+    let mut s = table();
+    caret_in(&mut s, 0, 0);
+    s.update(|e, _, cx| e.insert_table(2, 2, cx));
+    s.settle();
+    let nested = |s: &mut Scenario| -> Vec<i64> {
+        let doc = s.document();
+        let Some(Block::Table(t)) = doc.body.iter().find(|b| matches!(b, Block::Table(_))) else { panic!("a table") };
+        t.rows[0].cells[0].blocks.iter().find_map(|b| if let Block::Table(n) = b { Some(n.columns.clone()) } else { None }).expect("the nested table")
+    };
+    let before = nested(&mut s);
+    let geometry = s.with(|e, _| e.flow_cells());
+    let inner = geometry.iter().map(|c| c.table).max().expect("tables");
+    let first = geometry.iter().find(|c| c.table == inner && c.row == 0 && c.col == 0).expect("the inner first cell").clone();
+    let (from, to) = (at_page(&mut s, first.page, first.x + first.w, first.y + first.h / 2.0), at_page(&mut s, first.page, first.x + first.w + 8.0, first.y + first.h / 2.0));
+    s.drag_with(from, to, gpui_kit::Modifiers { alt: true, ..Default::default() });
+    let after = nested(&mut s);
+    let moved = pt(after[0]) - pt(before[0]);
+    assert!((moved - 8.0).abs() < 0.1, "T11b: the inner column is as much wider as the pointer moved ({moved} pt of 8)");
+    assert!((pt(before[1]) - pt(after[1]) - moved).abs() < 0.1, "T11b: the next inner column is as much narrower");
+}
+
+/// T10b: a table loaded from a `.docx` whose rows have `w:gridBefore="1"` and non-1/300-inch widths (2401 dxa), plus an indented table (`w:tblInd="720"`):
+/// releasing without moving leaves every width unchanged, Alt-dragging follows the pointer 1-to-1, and snap-dragging lands the border on the 0.25 cm grid from the left margin.
+fn t10b_grid_before_one_to_one_and_snap() {
+    let cell = r#"<w:tc><w:tcPr><w:tcW w:w="2401" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>x</w:t></w:r></w:p></w:tc>"#;
+    let row = format!(r#"<w:tr><w:trPr><w:gridBefore w:val="1"/><w:wBefore w:w="2401" w:type="dxa"/></w:trPr>{cell}{cell}</w:tr>"#);
+    let body = format!(
+        r#"<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblInd w:w="720" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:left w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:right w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="auto"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="auto"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="2401"/><w:gridCol w:w="2401"/><w:gridCol w:w="2401"/></w:tblGrid>{row}{row}</w:tbl>"#
+    );
+    let path = super::issue380_tests::make("issue355-grid-before", &body, "");
+
+    // Verify 3 grid columns, 2 cells per row (`w:gridBefore="1"` parsed), and release-without-moving leaves all widths unchanged.
+    {
+        let mut s = Scenario::open(&path);
+        s.size(1200., 800.);
+        s.settle();
+        let before = columns(&mut s);
+        assert_eq!(before.len(), 3, "T10b: 3 grid columns from tblGrid");
+        assert_eq!(cells(&mut s)[0].len(), 2, "T10b: 2 cells in the gridBefore=1 row");
+        let c0 = s.with(|e, _| e.flow_cells()).iter().find(|c| c.row == 0).expect("first cell").clone();
+        // The row starts after the grid column `w:gridBefore` skips, as Word draws it (K0192 Phase G, pg08; before that the layout put the first cell in column 0).
+        assert_eq!(c0.col, 1, "T10b: the first cell is in grid column 1");
+        let at = at_page(&mut s, c0.page, c0.x + c0.w, c0.y + c0.h / 2.0);
+        for alt in [false, true] {
+            s.drag_with(at, at, gpui_kit::Modifiers { alt, ..Default::default() });
+            assert_eq!(columns(&mut s), before, "T10b: release without moving (alt={alt}) leaves widths unchanged");
+        }
+    }
+
+    // Alt-drag (+12 pt) on the first cell's right border (the border of grid column 1) follows pointer 1-to-1; total width preserved.
+    {
+        let mut s = Scenario::open(&path);
+        s.size(1200., 800.);
+        s.settle();
+        let before = columns(&mut s);
+        let c0 = s.with(|e, _| e.flow_cells()).iter().find(|c| c.row == 0).expect("first cell").clone();
+        let (from, to) = (at_page(&mut s, c0.page, c0.x + c0.w, c0.y + c0.h / 2.0), at_page(&mut s, c0.page, c0.x + c0.w + 12.0, c0.y + c0.h / 2.0));
+        s.drag_with(from, to, gpui_kit::Modifiers { alt: true, ..Default::default() });
+        let after = columns(&mut s);
+        let moved = pt(after[1]) - pt(before[1]);
+        assert!((moved - 12.0).abs() < 0.1, "T10b Alt: col 1 moved 1-to-1 ({moved} pt of 12)");
+        assert!((pt(before[2]) - pt(after[2]) - moved).abs() < 0.1, "T10b Alt: col 2 narrowed equally");
+        assert_eq!(after[0], before[0], "T10b Alt: col 0 (the skipped grid column) unchanged");
+    }
+
+    // Snap drag (no Alt, +30 pt, ruler in cm) on indented table lands border outer edge on the 0.25 cm grid from the page margin.
+    {
+        let mut s = Scenario::open(&path);
+        s.size(1200., 800.);
+        s.settle();
+        let before = columns(&mut s);
+        let c0 = s.with(|e, _| e.flow_cells()).iter().find(|c| c.row == 0).expect("first cell").clone();
+        let (from, to) = (at_page(&mut s, c0.page, c0.x + c0.w, c0.y + c0.h / 2.0), at_page(&mut s, c0.page, c0.x + c0.w + 30.0, c0.y + c0.h / 2.0));
+        s.drag(from, to);
+        let after = columns(&mut s);
+        let grid = 0.25 * 72.0 / 2.54;
+        let margin = s.with(|e, _| crate::flow_layout::pages(e.flow().expect("a document"), &e.resources).pages[0].text_area[0]);
+        let indent = s.with(|e, _| match e.flow().expect("a document").body.iter().find(|b| matches!(b, Block::Table(_))) { Some(Block::Table(t)) => pt(t.indent), _ => 0.0 });
+        let half = cells(&mut s)[0][0].borders[1].as_ref().map_or(0.0, |b| pt(b.width) / 2.0);
+        let on_grid = indent + pt(after[0]) + pt(after[1]) + half;
+        let _ = margin;
+        assert!(((on_grid / grid).round() * grid - on_grid).abs() < 0.06, "T10b snap: indented gridBefore border outer edge lands on 0.25 cm grid ({on_grid} pt, indent {indent}, half {half})");
+        assert_eq!(after[0], before[0], "T10b snap: col 0 (the skipped grid column) unchanged");
+        assert!((pt(after[1]) - pt(before[1]) - 30.0).abs() <= grid / 2.0 + 0.02, "T10b snap: col 1 moved ~30 pt ({} -> {})", pt(before[1]), pt(after[1]));
+        assert_eq!(after.iter().sum::<i64>(), before.iter().sum::<i64>(), "T10b snap: total width preserved");
+    }
+}
+
+/// T10c: a row that skips grid columns (`w:gridBefore`) under rows that do not, left to right and right to left: the leading edge of its first cell is gripped, the drag moves that
+/// column's line in every row in one undo step, and the file saved has the widths in `w:wBefore` and each `w:tcW`.
+fn t10c_first_cell_after_skipped_columns() {
+    let cell = |text: &str| format!(r#"<w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:tc>"#);
+    let whole = format!("<w:tr>{}{}{}</w:tr>", cell("a"), cell("b"), cell("c"));
+    let skipping = format!(r#"<w:tr><w:trPr><w:gridBefore w:val="1"/><w:wBefore w:w="2000" w:type="dxa"/></w:trPr>{}{}</w:tr>"#, cell("d"), cell("e"));
+    // With a row of every column above it, and with none (no cell of the table ends at that edge).
+    for (bidi, sign, above) in [("", 1.0f32, &whole), ("<w:bidiVisual/>", -1.0, &whole), ("", 1.0, &skipping), ("<w:bidiVisual/>", -1.0, &skipping)] {
+        let body = format!(
+            r#"<w:tbl><w:tblPr>{bidi}<w:tblW w:w="6000" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid>{above}{skipping}</w:tbl>"#
+        );
+        let mut s = Scenario::open(&super::issue380_tests::make("issue355-grid-before-mixed", &body, ""));
+        s.size(1200., 800.);
+        s.settle();
+        let before = columns(&mut s);
+        let first = s.with(|e, _| e.flow_cells()).iter().find(|c| c.row == 1).expect("the skipping row's first cell").clone();
+        assert_eq!(first.col, 1);
+        let edge = if sign > 0.0 { first.x } else { first.x + first.w };
+        let y = first.y + first.h / 2.0;
+        let (from, to) = (at_page(&mut s, first.page, edge, y), at_page(&mut s, first.page, edge + sign * 15.0, y));
+        s.hover(from);
+        assert_eq!(s.with(|e, _| e.table_border_cursor()), Some(gpui_kit::CursorStyle::ResizeLeftRight), "T10c: the pointer over the first cell's leading edge {bidi}");
+        s.drag_with(from, to, gpui_kit::Modifiers { alt: true, ..Default::default() });
+        let after = columns(&mut s);
+        assert!((pt(after[0]) - pt(before[0]) - 15.0).abs() < 0.1 && (pt(before[1]) - pt(after[1]) - 15.0).abs() < 0.1 && after[2] == before[2], "T10c {bidi}: {before:?} -> {after:?}");
+        s.key("cmd-z");
+        assert_eq!(columns(&mut s), before, "T10c {bidi}: one undo step");
+        s.key("cmd-shift-z");
+        s.save_as("test-issue355-grid-before.docx");
+        let path = s.with(|e, _| e.path.clone()).expect("the saved file");
+        let package = ibis_formats::ibis_ooxml::Package::open(std::fs::read(path).unwrap()).unwrap();
+        let xml = String::from_utf8(package.read("word/document.xml").unwrap()).unwrap();
+        assert!(xml.contains(r#"<w:wBefore w:w="2300""#) && !xml.contains(r#"<w:wBefore w:w="2000""#), "T10c {bidi}: the width skipped is in the file");
+        assert_eq!(xml.matches(r#"<w:tcW w:w="1700""#).count(), 2, "T10c {bidi}: each row's cell of the narrowed column");
+        s.reload_saved();
+        assert_eq!(columns(&mut s), after, "T10c {bidi}: the widths are in the file");
+        // Without Alt the edge goes to the ruler's grid, as any column's border does.
+        let first = s.with(|e, _| e.flow_cells()).iter().find(|c| c.row == 1).expect("the first cell").clone();
+        let edge = if sign > 0.0 { first.x } else { first.x + first.w };
+        let y = first.y + first.h / 2.0;
+        let (from, to) = (at_page(&mut s, first.page, edge, y), at_page(&mut s, first.page, edge + sign * 20.0, y));
+        s.drag(from, to);
+        let snapped = columns(&mut s);
+        let area = s.with(|e, _| crate::flow_layout::pages(e.flow().expect("a document"), &e.resources).pages[0].text_area);
+        let first = s.with(|e, _| e.flow_cells()).iter().find(|c| c.row == 1).expect("the first cell").clone();
+        let from_margin = if sign > 0.0 { first.x - area[0] } else { area[2] - first.x - first.w };
+        let grid = 0.25 * 72.0 / 2.54;
+        assert!((snapped[0] - after[0]) as f32 / 12_700.0 > 20.0 - grid, "T10c {bidi}: {after:?} -> {snapped:?}");
+        assert!(((from_margin / grid).round() * grid - from_margin).abs() < 0.13, "T10c {bidi}: on the 0.25 cm grid ({from_margin} pt)");
+    }
+}
+
+/// T20: a right-to-left table (`w:bidiVisual`): mirrored column layout and borders, RTL column border hover/drag (Next / Shift Alone / Ctrl Rest / leading outer edge / trailing outer edge / Undo-Redo / Alt ruler), visual drag cell selection, multi-cell shading, and save round-trip.
+fn t20_bidi_visual_table() {
+    let tc = |w: u32, text: &str| format!(r#"<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:tc>"#);
+    let r0 = format!("<w:tr>{}{}{}</w:tr>", tc(1440, "C00"), tc(2160, "C01"), tc(2880, "C02"));
+    let r1 = format!("<w:tr>{}{}{}</w:tr>", tc(1440, "C10"), tc(2160, "C11"), tc(2880, "C12"));
+    let body = format!(
+        r#"<w:tbl><w:tblPr><w:bidiVisual/><w:tblW w:w="6480" w:type="dxa"/><w:tblInd w:w="720" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:left w:val="single" w:sz="12" w:space="0" w:color="FF0000"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/><w:right w:val="single" w:sz="12" w:space="0" w:color="0000FF"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="888888"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="888888"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="1440"/><w:gridCol w:w="2160"/><w:gridCol w:w="2880"/></w:tblGrid>{r0}{r1}</w:tbl>"#
+    );
+    let path = super::issue380_tests::make("issue355-t20-bidi", &body, "");
+
+    let table_indent = |s: &mut Scenario| -> f32 {
+        let doc = s.document();
+        let Some(Block::Table(t)) = doc.body.iter().find(|b| matches!(b, Block::Table(_))) else { panic!("a table") };
+        pt(t.indent)
+    };
+    let shaded_places = |s: &mut Scenario| -> Vec<(usize, usize)> {
+        let all = cells(s);
+        (0..all.len()).flat_map(|r| (0..all[r].len()).map(move |c| (r, c))).filter(|&(r, c)| all[r][c].shading == Some(RED)).collect()
+    };
+
+    // T20a: layout order, right-margin alignment with tblInd, and mirrored left (#FF0000) / right (#0000FF) borders.
+    let mut s = Scenario::open(&path);
+    s.size(1200., 900.);
+    s.settle();
+    {
+        let doc = s.document();
+        let Some(Block::Table(t)) = doc.body.iter().find(|b| matches!(b, Block::Table(_))) else { panic!("a table") };
+        assert!(t.bidi_visual, "T20a: w:bidiVisual read into FlowTable");
+    }
+    let (c0, c1, c2) = (cell_box(&mut s, 0, 0), cell_box(&mut s, 0, 1), cell_box(&mut s, 0, 2));
+    assert!(c2.0 < c1.0 && c1.0 < c0.0, "T20a: visual order is C2 < C1 < C0 (got c2.x={}, c1.x={}, c0.x={})", c2.0, c1.0, c0.0);
+    assert!((c2.0 + c2.2 - c1.0).abs() < 0.3 && (c1.0 + c1.2 - c0.0).abs() < 0.3, "T20a: adjacent RTL columns touch seamlessly");
+    assert!((c0.2 - 72.0).abs() < 0.3 && (c1.2 - 108.0).abs() < 0.3 && (c2.2 - 144.0).abs() < 0.3, "T20a: column widths 72/108/144 pt");
+    let text_right = s.with(|e, _| crate::flow_layout::pages(e.flow().expect("doc"), &e.resources).pages[0].text_area[2]);
+    // tblInd=36 pt from right text margin; compat_mode<15 or >=15 shifts by at most half the 1.5 pt leading border (0.75 pt).
+    let expected_right_gap = text_right - (c0.0 + c0.2);
+    assert!((expected_right_gap - 36.0).abs() <= 1.0, "T20a: leading outer edge sits 36 pt left of right margin (gap={expected_right_gap})");
+    // Mirrored border rects: red (w:left) is at visual RIGHT (c0.x + c0.w), blue (w:right) is at visual LEFT (c2.x).
+    let vertical_borders: Vec<(f32, f32, f32)> = s.with(|e, _| {
+        let pages = crate::flow_layout::pages(e.flow().expect("doc"), &e.resources);
+        pages.pages[0]
+            .items
+            .iter()
+            .filter_map(|it| match it {
+                crate::flow_layout::Item::Rect { x, w, h, color, .. } if *w < 5.0 && *h > 5.0 => Some((*x + *w / 2.0, color.h, color.s)),
+                _ => None,
+            })
+            .collect()
+    });
+    assert!(vertical_borders.iter().any(|&(x, h, s)| (x - (c0.0 + c0.2)).abs() < 1.5 && s > 0.5 && (h < 0.05 || h > 0.95)), "T20a: w:left (#FF0000) drawn at visual RIGHT edge (borders={vertical_borders:?})");
+    assert!(vertical_borders.iter().any(|&(x, h, s)| (x - c2.0).abs() < 1.5 && s > 0.5 && (h - 0.666).abs() < 0.08), "T20a: w:right (#0000FF) drawn at visual LEFT edge (borders={vertical_borders:?})");
+
+    // T20b: hover cursor + interior column drag in RTL (Next, Shift Alone, Ctrl Rest) + Undo/Redo.
+    let mid_y = c0.1 + c0.3 / 2.0;
+    let border_01 = at_page(&mut s, 0, c0.0, mid_y);
+    s.hover(border_01);
+    assert_eq!(s.with(|e, _| e.table_border_cursor()), Some(gpui_kit::CursorStyle::ResizeLeftRight), "T20b: hover over RTL interior border gives ResizeLeftRight");
+
+    let initial = columns(&mut s);
+    // Verify Alt-drag ruler figures are ordered visually left-to-right (C2, C1, C0) during an active RTL drag.
+    let to_left_24 = at_page(&mut s, 0, c0.0 - 24.0, mid_y);
+    let alt_mod = gpui_kit::Modifiers { alt: true, ..Default::default() };
+    let at_pt = |p: (f32, f32)| gpui_kit::point(gpui_kit::px(p.0), gpui_kit::px(p.1));
+    s.dispatch(vec![
+        gpui_kit::PlatformInput::MouseMove(gpui_kit::MouseMoveEvent { position: at_pt(border_01), modifiers: alt_mod, ..Default::default() }),
+        gpui_kit::PlatformInput::MouseDown(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position: at_pt(border_01), click_count: 1, modifiers: alt_mod, ..Default::default() }),
+        gpui_kit::PlatformInput::MouseMove(gpui_kit::MouseMoveEvent { position: at_pt(to_left_24), pressed_button: Some(gpui_kit::MouseButton::Left), modifiers: alt_mod, ..Default::default() }),
+    ]);
+    let figs = s.with(|e, _| e.alt_drag_ruler_figures()).expect("T20b: Alt-drag ruler figures");
+    assert_eq!(figs.len(), 5, "T20b: left margin + 3 columns + right margin");
+    assert!((figs[1].2 - 144.0).abs() < 0.5 && (figs[2].2 - 84.0).abs() < 0.5 && (figs[3].2 - 96.0).abs() < 0.5, "T20b: ruler figures follow visual order C2(144), C1(84), C0(96), got {figs:?}");
+    s.dispatch(vec![gpui_kit::PlatformInput::MouseUp(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position: at_pt(to_left_24), click_count: 1, modifiers: alt_mod, ..Default::default() })]);
+    let after_next = columns(&mut s);
+    assert!((pt(after_next[0]) - 96.0).abs() < 0.2, "T20b Next: dragging border 0-1 left grows col 0 (72 -> {})", pt(after_next[0]));
+    assert!((pt(after_next[1]) - 84.0).abs() < 0.2, "T20b Next: dragging border 0-1 left shrinks col 1 (108 -> {})", pt(after_next[1]));
+    assert!((pt(after_next[2]) - 144.0).abs() < 0.2, "T20b Next: col 2 unchanged ({})", pt(after_next[2]));
+    assert_eq!(after_next.iter().sum::<i64>(), initial.iter().sum::<i64>(), "T20b Next: total width preserved");
+    let c0_after = cell_box(&mut s, 0, 0);
+    assert!((c0_after.0 - (c0.0 - 24.0)).abs() < 0.5, "T20b Next: visual border 0-1 moved 24 pt left ({} -> {})", c0.0, c0_after.0);
+    s.key("cmd-z");
+    assert_eq!(columns(&mut s), initial, "T20b Undo: restores exact initial widths in 1 step");
+    s.key("cmd-shift-z");
+    assert_eq!(columns(&mut s), after_next, "T20b Redo: restores resized widths");
+    s.key("cmd-z");
+
+    // Shift+Alt (Alone): dragging border 0-1 left grows col 0 only; col 1 & 2 unchanged.
+    let c0 = cell_box(&mut s, 0, 0);
+    let mid_y = c0.1 + c0.3 / 2.0;
+    let (from, to) = (at_page(&mut s, 0, c0.0, mid_y), at_page(&mut s, 0, c0.0 - 20.0, mid_y));
+    s.drag_with(from, to, gpui_kit::Modifiers { alt: true, shift: true, ..Default::default() });
+    let after_alone = columns(&mut s);
+    assert!((pt(after_alone[0]) - 92.0).abs() < 0.2, "T20b Shift Alone: col 0 grows +20 pt ({})", pt(after_alone[0]));
+    assert!((pt(after_alone[1]) - 108.0).abs() < 0.2 && (pt(after_alone[2]) - 144.0).abs() < 0.2, "T20b Shift Alone: col 1 & 2 unchanged");
+    s.key("cmd-z");
+    assert_eq!(columns(&mut s), initial);
+
+    // Ctrl+Alt (Rest): on non-macOS (on macOS Ctrl+click opens context menu), dragging border 0-1 left grows col 0 and shares shrinkage equally across col 1 & 2.
+    if !cfg!(target_os = "macos") {
+        let c0 = cell_box(&mut s, 0, 0);
+        let mid_y = c0.1 + c0.3 / 2.0;
+        let (from, to) = (at_page(&mut s, 0, c0.0, mid_y), at_page(&mut s, 0, c0.0 - 24.0, mid_y));
+        s.drag_with(from, to, gpui_kit::Modifiers { alt: true, control: true, ..Default::default() });
+        let after_rest = columns(&mut s);
+        assert!((pt(after_rest[0]) - 96.0).abs() < 0.2, "T20b Ctrl Rest: col 0 grows +24 pt");
+        assert!((pt(after_rest[1]) - pt(after_rest[2])).abs() < 0.2, "T20b Ctrl Rest: col 1 & 2 equalize");
+        assert!((after_rest.iter().sum::<i64>() - initial.iter().sum::<i64>()).abs() <= 2 * 635, "T20b Ctrl Rest: total width preserved");
+        s.key("cmd-z");
+    }
+
+    // T20c: outer edges in RTL: leading RIGHT edge moves col 0 + indent (keeping visual left fixed); trailing LEFT edge grows last col.
+    let (c0, c2_before) = (cell_box(&mut s, 0, 0), cell_box(&mut s, 0, 2));
+    let indent_before = table_indent(&mut s);
+    let mid_y = c0.1 + c0.3 / 2.0;
+    let lead_x = c0.0 + c0.2;
+    let (from, to) = (at_page(&mut s, 0, lead_x, mid_y), at_page(&mut s, 0, lead_x - 18.0, mid_y));
+    s.drag_with(from, to, gpui_kit::Modifiers { alt: true, ..Default::default() });
+    let after_lead = columns(&mut s);
+    assert!((pt(after_lead[0]) - 54.0).abs() < 0.2, "T20c leading edge left: col 0 shrinks 72 -> {}", pt(after_lead[0]));
+    assert!((table_indent(&mut s) - indent_before - 18.0).abs() < 0.2, "T20c leading edge left: indent grows by 18 pt ({indent_before} -> {})", table_indent(&mut s));
+    let c2_after_lead = cell_box(&mut s, 0, 2);
+    assert!((c2_after_lead.0 - c2_before.0).abs() < 0.5, "T20c leading edge: visual left edge stays fixed ({} -> {})", c2_before.0, c2_after_lead.0);
+    s.key("cmd-z");
+    assert_eq!(columns(&mut s), initial);
+    assert!((table_indent(&mut s) - indent_before).abs() < 0.1);
+
+    // Trailing LEFT edge (col 2's left edge) dragged left grows col 2 only.
+    let c2 = cell_box(&mut s, 0, 2);
+    let mid_y = c2.1 + c2.3 / 2.0;
+    let (from, to) = (at_page(&mut s, 0, c2.0, mid_y), at_page(&mut s, 0, c2.0 - 24.0, mid_y));
+    s.drag_with(from, to, gpui_kit::Modifiers { alt: true, ..Default::default() });
+    let after_trail = columns(&mut s);
+    assert!((pt(after_trail[0]) - 72.0).abs() < 0.2 && (pt(after_trail[1]) - 108.0).abs() < 0.2, "T20c trailing edge: col 0 & 1 unchanged");
+    assert!((pt(after_trail[2]) - 168.0).abs() < 0.2, "T20c trailing edge left: col 2 grows 144 -> {}", pt(after_trail[2]));
+
+    // Also apply an interior resize so the saved state reflects both interior & outer RTL column resizes.
+    let c0 = cell_box(&mut s, 0, 0);
+    let mid_y = c0.1 + c0.3 / 2.0;
+    let (from, to) = (at_page(&mut s, 0, c0.0, mid_y), at_page(&mut s, 0, c0.0 - 24.0, mid_y));
+    s.drag_with(from, to, gpui_kit::Modifiers { alt: true, ..Default::default() });
+    let final_widths = columns(&mut s);
+    assert!((pt(final_widths[0]) - 96.0).abs() < 0.2 && (pt(final_widths[1]) - 84.0).abs() < 0.2 && (pt(final_widths[2]) - 168.0).abs() < 0.2);
+
+    // T20d: visual mouse drag selection across RTL cells (right-to-left and reverse) + multi-cell shading.
+    let (c0, c1, c10) = (cell_box(&mut s, 0, 0), cell_box(&mut s, 0, 1), cell_box(&mut s, 1, 0));
+    let p_c0 = at_page(&mut s, 0, c0.0 + 10.0, c0.1 + c0.3 / 2.0);
+    let p_c1 = at_page(&mut s, 0, c1.0 + 10.0, c1.1 + c1.3 / 2.0);
+    s.drag(p_c0, p_c1);
+    let sel = s.with(|e, _| e.selected_table_cells().map(|(_, v)| v)).unwrap_or_default();
+    assert_eq!(sel, vec![(0, 0), (0, 1)], "T20d: dragging visually right-to-left from C0 to C1 selects logical (0,0) and (0,1)");
+    shade(&mut s, Some(RED));
+    assert_eq!(shaded_places(&mut s), vec![(0, 0), (0, 1)], "T20d: shading applies only to selected RTL cells (0,0) and (0,1)");
+    s.key("cmd-z");
+    assert!(shaded_places(&mut s).is_empty(), "T20d: undo removes multi-cell shading in 1 step");
+
+    // Reverse drag: left-to-right & down from C1 (0, 1) to C10 (1, 0) selects 2x2 rectangle [(0,0),(0,1),(1,0),(1,1)].
+    let p_c10 = at_page(&mut s, 0, c10.0 + 10.0, c10.1 + c10.3 / 2.0);
+    s.drag(p_c1, p_c10);
+    let sel_rect = s.with(|e, _| e.selected_table_cells().map(|(_, v)| v)).unwrap_or_default();
+    assert_eq!(sel_rect, vec![(0, 0), (0, 1), (1, 0), (1, 1)], "T20d reverse drag: selects 2x2 rectangle across RTL columns 0..=1");
+    shade(&mut s, Some(RED));
+    assert_eq!(shaded_places(&mut s), vec![(0, 0), (0, 1), (1, 0), (1, 1)], "T20d reverse drag: shading applies to all 4 cells, leaving col 2 unshaded");
+
+    // T20e: save & reload round-trip preserves w:bidiVisual, resized widths, shading, and RTL visual order.
+    s.save_as("test-issue355-t20-bidi.docx");
+    s.reload_saved();
+    {
+        let doc = s.document();
+        let Some(Block::Table(t)) = doc.body.iter().find(|b| matches!(b, Block::Table(_))) else { panic!("a table") };
+        assert!(t.bidi_visual, "T20e: w:bidiVisual preserved after save and reload");
+    }
+    assert_eq!(columns(&mut s), final_widths, "T20e: resized column widths survive save and reload");
+    assert_eq!(shaded_places(&mut s), vec![(0, 0), (0, 1), (1, 0), (1, 1)], "T20e: multi-cell shading survives save and reload");
+    let (rc0, rc1, rc2) = (cell_box(&mut s, 0, 0), cell_box(&mut s, 0, 1), cell_box(&mut s, 0, 2));
+    assert!(rc2.0 < rc1.0 && rc1.0 < rc0.0, "T20e: visual RTL order preserved after reload");
+    drop(s);
+
+    // T20c-snap: snap drag (no Alt, cm ruler) aligns trailing border's outer edge to 0.25 cm grid from the right margin.
+    {
+        let mut snap = Scenario::open(&path);
+        snap.size(1200., 900.);
+        snap.settle();
+        let before = columns(&mut snap);
+        let c0 = cell_box(&mut snap, 0, 0);
+        let mid_y = c0.1 + c0.3 / 2.0;
+        let (from, to) = (at_page(&mut snap, 0, c0.0, mid_y), at_page(&mut snap, 0, c0.0 - 30.0, mid_y));
+        snap.drag(from, to);
+        let after = columns(&mut snap);
+        let grid = 0.25 * 72.0 / 2.54;
+        let text_right = snap.with(|e, _| crate::flow_layout::pages(e.flow().expect("doc"), &e.resources).pages[0].text_area[2]);
+        let c0_after = cell_box(&mut snap, 0, 0);
+        let half = cells(&mut snap)[0][0].borders[1].as_ref().map_or(0.0, |b| pt(b.width) / 2.0);
+        let dist_from_right = text_right - (c0_after.0 - half);
+        assert!(((dist_from_right / grid).round() * grid - dist_from_right).abs() < 0.3, "T20c snap: RTL border outer edge lands on 0.25 cm grid from right margin (dist={dist_from_right})");
+        assert!((pt(after[0]) - pt(before[0]) - 30.0).abs() <= grid / 2.0 + 0.2, "T20c snap: col 0 grew ~30 pt ({} -> {})", pt(before[0]), pt(after[0]));
+        assert_eq!(after.iter().sum::<i64>(), before.iter().sum::<i64>(), "T20c snap: total width preserved");
+    }
 }

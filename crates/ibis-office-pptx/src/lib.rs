@@ -136,6 +136,8 @@ pub struct State {
     pub(crate) folded_sections: std::collections::HashSet<String>,
     /// The faces of the slide list's thumbnails (`thumbnail_face.rs`), kept between draws.
     pub(crate) thumb_faces: std::cell::RefCell<thumbnail_face::Faces>,
+    /// #392 H2: cached main edited slide body (`slide_view.rs`), replayed across caret blinks without re-cloning shapes or re-shaping text.
+    pub(crate) edited_slide_cache: std::cell::RefCell<slide_view::EditedSlideCache>,
     pub(crate) section_selection: Option<(String,ibis_doc_model::SlideId)>,
     pub(crate) timing_panel: Option<timing_panel::TimingPanel>,
     pub(crate) show_panel: Option<show_panel::ShowPanel>,
@@ -244,11 +246,13 @@ pub struct State {
     pub(crate) trust_center: Option<threed_and_nav::PptxTrustCenterState>,
     /// A Marp deck's theme pane (GitHub #404), while open.
     pub(crate) marp_theme_pane: bool,
+    /// Whether the default slide/shape format pane was explicitly opened in the right-pane stack (K0251).
+    pub(crate) format_pane_open: bool,
 }
 
 impl Default for State {
     fn default() -> Self {
-        Self { slideshow: None, master_view: None, notes_format: None, animation_copy: None, photo_album: None, section_panel: None, layout_panel: None, print_panel: None, #[cfg(feature = "export")] edit_points: None, path_draw: None, notes_marks_panel: None, print_settings: Default::default(), folded_sections: Default::default(), thumb_faces: Default::default(), section_selection: None, cell_size_panel: None, grid_guides_panel: None, comments: None, animation_pane: false, animation_expanded: Default::default(), animation_drag_folded: Vec::new(), animation_table: Default::default(), animation_dnd: Default::default(), sidebar_settings: None, smartart_text_pane: false, smartart_reorder: Default::default(), animation_options_panel: None, reading_order_pane: None, link_panel: None, clips: Vec::new(), transition_sound: None, clip_hover: None, table_border_hover: None, clip_seek: None, clip_volume: Default::default(), timing_panel: None, show_panel: None, notes_field: None, notes_hidden: false, notes_touched: Default::default(), pane_width: None, list_hidden: false, list_shown_narrow: false, list_touched: false, list_open_share: None, notes_height: notes::PANE_HEIGHT, notes_open_percent: None, pane_drag: None, grid_view: false, outline_view: false, outline_edit: None, ink: None, math_panel: None, notes_page_view: false, slide_selection: Vec::new(), properties_panel: None, inspect_panel: None, accessibility_panel: None, compatibility_panel: None, slide_zoom_dialog: None, section_zoom_dialog: None, summary_zoom_dialog: None, compare_panel: None, audio_record: None, threed_panel: None, record_preview: None, screen_reader: None, trust_center: None, marp_theme_pane: false }
+        Self { slideshow: None, master_view: None, notes_format: None, animation_copy: None, photo_album: None, section_panel: None, layout_panel: None, print_panel: None, #[cfg(feature = "export")] edit_points: None, path_draw: None, notes_marks_panel: None, print_settings: Default::default(), folded_sections: Default::default(), thumb_faces: Default::default(), edited_slide_cache: Default::default(), section_selection: None, cell_size_panel: None, grid_guides_panel: None, comments: None, animation_pane: false, animation_expanded: Default::default(), animation_drag_folded: Vec::new(), animation_table: Default::default(), animation_dnd: Default::default(), sidebar_settings: None, smartart_text_pane: false, smartart_reorder: Default::default(), animation_options_panel: None, reading_order_pane: None, link_panel: None, clips: Vec::new(), transition_sound: None, clip_hover: None, table_border_hover: None, clip_seek: None, clip_volume: Default::default(), timing_panel: None, show_panel: None, notes_field: None, notes_hidden: false, notes_touched: Default::default(), pane_width: None, list_hidden: false, list_shown_narrow: false, list_touched: false, list_open_share: None, notes_height: notes::PANE_HEIGHT, notes_open_percent: None, pane_drag: None, grid_view: false, outline_view: false, outline_edit: None, ink: None, math_panel: None, notes_page_view: false, slide_selection: Vec::new(), properties_panel: None, inspect_panel: None, accessibility_panel: None, compatibility_panel: None, slide_zoom_dialog: None, section_zoom_dialog: None, summary_zoom_dialog: None, compare_panel: None, audio_record: None, threed_panel: None, record_preview: None, screen_reader: None, trust_center: None, marp_theme_pane: false, format_pane_open: false }
     }
 }
 
@@ -293,6 +297,7 @@ impl crate::shell::format::GestureView for State {
             print_settings: _,
             folded_sections: _,
             thumb_faces: _,
+            edited_slide_cache: _,
             section_selection,
             timing_panel: _,
             show_panel: _,
@@ -350,6 +355,7 @@ impl crate::shell::format::GestureView for State {
             screen_reader: _,
             trust_center: _,
             marp_theme_pane: _,
+            format_pane_open: _,
         } = self;
         GestureSnapshot {
             slide_selection: slide_selection.clone(),
@@ -394,7 +400,7 @@ fn outer_contexts(state: &crate::shell::menu_context::ContextState) -> Vec<crate
 impl FormatEditor for Presentation {
     const INFO: &'static crate::shell::format::FormatInfo = &crate::shell::format::FormatInfo {
         order: 2,
-        extension: "pptx",
+        extension: ibis_formats::document_types::EXT_PPTX,
         new_file_name: || crate::shell::i18n::text("_shell.presentation-1-pptx"),
         untitled_key: "_shell.presentation",
         office: crate::shell::format::OfficeApp {
@@ -436,7 +442,7 @@ impl FormatEditor for Presentation {
         search_history_key: "menu-search.history.presentation",
         px_per_inch_at_100: crate::shell::editor::PX_PER_INCH_AT_100,
         #[cfg(not(target_family = "wasm"))]
-        save_formats: &[("file.save-format.pptx", "pptx"), ("file.save-format.ppsx", "ppsx"), ("file.save-format.potx", "potx"), ("file.save-format.odp", "odp")],
+        save_formats: ibis_formats::document_types::SAVE_FORMATS_PRESENTATION,
     };
 
     /// A window's view over a reload: the shown slide and the selected shapes (`view_state.rs`).
@@ -444,10 +450,11 @@ impl FormatEditor for Presentation {
         Some(Box::new(editor.keep_slide_view()))
     }
 
-    fn view_put_back(editor: &mut BaseEditor, kept: &dyn std::any::Any, window: &mut Window, cx: &mut Context<BaseEditor>) {
+    fn view_put_back(editor: &mut BaseEditor, kept: &dyn std::any::Any, _: Option<f32>, _: Point<Pixels>, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         if let Some(view) = kept.downcast_ref::<view_state::KeptView>() {
             editor.put_slide_view_back(view, window, cx);
         }
+        false
     }
 
     fn open_print_panel(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
@@ -509,6 +516,17 @@ impl FormatEditor for Presentation {
 
     fn title_mode_button(editor: &BaseEditor, weak: &WeakEntity<BaseEditor>, icon_only: bool) -> Option<AnyElement> {
         Some(editor.render_slideshow_or_close_button(weak, icon_only))
+    }
+
+    /// What an .odp file does not keep of this presentation (`ibis_odf::odp_unkept`), asked before writing (K0173 R3).
+    #[cfg(not(target_family = "wasm"))]
+    fn save_loss(editor: &BaseEditor, path: &std::path::Path) -> Option<String> {
+        let name = path.file_name().map(|n| n.to_string_lossy()).unwrap_or_default();
+        if ibis_formats::save_format::choose(editor.save_facts(), &name) != Ok(ibis_formats::save_format::SaveFormat::Odp) {
+            return None;
+        }
+        let names: Vec<String> = ibis_odf::odp_unkept(editor.presentation()).into_iter().map(|key| crate::shell::i18n::text(&format!("pptx.odp-unkept.{key}")).to_string()).collect();
+        if names.is_empty() { None } else { Some(names.join(", ")) }
     }
 
     fn dialog_background_panel(editor: &mut BaseEditor, child_key: Option<&'static str>, cx: &mut Context<BaseEditor>) -> Option<crate::shell::chrome::SidebarPanel> {
@@ -591,6 +609,10 @@ impl FormatEditor for Presentation {
         if panel == crate::shell::shape_state::ShapePanel::Gradient && let Some(s) = editor.pptx_mut() {
             s.section_panel = None;
         }
+    }
+
+    fn drop_pictures(editor: &mut BaseEditor, items: Vec<(String, Vec<u8>)>, position: Point<Pixels>, window: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
+        editor.drop_picture_bytes_on_slide(items, position, window, cx)
     }
 
     fn edit_blocked_by_file(editor: &BaseEditor) -> bool {
@@ -1135,8 +1157,86 @@ impl FormatEditor for Presentation {
         false
     }
 
+    /// Modal dialogs of the presentation screen: evaluated ahead of the right pane so open resident panels (AI assistant, Find, Selection...) never shadow dialogs (K0247).
+    fn dialog(editor: &mut BaseEditor, _window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
+        editor.pptx_trust_center_panel(cx).map(|panel| panel.modal_named("pptx_trust_center_panel")).or_else(|| editor.audio_record_panel(cx).map(|panel| panel.modal_named("audio_record_panel"))).or_else(|| editor.compare_panel(cx).map(|panel| panel.modal_named("compare_panel"))).or_else(|| editor.photo_album_panel(cx).map(|panel| panel.modal_named("photo_album_panel"))).or_else(|| editor.pptx_autocorrect_panel(cx).map(|panel| panel.modal_named(crate::shell::autocorrect::dialog_key(editor.shape_edit.autocorrect.as_ref().is_some_and(|p| p.entry_open), "pptx_autocorrect_panel")))).or_else(|| editor.pptx_math_panel(cx).map(|panel| panel.modal_named("pptx_math_panel"))).or_else(|| editor.autorecover_settings_panel(cx).map(|panel| panel.modal_named("autorecover_settings_panel"))).or_else(|| editor.recover_unsaved_panel(cx).map(|panel| panel.modal_named("recover_unsaved_panel"))).or_else(|| editor.animation_options_panel(cx).map(|panel| panel.modal_named("animation_options_panel"))).or_else(|| editor.pptx_compatibility_panel(cx).map(|panel| panel.modal_named("pptx_compatibility_panel"))).or_else(|| editor.presentation_inspect_panel(cx).map(|panel| panel.modal_named("presentation_inspect_panel"))).or_else(|| editor.presentation_properties_panel(cx).map(|panel| panel.modal_named("presentation_properties_panel"))).or_else(|| editor.symbol_panel(cx).map(|panel| panel.modal_named("symbol_panel"))).or_else(|| editor.notes_marks_panel(cx).map(|panel| panel.modal_named("notes_marks_panel"))).or_else(|| editor.compress_panel(cx).map(|panel| panel.modal_named("compress_panel"))).or_else(|| editor.print_panel(cx).map(|panel| panel.modal_named("print_panel"))).or_else(|| editor.layout_name_panel(cx).map(|panel| panel.modal_named("layout_name_panel"))).or_else(|| editor.pptx_section_panel(cx).map(|panel| panel.modal_named("pptx_section_panel"))).or_else(|| editor.pptx_gradient_panel(cx).map(|panel| panel.modal_named("pptx_gradient_panel"))).or_else(|| editor.shadow_panel(cx).map(|panel| panel.modal_named("shadow_panel"))).or_else(|| editor.glow_panel(cx).map(|panel| panel.modal_named("glow_panel"))).or_else(|| editor.pptx_paragraph_panel(cx).map(|panel| panel.modal_named("pptx_paragraph_panel"))).or_else(|| editor.timing_panel(cx).map(|panel| panel.modal_named("timing_panel"))).or_else(|| editor.show_panel(cx).map(|panel| panel.modal_named("show_panel"))).or_else(|| editor.crop_panel(cx).map(|panel| panel.modal_named("crop_panel"))).or_else(|| editor.frame_panel(cx).map(|panel| panel.modal_named("frame_panel"))).or_else(|| editor.cell_size_panel(cx).map(|panel| panel.modal_named("cell_size_panel"))).or_else(|| editor.grid_guides_panel(cx).map(|panel| panel.modal_named("grid_guides_panel"))).or_else(|| editor.alt_text_panel(cx).map(|panel| panel.modal_named("alt_text_panel"))).or_else(|| editor.chart_panel(cx).map(|panel| panel.modal_named("chart_panel"))).or_else(|| editor.header_footer_panel(cx).map(|panel| panel.modal_named("header_footer_panel"))).or_else(|| editor.text_insets_panel(cx).map(|panel| panel.modal_named("text_insets_panel"))).or_else(|| editor.slide_link_panel(cx).map(|panel| panel.modal_named("slide_link_panel"))).or_else(|| editor.slide_zoom_panel(cx).map(|panel| panel.modal_named("slide_zoom_dialog"))).or_else(|| editor.section_zoom_panel(cx).map(|panel| panel.modal_named("section_zoom_dialog"))).or_else(|| editor.summary_zoom_panel(cx).map(|panel| panel.modal_named("summary_zoom_dialog"))).or_else(|| editor.theme_panel(cx).map(|panel| panel.modal_named("theme_panel"))).or_else(|| editor.slide_size_panel(cx).map(|panel| panel.modal_named("slide_size_panel")))
+    }
+
     fn sidebar(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
-        editor.threed_model_panel(cx).or_else(|| editor.record_preview_panel(cx)).or_else(|| editor.pptx_screen_reader_panel(cx)).or_else(|| editor.pptx_trust_center_panel(cx).map(|panel| panel.modal_named("pptx_trust_center_panel"))).or_else(|| editor.audio_record_panel(cx).map(|panel| panel.modal_named("audio_record_panel"))).or_else(|| editor.compare_panel(cx).map(|panel| panel.modal_named("compare_panel"))).or_else(|| editor.smartart_text_pane(cx)).or_else(|| editor.photo_album_panel(cx).map(|panel| panel.modal_named("photo_album_panel"))).or_else(|| editor.pptx_ink_panel(cx)).or_else(|| editor.pptx_autocorrect_panel(cx).map(|panel| panel.modal_named(crate::shell::autocorrect::dialog_key(editor.shape_edit.autocorrect.as_ref().is_some_and(|p| p.entry_open), "pptx_autocorrect_panel")))).or_else(|| editor.pptx_math_panel(cx).map(|panel| panel.modal_named("pptx_math_panel"))).or_else(|| editor.master_view_panel(cx)).or_else(|| editor.notes_format_panel(cx)).or_else(|| editor.autorecover_settings_panel(cx).map(|panel| panel.modal_named("autorecover_settings_panel"))).or_else(|| editor.recover_unsaved_panel(cx).map(|panel| panel.modal_named("recover_unsaved_panel"))).or_else(|| editor.animation_options_panel(cx).map(|panel| panel.modal_named("animation_options_panel"))).or_else(|| editor.pptx_compatibility_panel(cx).map(|panel| panel.modal_named("pptx_compatibility_panel"))).or_else(|| editor.pptx_accessibility_panel(cx)).or_else(|| editor.presentation_inspect_panel(cx).map(|panel| panel.modal_named("presentation_inspect_panel"))).or_else(|| editor.presentation_properties_panel(cx).map(|panel| panel.modal_named("presentation_properties_panel"))).or_else(|| editor.symbol_panel(cx).map(|panel| panel.modal_named("symbol_panel"))).or_else(|| editor.notes_marks_panel(cx).map(|panel| panel.modal_named("notes_marks_panel"))).or_else(|| editor.spelling_panel(cx)).or_else(|| editor.pptx_thesaurus_panel(cx)).or_else(|| editor.compress_panel(cx).map(|panel| panel.modal_named("compress_panel"))).or_else(|| editor.print_panel(cx).map(|panel| panel.modal_named("print_panel"))).or_else(|| editor.layout_name_panel(cx).map(|panel| panel.modal_named("layout_name_panel"))).or_else(|| editor.pptx_section_panel(cx).map(|panel| panel.modal_named("pptx_section_panel"))).or_else(|| editor.pptx_gradient_panel(cx).map(|panel| panel.modal_named("pptx_gradient_panel"))).or_else(|| editor.shadow_panel(cx).map(|panel| panel.modal_named("shadow_panel"))).or_else(|| editor.glow_panel(cx).map(|panel| panel.modal_named("glow_panel"))).or_else(|| editor.pptx_paragraph_panel(cx).map(|panel| panel.modal_named("pptx_paragraph_panel"))).or_else(|| editor.timing_panel(cx).map(|panel| panel.modal_named("timing_panel"))).or_else(|| editor.show_panel(cx).map(|panel| panel.modal_named("show_panel"))).or_else(|| editor.crop_panel(cx).map(|panel| panel.modal_named("crop_panel"))).or_else(|| editor.frame_panel(cx).map(|panel| panel.modal_named("frame_panel"))).or_else(|| editor.cell_size_panel(cx).map(|panel| panel.modal_named("cell_size_panel"))).or_else(|| editor.grid_guides_panel(cx).map(|panel| panel.modal_named("grid_guides_panel"))).or_else(|| editor.alt_text_panel(cx).map(|panel| panel.modal_named("alt_text_panel"))).or_else(|| editor.chart_panel(cx).map(|panel| panel.modal_named("chart_panel"))).or_else(|| editor.header_footer_panel(cx).map(|panel| panel.modal_named("header_footer_panel"))).or_else(|| editor.text_insets_panel(cx).map(|panel| panel.modal_named("text_insets_panel"))).or_else(|| editor.slide_link_panel(cx).map(|panel| panel.modal_named("slide_link_panel"))).or_else(|| editor.slide_zoom_panel(cx).map(|panel| panel.modal_named("slide_zoom_dialog"))).or_else(|| editor.section_zoom_panel(cx).map(|panel| panel.modal_named("section_zoom_dialog"))).or_else(|| editor.summary_zoom_panel(cx).map(|panel| panel.modal_named("summary_zoom_dialog"))).or_else(|| editor.theme_panel(cx).map(|panel| panel.modal_named("theme_panel"))).or_else(|| editor.slide_size_panel(cx).map(|panel| panel.modal_named("slide_size_panel"))).or_else(|| editor.animation_pane(cx)).or_else(|| editor.reading_order_pane(cx)).or_else(|| editor.selection_pane(cx)).or_else(|| editor.pptx_find_panel(cx)).or_else(|| editor.slide_comments_panel(cx)).or_else(|| editor.marp_theme_panel(cx)).or_else(|| chrome::sidebar(editor, window, cx)).or_else(|| menu_items::size_sidebar(editor))
+        editor.threed_model_panel(cx).or_else(|| editor.record_preview_panel(cx)).or_else(|| editor.pptx_screen_reader_panel(cx)).or_else(|| editor.smartart_text_pane(cx)).or_else(|| editor.pptx_ink_panel(cx)).or_else(|| editor.master_view_panel(cx)).or_else(|| editor.notes_format_panel(cx)).or_else(|| editor.pptx_accessibility_panel(cx)).or_else(|| editor.spelling_panel(cx)).or_else(|| editor.pptx_thesaurus_panel(cx)).or_else(|| editor.animation_pane(cx)).or_else(|| editor.reading_order_pane(cx)).or_else(|| editor.selection_pane(cx)).or_else(|| editor.pptx_find_panel(cx)).or_else(|| editor.slide_comments_panel(cx)).or_else(|| editor.marp_theme_panel(cx)).or_else(|| chrome::sidebar(editor, window, cx)).or_else(|| menu_items::size_sidebar(editor))
+    }
+
+    fn right_pane_candidates(editor: &BaseEditor) -> Vec<&'static str> {
+        let Some(s) = editor.pptx() else { return Vec::new() };
+        let mut out = Vec::new();
+        if s.threed_panel.as_ref().is_some_and(|p| p.open) { out.push("threed_model_panel"); }
+        if s.record_preview.as_ref().is_some_and(|p| p.open) { out.push("record_preview_panel"); }
+        if s.screen_reader.as_ref().is_some_and(|p| p.open) { out.push("pptx_screen_reader_panel"); }
+        if s.smartart_text_pane { out.push("smartart_text_pane"); }
+        if s.ink.is_some() { out.push("pptx_ink_panel"); }
+        if s.master_view.is_some() { out.push("master_view_panel"); }
+        if s.notes_format.is_some() { out.push("notes_format_panel"); }
+        if s.accessibility_panel.is_some() { out.push("pptx_accessibility_panel"); }
+        if editor.shape_edit.spelling.is_some() { out.push("spelling_panel"); }
+        if editor.shape_edit.thesaurus.is_some() { out.push("pptx_thesaurus_panel"); }
+        if s.animation_pane { out.push("animation_pane"); }
+        if s.reading_order_pane.is_some() { out.push("reading_order_pane"); }
+        if editor.shape_edit.selection_pane.is_some() { out.push("selection_pane"); }
+        if editor.shape_edit.find.is_some() { out.push("pptx_find_panel"); }
+        if s.comments.is_some() { out.push("slide_comments_panel"); }
+        if s.marp_theme_pane && editor.presentation().marp.is_some() { out.push("marp_theme_panel"); }
+        if s.format_pane_open { out.push("pptx_format_panel"); }
+        out
+    }
+
+    fn render_right_pane_panel(editor: &mut BaseEditor, key: &'static str, window: &mut Window, cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
+        match key {
+            "threed_model_panel" => editor.threed_model_panel(cx),
+            "record_preview_panel" => editor.record_preview_panel(cx),
+            "pptx_screen_reader_panel" => editor.pptx_screen_reader_panel(cx),
+            "smartart_text_pane" => editor.smartart_text_pane(cx),
+            "pptx_ink_panel" => editor.pptx_ink_panel(cx),
+            "master_view_panel" => editor.master_view_panel(cx),
+            "notes_format_panel" => editor.notes_format_panel(cx),
+            "pptx_accessibility_panel" => editor.pptx_accessibility_panel(cx),
+            "spelling_panel" => editor.spelling_panel(cx),
+            "pptx_thesaurus_panel" => editor.pptx_thesaurus_panel(cx),
+            "animation_pane" => editor.animation_pane(cx),
+            "reading_order_pane" => editor.reading_order_pane(cx),
+            "selection_pane" => editor.selection_pane(cx),
+            "pptx_find_panel" => editor.pptx_find_panel(cx),
+            "slide_comments_panel" => editor.slide_comments_panel(cx),
+            "marp_theme_panel" => editor.marp_theme_panel(cx),
+            "pptx_format_panel" => chrome::sidebar(editor, window, cx).or_else(|| menu_items::size_sidebar(editor)),
+            _ => None,
+        }
+    }
+
+    fn close_right_pane_panel(editor: &mut BaseEditor, key: &'static str, _window: &mut Window, _cx: &mut Context<BaseEditor>) {
+        match key {
+            "spelling_panel" => { editor.shape_edit.spelling = None; return; }
+            "pptx_thesaurus_panel" => { editor.shape_edit.thesaurus = None; return; }
+            "selection_pane" => { editor.shape_edit.selection_pane = None; return; }
+            "pptx_find_panel" => { editor.shape_edit.find = None; return; }
+            _ => {}
+        }
+        let Some(s) = editor.pptx_mut() else { return };
+        match key {
+            "threed_model_panel" => { if let Some(p) = s.threed_panel.as_mut() { p.open = false; } }
+            "record_preview_panel" => { if let Some(p) = s.record_preview.as_mut() { p.open = false; } }
+            "pptx_screen_reader_panel" => { if let Some(p) = s.screen_reader.as_mut() { p.open = false; } }
+            "smartart_text_pane" => s.smartart_text_pane = false,
+            "pptx_ink_panel" => s.ink = None,
+            "master_view_panel" => s.master_view = None,
+            "notes_format_panel" => s.notes_format = None,
+            "pptx_accessibility_panel" => s.accessibility_panel = None,
+            "animation_pane" => s.animation_pane = false,
+            "reading_order_pane" => s.reading_order_pane = None,
+            "slide_comments_panel" => s.comments = None,
+            "marp_theme_panel" => s.marp_theme_pane = false,
+            "pptx_format_panel" => s.format_pane_open = false,
+            _ => {}
+        }
     }
 
     #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]

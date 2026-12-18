@@ -126,6 +126,30 @@ pub fn turned_baseline_from_centre(family: &str) -> Option<f32> {
     crate::font_metrics::office_metrics(n).map(|(a, d)| (a - d) / 2.0)
 }
 
+/// How a character is oriented in a spreadsheet's stacked vertical cell (`textRotation=255`, K0237).
+/// Measured on Microsoft Excel 365 for Windows across 10 typefaces (`tasks/doc/test-design/K0237-excel-values.md`):
+/// - `VerticalGlyph`: characters with vertical forms (`vertical_glyph`: ー「」（）、。… etc.), shaped with `vert`/`vrt2`;
+/// - `Rotated90`: half-width brackets and half-width prolonged sound mark (`( ) < > [ ] { } ｢ ｣ ｰ`), rotated 90 degrees clockwise
+///   in every typeface (including Arial and Calibri, which have no GSUB `vert`/`vrt2`);
+/// - `Upright`: all other characters (ASCII letters/digits/symbols `- / _ \ . , ; : ! ? @ # $ % & * + =` etc., full-width Latin/digits,
+///   half-width katakana, kana/kanji), drawn upright with their horizontal glyph (never `vrt2`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StackedOrientation {
+    Upright,
+    VerticalGlyph,
+    Rotated90,
+}
+
+pub fn stacked_orientation(c: char) -> StackedOrientation {
+    if vertical_glyph(c) || matches!(c, '\u{2015}' | '\u{2025}' | '\u{2026}') {
+        StackedOrientation::VerticalGlyph
+    } else if matches!(c, '(' | ')' | '<' | '>' | '[' | ']' | '{' | '}' | '\u{FF62}' | '\u{FF63}' | '\u{FF70}') {
+        StackedOrientation::Rotated90
+    } else {
+        StackedOrientation::Upright
+    }
+}
+
 pub fn font(base: &Font) -> Font {
     let mut font = base.clone();
     let mut features = base.features.tag_value_list().to_vec();
@@ -212,7 +236,7 @@ pub fn use_vertical_glyphs(ts: &gpui_kit::TextSystem, line: &mut gpui_kit::Shape
     for run in &mut runs {
         for glyph in &mut run.glyphs {
             let Some(c) = text.get(glyph.index..).and_then(|t| t.chars().next()) else { continue };
-            if !vertical_glyph(c) {
+            if stacked_orientation(c) != StackedOrientation::VerticalGlyph {
                 continue;
             }
             if let Some(id) = vertical_glyph_id(ts, run.font_id, c) {
@@ -225,7 +249,7 @@ pub fn use_vertical_glyphs(ts: &gpui_kit::TextSystem, line: &mut gpui_kit::Shape
     }
     if changed {
         let laid: &mut std::sync::Arc<gpui_kit::LineLayout> = &mut *line;
-        *laid = std::sync::Arc::new(gpui_kit::LineLayout { font_size: laid.font_size, width: laid.width, ascent: laid.ascent, descent: laid.descent, runs, len: laid.len, ligatures: laid.ligatures.clone() });
+        *laid = std::sync::Arc::new(gpui_kit::LineLayout { font_size: laid.font_size, width: laid.width, ascent: laid.ascent, descent: laid.descent, runs, len: laid.len, ligatures: laid.ligatures.clone(), bidi: laid.bidi.clone() });
     }
 }
 
@@ -239,7 +263,7 @@ pub fn paint_glyph(
     size: f32,
     color: gpui_kit::Hsla,
 ) -> bool {
-    use gpui_kit::{Radians, ScaledPixels, TransformationMatrix, point, px};
+    use gpui_kit::{point, px};
     let Some((vertical, normal)) = glyph_pair(window.text_system(), font, c) else {
         return false;
     };
@@ -257,6 +281,43 @@ pub fn paint_glyph(
         return false;
     };
     let center = origin + bounds.origin + point(bounds.size.width / 2., bounds.size.height / 2.);
+    paint_glyph_rotated_90_about(window, origin, center, font, normal, size, color)
+}
+
+/// Paint `glyph_id` of character `c` rotated 90 degrees clockwise around its visual centre in window (Y-down)
+/// coordinates, for stacked spreadsheet cells (`StackedOrientation::Rotated90`: `( ) < > [ ] { } ｢ ｣ ｰ`, K0237).
+/// `typographic_bounds` uses Y-up coordinates from the baseline, so the Y-down centre is
+/// `origin.y - (bounds.origin.y + bounds.size.height / 2)`.
+pub fn paint_stacked_rotated_90_glyph(
+    window: &mut gpui_kit::Window,
+    origin: gpui_kit::Point<gpui_kit::Pixels>,
+    font: gpui_kit::FontId,
+    glyph_id: gpui_kit::GlyphId,
+    c: char,
+    size: f32,
+    color: gpui_kit::Hsla,
+) -> bool {
+    use gpui_kit::{point, px};
+    let Ok(bounds) = window.text_system().typographic_bounds(font, px(size), c) else {
+        return false;
+    };
+    let center = point(
+        origin.x + bounds.origin.x + bounds.size.width / 2.,
+        origin.y - (bounds.origin.y + bounds.size.height / 2.),
+    );
+    paint_glyph_rotated_90_about(window, origin, center, font, glyph_id, size, color)
+}
+
+fn paint_glyph_rotated_90_about(
+    window: &mut gpui_kit::Window,
+    origin: gpui_kit::Point<gpui_kit::Pixels>,
+    center: gpui_kit::Point<gpui_kit::Pixels>,
+    font: gpui_kit::FontId,
+    glyph_id: gpui_kit::GlyphId,
+    size: f32,
+    color: gpui_kit::Hsla,
+) -> bool {
+    use gpui_kit::{Radians, ScaledPixels, TransformationMatrix, point, px};
     let scale = window.scale_factor();
     let pivot = point(
         ScaledPixels(f32::from(center.x) * scale),
@@ -267,13 +328,91 @@ pub fn paint_glyph(
         .rotate(Radians(std::f32::consts::FRAC_PI_2))
         .translate(point(ScaledPixels(-pivot.x.0), ScaledPixels(-pivot.y.0)));
     window
-        .paint_glyph_transformed(origin, font, normal, px(size), color, transform)
+        .paint_glyph_transformed(origin, font, glyph_id, px(size), color, transform)
         .is_ok()
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{baseless_marks_share_a_cell, turned_baseline_from_centre, upright, vertical_glyph};
+    use super::{StackedOrientation, baseless_marks_share_a_cell, stacked_orientation, turned_baseline_from_centre, upright, vertical_glyph};
+
+    #[test]
+    fn stacked_orientation_matches_excel_365_measured_table() {
+        for c in "ITPM1AabcXYZ0123456789/-_\\.,;:!?@#$%&*+=ＩＴ１ｱｲあ漢".chars() {
+            assert_eq!(stacked_orientation(c), StackedOrientation::Upright, "U+{:04X} ({c})", c as u32);
+        }
+        for c in "()<>[]{}｢｣ｰ".chars() {
+            assert_eq!(stacked_orientation(c), StackedOrientation::Rotated90, "U+{:04X} ({c})", c as u32);
+        }
+        for c in "ー「」『』（）［］｛｝、。…‥～―＝".chars() {
+            assert_eq!(stacked_orientation(c), StackedOrientation::VerticalGlyph, "U+{:04X} ({c})", c as u32);
+        }
+    }
+
+    /// K0237 T4 (C2): For installed Windows/macOS typefaces, compare GSUB `vert`-only, `vrt2`-only, and `vert+vrt2`
+    /// across all BMP characters satisfying `vertical_glyph(c)`, and verify half-width ASCII alphanumerics are never
+    /// inside `vertical_glyph(c)`.
+    #[test]
+    fn t4_vert_and_vrt2_on_installed_fonts() {
+        for c in '!'..='~' {
+            assert!(!vertical_glyph(c), "ASCII U+{:04X} ({c}) must not be in vertical_glyph", c as u32);
+        }
+        let candidates: &[(&str, &str, u32)] = &[
+            ("Meiryo UI", r"C:\Windows\Fonts\meiryo.ttc", 2),
+            ("Meiryo", r"C:\Windows\Fonts\meiryo.ttc", 0),
+            ("Yu Gothic", r"C:\Windows\Fonts\YuGothR.ttc", 0),
+            ("BIZ UDGothic", r"C:\Windows\Fonts\BIZ-UDGothicR.ttc", 0),
+            ("MS Gothic", r"C:\Windows\Fonts\msgothic.ttc", 0),
+            ("MS PGothic", r"C:\Windows\Fonts\msgothic.ttc", 1),
+            ("Arial", r"C:\Windows\Fonts\arial.ttf", 0),
+            ("Calibri", r"C:\Windows\Fonts\calibri.ttf", 0),
+            ("Yu Mincho", r"C:\Windows\Fonts\yumin.ttf", 0),
+            ("MS Mincho", r"C:\Windows\Fonts\msmincho.ttc", 0),
+        ];
+        let vchars: Vec<char> = (0x0080u32..=0xFFFF)
+            .filter_map(char::from_u32)
+            .filter(|&c| vertical_glyph(c))
+            .collect();
+        let shape_one = |shaper: &harfrust::Shaper<'_>, c: char, tags: &[&[u8; 4]]| -> Option<u32> {
+            let mut buf = harfrust::UnicodeBuffer::new();
+            buf.push_str(&c.to_string());
+            buf.set_direction(if tags.is_empty() { harfrust::Direction::LeftToRight } else { harfrust::Direction::TopToBottom });
+            buf.set_script(harfrust::script::HAN);
+            buf.guess_segment_properties();
+            let feats: Vec<harfrust::Feature> = tags.iter().map(|t| harfrust::Feature::new(harfrust::Tag::new(t), 1, ..)).collect();
+            shaper.shape(buf, &feats).glyph_infos().first().filter(|g| g.glyph_id != 0).map(|g| g.glyph_id)
+        };
+        for &(name, path, index) in candidates {
+            let Ok(bytes) = std::fs::read(path) else { continue };
+            let Ok(font) = harfrust::FontRef::from_index(&bytes, index) else { continue };
+            let data = harfrust::ShaperData::new(&font);
+            let shaper = data.shaper(&font).build();
+            let (mut total_present, mut vert_eq_both, mut vrt2_only_diff, mut ascii_rotated_by_vrt2) = (0usize, 0usize, 0usize, 0usize);
+            for &c in &vchars {
+                let Some(reg) = shape_one(&shaper, c, &[]) else { continue };
+                let both = shape_one(&shaper, c, &[b"vert", b"vrt2"]).unwrap_or(reg);
+                let vert = shape_one(&shaper, c, &[b"vert"]).unwrap_or(reg);
+                let vrt2 = shape_one(&shaper, c, &[b"vrt2"]).unwrap_or(reg);
+                total_present += 1;
+                if vert == both {
+                    vert_eq_both += 1;
+                } else if vrt2 == both {
+                    vrt2_only_diff += 1;
+                }
+            }
+            for c in "ITPM1Aabc".chars() {
+                if let (Some(reg), Some(vrt2)) = (shape_one(&shaper, c, &[]), shape_one(&shaper, c, &[b"vrt2"]))
+                    && reg != vrt2
+                {
+                    ascii_rotated_by_vrt2 += 1;
+                }
+            }
+            eprintln!(
+                "K0237 T4 {name:14}: vertical_glyph present={total_present}, vert==both={vert_eq_both}, vrt2_only_diff={vrt2_only_diff}, ascii_rotated_by_vrt2={ascii_rotated_by_vrt2}"
+            );
+            assert!(total_present > 0 || matches!(name, "Arial" | "Calibri"));
+        }
+    }
 
     // Windows Word's PDFs of 13 typefaces (issue #188): the baseline of a turned letter against the centre of あ, in ems: (win ascent - win descent) / 2, Yu's typographic.
     #[test]

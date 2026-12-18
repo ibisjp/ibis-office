@@ -1193,7 +1193,15 @@ impl TextBody {
             }
         }
         if out.is_empty() {
-            out.push((self.style.font.clone().or_else(|| self.style.fallback_font.clone()), self.style.font_size));
+            // Reflect paragraph `end_style` when a typeface was picked at an empty caret (`format_runs(0, 0, ...)`, #434).
+            let look = match range {
+                Some((from, _)) if !self.paragraphs.is_empty() => {
+                    let (p, _) = self.locate(from.min(self.text().chars().count()));
+                    self.style.with_run(&self.paragraphs[p].mark_style())
+                }
+                _ => self.paragraphs.first().map(|p| self.style.with_run(&p.mark_style())).unwrap_or_else(|| self.style.clone()),
+            };
+            out.push((look.font.or(look.fallback_font), look.font_size));
         }
         out
     }

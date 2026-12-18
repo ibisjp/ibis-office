@@ -133,9 +133,12 @@ impl BaseEditor {
             .child(crate::chrome::text_field_row(crate::i18n::text("pptx.size-panel.first-slide-number"), crate::chrome::text_field(&first).spinner("pptx-size-first", crate::chrome::SpinnerSpec::new(1.0, 4).range(0.0, 9999.0).integer_only(), cx, |_, _, _, _| {})));
         if let Some(error) = error { body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error)); }
         let body = body;
-        let panel_actions = crate::chrome::action_bar()
-            .action(crate::chrome::ActionDefinition::new("pptx-size-apply", crate::i18n::text("_shell.apply"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_slide_size_panel(w, cx))))
-            .action(crate::chrome::ActionDefinition::new("pptx-size-cancel", crate::i18n::text("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_slide_size_panel(w, cx))));
+        let panel_actions = crate::chrome::ActionBar::ok_cancel(
+            "pptx-size",
+            cx.listener(|e, _, w, cx| e.apply_slide_size_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_slide_size_panel(w, cx)),
+        )
+        .ok_id("pptx-size-apply");
         Some(SidebarPanel::with_footer(crate::i18n::text("pptx.size-panel.custom-slide-size"), body.into_any_element(), panel_actions))
     }
 }

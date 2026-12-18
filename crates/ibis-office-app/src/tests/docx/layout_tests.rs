@@ -81,7 +81,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::layout::a_combining_mark_and_a_variation_selector_take_no_room", a_combining_mark_and_a_variation_selector_take_no_room),
         ("docx::layout::a_line_with_two_bracket_pairs_squeezes_both_and_keeps_its_last_character", a_line_with_two_bracket_pairs_squeezes_both_and_keeps_its_last_character),
         ("docx::layout::a_shape_placed_from_its_paragraph_is_placed_from_the_top_of_the_space_before_it", a_shape_placed_from_its_paragraph_is_placed_from_the_top_of_the_space_before_it),
-        ("docx::layout::below_compatibility_mode_15_a_shape_placed_from_its_paragraph_is_placed_from_the_first_line", below_compatibility_mode_15_a_shape_placed_from_its_paragraph_is_placed_from_the_first_line),
+        ("docx::layout::below_compatibility_mode_15_a_shape_placed_from_its_paragraph_is_placed_from_the_paragraphs_top", below_compatibility_mode_15_a_shape_placed_from_its_paragraph_is_placed_from_the_paragraphs_top),
         ("docx::layout::the_underline_of_the_spaces_that_end_a_line_is_cut_at_the_right_edge_or_is_not_drawn", the_underline_of_the_spaces_that_end_a_line_is_cut_at_the_right_edge_or_is_not_drawn),
         ("docx::layout::a_single_space_that_ends_a_paragraph_hangs_and_keeps_its_word_on_the_line", a_single_space_that_ends_a_paragraph_hangs_and_keeps_its_word_on_the_line),
         ("docx::layout::a_paragraph_without_text_runs_measures_the_spaces_of_a_field_result", a_paragraph_without_text_runs_measures_the_spaces_of_a_field_result),
@@ -924,7 +924,7 @@ fn inline_picture_stretches_to_the_explicit_frame_when_rendered() {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     crate::export::export(presentation, &options).unwrap();
     let png = std::fs::read(out_dir.join("picture-frame-01.png")).unwrap();
@@ -1499,11 +1499,11 @@ fn a_label_whose_following_half_width_space_does_not_fit_goes_down_with_it() {
     }
 }
 
-/// Below compatibility mode 15 a shape placed from its paragraph is placed from the top of the first line, the space before it not counted (corpus 049, mode 11: Word's
-/// PDF has the lines where that puts them, 4.8 pt lower than from the paragraph's top). `line-anchored-to-heading-compat11.docx`: the two headings of
-/// `line-anchored-to-heading.docx`; the line is the same distance from the text under both.
+/// Below compatibility mode 15 too, a shape placed from its paragraph is placed from the paragraph's top, the space before it included (K0192 Phase H5 H5-3).
+/// `line-anchored-to-heading-compat11.docx` (mode 11, the two headings of `line-anchored-to-heading.docx`): in Windows Word's PDF of 2026-12-16 the lines are 11.88 and 31.95 pt
+/// above their headings' baselines, the same as in mode 15. (The check was that they are the same distance from both, inferred from one document of mode 11.)
 #[cfg_attr(windows, test)]
-fn below_compatibility_mode_15_a_shape_placed_from_its_paragraph_is_placed_from_the_first_line() {
+fn below_compatibility_mode_15_a_shape_placed_from_its_paragraph_is_placed_from_the_paragraphs_top() {
     if !["editing", "corpus-report"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some()) { return; }
     let pages = laid_out("line-anchored-to-heading-compat11.docx");
     let page = &pages.pages[0];
@@ -1511,7 +1511,7 @@ fn below_compatibility_mode_15_a_shape_placed_from_its_paragraph_is_placed_from_
     let lines: Vec<f32> = page.items.iter().filter_map(|it| if let Item::Shape { y, .. } = it { Some(*y) } else { None }).collect();
     assert_eq!(lines.len(), 2, "two lines are drawn");
     let (a, b) = (find(&gs, "見出しＡ") - lines[0], find(&gs, "見出しＢ") - lines[1]); // i18n-ok（試験の文書の文字）
-    assert!(near(a, b, 0.1), "the line is as far from the text of the heading with 26 pt before it as from the one with 6 pt: {a:.2} and {b:.2}");
+    assert!(near(a, 11.88, 0.2) && near(b, 31.95, 0.2), "the lines are 11.88 and 31.95 pt above the baselines of the headings with 6 and 26 pt before them: {a:.2} and {b:.2}");
 }
 
 /// The underline of the spaces that end a line: with `ulTrailSpace` it is drawn up to the right edge (cut there where the spaces hang past it), without it not at all

@@ -10,7 +10,6 @@ use std::rc::Rc;
 
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{h_flex, v_flex};
-use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use ibis_doc_model::goal_seek::{GoalSeekError, goal_seek};
 use ibis_doc_model::{CellEdit, CellInput, CellValue, Command, SheetCommand};
@@ -182,13 +181,6 @@ impl BaseEditor {
                 )
                 .into_any_element()
         };
-        let mark_action = |id: &str, action: crate::shell::chrome::ActionDefinition| {
-            let ui = p.ui.clone();
-            let id = id.to_string();
-            action.on_bounds(move |bounds, _, _| {
-                            ui.borrow_mut().insert(id.clone(), bounds);
-                        })
-        };
         let body = v_flex()
             .gap_2()
             .px(px(18.))
@@ -210,17 +202,35 @@ impl BaseEditor {
             .child(mark("xlsx.goal-seek.changing", super::range_field::local_range_field(&p.changing,"goal_seek-p-changing",true,cx).into_any_element()))
             .children(crate::shell::chrome::panel_message(&p.message))
             ;
-        let panel_actions = crate::shell::chrome::action_bar()
-                    .action(mark_action("xlsx.goal-seek.run", crate::shell::chrome::ActionDefinition::new("goal-run", "", crate::shell::chrome::ActionButtonKind::Primary)
-                            .label(text("_xlsx.run"))
-                            .on_click(cx.listener(|this, _, _, cx| this.run_goal_seek(cx)))))
-                    .when(found, |b| {
-                        b.action(mark_action("xlsx.goal-seek.apply", crate::shell::chrome::ActionDefinition::new("goal-apply", "", crate::shell::chrome::ActionButtonKind::Primary)
-                                .label(text("_shell.apply"))
-                                .on_click(cx.listener(|this, _, window, cx| this.apply_goal_seek(window, cx)))))
-                    })
-
-            .action(crate::shell::chrome::dialog_cancel_definition(cx));
+        let ui_run = p.ui.clone();
+        let ui_apply = p.ui.clone();
+        let panel_actions = if found {
+            crate::shell::chrome::ActionBar::ok_cancel(
+                "goal",
+                cx.listener(|this, _, window, cx| this.apply_goal_seek(window, cx)),
+                cx.listener(|this, _, window, cx| this.close_dialog(window, cx)),
+            )
+            .ok_id("goal-apply")
+            .cancel_id("dialog-cancel")
+            .with_extra("goal-run", text("_xlsx.run"), cx.listener(|this, _, _, cx| this.run_goal_seek(cx)))
+            .on_bounds_for("goal-apply", move |b, _, _| {
+                ui_apply.borrow_mut().insert("xlsx.goal-seek.apply".to_string(), b);
+            })
+            .on_bounds_for("goal-run", move |b, _, _| {
+                ui_run.borrow_mut().insert("xlsx.goal-seek.run".to_string(), b);
+            })
+        } else {
+            crate::shell::chrome::ActionBar::primary_cancel(
+                "goal-run",
+                text("_xlsx.run"),
+                cx.listener(|this, _, _, cx| this.run_goal_seek(cx)),
+                "dialog-cancel",
+                cx.listener(|this, _, window, cx| this.close_dialog(window, cx)),
+            )
+            .on_bounds_for("goal-run", move |b, _, _| {
+                ui_run.borrow_mut().insert("xlsx.goal-seek.run".to_string(), b);
+            })
+        };
         Some(SidebarPanel::with_footer(text("_xlsx.goal-seek").to_string(), body.into_any_element(), panel_actions))
     }
 }

@@ -47,7 +47,7 @@ pub(crate) fn shortcut() -> &'static str {
 }
 
 impl AiPanelState {
-    pub(crate) fn input(&self) -> Entity<TextareaState> {
+    pub fn input(&self) -> Entity<TextareaState> {
         self.input.clone()
     }
 
@@ -58,48 +58,47 @@ impl AiPanelState {
 }
 
 impl BaseEditor {
-    /// The panel is shown (tests).
+    /// Whether the AI assistant is currently the front panel of the right pane (checked state & tests).
     pub fn ai_panel_is_open(&self) -> bool {
-        self.ai_panel.is_some()
+        self.ai_panel.is_some() && self.sidebar_open && self.right_pane_stack.last() == Some(&crate::chrome::AI_PANE_KEY)
     }
 
-    /// Open the panel, or close it when it is open (the title row's button, the menu row and the key).
+    /// Open the panel, bring it back to the front if another panel is covering it, or close it when it is currently in front (the title row's button, the menu row and the key).
     pub fn toggle_ai_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.ai_panel.is_some() && self.sidebar_open {
-            self.ai_panel = None;
-            self.sidebar_open = false;
-        } else {
-            // The settings dialog (it stays open behind the connection's own dialog after it is saved) is the dialog the panel would be drawn under (`settings_panel` comes first): it goes, as the title row's other buttons
-            // do for the dialog they open over (K0137: the button showed the settings window again and not the panel).
-            while self.dialog.active && self.settings.is_some() {
-                let was = self.dialog.parent.is_some();
-                self.close_dialog(window, cx);
-                if !was {
-                    break;
-                }
-            }
-            if self.ai_panel.is_none() {
-                let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow_keeping(1, 5).placeholder(text("shell.ai.panel.placeholder")));
-                let model_input = cx.new(|cx| InputState::new(window, cx).placeholder(text("shell.ai.panel.model-placeholder")));
-                cx.subscribe_in(&model_input, window, |this, field, event: &InputEvent, _window, cx| {
-                    if let InputEvent::PressEnter { .. } = event {
-                        let typed = field.read(cx).value().trim().to_string();
-                        if let Some(selected) = connection::selected()
-                            && !typed.is_empty()
-                        {
-                            connection::set_last_model(&selected.id, &typed);
-                        }
-                        if let Some(panel) = this.ai_panel.as_mut() {
-                            panel.custom_model = false;
-                        }
-                        cx.notify();
-                    }
-                })
-                .detach();
-                self.ai_panel = Some(AiPanelState { input, model_input, custom_model: false });
-            }
-            self.sidebar_open = true;
+        if self.ai_panel_is_open() {
+            self.close_right_pane(window, cx);
+            return;
         }
+        // The settings dialog (it stays open behind the connection's own dialog after it is saved) is the dialog the panel would be drawn under (`settings_panel` comes first): it goes, as the title row's other buttons
+        // do for the dialog they open over (K0137: the button showed the settings window again and not the panel).
+        while self.dialog.active && self.settings.is_some() {
+            let was = self.dialog.parent.is_some();
+            self.close_dialog(window, cx);
+            if !was {
+                break;
+            }
+        }
+        if self.ai_panel.is_none() {
+            let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow_keeping(1, 5).placeholder(text("shell.ai.panel.placeholder")));
+            let model_input = cx.new(|cx| InputState::new(window, cx).placeholder(text("shell.ai.panel.model-placeholder")));
+            cx.subscribe_in(&model_input, window, |this, field, event: &InputEvent, _window, cx| {
+                if let InputEvent::PressEnter { .. } = event {
+                    let typed = field.read(cx).value().trim().to_string();
+                    if let Some(selected) = connection::selected()
+                        && !typed.is_empty()
+                    {
+                        connection::set_last_model(&selected.id, &typed);
+                    }
+                    if let Some(panel) = this.ai_panel.as_mut() {
+                        panel.custom_model = false;
+                    }
+                    cx.notify();
+                }
+            })
+            .detach();
+            self.ai_panel = Some(AiPanelState { input, model_input, custom_model: false });
+        }
+        self.promote_right_pane(crate::chrome::AI_PANE_KEY);
         cx.notify();
         window.refresh();
     }
@@ -131,10 +130,10 @@ impl BaseEditor {
             }
         };
         let title: SharedString = text("sidebar.ai-assistant");
-        // K0207: the new session's button is in the title row, at the right end, left of ✕ (the common part's `title_actions`).
+        // K0207 / K0249: the new session's button (`+` icon) is in the title row, at the right end, left of ✕ (the common part's `title_actions`).
         let new_session = action_button("ai-panel-new-session")
             .ghost()
-            .icon(crate::icons::Material("edit_square"))
+            .icon(crate::icons::Material("add"))
             .tooltip(text("shell.ai.panel.new-session"))
             .on_click(cx.listener(|e, _, _, cx| e.ai_new_session(cx)))
             .into_any_element();
@@ -154,6 +153,7 @@ impl BaseEditor {
             .text_center()
             .p_3()
             .pt_6()
+            // iconbtn-ok: decorative empty-state hero icon (non-clickable)
             .child(icon("auto_awesome", 32., rgb(AI_COLOR).into()))
             .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(text("shell.ai.panel.empty-title")))
             .child(div().text_sm().text_color(rgb(TEXT_SECONDARY)).child(text("shell.ai.panel.empty-note")))
@@ -180,7 +180,7 @@ impl BaseEditor {
             .collect();
         items.push(DropdownItem::new(text("shell.ai.panel.connection-settings")).icon("settings").on_select(Rc::new(|_, _, cx| crate::settings_dialog::open_at(crate::settings_dialog::CATEGORY_AI, cx))));
         let current: SharedString = selected.name.clone().into();
-        // The dropdowns at the top show until the session's first ask is answered without an error; an error and a new session show them again (K0207). The model's typed name (「その他」) stays while it is being typed.
+        // The dropdowns at the top show until the AI starts responding without a connection/service error; a connection/service error or a new session shows them again (K0207 / K0249). The model's typed name (「その他」) stays while it is being typed.
         let show_top = !self.ai_chat.answered();
         let custom = self.ai_panel.as_ref().is_some_and(|p| p.custom_model);
         let header = show_top.then(|| {
@@ -275,9 +275,9 @@ impl BaseEditor {
             }
         });
         let button = if busy {
-            action_button("ai-panel-stop").label(text("shell.ai.panel.stop")).on_click(cx.listener(|e, _, _, cx| e.ai_stop(cx))).into_any_element()
+            crate::chrome::keep_field_focus(action_button("ai-panel-stop").label(text("shell.ai.panel.stop")).on_click(cx.listener(|e, _, _, cx| e.ai_stop(cx)))).into_any_element()
         } else {
-            primary_button("ai-panel-send").label(text("shell.ai.panel.send")).on_click(cx.listener(|e, _, window, cx| e.ai_send(window, cx))).into_any_element()
+            crate::chrome::keep_field_focus(primary_button("ai-panel-send").label(text("shell.ai.panel.send")).on_click(cx.listener(|e, _, window, cx| e.ai_send(window, cx)))).into_any_element()
         };
         let mut chips = h_flex().gap_1().flex_wrap();
         for (i, (name, _)) in self.ai_chat.attachments.iter().enumerate() {

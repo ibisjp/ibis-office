@@ -78,3 +78,31 @@ fn issue424_every_close_of_an_editor_window_keeps_its_place() {
         assert_eq!(calls, allowed, "{file}: a window with a document is closed by crate::app::close_editor_window");
     }
 }
+
+/// K0233 T13: `app.window-state` (`WINDOW_STATE_KEY`) has ONE reader (`remembered_window_state`) and ONE writer (`write_window_state`),
+/// both in `ibis-office-shell/src/app.rs`, and no entry passes a `WindowState` of its own.
+#[test]
+fn k0233_state_has_one_reader_and_one_writer() {
+    let code = non_test_code(&app_source());
+    assert_eq!(code.matches("settings::get(WINDOW_STATE_KEY)").count(), 1, "WINDOW_STATE_KEY is read in one function: remembered_window_state");
+    assert_eq!(code.matches("settings::set(WINDOW_STATE_KEY,").count(), 1, "WINDOW_STATE_KEY is written in one function: write_window_state");
+    assert!(!code.contains("\"app.window-state\"".repeat(2).as_str()));
+    assert_eq!(code.matches("\"app.window-state\"").count(), 1, "the key literal exists only in WINDOW_STATE_KEY");
+    let reader = fn_body(&code, "pub(crate) fn remembered_window_state(");
+    assert!(reader.contains("settings::get(WINDOW_STATE_KEY)"), "remembered_window_state is the sole reader");
+    let writer = fn_body(&code, "fn write_window_state(");
+    assert!(writer.contains("settings::set(WINDOW_STATE_KEY,"), "write_window_state is the sole writer");
+    // No public open_* entry accepts a WindowState argument.
+    for sig in [
+        "pub fn open_editor(",
+        "pub fn open_start_window_with(",
+        "pub fn open_window_with(",
+        "pub fn open_file_window_with(",
+        "pub fn open_path_in_app(",
+        "pub fn open_path_from_launch(",
+        "pub fn open_editor_for(",
+    ] {
+        let line = code.lines().find(|l| l.contains(sig)).unwrap_or_else(|| panic!("missing {sig}"));
+        assert!(!line.contains("WindowState"), "{sig} must not accept WindowState");
+    }
+}

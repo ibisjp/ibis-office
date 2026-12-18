@@ -179,8 +179,9 @@ fn font_data_for_pdf_is_the_file() {
 const TABLES: [[u8; 4]; 5] = [*b"head", *b"hhea", *b"OS/2", *b"post", *b"VDMX"];
 
 /// Counts the allocations of 20 MB or more of the whole process (a font file read into the heap is one such allocation): the scenario build only, never the app's own build. Every
-/// other allocation costs one comparison.
-struct BigAllocations;
+/// other allocation costs one comparison. It is the allocator of the scenario program (`tests/scenarios.rs` declares it), not of this library: a library that declares one takes
+/// the place of every other program's that links it with the scenarios on (the Quick Look process has its own, K0276).
+pub struct BigAllocations;
 static BIG_ALLOCATIONS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 const BIG: usize = 20 << 20;
 
@@ -202,9 +203,6 @@ unsafe impl std::alloc::GlobalAlloc for BigAllocations {
     }
 }
 
-#[cfg(any(target_os = "macos", target_os = "linux"))]
-#[global_allocator]
-static ALLOCATOR: BigAllocations = BigAllocations;
 
 /// The bytes of table `tag` of font `index` of the font file (or collection) `data`.
 fn table_of(data: &[u8], index: u32, tag: &[u8; 4]) -> Option<Vec<u8>> {
@@ -368,7 +366,7 @@ fn export_pdf(file: &str, tag: &str) -> Vec<u8> {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     let bytes = std::fs::read(out_dir.join(format!("{name}.pdf"))).expect("the PDF");

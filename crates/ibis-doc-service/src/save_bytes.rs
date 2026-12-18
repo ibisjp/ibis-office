@@ -141,7 +141,7 @@ pub fn bytes(request: &SaveRequest) -> Result<SavedBytes, SaveError> {
 pub fn command_line_text(request: &SaveRequest) -> Result<Vec<u8>, SaveError> {
     match bytes(request) {
         Err(SaveError::Refused(Refusal::NotWritten(ext)))
-            if matches!(ext.as_str(), "md" | "markdown") && matches!(request.facts.kind, ibis_formats::Kind::Workbook | ibis_formats::Kind::Presentation) =>
+            if ibis_formats::document_types::is_markdown(&ext) && matches!(request.facts.kind, ibis_formats::Kind::Workbook | ibis_formats::Kind::Presentation) =>
         {
             ibis_formats::markdown::export_presentation_to_markdown(request.model).map(String::into_bytes).map_err(failed)
         }

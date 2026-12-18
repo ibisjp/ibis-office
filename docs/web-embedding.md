@@ -16,13 +16,13 @@ This page, in order:
 
 The quickest way is `npm install @ibisjp/ibis-office` (see [Install from npm](#install-from-npm)). The same files are also attached to every release as an archive.
 
-Every release carries the browser version as an archive. The browser version of [v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12) is these three files:
+Every release carries the browser version as an archive. The browser version of [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13) is these three files:
 
 | File | What it is |
 |---|---|
-| [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) | The browser version |
-| [`ibisOffice-0.8.12-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256) | SHA-256 of the archive |
-| [`ibisOffice-0.8.12-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.files.sha256) | SHA-256 of each file inside the archive, by path |
+| [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) | The browser version |
+| [`ibisOffice-0.8.13-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256) | SHA-256 of the archive |
+| [`ibisOffice-0.8.13-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.files.sha256) | SHA-256 of each file inside the archive, by path |
 
 The files of a version are at `https://github.com/ibisjp/ibis-office/releases/download/v<version>/<file>`. A release's files do not change once it is published.
 
@@ -46,10 +46,10 @@ The archive must contain `ibisoffice-host.js`, the file your page imports in the
 
 ## Install from npm
 
-The same files are on npm as [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office). The version of the package is the version of the release (`0.8.12` carries the browser version of v0.8.12). It holds the host loader (what your page imports) and the editor's files (`editor/`).
+The same files are on npm as [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office). The version of the package is the version of the release (`0.8.13` carries the browser version of v0.8.13). It holds the host loader (what your page imports) and the editor's files (`editor/`).
 
 ```sh
-npm install @ibisjp/ibis-office          # or one line in package.json: "@ibisjp/ibis-office": "^0.8.12"
+npm install @ibisjp/ibis-office          # or one line in package.json: "@ibisjp/ibis-office": "^0.8.13"
 npx ibis-office-copy public/ibisoffice   # copies the editor into public/ibisoffice/<version>/
 ```
 
@@ -75,10 +75,10 @@ The archive is the folder to serve, starting at its top:
 Put the unzipped folder anywhere your web server serves static files, and **serve it as it is** (do not rename or move files inside it). A folder per version is the simplest layout:
 
 ```text
-/ibisoffice/0.8.12/index.html
-/ibisoffice/0.8.12/main.js
-/ibisoffice/0.8.12/ibisoffice-host.js
-/ibisoffice/0.8.12/pkg/ibis_office_app_bg.wasm
+/ibisoffice/0.8.13/index.html
+/ibisoffice/0.8.13/main.js
+/ibisoffice/0.8.13/ibisoffice-host.js
+/ibisoffice/0.8.13/pkg/ibis_office_app_bg.wasm
 ...
 ```
 
@@ -101,22 +101,63 @@ Keep `license.md` and `assets/artborders/ECMA-NOTICE.txt` when you serve the fil
 
 Two kinds of files are not in the archive. They are fetched only when a document needs them:
 
-- **Sounds of slide transitions** (`resource-list.txt` and the sounds it names). By default the editor reads `https://raw.githubusercontent.com/ibisjp/ibis-office/main/docs/resource-list.txt` and the sounds on `https://ibisjp.github.io/ibis-office/sounds/`. To serve them yourself, copy `docs/resource-list.txt` and the `sounds/<id>/` folders (each with its `LICENSE`) to your server, change each line's `url` and `license_url` to a path beside the list (for example `sounds/applause/applause.ogg`), and give the list's address in the option `resources.listUrl` (a relative address is resolved against the page of the loader). The file's `size` (and `sha256`, when the line has one) is checked after the download.
-- **Fonts** that セットアップ offers to download (and the prompt that leads to it). By default the list is `https://raw.githubusercontent.com/ibisjp/ibis-office/main/docs/font-list.txt`. To serve it yourself, copy `docs/font-list.txt` and the font files it names (each in its folder, with its licence file) to your server, change each line's `url` and `license_url` to a path relative to the list's directory (for example `fonts/ACGJMincho/acgjm.ttf`), and give the list's address in `resources.fontListUrl`; mind each font's licence before you serve it (the licence is in its folder). The file's `size` (and `sha256`, when the line has one) is checked after the download. Switch the prompt off with `ui.fontSetupPrompt: false` and the downloads with `features.fontDownload: false`. To serve the fonts under the SIL Open Font License in blocks, see [fonts in blocks](#fonts-in-blocks-the-browser-version-takes-only-what-a-document-needs); a page with `features.fontDownload: false` takes no blocks.
+- **Sounds of slide transitions** (`resource-list.txt` and the sounds it names). By default the editor reads `https://raw.githubusercontent.com/ibisjp/ibis-office/main/docs/resource-list.txt` and the sounds under `https://ibisjp.github.io/ibis-office/sounds/<id>/`.
+- **Fonts** that セットアップ offers to download (and the prompt that leads to it). By default the list is `https://raw.githubusercontent.com/ibisjp/ibis-office/main/docs/font-list.txt` and the fonts under `https://ibisjp.github.io/ibis-office/fonts/<id>/`. Switch the prompt off with `ui.fontSetupPrompt: false` and the downloads with `features.fontDownload: false`. To serve the fonts under the SIL Open Font License in blocks, see [fonts in blocks](#fonts-in-blocks-the-browser-version-takes-only-what-a-document-needs); a page with `features.fontDownload: false` takes no blocks.
 
-If a transition sound or a font cannot be fetched, the editor goes on without it.
+GitHub Pages does not serve directory listings, so opening `https://ibisjp.github.io/ibis-office/sounds/` or `https://ibisjp.github.io/ibis-office/fonts/` directly returns **404**. Each file must be fetched from the URLs listed in `resource-list.txt` and `font-list.txt`.
+
+#### Bulk-downloading sounds and fonts for self-hosting
+
+Use `scripts/fetch-web-resources.mjs` (Node.js standard library only; no packages to install) to download all sounds and/or fonts together with each `LICENSE`, verify every file's `size` and `sha256`, and generate rewritten `resource-list.txt` / `font-list.txt` files whose `url` and `license_url` use relative paths (`sounds/<id>/<file>`, `fonts/<id>/<file>`):
+
+```sh
+# Get the script (or use scripts/fetch-web-resources.mjs from this repository)
+curl -LO https://raw.githubusercontent.com/ibisjp/ibis-office/main/scripts/fetch-web-resources.mjs
+
+# Download both sounds and fonts into public/ibisoffice/resources/
+node fetch-web-resources.mjs --out public/ibisoffice/resources
+
+# Or download only sounds, only fonts, or specific IDs
+node fetch-web-resources.mjs --out public/ibisoffice/resources --sounds
+node fetch-web-resources.mjs --out public/ibisoffice/resources --fonts --ids BIZUDGothic,BIZUDMincho
+```
+
+The output folder has the exact layout the editor expects:
+
+```text
+public/ibisoffice/resources/
+  resource-list.txt
+  sounds/<id>/<file>
+  sounds/<id>/LICENSE
+  font-list.txt
+  fonts/<id>/<file>
+  fonts/<id>/LICENSE
+```
+
+Mind each file's licence before you serve it (each folder carries its `LICENSE`; in particular, `IPAmjMincho` under the IPA Font License v1.0 must be served unmodified under its original filename with its `LICENSE` beside it). Pass the self-hosted list addresses in `attachIframe`:
+
+```js
+options: {
+  resources: {
+    listUrl: '/ibisoffice/resources/resource-list.txt',
+    fontListUrl: '/ibisoffice/resources/font-list.txt',
+  },
+}
+```
+
+A relative address is resolved against the loader's page, and each row's `url` / `license_url` against the list's address. The editor checks each downloaded file's `size` (and `sha256`, when present). If a transition sound or a font cannot be fetched, the editor goes on without it.
 
 ### The smallest page that opens a document
 
-Your page puts the editor in an `iframe`, connects with `attachIframe` and gives the document to `load`. Here the page's server keeps files under `/api/files/42` (an example; any storage works) and the editor is served under `/ibisoffice/0.8.12/`:
+Your page puts the editor in an `iframe`, connects with `attachIframe` and gives the document to `load`. Here the page's server keeps files under `/api/files/42` (an example; any storage works) and the editor is served under `/ibisoffice/0.8.13/`:
 
 ```html
 <!doctype html>
 <meta charset="utf-8">
-<iframe id="office" src="/ibisoffice/0.8.12/index.html?host=1"
+<iframe id="office" src="/ibisoffice/0.8.13/index.html?host=1"
         style="width:100%; height:100vh; border:0"></iframe>
 <script type="module">
-  import { attachIframe } from '/ibisoffice/0.8.12/ibisoffice-host.js';
+  import { attachIframe } from '/ibisoffice/0.8.13/ibisoffice-host.js';
 
   const handle = await attachIframe(document.getElementById('office'), {
     options: { locale: 'en', user: { name: 'Taro Yamada' }, ui: { closeButton: true, startWindow: false } },
@@ -152,7 +193,7 @@ The `options` of `attachIframe` (`IbisOfficeOptions`). An item left out takes it
 
 | Option | Type | Default | Meaning | Example |
 |---|---|---|---|---|
-| `locale` | `'en'` \| `'ja'` \| `'id'` \| `'de'` \| `'es'` \| `'fr'` \| `'it'` \| `'nl'` \| `'pt'` \| `'ru'` \| `'vi'` \| `'tr'` \| `'he'` \| `'ar'` \| `'hi'` \| `'th'` \| `'zh-Hans'` \| `'zh-Hant'` \| `'ko'` \| `'auto'` | `'auto'` (the browser's language) | The display language of the editor: one of the 19 languages of ibisOffice, or `'auto'`. A language the page does not hold yet is fetched (`i18n/<code>.tsv`). | `locale: 'en'` |
+| `locale` | `'en'` \| `'ja'` \| `'id'` \| `'de'` \| `'es'` \| `'fr'` \| `'it'` \| `'nl'` \| `'pl'` \| `'pt'` \| `'ru'` \| `'vi'` \| `'tr'` \| `'he'` \| `'ar'` \| `'hi'` \| `'th'` \| `'zh-Hans'` \| `'zh-Hant'` \| `'ko'` \| `'auto'` | `'auto'` (the browser's language) | The display language of the editor: one of the 20 languages of ibisOffice, or `'auto'`. A language the page does not hold yet is fetched (`i18n/<code>.tsv`). | `locale: 'en'` |
 | `theme` | `'light'` \| `'dark'` \| `'auto'` | `'auto'` (the OS's) | The colour scheme. | `theme: 'dark'` |
 | `ui.menuBar` | boolean | `true` | Show the menu bar. | `ui: { menuBar: false }` |
 | `ui.toolBar` | boolean | `true` | Show the toolbar. | `ui: { toolBar: false }` |
@@ -212,10 +253,13 @@ Each one is optional and returns a `Promise`. A failure is `{ ok: false, reason,
 | `checkSaveTarget` | Before Save as or export: whether the folder is writable and the name exists. Without it, ibisOffice reads the folder's remaining pages and compares names. | `{ folderId, name, purpose }` | `{ ok: true, canWrite, existing? }` |
 | `openFile` | A file was chosen in the file window. You open it and call `load`. | `{ fileId }` | `{ ok: true }` |
 | `readFile` | The AI Assistant's folder tools (`app_list_folder_files`, `app_get_folder_file`) read a file of the folder of the open document (`load`'s `folderId`; listed with `listFolder` and `purpose: 'ai'`). Only read: do not replace the open document, move a lock or add it to the recent files. Refuse a file over `maxBytes` (4 MiB) with `tooLarge` without sending it; judge the user's read permission (`noPermission`). Waited for 30 s. What is read is not kept, and the AI is told only the paths from the document's folder and the text (no id, folder name or person). Without it (or `listFolder`, or `folderId`) the folder tools say the folder cannot be read. | `{ fileId, maxBytes, purpose: 'ai' }` | `{ ok: true, bytes: ArrayBuffer }` |
-| `saveFile` | Save (also auto: `trigger` is `'user'`, `'auto'` or `'close'`). | `{ bytes, baseVersion, trigger }` | `{ ok: true, version }` |
-| `saveFileAs` | Save as, export, make a copy. For `'saveAs'` the document is tied to the new file; for `'export'` and `'copy'` it is not. | `{ kind: 'saveAs' \| 'export' \| 'copy', folderId, name, bytes, overwriteFileId? }` | `{ ok: true, file: { id, name }, version }` |
-| `renameFile` | The file name's menu: rename (the extension does not change). | `{ name, baseVersion }` | `{ ok: true, name, version }` |
-| `getFileLocation` | The file name's menu: get the path. ibisOffice only copies what you return to the clipboard. | none | `{ ok: true, url }` |
+| `saveFile` | Save (also auto: `trigger` is `'user'`, `'auto'` or `'close'`). | `{ fileId?, bytes, baseVersion, trigger }` (`fileId`: a document added as a tab, see [Documents added as tabs](#documents-added-as-tabs); left out for the document you loaded) | `{ ok: true, version }` |
+| `saveFileAs` | Save as, export, make a copy, or place a new blank document (`'new'`, never over a file: `overwriteFileId` is not passed). For `'saveAs'` the document is tied to the new file; for `'export'`, `'copy'` and `'new'` the open document's tie does not change. | `{ kind: 'saveAs' \| 'export' \| 'copy' \| 'new', folderId, name, bytes, overwriteFileId? }` | `{ ok: true, file: { id, name }, version }` |
+| `renameFile` | The file name's menu: rename (the extension does not change). | `{ fileId?, name, baseVersion }` | `{ ok: true, name, version }` |
+| `getFileLocation` | The file name's menu: get the path. ibisOffice only copies what you return to the clipboard. | `{ fileId? }` or none | `{ ok: true, url }` |
+| `lockFile` | A document was added as a tab: take the edit lock of its file (`openFile` is not called for it). | `{ fileId }` | `{ ok: true, version }` |
+| `releaseFile` | The tab of an added document was closed: release its lock. | `{ fileId }` | `{ ok: true }` |
+| `deleteFile` | Optional. The tab of an added document that was never saved was closed: delete the blank file made with `kind: 'new'`, only when it is still at `ifVersion`. Without it the file stays and the user is told so in one line. Never called for a document that was saved. | `{ fileId, ifVersion }` | `{ ok: true }` |
 | `listRecentFiles` | File > Recent files (newest first, 20 at most). You keep the list wherever you like. | none | `{ ok: true, files: [{ name, url }] }` |
 | `addRecentFile` | A file was opened or saved under a new name. Called only when you also gave `getFileLocation`; the same `url` is not listed twice. | `{ name, url }` | `{ ok: true }` |
 | `openUrl` | A link in a document, or Help > source code. You open a new tab and check the address (only `https:`, `http:` and `mailto:` are passed). | `{ url }` | `{ ok: true }` |
@@ -226,15 +270,21 @@ Each one is optional and returns a `Promise`. A failure is `{ ok: false, reason,
 
 The shapes of folders and files in `listFolder` (`HostFolder`, `HostFileEntry`, `rootKind`) are in `ibisoffice-host.d.ts`.
 
+#### Documents added as tabs
+
+The AI Assistant's `app_add_document` makes a new document in the folder of the loaded one (`load`'s `folderId`) and opens it as another tab of the same page; up to 8 documents are open at once. It needs `saveFileAs`, `saveFile`, `lockFile` and `releaseFile` (and a `folderId`, and a document that is not read only); without them it is refused. ibisOffice picks a free name (with `checkSaveTarget`, or by reading the folder with `listFolder`), places a blank file with `saveFileAs({ kind: 'new' })`, takes its lock with `lockFile` (when that fails it removes the file with `deleteFile`), and sends `documentAdded`. Saves, renames and the path of that tab carry its `fileId`; when the tab is closed, `releaseFile` is called (and `deleteFile` if it was never saved) and `documentClosed` is sent. The AI is not told the `folderId`, folder name, `fileId`, version or your error messages.
+
 ### Events (`onEvent`)
 
 | `type` | When | Fields |
 |---|---|---|
 | `ready` | The editor started; `load` is accepted. | |
-| `loaded` | A document was opened. | `name`, `kind` (`'docx'`, `'xlsx'` or `'pptx'`) |
-| `dirty` | Whether there are unsaved changes changed. | `dirty` (boolean) |
+| `loaded` | A document was opened. | `name`, `kind` (the format's own extension, such as `'docx'`, `'xlsx'` or `'pptx'`) |
+| `dirty` | Whether there are unsaved changes changed. | `dirty` (boolean), `fileId` (only for a document added as a tab) |
 | `documentChanged` | The document was replaced. | `source` (`'local'`, `'host'` or `'new'`) |
-| `saved` | A save finished (your `saveFile` returned `ok`). | `trigger` (`'user'`, `'auto'` or `'close'`) |
+| `saved` | A save finished (your `saveFile` returned `ok`). | `trigger` (`'user'`, `'auto'` or `'close'`), `fileId` (only for a document added as a tab) |
+| `documentAdded` | A new document was added as a tab (not `documentChanged`). | `fileId`, `name`, `kind` |
+| `documentClosed` | The tab of an added document was closed. | `fileId` |
 | `openFailed` | A document you gave could not be opened. | `name` (the name it was given), `error` (the reason) |
 | `rendered` | The document's first view is drawn (a workbook's first sheet). | `name`, `kind` |
 | `loadProgress` | Part of the document is read. | `name`, `done`, `total`, `unit` (`'sheet'`) |

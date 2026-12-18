@@ -31,11 +31,15 @@ pub struct ToolDef {
 
 /// What the app hands over.
 pub struct Backend {
-    /// The tools for a screen: `"docx"`, `"xlsx"` or `"pptx"`.
+    /// Initial tools for a screen: `"docx"`, `"xlsx"` or `"pptx"` (all `{screen}_*` + `app_*` except `NOT_FOR_THE_AI`).
     pub definitions: fn(&str) -> Vec<ToolDef>,
-    /// The lines that tell the AI the tools of a screen it was not given with their arguments (the category in brackets, the name, one sentence): they go with the system words.
+    /// Tools of one catalog category for dynamic promotion (`app_list_category_tools`, K0263).
+    pub category_definitions: fn(&str) -> Vec<ToolDef>,
+    /// All tools of one document screen (`"docx"`, `"xlsx"`, `"pptx"`) for cross-format promotion (`app_add_document` / `app_open_document`, K0263).
+    pub screen_definitions: fn(&str) -> Vec<ToolDef>,
+    /// The lines that tell the AI the categories outside this screen not yet declared initially: they go with the system words.
     pub guide: fn(&str) -> String,
-    /// The names of every tool that changes something (the AI is told about the two that find tools; it calls the others by the names it found, and they wait for 適用 as well).
+    /// The names of every tool that changes something (the AI is told about them; they wait for 適用 in Ask mode).
     pub edit_names: fn() -> Vec<String>,
     /// Run the tool `name` with `args` on the document of the window `window_id` (`w` and a number); the last argument is the folders a file may be opened from (the window's own, and the ones the person allowed).
     /// The error is the words for the AI.
@@ -52,6 +56,27 @@ pub fn register(backend: Backend) {
 /// The tools for a screen (none until the app has registered).
 pub fn definitions(screen: &str) -> Vec<ToolDef> {
     BACKEND.get().map(|b| (b.definitions)(screen)).unwrap_or_default()
+}
+
+/// The tools of one category for dynamic promotion (K0263).
+pub fn category_definitions(category: &str) -> Vec<ToolDef> {
+    BACKEND.get().map(|b| (b.category_definitions)(category)).unwrap_or_default()
+}
+
+/// All tools of one document screen (`"docx"`, `"xlsx"`, `"pptx"`) for cross-format promotion (K0263).
+pub fn screen_definitions(screen: &str) -> Vec<ToolDef> {
+    BACKEND.get().map(|b| (b.screen_definitions)(screen)).unwrap_or_default()
+}
+
+/// Normalize a document kind word returned by `app_add_document` / `app_open_document` (or its argument)
+/// to a tool screen prefix (`"docx"`, `"xlsx"`, `"pptx"`).
+pub fn screen_from_kind_word(word: &str) -> Option<&'static str> {
+    match word.trim().to_ascii_lowercase().as_str() {
+        "docx" | "document" | "word" => Some("docx"),
+        "xlsx" | "workbook" | "spreadsheet" | "excel" => Some("xlsx"),
+        "pptx" | "presentation" | "powerpoint" => Some("pptx"),
+        _ => None,
+    }
 }
 
 /// The guide to a screen's tools (none until the app has registered).
@@ -86,9 +111,7 @@ pub fn call(cx: &mut App, window_id: &str, name: &str, args: &Value) -> Result<V
 /// The screen's name in the tool names (`docx`, `xlsx`, `pptx`).
 pub fn screen_of(kind: ibis_formats::Kind) -> Option<&'static str> {
     match kind {
-        ibis_formats::Kind::Document => Some("docx"),
-        ibis_formats::Kind::Workbook => Some("xlsx"),
-        ibis_formats::Kind::Presentation => Some("pptx"),
+        ibis_formats::Kind::Document | ibis_formats::Kind::Workbook | ibis_formats::Kind::Presentation => Some(kind.own_extension()),
         ibis_formats::Kind::Pdf | ibis_formats::Kind::Diagram => None,
     }
 }

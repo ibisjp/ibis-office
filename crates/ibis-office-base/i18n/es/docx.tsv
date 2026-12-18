@@ -256,6 +256,10 @@ docx.section	Sección
 docx.print-layout	Diseño de impresión
 docx.view.read-mode	Modo de lectura
 docx.view.web-layout	Diseño web
+docx.view.web-layout-width	Ancho de diseño web
+docx.view.web-layout-width-standard	Estándar (A4)
+docx.view.web-layout-width-wide	Ancho
+docx.view.web-layout-width-window	Ancho de ventana
 docx.view.outline	Esquema
 docx.view.draft	Borrador
 docx.view.focus	Modo de concentración
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Gris 50 %
 docx.toolbar.quote	Cita
 docx.toolbar.intense-quote	Cita intensa
 docx.toolbar.list-paragraph	Párrafo de lista
+docx.toolbar.style-strong	Texto en negrita
+docx.toolbar.style-emphasis	Énfasis
+docx.toolbar.style-subtle-emphasis	Énfasis sutil
+docx.toolbar.style-intense-emphasis	Énfasis intenso
+docx.toolbar.style-subtle-reference	Referencia sutil
+docx.toolbar.style-intense-reference	Referencia intensa
+docx.toolbar.style-book-title	Título del libro
 docx.help-panels.caption	Título
 docx.toolbar.no-spacing	Sin espaciado
 docx.toolbar.toc-heading	Título de tabla de contenido
@@ -2428,8 +2439,8 @@ docx.style-panel.theme-body-east-asian	+Cuerpo asiático
 docx.style-panel.theme-heading-east-asian	+Títulos asiáticos
 docx.odt-unkept.shapes	formas y cuadros de texto
 docx.odt-unkept.row-lines	líneas dibujadas dentro de las filas de tablas (de documentos de Ichitaro)
-docx.odt-unkept.format-changes	cambios registrados del formato de párrafos, tablas y página
 docx.print.comment-balloon	Comentado [{mark}]:
+docx.print.format-balloon	Con formato:
 docx.show-borders-and-shading	Bordes y sombreado…
 docx.borders-shading.title	Bordes y sombreado
 docx.borders-shading.setting	Valor

@@ -101,7 +101,7 @@ const APPLY_IDS: &[&str] = &[
     "kinsoku-apply",
     "control-apply",
     "theme-custom-apply",
-    "docx-compress-apply",
+    "docx-compress-ok",
     "alt-text-apply",
     "theme-custom-apply",
     "chart-apply",
@@ -123,7 +123,7 @@ const APPLY_IDS: &[&str] = &[
     "pptx-chart-apply",
     "pptx-glow-apply",
     "pptx-hf-apply",
-    "pptx-compress-apply",
+    "pptx-compress-ok",
     "pptx-show-apply",
     "pptx-frame-apply",
     "pptx-cell-size-apply",
@@ -142,19 +142,12 @@ pub(crate) fn audit(s: &mut Scenario, fmt: &str, key: &str) {
             let before = snapshot(s);
             buttons::click(s, &id);
             let after = snapshot(s);
-            let compression = id == "docx-compress-apply" || id == "pptx-compress-apply";
+            let compression = id == "docx-compress-ok" || id == "pptx-compress-ok";
             let changed = before != after
                 || compression
                     && s.with(|e, _| {
                         e.status.as_ref().is_some_and(|m| {
-                            m.contains(
-                                &crate::shell::i18n::text(if fmt == "docx" {
-                                    "docx.compress.no-smaller"
-                                } else {
-                                    "pptx.compress.no-pictures-can-made-smaller"
-                                })
-                                .to_string(),
-                            )
+                            m.contains(&crate::shell::i18n::text("docx.compress.no-smaller").to_string())
                         })
                     });
             if !changed {
@@ -171,7 +164,7 @@ pub(crate) fn audit(s: &mut Scenario, fmt: &str, key: &str) {
     }
 }
 fn prepare(s: &mut Scenario, fmt: &str, key: &str, id: &str) {
-    if id == "docx-compress-apply" || id == "pptx-compress-apply" {
+    if id == "docx-compress-ok" || id == "pptx-compress-ok" {
         s.update(|e, _, _| e.status = None);
         return;
     }
@@ -331,9 +324,10 @@ fn extra_dialogs() {
     use ibis_doc_model::{CellEdit, CellInput, CellValue, Command, SheetCommand};
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.update(|e, w, cx| {
+        let sheet = e.current_slide;
         e.document
             .execute(vec![Command::Sheet(SheetCommand::SetCells {
-                sheet: e.current_slide,
+                sheet,
                 edits: vec![
                     CellEdit {
                         row: 0,
@@ -526,7 +520,7 @@ const EXPECTED_APPLY_CASES: &[&str] = &[
     "docx/control_panel/control-apply",
     "docx/doc_properties_panel/apply_properties",
     "docx/doc_template_panel/template-apply-btn",
-    "docx/docx_compress_panel/docx-compress-apply",
+    "docx/docx_compress_panel/docx-compress-ok",
     "docx/docx_theme_panel/theme-custom-apply",
     "docx/font_panel/docx-font-apply",
     "docx/kinsoku_panel/kinsoku-apply",
@@ -546,7 +540,7 @@ const EXPECTED_APPLY_CASES: &[&str] = &[
     "pptx/animation_options_panel/pptx-anim-opt-apply",
     "pptx/cell_size_panel/pptx-cell-size-apply",
     // Chart data now applies live; there is no terminal Apply button.
-    "pptx/compress_panel/pptx-compress-apply",
+    "pptx/compress_panel/pptx-compress-ok",
     "pptx/crop_panel/pptx-crop-apply",
     "pptx/frame_panel/pptx-frame-apply",
     "pptx/glow_panel/pptx-glow-apply",

@@ -237,6 +237,8 @@ pub enum SaveKind {
     SaveAs,
     Export,
     Copy,
+    /// K0213 D17: place a brand-new blank file in the folder without altering the existing document's binding.
+    New,
 }
 
 impl SaveKind {
@@ -245,6 +247,7 @@ impl SaveKind {
             Self::SaveAs => "saveAs",
             Self::Export => "export",
             Self::Copy => "copy",
+            Self::New => "new",
         }
     }
 }
@@ -297,10 +300,34 @@ impl DocumentSource {
 pub enum HostEvent {
     Loaded { name: String, kind: &'static str },
     Dirty(bool),
+    /// K0213 D10: unsaved state of a secondary document tab (`fileId` present).
+    DirtyFile { file_id: String, dirty: bool },
     DocumentChanged(DocumentSource),
     Saved(SaveTrigger),
+    /// K0213 D10: save completion of a secondary document tab (`fileId` present).
+    SavedFile { file_id: String, trigger: SaveTrigger },
+    /// K0213 D10: a secondary document was created via `app_add_document` and opened in a new tab.
+    DocumentAdded { file_id: String, name: String, kind: &'static str },
+    /// K0213 D10: a secondary document tab was closed.
+    DocumentClosed { file_id: String },
     CloseRequested,
     Error(String),
+}
+
+impl HostEvent {
+    pub fn dirty_for(file_id: Option<String>, dirty: bool) -> Self {
+        match file_id {
+            Some(file_id) => Self::DirtyFile { file_id, dirty },
+            None => Self::Dirty(dirty),
+        }
+    }
+
+    pub fn saved_for(file_id: Option<String>, trigger: SaveTrigger) -> Self {
+        match file_id {
+            Some(file_id) => Self::SavedFile { file_id, trigger },
+            None => Self::Saved(trigger),
+        }
+    }
 }
 
 /// One of the files opened lately, as the host keeps them (`listRecentFiles`, `addRecentFile`): the name shown and the address that opens it (the host opens it, in a new tab, through `openUrl`).
@@ -353,11 +380,17 @@ pub trait HostBridge {
     /// K0212: the contents of a file of the host's storage, only read (the open document is not replaced and no lock moves; `purpose: 'ai'`): the AI Assistant's folder tools. A file larger than
     /// `max_bytes` is refused by the host (`tooLarge`) without being sent.
     fn read_file(&self, file_id: String, max_bytes: u64) -> HostFuture<Result<Vec<u8>, HostFailure>>;
-    /// Save the open file's contents; the new version.
-    fn save_file(&self, bytes: Vec<u8>, base_version: String, trigger: SaveTrigger) -> HostFuture<Result<String, HostFailure>>;
+    /// Save the open file's contents; the new version (`file_id`: `None` targets the primary loaded document, K0213 D10).
+    fn save_file(&self, file_id: Option<String>, bytes: Vec<u8>, base_version: String, trigger: SaveTrigger) -> HostFuture<Result<String, HostFailure>>;
     fn save_file_as(&self, request: SaveAsRequest) -> HostFuture<Result<SavedAs, HostFailure>>;
-    fn rename_file(&self, name: String, base_version: String) -> HostFuture<Result<Renamed, HostFailure>>;
-    fn get_file_location(&self) -> HostFuture<Result<String, HostFailure>>;
+    fn rename_file(&self, file_id: Option<String>, name: String, base_version: String) -> HostFuture<Result<Renamed, HostFailure>>;
+    fn get_file_location(&self, file_id: Option<String>) -> HostFuture<Result<String, HostFailure>>;
+    /// K0213 D18: acquire an edit lock on a newly placed secondary document; returns the initial version for subsequent saves.
+    fn lock_file(&self, file_id: String) -> HostFuture<Result<String, HostFailure>>;
+    /// K0213 D18: release the edit lock on a secondary document when its tab closes.
+    fn release_file(&self, file_id: String) -> HostFuture<Result<(), HostFailure>>;
+    /// K0213 D21: optional safe deletion of a blank `kind: 'new'` file that was never saved (`if_version` must match).
+    fn delete_file(&self, file_id: String, if_version: String) -> HostFuture<Result<(), HostFailure>>;
     fn open_url(&self, url: String) -> HostFuture<Result<(), HostFailure>>;
     /// The files opened lately, newest first (the host keeps them: ibisWorks in the browser's localStorage). At most `RECENT_FILES_MAX` are used.
     fn list_recent_files(&self) -> HostFuture<Result<Vec<RecentFile>, HostFailure>>;
@@ -393,6 +426,11 @@ pub struct HostCapabilities {
     pub save_file_as: bool,
     pub rename_file: bool,
     pub get_file_location: bool,
+    /// K0213 D18: `lockFile` and `releaseFile` for multi-document tabs in the same browser page.
+    pub lock_file: bool,
+    pub release_file: bool,
+    /// K0213 D21: optional `deleteFile` for cleaning up never-saved blank files created via `kind: 'new'`.
+    pub delete_file: bool,
     pub open_url: bool,
     pub print_pdf: bool,
     /// K0130: `beforeLocalSave` (asked before a file is downloaded; without it a file is downloaded as before).
@@ -408,7 +446,7 @@ pub struct HostCapabilities {
 impl HostCapabilities {
     /// All of them (a host that implements everything; the tests').
     pub fn all() -> Self {
-        Self { list_folder: true, check_save_target: true, open_file: true, read_file: true, save_file: true, save_file_as: true, rename_file: true, get_file_location: true, open_url: true, print_pdf: true, before_local_save: true, list_recent_files: true, add_recent_file: true, ai_get_status: false, ai_stream_chat: false }
+        Self { list_folder: true, check_save_target: true, open_file: true, read_file: true, save_file: true, save_file_as: true, rename_file: true, get_file_location: true, lock_file: true, release_file: true, delete_file: true, open_url: true, print_pdf: true, before_local_save: true, list_recent_files: true, add_recent_file: true, ai_get_status: false, ai_stream_chat: false }
     }
 
     pub fn from_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Self {
@@ -423,6 +461,9 @@ impl HostCapabilities {
                 "saveFileAs" => caps.save_file_as = true,
                 "renameFile" => caps.rename_file = true,
                 "getFileLocation" => caps.get_file_location = true,
+                "lockFile" => caps.lock_file = true,
+                "releaseFile" => caps.release_file = true,
+                "deleteFile" => caps.delete_file = true,
                 "openUrl" => caps.open_url = true,
                 "printPdf" => caps.print_pdf = true,
                 "beforeLocalSave" => caps.before_local_save = true,
@@ -469,6 +510,16 @@ pub struct HostOptions {
     pub font_download: bool,
     /// `watermark`: text over the document on the screen (not saved in the file).
     pub watermark: Option<Watermark>,
+    /// `autoSaveSeconds`: interval in seconds for automatic `saveFile` (`SaveTrigger::Auto`) while dirty (`None`: disabled).
+    pub auto_save_seconds: Option<u64>,
+}
+
+/// Normalize the host's `autoSaveSeconds` numeric option (`1..=86_400` seconds; non-positive / non-finite disables auto-save).
+pub fn parse_auto_save_seconds(value: f64) -> Option<u64> {
+    if !value.is_finite() || value < 1.0 {
+        return None;
+    }
+    Some((value.round() as u64).clamp(1, 86_400))
 }
 
 /// The host's watermark.
@@ -490,7 +541,7 @@ impl Watermark {
 
 impl Default for HostOptions {
     fn default() -> Self {
-        Self { local_files: true, export: None, export_destination: None, open_links: true, source_url: None, start_url: None, start_window: true, resource_list_url: None, font_list_url: None, user_name: None, dark: None, font_download: true, watermark: None }
+        Self { local_files: true, export: None, export_destination: None, open_links: true, source_url: None, start_url: None, start_window: true, resource_list_url: None, font_list_url: None, user_name: None, dark: None, font_download: true, watermark: None, auto_save_seconds: None }
     }
 }
 
@@ -715,6 +766,13 @@ struct MemoryState {
     ai_script: Option<Rc<dyn Fn(&crate::ai::host_chat::HostRequest) -> Vec<crate::ai::host_chat::HostEvent>>>,
     ai_requests: Vec<serde_json::Value>,
     ai_aborts: usize,
+    /// K0213: per-document lock/release/delete/save tracking for multi-tab host tests.
+    locked_files: HashSet<String>,
+    lock_calls: Vec<String>,
+    release_calls: Vec<String>,
+    delete_calls: Vec<(String, String)>,
+    save_records: Vec<(Option<String>, String, SaveTrigger, Vec<u8>)>,
+    save_as_requests: Vec<(SaveKind, String, String, Option<String>)>,
 }
 
 /// A host with its folders and files in memory (the scenario tests'; also what a test of the file window lists). The test builds the
@@ -877,6 +935,36 @@ impl MemoryHost {
         self.state.borrow().opened.clone()
     }
 
+    /// K0213: recorded `lockFile` calls.
+    pub fn lock_calls(&self) -> Vec<String> {
+        self.state.borrow().lock_calls.clone()
+    }
+
+    /// K0213: recorded `releaseFile` calls.
+    pub fn release_calls(&self) -> Vec<String> {
+        self.state.borrow().release_calls.clone()
+    }
+
+    /// K0213: recorded `deleteFile` calls `(file_id, if_version)`.
+    pub fn delete_calls(&self) -> Vec<(String, String)> {
+        self.state.borrow().delete_calls.clone()
+    }
+
+    /// K0213: recorded `saveFile` calls `(file_id, base_version, trigger, bytes)`.
+    pub fn save_records(&self) -> Vec<(Option<String>, String, SaveTrigger, Vec<u8>)> {
+        self.state.borrow().save_records.clone()
+    }
+
+    /// K0213: recorded `saveFileAs` calls `(kind, folder_id, name, overwrite_file_id)`.
+    pub fn save_as_requests(&self) -> Vec<(SaveKind, String, String, Option<String>)> {
+        self.state.borrow().save_as_requests.clone()
+    }
+
+    /// K0213: whether `file_id` is currently locked in this host.
+    pub fn is_locked(&self, file_id: &str) -> bool {
+        self.state.borrow().locked_files.contains(file_id)
+    }
+
     fn take_failure(&self, function: &'static str) -> Option<HostFailure> {
         let mut s = self.state.borrow_mut();
         s.calls.push(function.to_string());
@@ -1015,7 +1103,7 @@ impl HostBridge for MemoryHost {
         })
     }
 
-    fn save_file(&self, bytes: Vec<u8>, base_version: String, _trigger: SaveTrigger) -> HostFuture<Result<String, HostFailure>> {
+    fn save_file(&self, file_id: Option<String>, bytes: Vec<u8>, base_version: String, trigger: SaveTrigger) -> HostFuture<Result<String, HostFailure>> {
         let this = self.clone();
         Box::pin(async move {
             std::future::poll_fn(|cx| {
@@ -1032,20 +1120,24 @@ impl HostBridge for MemoryHost {
                 return Err(failure);
             }
             let mut s = this.state.borrow_mut();
-            let Some(current) = s.current.clone() else { return Err(HostFailure::new(HostReason::NotFound, "no open file")) };
+            let target_id = file_id.clone().or_else(|| s.current.clone());
+            let Some(current) = target_id else { return Err(HostFailure::new(HostReason::NotFound, "no open file")) };
             let Some((_, file)) = s.files.iter_mut().find(|(id, _)| *id == current) else { return Err(HostFailure::new(HostReason::NotFound, "file not found")) };
             if format!("v{}", file.version) != base_version {
                 return Err(HostFailure::new(HostReason::Conflict, "somebody saved it first"));
             }
             file.version += 1;
-            file.bytes = bytes;
-            Ok(format!("v{}", file.version))
+            file.bytes = bytes.clone();
+            let new_version = format!("v{}", file.version);
+            s.save_records.push((file_id, base_version, trigger, bytes));
+            Ok(new_version)
         })
     }
 
     fn save_file_as(&self, request: SaveAsRequest) -> HostFuture<Result<SavedAs, HostFailure>> {
         let this = self.clone();
         Box::pin(async move {
+            this.state.borrow_mut().save_as_requests.push((request.kind, request.folder_id.clone(), request.name.clone(), request.overwrite_file_id.clone()));
             if let Some(failure) = this.take_failure("saveFileAs") {
                 return Err(failure);
             }
@@ -1080,14 +1172,14 @@ impl HostBridge for MemoryHost {
         })
     }
 
-    fn rename_file(&self, name: String, base_version: String) -> HostFuture<Result<Renamed, HostFailure>> {
+    fn rename_file(&self, file_id: Option<String>, name: String, base_version: String) -> HostFuture<Result<Renamed, HostFailure>> {
         let this = self.clone();
         Box::pin(async move {
             if let Some(failure) = this.take_failure("renameFile") {
                 return Err(failure);
             }
             let mut s = this.state.borrow_mut();
-            let Some(current) = s.current.clone() else { return Err(HostFailure::new(HostReason::NotFound, "no open file")) };
+            let Some(current) = file_id.or_else(|| s.current.clone()) else { return Err(HostFailure::new(HostReason::NotFound, "no open file")) };
             let Some(at) = s.files.iter().position(|(id, _)| *id == current) else { return Err(HostFailure::new(HostReason::NotFound, "file not found")) };
             if format!("v{}", s.files[at].1.version) != base_version {
                 return Err(HostFailure::new(HostReason::Conflict, "somebody changed it"));
@@ -1103,16 +1195,66 @@ impl HostBridge for MemoryHost {
         })
     }
 
-    fn get_file_location(&self) -> HostFuture<Result<String, HostFailure>> {
+    fn get_file_location(&self, file_id: Option<String>) -> HostFuture<Result<String, HostFailure>> {
         let this = self.clone();
         Box::pin(async move {
             if let Some(failure) = this.take_failure("getFileLocation") {
                 return Err(failure);
             }
-            match this.state.borrow().current.clone() {
+            let target = file_id.or_else(|| this.state.borrow().current.clone());
+            match target {
                 Some(id) => Ok(format!("memory://file/{id}")),
                 None => Err(HostFailure::new(HostReason::NotFound, "no open file")),
             }
+        })
+    }
+
+    fn lock_file(&self, file_id: String) -> HostFuture<Result<String, HostFailure>> {
+        let this = self.clone();
+        Box::pin(async move {
+            this.state.borrow_mut().lock_calls.push(file_id.clone());
+            if let Some(failure) = this.take_failure("lockFile") {
+                return Err(failure);
+            }
+            let mut s = this.state.borrow_mut();
+            let Some((_, file)) = s.files.iter().find(|(id, _)| *id == file_id) else {
+                return Err(HostFailure::new(HostReason::NotFound, "file not found"));
+            };
+            let version = format!("v{}", file.version);
+            s.locked_files.insert(file_id);
+            Ok(version)
+        })
+    }
+
+    fn release_file(&self, file_id: String) -> HostFuture<Result<(), HostFailure>> {
+        let this = self.clone();
+        Box::pin(async move {
+            this.state.borrow_mut().release_calls.push(file_id.clone());
+            if let Some(failure) = this.take_failure("releaseFile") {
+                return Err(failure);
+            }
+            this.state.borrow_mut().locked_files.remove(&file_id);
+            Ok(())
+        })
+    }
+
+    fn delete_file(&self, file_id: String, if_version: String) -> HostFuture<Result<(), HostFailure>> {
+        let this = self.clone();
+        Box::pin(async move {
+            this.state.borrow_mut().delete_calls.push((file_id.clone(), if_version.clone()));
+            if let Some(failure) = this.take_failure("deleteFile") {
+                return Err(failure);
+            }
+            let mut s = this.state.borrow_mut();
+            let Some(at) = s.files.iter().position(|(id, _)| *id == file_id) else {
+                return Err(HostFailure::new(HostReason::NotFound, "file not found"));
+            };
+            if format!("v{}", s.files[at].1.version) != if_version {
+                return Err(HostFailure::new(HostReason::Conflict, "file version changed"));
+            }
+            s.files.remove(at);
+            s.locked_files.remove(&file_id);
+            Ok(())
         })
     }
 
@@ -1381,9 +1523,12 @@ mod js_host {
             })
         }
 
-        fn save_file(&self, bytes: Vec<u8>, base_version: String, trigger: SaveTrigger) -> HostFuture<Result<String, HostFailure>> {
+        fn save_file(&self, file_id: Option<String>, bytes: Vec<u8>, base_version: String, trigger: SaveTrigger) -> HostFuture<Result<String, HostFailure>> {
             Box::pin(async move {
                 let params = Object::new();
+                if let Some(id) = &file_id {
+                    set(&params, "fileId", id.as_str());
+                }
                 set(&params, "baseVersion", base_version.as_str());
                 set(&params, "trigger", trigger.as_str());
                 let answer = call("saveFile", params, Some(bytes)).await?;
@@ -1406,9 +1551,12 @@ mod js_host {
             })
         }
 
-        fn rename_file(&self, name: String, base_version: String) -> HostFuture<Result<Renamed, HostFailure>> {
+        fn rename_file(&self, file_id: Option<String>, name: String, base_version: String) -> HostFuture<Result<Renamed, HostFailure>> {
             Box::pin(async move {
                 let params = Object::new();
+                if let Some(id) = &file_id {
+                    set(&params, "fileId", id.as_str());
+                }
                 set(&params, "name", name.as_str());
                 set(&params, "baseVersion", base_version.as_str());
                 let answer = call("renameFile", params, None).await?;
@@ -1416,10 +1564,40 @@ mod js_host {
             })
         }
 
-        fn get_file_location(&self) -> HostFuture<Result<String, HostFailure>> {
+        fn get_file_location(&self, file_id: Option<String>) -> HostFuture<Result<String, HostFailure>> {
             Box::pin(async move {
-                let answer = call("getFileLocation", Object::new(), None).await?;
+                let params = Object::new();
+                if let Some(id) = &file_id {
+                    set(&params, "fileId", id.as_str());
+                }
+                let answer = call("getFileLocation", params, None).await?;
                 get_string(&answer, "url").ok_or_else(|| HostFailure::new(HostReason::Other, "the host gave no location"))
+            })
+        }
+
+        fn lock_file(&self, file_id: String) -> HostFuture<Result<String, HostFailure>> {
+            Box::pin(async move {
+                let params = Object::new();
+                set(&params, "fileId", file_id.as_str());
+                let answer = call("lockFile", params, None).await?;
+                Ok(get_string(&answer, "version").unwrap_or_default())
+            })
+        }
+
+        fn release_file(&self, file_id: String) -> HostFuture<Result<(), HostFailure>> {
+            Box::pin(async move {
+                let params = Object::new();
+                set(&params, "fileId", file_id.as_str());
+                call("releaseFile", params, None).await.map(|_| ())
+            })
+        }
+
+        fn delete_file(&self, file_id: String, if_version: String) -> HostFuture<Result<(), HostFailure>> {
+            Box::pin(async move {
+                let params = Object::new();
+                set(&params, "fileId", file_id.as_str());
+                set(&params, "ifVersion", if_version.as_str());
+                call("deleteFile", params, None).await.map(|_| ())
             })
         }
 
@@ -1535,6 +1713,11 @@ mod js_host {
                     set(&object, "type", "dirty");
                     set(&object, "dirty", dirty);
                 }
+                HostEvent::DirtyFile { file_id, dirty } => {
+                    set(&object, "type", "dirty");
+                    set(&object, "dirty", dirty);
+                    set(&object, "fileId", file_id.as_str());
+                }
                 HostEvent::DocumentChanged(source) => {
                     set(&object, "type", "documentChanged");
                     set(&object, "source", source.as_str());
@@ -1542,6 +1725,21 @@ mod js_host {
                 HostEvent::Saved(trigger) => {
                     set(&object, "type", "saved");
                     set(&object, "trigger", trigger.as_str());
+                }
+                HostEvent::SavedFile { file_id, trigger } => {
+                    set(&object, "type", "saved");
+                    set(&object, "trigger", trigger.as_str());
+                    set(&object, "fileId", file_id.as_str());
+                }
+                HostEvent::DocumentAdded { file_id, name, kind } => {
+                    set(&object, "type", "documentAdded");
+                    set(&object, "fileId", file_id.as_str());
+                    set(&object, "name", name.as_str());
+                    set(&object, "kind", kind);
+                }
+                HostEvent::DocumentClosed { file_id } => {
+                    set(&object, "type", "documentClosed");
+                    set(&object, "fileId", file_id.as_str());
                 }
                 HostEvent::CloseRequested => set(&object, "type", "closeRequested"),
                 HostEvent::Error(message) => {
@@ -1585,7 +1783,9 @@ mod js_host {
                 result.watermark = Some(Watermark { text, opacity, include_in_print: get_bool(&watermark, "includeInPrint").unwrap_or(true) });
             }
         }
-        // `autoSaveSeconds` is not read: the editor has no automatic save to the host (every save is the user's, or the close's).
+        if let Some(secs) = get(options, "autoSaveSeconds").as_f64() {
+            result.auto_save_seconds = super::parse_auto_save_seconds(secs);
+        }
         result.dark = match get_string(options, "theme").as_deref() {
             Some("dark") => Some(true),
             Some("light") => Some(false),
@@ -1625,3 +1825,20 @@ mod js_host {
 
 #[cfg(target_family = "wasm")]
 pub use js_host::JsHost;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_auto_save_seconds_validates_and_clamps() {
+        assert_eq!(parse_auto_save_seconds(0.0), None);
+        assert_eq!(parse_auto_save_seconds(-5.0), None);
+        assert_eq!(parse_auto_save_seconds(0.4), None);
+        assert_eq!(parse_auto_save_seconds(f64::NAN), None);
+        assert_eq!(parse_auto_save_seconds(f64::INFINITY), None);
+        assert_eq!(parse_auto_save_seconds(1.0), Some(1));
+        assert_eq!(parse_auto_save_seconds(30.4), Some(30));
+        assert_eq!(parse_auto_save_seconds(120_000.0), Some(86_400));
+    }
+}

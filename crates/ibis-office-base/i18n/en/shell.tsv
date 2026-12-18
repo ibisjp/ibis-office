@@ -366,7 +366,7 @@ _shell.view	View
 _shell.insert	Insert
 _shell.format	Format
 _shell.slide	Slide
-_shell.arrange	Arrange
+_shell.alignment	Alignment
 _shell.tools	Tools
 _shell.help	Help
 _shell.no-borders	No Borders
@@ -689,6 +689,7 @@ file.opening	Opening {name}…
 file.saving-progress	Saving {name}…
 file.exporting-progress	Exporting {name}…
 file.open-failed	Couldn't open {name}: {error}
+file.unsupported-format	This file format is not supported. Please choose a supported format such as Word, Excel, PowerPoint, OpenDocument, PDF, Markdown, or CSV.
 file.read-crashed	This file's contents could not be read (internal error)
 align.left	Align Left
 align.center	Align Center
@@ -1233,6 +1234,7 @@ shell.font-setup.progress	Downloading {name} ({index}/{count}, {received} / {tot
 shell.font-setup.failed	{name} could not be installed ({count} failed). {error}
 shell.font-setup.cancelled	Cancelled.
 shell.font-setup.done	Installed. The fonts are in the font lists now.
+shell.font-setup.done-dictionary	Installed. IBIS.FIELDMATCH uses the variant dictionary from the next calculation (F9).
 shell.panel-message.title	Message
 shell.host.saving	Saving…
 shell.host.text-save-values-only	Saved. A CSV or TSV file holds only the values of the sheet shown (other sheets and formatting are not saved).
@@ -1847,6 +1849,7 @@ shell.ai.web-search.label	Let the AI use web search
 shell.ai.web-search.note	Web search may be charged by the AI service.
 shell.ai.send-limit.label	Most characters of one send
 shell.ai.send-limit.host-note	The host service decides this limit.
+shell.ai.tool-limit.label	Most tool rounds per turn
 shell.ai.panel.shortened	The send was too long, so older turns were sent shorter.
 shell.ai.panel.attach	Attach
 shell.ai.panel.new-session	New session
@@ -1902,6 +1905,22 @@ image.out-of-memory	Out of memory
 shell.save-loss.title	Confirm save
 shell.save-loss.message	An .{ext} file does not keep: {list}. Save as .{ext} anyway?
 shell.save-loss.continue	Continue
+shell.marp-loss.title	Edits Markdown cannot keep
+shell.marp-loss.message	These edits cannot be written in Marp Markdown (.md) and are lost if you save as .md:
+shell.marp-loss.hint	Save as .pptx to keep them.
+shell.marp-loss.line	Slide {slide}: {what}
+shell.marp-loss.more#one	and {count} more slide
+shell.marp-loss.more#other	and {count} more slides
+shell.marp-loss.save-pptx	Save as .pptx
+shell.marp-loss.save-markdown	Save as .md and lose them
+shell.marp-loss.shapes	shapes added or removed
+shell.marp-loss.position	position or size
+shell.marp-loss.text-format	text format (alignment, size, colour)
+shell.marp-loss.shape-format	shape format (fill, line)
+shell.marp-loss.slide-settings	slide settings (background, transition, animation)
+shell.marp-loss.slides	slide order
+shell.infobar.marp-held.title	AutoSave paused
+shell.infobar.marp-held.message	These edits would be lost in Markdown (.md), so they were not saved automatically. Save as .pptx to keep them.
 pdf.copy-not-allowed	This PDF does not allow copying (open it with the owner password to copy).
 pdf.print-not-allowed	This PDF does not allow printing (open it with the owner password to print).
 _shell.odf-protected-unsupported	Password-protected OpenDocument files are not supported.
@@ -2051,3 +2070,166 @@ count.copies#other	{n} copies
 dedupe.unique-left#one	{n} unique value remains.
 dedupe.unique-left#other	{n} unique values remain.
 _shell.live-update	Live Update
+file.save-as-new-format.title	Save in another format
+file.save-as-new-format.message	{name} cannot be saved as {from}. It will be saved as {ext}.
+file.open-filter.all-supported	All supported files
+file.open-filter.all-files	All files
+file.open-filter.document	Document (Word, OpenDocument)
+file.open-filter.spreadsheet	Spreadsheet (Excel, OpenDocument)
+file.open-filter.csv	CSV / TSV text table
+file.open-filter.presentation	Presentation (PowerPoint, OpenDocument)
+file.open-filter.markdown	Markdown document
+file.open-filter.hangul	Hangul document
+file.open-filter.epub	EPUB book
+file.open-filter.ichitaro	Ichitaro document
+file.open-filter.oasys	OASYS document
+file.open-filter.pdf	PDF document
+file.open-filter.ofd	OFD document
+file.open-filter.xps	XPS document
+file.open-filter.xdw	DocuWorks document
+file.open-filter.xbd	DocuWorks binder
+file.open-filter.vsdx	Visio drawing
+file.open-filter.subset.mail-merge	Mail merge data
+file.open-filter.subset.external-links	Excel workbook
+file.open-filter.subset.delimited-text	Delimited text
+file.open-filter.subset.ooxml-documents	Word document
+file.open-filter.subset.ooxml-workbooks	Excel workbook
+file.open-filter.subset.document-templates	Document template
+file.open-filter.subset.presentation-compare	PowerPoint presentation
+file.open-filter.subset.compare-text	Text document
+file.open-filter.subset.sql-data	Data source files
+file.open-filter.subset.icc	ICC color profile
+file.open-filter.subset.json	JSON file
+file.open-filter.subset.parquet	Parquet file
+file.open-filter.subset.sqlite	SQLite database
+file.open-filter.subset.jsonl	JSON Lines file
+file.open-filter.subset.arrow	Apache Arrow file
+file.open-filter.subset.avro	Apache Avro file
+file.open-filter.subset.application	Application
+file.open-filter.subset.3d-model	3D model
+vsdx.picture.file	From File…
+vsdx.picture.converted-to-png	Converted image to PNG and inserted.
+vsdx.picture.insert-failed	Could not insert the image.
+vsdx.picture.limit-exceeded	The image exceeds the drawing size limit.
+settings.multiple-files	Multiple files
+settings.multiple-files.tab	Tabs
+settings.multiple-files.window	Separate windows
+settings.multiple-files.note	Choose whether multiple files open as tabs in the same window or in separate windows. Changes apply to files opened next.
+tab.new	New Tab
+tab.new-menu	New Tab by Type
+tab.close	Close Tab
+tab.move-left	Move Left
+tab.move-right	Move Right
+tab.close-others	Close Other Tabs
+tab.unsaved-proposal-note	This tab has pending AI change proposals.
+window.merge-all-windows	Merge All Windows into Tabs
+window.move-tab-to-new-window	Move Tab to New Window
+tab.move-to-window	Move to "{name}" Window
+tab.drag-new-window	Open in New Window
+tab.drag-move-window	Move Window
+tab.transfer-proposal-confirm.title	Pending AI Change Proposals
+tab.transfer-proposal-confirm.message	This window has unapplied AI change proposals. Moving this tab will close the window and discard those pending proposals. Continue?
+tab.transfer-proposal-confirm.move	Move and Close
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	WordPerfect document
+_shell.wpd-encrypted	Encrypted WordPerfect documents cannot be opened.
+_shell.wpd-unsupported-version	This WordPerfect version is not supported (WordPerfect 6.x or later is required).
+_shell.import-notice-unmapped-chars	Unmapped characters replaced: {count}
+_shell.import-notice-skipped-images	Embedded images that could not be imported: {count}
+_shell.import-notice-skipped-features	Skipped unsupported items: {items}
+tools.redact-pdf	Redact…
+pdf.redact.title	PDF Redaction
+pdf.redact.presets	Detection Presets
+pdf.redact.preset.my-number	My Number
+pdf.redact.preset.corporate-number	Corporate Number
+pdf.redact.preset.phone	Phone Number
+pdf.redact.preset.email	Email Address
+pdf.redact.preset.postal-code	Postal Code
+pdf.redact.preset.bank-account	Bank Account
+pdf.redact.preset.name-address	Name / Address
+pdf.redact.add-phrase	Add Phrase
+pdf.redact.phrase-placeholder	Enter phrase to redact
+pdf.redact.add	Add
+pdf.redact.candidates	Redaction Candidates
+pdf.redact.candidates-empty	No candidates found. Add a phrase or draw a box on the page.
+pdf.redact.reason	Exemption Reason
+pdf.redact.reason-placeholder	e.g. Personal Info
+pdf.redact.apply-reason	Update Reason
+pdf.redact.drag-rect	Draw Box on Page
+pdf.redact.drag-rect-active	Finish Drawing Box
+pdf.redact.drag-hint	Drag on the PDF page to add a redaction box.
+pdf.redact.write-audit	Also save audit certificate (*.audit.json)
+pdf.redact.saved	Saved redacted PDF copy
+pdf.redact.no-selection	No redaction candidates are enabled.
+pdf.redact.keep-original	Cannot overwrite the original PDF. Choose a different file name.
+pdf.redact.extension	File name must end with .pdf.
+pdf.redact.manual-box	Manual box (p.{page})
+shell.ai.note.unused-file-kept	The empty file "{name}" remains in the folder.
+file.open-filter.eml	Email message
+settings.assoc.eml	Email message (.eml)
+shell.infobar.external-resources.title	External Resources
+shell.infobar.external-resources.message	External images and resources are blocked for your security.
+shell.infobar.external-resources.load	Load Resources
+shell.infobar.external-resources.loaded	External resources loaded
+shell.infobar.external-resources.partial-failed	Some external resources could not be loaded
+shell.infobar.external-resources.failed	Could not load external resources
+shell.toast.copied	Copied.
+a11y.severity.error	Error
+a11y.severity.warning	Warning
+a11y.severity.notice	Tip
+a11y.truncated	Showing the first issues because the document is large.
+a11y.fix.contrast	Fix contrast
+a11y.rule.missing-alt-text.title	Missing alternative text
+a11y.rule.missing-alt-text.desc	Add alternative text or mark this object as decorative so screen readers can convey its purpose.
+a11y.rule.placeholder-alt-text.title	Placeholder alternative text
+a11y.rule.placeholder-alt-text.desc	Replace file names or generic numbered labels with meaningful alternative text.
+a11y.rule.missing-h1.title	Document starts without Heading 1
+a11y.rule.missing-h1.desc	Start the document heading hierarchy with Heading 1 before using lower heading levels.
+a11y.rule.skipped-heading-level.title	Skipped heading level
+a11y.rule.skipped-heading-level.desc	Use sequential heading levels without skipping levels.
+a11y.rule.missing-slide-title.title	Missing slide title
+a11y.rule.missing-slide-title.desc	Give each slide a title so screen reader users can navigate slides.
+a11y.rule.duplicate-slide-title.title	Duplicate slide title
+a11y.rule.duplicate-slide-title.desc	Give each slide a unique title so screen reader users can distinguish slides.
+a11y.rule.default-sheet-name.title	Default sheet name
+a11y.rule.default-sheet-name.desc	Rename the worksheet to a descriptive name that explains its contents.
+a11y.rule.ambiguous-link-text.title	Ambiguous link text
+a11y.rule.ambiguous-link-text.desc	Use descriptive link text that explains the destination instead of generic phrases.
+a11y.rule.raw-url-link.title	Raw URL as link text
+a11y.rule.raw-url-link.desc	Replace raw URL text with a meaningful description of the link destination.
+a11y.rule.color-only-link.title	Link relies on color alone
+a11y.rule.color-only-link.desc	Add an underline or another non-color visual cue to distinguish the hyperlink (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	Table has no header row
+a11y.rule.missing-table-header.desc	Mark the first row as a header row so screen readers can announce column headers.
+a11y.rule.complex-table.title	Complex table structure
+a11y.rule.complex-table.desc	Avoid merged cells or nested tables so screen readers can follow row and column order.
+a11y.rule.insufficient-contrast.title	Insufficient text contrast
+a11y.rule.insufficient-contrast.desc	Increase contrast between text and background (at least 4.5:1 for normal text, 3.0:1 for large text; WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	Insufficient graphic or border contrast
+a11y.rule.insufficient-non-text-contrast.desc	Increase contrast of graphical borders or strokes against the background to at least 3.0:1 (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	Consecutive empty paragraphs
+a11y.rule.consecutive-empty-paragraphs.desc	Use paragraph spacing instead of multiple empty paragraphs for visual whitespace.
+a11y.rule.missing-document-title.title	Missing document title
+a11y.rule.missing-document-title.desc	Set a document title in document properties so assistive technology can identify the document (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	Missing document language
+a11y.rule.missing-document-language.desc	Specify the primary document language so screen readers pronounce text accurately (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	Media is missing captions
+a11y.rule.missing-media-captions.desc	Add closed captions so people who are deaf or hard of hearing can access the media (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	Check reading order
+a11y.rule.check-reading-order.desc	Verify the reading order of objects matches the intended logical flow (WCAG 1.3.2).
+settings.save.pdf-standard	PDF export standard
+settings.save.pdf-standard-note	Choose the standard used by Export to PDF. PDF/UA-1 and PDF/A-2a write tagged accessible PDFs and fail if required title, language, or alternative text is missing.
+settings.save.pdf-standard.pdf	Standard PDF
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (Accessible tagged PDF)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (Archival & accessible)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (Long-term archiving)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (Archiving with source file)
+a11y.target.document-properties	Document properties
+a11y.target.empty-paragraphs#one	{n} empty paragraph
+a11y.target.empty-paragraphs#other	{n} empty paragraphs
+a11y.target.table-size	Table ({rows}×{cols})
+a11y.target.slide	Slide {n}
+a11y.target.picture	Picture
+a11y.target.shape	Shape
+a11y.target.chart	Chart
+quicklook.table-preview-limit	The preview shows at most 1000 rows.

@@ -6,12 +6,15 @@
 
 #[path = "../../ibis-formats/tests/dicom_cases/mod.rs"]
 mod dicom_cases;
+#[path = "../../ibis-office-app/tests/first_start/mod.rs"]
+mod first_start;
 
 use std::path::Path;
 use std::process::Command;
 
 #[test]
 fn issue369_t12_mcp_open_of_a_dicom_that_says_a_huge_size_ends_in_time() {
+    first_start::warm(env!("CARGO_BIN_EXE_ibisOffice-mcp"), "--help");
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/mcp-tests/i369");
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();

@@ -1715,6 +1715,7 @@ xlsx.solver.goal-value	Wert von
 xlsx.solver.variables	Durch Ändern der veränderlichen Zellen
 xlsx.solver.constraints	Unter Einhaltung der Nebenbedingungen
 xlsx.solver.cell-reference	Zellbezug
+xlsx.solver.relation	Beziehung
 xlsx.solver.constraint-value	Nebenbedingung (Zahl oder Zelle)
 xlsx.solver.add	Hinzufügen
 xlsx.solver.change	Ändern
@@ -2466,6 +2467,7 @@ _xlsx.col-headers-enabled	Spaltenüberschriften aktiviert
 _xlsx.col-headers-disabled	Spaltenüberschriften deaktiviert
 _xlsx.pivot-style-applied	PivotTable-Formatvorlage „{style}“ angewendet
 _xlsx.cannot-use-on-multiple-selections	Dieser Befehl kann nicht bei mehreren Auswahlen verwendet werden
+xlsx.selection.overlapping	Dieser Befehl kann nicht bei überlappenden Auswahlen verwendet werden
 xlsx.match-entire-cell	Ganze Zellinhalte abgleichen
 xlsx.find-all	Alle suchen
 _xlsx.find-matches-count#one	{n} Zelle gefunden
@@ -3232,11 +3234,11 @@ xlsx.verifiable-credential.import-unverified	Auch ungeprüft importieren
 xlsx.verifiable-credential.imported	In das Blatt importiert.
 xlsx.verifiable-credential.failure.no-issuer-key	Es gibt keinen öffentlichen Schlüssel des Ausstellers; die Signatur wurde nicht geprüft.
 xlsx.verifiable-credential.failure.issuer-signature	Die Signatur des Ausstellers stimmt nicht.
-xlsx.verifiable-credential.failure.hash-algorithm	Der Hash-Algorithmus (_sd_alg) wird nicht unterstützt.
+xlsx.verifiable-credential.failure.hash-algorithm	Der Hash-Algorithmus wird nicht unterstützt.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	Eine Offenlegung wird vom signierten Inhalt nicht referenziert.
 xlsx.verifiable-credential.failure.repeated-disclosure	Eine Offenlegung kommt doppelt vor.
-xlsx.verifiable-credential.failure.expired	Abgelaufen (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Noch nicht gültig (nbf).
+xlsx.verifiable-credential.failure.expired	Abgelaufen.
+xlsx.verifiable-credential.failure.not-yet-valid	Noch nicht gültig.
 xlsx.verifiable-credential.failure.key-binding-missing	Die Signatur des Inhabers (Key Binding JWT) fehlt.
 xlsx.verifiable-credential.failure.key-binding-form	Die Signatur des Inhabers (Key Binding JWT) ist fehlerhaft.
 xlsx.verifiable-credential.failure.key-binding-signature	Die Signatur des Inhabers (Key Binding JWT) passt nicht zum Schlüssel in cnf.
@@ -3244,6 +3246,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	Die Signatur des Inhabers ge
 xlsx.verifiable-credential.failure.audience	Der Empfänger (aud) weicht ab.
 xlsx.verifiable-credential.failure.nonce	Die Nonce weicht ab.
 xlsx.verifiable-credential.failure.digests	Die Hashwerte der mdoc-Elemente stimmen nicht.
+xlsx.verifiable-credential.failure.validity-form	Der Gültigkeitszeitraum kann nicht gelesen werden.
+xlsx.verifiable-credential.failure.document-type	Der Dokumenttyp (docType) ist nicht der signierte.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Claim (PID)
 xlsx.verifiable-credential.template.header-element	Element (ISO 18013-5)
@@ -3276,3 +3280,10 @@ xlsx.verifiable-credential.template.sample-authority	Kommission für öffentlich
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Geben Sie für die Ränder eine Zahl von 0 oder größer ein.
 xlsx.cell.calculating	Wird berechnet…
+xlsx.verifiable-credential.delete-key-confirm	Möchten Sie diesen Schlüssel löschen? Dies kann nicht rückgängig gemacht werden.
+xlsx.verifiable-credential.claims-truncated	{shown} von {total} Claims angezeigt (Rest im Blatt/Anfrage).
+xlsx.ods-unkept.sparklines	Sparklines
+xlsx.ods-unkept.pivot-tables	Pivot-Tabellen
+xlsx.xls-unkept.cells-out-of-range	Zellen jenseits von 65.536 Zeilen oder 256 Spalten
+xlsx.xls-unkept.sparklines	Sparklines
+xlsx.xls-unkept.tables	Tabellen

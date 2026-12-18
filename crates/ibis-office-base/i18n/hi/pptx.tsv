@@ -446,7 +446,6 @@ pptx.chart-actions	चार्ट डेटा इनपुट
 pptx.chart.apply	लागू करें
 pptx.chart.cancel	रद्द करें
 pptx.chart.data	डेटा संपादित करें…
-pptx.chart.data-quick	डेटा संपादित करें (त्वरित)…
 pptx.insert-chart.column	समूहित कॉलम
 pptx.insert-chart.stacked-column	स्टैक्ड कॉलम
 pptx.insert-chart.percent-stacked-column	100% स्टैक्ड कॉलम
@@ -1608,17 +1607,6 @@ pptx.notes-header-footer	नोट्स हेडर और फ़ुटर…
 pptx.notes-marks-panel.notes-header-footer	नोट्स हेडर और फ़ुटर
 pptx.edit-points	बिंदु संपादित करें
 pptx.picture.compress	चित्र संपीड़ित करें…
-pptx.compress.compression-options	संपीड़न विकल्प
-pptx.compress.delete-cropped-areas-pictures	चित्रों के क्रॉप किए गए भाग हटाएँ
-pptx.compress.apply-only-selected-pictures	केवल चयनित चित्रों पर लागू करें
-pptx.compress.resolution	रिज़ॉल्यूशन
-pptx.compress.print-220-ppi	प्रिंट (220 ppi)
-pptx.compress.web-150-ppi	वेब (150 ppi)
-pptx.compress.e-mail-96-ppi	ई-मेल (96 ppi)
-pptx.compress.compress-pictures	चित्र संपीड़ित करें
-pptx.compress.no-pictures-can-made-smaller	कोई चित्र छोटा नहीं किया जा सकता
-pptx.compress.compressed-n-picture-s-before#one	{n} चित्र संपीड़ित किया गया ({before} KB से {after} KB)
-pptx.compress.compressed-n-picture-s-before#other	{n} चित्र संपीड़ित किए गए ({before} KB से {after} KB)
 transition.morph	मॉर्फ़
 transition.dir.by-object	ऑब्जेक्ट
 transition.dir.by-word	शब्द
@@ -1782,7 +1770,7 @@ _pptx.checked-again-count-issues#other	फिर से जाँचा: {count}
 _pptx.slide-slide-num-shape-name	स्लाइड {slide_num} - {shape_name}
 _pptx.group-n	समूह {n}
 _pptx.name-text	{name}: {text}
-_pptx.caption-track-language	अंग्रेज़ी
+_pptx.caption-track-language	हिन्दी
 _pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[कैप्शन]
 _pptx.stop	रोकें
 _pptx.timeline	टाइमलाइन
@@ -2705,6 +2693,7 @@ pptx.sidebar.text-fill	टेक्स्ट भरण
 shape.effects.panel-title	आकार फ़ॉर्मैट करें
 shape.effects.text	टेक्स्ट
 pptx.export-html	वेब पेज (.html)
+pptx.export-handout-docx	हैंडआउट (.docx)
 pptx.html-label-chart	चार्ट
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	चित्र
@@ -2727,3 +2716,5 @@ pptx.marp-theme	Marp थीम…
 pptx.marp-theme.title	Marp थीम
 pptx.marp-theme.theme	थीम
 pptx.marp-theme.custom	(कस्टम रंग)
+pptx.odp-unkept.transitions	कुछ स्लाइड ट्रांज़िशन
+pptx.odp-unkept.comments	टिप्पणियाँ

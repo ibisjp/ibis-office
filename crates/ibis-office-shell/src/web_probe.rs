@@ -67,4 +67,6 @@ pub fn record_toggle(_id: &ElementId, _on: bool, _disabled: bool, _radio: bool) 
 
 /// A disabled control was drawn (the scenarios' probe keeps them; the browser test has no use for them).
 pub fn record_disabled(_id: &ElementId) {}
+pub fn record_checked(_id: &ElementId) {}
 pub(crate) fn record_disabled_input(_input: &Entity<gpui_kit::component::input::InputState>) {}
+pub fn record_label(_id: &ElementId, _label: &str) {}

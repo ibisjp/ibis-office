@@ -355,3 +355,296 @@ fn l10_an_uncompressed_picture_is_written_whole_as_a_png_row_by_row() {
     eprintln!("8000 x 6000: peak {} MiB, raw pixels {} MiB, png {} MiB", peak >> 20, raw >> 20, png.len() >> 20);
     assert!(peak < raw * 4, "{} MiB held at once for {} MiB of pixels", peak >> 20, raw >> 20);
 }
+
+/// #369: A large multi-resolution JPEG 2000 DICOM (4096 x 4096, 64 MiB full RGBA) skips DWT levels via
+/// `hayro-jpeg2000` `target_resolution`, stays well below full RGBA peak memory, and scales ROI redaction masks outward.
+#[test]
+fn issue369_j2k_large_dicom_downscales_with_dwt_and_scales_roi_masks() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let (w, h) = (4096u32, 4096u32);
+    let cs = {
+        let pixels = vec![180u8; (w * h) as usize];
+        j2k_rs::encode_j2k(&pixels, w, h, j2k_rs::PixelFormat::Gray8, &j2k_rs::EncodeOptions { decomp_levels: 3, codeblock_exp: 6 })
+            .expect("encode 4096x4096 multi-level j2k")
+    };
+    let dcm = dicom_with_pixels(J2K[0], w as u16, h as u16, 1, cs);
+    let profile = DicomAnonymizationProfile::from_json_str(r#"{"roi_masks":[{"x":0,"y":0,"width":2048,"height":2048}]}"#).expect("profile");
+    let before = HELD.load(Ordering::SeqCst);
+    PEAK.store(before, Ordering::SeqCst);
+    let asset = anonymize_and_extract(&dcm, &profile).expect("read 4096x4096 j2k");
+    let peak = PEAK.load(Ordering::SeqCst).saturating_sub(before);
+    let png = asset.png_bytes.expect("preview png");
+    let (pw, ph) = ibis_formats::dicom::png_size(&png).expect("png dims");
+    eprintln!("issue369 DICOM J2K 4096x4096 -> {pw}x{ph}, peak {:.2} MiB", peak as f64 / (1 << 20) as f64);
+    assert!(pw <= 2048 && ph <= 2048, "expected DWT-downscaled preview <= 2048, got {pw}x{ph}");
+    assert!(peak < 64 << 20, "peak {} MiB too high for downscaled 4096x4096 J2K", peak >> 20);
+    // Verify ROI mask (top-left quadrant) was scaled and applied cleanly.
+    let img = image::load_from_memory_with_format(&png, image::ImageFormat::Png).unwrap().to_rgba8();
+    assert_eq!(img.get_pixel(pw / 4, ph / 4).0, [0, 0, 0, 255], "redacted quadrant must be black");
+    let unredacted = img.get_pixel(pw * 3 / 4, ph * 3 / 4).0;
+    assert!(unredacted[0] > 140 && unredacted[3] == 255, "unredacted quadrant kept gray: {unredacted:?}");
+}
+
+/// #369: JPEG XL DICOM renders via `AllocTracker` + horizontal `CropInfo` bands and preserves pixels & ROI masks.
+#[test]
+fn issue369_jxl_banded_render_preserves_pixels_and_roi_masks() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    const SMALL: [u8; 42] = [
+        0xff, 0x0a, 0x30, 0x54, 0x10, 0x09, 0x08, 0x06, 0x01, 0x00, 0x78, 0x00, 0x4b, 0x38, 0x41, 0x3c, 0xb6, 0x3a, 0x51, 0xfe, 0x00, 0x47, 0x1e, 0xa0, 0x85, 0xb8, 0x27, 0x1a, 0x48, 0x45,
+        0x84, 0x1b, 0x71, 0x4f, 0xa8, 0x3e, 0x8e, 0x30, 0x03, 0x92, 0x84, 0x01,
+    ];
+    let dcm = dicom_with_pixels("1.2.840.10008.1.2.4.110", 135, 240, 3, SMALL.to_vec());
+    let profile = DicomAnonymizationProfile::from_json_str(r#"{"roi_masks":[{"x":0,"y":0,"width":40,"height":40}]}"#).expect("profile");
+    let before = HELD.load(Ordering::SeqCst);
+    PEAK.store(before, Ordering::SeqCst);
+    let asset = anonymize_and_extract(&dcm, &profile).expect("read jxl dicom");
+    let peak = PEAK.load(Ordering::SeqCst).saturating_sub(before);
+    let png = asset.png_bytes.expect("jxl preview png");
+    assert_eq!(ibis_formats::dicom::png_size(&png), Some((240, 135)));
+    let img = image::load_from_memory_with_format(&png, image::ImageFormat::Png).unwrap().to_rgba8();
+    assert_eq!(img.get_pixel(10, 10).0, [0, 0, 0, 255], "redacted top-left must be black");
+    assert!(peak < 64 << 20, "peak {} MiB too high for 240x135 JXL", peak >> 20);
+}
+
+/// #369 heavy benchmark: 8000 x 8000 multi-level JPEG 2000 DICOM (244.1 MiB full RGBA),
+/// comparing full-resolution `j2k_rs::decode` vs DWT-downscaled `anonymize_and_extract`.
+#[test]
+#[ignore = "heavy: 8000x8000 DICOM J2K benchmark; run alone with --ignored --nocapture"]
+fn issue369_8000_j2k_before_after_peak() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let (w, h) = (8000u32, 8000u32);
+    let cs = {
+        let pixels = vec![160u8; (w * h) as usize];
+        j2k_rs::encode_j2k(&pixels, w, h, j2k_rs::PixelFormat::Gray8, &j2k_rs::EncodeOptions { decomp_levels: 3, codeblock_exp: 6 })
+            .expect("encode 8000x8000 j2k")
+    };
+    let dcm = dicom_with_pixels(J2K[0], w as u16, h as u16, 1, cs.clone());
+
+    // Before: full-size decode via `j2k_rs::decode`
+    let before = HELD.load(Ordering::SeqCst);
+    PEAK.store(before, Ordering::SeqCst);
+    let t0 = std::time::Instant::now();
+    let full = j2k_rs::decode(&cs).expect("full 8000x8000 j2k decode");
+    let full_ms = t0.elapsed().as_secs_f64() * 1000.0;
+    let full_peak = PEAK.load(Ordering::SeqCst).saturating_sub(before);
+    assert_eq!((full.width, full.height), (w, h));
+    drop(full);
+
+    // After: downscaled `anonymize_and_extract` (DWT skip + streaming PNG)
+    let before = HELD.load(Ordering::SeqCst);
+    PEAK.store(before, Ordering::SeqCst);
+    let t1 = std::time::Instant::now();
+    let asset = anonymize_and_extract(&dcm, &DicomAnonymizationProfile::default()).expect("downscaled 8000x8000 j2k");
+    let after_ms = t1.elapsed().as_secs_f64() * 1000.0;
+    let after_peak = PEAK.load(Ordering::SeqCst).saturating_sub(before);
+    let png = asset.png_bytes.expect("preview png");
+    let (pw, ph) = ibis_formats::dicom::png_size(&png).expect("png dims");
+    println!(
+        "issue369 8000x8000 J2K: BEFORE full decode {:.1} ms / {:.1} MiB peak -> AFTER DWT {pw}x{ph} + PNG {:.1} ms / {:.1} MiB peak",
+        full_ms,
+        full_peak as f64 / (1 << 20) as f64,
+        after_ms,
+        after_peak as f64 / (1 << 20) as f64,
+    );
+    assert!(pw <= 2048 && ph <= 2048);
+    assert!(after_peak * 4 < full_peak, "expected >=4x peak memory reduction");
+}
+
+/// T201: DICOM JPEG-LS Lossless (TS .80) 4000x4000 1-comp 8-bit (61.0 MiB full RGBA) decodes via 2-row scanline
+/// streaming into <= 2048x2048 PNG with < 20 MiB peak heap delta and matching pixel values.
+#[test]
+fn issue369_t201_jpegls_4000_lossless_2row_peak_under_20mib() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let (w, h) = (4000u32, 4000u32);
+    let cs = {
+        let pixels = vec![145u16; (w * h) as usize];
+        let mut opts = jpegls::EncodeOptions::default();
+        opts.precision = Some(8);
+        let mut buf = Vec::new();
+        jpegls::encode_image(&pixels, w, h, 1, &opts, &mut buf).unwrap();
+        buf
+    };
+    let dcm = dicom_with_pixels(JLS[0], w as u16, h as u16, 1, cs);
+    let before = HELD.load(Ordering::SeqCst);
+    PEAK.store(before, Ordering::SeqCst);
+    let asset = anonymize_and_extract(&dcm, &DicomAnonymizationProfile::default()).expect("T201 decode");
+    let peak = PEAK.load(Ordering::SeqCst).saturating_sub(before);
+    let png = asset.png_bytes.expect("T201 preview png");
+    let (pw, ph) = ibis_formats::dicom::png_size(&png).expect("T201 png dims");
+    eprintln!("T201 DICOM JPEG-LS 4000x4000 8-bit -> {pw}x{ph}, peak {:.2} MiB", peak as f64 / (1 << 20) as f64);
+    assert_eq!((pw, ph), (2048, 2048));
+    assert!(peak < 20 << 20, "T201 peak {:.2} MiB exceeded 20 MiB", peak as f64 / (1 << 20) as f64);
+    let img = image::load_from_memory_with_format(&png, image::ImageFormat::Png).unwrap().to_rgba8();
+    assert_eq!(img.get_pixel(1024, 1024).0, [145, 145, 145, 255]);
+}
+
+/// T202: DICOM JPEG-LS Lossless (TS .80) 4000x4000 1-comp 12-bit + top-left 2000x2000 ROI mask.
+#[test]
+fn issue369_t202_jpegls_4000_12bit_roi_mask_peak_under_20mib() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let (w, h) = (4000u32, 4000u32);
+    let sample_12bit = 3072u16; // 3072 >> 4 = 192
+    let cs = {
+        let pixels = vec![sample_12bit; (w * h) as usize];
+        let mut opts = jpegls::EncodeOptions::default();
+        opts.precision = Some(12);
+        let mut buf = Vec::new();
+        jpegls::encode_image(&pixels, w, h, 1, &opts, &mut buf).unwrap();
+        buf
+    };
+    let dcm = dicom_with_pixels(JLS[0], w as u16, h as u16, 1, cs);
+    let profile = DicomAnonymizationProfile::from_json_str(r#"{"roi_masks":[{"x":0,"y":0,"width":2000,"height":2000}]}"#).expect("profile");
+    let before = HELD.load(Ordering::SeqCst);
+    PEAK.store(before, Ordering::SeqCst);
+    let asset = anonymize_and_extract(&dcm, &profile).expect("T202 decode");
+    let peak = PEAK.load(Ordering::SeqCst).saturating_sub(before);
+    let png = asset.png_bytes.expect("T202 preview png");
+    let (pw, ph) = ibis_formats::dicom::png_size(&png).expect("T202 png dims");
+    eprintln!("T202 DICOM JPEG-LS 4000x4000 12-bit + ROI -> {pw}x{ph}, peak {:.2} MiB", peak as f64 / (1 << 20) as f64);
+    assert_eq!((pw, ph), (2048, 2048));
+    assert!(peak < 20 << 20, "T202 peak {:.2} MiB exceeded 20 MiB", peak as f64 / (1 << 20) as f64);
+    let img = image::load_from_memory_with_format(&png, image::ImageFormat::Png).unwrap().to_rgba8();
+    assert_eq!(img.get_pixel(500, 500).0, [0, 0, 0, 255], "T202 masked quadrant must be black");
+    assert_eq!(img.get_pixel(1500, 1500).0, [192, 192, 192, 255], "T202 unmasked 12->8 bit shift value");
+}
+
+/// T203: DICOM JPEG-LS Near-Lossless (TS .81, near=3) 2560x1920 1-comp 8-bit preserves aspect ratio (2048x1536),
+/// stays < 20 MiB peak, and matches `pure_jpegls` oracle + identical Shrinker within <= 1 channel difference.
+#[test]
+fn issue369_t203_jpegls_near_lossless_2560x1920_matches_oracle() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let (w, h) = (2560u32, 1920u32);
+    let cs = {
+        let mut pixels = Vec::with_capacity((w * h) as usize);
+        for y in 0..h {
+            for x in 0..w {
+                pixels.push((((x / 16) * 5 + (y / 16) * 7) % 256) as u16);
+            }
+        }
+        let mut opts = jpegls::EncodeOptions::default();
+        opts.precision = Some(8);
+        opts.near = 3;
+        let mut buf = Vec::new();
+        jpegls::encode_image(&pixels, w, h, 1, &opts, &mut buf).unwrap();
+        buf
+    };
+    let dcm = dicom_with_pixels(JLS[1], h as u16, w as u16, 1, cs.clone());
+
+    let before = HELD.load(Ordering::SeqCst);
+    PEAK.store(before, Ordering::SeqCst);
+    let asset = anonymize_and_extract(&dcm, &DicomAnonymizationProfile::default()).expect("T203 decode");
+    let peak = PEAK.load(Ordering::SeqCst).saturating_sub(before);
+    let png = asset.png_bytes.expect("T203 preview png");
+    let (pw, ph) = ibis_formats::dicom::png_size(&png).expect("T203 png dims");
+    eprintln!("T203 DICOM JPEG-LS near=3 2560x1920 -> {pw}x{ph}, peak {:.2} MiB", peak as f64 / (1 << 20) as f64);
+    assert_eq!((pw, ph), (2048, 1536));
+    assert!(peak < 20 << 20, "T203 peak {:.2} MiB exceeded 20 MiB", peak as f64 / (1 << 20) as f64);
+
+    // Compare against `pure_jpegls::decode_image` + identical `ibis_pixels::Shrinker`.
+    let oracle = jpegls::decode_image(&cs).expect("oracle decode");
+    let mut sh = ibis_pixels::Shrinker::new(w as usize, h as usize, pw as usize, ph as usize);
+    let mut row = Vec::with_capacity(w as usize * 4);
+    for y in 0..h as usize {
+        row.clear();
+        for &s in &oracle.samples[y * w as usize..(y + 1) * w as usize] {
+            let g = s.min(255) as u8;
+            row.extend_from_slice(&[g, g, g, 255]);
+        }
+        sh.push_row(&row);
+    }
+    let expected = sh.finish();
+    let got = image::load_from_memory_with_format(&png, image::ImageFormat::Png).unwrap().to_rgba8();
+    let max_diff = expected.as_raw().iter().zip(got.as_raw()).map(|(&a, &b)| a.abs_diff(b)).max().unwrap_or(0);
+    assert!(max_diff <= 1, "T203 max channel diff vs pure_jpegls oracle = {max_diff}");
+}
+
+/// T206: Malformed & boundary JPEG-LS inputs (over-limit SOF55, 0x10/10x0, truncated 50% and -1 byte,
+/// bad marker, unsupported components 2/4, invalid bits 0/17, near > maxval) never panic/hang/allocate big.
+#[test]
+fn issue369_t206_jpegls_corrupt_and_boundary_inputs() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let mut valid = Vec::new();
+    let mut opts = jpegls::EncodeOptions::default();
+    opts.precision = Some(8);
+    jpegls::encode_image(&(0..64u16).map(|i| i * 3).collect::<Vec<_>>(), 8, 8, 1, &opts, &mut valid).unwrap();
+
+    let mut cases: Vec<(&str, Vec<u8>)> = vec![
+        ("16385x1", jls_declaring(16385, 1)),
+        ("20000x20000", jls_declaring(20000, 20000)),
+        ("0x10", jls_declaring(0, 10)),
+        ("10x0", jls_declaring(10, 0)),
+        ("empty", Vec::new()),
+        ("trunc_50pct", valid[..valid.len() / 2].to_vec()),
+        ("trunc_minus1", valid[..valid.len().saturating_sub(3)].to_vec()), // drops EOI + last entropy byte
+        ("bad_marker", vec![0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0xFF]),
+    ];
+    // Mutate SOF55 components=2, components=4, bits=0, bits=17, and SOS near=255 > maxval/2
+    if let Some(sof) = valid.windows(2).position(|w| w == [0xFF, 0xF7]) {
+        for (label, off, val) in [("comps_2", 9usize, 2u8), ("comps_4", 9, 4), ("bits_0", 4, 0), ("bits_17", 4, 17)] {
+            let mut m = valid.clone();
+            m[sof + off] = val;
+            cases.push((label, m));
+        }
+    }
+    if let Some(sos) = valid.windows(2).position(|w| w == [0xFF, 0xDA]) {
+        let mut m = valid.clone();
+        let ns = m[sos + 4] as usize;
+        let near_off = sos + 5 + ns * 2;
+        if near_off < m.len() {
+            m[near_off] = 255; // > 255/2 = 127
+            cases.push(("near_over_maxval", m));
+        }
+    }
+
+    for (name, bytes) in cases {
+        let dcm = dicom_with_pixels(JLS[0], 8, 8, 1, bytes);
+        let (res, peak) = extract_within(dcm, 10, name);
+        let asset = res.unwrap_or_else(|e| panic!("T206 {name}: unexpected Err: {e}"));
+        assert!(asset.png_bytes.is_none(), "T206 {name}: malformed JPEG-LS must yield png_bytes=None");
+        assert!(!asset.warnings.is_empty(), "T206 {name}: malformed JPEG-LS must record a warning");
+        assert!(peak < 16 << 20, "T206 {name}: peak {:.2} MiB >= 16 MiB", peak as f64 / (1 << 20) as f64);
+    }
+}
+
+/// T207 heavy benchmark: 8000x8000 1-comp 8-bit DICOM JPEG-LS (244.1 MiB full RGBA),
+/// comparing Before (`pure_jpegls::decode_image`) vs After (2-row scanline streaming `anonymize_and_extract`).
+#[test]
+#[ignore = "heavy: 8000x8000 DICOM JPEG-LS benchmark; run alone with --ignored --nocapture"]
+fn issue369_t207_8000_jpegls_before_after_peak() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let (w, h) = (8000u32, 8000u32);
+    let cs = {
+        let pixels = vec![160u16; (w * h) as usize];
+        let mut opts = jpegls::EncodeOptions::default();
+        opts.precision = Some(8);
+        let mut buf = Vec::new();
+        jpegls::encode_image(&pixels, w, h, 1, &opts, &mut buf).unwrap();
+        buf
+    };
+    let dcm = dicom_with_pixels(JLS[0], h as u16, w as u16, 1, cs.clone());
+
+    // Before: `pure_jpegls::decode_image` requires a 128 MB full `Vec<u16>` sample buffer (and fails its 64 MiB default cap,
+    // plus old `extract_jpegls_png` also allocated 244.1 MiB full RGBA = 366.2 MiB total).
+    let before_res = jpegls::decode_image(&cs);
+    let before_full_bytes = (w as usize) * (h as usize) * (2 + 4); // Vec<u16> + full RGBA
+
+    // After: 2-row scanline streaming `anonymize_and_extract`
+    let before = HELD.load(Ordering::SeqCst);
+    PEAK.store(before, Ordering::SeqCst);
+    let t1 = std::time::Instant::now();
+    let asset = anonymize_and_extract(&dcm, &DicomAnonymizationProfile::default()).expect("after 2-row jpegls");
+    let after_ms = t1.elapsed().as_secs_f64() * 1000.0;
+    let after_peak = PEAK.load(Ordering::SeqCst).saturating_sub(before);
+    let png = asset.png_bytes.expect("preview png");
+    let (pw, ph) = ibis_formats::dicom::png_size(&png).expect("png dims");
+    println!(
+        "T207 8000x8000 DICOM JPEG-LS: BEFORE pure_jpegls {:?} (theoretical full Vec<u16>+RGBA {:.1} MiB) -> AFTER 2-row {pw}x{ph} + PNG {:.1} ms / {:.2} MiB peak",
+        before_res.as_ref().err().map(|e| e.to_string()).unwrap_or_else(|| "ok".into()),
+        before_full_bytes as f64 / (1 << 20) as f64,
+        after_ms,
+        after_peak as f64 / (1 << 20) as f64,
+    );
+    assert_eq!((pw, ph), (2048, 2048));
+    assert!(after_peak < 32 << 20, "T207 after peak {:.2} MiB >= 32 MiB", after_peak as f64 / (1 << 20) as f64);
+    assert!(after_peak * 4 < before_full_bytes, "T207 expected >=4x reduction vs full sample+RGBA buffer");
+}

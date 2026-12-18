@@ -1203,6 +1203,7 @@ pub fn label_sheet_table(preset: LabelPreset, address_format: &str, next_id: &mu
                 style_fill: None,
                 direction: CellDirection::LrTb,
                 no_wrap: false,
+                hide_mark: false,
             };
             cells.push(cell);
         }
@@ -1232,7 +1233,9 @@ pub fn label_sheet_table(preset: LabelPreset, address_format: &str, next_id: &mu
         fit_to_page: true,
         fixed_percent: None,
         cell_spacing: None,
+        bidi_visual: false,
         format_revision: None,
+        html_origin: None,
     }
 }
 

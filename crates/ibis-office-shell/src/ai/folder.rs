@@ -48,7 +48,7 @@ fn real(path: &Path) -> PathBuf {
 
 /// The folder of a file the call names by its full path, when it is not the window's own folder (a call that does not name one, or names a file of the window's folder, has none).
 fn outside_folder(cx: &App, name: &str, args: &Value) -> Option<PathBuf> {
-    if !matches!(name, "app_get_folder_file" | "app_open_document" | "app_get_pdf_text") {
+    if !matches!(name, "app_get_folder_file" | "app_open_document" | "app_get_pdf_text" | "app_get_pdf_ua_report") {
         return None;
     }
     let path = Path::new(args.get("path").and_then(Value::as_str)?);

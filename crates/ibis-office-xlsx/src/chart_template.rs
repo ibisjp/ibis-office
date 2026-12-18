@@ -58,7 +58,7 @@ pub(crate) fn list_saved_chart_templates() -> Vec<ChartTemplateInfo> {
     if let Ok(entries) = std::fs::read_dir(&dir) {
         for entry in entries.flatten() {
             let path = entry.path();
-            if path.is_file() && path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("crtx")) {
+            if path.is_file() && path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::document_types::is_chart_template) {
                 let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("Template").to_string();
                 list.push(ChartTemplateInfo { name, path });
             }
@@ -272,7 +272,7 @@ impl BaseEditor {
         {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
-                directories: false, extensions: Vec::new(),
+                directories: false, filters: Vec::new(),
                 multiple: false,
                 prompt: Some(crate::shell::i18n::text("fix.chart-template.select-chart-template").into()),
             });
@@ -371,38 +371,47 @@ impl BaseEditor {
                     content = content.child(crate::shell::chrome::radio_group_row("", list));
                 }
 
-                let apply_btn = crate::shell::chrome::ActionDefinition::new("chart-template-apply-btn", "", crate::shell::chrome::ActionButtonKind::Primary)
-                    .label(text("_shell.apply"))
-                    .disabled(selected_idx.is_none() || templates_count == 0)
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.apply_selected_chart_template(window, cx);
-                    }));
-
-                let delete_btn = crate::shell::chrome::ActionDefinition::new("chart-template-delete-btn", "", crate::shell::chrome::ActionButtonKind::Destructive)
-                    .label(text("_shell.delete"))
-                    .disabled(selected_idx.is_none() || templates_count == 0)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.delete_selected_chart_template(cx);
-                    }));
-
-                let from_file_btn = crate::shell::chrome::ActionDefinition::new("chart-template-from-file-btn", "", crate::shell::chrome::ActionButtonKind::Normal)
-                    .label(text("fix.chart-template.apply-file"))
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.prompt_apply_chart_template_file(window, cx);
-                    }));
-
-                let cancel_btn = crate::shell::chrome::ActionDefinition::new("chart-template-cancel-btn", "", crate::shell::chrome::ActionButtonKind::Normal)
-                    .label(text("_shell.cancel"))
-                    .on_click(cx.listener(|this, _, window, cx| {
+                let none_selected = selected_idx.is_none() || templates_count == 0;
+                let ui_apply = p.ui.clone();
+                let ui_cancel = p.ui.clone();
+                let ui_from_file = p.ui.clone();
+                let ui_delete = p.ui.clone();
+                // K0221: OkCancel + secondary From File + Destructive Delete last (D4).
+                let bar = crate::shell::chrome::ActionBar::ok_cancel(
+                    "chart-template",
+                    cx.listener(|this, _, window, cx| this.apply_selected_chart_template(window, cx)),
+                    cx.listener(|this, _, window, cx| {
                         this.wb_mut().panels.chart_template = None;
                         this.close_dialog(window, cx);
-                    }));
-
-                panel_fixed_actions = panel_fixed_actions.actions((crate::shell::chrome::action_bar()
-                            .action(mark_action("chart-template-apply", apply_btn))
-                            .action(mark_action("chart-template-delete", delete_btn))
-                            .action(mark_action("chart-template-cancel", cancel_btn))).into_definitions()).actions((crate::shell::chrome::action_bar()
-                            .action(mark_action("chart-template-from-file", from_file_btn))).into_definitions());
+                    }),
+                )
+                .ok_id("chart-template-apply-btn")
+                .cancel_id("chart-template-cancel-btn")
+                .primary_disabled(none_selected)
+                .with_extra(
+                    "chart-template-from-file-btn",
+                    text("fix.chart-template.apply-file"),
+                    cx.listener(|this, _, window, cx| this.prompt_apply_chart_template_file(window, cx)),
+                )
+                .with_destructive_disabled(
+                    "chart-template-delete-btn",
+                    text("_shell.delete"),
+                    none_selected,
+                    cx.listener(|this, _, _, cx| this.delete_selected_chart_template(cx)),
+                )
+                .on_bounds_for("chart-template-apply-btn", move |b, _, _| {
+                    ui_apply.borrow_mut().insert("chart-template-apply".to_string(), b);
+                })
+                .on_bounds_for("chart-template-cancel-btn", move |b, _, _| {
+                    ui_cancel.borrow_mut().insert("chart-template-cancel".to_string(), b);
+                })
+                .on_bounds_for("chart-template-from-file-btn", move |b, _, _| {
+                    ui_from_file.borrow_mut().insert("chart-template-from-file".to_string(), b);
+                })
+                .on_bounds_for("chart-template-delete-btn", move |b, _, _| {
+                    ui_delete.borrow_mut().insert("chart-template-delete".to_string(), b);
+                });
+                panel_fixed_actions = panel_fixed_actions.actions(bar.into_definitions());
             }
         }
 

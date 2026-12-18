@@ -5,6 +5,7 @@
 //! (`ibis_formats::form_fill`); the pane lists them, one box for each ID, and what is typed goes into every place of the ID. It also tags the
 //! control at the caret as a field, and writes the input out as a record (CSV or JSON, the shape `docx_form fill` reads).
 
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -17,11 +18,20 @@ use crate::shell::chrome::SidebarPanel;
 use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FieldKind {
+    Line,
+    Text,
+    Number,
+}
+
 /// What the pane keeps: the boxes (one for each field ID, in the order of the document) and the two names it takes.
 pub(crate) struct FormFillState {
-    /// The field IDs the boxes are for; when the document's list differs, the boxes are made again.
+    /// The field IDs the boxes are for; when the document's list or box kinds differ, the boxes are made again.
     ids: Vec<String>,
-    boxes: Vec<FieldBox>,
+    /// The box kind for each field (rebuilt whenever a definition or `w:multiLine` switches a field's control type).
+    kinds: Vec<FieldKind>,
+    pub(crate) boxes: Vec<FieldBox>,
     /// The text each field had in the document at the last sync (a box is set from the document only when it changed).
     synced: Vec<String>,
     /// The ID that 項目にする gives the control at the caret.
@@ -42,10 +52,13 @@ pub(crate) struct FormFillState {
     csv: String,
 }
 
-/// The box of a field: a text field is a box of several lines, a `number` field a line (what is typed is a number; the document gets
-/// the text the format makes of it).
+/// The box of a field (K0169 D1):
+/// - `Line`: a single-line plain-text control (Word's default when `w:multiLine` is absent);
+/// - `Text`: a multi-line plain-text control (`w:text/@w:multiLine="1"` or text containing `\n`);
+/// - `Number`: a `number` field from the form definition.
 #[derive(Clone)]
 pub(crate) enum FieldBox {
+    Line(Entity<InputState>),
     Text(Entity<TextareaState>),
     Number(Entity<InputState>),
 }
@@ -53,17 +66,23 @@ pub(crate) enum FieldBox {
 impl FieldBox {
     fn value(&self, cx: &App) -> String {
         match self {
+            Self::Line(b) | Self::Number(b) => b.read(cx).value().to_string(),
             Self::Text(b) => b.read(cx).value().to_string(),
-            Self::Number(b) => b.read(cx).value().to_string(),
         }
     }
 
     fn set(&self, text: String, window: &mut Window, cx: &mut App) {
         match self {
+            Self::Line(b) | Self::Number(b) => b.update(cx, |s, cx| s.set_value(text, window, cx)),
             Self::Text(b) => b.update(cx, |s, cx| s.set_value(text, window, cx)),
-            Self::Number(b) => b.update(cx, |s, cx| s.set_value(text, window, cx)),
         }
     }
+}
+
+/// The number typed in a `number` box as the form's definition and its data write it (with `.`, GitHub issue #454); a text that is no number is itself
+/// (the person is told).
+fn plain_number(typed: &str) -> String {
+    if typed.parse_typed::<f64>().is_ok() { crate::shell::chrome::half_width_number(typed) } else { typed.trim().to_owned() }
 }
 
 /// What a person is told about a field: its text is longer than `maxChars`, or a `number` box does not hold a number.
@@ -127,7 +146,7 @@ impl BaseEditor {
             state.quick_parts = None;
             state.selection_pane = false;
             state.accessibility_panel = false;
-            state.form_fill = Some(FormFillState { ids: Vec::new(), boxes: Vec::new(), synced: Vec::new(), tag_id, form_id, box_subscriptions: Vec::new(), specs: BTreeMap::new(), raw: BTreeMap::new(), not_number: BTreeSet::new(), records: Vec::new(), row: 0, csv: String::new() });
+            state.form_fill = Some(FormFillState { ids: Vec::new(), kinds: Vec::new(), boxes: Vec::new(), synced: Vec::new(), tag_id, form_id, box_subscriptions: Vec::new(), specs: BTreeMap::new(), raw: BTreeMap::new(), not_number: BTreeSet::new(), records: Vec::new(), row: 0, csv: String::new() });
         }
         self.sidebar_open = true;
         cx.notify();
@@ -139,7 +158,19 @@ impl BaseEditor {
         let Some(items) = self.form_items() else { return };
         let Some(state) = self.doc_state().and_then(|s| s.form_fill.as_ref()) else { return };
         let ids: Vec<String> = items.iter().map(|i| i.id.clone()).collect();
-        if state.ids == ids {
+        let kinds: Vec<FieldKind> = items
+            .iter()
+            .map(|i| {
+                if state.specs.get(&i.id).is_some_and(|s| s.kind == "number") {
+                    FieldKind::Number
+                } else if i.multi_line {
+                    FieldKind::Text
+                } else {
+                    FieldKind::Line
+                }
+            })
+            .collect();
+        if state.ids == ids && state.kinds == kinds {
             let changes: Vec<(FieldBox, String)> = state
                 .boxes
                 .iter()
@@ -147,16 +178,16 @@ impl BaseEditor {
                 .zip(&items)
                 .filter(|((_, last), item)| **last != item.text)
                 .filter_map(|((b, _), item)| match b {
-                    FieldBox::Text(_) => Some((b.clone(), item.text.clone())),
+                    FieldBox::Line(_) | FieldBox::Text(_) => Some((b.clone(), item.text.clone())),
                     // A number box that already makes the document's text (the person typed it) is left as typed; after an Undo it shows
                     // the number the typed text had, or else the document's text.
                     FieldBox::Number(_) => {
                         let spec = state.specs.get(&item.id)?;
-                        if spec.shown(&b.value(cx)).is_ok_and(|t| t == item.text) {
+                        if spec.shown(&plain_number(&b.value(cx))).is_ok_and(|t| t == item.text) {
                             return None;
                         }
                         let raw = state.raw.get(&item.id).filter(|r| spec.shown(r).is_ok_and(|t| t == item.text));
-                        Some((b.clone(), raw.cloned().unwrap_or_else(|| item.text.clone())))
+                        Some((b.clone(), raw.map_or_else(|| item.text.clone(), |r| crate::shell::chrome::number_text(r.as_str()))))
                     }
                 })
                 .collect();
@@ -172,31 +203,45 @@ impl BaseEditor {
         }
         let mut boxes = Vec::new();
         let mut subscriptions = Vec::new();
-        for item in &items {
+        for (item, &kind) in items.iter().zip(&kinds) {
             let text = item.text.clone();
             let id = item.id.clone();
-            if state.specs.get(&item.id).is_some_and(|s| s.kind == "number") {
-                let field = crate::shell::chrome::ShownText::name_input(state.raw.get(&item.id).cloned().unwrap_or(text), window, cx);
-                subscriptions.push(cx.subscribe_in(&field, window, move |this, field, event: &InputEvent, _, cx| {
-                    if matches!(event, InputEvent::Change) {
-                        let value = field.read(cx).value().to_string();
-                        this.form_fill_write_number(&id, &value, cx);
-                    }
-                }));
-                boxes.push(FieldBox::Number(field));
-                continue;
-            }
-            let field = cx.new(|cx| TextareaState::new(window, cx).default_value(text));
-            subscriptions.push(cx.subscribe_in(&field, window, move |this, field, event: &InputEvent, _, cx| {
-                if matches!(event, InputEvent::Change) {
-                    let value = field.read(cx).value().to_string();
-                    this.form_fill_write(&id, &value, cx);
+            match kind {
+                FieldKind::Number => {
+                    let field = crate::shell::chrome::ShownText::name_input(state.raw.get(&item.id).map_or(text, |r| crate::shell::chrome::number_text(r.as_str())), window, cx);
+                    subscriptions.push(cx.subscribe_in(&field, window, move |this, field, event: &InputEvent, _, cx| {
+                        if matches!(event, InputEvent::Change) {
+                            let value = field.read(cx).value().to_string();
+                            this.form_fill_write_number(&id, &value, cx);
+                        }
+                    }));
+                    boxes.push(FieldBox::Number(field));
                 }
-            }));
-            boxes.push(FieldBox::Text(field));
+                FieldKind::Line => {
+                    let field = crate::shell::chrome::ShownText::name_input(text, window, cx);
+                    subscriptions.push(cx.subscribe_in(&field, window, move |this, field, event: &InputEvent, _, cx| {
+                        if matches!(event, InputEvent::Change) {
+                            let value = field.read(cx).value().to_string();
+                            this.form_fill_write(&id, &value, cx);
+                        }
+                    }));
+                    boxes.push(FieldBox::Line(field));
+                }
+                FieldKind::Text => {
+                    let field = cx.new(|cx| TextareaState::new(window, cx).default_value(text));
+                    subscriptions.push(cx.subscribe_in(&field, window, move |this, field, event: &InputEvent, _, cx| {
+                        if matches!(event, InputEvent::Change) {
+                            let value = field.read(cx).value().to_string();
+                            this.form_fill_write(&id, &value, cx);
+                        }
+                    }));
+                    boxes.push(FieldBox::Text(field));
+                }
+            }
         }
         if let Some(state) = self.doc_state_mut().and_then(|s| s.form_fill.as_mut()) {
             state.ids = ids;
+            state.kinds = kinds;
             state.boxes = boxes;
             state.synced = items.into_iter().map(|i| i.text).collect();
             state.box_subscriptions = subscriptions;
@@ -223,11 +268,12 @@ impl BaseEditor {
     /// Undo step). Something that is not a number leaves the document as it is and is told in the pane; an empty box empties the field.
     pub(crate) fn form_fill_write_number(&mut self, id: &str, typed: &str, cx: &mut Context<Self>) {
         let Some(spec) = self.doc_state().and_then(|s| s.form_fill.as_ref()).and_then(|f| f.specs.get(id)).cloned() else { return };
-        let shown = if typed.trim().is_empty() { Ok(String::new()) } else { spec.shown(typed) };
+        let typed = plain_number(typed);
+        let shown = if typed.is_empty() { Ok(String::new()) } else { spec.shown(&typed) };
         if let Some(state) = self.doc_state_mut().and_then(|s| s.form_fill.as_mut()) {
             if shown.is_ok() {
                 state.not_number.remove(id);
-                state.raw.insert(id.to_owned(), typed.trim().to_owned());
+                state.raw.insert(id.to_owned(), typed.clone());
             } else {
                 state.not_number.insert(id.to_owned());
             }
@@ -239,7 +285,7 @@ impl BaseEditor {
     }
 
     /// 定義を読み込み: the form definition (JSON or YAML) gives each field its `type`, `maxChars` and `format`. Returns the status text.
-    pub(crate) fn form_fill_load_definition_text(&mut self, text: &str, cx: &mut Context<Self>) -> Result<String, String> {
+    pub fn form_fill_load_definition_text(&mut self, text: &str, cx: &mut Context<Self>) -> Result<String, String> {
         let definition = ibis_formats::form_data::parse_structured(text.trim_start_matches('\u{feff}')).map_err(|e| e.to_string())?;
         let specs = ibis_formats::form_template::field_specs(&definition).map_err(|e| e.to_string())?;
         let count = specs.len();
@@ -258,7 +304,7 @@ impl BaseEditor {
     pub(crate) fn form_fill_load_definition(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("docx.form-fill.write-definition")) });
+            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("docx.form-fill.write-definition")) });
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -306,7 +352,7 @@ impl BaseEditor {
     pub(crate) fn form_fill_load_csv(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(not(target_family = "wasm"))]
         {
-            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_shell.open")) });
+            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: Vec::new(), multiple: false, prompt: Some(crate::shell::i18n::text("_shell.open")) });
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(paths))) = picked.await else { return };
                 let Some(path) = paths.into_iter().next() else { return };
@@ -340,8 +386,8 @@ impl BaseEditor {
         }
         #[cfg(not(target_family = "wasm"))]
         {
-            let definition = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: Some(text("docx.form-fill.write-definition")) });
-            let folder = cx.prompt_for_paths(PathPromptOptions { files: false, directories: true, extensions: Vec::new(), multiple: false, prompt: Some(text("docx.form-fill.write-documents")) });
+            let definition = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: Vec::new(), multiple: false, prompt: Some(text("docx.form-fill.write-definition")) });
+            let folder = cx.prompt_for_paths(PathPromptOptions { files: false, directories: true, filters: Vec::new(), multiple: false, prompt: Some(text("docx.form-fill.write-documents")) });
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(definition))) = definition.await else { return };
                 let Ok(Ok(Some(folder))) = folder.await else { return };
@@ -532,8 +578,8 @@ impl BaseEditor {
                 let label = if item.title.is_empty() { item.id.clone() } else { format!("{} ({})", item.title, item.id) };
                 let label = if item.places > 1 { format!("{label} ×{}", item.places) } else { label };
                 body = match field {
-                    FieldBox::Text(b) => body.child(div().text_sm().child(SharedString::from(label))).child(crate::shell::chrome::text_area_field(b)),
-                    FieldBox::Number(b) => body.child(crate::shell::chrome::text_field_row(SharedString::from(label), crate::shell::chrome::text_field(b).full_width())),
+                    FieldBox::Text(b) => body.child(crate::shell::chrome::control_row(SharedString::from(label), crate::shell::chrome::text_area_field(b)).stacked()),
+                    FieldBox::Line(b) | FieldBox::Number(b) => body.child(crate::shell::chrome::text_field_row(SharedString::from(label), crate::shell::chrome::text_field(b).full_width())),
                 };
                 let problem = if not_number.contains(&item.id) { Some(Violation::Invalid) } else { violations.get(&item.id).cloned() };
                 if let Some(problem) = problem {

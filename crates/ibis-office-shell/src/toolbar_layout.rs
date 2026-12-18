@@ -116,7 +116,7 @@ pub fn item_key(item: &ToolItem) -> &'static str {
     match item {
         ToolItem::Button(b) => b.id,
         ToolItem::Separator => SEPARATOR,
-        ToolItem::Select { id, .. } => id,
+        ToolItem::Select { id, .. } | ToolItem::LazySelect { id, .. } => id,
         ToolItem::FontSize { .. } => "font-size",
     }
 }
@@ -245,7 +245,7 @@ pub fn record(extension: &str, scene: &str, items: &[ToolItem]) {
         for item in items {
             let (key, icon, label) = match item {
                 ToolItem::Button(b) => (b.id, b.icon, b.text.clone().unwrap_or_else(|| b.tooltip.clone())),
-                ToolItem::Select { id, tooltip, .. } => (*id, Some("arrow_drop_down"), tooltip.clone()),
+                ToolItem::Select { id, tooltip, .. } | ToolItem::LazySelect { id, tooltip, .. } => (*id, Some("arrow_drop_down"), tooltip.clone()),
                 ToolItem::FontSize { .. } => ("font-size", Some("format_size"), text("toolbar.customize.font-size")),
                 ToolItem::Separator => continue,
             };

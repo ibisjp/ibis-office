@@ -567,7 +567,8 @@ mod tests {
         let look = Look { blur: Some(10_000.0), ..Look::default() };
         let svg = String::from_utf8(styled_picture(&png, Encoding::Png, 2_060_000, 1_060_000, None, Crop::default(), Some([2_427, 4_717, 2_427, 4_717]), None, &look)).unwrap();
         assert!(svg.contains("<feGaussianBlur"), "{svg}");
-        assert!(svg.contains(r#"x="-1" y="-1" width="3" height="3""#), "{svg}");
+        // The filter's region is the frame (not three times the picture on a side: nine times the work).
+        assert!(svg.contains(r#"x="-0.025508" y="-0.052084" width="1.051016" height="1.104167""#), "{svg}");
         assert!(svg.contains(r#"<clipPath id="area"><rect x="0" y="0""#), "{svg}");
         // Without a blur the picture is cut to its own area.
         let plain = String::from_utf8(styled_picture(&png, Encoding::Png, 2_060_000, 1_060_000, None, Crop::default(), Some([2_427, 4_717, 2_427, 4_717]), None, &Look::default())).unwrap();
@@ -813,7 +814,13 @@ pub(crate) fn styled_picture(data: &[u8], encoding: Encoding, width: i64, height
     if let Some(sigma) = spill {
         primitives.push_str(&format!(r#"<feGaussianBlur stdDeviation="{:.3}"/>"#, sigma * k));
     }
-    let region = if spill.is_some() { r#"x="-1" y="-1" width="3" height="3""# } else { r#"x="0" y="0" width="1" height="1""# };
+    // (Its filter region is the frame, as fractions of the picture: what lies outside is cut away. A region of three times the picture on a side had nine times the pixels to
+    // make, and the shadow of a metafile took 0.7 s: the slide came in parts, K0254 S02. A cropped picture reaches out of the frame by itself, so it keeps the wider region.)
+    let region = match spill {
+        None => r#"x="0" y="0" width="1" height="1""#.to_string(),
+        Some(_) if crop == Crop::default() && iw > 0.0 && ih > 0.0 => format!(r#"x="{:.6}" y="{:.6}" width="{:.6}" height="{:.6}""#, -ix / iw, -iy / ih, fw / iw, fh / ih),
+        Some(_) => r#"x="-1" y="-1" width="3" height="3""#.to_string(),
+    };
     let filter = if primitives.is_empty() { String::new() } else { format!(r#"<filter id="fx" color-interpolation-filters="sRGB" {region}>{primitives}</filter>"#) };
     let filter_attr = if filter.is_empty() { "" } else { r#" filter="url(#fx)""# };
     // The soft edge fades the outline of what is shown: the cut outline, else the area the picture covers (the tiles' frame).

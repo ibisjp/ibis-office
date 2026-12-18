@@ -19,35 +19,13 @@ use crate::editor::BaseEditor;
 use crate::i18n::text;
 pub use crate::default_app::{ANDROID_PACKAGE, IntentSpec, Platform, available_on, default_settings_intent, mac_formats};
 
-/// The extensions ibisOffice draws in Explorer, by the format they belong to (the key of the format's name, and its extensions).
-pub const FORMATS: &[(&str, &[&str])] = &[
-    ("settings.assoc.docx", &["docx", "docm", "dotx", "dotm", "doc", "dot"]),
-    ("settings.assoc.odt", &["odt", "ott"]),
-    ("settings.assoc.rtf", &["rtf"]),
-    ("settings.assoc.markdown", &["md", "markdown"]),
-    ("settings.assoc.text", &["txt"]),
-    ("settings.assoc.xlsx", &["xlsx", "xlsm", "xlsb", "xls", "xltx", "xltm", "xlk"]),
-    ("settings.assoc.ods", &["ods", "ots"]),
-    ("settings.assoc.csv", &["csv", "tsv", "tab"]),
-    ("settings.assoc.pptx", &["pptx", "pptm", "ppsx", "ppsm", "potx", "potm", "ppt", "pps", "pot"]),
-    ("settings.assoc.odp", &["odp", "otp"]),
-    ("settings.assoc.pdf", &["pdf"]),
-    ("settings.assoc.xps", &["xps", "oxps"]),
-    ("settings.assoc.ofd", &["ofd"]),
-    ("settings.assoc.xdw", &["xdw", "xbd"]),
-    ("settings.assoc.hangul", &["hwp", "hwpx"]),
-    ("settings.assoc.epub", &["epub"]),
-    ("settings.assoc.ichitaro", &["jtd", "jtt", "jttc"]),
-    ("settings.assoc.oasys", &["oas", "oa2"]),
-    ("settings.assoc.visio", &["vsdx"]),
-];
+/// The extensions ibisOffice draws in Explorer, by the format they belong to (the key of the format's name, and its extensions; single table in `document_types`, K0189).
+pub const FORMATS: &[(&str, &[&str])] = ibis_formats::document_types::ASSOC_FORMATS;
 
-/// The width of the table's check columns (the mock's 68 px).
-pub const TABLE_COLUMN_WIDTH: f32 = 68.0;
-/// The Mac table's columns: who opens the format now, and the buttons (both, side by side; one above the other in a narrow dialog).
-const MAC_CURRENT: f32 = 130.0;
-/// The buttons column's first width (the table makes it as wide as the widest button of the language: `fit_column`): the two buttons stand one above the other (two side by side do not leave the format's name room in the 720 px dialog).
-const MAC_ACTIONS: f32 = 180.0;
+/// The minimum width of a check column (at least 60 px so the whole cell stays a comfortable click target, K0114; the actual width is fitted from the heading text in `DataTable::fit_text_column`, K0238).
+fn check_column_min_width() -> f32 {
+    ibis_office_base::touch_mode::control_size(60.)
+}
 
 /// The settings' keys (`commandNamingRule.md`, D).
 pub const EXTENSIONS_KEY: &str = "app.file-association.extensions";
@@ -338,12 +316,11 @@ struct TableCheck {
     id: ElementId,
     label: SharedString,
     state: All,
-    width: f32,
     press: std::rc::Rc<dyn Fn(&mut Window, &mut App)>,
 }
 
-fn table_cell(id: impl Into<ElementId>, label: impl Into<SharedString>, state: All, width: f32, press: impl Fn(&mut Window, &mut App) + 'static) -> TableCheck {
-    TableCheck { id: id.into(), label: label.into(), state, width, press: std::rc::Rc::new(press) }
+fn table_cell(id: impl Into<ElementId>, label: impl Into<SharedString>, state: All, press: impl Fn(&mut Window, &mut App) + 'static) -> TableCheck {
+    TableCheck { id: id.into(), label: label.into(), state, press: std::rc::Rc::new(press) }
 }
 
 impl RenderOnce for TableCheck {
@@ -379,7 +356,7 @@ impl RenderOnce for TableCheck {
                 All::Some => gpui_kit::Toggled::Mixed,
             })
             .track_focus(&focus)
-            .w(px(self.width))
+            .w_full()
             // 32 with a mouse, at least the touch height with fingers (the touch rule: B3-01).
             .h(px(ibis_office_base::touch_mode::control_height(32.)))
             .flex_none()
@@ -421,12 +398,32 @@ pub fn is_distributed_build() -> bool {
     matches!(option_env!("IBIS_OFFICE_DIST"), Some("1"))
 }
 
-/// Whether `exe` was made by cargo and is run where it was made: its folder is a cargo profile folder (`target/dist/release`, `target/release`: `build` and `deps` are in it). The exe of
-/// an installed or unpacked distribution has neither next to it. A distribution-profile build in a worktree (a check of the agents) is a distributed build by its flag, but it is not
-/// the one the user installed: it must not point the user's "Open with", icons, thumbnails and previews at the worktree's exe (gone when the worktree's `target` is cleaned), as
-/// happened on 2026-12-01 (T67 of #323). Not a place of the user's: a folder is not named; the folder's own shape is looked at.
+/// Whether `exe` was made by cargo and is run where it was made: its folder is a cargo profile folder (`target/dist/release`, `target/release`,
+/// `target/dist/<triple>/release`). Even when `deps/` has been cleaned to save disk space, cargo leaves `.cargo-lock` (or `.cargo-build-lock` /
+/// `.cargo-artifact-lock`), `build/` alongside `incremental/` or `.fingerprint/`, or `build/` / `<exe>.d` under a target root carrying `.rustc_info.json`.
+/// An installed or unpacked distribution has none of those next to the exe (even if unpacked inside `target/<dir>`). A distribution-profile build in a
+/// worktree must not point the user's "Open with", icons, thumbnails and previews at the worktree's exe (2026-12-01 T67 of #323, 2026-12-11 K0114).
 pub fn is_cargo_output(exe: &std::path::Path) -> bool {
-    exe.parent().is_some_and(|dir| dir.join("build").is_dir() && dir.join("deps").is_dir())
+    let Some(dir) = exe.parent() else { return false };
+    if dir.join(".cargo-lock").is_file() || dir.join(".cargo-build-lock").is_file() || dir.join(".cargo-artifact-lock").is_file() {
+        return true;
+    }
+    let has_build = dir.join("build").is_dir();
+    if has_build && (dir.join("deps").is_dir() || dir.join("incremental").is_dir() || dir.join(".fingerprint").is_dir()) {
+        return true;
+    }
+    let has_depinfo = exe.with_extension("d").is_file();
+    if has_build || has_depinfo {
+        let mut parent = dir.parent();
+        for _ in 0..2 {
+            let Some(ancestor) = parent else { break };
+            if ancestor.join(".rustc_info.json").is_file() {
+                return true;
+            }
+            parent = ancestor.parent();
+        }
+    }
+    false
 }
 
 /// Whether the running program is the one that is installed (a distribution, and not run from where cargo made it): the only one that registers the associations by itself.
@@ -664,7 +661,7 @@ fn associations_table(id: &'static str, columns: Vec<TableColumn>, header: Vec<A
 fn measured(key: String, button: gpui_kit::component::button::Button) -> AnyElement {
     #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
     {
-        return div().relative().flex_none().child(button).child(canvas(|_, _, _| (), move |b, _, _, _| crate::scenario::button_probe::record_bounds(&key, b)).absolute().inset_0()).into_any_element();
+        return div().relative().max_w_full().min_w_0().flex_none().child(button).child(canvas(|_, _, _| (), move |b, _, _, _| crate::scenario::button_probe::record_bounds(&key, b)).absolute().inset_0()).into_any_element();
     }
     #[allow(unreachable_code)]
     {
@@ -675,22 +672,24 @@ fn measured(key: String, button: gpui_kit::component::button::Button) -> AnyElem
 
 /// A heading cell of a column of checks (centred, small) and of the format column.
 fn heading(key: &str, centred: bool) -> AnyElement {
-    let cell = div().text_color(crate::chrome::text_secondary()).child(text(key));
-    if centred { cell.w_full().text_xs().text_center().into_any_element() } else { cell.text_sm().into_any_element() }
+    let cell = div().w_full().min_w_0().px(px(4.)).text_color(crate::chrome::text_secondary()).child(text(key));
+    if centred { cell.text_xs().text_center().into_any_element() } else { cell.text_sm().into_any_element() }
 }
 
 impl BaseEditor {
-    /// The check table of the Windows page and the Linux page (K0106, K0111, K0114): the format column, then a column of checks for each of `page.columns`; the first row is
-    /// "すべて" (each column's check is every row of it at once). Compiled on every OS (so that it is checked everywhere); shown on Windows and Linux.
-    #[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
+    /// The check table of the Windows page and the Linux page (K0106, K0111, K0114, K0238): the format column, then a column of checks for each of `page.columns`; the first row is
+    /// "すべて" (each column's check is every row of it at once). Column widths are measured from each heading in the active language (`DataTable::fit_text_column`).
     fn check_table(&self, page: &'static CheckPage, cx: &mut Context<Self>) -> (DataTable, bool) {
-        let width = TABLE_COLUMN_WIDTH;
+        let min_width = check_column_min_width();
         let secondary = crate::chrome::text_secondary();
         let mut columns = vec![TableColumn::flex("format")];
         let mut header = vec![heading("settings.assoc.col-format", false)];
+        let mut col_headings: Vec<(&'static str, SharedString)> = Vec::new();
         for column in page.columns {
-            columns.push(TableColumn::fixed(column.name(), width));
+            let label = text(&format!("settings.assoc.col-{}", column.name()));
+            columns.push(TableColumn::fixed(column.name(), min_width));
             header.push(heading(&format!("settings.assoc.col-{}", column.name()), true));
+            col_headings.push((column.name(), label));
         }
         let this = cx.entity();
         let mut rows: Vec<RowCells> = Vec::new();
@@ -698,7 +697,7 @@ impl BaseEditor {
         {
             let this = this.clone();
             rows.push(Rc::new(move || {
-                let mut cells = vec![div().px(px(4.)).text_sm().child(text("settings.assoc.all")).into_any_element()];
+                let mut cells = vec![div().w_full().min_w_0().px(px(4.)).py(px(2.)).text_sm().child(text("settings.assoc.all")).into_any_element()];
                 for &column in page.columns {
                     let state = (page.all_state)(column);
                     let this = this.clone();
@@ -707,7 +706,6 @@ impl BaseEditor {
                             SharedString::from(format!("settings-assoc-all-{}", column.name())),
                             text(&format!("settings.assoc.aria-all-{}", column.name())),
                             state,
-                            width,
                             move |_, app: &mut App| (page.press_all)(&this, column, state, app),
                         )
                         .into_any_element(),
@@ -726,7 +724,16 @@ impl BaseEditor {
             let this = this.clone();
             rows.push(Rc::new(move || {
                 let title = if other { format!("{} ※", text(name)) } else { text(name).to_string() };
-                let mut cells = vec![v_flex().px(px(4.)).child(div().text_sm().child(title)).child(div().text_xs().text_color(secondary).child(extensions.clone())).into_any_element()];
+                let mut cells = vec![
+                    v_flex()
+                        .w_full()
+                        .min_w_0()
+                        .px(px(4.))
+                        .py(px(2.))
+                        .child(div().w_full().min_w_0().text_sm().child(title))
+                        .child(div().w_full().min_w_0().text_xs().text_color(secondary).child(extensions.clone()))
+                        .into_any_element(),
+                ];
                 for &column in page.columns {
                     if !assoc_model::has_column(id, column) {
                         cells.push(div().into_any_element());
@@ -739,7 +746,6 @@ impl BaseEditor {
                             SharedString::from(format!("settings-assoc-{id}-{}", column.name())),
                             crate::i18n::format(&format!("settings.assoc.aria-{}", column.name()), &[("format", &text(name))]),
                             if on { All::On } else { All::Off },
-                            width,
                             move |_, app: &mut App| (page.press_cell)(&this, id, column, !on, app),
                         )
                         .into_any_element(),
@@ -748,11 +754,14 @@ impl BaseEditor {
                 cells
             }));
         }
-        (associations_table("settings-assoc-table", columns, header, rows, None, cx), any_other)
+        let mut table = associations_table("settings-assoc-table", columns, header, rows, None, cx);
+        for (col_id, label) in col_headings {
+            table = table.fit_text_column(col_id, vec![label], 0.75, min_width);
+        }
+        (table, any_other)
     }
 
-    /// The Linux page (K0111, K0114): the table with two columns (プログラムから開く, サムネイル). Compiled on every OS, shown on Linux.
-    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    /// The Linux page (K0111, K0114): the table with two columns (プログラムから開く, サムネイル). Compiled on every OS, shown on Linux (and in scenarios forcing Linux).
     fn settings_associations_linux(&self, cx: &mut Context<Self>) -> gpui_kit::Div {
         let (table, any_other) = self.check_table(&LINUX_PAGE, cx);
         let mut body = v_flex().gap_2().child(panel_note(text("settings.assoc.linux-note"))).child(table);
@@ -769,6 +778,7 @@ impl BaseEditor {
         match crate::default_app::platform() {
             Platform::Mac => self.mac_associations(cx),
             Platform::Android => self.android_associations(cx),
+            Platform::Linux => self.settings_associations_linux(cx),
             _ => self.windows_associations(cx),
         }
     }
@@ -785,7 +795,8 @@ impl BaseEditor {
         if !can_set {
             return body.child(panel_note(text("settings.assoc.mac-old-os")));
         }
-        let narrow = self.settings_is_narrow();
+        // Fold `current` under `format` (two columns) in a narrow dialog (K0061) or when the detail pane cannot give three columns `FIT_MIN_FLEX` each (K0238 RN10).
+        let narrow = self.settings_is_narrow() || self.settings_detail_width().is_some_and(|w| w < crate::chrome::data_table::FIT_MIN_FLEX * 3.);
         let secondary = crate::chrome::text_secondary();
         let report = |outcome: SetOutcome, this: &mut Self, cx: &mut Context<Self>| {
             if let SetOutcome::Failed(message) = outcome {
@@ -794,21 +805,26 @@ impl BaseEditor {
             cx.notify();
         };
         // The format, who opens it now, the buttons (one above the other); in a narrow dialog (`settings_is_narrow`, K0061) who opens it goes under the format's name (two columns).
+        // Column widths are fitted from the language's headings and buttons (`fit_text_column`, `fit_button_column`), never hardcoded px constants.
         let (columns, header) = if narrow {
-            (vec![TableColumn::flex("format"), TableColumn::fixed("actions", MAC_ACTIONS)], vec![heading("settings.assoc.col-format", false), heading("settings.assoc.col-actions", false)])
+            (vec![TableColumn::flex("format"), TableColumn::fixed("actions", 0.)], vec![heading("settings.assoc.col-format", false), heading("settings.assoc.col-actions", false)])
         } else {
             (
-                vec![TableColumn::flex("format"), TableColumn::fixed("current", MAC_CURRENT), TableColumn::fixed("actions", MAC_ACTIONS)],
+                vec![TableColumn::flex("format"), TableColumn::fixed("current", 0.), TableColumn::fixed("actions", 0.)],
                 vec![heading("settings.assoc.col-format", false), heading("settings.assoc.col-current", false), heading("settings.assoc.col-actions", false)],
             )
         };
         let mut rows: Vec<RowCells> = Vec::new();
+        let mut current_labels: Vec<SharedString> = vec![text("settings.assoc.col-current"), text("settings.assoc.mac-none")];
         for &(name, id, types) in da::mac_formats() {
             let state = da::row_state(types);
             let current: SharedString = match &state.current {
                 Some(app) => format!("{}{}", text("settings.assoc.mac-current"), app.name).into(),
                 None => text("settings.assoc.mac-none"),
             };
+            if !current_labels.contains(&current) {
+                current_labels.push(current.clone());
+            }
             let set: Rc<dyn Fn(&mut Window, &mut App)> = Rc::new({
                 let this = cx.entity();
                 move |_, app: &mut App| {
@@ -826,29 +842,38 @@ impl BaseEditor {
             let (is_own, can_restore) = (state.is_own, state.can_restore);
             rows.push(Rc::new(move || {
                 let buttons = |stacked: bool| {
-                    let mut buttons = if stacked { v_flex().gap_1().items_start() } else { h_flex().gap_2().items_center() };
+                    let mut buttons = if stacked { v_flex().w_full().min_w_0().gap_1().items_start().py(px(2.)) } else { h_flex().w_full().min_w_0().gap_2().items_center() };
                     if !is_own {
                         let set = set.clone();
-                        buttons = buttons.child(measured(format!("settings-assoc-default-set-{id}-box"), action_button(SharedString::from(format!("settings-assoc-default-set-{id}"))).label(text("settings.assoc.mac-set-default")).on_click(move |_, w, cx| set(w, cx))));
+                        buttons = buttons.child(measured(format!("settings-assoc-default-set-{id}-box"), crate::chrome::wrapping_action_button(SharedString::from(format!("settings-assoc-default-set-{id}")), text("settings.assoc.mac-set-default")).on_click(move |_, w, cx| set(w, cx))));
                     }
                     if can_restore {
                         let restore = restore.clone();
-                        buttons = buttons.child(measured(format!("settings-assoc-default-restore-{id}-box"), action_button(SharedString::from(format!("settings-assoc-default-restore-{id}"))).label(text("settings.assoc.mac-restore")).on_click(move |_, w, cx| restore(w, cx))));
+                        buttons = buttons.child(measured(format!("settings-assoc-default-restore-{id}-box"), crate::chrome::wrapping_action_button(SharedString::from(format!("settings-assoc-default-restore-{id}")), text("settings.assoc.mac-restore")).on_click(move |_, w, cx| restore(w, cx))));
                     }
                     buttons.into_any_element()
                 };
                 if narrow {
-                    let name = v_flex().min_w_0().px(px(4.)).child(div().text_sm().child(text(name))).child(div().text_xs().text_color(secondary).child(current.clone())).into_any_element();
+                    let name = v_flex().w_full().min_w_0().px(px(4.)).py(px(2.)).child(div().w_full().min_w_0().text_sm().child(text(name))).child(div().w_full().min_w_0().text_xs().text_color(secondary).child(current.clone())).into_any_element();
                     vec![name, buttons(true)]
                 } else {
-                    vec![div().min_w_0().px(px(4.)).text_sm().child(text(name)).into_any_element(), div().min_w_0().truncate().text_sm().child(current.clone()).into_any_element(), buttons(true)]
+                    vec![
+                        div().w_full().min_w_0().px(px(4.)).py(px(2.)).text_sm().child(text(name)).into_any_element(),
+                        div().w_full().min_w_0().px(px(4.)).py(px(2.)).text_sm().child(current.clone()).into_any_element(),
+                        buttons(true),
+                    ]
                 }
             }));
         }
-        // Two buttons one above the other: two of the shared table's rows high.
+        // Two buttons one above the other: at least two of the shared table's rows high (`auto_height` lets wrapped names grow taller).
         let row_height = crate::chrome::data_table::table_row_height() * 2.;
-        // The buttons column is as wide as the widest button of the language (`fit_button_column`), not a width written here.
-        let table = associations_table("settings-assoc-table", columns, header, rows, Some(row_height), cx).fit_button_column("actions", vec![text("settings.assoc.mac-set-default"), text("settings.assoc.mac-restore")]);
+        // The buttons and current columns are sized from the language's own text (`fit_button_column`, `fit_text_column`).
+        let mut table = associations_table("settings-assoc-table", columns, header, rows, Some(row_height), cx)
+            .fit_button_column("actions", vec![text("settings.assoc.mac-set-default"), text("settings.assoc.mac-restore")])
+            .fit_text_column("actions", vec![text("settings.assoc.col-actions")], 0.875, 0.);
+        if !narrow {
+            table = table.fit_text_column("current", current_labels, 0.875, check_column_min_width());
+        }
         body = body.child(table);
         // K0183: the system's page where the Quick Look extension is turned on (opened only: no setting is changed).
         body.child(panel_note(text("settings.assoc.mac-quicklook-note"))).child(action_button("settings-assoc-open-quicklook").label(text("settings.assoc.mac-quicklook")).on_click(cx.listener(|_, _, _, _| {

@@ -186,7 +186,7 @@ pub fn scan(root: &Path) -> (Vec<String>, bool) {
 /// The `type` of each knowledge item among `files`.
 pub fn kinds(source: &dyn FolderSource, files: &[String]) -> BTreeMap<String, String> {
     let mut types = BTreeMap::new();
-    for path in files.iter().filter(|p| p.ends_with(".md")) {
+    for path in files.iter().filter(|p| ibis_formats::document_types::name_has_ext(p, ibis_formats::document_types::EXT_MD)) {
         let Some(head) = source.head(path) else { continue };
         let text = String::from_utf8_lossy(&head);
         if let Ok(Some(metadata)) = ibis_formats::okf::concept(path, &text) {

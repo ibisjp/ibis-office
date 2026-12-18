@@ -22,7 +22,7 @@ pub struct AppHooks {
     /// The browser version's PDF (`BaseEditor::web_pdf`): the export of the desktop's `--export pdf`, made in the page from the file's
     /// bytes, the slides and arguments of a `PdfJob`, the file's name and the arguments of its format (`FormatEditor::export_args`).
     #[cfg(target_family = "wasm")]
-    pub web_pdf: fn(crate::format::PdfJob, String, Vec<&'static str>) -> crate::web_pdf::PdfFuture,
+    pub web_pdf: fn(crate::format::PdfJob, String, Vec<String>) -> crate::web_pdf::PdfFuture,
 }
 
 static HOOKS: OnceLock<AppHooks> = OnceLock::new();
@@ -48,7 +48,7 @@ pub(crate) fn app_init(cx: &mut App) {
 
 /// The PDF of `job` made in the page.
 #[cfg(target_family = "wasm")]
-pub(crate) fn web_pdf(job: crate::format::PdfJob, file_name: String, extra_args: Vec<&'static str>) -> crate::web_pdf::PdfFuture {
+pub(crate) fn web_pdf(job: crate::format::PdfJob, file_name: String, extra_args: Vec<String>) -> crate::web_pdf::PdfFuture {
     (hooks().web_pdf)(job, file_name, extra_args)
 }
 

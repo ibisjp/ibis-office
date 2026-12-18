@@ -29,8 +29,11 @@ fn cross_reference_opens_while_the_merge_panel_is_open() {
     assert!(merge_visible(&mut s));
     s.menu("docx.cross-reference.dialog");
     assert!(xref_open(&mut s), "the cross-reference panel opens");
-    assert!(!merge_visible(&mut s), "the merge panel gives way");
     assert_eq!(s.with(|e, _| e.dialog.key), Some("cross_reference_panel"), "the cross-reference dialog is the one shown");
+    // K0251 R6: Mail Merge stays behind the modal dialog without special-case hiding and returns when the dialog closes.
+    s.key("escape");
+    s.settle();
+    assert!(merge_visible(&mut s) && s.with(|e, _| !e.dialog.active && e.right_pane.shown), "the merge panel returns after the dialog closes");
 }
 
 fn cross_reference_opens_after_the_merge_panel_was_closed() {

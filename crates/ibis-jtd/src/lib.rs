@@ -66,7 +66,7 @@ pub fn read_preview(data: &[u8]) -> Result<Preview, Error> {
 
 /// Supported Ichitaro document or template extension (case-insensitive).
 pub fn is_extension(extension: &str) -> bool {
-    extension.eq_ignore_ascii_case("jtd") || extension.eq_ignore_ascii_case("jtt") || extension.eq_ignore_ascii_case("jttc")
+    ibis_doc_model::document_types::is_ichitaro(extension)
 }
 
 /// Never label a DOCX conversion as a native Ichitaro format, even if this
@@ -269,7 +269,7 @@ fn shows_nothing(block: &Block) -> bool {
     paragraph.runs.iter().all(|run| {
         let plain = match &run.kind {
             FlowRunKind::Text(text) => text.chars().all(|c| c.is_whitespace() || c == '\u{3000}'),
-            FlowRunKind::Tab | FlowRunKind::LineBreak | FlowRunKind::PageBreak | FlowRunKind::ColumnBreak => true,
+            FlowRunKind::Tab | FlowRunKind::LineBreak | FlowRunKind::ClearBreak(_) | FlowRunKind::PageBreak | FlowRunKind::ColumnBreak => true,
             _ => false,
         };
         plain && !run.style.underline && run.style.highlight.is_none() && run.style.shd_pattern.is_none()
@@ -3765,7 +3765,7 @@ mod tests {
                                 FlowRunKind::Text(t) => plain.push_str(t),
                                 FlowRunKind::Ruby { base, .. } => plain.push_str(base),
                                 FlowRunKind::Tab => plain.push('\t'),
-                                FlowRunKind::LineBreak => plain.push('\n'),
+                                FlowRunKind::LineBreak | FlowRunKind::ClearBreak(_) => plain.push('\n'),
                                 _ => {}
                             }
                         }

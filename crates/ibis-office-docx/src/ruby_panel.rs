@@ -100,10 +100,11 @@ pub struct RubyState {
     pub unify: bool,
     /// The base's run style (its size and typefaces), for the preview and the defaults.
     pub base_style: FlowRunStyle,
-    /// The pairs chosen by a drag over the preview's bases (R18), first and last.
-    pub chosen: Option<(usize, usize)>,
+    /// Character range selected over the preview's bases (K0211 R57, D15 B): character offsets across all pairs concatenated (`start < end`).
+    pub base_selected: Option<std::ops::Range<usize>>,
     /// The red line of the preview's context menu (R17): the pair and the base character it is before.
     pub split_mark: Option<(usize, usize)>,
+    /// Starting character gap (across all pairs' bases) of an active drag over the preview's bases.
     drag_from: Option<usize>,
     /// The translucent red line under the pointer over the bases (K0211 R4): the pair and the base character it is before, where 分割 would split.
     pub hover_mark: Option<(usize, usize)>,
@@ -114,6 +115,8 @@ pub struct RubyState {
     pub reveal: Rc<RefCell<crate::shell::chrome::scroll_reveal::Reveal>>,
     /// Where the pairs were drawn last.
     pub hits: Rc<RefCell<Vec<PairHit>>>,
+    /// Selection rectangles drawn over the bases on the last paint (K0211 T114).
+    pub base_sel_drawn: Rc<RefCell<Vec<Bounds<Pixels>>>>,
     /// How many times this dialog's copy ran (K0211 T27: every way to copy in the dialog goes through [`BaseEditor::copy_in_ruby_dialog`]); the
     /// dialog's own, not shared by the windows.
     pub copies: usize,
@@ -122,6 +125,44 @@ pub struct RubyState {
     /// Where the preview's caret was drawn last (window pixels), `None` while it blinked off.
     pub caret_drawn: Rc<std::cell::Cell<Option<Pixels>>>,
     _subscriptions: Vec<Subscription>,
+}
+
+impl RubyState {
+    /// Starting character offset of each pair's base in the concatenated bases, plus the total length at the end.
+    pub fn base_char_offsets(&self) -> Vec<usize> {
+        // limit-ok: sized by the dialog's own pairs already in memory, not by a number read from a file
+        let mut out = Vec::with_capacity(self.pairs.len() + 1);
+        let mut at = 0;
+        for p in &self.pairs {
+            out.push(at);
+            at += p.base.chars().count();
+        }
+        out.push(at);
+        out
+    }
+
+    /// The first and last pair indices overlapped by `base_selected` (K0211 R57: 結合 joins every pair touched by at least one selected character).
+    pub fn chosen_pairs(&self) -> Option<(usize, usize)> {
+        let range = self.base_selected.as_ref().filter(|r| r.start < r.end)?;
+        let mut first = None;
+        let mut last = None;
+        let mut at = 0;
+        for (i, p) in self.pairs.iter().enumerate() {
+            let len = p.base.chars().count();
+            if range.start < at + len && range.end > at {
+                first.get_or_insert(i);
+                last = Some(i);
+            }
+            at += len;
+        }
+        Some((first?, last?))
+    }
+
+    /// The selected base characters concatenated (K0211 R57).
+    pub fn selected_base_text(&self) -> String {
+        let Some(range) = self.base_selected.as_ref().filter(|r| r.start < r.end) else { return String::new() };
+        self.pairs.iter().flat_map(|p| p.base.chars()).skip(range.start).take(range.end - range.start).collect()
+    }
 }
 
 /// The size control of the dialog: the toolbar's control, its candidates with 4 and 5 pt first (R10).
@@ -135,7 +176,7 @@ fn set_ruby_size(e: &mut BaseEditor, pt: f32, window: &mut Window, cx: &mut Cont
     let Some(r) = e.doc_state_mut().and_then(|s| s.ruby.as_mut()) else { return };
     r.size_pt = pt;
     let input = r.size.input.clone();
-    input.update(cx, |i, cx| i.set_value(format!("{}", pt), window, cx));
+    input.update(cx, |i, cx| i.set_value(crate::shell::chrome::number_text(format!("{}", pt)), window, cx));
     cx.notify();
 }
 
@@ -395,7 +436,7 @@ impl BaseEditor {
             align,
             unify: unify_setting(),
             base_style,
-            chosen: None,
+            base_selected: None,
             split_mark: None,
             drag_from: None,
             hover_mark: None,
@@ -409,6 +450,7 @@ impl BaseEditor {
                 reveal
             })),
             hits: Default::default(),
+            base_sel_drawn: Default::default(),
             copies: 0,
             caret_drawn: Default::default(),
             _subscriptions: subscriptions,
@@ -428,7 +470,7 @@ impl BaseEditor {
             s.table_size = None;
             s.comments = None;
         }
-        size_input.update(cx, |i, cx| i.set_value(format!("{}", size as f32 / 100.0), window, cx));
+        size_input.update(cx, |i, cx| i.set_value(crate::shell::chrome::number_text(format!("{}", size as f32 / 100.0)), window, cx));
         // K0211 R3: the caret at the end of the ruby, nothing selected.
         text_input.update(cx, |i, cx| {
             i.focus(window, cx);
@@ -462,7 +504,7 @@ impl BaseEditor {
         let Some(r) = self.doc_state_mut().and_then(|s| s.ruby.as_mut()) else { return };
         let index = r.current;
         if crate::ruby_pairs::split_at_ruby(&mut r.pairs, index, at, &reading).is_some() {
-            r.chosen = None;
+            r.base_selected = None;
             self.choose_ruby_pair(index + 1, window, cx);
         }
     }
@@ -472,17 +514,18 @@ impl BaseEditor {
         let Some(r) = self.doc_state_mut().and_then(|s| s.ruby.as_mut()) else { return };
         r.split_mark = None;
         if crate::ruby_pairs::split_at_base(&mut r.pairs, index, at, &reading).is_some() {
-            r.chosen = None;
+            r.base_selected = None;
             self.choose_ruby_pair(index, window, cx);
         } else {
             cx.notify();
         }
     }
 
-    /// 結合 of the preview's context menu (R18): the pairs chosen by the drag made one.
+    /// 結合 of the preview's context menu (R18, K0211 R57): every pair touched by the base selection made one.
     pub fn join_ruby_pairs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(r) = self.doc_state_mut().and_then(|s| s.ruby.as_mut()) else { return };
-        let Some((first, last)) = r.chosen.take() else { return };
+        let Some((first, last)) = r.chosen_pairs().filter(|(a, b)| a < b) else { return };
+        r.base_selected = None;
         r.split_mark = None;
         if crate::ruby_pairs::join(&mut r.pairs, first, last).is_some() {
             self.choose_ruby_pair(first, window, cx);
@@ -491,17 +534,30 @@ impl BaseEditor {
         }
     }
 
-    /// The pairs `first..=last` chosen, as a drag over their bases chooses them (R18).
-    pub fn choose_ruby_pairs(&mut self, first: usize, last: usize, cx: &mut Context<Self>) {
+    /// Select base characters `from..to` across all preview pairs (K0211 R57, D15 B, D27 A).
+    pub fn select_in_bases(&mut self, from: usize, to: usize, cx: &mut Context<Self>) {
         let Some(r) = self.doc_state_mut().and_then(|s| s.ruby.as_mut()) else { return };
-        r.chosen = Some((first.min(last), first.max(last)));
-        // The newer selection only (K0211 D4 A): the ruby's goes, its caret staying.
-        let input = r.text.clone();
-        input.update(cx, |i, cx| {
-            let at = i.cursor();
-            i.set_selected_range(at..at, cx);
-        });
+        let total = r.pairs.iter().map(|p| p.base.chars().count()).sum::<usize>();
+        let (a, b) = (from.min(to).min(total), from.max(to).min(total));
+        r.base_selected = (a < b).then_some(a..b);
+        if r.base_selected.is_some() {
+            // The newer selection only (K0211 D4 A / D27 A): the ruby's goes, its caret staying.
+            let input = r.text.clone();
+            input.update(cx, |i, cx| {
+                let at = i.cursor();
+                i.set_selected_range(at..at, cx);
+            });
+        }
         cx.notify();
+    }
+
+    /// Select all base characters of pairs `first..=last` (whole-pair helper over `select_in_bases`).
+    pub fn choose_ruby_pairs(&mut self, first: usize, last: usize, cx: &mut Context<Self>) {
+        let Some(r) = self.doc_state().and_then(|s| s.ruby.as_ref()) else { return };
+        let offsets = r.base_char_offsets();
+        let (a, b) = (first.min(last), first.max(last));
+        let (Some(&start), Some(&end)) = (offsets.get(a), offsets.get(b + 1)) else { return };
+        self.select_in_bases(start, end, cx);
     }
 
     /// The ruby field's selection in characters (K0211 R8: the one selection of the ruby, the preview draws it).
@@ -522,7 +578,7 @@ impl BaseEditor {
             self.choose_ruby_pair(index, window, cx);
         }
         let Some(r) = self.doc_state_mut().and_then(|s| s.ruby.as_mut()) else { return };
-        r.chosen = None;
+        r.base_selected = None;
         let input = r.text.clone();
         input.update(cx, |i, cx| {
             let v = i.value().to_string();
@@ -542,7 +598,7 @@ impl BaseEditor {
     /// The dialog's cut (K0211 R13): the ruby field's selection copied, then taken out of the field (the field's own undo takes it back).
     pub fn cut_in_ruby_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(r) = self.doc_state().and_then(|s| s.ruby.as_ref()) else { return };
-        if r.chosen.is_some() || r.text.read(cx).selected_range().is_empty() {
+        if r.base_selected.is_some() || r.text.read(cx).selected_range().is_empty() {
             return;
         }
         let input = r.text.clone();
@@ -578,14 +634,14 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// The dialog's copy (K0211 R9-R11): the bases of the pairs chosen over the preview's bases, else the ruby field's selection; nothing selected, the
-    /// clipboard stays (D3 A). Every way to copy in the dialog comes here: the keys (the ruby field's own copy is taken before it), the menus.
+    /// The dialog's copy (K0211 R9-R11, R57): the selected base characters over the preview's bases, else the ruby field's selection; nothing selected,
+    /// the clipboard stays (D3 A). Every way to copy in the dialog comes here: the keys (the ruby field's own copy is taken before it), the menus.
     pub fn copy_in_ruby_dialog(&mut self, cx: &mut Context<Self>) -> bool {
         let Some(r) = self.doc_state_mut().and_then(|s| s.ruby.as_mut()) else { return false };
         r.copies += 1;
         let r = &*r;
-        let text = if let Some((a, b)) = r.chosen {
-            r.pairs.get(a..=b.min(r.pairs.len().saturating_sub(1))).map(|p| p.iter().map(|p| p.base.as_str()).collect::<String>()).unwrap_or_default()
+        let text = if r.base_selected.is_some() {
+            r.selected_base_text()
         } else {
             let i = r.text.read(cx);
             let range = i.selected_range();
@@ -771,7 +827,7 @@ impl BaseEditor {
     pub fn ruby_base_menu(&mut self, index: usize, at: usize, cx: &App) -> Vec<crate::shell::chrome::MenuEntry> {
         let Some(r) = self.doc_state_mut().and_then(|s| s.ruby.as_mut()) else { return Vec::new() };
         let len = r.pairs.get(index).map_or(0, |p| p.base.chars().count());
-        let chosen = r.chosen.filter(|(a, b)| a < b);
+        let chosen = r.chosen_pairs().filter(|(a, b)| a < b);
         let can_split = at > 0 && at < len;
         r.split_mark = can_split.then_some((index, at));
         let mut entries = vec![
@@ -782,7 +838,7 @@ impl BaseEditor {
                 crate::shell::chrome::MenuItem::new("ruby-preview-join", text("docx.ruby-panel.join")).disabled(chosen.is_none()).on(|e, w, cx| e.join_ruby_pairs(w, cx)),
             ),
         ];
-        let any_chosen = r.chosen.is_some();
+        let any_chosen = r.base_selected.is_some();
         entries.push(crate::shell::chrome::MenuEntry::Separator);
         entries.extend(self.ruby_menu_lines(crate::shell::menu_layout::RUBY_PREVIEW_BASE_POPUP, any_chosen, cx));
         entries
@@ -827,16 +883,21 @@ impl BaseEditor {
                 crate::shell::chrome::font_size_control(RUBY_SIZE, Some(format!("{}", size_pt).into()), weak.clone()),
             ))
             .child(crate::shell::chrome::font_width_dropdown_row(text("docx.ruby-panel.alignment"), crate::shell::chrome::Dropdown::new("ruby-align", align_label(align), align_items, &weak)))
-            .child(crate::shell::chrome::text_field_row(text("docx.ruby-panel.ruby-text"), crate::shell::chrome::text_field(&input).full_width().probe("ruby-text")))
+            .child(crate::shell::chrome::text_field_row(text("docx.ruby-panel.ruby-text"), crate::shell::chrome::text_field(&input).full_width().no_select_on_focus().probe("ruby-text")))
             .child(preview) // ui-row-ok: the preview is a drawing, not an input of a row (R13)
             .child(crate::shell::chrome::panel_note(help));
-        let panel_actions = crate::shell::chrome::action_bar()
-            .action(crate::shell::chrome::ActionDefinition::new("ruby-apply", text("shell.action.ok"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, window, cx| this.apply_ruby_dialog(window, cx))))
-            // K0219 D1 (the user 12-10): after 適用, キャンセル reads 閉じる; both close the dialog and drop only what changed after the last 適用.
-            .action(if applied { crate::shell::chrome::dialog_close_definition(cx) } else { crate::shell::chrome::dialog_cancel_definition(cx) })
-            // K0219: 適用 writes as OK does and keeps the dialog open.
-            .action(crate::shell::chrome::ActionDefinition::new("ruby-apply-keep", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, window, cx| this.apply_ruby_dialog_keep(window, cx))))
-            .action(crate::shell::chrome::ActionDefinition::new("ruby-remove", text("docx.ruby-panel.remove-ruby"), crate::shell::chrome::ActionButtonKind::Destructive).on_click(cx.listener(|this, _, window, cx| this.remove_ruby_dialog(window, cx))));
+        // K0221 / K0219: typed OkCloseApply (OK primary, Cancel/Close switching on `applied`, Apply normal) + Destructive remove last (D4).
+        let panel_actions = crate::shell::chrome::ActionBar::ok_close_apply(
+            "ruby",
+            applied,
+            cx.listener(|this, _, window, cx| this.apply_ruby_dialog(window, cx)),
+            cx.listener(|this, _, window, cx| this.close_dialog(window, cx)),
+            cx.listener(|this, _, window, cx| this.apply_ruby_dialog_keep(window, cx)),
+        )
+        .ok_id("ruby-apply")
+        .cancel_id(if applied { "dialog-close" } else { "dialog-cancel" })
+        .apply_id("ruby-apply-keep")
+        .with_destructive("ruby-remove", text("docx.ruby-panel.remove-ruby"), cx.listener(|this, _, window, cx| this.remove_ruby_dialog(window, cx)));
         Some(SidebarPanel::with_footer(text("docx.ruby-panel.phonetic-guide"), body.into_any_element(), panel_actions))
     }
 
@@ -881,7 +942,8 @@ impl BaseEditor {
     fn ruby_preview(&self, cx: &mut Context<Self>) -> AnyElement {
         let (Some(r), Some(layout)) = (self.doc_state().and_then(|s| s.ruby.as_ref()), self.ruby_preview_layout(cx)) else { return div().into_any_element() };
         let k = layout.scale;
-        let (current, chosen, split_mark, hits, scroll) = (r.current, r.chosen, r.split_mark, r.hits.clone(), r.scroll.clone());
+        let (current, base_selected, base_offsets, split_mark, hits, scroll) = (r.current, r.base_selected.clone(), r.base_char_offsets(), r.split_mark, r.hits.clone(), r.scroll.clone());
+        let base_sel_drawn = r.base_sel_drawn.clone();
         // The red line is the place the open menu's 分割 splits at: gone with the menu, chosen or not (T72: Esc left it drawn).
         let split_mark = split_mark.filter(|_| self.link_popup.is_some());
         // The translucent line under the pointer (K0211 R4), not while the menu's line is drawn.
@@ -906,6 +968,7 @@ impl BaseEditor {
             move |bounds, _, window, cx| {
                 let o = bounds.origin;
                 let mut new_hits = Vec::new();
+                let mut new_base_sel = Vec::new();
                 for (i, (x0, items, width)) in laid.iter().enumerate() {
                     let left = o.x + px(x0 * k);
                     let y_base = y_base_of(items);
@@ -927,10 +990,19 @@ impl BaseEditor {
                     }
                     // A pair without ruby has the room over its base for the click (D11 A).
                     let ruby_box = ruby_box.unwrap_or_else(|| Bounds::new(point(left, o.y), size(px(width * k), base_box.origin.y - o.y)));
-                    if let Some((a, b)) = chosen
-                        && (a..=b).contains(&i)
+                    // Character-level base selection (K0211 R57, D15 B): paint only the selected characters' span in this pair.
+                    if let Some(ref range) = base_selected
+                        && let (Some(&p_start), Some(&p_end)) = (base_offsets.get(i), base_offsets.get(i + 1))
                     {
-                        window.paint_quad(fill(base_box, chosen_bg));
+                        let lo = range.start.max(p_start);
+                        let hi = range.end.min(p_end);
+                        if lo < hi
+                            && let (Some(&a), Some(&b)) = (edges.get(lo - p_start), edges.get(hi - p_start))
+                        {
+                            let rect = Bounds::new(point(a, base_box.origin.y), size(b - a, base_box.size.height));
+                            window.paint_quad(fill(rect, chosen_bg));
+                            new_base_sel.push(rect);
+                        }
                     }
                     // The ruby field's selection over the current pair's ruby (K0211 R6, R7), in the colour of the chosen bases.
                     if i == current
@@ -973,6 +1045,7 @@ impl BaseEditor {
                 let part = new_hits.get(current).map(|h| (f32::from(h.ruby.origin.x - o.x), f32::from(h.ruby.origin.x + h.ruby.size.width - o.x)));
                 reveal.borrow_mut().paint(&scroll_paint, part, window);
                 *hits_paint.borrow_mut() = new_hits;
+                *base_sel_drawn.borrow_mut() = new_base_sel;
             },
         )
         .w(px(content_w))
@@ -991,14 +1064,13 @@ impl BaseEditor {
             .on_mouse_down(MouseButton::Left, move |event, window, cx| {
                 let hits = hits_down.borrow().clone();
                 let hit = hit_pair(&hits, event.position);
+                let base_at = base_gap(&hits, event.position);
                 let _ = w_down.update(cx, |e, cx| {
                     if let Some(r) = e.doc_state_mut().and_then(|s| s.ruby.as_mut()) {
+                        let offsets = r.base_char_offsets();
                         r.split_mark = None;
-                        r.chosen = None;
-                        r.drag_from = match hit {
-                            Some((i, true)) => Some(i),
-                            _ => None,
-                        };
+                        r.base_selected = None;
+                        r.drag_from = base_at.and_then(|(i, gap)| offsets.get(i).map(|&start| start + gap));
                         r.ruby_drag_from = None;
                     }
                     match hit {
@@ -1038,8 +1110,11 @@ impl BaseEditor {
                         }
                         return;
                     }
-                    if let (Some(from), Some((to, true))) = (r.drag_from, hit_pair(&hits, event.position)) {
-                        e.choose_ruby_pairs(from, to, cx);
+                    if let Some(from) = r.drag_from {
+                        let offsets = r.base_char_offsets();
+                        if let Some(to) = nearest_base_gap(&hits, &offsets, event.position.x) {
+                            e.select_in_bases(from, to, cx);
+                        }
                     }
                 });
             })
@@ -1166,6 +1241,18 @@ pub fn nearest_gap(edges: &[Pixels], x: Pixels) -> usize {
 pub fn base_gap(hits: &[PairHit], p: Point<Pixels>) -> Option<(usize, usize)> {
     let (i, h) = hits.iter().enumerate().find(|(_, h)| h.base.contains(&p))?;
     (!h.edges.is_empty()).then(|| (i, nearest_gap(&h.edges, p.x)))
+}
+
+/// The concatenated base character gap nearest to horizontal position `x` across all pairs (K0211 R57: drag over bases across pairs).
+pub fn nearest_base_gap(hits: &[PairHit], offsets: &[usize], x: Pixels) -> Option<usize> {
+    hits.iter()
+        .enumerate()
+        .flat_map(|(i, h)| {
+            let start = offsets.get(i).copied().unwrap_or(0);
+            h.edges.iter().enumerate().map(move |(gap, &edge)| (start + gap, f32::from((edge - x).abs())))
+        })
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(pos, _)| pos)
 }
 
 /// With 「書類全体で統一」 on (R6, D4 A): the paragraphs of the whole document (the body, its tables, the headers, footers, notes and comments) that have a

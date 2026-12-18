@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Paragraph spacing for a frozen text selection, including a table cell.
+use crate::chrome::TypedNumber as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -17,19 +18,38 @@ type Target = (SlideId, ShapeId, Option<(usize, usize)>, usize, usize, TextBody)
 pub struct ParagraphPanel {
     pub fields: Vec<Entity<InputState>>,
     pub(crate) mode: Mode,
+    /// The line spacing the text had when the panel was opened.
+    initial: (Mode, f64),
     font_align: Option<FontAlign>,
     targets: Vec<Target>,
     pub error: Option<SharedString>,
 }
 fn amount(value: &str, scale: f64, max: f64, positive: bool) -> Option<u32> {
-    let value: f64 = value.trim().parse().ok()?;
+    let value: f64 = value.parse_typed().ok()?;
     let scaled = (value * scale).round();
     (value.is_finite() && value >= 0. && scaled <= max && (!positive || scaled > 0.)).then_some(scaled as u32)
 }
 fn signed_amount(value: &str, scale: f64, max: f64) -> Option<i64> {
-    let value: f64 = value.trim().parse().ok()?;
+    let value: f64 = value.parse_typed().ok()?;
     let scaled = (value * scale).round();
     (value.is_finite() && scaled.abs() <= max).then_some(scaled as i64)
+}
+/// The line spacing in the field when the unit is chosen: the one the text has in that unit; in points with none of its own, 1.2 times the largest size of the text's letters, and as a
+/// multiple 3 (PowerPoint 365's paragraph dialog, read on 2026-12-16: 18 pt gives 21.6 pt and 40 pt gives 48 pt whatever the multiple was, paragraphs of 18 and 40 pt give 48 pt in either
+/// order, and an exact spacing made a multiple is 3). A multiple left in the field as points (0.9 pt) would put the lines on one another.
+fn line_spacing_of(mode: Mode, initial: (Mode, f64), targets: &[Target]) -> f64 {
+    match mode {
+        _ if mode == initial.0 => initial.1,
+        Mode::Points => {
+            let size = |(_, _, _, start, end, body): &Target| {
+                let runs = body.paragraphs.get(body.paragraphs_in(*start, *end)).into_iter().flatten().flat_map(|p| &p.runs);
+                runs.map(|r| body.style.with_run(&r.style).font_size).max().unwrap_or(body.style.font_size)
+            };
+            f64::from(targets.iter().map(size).max().unwrap_or_default()) * 12. / 1000.
+        }
+        Mode::Multiple => 3.,
+        Mode::Default => 1.,
+    }
 }
 /// The label column and the font-alignment dropdown are 1.5 times the usual width (the labels are long; 2026-11-04 user).
 const LABEL_SCALE: f32 = 1.5;
@@ -60,19 +80,23 @@ impl BaseEditor {
             format!("{:.2}", p.margin_left as f64 / 12_700.),
             format!("{:.2}", p.indent as f64 / 12_700.),
             start_at_val.to_string(),
-        ].into_iter().map(|v| cx.new(|cx| InputState::new(window, cx).default_value(v))).collect();
+        ].into_iter().map(|v| cx.new(|cx| InputState::new(window, cx).default_value(crate::chrome::number_text(v)))).collect();
         let first = fields[0].clone();
         self.shape_edit.gradient_panel = None; self.shape_edit.shadow_panel = None; self.shape_edit.glow_panel = None; self.shape_edit.size_panel = None; self.shape_edit.insets_panel = None;
         self.shape_edit.find = None; self.shape_edit.frame_panel = None; self.shape_edit.header_footer = None; self.shape_edit.crop_panel = None;
         self.shape_edit.chart_panel = None;
         if self.uses_shape_edit() {
             with_format!(self, panel_opening(self, crate::shape_state::ShapePanel::Paragraph));
-            self.shape_edit.paragraph_panel = Some(ParagraphPanel { fields, mode, font_align: None, targets, error: None });
+            self.shape_edit.paragraph_panel = Some(ParagraphPanel { fields, mode, initial: (mode, value), font_align: None, targets, error: None });
         }
         self.sidebar_open = true; first.update(cx, |f, cx| f.focus(window, cx)); cx.notify();
     }
-    pub fn set_paragraph_panel_mode(&mut self, mode: Mode, cx: &mut Context<Self>) {
-        if let Some(p) = self.shape_edit.paragraph_panel.as_mut() { p.mode = mode; }
+    pub fn set_paragraph_panel_mode(&mut self, mode: Mode, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(p) = self.shape_edit.paragraph_panel.as_mut().filter(|p| p.mode != mode) {
+            p.mode = mode;
+            let text = crate::chrome::number_text(line_spacing_of(mode, p.initial, &p.targets).to_string());
+            p.fields[0].update(cx, |f, cx| f.set_value(text, window, cx));
+        }
         cx.notify();
     }
     pub fn set_paragraph_panel_font_align(&mut self, value: FontAlign, cx: &mut Context<Self>) {
@@ -165,7 +189,7 @@ impl BaseEditor {
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
         let mut spacing = crate::chrome::SegmentControlRow::new(crate::chrome::segment_control::Mode::Intrinsic);
         for (value, label, id) in [(Mode::Default, crate::i18n::text("pptx.paragraph-panel.default-line-spacing"), "pptx-paragraph-default"), (Mode::Multiple, crate::i18n::text("_shell.multiple"), "pptx-paragraph-multiple"), (Mode::Points, crate::i18n::text("pptx.paragraph-panel.exactly-pt"), "pptx-paragraph-points")] {
-            spacing = spacing.child(crate::chrome::segment_control::SegmentItem::label(id, label, mode == value).on_click(cx.listener(move |e, _, _, cx| e.set_paragraph_panel_mode(value, cx))));
+            spacing = spacing.child(crate::chrome::segment_control::SegmentItem::label(id, label, mode == value).on_click(cx.listener(move |e, _, window, cx| e.set_paragraph_panel_mode(value, window, cx))));
         }
         body = body.child(spacing);
         let choices = [(FontAlign::Auto, "_shell.auto"), (FontAlign::Top, "_shell.top"), (FontAlign::Center, "_shell.center"), (FontAlign::Baseline, "pptx.chrome.baseline"), (FontAlign::Bottom, "_shell.bottom")];
@@ -197,9 +221,12 @@ impl BaseEditor {
             body = body.child(crate::chrome::control_row::text_field_row(label, field).label_scale(LABEL_SCALE));
         }
         if let Some(error) = error { body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error)); }
-        let panel_actions = crate::chrome::action_bar()
-            .action(crate::chrome::ActionDefinition::new("pptx-paragraph-apply", crate::i18n::text("_shell.apply"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_paragraph_panel(w, cx))))
-            .action(crate::chrome::ActionDefinition::new("pptx-paragraph-cancel", crate::i18n::text("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_paragraph_panel(w, cx))));
+        let panel_actions = crate::chrome::ActionBar::ok_cancel(
+            "pptx-paragraph",
+            cx.listener(|e, _, w, cx| e.apply_paragraph_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_paragraph_panel(w, cx)),
+        )
+        .ok_id("pptx-paragraph-apply");
         Some(SidebarPanel::with_footer(crate::i18n::text("_pptx.paragraph-line-spacing-spacing-indentation"), body.into_any_element(), panel_actions))
     }
 }

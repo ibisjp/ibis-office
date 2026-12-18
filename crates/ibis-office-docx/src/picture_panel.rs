@@ -2,25 +2,18 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Numeric size controls for the inline picture at the caret.
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::component::input::{InputEvent,InputState};
 use gpui_kit::component::{Disableable as _, Icon, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
-use gpui_kit::prelude::FluentBuilder as _;
 use crate::shell::palette::rgb;
 use ibis_doc_model::{FlowPos,FlowRunKind,FlowCommand,EmuSize,MediaId,PictureLook,Crop,Stroke,Color,Rgb,LineDash};
 use crate::shell::crop_units::{CropUnit,cropped_size};
 use crate::shell::{chrome::{ShownNumber,SidebarPanel,SpinnerSpec,Typed},editor::BaseEditor,icons::Material};
 use crate::ext::*;
 
-pub(crate) const PICTURE_BORDER_WIDTHS: [(&str, i64); 7] = [
-    ("0.5 pt", 6_350),
-    ("1 pt", 12_700),
-    ("1.5 pt", 19_050),
-    ("2.25 pt", 28_575),
-    ("3 pt", 38_100),
-    ("4.5 pt", 57_150),
-    ("6 pt", 76_200),
-];
+/// The widths (EMU) of the menu of a picture's border.
+pub(crate) const PICTURE_BORDER_WIDTHS: [i64; 7] = [6_350, 12_700, 19_050, 28_575, 38_100, 57_150, 76_200];
 
 pub(crate) const PICTURE_BORDER_COLORS: [(&str, u32); 6] = [
     ("_docx.black", 0x000000),
@@ -114,7 +107,7 @@ pub(crate) struct PictureEditState {
     synced:Option<(EmuSize,Option<i32>,Option<ibis_doc_model::Alpha>,Crop)>,
     /// The 図形 tab's size when shapes are selected with the picture (K0180 T9): what the selection shares, blank where it differs; a size put there goes to them all.
     pub(crate) frame:Option<FrameFields>,
-    error:Option<String>,
+    pub(crate) error:Option<String>,
     _subscriptions:Vec<Subscription>,
 }
 /// The 図形 tab's width and height of a selection of the picture and shapes (K0180 T9).
@@ -126,10 +119,14 @@ pub(crate) struct FrameFields {
     /// Every selected object (the picture first).
     targets:Vec<FlowPos>,
 }
+/// A size in EMU as the size fields show it: points with two decimals.
+fn size_text(emu: i64) -> String {
+    crate::shell::chrome::number_text(format!("{:.2}", emu as f64 / 12_700.))
+}
 /// A size field's text (points) as the picture's size in EMU: what 適用 writes and what the pane compares with the picture (K0180 R8), read in one place.
 /// `None` for a text that is not a size Word accepts (0.01 to 1584 pt).
 fn picture_size_of_text(text: &str) -> Option<i64> {
-    crate::shell::chrome::half_width_number(text).parse::<f64>().ok().filter(|v| v.is_finite() && *v >= 0.01 && *v <= 1584.).map(|v| (v * 12700.).round() as i64)
+    text.parse_typed::<f64>().ok().filter(|v| v.is_finite() && *v >= 0.01 && *v <= 1584.).map(|v| (v * 12700.).round() as i64)
 }
 
 /// A size of a picture in EMU, if Word takes it (0.01 to 1584 pt).
@@ -178,11 +175,26 @@ impl BaseEditor {
     pub fn open_picture_edit(&mut self,window:&mut Window,cx:&mut Context<Self>) {
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let Some(target)=self.picture_at_caret() else{return};
-        let initial=[format!("{:.2}",target.2.width as f64/12700.),format!("{:.2}",target.2.height as f64/12700.)];
+        let initial=[size_text(target.2.width),size_text(target.2.height)];
         let fields=initial.clone().map(|value|cx.new(|cx|{
             let mut field=InputState::new(window,cx);field.set_value(value,window,cx);field
         }));
-        let mut subscriptions: Vec<Subscription> = fields.iter().enumerate().map(|(side, field)| cx.subscribe_in(field, window, move |this, _, event: &InputEvent, window, cx| {
+        let editor_weak = cx.weak_entity();
+        for (side, field) in fields.iter().enumerate() {
+            let ed = editor_weak.clone();
+            crate::shell::text_field_registry::register_commit(
+                field.entity_id(),
+                std::rc::Rc::new(move |w, cx| {
+                    let _ = ed.update(cx, |this, cx| {
+                        let at = this.picture_at_caret().map(|(at, ..)| at);
+                        this.typed_step(&format!("picture-size-{side}|{at:?}"), |e| e.apply_picture_edit_live(Some(side), w, cx));
+                        this.end_typed();
+                    });
+                }),
+                cx,
+            );
+        }
+        let mut subscriptions: Vec<Subscription> = fields.iter().enumerate().map(|(side, field)| cx.subscribe_in(field, window, move |this, input, event: &InputEvent, window, cx| {
             match event {
                 InputEvent::Change => {
                     let at = this.picture_at_caret().map(|(at, ..)| at);
@@ -193,7 +205,13 @@ impl BaseEditor {
                     this.typed_step(&format!("picture-size-{side}|{at:?}"), |e| e.apply_picture_edit_live(Some(side), window, cx));
                     this.end_typed();
                 }
-                InputEvent::Blur => this.end_typed(),
+                InputEvent::Blur => {
+                    if !crate::shell::text_field_registry::was_just_blurred(input.entity_id(), cx) {
+                        let at = this.picture_at_caret().map(|(at, ..)| at);
+                        this.typed_step(&format!("picture-size-{side}|{at:?}"), |e| e.apply_picture_edit_live(Some(side), window, cx));
+                        this.end_typed();
+                    }
+                }
                 _ => {}
             }
         })).collect();
@@ -232,8 +250,23 @@ impl BaseEditor {
         let crop=crop_texts.map(|text|cx.new(|cx|{
             let mut field=InputState::new(window,cx);field.set_value(text,window,cx);field
         }));
-        subscriptions.extend(crop.iter().enumerate().map(|(side, f)| cx.subscribe_in(f, window, move |e, _, event: &InputEvent, _, cx| {
-            if matches!(event, InputEvent::Change | InputEvent::PressEnter { .. }) {
+        for (side, f) in crop.iter().enumerate() {
+            let ed = editor_weak.clone();
+            crate::shell::text_field_registry::register_commit(
+                f.entity_id(),
+                std::rc::Rc::new(move |_w, cx| {
+                    let _ = ed.update(cx, |e, cx| {
+                        let at = e.picture_at_caret().map(|(at, ..)| at);
+                        e.typed_step(&format!("picture-crop-{side}|{at:?}"), |e| e.apply_picture_crop(cx));
+                        e.end_typed();
+                    });
+                }),
+                cx,
+            );
+        }
+        subscriptions.extend(crop.iter().enumerate().map(|(side, f)| cx.subscribe_in(f, window, move |e, input, event: &InputEvent, _, cx| {
+            let blur = matches!(event, InputEvent::Blur) && !crate::shell::text_field_registry::was_just_blurred(input.entity_id(), cx);
+            if matches!(event, InputEvent::Change | InputEvent::PressEnter { .. }) || blur {
                 let at = e.picture_at_caret().map(|(at, ..)| at);
                 e.typed_step(&format!("picture-crop-{side}|{at:?}"), |e| e.apply_picture_crop(cx));
             }
@@ -274,7 +307,8 @@ impl BaseEditor {
             state.picture_edit=Some(PictureEditState {transparency,line_transparency,name_field,initial_name,fields,crop,crop_unit,crop_source,keep_ratio:true,alt_title,alt_desc,initial_alt,decorative,initial_decorative:decorative,target,ratio_size:target.2,initial,synced:None,frame,error:None,_subscriptions:subscriptions});
             state.table_size=None;state.font_edit=None; state.color_edit=None; state.paragraph_edit=None;state.style_edit=None;state.link=None;state.find=None;state.comments=None;
         }
-        self.sidebar_open=true;cx.notify();
+        self.promote_right_pane("picture_panel");
+        cx.notify();
     }
     /// The 図形 tab's size fields when other shapes are selected with the picture at `picture` (K0180 T9; `None` for the picture alone): each shows the value
     /// the selected objects share, or blank.
@@ -285,8 +319,23 @@ impl BaseEditor {
         let sizes:Vec<EmuSize>=targets.iter().filter_map(|&at|self.object_size_at(at)).collect();
         let numbers=[0,1].map(|side|frame_number(side,&sizes));
         let fields=numbers.each_ref().map(|number|number.input(window,cx));
-        subscriptions.extend(fields.iter().enumerate().map(|(side, field)| cx.subscribe_in(field, window, move |this, _, event: &InputEvent, window, cx| {
-            if matches!(event, InputEvent::Change | InputEvent::PressEnter { .. }) {
+        let editor_weak = cx.weak_entity();
+        for (side, field) in fields.iter().enumerate() {
+            let ed = editor_weak.clone();
+            crate::shell::text_field_registry::register_commit(
+                field.entity_id(),
+                std::rc::Rc::new(move |w, cx| {
+                    let _ = ed.update(cx, |this, cx| {
+                        this.typed_step(&format!("picture-frame-size-{side}"), |e| e.apply_picture_frame_edit(w, cx));
+                        this.end_typed();
+                    });
+                }),
+                cx,
+            );
+        }
+        subscriptions.extend(fields.iter().enumerate().map(|(side, field)| cx.subscribe_in(field, window, move |this, input, event: &InputEvent, window, cx| {
+            let blur = matches!(event, InputEvent::Blur) && !crate::shell::text_field_registry::was_just_blurred(input.entity_id(), cx);
+            if matches!(event, InputEvent::Change | InputEvent::PressEnter { .. }) || blur {
                 this.typed_step(&format!("picture-frame-size-{side}"), |e| e.apply_picture_frame_edit(window, cx));
             }
             if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
@@ -1177,7 +1226,7 @@ impl BaseEditor {
         let (old,source,fields)=(edit.crop_unit,edit.crop_source,edit.crop.clone());
         for (i,field) in fields.iter().enumerate() {
             let side=if i<2 {source.1} else {source.0};
-            let Ok(amount)=field.read(cx).value().trim().parse::<f64>() else {continue};
+            let Ok(amount)=field.read(cx).value().parse_typed::<f64>() else {continue};
             let text=unit.format(unit.amount(old.fraction(amount,side),side));
             field.update(cx,|f,cx|f.set_value(text,window,cx));
         }
@@ -1191,7 +1240,7 @@ impl BaseEditor {
         let Some(look)=self.picture_look_of(at) else{return};
         let source=self.picture_source_pixels(media,size);
         let Some(edit)=self.doc_state_mut().and_then(|s|s.picture_edit.as_mut()) else{return};
-        let initial=[format!("{:.2}",size.width as f64/12700.),format!("{:.2}",size.height as f64/12700.)];
+        let initial=[size_text(size.width),size_text(size.height)];
         let sizes=edit.fields.clone();
         let texts=Self::crop_field_texts(edit.crop_unit,source,look.crop);
         let crops=edit.crop.clone();
@@ -1205,7 +1254,7 @@ impl BaseEditor {
     /// whole a side).
     pub(crate) fn apply_picture_crop(&mut self,cx:&mut Context<Self>) {
         let Some((fields,unit,source))=self.doc_state().and_then(|s|s.picture_edit.as_ref()).map(|e|(e.crop.clone(),e.crop_unit,e.crop_source)) else{return};
-        let value=|f:&Entity<InputState>,side:f64|crate::shell::chrome::half_width_number(f.read(cx).value().as_str()).parse::<f64>().ok().map(|v|unit.fraction(v,side)).filter(|v|v.is_finite()&&*v>=0.&&*v<1.).map(|v|(v*100_000.).round() as i32);
+        let value=|f:&Entity<InputState>,side:f64|f.read(cx).value().parse_typed::<f64>().ok().map(|v|unit.fraction(v,side)).filter(|v|v.is_finite()&&*v>=0.&&*v<1.).map(|v|(v*100_000.).round() as i32);
         let values=[value(&fields[0],source.1),value(&fields[1],source.1),value(&fields[2],source.0),value(&fields[3],source.0)];
         let [Some(top),Some(bottom),Some(left),Some(right)]=values else {
             if let Some(edit)=self.doc_state_mut().and_then(|s|s.picture_edit.as_mut()) {edit.error=Some(crate::shell::i18n::text("fix.picture-panel.enter-crop-number-0-up").into());}
@@ -1266,7 +1315,7 @@ impl BaseEditor {
             return;
         }
         if crate::document_values::RESIZE_PICTURE.run(self, vec![FlowCommand::SetPictureSize {at:target.0,size}],cx) {
-            let formatted=[format!("{:.2}",size.width as f64/12700.),format!("{:.2}",size.height as f64/12700.)];
+            let formatted=[size_text(size.width),size_text(size.height)];
             if let Some(edit)=self.doc_state_mut().and_then(|s|s.picture_edit.as_mut()) {
                 edit.target=(target.0,target.1,size);edit.initial=formatted.clone();edit.error=None;
                 let fields=edit.fields.clone();
@@ -1314,7 +1363,6 @@ impl BaseEditor {
         let look = self.picture_look_at_caret().unwrap_or_default();
         let now = (size, look.effects.opacity, look.stroke.as_ref().map(|s| s.color.alpha), look.crop);
         let moved = edit.synced != Some(now);
-        let focused = |input: &Entity<InputState>, window: &Window, cx: &App| !moved && input.read(cx).focus_handle(cx).is_focused(window);
         let (fields, crop, crop_unit, crop_source, transparency, line_transparency) = (edit.fields.clone(), edit.crop.clone(), edit.crop_unit, edit.crop_source, edit.transparency.clone(), edit.line_transparency.clone());
         let mut changes: Vec<(Entity<InputState>, String)> = Vec::new();
         let percent = ibis_doc_model::transparency::percent_of_opacity(look.effects.opacity);
@@ -1331,7 +1379,7 @@ impl BaseEditor {
         for (i, emu) in [size.width, size.height].into_iter().enumerate() {
             let typed = picture_size_of_text(fields[i].read(cx).value().trim());
             if typed != Some(emu) {
-                let text = format!("{:.2}", emu as f64 / 12_700.);
+                let text = size_text(emu);
                 changes.push((fields[i].clone(), text.clone()));
                 sizes[i] = Some(text);
             }
@@ -1343,15 +1391,17 @@ impl BaseEditor {
                 changes.push((field.clone(), crop_texts[i].clone()));
             }
         }
-        let changes: Vec<_> = changes.into_iter().filter(|(input, _)| !focused(input, window, cx)).collect();
         if let Some(edit) = self.doc_state_mut().and_then(|s| s.picture_edit.as_mut()) {
             edit.synced = Some(now);
         }
-        if changes.is_empty() {
-            return;
-        }
+        let mut any_synced = false;
         for (input, text) in &changes {
-            input.update(cx, |i, cx| i.set_value(text.clone(), window, cx));
+            if crate::shell::text_field_registry::sync_input_value(input, text.clone(), moved, window, cx) {
+                any_synced = true;
+            }
+        }
+        if !any_synced {
+            return;
         }
         if let Some(edit) = self.doc_state_mut().and_then(|s| s.picture_edit.as_mut()) {
             for (i, text) in sizes.into_iter().enumerate() {
@@ -1382,7 +1432,7 @@ impl BaseEditor {
         }
         let Some(frame) = edit.frame.as_ref() else { return };
         let sizes: Vec<EmuSize> = targets.iter().filter_map(|&at| self.object_size_at(at)).collect();
-        let mut changes = Vec::new();
+        let mut pending = Vec::new();
         for (i, field) in frame.fields.iter().enumerate() {
             let now = frame_number(i, &sizes);
             let typed = field.read(cx).value().trim().to_string();
@@ -1392,13 +1442,14 @@ impl BaseEditor {
                 (Typed::Untouched, Typed::Untouched) => true,
                 _ => false,
             };
-            if !same && !field.read(cx).focus_handle(cx).is_focused(window) {
-                changes.push((i, field.clone(), now));
+            if !same {
+                pending.push((i, field.clone(), now));
             }
         }
-        for (i, field, now) in changes {
-            field.update(cx, |f, cx| f.set_value(now.text().to_string(), window, cx));
-            if let Some(frame) = self.doc_state_mut().and_then(|s| s.picture_edit.as_mut()).and_then(|e| e.frame.as_mut()) {
+        for (i, field, now) in pending {
+            if crate::shell::text_field_registry::sync_input_value(&field, now.text().to_string(), false, window, cx)
+                && let Some(frame) = self.doc_state_mut().and_then(|s| s.picture_edit.as_mut()).and_then(|e| e.frame.as_mut())
+            {
                 frame.numbers[i] = now;
             }
         }
@@ -1545,7 +1596,7 @@ impl BaseEditor {
             crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("docx.picture.border.label"))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-none",crate::shell::i18n::text("pptx.chrome.no-border"),stroke_now.is_none()).on_click(cx.listener(|this, _, _, cx| this.clear_picture_border(cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w1","1 pt",stroke_now.as_ref().is_some_and(|s| s.width == 12_700)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(12_700, cx))))
-                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w2","1.5 pt",stroke_now.as_ref().is_some_and(|s| s.width == 19_050)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(19_050, cx))))
+                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w2",crate::shell::chrome::number_text("1.5 pt"),stroke_now.as_ref().is_some_and(|s| s.width == 19_050)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(19_050, cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w3","3 pt",stroke_now.as_ref().is_some_and(|s| s.width == 38_100)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(38_100, cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-border-w6","6 pt",stroke_now.as_ref().is_some_and(|s| s.width == 76_200)).on_click(cx.listener(|this, _, _, cx| this.set_picture_border_width(76_200, cx))))
                 .into_any_element(),
@@ -1574,7 +1625,7 @@ impl BaseEditor {
         let crop_spec = crate::shell::chrome::SpinnerSpec::new(crop_unit.step() as f32, 6).min(0.0);
         let crop_spec = if crop_unit == CropUnit::Percent { crop_spec.max(99.0) } else { crop_spec };
         // The size left after the crop follows what is typed, in the unit.
-        let amounts: Vec<f64> = crop.iter().map(|f| f.read(field_cx).value().trim().parse::<f64>().unwrap_or(0.)).collect();
+        let amounts: Vec<f64> = crop.iter().map(|f| f.read(field_cx).value().parse_typed::<f64>().unwrap_or(0.)).collect();
         let fractions = [crop_unit.fraction(amounts[2], crop_source.0), crop_unit.fraction(amounts[0], crop_source.1), crop_unit.fraction(amounts[3], crop_source.0), crop_unit.fraction(amounts[1], crop_source.1)];
         let (kept_w, kept_h) = cropped_size(crop_unit, crop_source, fractions);
         let crop_size_text = crate::shell::i18n::format("pptx.crop-panel.size", &[("width", &format!("{} {}", crop_unit.format(kept_w), crop_unit.abbreviation())), ("height", &format!("{} {}", crop_unit.format(kept_h), crop_unit.abbreviation()))]);
@@ -1649,7 +1700,7 @@ impl BaseEditor {
             .child(crate::shell::chrome::SegmentControlRow::new(crate::shell::chrome::segment_control::Mode::Intrinsic).label(crate::shell::i18n::text("docx.picture-panel.soft-edge"))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-0",crate::shell::i18n::text("pptx.chrome.no-border"),soft_edge_now.is_none()).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(None, cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-1","1 pt",soft_edge_now == Some(12_700)).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(Some(12_700), cx))))
-                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-2","2.5 pt",soft_edge_now == Some(31_750)).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(Some(31_750), cx))))
+                .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-2",crate::shell::chrome::number_text("2.5 pt"),soft_edge_now == Some(31_750)).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(Some(31_750), cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-5","5 pt",soft_edge_now == Some(63_500)).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(Some(63_500), cx))))
                 .child(crate::shell::chrome::segment_control::SegmentItem::label("pic-soft-10","10 pt",soft_edge_now == Some(127_000)).on_click(cx.listener(|this, _, _, cx| this.set_picture_soft_edge(Some(127_000), cx)))))
             .child(div().pt_2().text_sm().child(crate::shell::i18n::text("docx.picture.alt-text")))
@@ -1773,7 +1824,7 @@ impl BaseEditor {
             state.find = None;
             state.comments = None;
         }
-        self.sidebar_open = true;
+        self.promote_right_pane("selection_pane_panel");
         cx.notify();
     }
 
@@ -1855,24 +1906,8 @@ impl BaseEditor {
             body = body.child(div().text_sm().text_color(crate::shell::chrome::text_secondary()).child(crate::shell::i18n::text("docx.selection-pane.empty")));
         } else {
             let (floating, inline): (Vec<_>, Vec<_>) = objects.into_iter().partition(|o| o.anchor.is_some());
-            let header = || div().h_full().flex().items_center().px_2().text_sm().child(crate::shell::i18n::text("docx.selection-pane.object-name")).into_any_element();
-            let row = |index: usize, object: SelectionObjectInfo, draggable: bool| {
-                let at = object.at;
-                let selected = current_at == Some(at);
-                let item = h_flex().id(("selection-item", index)).size_full().items_center().gap_2().px_2().cursor_pointer()
-                    .bg(rgb(if selected { crate::shell::chrome::SELECTED_ROW_BG } else { 0xffffff }))
-                    .hover(|s| s.bg(rgb(0xf1f3f4)))
-                    .child(Icon::new(Material(object.icon)).size(px(16.)))
-                    .child(div().flex_1().min_w_0().overflow_hidden().text_sm().child(object.name))
-                    .when(draggable, |d| d.child(Icon::new(Material("menu")).size(px(18.))))
-                    .on_click(cx.listener(move |e, _, _, cx| {
-                        e.select_picture_at(at, cx);
-                        e.clear_shape_selection(); if draggable { e.select_shape_at_caret(); }
-                    }));
-                (index, item.into_any_element(), selected)
-            };
             if !floating.is_empty() {
-                use crate::shell::chrome::virtual_table::{TableColumn, TableRow};
+                use crate::shell::chrome::virtual_table::{TableCell, TableColumn, TableRow};
                 let editor = cx.weak_entity();
                 let count = floating.len();
                 let items = std::rc::Rc::new(floating);
@@ -1881,7 +1916,7 @@ impl BaseEditor {
                     move |range: std::ops::Range<usize>, _: &mut Window, _: &mut App| -> Vec<TableRow> {
                         range.filter_map(|i| items.get(i).map(|o| (i, o.at, o.icon, o.name.clone()))).map(|(i, at, icon, name)| {
                             let select = editor.clone();
-                            let cell = h_flex().w_full().min_w_0().items_center().gap_2().child(Icon::new(Material(icon)).size(px(16.))).child(div().flex_1().min_w_0().overflow_hidden().text_sm().child(SharedString::from(name.clone()))).into_any_element();
+                            let cell = TableCell::text(name.clone()).text_sm().leading(Icon::new(Material(icon)).size(px(16.)), 20.);
                             TableRow::new(vec![cell])
                                 .selected(current_at == Some(at))
                                 .on_click(move |_, _, cx| { let _ = select.update(cx, |e, cx| { e.select_picture_at(at, cx); e.clear_shape_selection(); e.select_shape_at_caret(); }); })
@@ -1890,12 +1925,23 @@ impl BaseEditor {
                         }).collect()
                     }
                 };
-                body = body.child(crate::shell::chrome::data_table::DataTable::reorder_list("docx-selection-floating", vec![TableColumn::flex("name")], vec![div().text_sm().child(crate::shell::i18n::text("docx.selection-pane.object-name")).into_any_element()], &reorder, count, build, |e, from, to, _, cx| e.reorder_selection_objects(from, to, cx), cx).fit_rows(10));
+                body = body.child(crate::shell::chrome::data_table::DataTable::reorder_list("docx-selection-floating", vec![TableColumn::flex("name")], vec![TableCell::text(crate::shell::i18n::text("docx.selection-pane.object-name")).text_sm()], &reorder, count, build, |e, from, to, _, cx| e.reorder_selection_objects(from, to, cx), cx).fit_rows(10));
             }
             if !inline.is_empty() {
-                let rows = inline.into_iter().enumerate().map(|(i, o)| row(i, o, false)).collect();
+                // The shared table (#456), as the floating ones: one line, cut with a tooltip. In line with the text, so not reordered; as high as all its rows.
+                use crate::shell::chrome::virtual_table::{TableCell, TableColumn, TableRow, TableState};
+                let editor = cx.weak_entity();
+                let count = inline.len();
+                let build = move |range: std::ops::Range<usize>, _: &mut Window, _: &mut App| -> Vec<TableRow> {
+                    range.filter_map(|i| inline.get(i).map(|o| (o.at, o.icon, o.name.clone()))).map(|(at, icon, name)| {
+                        let select = editor.clone();
+                        TableRow::new(vec![TableCell::text(name).text_sm().leading(Icon::new(Material(icon)).size(px(16.)), 20.)])
+                            .selected(current_at == Some(at))
+                            .on_click(move |_, _, cx| { let _ = select.update(cx, |e, cx| { e.select_picture_at(at, cx); e.clear_shape_selection(); }); })
+                    }).collect()
+                };
                 body = body.child(div().text_sm().child(crate::shell::i18n::text("_docx.in-line-with-text")))
-                    .child(crate::shell::chrome::data_table::DataTable::new("docx-selection-inline", Some(header()), rows, cx));
+                    .child(crate::shell::chrome::data_table::DataTable::virtualized("docx-selection-inline", vec![TableColumn::flex("name")], vec![TableCell::text(crate::shell::i18n::text("docx.selection-pane.object-name")).text_sm()], TableState::default(), count, build, cx).fit_rows(count));
             }
         }
         Some(SidebarPanel { title: crate::shell::i18n::text("docx.selection-pane.title"), body: body.into_any_element() })

@@ -307,7 +307,8 @@ fn implicit_to_single_calls(text: &str) -> String {
 
 /// A plain formula (the file has no dynamic array mark on its cell) as Excel 365 shows it: where a range or an array is wanted as one value, or the formula gives more than
 /// one, the implicit intersection operator `@` (`A1:A3*2` shows as `@A1:A3*2`, `SEQUENCE(3)` as `@SEQUENCE(3)`; measured with `Range.Formula` and `Range.Formula2`,
-/// `tasks/doc/requests/2026-12-01-345-excel-at-rule.md`). A formula that does not parse is as it was.
+/// `tasks/doc/requests/2026-12-01-345-excel-at-rule.md`). A formula that does not parse is as it was. `multi_name` says whether a defined name stands for more than one cell, and, asked with
+/// `First:Last`, whether those are two sheets: an OpenDocument sheet may have a `:` in its own name (`'Q1:Q2'!A1` is one cell; GitHub issue #249).
 // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn legacy_display(formula: &str, multi_name: &dyn Fn(&str) -> bool) -> String {
     let Some(at) = parser::legacy_at_positions(formula, multi_name) else { return formula.to_string() };
@@ -1558,12 +1559,12 @@ mod legacy_at_tests {
 
     // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
     fn legacy_display(f: &str) -> String {
-        display(f, &|n| n == "Rng")
+        display(f, &|n| n == "Rng" || (n.contains(':') && n != "Q1:Q2"))
     }
 
     // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
     fn legacy_original(f: &str) -> Option<String> {
-        original(f, &|n| n == "Rng")
+        original(f, &|n| n == "Rng" || (n.contains(':') && n != "Q1:Q2"))
     }
 
     /// GitHub issue #345: the formulas set with `Range.Formula` in Excel 365 and what `Range.Formula2` shows of them (`tasks/doc/requests/2026-12-01-345-excel-at-rule.md`).
@@ -1577,6 +1578,9 @@ mod legacy_at_tests {
         ("INDEX(A1:A3,2)", "INDEX(A1:A3,2)"),
         ("OFFSET(A1,0,0,3,1)", "@OFFSET(A1,0,0,3,1)"),
         ("SEQUENCE(3)", "@SEQUENCE(3)"),
+        ("'Q1:Q2'!A1+8", "'Q1:Q2'!A1+8"),
+        ("'Q1:Q3'!A1+8", "@'Q1:Q3'!A1+8"),
+        ("'Q1:Q2'!A1:A3*2", "@'Q1:Q2'!A1:A3*2"),
         ("{1;2;3}", "@{1;2;3}"),
         ("A1", "A1"),
         ("A1+1", "A1+1"),
@@ -1660,7 +1664,7 @@ mod legacy_at_tests {
             ("LEN(Sheet1:Sheet2!A1:A2)", "LEN(@Sheet1:Sheet2!A1:A2)"),
             ("Tbl[[Qty]:[Price]]", "@Tbl[[Qty]:[Price]]"),
         ] {
-            assert_eq!(display(set, &|n| n == "Rng"), shown, "{set}");
+            assert_eq!(legacy_display(set), shown, "{set}");
         }
     }
 }

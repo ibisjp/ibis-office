@@ -49,6 +49,8 @@ PLATFORMS = {
     "windows-x64": ("Windows", "x86_64-pc-windows-msvc", ("ibis-office-app", "ibis-office-updater", "ibis-mcp"), False, "windows"),
     "windows-arm64": ("Windows", "aarch64-pc-windows-msvc", ("ibis-office-app", "ibis-office-updater", "ibis-mcp"), False, "windows"),
     "wasm": ("wasm", "wasm32-unknown-unknown", ("ibis-office-app",), False, "web"),
+    "android-arm64": ("Android", "aarch64-linux-android", ("ibis-office-app",), True, "android"),
+    "android-x86_64": ("Android", "x86_64-linux-android", ("ibis-office-app",), True, "android"),
 }
 PACKAGE = re.compile(r"(\d+)\s*(\S+) v(\S+)(?: \((.*)\))?")
 # The GPUI forks published on GitHub (scripts/publishForks.sh's FORKS).
@@ -352,6 +354,11 @@ CRYPTO_RECORDS = [
      "the claims, HMAC-SHA-256",
      {"ECDSA-P-256-SHA-256": algorithm("signature", ["keygen", "sign", "verify"], parameters="P-256"),
       "HMAC-SHA-256": algorithm("mac", ["tag"]), **hashes("SHA-256")}, None),
+    ("ibis-vc", ("p256", "hmac", "sha2"), "crates/ibis-vc/src/sd_jwt.rs",
+     "Web: Verifiable Credentials of a sheet (SD-JWT VC, ISO mdoc, OpenID4VP): issuing and checking ES256 signatures (p256), SHA-256 digests "
+     "and HMAC-SHA-256 (sha2/hmac), random salts via browser WebCrypto crypto.getRandomValues",
+     {"ECDSA-P-256-SHA-256": algorithm("signature", ["keygen", "sign", "verify"], parameters="P-256"),
+      "HMAC-SHA-256": algorithm("mac", ["tag"]), **hashes("SHA-256")}, ("wasm",)),
     ("ibis-office-shell", ("hmac", "sha1", "sha2"), "crates/ibis-office-shell/src/ai/aws.rs",
      "AI assistant: signing of Amazon Bedrock requests (AWS Signature Version 4) and the name of the SSO cache file (SHA-1, not for security)",
      {"HMAC-SHA-256": algorithm("mac", ["tag"]), **hashes("SHA-256", "SHA-1")}, None),
@@ -485,6 +492,10 @@ def main():
             parser.error("--appdir must point to the Flatpak build export's files directory")
         add_payload(args.appdir, components, edges, "flatpak")
         payload_scope = "Flatpak application files and ELF DT_NEEDED; Freedesktop runtime inventory is outside scope."
+    elif args.platform.startswith("android-"):
+        add_zip_payload(args.image, components)
+        payload_scope = ("Android App Bundle (AAB) ZIP payload entries; Android OS/ART runtime and "
+                         "Google Play App Signing delivery wrapper are outside scope.")
     else:
         add_zip_payload(args.image, components)
         payload_scope = "ZIP payload entries and symlinks; native system linkage (Windows DLLs, macOS frameworks) is outside scope."

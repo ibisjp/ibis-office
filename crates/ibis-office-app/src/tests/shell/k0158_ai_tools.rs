@@ -42,10 +42,14 @@ fn t28_the_assistant_reaches_the_tools() {
         for name in NEW.iter().filter(|n| n.starts_with(screen)) {
             let entry = found.iter().find(|t| t["name"] == *name && t.get("inputSchema").is_some()).unwrap_or_else(|| panic!("{screen}: the AI finds {name}"));
             let catalog = ibis_doc_service::catalog().iter().find(|t| t.name == *name).unwrap();
-            // The window's AI is not asked for the document (it is the window's) nor for the revision: the server's schema without them.
+            // K0263 R3: `expected_revision` is stripped, while `document_id` stays in `properties` as an optional string
+            // (removed from `required` only) so the AI can target another document created/opened in the session.
             let mut schema = (catalog.schema)();
-            for key in ["document_id", "expected_revision"] {
-                schema["properties"].as_object_mut().unwrap().remove(key);
+            schema["properties"].as_object_mut().unwrap().remove("expected_revision");
+            if let Some(doc_id) = schema["properties"].as_object_mut().unwrap().get_mut("document_id") {
+                *doc_id = entry["inputSchema"]["properties"]["document_id"].clone();
+                assert_eq!(doc_id.get("type").and_then(Value::as_str), Some("string"));
+                assert!(doc_id.get("description").and_then(Value::as_str).is_some_and(|s| !s.is_empty()));
             }
             schema["required"].as_array_mut().unwrap().retain(|r| r != "document_id");
             assert_eq!(entry["inputSchema"], schema, "{name}: the MCP server's schema");

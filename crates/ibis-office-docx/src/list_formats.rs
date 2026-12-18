@@ -21,7 +21,7 @@ pub(crate) const LIBRARY: [(&str, &str, &str, &str); 11] = [
     ("docx.list.format-circled", "① ② ③", "decimalEnclosedCircle", "{n}"),
     ("docx.list.format-fullwidth", "１. ２. ３.", "decimalFullWidth", "{n}."), // i18n-ok（番号の見本（全角数字）。どの言語でも同じ。MenuItem::new は訳さない）
     ("docx.list.format-kanji", "fix.list-formats.japanese-counting", "japaneseCounting", "{n}、"), // i18n-ok（番号の書式（数字の後ろに付く文字）。文書に保存される）
-    ("docx.list.format-iroha", "fix.list-formats.iroha", "iroha", "{n}."),
+    ("docx.list.format-iroha", "fix.list-formats.iroha", "irohaFullWidth", "{n}."),
     ("docx.list.format-lower-letter", "a. b. c.", "lowerLetter", "{n}."),
     ("docx.list.format-upper-letter", "A. B. C.", "upperLetter", "{n}."),
     ("docx.list.format-lower-roman", "i. ii. iii.", "lowerRoman", "{n}."),

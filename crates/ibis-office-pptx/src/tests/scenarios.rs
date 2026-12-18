@@ -1002,7 +1002,7 @@ pub(crate) fn play_animations_in_the_show() {
     let made = ibis_formats::test_files::pptx_with_animations(&std::fs::read(crate::shell::scenario::fixture("test/editing/pptx-plan.pptx")).unwrap());
     let dir = root.join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("pptx-animations.pptx"), &made).unwrap();
+    crate::shell::scenario::write_input(dir.join("pptx-animations.pptx"), &made).unwrap();
     let mut s = Scenario::open("target/scenario-input/pptx-animations.pptx");
     let effects = s.with(|e, _| e.presentation().slides[0].animations.len());
     assert_eq!(effects, 4);
@@ -1211,11 +1211,22 @@ pub(crate) fn placeholder_prompts() {
         (sl.shapes.len(), sl.placeholders.len(), sl.shapes.iter().all(|sh| sh.text_body().is_none_or(|b| b.is_empty())))
     });
     assert!(count > 0 && count == placeholders && empty, "{count} shapes, {placeholders} placeholders, empty {empty}");
-    let prompts: Vec<Option<String>> = s.with(|e, _| {
+    // Each placeholder has the prompt of its type (the file's layouts have none of their own); the words are the screen's (#453).
+    use ibis_doc_model::PlaceholderPrompt as Prompt;
+    s.with(|e, _| {
         let layout = e.presentation().layout(e.slide().layout.unwrap()).unwrap();
-        e.slide().shapes.iter().map(|sh| layout.prompt_for(&e.slide().placeholders[&sh.id].placeholder).map(str::to_string)).collect()
+        for sh in &e.slide().shapes {
+            let ph = &e.slide().placeholders[&sh.id].placeholder;
+            let want = match ph.kind.as_deref() {
+                Some("ctrTitle" | "title") => Some(Prompt::Title),
+                Some("subTitle") => Some(Prompt::Subtitle),
+                None | Some("obj" | "body") => Some(Prompt::Text),
+                _ => None,
+            };
+            assert_eq!(layout.prompt_for(ph), want, "{ph:?}");
+        }
+        assert!(e.slide().shapes.iter().any(|sh| layout.prompt_for(&e.slide().placeholders[&sh.id].placeholder) == Some(Prompt::Title)), "a title");
     });
-    assert!(prompts.iter().any(|p| p.is_some()), "{prompts:?}");
     s.screenshot("prompts");
     // The slide show draws nothing for them.
     s.key(if cfg!(target_os = "macos") { "cmd-enter" } else { "shift-f5" });
@@ -1303,7 +1314,7 @@ pub(crate) fn edit_chart_data() {
         .expect("a slide with a chart");
     s.page(page + 1);
     s.click_shape(shape);
-    s.menu("pptx.chart.data-quick");
+    s.menu("pptx.chart.data");
     let series = s.with(|e, _| match &e.slide().shapes[shape].kind {
         ShapeKind::Chart(c) => c.groups.iter().flat_map(|g| g.series.iter()).position(|x| x.values.len() > 1),
         _ => None,
@@ -1552,7 +1563,7 @@ pub(crate) fn english_ui() {
     if let Some((page, shape)) = kinds[2].1 {
         s.page(page + 1);
         s.click_shape(shape);
-        s.menu("pptx.chart.data-quick");
+        s.menu("pptx.chart.data");
         s.screenshot("chart-panel");
         s.update(|e, w, cx| e.close_chart_panel(w, cx));
         s.menu("pptx.frame.settings");
@@ -2382,7 +2393,7 @@ pub(crate) fn chart_ex_insert_and_data() {
     assert!(s.with(|e, _| e.shape_edit.chart_panel.is_none()), "no panel of the usual kind");
     assert!(s.toolbar_state("chart-data").is_some());
     assert!(s.toolbar_state("chart-type").is_none(), "only the data is edited");
-    assert_eq!(s.menu_state("pptx.chart.data-quick").map(|(enabled, _)| enabled), Some(false));
+    assert_eq!(s.menu_state("pptx.chart.data").map(|(enabled, _)| enabled), Some(false));
     s.screenshot("waterfall");
     // The data in its workbook: 増加 1 (40) made 70.
     s.toolbar("chart-data");
@@ -3140,12 +3151,17 @@ pub(crate) fn picture_files_dropped_on_the_slide() {
         image::DynamicImage::ImageRgba8(image).write_to(&mut std::io::Cursor::new(&mut out), image::ImageFormat::Png).unwrap();
         std::fs::write(&png, out).unwrap();
     }
-    let other = dir.join("notes.txt");
-    std::fs::write(&other, "not a picture").unwrap();
+    let other = dir.join("notes.bin");
+    std::fs::write(&other, b"not a picture or openable document").unwrap();
     let pictures = |s: &mut Scenario| s.with(|e, _| e.slide().shapes.iter().filter(|sh| matches!(sh.kind, ShapeKind::Picture(_))).count());
     let before = pictures(&mut s);
     let target = s.at(EmuPoint::new(9_000_000, 4_500_000));
     s.drop_files(target, vec![png.clone(), other]);
+    assert_eq!(s.with(|e, _| e.tab_count()), 1, "unknown non-picture file does not open a tab");
+    // K0189 D5-B: unsupported non-picture files report an explicit alert; dismiss it before verifying slide undo/redo.
+    if s.with(|e, _| e.alert.is_some()) {
+        s.key("escape");
+    }
     assert_eq!(pictures(&mut s), before + 1, "the picture file is put on the slide, the other file is not");
     let frame = s.with(|e, _| e.selected_shapes().first().map(|sh| (matches!(sh.kind, ShapeKind::Picture(_)), sh.frame))).unwrap();
     assert!(frame.0, "the picture is selected");
@@ -8814,7 +8830,11 @@ pub(crate) fn custom_paragraph_spacing() {
     s.double_click_shape(1); s.key("cmd-a"); s.type_text("first"); s.key("enter"); s.type_text("second"); s.key("enter"); s.type_text("third");
     let before = s.with(|e, _| e.edited_body().unwrap().clone());
     s.key("home");
-    s.menu("pptx.paragraph.settings"); press_panel_button(&mut s,"pptx-paragraph-points"); s.key("cmd-a"); s.type_text("0"); press_panel_button(&mut s,"pptx-paragraph-apply");
+    s.menu("pptx.paragraph.settings"); press_panel_button(&mut s,"pptx-paragraph-points");
+    // (The press of the unit took the focus from the field, K0241: the field is gone back to.)
+    let spacing = s.with(|e, _| e.shape_edit.paragraph_panel.as_ref().unwrap().fields[0].clone());
+    s.update(|_, w, cx| spacing.update(cx, |f, cx| { f.focus(w, cx); f.select_all(w, cx); })); s.settle();
+    s.type_text("0"); assert_eq!(s.with(|_, cx| spacing.read(cx).value().to_string()), "0"); drop(spacing); press_panel_button(&mut s,"pptx-paragraph-apply");
     assert_eq!(s.with(|e, _| e.slide().shapes[1].text_body().unwrap().clone()), before);
     s.update(|e, w, cx| { let fields = e.shape_edit.paragraph_panel.as_ref().unwrap().fields.clone(); for (f, value) in fields.into_iter().zip(["24.5", "3.25", "6.75"]) { f.update(cx, |f, cx| f.set_value(value, w, cx)); } });
     press_panel_button(&mut s,"pptx-paragraph-apply");
@@ -8850,6 +8870,46 @@ pub(crate) fn custom_paragraph_spacing() {
     s.key("cmd-z");
     assert_eq!(s.with(|e, _| { let ShapeKind::Table(t) = &e.slide().shapes[shape].kind else { panic!("table") }; t.rows[1].cells[1].text.clone() }), before);
     s.key("cmd-shift-z"); undo_all_and_redo(&mut s);
+}
+
+/// The value in the line spacing field when another unit is chosen, as PowerPoint 365 gives it (2026-12-16): points are 1.2 times the largest letter of the text, a multiple is 3, and the
+/// unit the text has gives its own value back. A multiple left as points (0.9 pt) put the lines on one another.
+pub(crate) fn paragraph_spacing_value_of_the_unit_chosen() {
+    use ibis_doc_model::{LineSpacing, Paragraph, Run, TextBody, TextStyle};
+    let (points, multiple) = ("pptx-paragraph-points", "pptx-paragraph-multiple");
+    for (sizes, spacing, first, value, back, own) in [
+        ([1800, 1800], LineSpacing::Percent(150_000), points, "21.6", multiple, "1.5"),
+        ([1800, 1800], LineSpacing::Percent(90_000), points, "21.6", multiple, "0.9"),
+        ([4000, 4000], LineSpacing::Percent(90_000), points, "48", multiple, "0.9"),
+        ([1800, 4000], LineSpacing::Percent(100_000), points, "48", multiple, "1"),
+        ([4000, 1800], LineSpacing::Percent(100_000), points, "48", multiple, "1"),
+        ([2000, 2000], LineSpacing::Points(3000), multiple, "3", points, "30"),
+        ([2000, 2000], LineSpacing::Points(1200), multiple, "3", points, "12"),
+    ] {
+        let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+        let mut body = TextBody::plain("", TextStyle::default());
+        body.paragraphs = sizes.iter().zip(["one", "two"]).map(|(&size, text)| {
+            let mut run = Run { text: text.into(), ..Default::default() };
+            run.style.font_size = Some(size);
+            Paragraph { runs: vec![run], line_spacing: Some(spacing), ..Default::default() }
+        }).collect();
+        s.update(|e, _, cx| { let (slide, shape) = (e.current_slide, e.slide().shapes[1].id); e.run(vec![ibis_doc_model::Command::SetTextBody { slide, shape, body }], cx); });
+        s.double_click_shape(1); s.key("cmd-a"); s.menu("pptx.paragraph.settings");
+        let field = s.with(|e, _| e.shape_edit.paragraph_panel.as_ref().unwrap().fields[0].clone());
+        let shown = |s: &mut Scenario| s.with(|_, cx| field.read(cx).value().to_string());
+        assert_eq!(shown(&mut s), own, "{sizes:?} {spacing:?}");
+        press_panel_button(&mut s, first);
+        assert_eq!(shown(&mut s), value, "{sizes:?} {spacing:?}, {first}");
+        press_panel_button(&mut s, back);
+        assert_eq!(shown(&mut s), own, "{sizes:?} {spacing:?}, back");
+        press_panel_button(&mut s, first);
+        drop(field);
+        press_panel_button(&mut s, "pptx-paragraph-apply");
+        let number: f64 = value.parse().unwrap();
+        let wanted = if first == points { LineSpacing::Points((number * 100.).round() as u32) } else { LineSpacing::Percent((number * 100_000.) as u32) };
+        let error = s.with(|e, _| e.shape_edit.paragraph_panel.as_ref().map(|p| p.error.clone()));
+        assert_eq!(s.with(|e, _| e.slide().shapes[1].text_body().unwrap().paragraphs.iter().map(|p| p.line_spacing).collect::<Vec<_>>()), [Some(wanted); 2], "{sizes:?} {spacing:?} applied ({error:?})");
+    }
 }
 
 pub(crate) fn caret_paragraph_formats() {
@@ -9039,6 +9099,8 @@ pub(crate) fn custom_pattern_all_presets_targets_and_conflicts() {
     s.update(|e,_,_| {let ids=vec![e.slide().shapes[own].id,e.slide().shapes[table].id];e.set_selection(ids);});s.menu("pptx.fill.custom-pattern");colors(&mut s,[["12ABCD","62.5"],["FEDCBA","75"]]);s.update(|e,_,cx|e.set_pattern_preset("trellis",cx));let fill=Fill::Pattern {preset:"trellis".into(),foreground:fg,background:bg};let before=s.with(|e,_|e.slide().clone());let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.shapes[own].kind else {panic!("auto")};a.fill=fill.clone();let ShapeKind::Table(t)=&mut changed.shapes[table].kind else {panic!("table")};for cell in t.rows.iter_mut().flat_map(|r|&mut r.cells) {cell.fill=fill.clone();}press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().clone()),before);s.key("cmd-shift-z");s.save_as("pattern-multi.pptx");let saved=s.reopen();assert_eq!(saved.slides[0].shapes[own].kind,changed.shapes[own].kind);assert_eq!(saved.slides[0].shapes[table].kind,changed.shapes[table].kind);
     s.update(|e,_,_| {let id=e.slide().shapes[own].id;e.set_selection(vec![id]);});s.menu("pptx.fill.custom-pattern");press_panel_button(&mut s,"pptx-gradient-cancel");s.menu("pptx.fill.custom-path");assert!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().pattern.is_none()));press_panel_button(&mut s,"pptx-gradient-cancel");s.menu("pptx.fill.custom-pattern");assert_eq!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().pattern.as_deref().map(str::to_owned)),Some("trellis".into()));press_panel_button(&mut s,"pptx-gradient-cancel");
     s.menu("pptx.fill.custom-pattern");s.update(|e,_,cx| {let slide=e.current_slide;let shape=e.slide().shapes[own].id;e.run(vec![Command::DeleteShape { slide, shapes: vec![shape], with_attached: true }],cx);});let deleted=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),deleted);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.key("cmd-z");undo_all_and_redo(&mut s);
+    // A deleted shape leaves the selection, and Undo brings the shape back unselected (#439).
+    assert!(s.with(|e,_|e.selected_shapes().is_empty()));s.click_shape(own);
     // The type is a dropdown of pictures: opening it and choosing an item (the 7th) sets that pattern.
     s.menu("pptx.fill.custom-pattern");
     {let _probe=crate::shell::scenario::button_probe::Probe::new();s.update(|_,_,cx|cx.notify());crate::shell::scenario::button_probe::click(&mut s,"pptx-pattern-type");
@@ -12147,19 +12209,21 @@ pub(crate) fn meaningful_link_text_accessibility_check() {
     s.menu("review.accessibility-check");
     assert!(s.with(|e, _| e.sidebar_open && e.pptx().and_then(|st| st.accessibility_panel.as_ref()).is_some()), "accessibility panel open");
 
-    // 3. リンクテキストに関する警告が2件検出されていることを確認
+    // 3. リンクテキストに関する指摘（共通規則: Notice/tips）が2件検出されていることを確認
     let link_warnings = s.with(|e, _| {
         let p = e.pptx().unwrap().accessibility_panel.as_ref().unwrap();
-        p.report.warnings.iter().filter(|w| w.fix_type == crate::accessibility_panel::IssueFixType::UseMeaningfulLinkText).cloned().collect::<Vec<_>>()
+        p.report.tips.iter().filter(|w| w.fix_type == crate::accessibility_panel::IssueFixType::UseMeaningfulLinkText).cloned().collect::<Vec<_>>()
     });
-    assert_eq!(link_warnings.len(), 2, "both vague/raw links should have warnings");
-    assert!(link_warnings.iter().any(|w| w.title.contains("https://example.com")));
-    assert!(link_warnings.iter().any(|w| w.title.contains("ここをクリック")));
+    assert_eq!(link_warnings.len(), 2, "both vague/raw links should have accessibility issues");
+    // (#417: the title is the rule's own words in the program's language, and the card shows the link's text under it.)
+    use ibis_formats::accessibility::AccessibilityRuleId;
+    assert!(link_warnings.iter().any(|w| w.rule == AccessibilityRuleId::RawUrlLink && w.target_name.contains("https://example.com")));
+    assert!(link_warnings.iter().any(|w| w.rule == AccessibilityRuleId::AmbiguousLinkText && w.target_name.contains("ここをクリック")));
 
     // 4. 「表示」ボタンで該当図形にジャンプ・フォーカス
     let first_link_warning_idx = s.with(|e, _| {
         let p = e.pptx().unwrap().accessibility_panel.as_ref().unwrap();
-        let all: Vec<_> = p.report.errors.iter().chain(p.report.warnings.iter()).collect();
+        let all: Vec<_> = p.report.errors.iter().chain(p.report.warnings.iter()).chain(p.report.tips.iter()).collect();
         all.iter().position(|w| w.fix_type == crate::accessibility_panel::IssueFixType::UseMeaningfulLinkText).unwrap()
     });
     s.update(|e, _, cx| {
@@ -12191,10 +12255,10 @@ pub(crate) fn meaningful_link_text_accessibility_check() {
         e.recheck_pptx_accessibility(cx);
     });
 
-    // 6. リンクに関する警告が解消されたことを確認
+    // 6. リンクに関する指摘が解消されたことを確認
     let link_warnings_after = s.with(|e, _| {
         let p = e.pptx().unwrap().accessibility_panel.as_ref().unwrap();
-        p.report.warnings.iter().filter(|w| w.fix_type == crate::accessibility_panel::IssueFixType::UseMeaningfulLinkText).count()
+        p.report.tips.iter().filter(|w| w.fix_type == crate::accessibility_panel::IssueFixType::UseMeaningfulLinkText).count()
     });
     assert_eq!(link_warnings_after, 0, "link text warnings should be cleared after making text meaningful");
 
@@ -12239,8 +12303,7 @@ pub(crate) fn unique_slide_titles_accessibility_check() {
         p.report.warnings.iter().filter(|w| w.fix_type == crate::accessibility_panel::IssueFixType::MakeTitleUnique).cloned().collect::<Vec<_>>()
     });
     assert_eq!(duplicate_warnings.len(), 2, "both slides should have duplicate title warning");
-    assert!(duplicate_warnings[0].title.contains("共通アジェンダ"));
-    assert!(duplicate_warnings[1].title.contains("共通アジェンダ"));
+    assert!(duplicate_warnings.iter().all(|w| w.rule == ibis_formats::accessibility::AccessibilityRuleId::DuplicateSlideTitle && w.target_name.contains("共通アジェンダ")), "each names its title (under the rule's words, #417)");
 
     // 4. 「表示」ボタンで重複スライド（スライド2）にジャンプ
     let second_warning_idx = s.with(|e, _| {
@@ -12874,6 +12937,26 @@ pub(crate) fn compatibility_checker_and_options() {
         e.close_pptx_compatibility_panel(w, cx);
     });
     assert!(s.with(|e, _| e.pptx().and_then(|st| st.compatibility_panel.as_ref()).is_none()), "panel is closed");
+}
+
+/// #437: 字幕の追加（挿入 > 字幕、右のツールバー）は、画面の言語の字幕になる（それまで、どの言語でも ja-JP だった）。名前もその言語の名前。
+pub(crate) fn issue437_caption_language() {
+    use crate::shell::i18n::{self, Language};
+    let video_path = ibis_doc_model::test_fixture::require("editing/clip-test.mp4");
+    let video_bytes = std::fs::read(&video_path).expect("clip-test.mp4 should exist");
+    for (lang, tag, name) in [(Language::Polish, "pl-PL", "Polski"), (Language::English, "en-US", "English"), (Language::Japanese, "ja-JP", "日本語")] {
+        let mut s = Scenario::open("test/editing/pptx-plan.pptx"); // a scenario starts in Japanese
+        i18n::show(lang);
+        s.page(1);
+        s.menu("pptx.new-slide");
+        let clip_id = s.update(|e, _, cx| e.insert_clip(&video_path, video_bytes.clone(), false, cx)).expect("clip inserted");
+        s.update(|e, _, _| e.set_selection(vec![clip_id]));
+        s.menu("pptx.clip.caption.add");
+        let opts = s.with(|e, _| e.selected_clip_options()).expect("selected clip options");
+        assert_eq!(opts.captions.len(), 1, "{tag}");
+        assert_eq!((opts.captions[0].lang.as_str(), opts.captions[0].label.as_str()), (tag, name));
+    }
+    i18n::show(Language::Japanese);
 }
 
 /// PPTX-ACCESS-010: メディアの字幕と代替説明（Closed Captions and Audio Descriptions for Media）
@@ -15895,13 +15978,14 @@ pub(crate) fn math_fraction_kinds_and_big_operators() {
     assert!(again.iter().any(|m| unstacked(m)), "an integral keeps its limits at the right");
 }
 
-/// An old presentation (.ppt) opens as a new .pptx (旧形式の読み込み): the slides, their texts and pictures are there, and saving
-/// asks where to (the .ppt is left as it is).
+/// An old presentation (.ppt) opens keeping its original name (K0173 R1/R4): the slides, their texts and pictures are there, and saving
+/// asks where to as `.pptx` (the .ppt is left as it is).
 pub(crate) fn legacy_ppt_opens_as_a_pptx() {
     let mut s = Scenario::open("test/editing/pptx-legacy.ppt");
     assert_eq!(s.with(|e, _| e.presentation().slides.len()), 4);
     assert!(s.with(|e, _| e.path.is_none()), "saving asks where");
-    assert_eq!(s.with(|e, _| e.file_name.clone().map(|n| n.to_string())), Some("pptx-legacy.pptx".to_string()));
+    assert_eq!(s.with(|e, _| e.file_name.clone().map(|n| n.to_string())), Some("pptx-legacy.ppt".to_string()));
+    assert_eq!(s.with(|e, _| e.save_dialog_name().to_string()), "pptx-legacy.pptx");
     s.screenshot("legacy-slide-1");
     s.page(2);
     s.screenshot("legacy-slide-2");
@@ -15931,8 +16015,7 @@ pub(crate) fn legacy_ppt_rich_slide() {
     }
 }
 
-/// An OpenDocument presentation (.odp) opens as a new .pptx: the slide of the .pptx it was made from is drawn (groups, a turned
-/// shape with a gradient, preset shapes, a dashed arrow, numbered text, a picture), and saving asks where to.
+/// An OpenDocument presentation (.odp) opens keeping its original name and path (K0173 R1/R2: overwrites as .odp on ⌘S): the slide of the .pptx it was made from is drawn.
 pub(crate) fn odp_opens_as_a_pptx() {
     let slide_texts = |s: &mut Scenario| s.with(|e, _| e.presentation().slides[2].shapes.iter().filter_map(|sh| sh.text_body().map(|b| b.text())).collect::<Vec<_>>());
     let mut s = Scenario::open("test/editing/pptx-legacy-rich.pptx");
@@ -15940,8 +16023,8 @@ pub(crate) fn odp_opens_as_a_pptx() {
     drop(s);
     let mut s = Scenario::open("test/editing/pptx-legacy-rich.odp");
     assert_eq!(s.with(|e, _| e.presentation().slides.len()), 4);
-    assert!(s.with(|e, _| e.path.is_none()), "saving asks where");
-    assert_eq!(s.with(|e, _| e.file_name.clone().map(|n| n.to_string())), Some("pptx-legacy-rich.pptx".to_string()));
+    assert!(s.with(|e, _| e.path.is_some()), "writable .odp keeps its path");
+    assert_eq!(s.with(|e, _| e.file_name.clone().map(|n| n.to_string())), Some("pptx-legacy-rich.odp".to_string()));
     s.page(3);
     s.screenshot("odp-slide-3");
     let got = slide_texts(&mut s);
@@ -16187,6 +16270,8 @@ mod k89_light_speed;
 mod k89_letter_effects;
 #[path = "k0071_transition_timing.rs"]
 mod k0071_transition_timing;
+#[path = "k0220_slideshow_timing.rs"]
+mod k0220_slideshow_timing;
 #[path="anim_fix2_20261115.rs"]
 mod anim_fix2_20261115;
 #[path="issue220.rs"]
@@ -16201,6 +16286,8 @@ mod issue89_effects;
 mod issue324_retained;
 #[path="issue86.rs"]
 mod issue86;
+#[path="issue450_entries.rs"]
+mod issue450_entries;
 mod fix_20261106_animation;
 mod k0148_panels;
 mod fix_20261107_animation;
@@ -16440,6 +16527,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::table_cell_font_alignment_options", table_cell_font_alignment_options),
         ("pptx::paragraph_font_alignment_options", paragraph_font_alignment_options),
         ("pptx::custom_paragraph_spacing", custom_paragraph_spacing),
+        ("pptx::paragraph_spacing_value_of_the_unit_chosen", paragraph_spacing_value_of_the_unit_chosen),
         ("pptx::paragraph_panel_rejects_changed_body", paragraph_panel_rejects_changed_body),
         ("pptx::copy_script_fonts", copy_script_fonts),
         ("pptx::transition_timing_rejects_changed_target", transition_timing_rejects_changed_target),
@@ -16547,6 +16635,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::insert_icon_and_convert_to_shape", insert_icon_and_convert_to_shape),
         ("pptx::compatibility_checker_and_options", compatibility_checker_and_options),
         ("pptx::media_captions_and_accessibility", media_captions_and_accessibility),
+        ("pptx::issue437_a_caption_is_in_the_screens_language", issue437_caption_language),
         ("pptx::autorecover_settings_and_document_recovery", autorecover_settings_and_document_recovery),
         ("pptx::shape_3d_rotation_and_depth", shape_3d_rotation_and_depth),
         ("pptx::zoom_and_high_contrast_view", zoom_and_high_contrast_view),
@@ -16592,6 +16681,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     ];
     all.extend(ui_review::all());
     all.extend(k0071_transition_timing::ignored());
+    all.extend(k0220_slideshow_timing::all());
     all.extend(format_pane_effects_20261112::all());
     all.extend(scenario_issue188::all());
     all.extend(esc_drag::all());
@@ -16630,6 +16720,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue89_effects::all());
     all.extend(issue324_retained::all());
     all.extend(issue86::all());
+    all.extend(issue450_entries::all());
     all.extend(fix_20261106_animation::all());
     all.extend(k0148_panels::all());
     all.extend(fix_20261107_animation::all());
@@ -19048,7 +19139,7 @@ pub(crate) fn canvas_background_context_menu_actions() {
 }
 
 /// 右クリックメニューのオブジェクト別操作拡充:
-/// 1. グラフ（Chart）選択時の「データの編集…（pptx.chart.data）」「データの編集（簡易）…（pptx.chart.data-quick）」
+/// 1. グラフ（Chart）選択時の「データの編集…（pptx.chart.data）」（K0235 で 1 行に統合）
 /// 2. 画像（Picture）選択時の「トリミングの入力（pptx.crop-actions）」「図の変更（pptx.chrome.replace-picture）」「背景の削除（pptx.picture.remove-background）」
 /// 3. テキスト枠付き図形選択時の「内部余白の入力（pptx.insets-actions）」
 /// 4. パネル起動および Undo/Redo・保存再読込の完全ラウンドトリップ
@@ -19068,7 +19159,7 @@ pub(crate) fn context_menu_chart_crop_insets_actions() {
 
     let chart_entries = s.with(|e, _| e.shape_context_menu_entries());
     assert!(crate::shell::scenario::find_item(&chart_entries, "pptx.chart.data").is_some(), "chart data item in context menu");
-    assert!(crate::shell::scenario::find_item(&chart_entries, "pptx.chart.data-quick").is_some(), "quick chart data item in context menu");
+    assert!(crate::shell::scenario::find_item(&chart_entries, "pptx.chart.data-quick").is_none(), "quick chart data item removed (K0235)");
 
     // 簡易データ編集パネルを開く
     s.update(|e, w, cx| e.open_chart_panel(w, cx));
@@ -19930,7 +20021,7 @@ pub(crate) fn context_menu_chart_type_elements_and_styles() {
     // 2. 右クリックコンテキストメニュー項目の検証
     let entries = s.with(|e, _| e.shape_context_menu_entries());
     assert!(crate::shell::scenario::find_item(&entries, "pptx.chart.data").is_some(), "pptx.chart.data present");
-    assert!(crate::shell::scenario::find_item(&entries, "pptx.chart.data-quick").is_some(), "pptx.chart.data-quick present");
+    assert!(crate::shell::scenario::find_item(&entries, "pptx.chart.data-quick").is_none(), "pptx.chart.data-quick removed (K0235)");
     for sub_id in [
         "pptx.chrome.change-chart-type",
         "pptx.chart.title-menu",
@@ -20587,7 +20678,7 @@ pub(crate) fn context_menu_text_formatting_bullets_table_cell_fill_and_crop() {
     s.click_shape(1);
     s.key("escape"); // a click in a text shape enters its text; Escape leaves the shape selected
 
-    // 1. テキストを持つ図形選択時の右クリックメニューに _shell.font, _shell.arrange, _shell.line-paragraph-spacing, _shell.bullets が揃っていることを検証
+    // 1. テキストを持つ図形選択時の右クリックメニューに _shell.font, _shell.alignment, _shell.line-paragraph-spacing, _shell.bullets が揃っていることを検証
     let entries = s.with(|e, _| e.shape_context_menu_entries());
     let font_sub = entries.iter().find_map(|entry| match entry {
         crate::shell::chrome::MenuEntry::Submenu(sub) if sub.id == "_shell.font" => Some(sub),
@@ -20623,7 +20714,7 @@ pub(crate) fn context_menu_text_formatting_bullets_table_cell_fill_and_crop() {
     let r0 = s.with(|e, _| e.slide().shapes[1].text_body().unwrap().paragraphs[0].runs[0].style.clone());
     assert_eq!((r0.underline, r0.underline_kind, r0.spacing, r0.caps), (true, Underline::Wavy, 300, ibis_doc_model::Caps::Small));
 
-    // 2. 水平方向の配置（_shell.arrange）と行間（_shell.line-paragraph-spacing: 1.5 = Percent(150_000)）を右クリックメニューから適用
+    // 2. 水平方向の配置（_shell.alignment）と行間（_shell.line-paragraph-spacing: 1.5 = Percent(150_000)）を右クリックメニューから適用
     s.update(|e, w, cx| {
         for id in ["align.distributed", "line-spacing.1-5"] {
             let entries = e.shape_context_menu_entries();
@@ -20664,7 +20755,7 @@ pub(crate) fn context_menu_text_formatting_bullets_table_cell_fill_and_crop() {
     assert!(s.with(|e, _| e.text_editing().and_then(|t| t.cell).is_some()), "editing table cell (0, 0)");
 
     let tbl_entries = s.with(|e, _| e.shape_context_menu_entries());
-    for sub_id in ["pptx.common.fill", "_shell.border-color", "pptx.chrome.border-weight", "pptx.chrome.border-style", "_shell.font", "_shell.arrange", "_shell.line-paragraph-spacing", "_shell.bullets"] {
+    for sub_id in ["pptx.common.fill", "_shell.border-color", "pptx.chrome.border-weight", "pptx.chrome.border-style", "_shell.font", "_shell.alignment", "_shell.line-paragraph-spacing", "_shell.bullets"] {
         assert!(tbl_entries.iter().any(|entry| matches!(entry, crate::shell::chrome::MenuEntry::Submenu(sub) if sub.id == sub_id)), "{sub_id} submenu in table cell context menu");
     }
 
@@ -21651,12 +21742,14 @@ pub(crate) fn context_menu_notes_presenter_reading_accessibility_and_compare() {
     assert!(s.with(|e, _| e.shape_edit.popup.as_ref().is_some()));
 
     let pic_acc_entries = s.with(|e, _| e.accessibility_issue_context_menu_entries(pic_issue_idx));
-    for id in ["_shell.view", "pptx.alt-text", "pptx.alt-text.decorative", "pptx.inspect-panel.reinspect", "_shell.close"] {
+    for id in ["_shell.view", "pptx.alt-text", "pptx.alt-text.decorative", "pptx.inspect-panel.reinspect"] {
         assert!(
             crate::shell::scenario::find_item(&pic_acc_entries, id).is_some(),
             "{id} should be present in accessibility issue context menu"
         );
     }
+    // (K0229, the user's decision: a panel is closed by its × only.)
+    assert!(crate::shell::scenario::find_item(&pic_acc_entries, "_shell.close").is_none(), "no 閉じる in the menu of a panel");
 
     // 右クリックメニューから「装飾用としてマーク（pptx.alt-text.decorative）」を実行し、問題が即時解消されることを検証
     s.update(|e, w, cx| {

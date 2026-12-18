@@ -446,7 +446,6 @@ pptx.chart-actions	Saisie des données du graphique
 pptx.chart.apply	Appliquer
 pptx.chart.cancel	Annuler
 pptx.chart.data	Modifier les données…
-pptx.chart.data-quick	Modifier les données (rapide)…
 pptx.insert-chart.column	Histogramme groupé
 pptx.insert-chart.stacked-column	Histogramme empilé
 pptx.insert-chart.percent-stacked-column	Histogramme empilé à 100 %
@@ -1608,17 +1607,6 @@ pptx.notes-header-footer	En-tête et pied de page des notes…
 pptx.notes-marks-panel.notes-header-footer	En-tête et pied de page des notes
 pptx.edit-points	Modifier les points
 pptx.picture.compress	Compresser les images…
-pptx.compress.compression-options	Options de compression
-pptx.compress.delete-cropped-areas-pictures	Supprimer les zones recadrées des images
-pptx.compress.apply-only-selected-pictures	Appliquer uniquement aux images sélectionnées
-pptx.compress.resolution	Résolution
-pptx.compress.print-220-ppi	Impression (220 ppp)
-pptx.compress.web-150-ppi	Web (150 ppp)
-pptx.compress.e-mail-96-ppi	Courriel (96 ppp)
-pptx.compress.compress-pictures	Compresser les images
-pptx.compress.no-pictures-can-made-smaller	Aucune image ne peut être réduite
-pptx.compress.compressed-n-picture-s-before#one	{n} image compressée ({before} Ko vers {after} Ko)
-pptx.compress.compressed-n-picture-s-before#other	{n} images compressées ({before} Ko vers {after} Ko)
 transition.morph	Morphing
 transition.dir.by-object	Objets
 transition.dir.by-word	Mots
@@ -2705,6 +2693,7 @@ pptx.sidebar.text-fill	Remplissage du texte
 shape.effects.panel-title	Mettre en forme la forme
 shape.effects.text	Texte
 pptx.export-html	Page Web (.html)
+pptx.export-handout-docx	Document de présentation (.docx)
 pptx.html-label-chart	Graphique
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Image
@@ -2727,3 +2716,5 @@ pptx.marp-theme	Thème Marp…
 pptx.marp-theme.title	Thème Marp
 pptx.marp-theme.theme	Thème
 pptx.marp-theme.custom	(Couleurs personnalisées)
+pptx.odp-unkept.transitions	certaines transitions de diapositive
+pptx.odp-unkept.comments	commentaires

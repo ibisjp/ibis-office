@@ -45,7 +45,7 @@ fn csv_file(name: &str) -> (String, PathBuf) {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(name);
-    std::fs::write(&path, "007,12/31,=A1+B1\n").unwrap();
+    crate::shell::scenario::write_input(&path, "007,12/31,=A1+B1\n").unwrap();
     (format!("target/scenario-input/{name}"), path)
 }
 

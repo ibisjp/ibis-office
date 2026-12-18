@@ -69,6 +69,9 @@ fn id_in(result: &str) -> Value {
 
 fn open_with(fake: &FakeAi, path: &str) -> Scenario {
     use crate::ai::connection::{self, ApplyMode, Connection, Service, Status};
+    // K0214 D43 / Q25: existing K0196 scenarios assert one new window per `app_add_document`,
+    // so explicitly select separate-window mode (tab mode is verified separately in K0214 Q16).
+    crate::settings::set_multiple_files_mode(crate::settings::MultipleFilesMode::Window);
     connection::replace_vault_for_scenarios();
     connection::save(&Connection { id: "k196".into(), name: "k196".into(), service: Service::Compat, base_url: format!("{}/v1", fake.url()), env: None, status: Status::Untested, region: String::new(), api_format: Default::default(), reasoning: String::new() });
     connection::select("k196");

@@ -16,7 +16,7 @@ use windows::{
     Graphics::DirectX::Direct3D11::IDirect3DSurface,
     Media::{
         Core::MediaSource,
-        Playback::{MediaPlaybackState, MediaPlayer},
+        Playback::MediaPlayer,
     },
     Win32::{
         Foundation::HMODULE,
@@ -46,8 +46,12 @@ pub struct Frame {
 pub struct Player {
     player: MediaPlayer,
     ended: Arc<AtomicBool>,
+    /// `play` was asked for last, not `pause`.
+    wanted: AtomicBool,
+    failed: Arc<AtomicBool>,
     available: Arc<AtomicBool>,
     ended_token: i64,
+    failed_token: i64,
     frame_token: Option<i64>,
     video: bool,
     output: RefCell<Option<Output>>,
@@ -197,6 +201,12 @@ impl Player {
             event_ended.store(true, Ordering::Release);
             Ok(())
         }))?;
+        let failed = Arc::new(AtomicBool::new(false));
+        let event_failed = failed.clone();
+        let failed_token = player.MediaFailed(&TypedEventHandler::new(move |_, _| {
+            event_failed.store(true, Ordering::Release);
+            Ok(())
+        }))?;
         let available = Arc::new(AtomicBool::new(false));
         let frame_token = if video {
             let ready = available.clone();
@@ -217,8 +227,11 @@ impl Player {
         Ok(Self {
             player,
             ended,
+            wanted: AtomicBool::new(false),
+            failed,
             available,
             ended_token,
+            failed_token,
             frame_token,
             video,
             output: RefCell::new(None),
@@ -227,9 +240,10 @@ impl Player {
     }
     pub fn play(&self) {
         self.ended.store(false, Ordering::Release);
-        self.player.Play().ok();
+        self.wanted.store(self.player.Play().is_ok(), Ordering::Release);
     }
     pub fn pause(&self) {
+        self.wanted.store(false, Ordering::Release);
         self.player.Pause().ok();
     }
     pub fn rewind(&self) {
@@ -264,11 +278,10 @@ impl Player {
     pub fn set_volume(&self, volume: f32) {
         self.player.SetVolume(f64::from(volume.clamp(0., 1.))).ok();
     }
+    /// Whether it was told to play and has neither been paused, ended nor failed. The session's own state is `Opening` (then `Buffering`) for a moment after `play`: a click or Space in that
+    /// moment has to pause it, as with macOS's rate and the browser's `paused`, which change at once.
     pub fn is_playing(&self) -> bool {
-        self.player
-            .PlaybackSession()
-            .and_then(|s| s.PlaybackState())
-            .is_ok_and(|s| s == MediaPlaybackState::Playing)
+        self.wanted.load(Ordering::Acquire) && !self.finished() && !self.failed.load(Ordering::Acquire)
     }
     pub fn finished(&self) -> bool {
         self.ended.load(Ordering::Acquire)
@@ -301,6 +314,7 @@ impl Player {
 impl Drop for Player {
     fn drop(&mut self) {
         self.player.RemoveMediaEnded(self.ended_token).ok();
+        self.player.RemoveMediaFailed(self.failed_token).ok();
         if let Some(t) = self.frame_token {
             self.player.RemoveVideoFrameAvailable(t).ok();
         }

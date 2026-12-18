@@ -25,6 +25,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::font_setup_startup_an_unreadable_list_records_no_version", startup_unreadable_no_version),
         ("shell::font_setup_startup_with_the_prompt_off_reads_nothing", startup_prompt_off),
         ("shell::font_setup_startup_waits_for_a_window_with_nothing_open", startup_busy_window),
+        ("shell::k0220_t14_startup_prompt_suppressed_by_cli_flags_and_slide", k0220_t14_startup_suppressed),
+        ("shell::k0220_t15_normal_startup_prompts_and_manual_setup_remains_available", k0220_t15_normal_and_manual),
     ]
 }
 
@@ -81,7 +83,7 @@ fn forget() {
     for file in FILES {
         font_setup::set_skipped(file, false);
         let id = file.trim_end_matches(".ttf");
-        let folder = FontEntry { id: id.into(), name_en: String::new(), name_ja: String::new(), file: file.into(), size: 0, url: String::new(), license: String::new(), license_url: String::new(), sha256: None };
+        let folder = FontEntry { id: id.into(), name_en: String::new(), name_ja: String::new(), file: file.into(), size: 0, url: String::new(), license: String::new(), license_url: String::new(), sha256: None, kind: Default::default(), checked_by_default: true, more_urls: Vec::new() };
         if let Some(dir) = font_setup::font_folder(&folder) {
             let _ = std::fs::remove_dir_all(dir);
         }
@@ -506,6 +508,64 @@ fn startup_busy_window() {
         }),
         "it opens when the window is free"
     );
+    drop(s);
+    forget();
+}
+
+/// K0220 T14: with `--no-font-prompt`, `--slide`, or `--background`, the automatic startup font setup dialog
+/// never opens and never fetches the list, leaving slideshow/editor input immediately usable.
+fn k0220_t14_startup_suppressed() {
+    use crate::shell::font_setup_dialog::{start_with_options, StartupPromptOptions};
+    forget();
+    let server = serve_with_list(false);
+    use_list(&server);
+    let cases = [
+        ("no-font-prompt", StartupPromptOptions { no_font_prompt: true, ..Default::default() }),
+        ("slide", StartupPromptOptions { has_slide: true, ..Default::default() }),
+        ("background", StartupPromptOptions { background: true, ..Default::default() }),
+    ];
+    for (label, opts) in cases {
+        let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+        crate::shell::settings::remove(font_setup::CHECKED_KEY);
+        let before = server.requests();
+        s.with_app(|cx| start_with_options(opts, cx));
+        for _ in 0..8 {
+            s.wait(500);
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert_eq!(server.requests(), before, "{label}: no list fetch when suppressed");
+        assert!(!s.with(|e, _| e.font_setup_open()), "{label}: font setup dialog must not open");
+        assert!(crate::shell::settings::get(font_setup::CHECKED_KEY).is_none(), "{label}: checked-version stays unset for next ordinary start");
+        // Slideshow starts immediately without any blocking modal dialog.
+        s.key(if cfg!(target_os = "macos") { "cmd-shift-enter" } else { "f5" });
+        assert!(s.update(|e, _, _| crate::pptx::slideshow::SlideshowExt::slideshow_mut(e).is_some()), "{label}: slideshow starts immediately");
+        s.key("escape");
+        drop(s);
+    }
+    forget();
+}
+
+/// K0220 T15: an ordinary launch still opens the startup font setup dialog (K0001 non-regression),
+/// and even after a suppressed launch, Help > Setup opens the dialog manually.
+fn k0220_t15_normal_and_manual() {
+    use crate::shell::font_setup_dialog::{start_with_options, StartupPromptOptions};
+    forget();
+    let server = serve_with_list(false);
+    use_list(&server);
+    // 1. Ordinary start opens the dialog automatically.
+    let mut s = Scenario::start_view();
+    crate::shell::settings::remove(font_setup::CHECKED_KEY);
+    s.with_app(|cx| start_with_options(StartupPromptOptions::default(), cx));
+    assert!(run_real_time(&mut s, 5000, |s| s.with(|e, _| e.font_setup_open())), "ordinary launch opens startup font setup dialog");
+    drop(s);
+    // 2. Suppressed launch does not open automatically, but Help > Setup opens it manually.
+    let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+    crate::shell::settings::remove(font_setup::CHECKED_KEY);
+    s.with_app(|cx| start_with_options(StartupPromptOptions { no_font_prompt: true, ..Default::default() }, cx));
+    s.wait(500);
+    assert!(!s.with(|e, _| e.font_setup_open()), "suppressed launch stays clean");
+    open_from_the_menu(&mut s);
+    assert!(s.with(|e, _| e.font_setup_open()), "manual Help > Setup opens dialog even after suppressed launch");
     drop(s);
     forget();
 }

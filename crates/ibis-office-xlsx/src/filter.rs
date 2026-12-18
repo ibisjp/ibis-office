@@ -227,27 +227,11 @@ pub(crate) type Action = Rc<dyn Fn(&mut BaseEditor, &mut Window, &mut Context<Ba
 
 #[ibis_office_macros::editor_ext(Filter)]
 impl BaseEditor {
-    /// The table around the selected cell (the cells next to each other with something in them).
+    /// The table around the selected cell (the cells next to each other with something in them, 8-connected as Excel's CurrentRegion).
     pub(crate) fn current_region(&self) -> Option<CellRange> {
         let (column, row) = self.current_cell()?;
         let (_, sheet) = self.current_sheet()?;
-        // Index occupied coordinates in both directions. Boundary queries then
-        // visit one tree range instead of rescanning every already-grown row.
-        let occupied: std::collections::BTreeSet<(u32,u32)> = sheet.cells.iter()
-            .filter(|cell|!cell.value.is_empty() || cell.formula.is_some())
-            .map(|cell|(cell.row,cell.column)).collect();
-        let columns: std::collections::BTreeSet<(u32,u32)> = occupied.iter().map(|&(r,c)|(c,r)).collect();
-        let horizontal = |row, first, last| occupied.range((row,first)..=(row,last)).next().is_some();
-        let vertical = |column, first, last| columns.range((column,first)..=(column,last)).next().is_some();
-        let mut region = CellRange {first_row:row,last_row:row,first_column:column,last_column:column};
-        loop {
-            let old = region;
-            if old.first_row > 0 && horizontal(old.first_row-1,old.first_column,old.last_column) {region.first_row-=1;}
-            if old.last_row < ibis_calc::formula::MAX_ROW && horizontal(old.last_row+1,old.first_column,old.last_column) {region.last_row+=1;}
-            if old.first_column > 0 && vertical(old.first_column-1,old.first_row,old.last_row) {region.first_column-=1;}
-            if old.last_column < ibis_calc::formula::MAX_COLUMN && vertical(old.last_column+1,old.first_row,old.last_row) {region.last_column+=1;}
-            if old == region {return Some(region);}
-        }
+        Some(super::goto_special::current_region(sheet, row, column, None))
     }
 
     /// フィルタを作成 (on the selected range, or the table around the

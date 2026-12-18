@@ -122,9 +122,12 @@ impl BaseEditor {
             password: self.protection_password.clone(),
         };
         let name = view.file_name.clone().unwrap_or_default();
+        let saved_panes = self.save_shell_right_pane();
         self.load(opened.presentation, name, window, cx);
+        self.restore_shell_right_pane(saved_panes);
         self.source = Some(std::sync::Arc::new(opened.source));
         self.set_notes_format(view);
+        self.promote_right_pane("notes_format_panel");
         let message = match kind {
             PageKind::Notes => "pptx.notes-format.notes-formatting-undo-history",
             PageKind::Handout => "pptx.notes-format.handout-master-undo-history",
@@ -158,7 +161,9 @@ impl BaseEditor {
             }
         };
         let name = view.file_name.clone().unwrap_or_default();
+        let saved_panes = self.save_shell_right_pane();
         self.load(opened.presentation, name, window, cx);
+        self.restore_shell_right_pane(saved_panes);
         self.source = Some(std::sync::Arc::new(opened.source));
         self.file_name = view.file_name.clone();
         #[cfg(not(target_family = "wasm"))]

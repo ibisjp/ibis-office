@@ -248,6 +248,9 @@ pub(crate) fn text_lines(text: &str) -> Vec<(usize, &str)> {
 pub(crate) fn nearest_in_line(layout: &super::sheet_view::EditLayout, line: usize, text: &str, x: f32) -> usize {
     let line = &layout.lines[line];
     let (start, end) = (line.start.min(text.len()), line.end.min(text.len()));
+    if line.has_right_to_left() {
+        return nearest_letter_side(line, &text[start..end], start, x).unwrap_or(start);
+    }
     let mut best = (f32::MAX, start);
     for i in text[start..end].char_indices().map(|(i, _)| start + i).chain(std::iter::once(end)) {
         let d = (line.x_at(i) - x).abs();
@@ -256,6 +259,29 @@ pub(crate) fn nearest_in_line(layout: &super::sheet_view::EditLayout, line: usiz
         }
     }
     best.1
+}
+
+/// The boundary at the nearer side of the letter at `x`, in a line with right to left text: where two directions meet, the caret of a boundary is seen at one of the two letters it is between only, so the
+/// letter says which boundary its other side is. `text` is the line's, which starts at byte `start`.
+fn nearest_letter_side(line: &super::sheet_view::EditLine, text: &str, start: usize, x: f32) -> Option<usize> {
+    let span = |i: usize, c: char| line.spans(start + i, start + i + c.len_utf8()).into_iter().next().filter(|(left, right)| right - left > 0.01);
+    let mut best: Option<(f32, usize, f32, f32)> = None;
+    for (i, c) in text.char_indices() {
+        if let Some((left, right)) = span(i, c) {
+            let away = (left - x).max(x - right).max(0.0);
+            if best.is_none_or(|b| away < b.0) {
+                best = Some((away, i, left, right));
+            }
+        }
+    }
+    let (_, i, left, right) = best?;
+    let caret = line.x_at(start + i);
+    let from_right = (caret - right).abs() < (caret - left).abs();
+    if (x > (left + right) / 2.0) == from_right {
+        return Some(start + i);
+    }
+    // After the letter and the marks on it.
+    Some(start + text[i..].char_indices().skip(1).find(|&(k, c)| span(i + k, c).is_some()).map_or(text.len(), |(k, _)| i + k))
 }
 
 /// A line of the formula bar's text while typing, kept whole so moving the caret never splits text runs.
@@ -644,7 +670,9 @@ impl BaseEditor {
         {
             let scale = self.workspace_content().map_or(1.0 / ibis_doc_model::EMU_PER_POINT as f32, |c| c.scale);
             let px_per_point = (ibis_doc_model::EMU_PER_POINT as f32 * scale).max(0.1);
-            let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+            let zoom = super::sheet_view::screen_zoom_for_scale(scale);
+            let (xs, ys) = (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom));
+            let (z_def_col, z_def_row) = (sheet.zoomed_default_column(zoom), sheet.zoomed_default_row(zoom));
             let at = |offsets: &[i64], i: u32, default: i64| {
                 if (i as usize) < offsets.len() {
                     offsets[i as usize]
@@ -653,8 +681,8 @@ impl BaseEditor {
                 }
             };
             let range = sheet.merge_at(row, column).unwrap_or(ibis_doc_model::CellRange { first_row: row, first_column: column, last_row: row, last_column: column });
-            let (l, r) = (at(&xs, range.first_column, sheet.default_column), at(&xs, range.last_column + 1, sheet.default_column));
-            let (t, b) = (at(&ys, range.first_row, sheet.default_row), at(&ys, range.last_row + 1, sheet.default_row));
+            let (l, r) = (at(&xs, range.first_column, z_def_col), at(&xs, range.last_column + 1, z_def_col));
+            let (t, b) = (at(&ys, range.first_row, z_def_row), at(&ys, range.last_row + 1, z_def_row));
             let (ex0, ex1) = ((shape.frame.x + l) as f32 * scale, (shape.frame.x + r) as f32 * scale);
             let (ey0, ey1) = ((shape.frame.y + t) as f32 * scale, (shape.frame.y + b) as f32 * scale);
             let default_style = self.presentation().workbook.as_ref().and_then(|w| w.default_style.as_ref());
@@ -687,9 +715,8 @@ impl BaseEditor {
         if let Some(s) = self.sheet_state_mut() { s.validation_choices = None; }
         let taken = self.sheet_state_mut().and_then(|s| s.cell_edit.take());
         let had = taken.is_some();
-        if let Some(marked) = taken.and_then(|e| e.marked_text()) {
-            self.end_ime_session(Some(marked), cx);
-        }
+        // K0168 D2 option A: Esc cancels cell editing rather than committing an IME composition,
+        // so it does not invoke `complete_ime_composition` (`CPS_COMPLETE`).
         if had {
             cx.notify();
         }
@@ -848,7 +875,8 @@ impl BaseEditor {
         let taller = (content_changed || runs_changed) && matches!((&edit.runs, &input), (Some(runs), CellInput::Value(CellValue::Text(_))) if runs.iter().any(|r| r.size.is_some_and(|size| size > cell_size)));
         let is_merged = sheet.is_some_and(|sh| sh.merge_at(edit.row, edit.column).is_some_and(|m| m.first_row != m.last_row || m.first_column != m.last_column));
         let row_is_fixed = sheet.is_some_and(|sh| sh.custom_rows.contains(&edit.row));
-        let mut result = self.document.execute(self.group_commands(commands.clone()));
+        let grouped = self.group_commands(commands.clone());
+        let mut result = self.document.execute(grouped);
         if !is_merged && !row_is_fixed && (newly_broken || taller) && result.is_ok() && edit.slide == self.current_slide {
             let ts = cx.text_system().clone();
             let rows = self.current_sheet().map(|(_, s)| s.rows.get(edit.row as usize).copied().unwrap_or(0)).unwrap_or(0);
@@ -860,7 +888,8 @@ impl BaseEditor {
             if !fit.is_empty() {
                 self.document.undo();
                 commands.extend(fit);
-                result = self.document.execute(self.group_commands(commands.clone()));
+                let grouped = self.group_commands(commands.clone());
+                result = self.document.execute(grouped);
             }
         }
         // A number entered that is wider than its column widens the column, unless the width was set by hand (as in Excel).
@@ -870,7 +899,8 @@ impl BaseEditor {
         {
             self.document.undo();
             commands.push(widen);
-            result = self.document.execute(self.group_commands(commands));
+            let grouped = self.group_commands(commands);
+            result = self.document.execute(grouped);
         }
         match result {
             Ok(_) => {
@@ -936,7 +966,8 @@ impl BaseEditor {
             return;
         }
         let slide = self.current_slide;
-        if let Err(err) = self.document.execute(self.group_commands(vec![Command::Sheet(SheetCommand::SetCells { sheet: slide, edits })])) {
+        let grouped = self.group_commands(vec![Command::Sheet(SheetCommand::SetCells { sheet: slide, edits })]);
+        if let Err(err) = self.document.execute(grouped) {
             log::warn!("clearing rejected: {err}");
         } else {
             // The rows not fixed by hand follow what is left in them, as Excel's do when cells are cleared (in the same undo step).
@@ -1266,7 +1297,7 @@ impl BaseEditor {
             let end = byte_at(&edit.text, marked.end).min(edit.text.len());
             let last = edit.text[..end].char_indices().last().map_or(0, |(i, _)| i);
             if let Some(line) = layout.lines.iter().find(|l| l.start <= last && last < l.end).or_else(|| layout.lines.last()) {
-                let (x0, x1) = (line.x_at(last), line.x_at(end));
+                let (x0, x1) = line.spans(last, end).first().copied().unwrap_or_else(|| (line.x_at(last), line.x_at(end)));
                 let top = line.baseline - line.ascent - edit.scroll_y.get();
                 return Some(Bounds::new(point(whole.origin.x + px(x0), whole.origin.y + px(top)), size(px((x1 - x0).max(1.0)), px(line.ascent + line.descent))));
             }
@@ -1279,7 +1310,7 @@ impl BaseEditor {
             let end = byte_at(&edit.text, edit.caret).min(edit.text.len());
             let last = edit.text[..end].char_indices().last().map_or(0, |(i, _)| i);
             if let Some(line) = layout.lines.iter().find(|l| l.start <= last && last < l.end).or_else(|| layout.lines.last()) {
-                let (x0, x1) = (line.x_at(last), line.x_at(end));
+                let (x0, x1) = line.spans(last, end).first().copied().unwrap_or_else(|| (line.x_at(last), line.x_at(end)));
                 let top = line.baseline - line.ascent - edit.scroll_y.get();
                 return Some(Bounds::new(point(whole.origin.x + px(x0), whole.origin.y + px(top)), size(px((x1 - x0).max(1.0)), px(line.ascent + line.descent))));
             }

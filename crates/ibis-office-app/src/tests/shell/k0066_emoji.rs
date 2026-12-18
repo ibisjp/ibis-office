@@ -41,24 +41,30 @@ fn shot(s: &mut Scenario, label: &str) -> image::RgbaImage {
     image::imageops::crop_imm(&img, x, y, w, h).to_image()
 }
 
-/// For each of the ten big lines of the document (found by the dark rows of the letters' picture): the marked pixels of the emoji (coloured with the emoji, not
-/// with letters in the same place: the chrome's colours and the text's fringes are in both) as (count, min x, max x), `None` when the line has none.
+/// For each of the ten big lines of the document: the coloured pixels of the emoji as (count, min x, max x), `None` when the line has none. The lines are found in the picture itself (the rows
+/// that have dark or coloured pixels): their heights follow the typefaces that draw the emoji, so a document of letters at the same size has its lines elsewhere (it was used as the mask before).
+/// The paragraph marks, which are coloured, are turned off for the picture.
 fn emoji_lines() -> Vec<Option<(u32, u32, u32)>> {
-    let mut pictures = Vec::new();
-    for (name, label) in [("k0066-emoji-big", "k0066-mask-emoji"), ("k0066-letters-big", "k0066-mask-letters")] {
-        let mut s = Scenario::open(&format!("test/editing/{name}.docx"));
-        s.size(1200., 1500.);
+    const MARKS: &str = "docx.view.marks.paragraph";
+    let mut s = Scenario::open("test/editing/k0066-emoji-big.docx");
+    s.size(1200., 1500.);
+    s.settle();
+    let marks_on = s.menu_state(MARKS).expect("the item of the paragraph marks").1;
+    if marks_on {
+        s.menu(MARKS);
         s.settle();
-        pictures.push(shot(&mut s, label));
     }
-    let (with, without) = (&pictures[0], &pictures[1]);
-    let (w, h) = (with.width().min(without.width()), with.height().min(without.height()));
-    // The lines: runs of rows that have dark pixels in the letters' picture.
+    let picture = shot(&mut s, "k0066-emoji-lines");
+    if marks_on {
+        s.menu(MARKS);
+    }
+    let (w, h) = picture.dimensions();
     let dark = |p: &image::Rgba<u8>| (p[0] as u32 + p[1] as u32 + p[2] as u32) < 240;
+    let strong = |p: &image::Rgba<u8>| p[0].max(p[1]).max(p[2]) as i32 - p[0].min(p[1]).min(p[2]) as i32 > 45;
     let mut lines: Vec<(u32, u32)> = Vec::new();
     let mut open: Option<(u32, u32)> = None;
     for y in 0..h {
-        let any = (0..w).filter(|x| dark(without.get_pixel(*x, y))).count() > 10;
+        let any = (0..w).map(|x| picture.get_pixel(x, y)).filter(|p| dark(p) || strong(p)).count() > 3; // (The glass of the text hourglass is two thin strokes.)
         match (any, open) {
             (true, None) => open = Some((y, y)),
             (true, Some((a, _))) => open = Some((a, y)),
@@ -70,22 +76,15 @@ fn emoji_lines() -> Vec<Option<(u32, u32, u32)>> {
         }
     }
     lines.extend(open);
-    assert!(lines.len() >= 10, "the ten lines of the letters' document are found: {lines:?}");
-    let strong = |p: &image::Rgba<u8>| p[0].max(p[1]).max(p[2]) as i32 - p[0].min(p[1]).min(p[2]) as i32 > 45;
+    assert_eq!(lines.len(), 10, "the ten lines of the document are found: {lines:?}");
     lines
         .iter()
-        .take(10)
-        .map(|(a, b)| {
+        .map(|&(a, b)| {
             let (mut n, mut lo, mut hi) = (0u32, u32::MAX, 0u32);
-            // Each line's rows, and a margin above and below for the picture that is taller than the letters.
-            for y in a.saturating_sub(20)..(*b + 20).min(h) {
-                for x in 0..w {
-                    if strong(with.get_pixel(x, y)) && !strong(without.get_pixel(x, y)) {
-                        n += 1;
-                        lo = lo.min(x);
-                        hi = hi.max(x);
-                    }
-                }
+            for (x, _) in (a..=b).flat_map(|y| (0..w).map(move |x| (x, y))).filter(|&(x, y)| strong(picture.get_pixel(x, y))) {
+                n += 1;
+                lo = lo.min(x);
+                hi = hi.max(x);
             }
             (n > 800).then_some((n, lo, hi))
         })

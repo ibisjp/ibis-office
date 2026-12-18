@@ -14,6 +14,8 @@ use std::collections::BTreeMap;
 
 /// How far the pointer must move after the press before the press becomes a drag.
 const START_DISTANCE: f32 = 4.;
+/// Scroll step per `touch_scroll::EDGE_TICK` frame at the table edge itself (~1000 px/s, softer than page-wide `touch_scroll::EDGE_STEP` for compact table viewports; K0166 D2).
+const TABLE_EDGE_STEP: f32 = 16.;
 
 /// Where in the target row the dragged row was dropped.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -93,6 +95,19 @@ struct Inner {
     /// For the live reorder of a table (`DataTable::live_reorder`): each row's last shift (in rows), the number of its
     /// moves so far and the shift it moved from, so a row that shifts again slides from where it was.
     shifts: BTreeMap<(&'static str, usize), (i32, usize, i32)>,
+    /// Scroll handles of participating tables, for edge auto-scrolling while a row is dragged (K0166 D2).
+    scrolls: BTreeMap<&'static str, ScrollHandle>,
+    /// Whether an edge auto-scroll loop is currently running for this `RowDnd`.
+    autoscrolling: bool,
+}
+
+/// Drops the `autoscrolling` flag when the edge auto-scroll task ends or is cancelled.
+pub(crate) struct AutoscrollGuard(RowDnd);
+
+impl Drop for AutoscrollGuard {
+    fn drop(&mut self) {
+        self.0.0.borrow_mut().autoscrolling = false;
+    }
 }
 
 /// The drag and drop of one screen's tables. Cloning shares it, so the tables that take part get the same one.
@@ -125,10 +140,30 @@ impl RowDnd {
         was
     }
 
+    fn build_dragged(d: &Inner, table: &'static str, id: u64, index: usize, scope: u64, label: SharedString, at: Point<Pixels>) -> Dragged {
+        let slot = Self::slot_of(d, table, index);
+        let top = slot.as_ref().map_or(0., |s| f32::from(s.bounds.origin.y));
+        let grab = if slot.is_some() { f32::from(at.y) - top } else { 0. };
+        Dragged { table, id, index, label, grab, scope, top }
+    }
+
     pub(crate) fn press(&self, table: &'static str, id: u64, index: usize, scope: u64, label: SharedString, at: Point<Pixels>) {
         let mut d = self.0.borrow_mut();
-        let top = d.slots.get(&(table, index)).map_or(0., |s| f32::from(s.bounds.origin.y));
-        d.press = Some((Dragged { table, id, index, label, grab: f32::from(at.y) - top, scope, top }, at));
+        let dragged = Self::build_dragged(&d, table, id, index, scope, label, at);
+        d.press = Some((dragged, at));
+        d.pointer = at;
+        d.hover = None;
+    }
+
+    /// Lift the row at once without waiting for `START_DISTANCE` (K0166 R1: a finger coming down on a row's grip).
+    pub(crate) fn grab(&self, table: &'static str, id: u64, index: usize, scope: u64, label: SharedString, at: Point<Pixels>) {
+        let mut d = self.0.borrow_mut();
+        let dragged = Self::build_dragged(&d, table, id, index, scope, label, at);
+        if let Some(l) = d.live.get_mut(table) {
+            l.at = index;
+        }
+        d.press = None;
+        d.active = Some(dragged);
         d.pointer = at;
         d.hover = None;
     }
@@ -235,10 +270,17 @@ impl RowDnd {
     pub(crate) fn register(&self, table: &'static str, index: usize, id: u64, kind: DropKind, scope: u64, bounds: Bounds<Pixels>) {
         let mut d = self.0.borrow_mut();
         let top = f32::from(bounds.origin.y);
+        let live_height = d.live.get(table).map(|l| l.height);
         let Inner { active, press, .. } = &mut *d;
         for a in [active.as_mut(), press.as_mut().map(|(p, _)| p)].into_iter().flatten() {
-            if a.table == table && a.index == index {
-                a.top = top;
+            if a.table == table {
+                if a.index == index {
+                    a.top = top;
+                } else if let Some(h) = live_height {
+                    // Every row of a live table has one height, so any visible row locates the dragged
+                    // row's own slot even after it has scrolled out of the viewport (K0166 D2).
+                    a.top = top + (a.index as f32 - index as f32) * h;
+                }
             }
         }
         d.slots.insert((table, index), Slot { id, kind, scope, bounds });
@@ -259,6 +301,102 @@ impl RowDnd {
 
     pub(crate) fn handle(&self, table: &'static str, handler: DropHandler) {
         self.0.borrow_mut().handlers.insert(table, handler);
+    }
+
+    /// Record `table`'s scroll handle so edge auto-scroll can scroll it during a drag (K0166 D2).
+    pub(crate) fn register_scroll(&self, table: &'static str, scroll: ScrollHandle) {
+        self.0.borrow_mut().scrolls.insert(table, scroll);
+    }
+
+    /// Claim the single edge auto-scroll loop for this `RowDnd` if a drag is active and none is running.
+    pub(crate) fn try_start_autoscroll(&self) -> Option<AutoscrollGuard> {
+        let mut d = self.0.borrow_mut();
+        if d.autoscrolling || d.active.is_none() {
+            return None;
+        }
+        d.autoscrolling = true;
+        Some(AutoscrollGuard(self.clone()))
+    }
+
+    /// If the active drag pointer is near the top or bottom edge of a scrollable participating table,
+    /// returns `(table, scroll_handle, step_y)` where `step_y` is added to `scroll.offset().y`.
+    pub(crate) fn edge_scroll_step(&self) -> Option<(&'static str, ScrollHandle, f32)> {
+        let d = self.0.borrow();
+        let active = d.active.as_ref()?;
+        let (px_x, px_y) = (f32::from(d.pointer.x), f32::from(d.pointer.y));
+        for (&table, scroll) in &d.scrolls {
+            let max_y = f32::from(scroll.max_offset().y);
+            let bounds = scroll.bounds();
+            let height = f32::from(bounds.size.height);
+            if max_y <= 0.5 || height <= 1. {
+                continue;
+            }
+            let (left, right) = (f32::from(bounds.left()), f32::from(bounds.right()));
+            let edge_zone = crate::touch_scroll::EDGE_ZONE;
+            let same_live = active.table == table && d.live.contains_key(table);
+            let x_margin = if same_live { edge_zone } else { 0. };
+            if px_x < left - x_margin || px_x > right + x_margin {
+                continue;
+            }
+            let (top, bottom) = (f32::from(bounds.top()), f32::from(bounds.bottom()));
+            let zone = (height / 4.).min(edge_zone);
+            let offset_y = f32::from(scroll.offset().y);
+            let step = if px_y >= bottom - zone && px_y <= bottom + edge_zone && offset_y > -max_y + 0.5 {
+                let depth = ((px_y - (bottom - zone)) / zone).clamp(0.2, 1.0);
+                -(depth * TABLE_EDGE_STEP)
+            } else if px_y <= top + zone && px_y >= top - edge_zone && offset_y < -0.5 {
+                let depth = ((top + zone - px_y) / zone).clamp(0.2, 1.0);
+                depth * TABLE_EDGE_STEP
+            } else {
+                0.
+            };
+            if step != 0. {
+                return Some((table, scroll.clone(), step));
+            }
+        }
+        None
+    }
+
+    /// Shifts cached slot geometry of `table` after its scroll offset moved by `delta_y` and refreshes hover.
+    pub(crate) fn scrolled_by(&self, table: &'static str, delta_y: f32) {
+        let pointer = {
+            let mut d = self.0.borrow_mut();
+            let Inner { active, press, slots, prev, pointer, .. } = &mut *d;
+            for a in [active.as_mut(), press.as_mut().map(|(p, _)| p)].into_iter().flatten() {
+                if a.table == table {
+                    a.top += delta_y;
+                }
+            }
+            for ((t, _), s) in slots.iter_mut() {
+                if *t == table {
+                    s.bounds.origin.y += px(delta_y);
+                }
+            }
+            for ((t, _), s) in prev.iter_mut() {
+                if *t == table {
+                    s.bounds.origin.y += px(delta_y);
+                }
+            }
+            *pointer
+        };
+        self.moved(pointer);
+    }
+
+    /// Re-evaluates hover at the current pointer after a paint has registered newly visible rows.
+    pub(crate) fn refresh_hover(&self) -> bool {
+        let pointer = {
+            let d = self.0.borrow();
+            if d.active.is_none() {
+                return false;
+            }
+            d.pointer
+        };
+        self.moved(pointer)
+    }
+
+    /// The index of the dragged row of `table`, if one is active.
+    pub(crate) fn dragged_index(&self, table: &'static str) -> Option<usize> {
+        self.0.borrow().active.as_ref().filter(|a| a.table == table).map(|a| a.index)
     }
 
     /// Where the dragged row of a live-reordering table is carried: how far below the top of its own place (row `index` of
@@ -370,7 +508,7 @@ impl RowDnd {
         let from = d.active.take()?;
         let hover = d.hover.take()?;
         let (table, index, place) = hover;
-        let target = d.slots.get(&(table, index))?.id;
+        let target = d.slots.get(&(table, index)).or_else(|| d.prev.get(&(table, index)))?.id;
         let handler = d.handlers.get(table)?.clone();
         Some((handler, RowDropEvent { from_table: from.table, from: from.id, target_table: table, target, place }))
     }

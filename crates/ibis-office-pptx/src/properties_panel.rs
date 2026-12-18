@@ -45,6 +45,7 @@ pub(crate) struct PresentationDocPropertiesPanel {
     pub(crate) notes_count: usize,
     pub(crate) section_count: usize,
     pub(crate) message: String,
+    pub(crate) applied: bool,
     pub(crate) ui: Rc<RefCell<BTreeMap<String, Bounds<Pixels>>>>,
 }
 
@@ -102,6 +103,7 @@ impl BaseEditor {
             notes_count,
             section_count,
             message: String::new(),
+            applied: false,
             ui: Default::default(),
         };
 
@@ -242,17 +244,30 @@ impl BaseEditor {
         new_props.company = opt(company);
         new_props.custom = custom;
 
-        crate::document_values::DOCUMENT_PROPERTIES.set(self, new_props, cx);
+        let mut changed = false;
+        if self.presentation().properties != new_props {
+            crate::document_values::DOCUMENT_PROPERTIES.set(self, new_props, cx);
+            changed = true;
+        }
 
         let current_embedded = !self.presentation().fonts.is_empty();
         if embed_fonts != current_embedded {
             self.set_embed_presentation_fonts(embed_fonts, cx);
+            changed = true;
         }
 
-        if let Some(p) = self.pptx_mut().and_then(|s| s.properties_panel.as_mut()) {
-            p.message = text("docx.properties-panel.document-properties-updated").to_string();
+        if changed {
+            if let Some(p) = self.pptx_mut().and_then(|s| s.properties_panel.as_mut()) {
+                p.applied = true;
+                p.message = text("docx.properties-panel.document-properties-updated").to_string();
+            }
+            cx.notify();
         }
-        cx.notify();
+    }
+
+    pub(crate) fn apply_presentation_doc_properties_ok(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.apply_presentation_doc_properties(cx);
+        self.close_presentation_properties_panel(window, cx);
     }
 
     pub(crate) fn clear_presentation_personal_properties(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -428,14 +443,6 @@ impl BaseEditor {
                 }).absolute().top_0().left_0().size_full())
                 .into_any_element()
         };
-        let mark_action = |id: &str, action: crate::shell::chrome::ActionDefinition| {
-            let ui = ui.clone();
-            let id = id.to_string();
-            action.on_bounds(move |bounds, _, _| {
-                ui.borrow_mut().insert(id.clone(), bounds);
-            })
-        };
-
         let stat_item = |label: &'static str, value: usize| {
             h_flex()
                 .justify_between()
@@ -668,15 +675,21 @@ impl BaseEditor {
         }
 
         // アクションボタン
-        let panel_actions = crate::shell::chrome::action_bar()
-                .action(
-                    mark_action("apply_properties", crate::shell::chrome::ActionDefinition::new("apply_properties", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary)
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.apply_presentation_doc_properties(cx);
-                            })))
-                )
-
-            .action(crate::shell::chrome::dialog_cancel_definition(cx));
+        let applied = p.applied;
+        let ui_apply = ui.clone();
+        let panel_actions = crate::shell::chrome::ActionBar::ok_close_apply(
+            "pptx-properties",
+            applied,
+            cx.listener(|this, _, window, cx| this.apply_presentation_doc_properties_ok(window, cx)),
+            cx.listener(|this, _, window, cx| this.close_presentation_properties_panel(window, cx)),
+            cx.listener(|this, _, _, cx| this.apply_presentation_doc_properties(cx)),
+        )
+        .ok_id("apply_properties")
+        .cancel_id(if applied { "dialog-close" } else { "dialog-cancel" })
+        .apply_id("pptx-properties-apply-keep")
+        .on_bounds_for("apply_properties", move |b, _, _| {
+            ui_apply.borrow_mut().insert("apply_properties".to_string(), b);
+        });
         Some(SidebarPanel::with_footer(text("pptx.properties-panel.presentation-properties"), body.into_any_element(), panel_actions))
     }
 }

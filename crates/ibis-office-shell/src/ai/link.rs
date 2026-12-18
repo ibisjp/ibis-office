@@ -110,11 +110,11 @@ pub(crate) fn final_state(cx: &App, id: &str) -> &'static str {
 struct AiPort(Rc<RefCell<Runs>>);
 
 fn front_window_id(cx: &App) -> Option<String> {
-    OpenDocuments::read(cx).into_iter().filter(|d| d.editor.upgrade().is_some()).max_by_key(|d| d.activated_seq).map(|d| format!("w{}", d.id.as_u64()))
+    OpenDocuments::read(cx).into_iter().filter(|d| d.editor.upgrade().is_some()).max_by_key(|d| d.activated_seq).map(|d| crate::tab_document::format_document_id(d.document_id))
 }
 
 fn find_editor(cx: &App, document_id: &str) -> Option<(gpui_kit::AnyWindowHandle, gpui_kit::Entity<BaseEditor>)> {
-    let found = OpenDocuments::read(cx).into_iter().find(|d| format!("w{}", d.id.as_u64()) == document_id)?;
+    let found = OpenDocuments::read(cx).into_iter().find(|d| crate::tab_document::format_document_id(d.document_id) == document_id)?;
     Some((found.window, found.editor.upgrade()?))
 }
 
@@ -127,7 +127,7 @@ impl AssistantPort for AiPort {
                 let editor = editor.read(cx);
                 let proposal = editor.ai_chat.proposal().map(|p| json!({"run_id": editor.ai_chat_run_id(), "changes": p.lines()}));
                 Some(json!({
-                    "document_id": format!("w{}", d.id.as_u64()),
+                    "document_id": crate::tab_document::format_document_id(d.document_id),
                     "name": d.name.to_string(),
                     "panel_open": editor.ai_panel_is_open(),
                     "busy": editor.ai_chat.is_busy(),

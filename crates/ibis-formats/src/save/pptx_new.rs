@@ -1358,13 +1358,20 @@ fn picture_xml(x: &Prefixes, picture: &Picture, xfrm: &str, id: u32, shape: ibis
         None => ("Picture", format!("<{p}nvPr/>"), String::new()),
     };
     let lock = aspect_attr(shape);
-    let shape_name = if !picture.name.is_empty() {
+    let shape_name = escape_attr(&if !picture.name.is_empty() {
         picture.name.clone()
     } else {
         format!("{name} {n}", n = id - 1)
-    };
+    });
+    let mut alt_attrs = String::new();
+    if !picture.alt_text.description.is_empty() {
+        write!(alt_attrs, " descr=\"{}\"", escape_attr(&picture.alt_text.description)).unwrap();
+    }
+    if !picture.alt_text.title.is_empty() {
+        write!(alt_attrs, " title=\"{}\"", escape_attr(&picture.alt_text.title)).unwrap();
+    }
     Ok(format!(
-        "<{p}pic><{p}nvPicPr><{p}cNvPr id=\"{id}\" name=\"{shape_name}\">{hlink}</{p}cNvPr><{p}cNvPicPr><{a}picLocks{lock}/></{p}cNvPicPr>{nv_pr}</{p}nvPicPr><{p}blipFill><{a}blip {r}embed=\"{rel}\">{effects}{blip_ext}</{a}blip>{crop}<{a}stretch><{a}fillRect/></{a}stretch></{p}blipFill><{p}spPr>{xfrm}{geometry}{line}{sp_effects}</{p}spPr></{p}pic>",
+        "<{p}pic><{p}nvPicPr><{p}cNvPr id=\"{id}\" name=\"{shape_name}\"{alt_attrs}>{hlink}</{p}cNvPr><{p}cNvPicPr><{a}picLocks{lock}/></{p}cNvPicPr>{nv_pr}</{p}nvPicPr><{p}blipFill><{a}blip {r}embed=\"{rel}\">{effects}{blip_ext}</{a}blip>{crop}<{a}stretch><{a}fillRect/></{a}stretch></{p}blipFill><{p}spPr>{xfrm}{geometry}{line}{sp_effects}</{p}spPr></{p}pic>",
     ))
 }
 

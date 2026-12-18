@@ -18,6 +18,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0119t_70_pdf_negative_crop", pdf_negative_crop),
         ("shell::k0119t_73_turn_flip_vs_office", turn_flip_vs_office),
         ("shell::k0119t_74_crop_vs_office", crop_vs_office),
+        ("shell::k0192_crop_the_pdf_holds_only_the_pixels_that_show", the_pdf_holds_only_the_pixels_that_show),
+        ("shell::k0192_crop_many_crops_of_a_picture_do_not_make_a_huge_pdf", many_crops_of_a_picture),
+        ("shell::k0192_crop_the_screen_has_no_colour_from_outside_the_crop", the_screen_has_no_colour_from_outside),
     ]
 }
 
@@ -33,12 +36,32 @@ fn png() -> Vec<u8> {
     out
 }
 
-/// The PDF of a presentation of the template's first slide with `pictures` (each: the angle in degrees, what is done to the picture) on it, and how many images the PDF holds.
+/// How many images the PDF of the pictures of `png` holds (`pdf_of_pictures`).
 fn images_in_pdf(pictures: &[(i32, bool, fn(&mut Picture))]) -> usize {
+    image_sizes(&pdf_of_pictures(png(), pictures)).len()
+}
+
+/// The width and height of each image in a PDF's bytes, in order.
+fn image_sizes(pdf: &[u8]) -> Vec<(u32, u32)> {
+    let text = String::from_utf8_lossy(pdf);
+    let mut out = Vec::new();
+    for object in text.split("endobj") {
+        let head = object.split("stream").next().unwrap_or_default();
+        if !(head.contains("/Subtype /Image") || head.contains("/Subtype/Image")) {
+            continue;
+        }
+        let number = |key: &str| head.split(key).nth(1).and_then(|t| t.trim_start().split(|c: char| !c.is_ascii_digit()).next()).and_then(|n| n.parse().ok()).unwrap_or(0);
+        out.push((number("/Width"), number("/Height")));
+    }
+    out
+}
+
+/// The PDF of a presentation of the template's first slide with `pictures` of the file `png` (each: the angle in degrees, what is done to the picture) on it.
+fn pdf_of_pictures<F: Fn(&mut Picture)>(png: Vec<u8>, pictures: &[(i32, bool, F)]) -> Vec<u8> {
     use crate::export::{Format, Options, export};
     let root = crate::shell::scenario::repo_root();
     let mut presentation = ibis_formats::read(&std::fs::read(crate::shell::scenario::fixture("test/editing/pptx-plan.pptx")).unwrap()).expect("the template");
-    let media = presentation.add_media(MediaFormat::Png, png());
+    let media = presentation.add_media(MediaFormat::Png, png);
     let ids: Vec<ShapeId> = pictures.iter().map(|_| presentation.new_shape_id()).collect();
     let slide = &mut presentation.slides[0];
     slide.shapes.clear();
@@ -47,7 +70,11 @@ fn images_in_pdf(pictures: &[(i32, bool, fn(&mut Picture))]) -> usize {
         edit(&mut picture);
         slide.shapes.push(Shape {
             id,
-            frame: EmuRect::new(600_000 + (n as i64 % 3) * 3_400_000, 600_000 + (n as i64 / 3) * 2_400_000, 3_000_000, 1_500_000),
+            // (A picture off the slide is not in the PDF: many are small.)
+            frame: match pictures.len() {
+                0..=6 => EmuRect::new(600_000 + (n as i64 % 3) * 3_400_000, 600_000 + (n as i64 / 3) * 2_400_000, 3_000_000, 1_500_000),
+                _ => EmuRect::new(600_000 + (n as i64 % 6) * 1_800_000, 600_000 + (n as i64 / 6) * 1_400_000, 1_500_000, 750_000),
+            },
             rotation: angle * 60_000,
             flip_h: *flip,
             flip_v: false,
@@ -78,13 +105,12 @@ fn images_in_pdf(pictures: &[(i32, bool, fn(&mut Picture))]) -> usize {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     let bytes = std::fs::read(out_dir.join("t68.pdf")).expect("the PDF");
     let _ = std::fs::remove_dir_all(&out_dir);
-    let text = String::from_utf8_lossy(&bytes);
-    text.matches("/Subtype /Image").count() + text.matches("/Subtype/Image").count()
+    bytes
 }
 
 /// The images the pictures add: the PDF of the slide with them less the PDF of the slide with none (the template's own pictures, its background, are in both).
@@ -98,9 +124,11 @@ fn angles_share_one_image() {
     let five = images_added(&[(0, false, none), (15, false, none), (30, false, none), (45, true, none), (60, false, none)]);
     assert_eq!(one, 1, "one picture is one image");
     assert_eq!(five, one, "the same picture at five angles and mirrored is the same image ({five} images)");
-    // A crop and a negative crop change what is cut, not the pixels: still the one image.
-    let cropped = images_added(&[(0, false, none), (20, false, |p| p.crop = Crop { left: 20_000, top: 0, right: 0, bottom: 10_000 }), (0, false, |p| p.crop = Crop { left: -25_000, top: -25_000, right: -25_000, bottom: -25_000 })]);
-    assert_eq!(cropped, one, "crops are clips of the one image ({cropped} images)");
+    // A negative crop changes where the picture is, not the pixels: still the one image. A crop has its own pixels, as PowerPoint's and Word's PDFs have them (K0192; the page of
+    // each crop of `t74.pdf` has a picture of its size: 400 x 200 cropped by a fifth at the left is 320 x 200).
+    let crop: fn(&mut Picture) = |p| p.crop = Crop { left: 20_000, top: 0, right: 0, bottom: 10_000 };
+    let cropped = images_added(&[(0, false, none), (20, false, crop), (0, true, crop), (0, false, |p| p.crop = Crop { left: -25_000, top: -25_000, right: -25_000, bottom: -25_000 })]);
+    assert_eq!(cropped, 2, "the picture and its crop ({cropped} images)");
 }
 
 fn colour_effects_are_one_image_each() {
@@ -131,10 +159,14 @@ fn have_pdftoppm() -> bool {
 
 /// The pages of `pdf` drawn by pdftoppm at `DPI`.
 fn pages(pdf: &std::path::Path) -> Vec<image::RgbImage> {
+    pages_at(pdf, DPI)
+}
+
+fn pages_at(pdf: &std::path::Path, dpi: u32) -> Vec<image::RgbImage> {
     let dir = pdf.with_extension("pages");
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let ok = std::process::Command::new("pdftoppm").args(["-r", &DPI.to_string(), "-png"]).arg(pdf).arg(dir.join("p")).status().expect("pdftoppm").success();
+    let ok = std::process::Command::new("pdftoppm").args(["-r", &dpi.to_string(), "-png"]).arg(pdf).arg(dir.join("p")).status().expect("pdftoppm").success();
     assert!(ok, "pdftoppm drew {}", pdf.display());
     let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "png")).collect();
     files.sort();
@@ -163,7 +195,7 @@ fn pdf_options(out_dir: std::path::PathBuf, file_name: &str) -> crate::export::O
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     }
 }
 
@@ -448,6 +480,7 @@ fn t67_looks() -> Vec<(&'static str, Look)> {
         ("duotone", |l| l.duotone = Some((ibis_doc_model::Rgb(0x0000ff), ibis_doc_model::Rgb(0xffff00)))),
         ("bright", |l| l.luminance = Some((20_000, 0))),
         ("ellipse rot 30", |l| (l.geometry, l.rotation) = (Some(ibis_doc_model::Geometry::Ellipse), 1_800_000)),
+        ("ellipse crop", |l| (l.geometry, l.crop) = (Some(ibis_doc_model::Geometry::Ellipse), Crop { left: 30_000, top: 0, right: 10_000, bottom: 20_000 })),
         ("grey rot 60 crop", |l| (l.effects.grayscale, l.rotation, l.crop) = (true, 3_600_000, Crop { left: 10_000, top: 10_000, right: 0, bottom: 0 })),
     ]
 }
@@ -635,4 +668,146 @@ fn svg_way_picture_in_a_document_pdf() {
     assert!(bad.is_empty(), "T67b:
 {}", bad.join("
 "));
+}
+
+// ---- K0192: a cropped picture shows, and holds in a PDF, only the part that is not cut away. `docx::k0192_pc_t13b` found a pixel of blue at the corner (2026-12-16). Word 365's and
+// PowerPoint's PDFs hold the shown pixels alone; Word's screen has them mixed with a trace of the colours outside (a fifth at an edge), ours has none. ----
+
+/// 200 x 200: purple in the middle 100 x 100 (the crop of 25 % on every side), another colour in each quarter outside it; `alpha` is the middle's.
+fn bordered_png(alpha: u8) -> Vec<u8> {
+    let image = image::RgbaImage::from_fn(200, 200, |x, y| match (x, y) {
+        _ if (50..150).contains(&x) && (50..150).contains(&y) => image::Rgba([150, 0, 200, alpha]),
+        _ if x < 100 && y < 100 => image::Rgba([0, 0, 220, 255]),
+        _ if y < 100 => image::Rgba([220, 0, 0, 255]),
+        _ if x < 100 => image::Rgba([230, 210, 0, 255]),
+        _ => image::Rgba([0, 180, 0, 255]),
+    });
+    let mut out = Vec::new();
+    image::DynamicImage::ImageRgba8(image).write_to(&mut std::io::Cursor::new(&mut out), image::ImageFormat::Png).unwrap();
+    out
+}
+
+const MIDDLE: Crop = Crop { left: 25_000, top: 25_000, right: 25_000, bottom: 25_000 };
+
+const SCREENS: [(ibis_formats::Kind, &str); 3] = [(ibis_formats::Kind::Presentation, "pptx"), (ibis_formats::Kind::Workbook, "xlsx"), (ibis_formats::Kind::Document, "docx")];
+
+/// The picture upright, turned, mirrored, both, in grey and half transparent, cropped to its middle, from each of the three screens: the PDF holds only the middle's pixels, and
+/// drawn at four resolutions it has no colour but the middle's (mixed with the page's white at the edges).
+fn the_pdf_holds_only_the_pixels_that_show() {
+    let looks: [(&str, u8, Look); 6] = [
+        ("upright", 255, |l| l.crop = MIDDLE),
+        ("turned", 255, |l| (l.crop, l.rotation) = (MIDDLE, 1_800_000)),
+        ("mirrored", 255, |l| (l.crop, l.flip_h) = (MIDDLE, true)),
+        ("turned and upside down", 255, |l| (l.crop, l.rotation, l.flip_v) = (MIDDLE, 7_200_000, true)),
+        ("grey", 255, |l| (l.crop, l.effects.grayscale) = (MIDDLE, true)),
+        ("half transparent", 128, |l| l.crop = MIDDLE),
+    ];
+    let mut bad = Vec::new();
+    for (kind, ext) in SCREENS {
+        for (n, (name, alpha, look)) in looks.iter().enumerate() {
+            let tag = format!("k0192-crop-{ext}-{n}");
+            let file = file_with_picture(kind, ext, (bordered_png(*alpha), MediaFormat::Png), *look, &tag);
+            let pdf = our_pdf(ibis_formats::read(&std::fs::read(&file).unwrap()).unwrap(), &format!("t.{ext}"), false, &tag);
+            let sizes = image_sizes(&std::fs::read(&pdf).unwrap());
+            // (A transparent picture is two images, its colours and its mask.)
+            if sizes != vec![(100, 100); if *alpha < 255 { 2 } else { 1 }] {
+                bad.push(format!("{ext} {name}: the PDF's images are {sizes:?}"));
+            }
+            if !have_pdftoppm() {
+                continue;
+            }
+            for dpi in [72, 96, 150, 300] {
+                let page = &pages_at(&pdf, dpi)[0];
+                let Some((l, t, r, b)) = ink_box(page) else {
+                    bad.push(format!("{ext} {name}: nothing on the page"));
+                    continue;
+                };
+                let middle = *page.get_pixel((l + r) / 2, (t + b) / 2);
+                let strange = page.pixels().filter(|p| off_the_way_to_white(p, &middle) > 24.0).count();
+                if strange > 0 {
+                    bad.push(format!("{ext} {name} at {dpi} dpi: {strange} pixels of another colour than {middle:?}"));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// How far `p` is from the colours between `of` and white.
+fn off_the_way_to_white(p: &image::Rgb<u8>, of: &image::Rgb<u8>) -> f32 {
+    let way: [f32; 3] = std::array::from_fn(|i| 255.0 - of[i] as f32);
+    let from: [f32; 3] = std::array::from_fn(|i| 255.0 - p[i] as f32);
+    let t = (0..3).map(|i| way[i] * from[i]).sum::<f32>() / way.iter().map(|v| v * v).sum::<f32>().max(1.0);
+    (0..3).map(|i| (from[i] - t.clamp(0.0, 1.0) * way[i]).powi(2)).sum::<f32>().sqrt()
+}
+
+/// One picture cropped in many ways: each crop is its own pixels, once, while they come to no more than a small file or twice the picture; a large picture cropped in more ways
+/// than that is put in whole, once, for the rest.
+fn many_crops_of_a_picture() {
+    let noise = |w: u32, h: u32| {
+        let image = image::RgbImage::from_fn(w, h, |x, y| image::Rgb([(x * 7 + y * 13) as u8, (x * 31 ^ y * 17) as u8, (x * y) as u8]));
+        let mut out = Vec::new();
+        image::DynamicImage::ImageRgb8(image).write_to(&mut std::io::Cursor::new(&mut out), image::ImageFormat::Png).unwrap();
+        out
+    };
+    let crops = |crop: fn(i32) -> Crop, n: i32| -> Vec<_> { (0..n).map(|i| (0, false, move |p: &mut Picture| p.crop = crop(i))).collect() };
+    let base = image_sizes(&pdf_of_pictures::<fn(&mut Picture)>(noise(8, 8), &[])).len();
+    let added = |png: Vec<u8>, pictures: &[(i32, bool, _)]| {
+        let mut sizes = image_sizes(&pdf_of_pictures(png, pictures));
+        assert!(sizes.len() >= base);
+        sizes.sort_unstable();
+        sizes
+    };
+    let of_width = |sizes: &[(u32, u32)], h: u32| sizes.iter().filter(|s| s.1 == h).map(|s| s.0).collect::<Vec<_>>();
+    // Word's PDF of this has 20 images (`many20.docx`, 2026-12-16), and one for twenty times the same crop.
+    let twenty = added(noise(200, 121), &crops(|i| Crop { left: 1_000 * i, top: 0, right: 5_000, bottom: 0 }, 20));
+    assert_eq!(of_width(&twenty, 121), (0..20).map(|i| 152 + 2 * i).collect::<Vec<_>>());
+    let same = added(noise(200, 121), &crops(|_| Crop { left: 10_000, top: 0, right: 5_000, bottom: 0 }, 20));
+    assert_eq!(of_width(&same, 121), [170]);
+    // 3000 x 2001 cropped in 12 ways to some nine tenths of its width: two of them, and the whole once for the ten others.
+    let large = added(noise(3000, 2001), &crops(|i| Crop { left: 100 * i, top: 0, right: 10_000, bottom: 0 }, 12));
+    assert_eq!(of_width(&large, 2001), [2697, 2700, 3000]);
+}
+
+/// The same crop on the three screens, made smaller and larger than its pixels: the picture has its own colour up to its edge.
+fn the_screen_has_no_colour_from_outside() {
+    use crate::shell::scenario::Scenario;
+    let mut bad = Vec::new();
+    for (kind, ext) in SCREENS {
+        let tag = format!("k0192-crop-screen-{ext}");
+        let file = file_with_picture(kind, ext, (bordered_png(255), MediaFormat::Png), |l| l.crop = MIDDLE, &tag);
+        for zoom in [0.5f32, 0.7, 0.9] {
+            let mut s = Scenario::open(&file.display().to_string());
+            // (The caret beside a document's picture would cover its corner.)
+            crate::shell::caret::hold(Some(false));
+            s.size(1200., 900.);
+            s.update(|e, w, cx| e.set_zoom(Some(zoom), w, cx));
+            s.settle();
+            s.wait(300);
+            let shot = image::open(s.screenshot(&format!("{tag}-{}", (zoom * 100.0) as u32))).expect("the screenshot").to_rgb8();
+            // The picture's box is its colour's (not the one in the slides' panel at the left).
+            let panel = if ext == "pptx" { 230 } else { 0 };
+            let purple = image::Rgb([150, 0, 200]);
+            let (mut l, mut t, mut r, mut b, mut n) = (u32::MAX, u32::MAX, 0, 0, 0u32);
+            for (x, y, p) in shot.enumerate_pixels() {
+                if x >= panel && far(p, &purple) <= 3 {
+                    (l, t, r, b, n) = (l.min(x), t.min(y), r.max(x + 1), b.max(y + 1), n + 1);
+                }
+            }
+            if n < 400 || (r - l) * (b - t) != n {
+                bad.push(format!("{ext} at {zoom}: {n} pixels of the picture's colour in a box of {} x {}", r.saturating_sub(l), b.saturating_sub(t)));
+                continue;
+            }
+            // A pixel of another colour round it would be what was cut away mixed in.
+            let round = (l - 1..=r).flat_map(|x| [(x, t - 1), (x, b)]).chain((t - 1..=b).flat_map(|y| [(l - 1, y), (r, y)]));
+            for (x, y) in round.filter(|(x, y)| *x < shot.width() && *y < shot.height()) {
+                let p = shot.get_pixel(x, y);
+                if p.0.iter().max().unwrap() - p.0.iter().min().unwrap() > 24 {
+                    bad.push(format!("{ext} at {zoom}: {p:?} at {x},{y}, beside the picture"));
+                }
+            }
+            crate::shell::caret::hold(None);
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }

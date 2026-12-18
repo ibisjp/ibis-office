@@ -105,7 +105,7 @@ pub(crate) fn make_with_settings(name: &str, body: &str, header: &str, settings:
     }
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("issue380-{name}.docx")), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("issue380-{name}.docx")), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/issue380-{name}.docx")
 }
 
@@ -454,10 +454,10 @@ fn preview_menu() {
     s.screenshot("issue380-split-mark-gone");
     s.update(|e, w, cx| e.split_ruby_at_base(0, 2, w, cx));
     assert_eq!(state(&mut s, |r, _| r.pairs.clone()), pairs(&[("徳川", "とくがわ"), ("家康", "いえやす"), ("は", "")]));
-    // A drag over the two pairs' bases, then 結合.
+    // A drag over the two pairs' bases, then 結合 (K0211 R57: character-level selection covering both pairs).
     let h = hits(&mut s);
     s.drag(center(h[0].base), center(h[1].base));
-    assert_eq!(state(&mut s, |r, _| r.chosen), Some((0, 1)));
+    assert_eq!(state(&mut s, |r, _| r.chosen_pairs()), Some((0, 1)));
     s.screenshot("issue380-chosen");
     s.update(|e, w, cx| e.join_ruby_pairs(w, cx));
     assert_eq!(state(&mut s, |r, _| r.pairs.clone()), pairs(&[("徳川家康", "とくがわいえやす"), ("は", "")]));
@@ -706,12 +706,14 @@ fn long_selection() {
     crate::ruby_reading::give_readings(None);
     crate::shell::settings::set(crate::ruby_panel::UNIFY_KEY, "1");
     let mut s = Scenario::open(&make("long", &text_p(&long, "游明朝", 21), ""));
-    let started = crate::clock::Instant::now();
+    let (started, worked) = (crate::clock::Instant::now(), crate::shell::scenario::processor_seconds());
     select_and_open(&mut s, 0, 0, None);
-    let took = started.elapsed();
+    let took = started.elapsed().as_secs_f32();
+    // The work it is, whatever else this PC is doing: the processor time (the time that passed, where there is none).
+    let work = worked.zip(crate::shell::scenario::processor_seconds()).map_or(took, |(a, b)| b - a);
     let pairs = state(&mut s, |r, _| r.pairs.len());
-    eprintln!("issue380 T29: 200 characters, {pairs} pairs, {took:?}");
-    assert!(took.as_secs_f32() < 1.0, "{took:?}");
+    eprintln!("issue380 T29: 200 characters, {pairs} pairs, {took:.2} s, {work:.2} s of processor time");
+    assert!(work < 1.0, "{work:.2} s of work ({took:.2} s passed)");
     crate::ruby_reading::give_readings(Some(readings));
 }
 

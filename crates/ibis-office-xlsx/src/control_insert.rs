@@ -5,6 +5,7 @@
 //! オプション ボタン, コンボ ボックス, リスト ボックス, スピン ボタン, スクロール バー,
 //! グループ ボックス, ラベル) および コントロールの書式設定/プロパティ.
 
+use crate::shell::chrome::TypedNumber as _;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -157,7 +158,7 @@ impl BaseEditor {
         let page_input = make(control.page.to_string(), window, cx);
         let font_input = make(control.font.clone().unwrap_or_default(), window, cx);
         let font_size_input = make(
-            control.font_size.map(|sz| (sz / 100).to_string()).unwrap_or_default(),
+            control.font_size.map(|sz| crate::shell::chrome::number_text((sz as f32 / 100.0).to_string())).unwrap_or_default(),
             window,
             cx,
         );
@@ -201,10 +202,10 @@ impl BaseEditor {
         let text_val = p.text.read(cx).value();
         let link_val = p.link.read(cx).value();
         let range_val = p.range.read(cx).value();
-        let min_val = p.min.read(cx).value().parse::<i64>().unwrap_or(0);
-        let max_val = p.max.read(cx).value().parse::<i64>().unwrap_or(30000);
-        let step_val = p.step.read(cx).value().parse::<i64>().unwrap_or(1);
-        let page_val = p.page.read(cx).value().parse::<i64>().unwrap_or(10);
+        let min_val = p.min.read(cx).value().parse_typed::<i64>().unwrap_or(0);
+        let max_val = p.max.read(cx).value().parse_typed::<i64>().unwrap_or(30000);
+        let step_val = p.step.read(cx).value().parse_typed::<i64>().unwrap_or(1);
+        let page_val = p.page.read(cx).value().parse_typed::<i64>().unwrap_or(10);
         let font_val = p.font.read(cx).value();
         let font_size_val = p.font_size.read(cx).value();
         let text_color_val = p.text_color.read(cx).value();
@@ -223,7 +224,7 @@ impl BaseEditor {
         next.step = step_val.max(1);
         next.page = page_val.max(1);
         next.font = if font_val.trim().is_empty() { None } else { Some(font_val.trim().to_string()) };
-        next.font_size = font_size_val.trim().parse::<f64>().ok().filter(|&pt| pt > 0.0).map(|pt| (pt * 100.0).round() as i32);
+        next.font_size = font_size_val.parse_typed::<f64>().ok().filter(|&pt| pt > 0.0).map(|pt| (pt * 100.0).round() as i32);
         next.text_color = {
             let hex = text_color_val.trim().trim_start_matches('#');
             if hex.len() == 6 {

@@ -104,7 +104,7 @@ fn n7_pdf(name: &str) -> Option<std::path::PathBuf> {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     Some(out_dir.join("n7-xlsx.pdf"))
@@ -239,7 +239,7 @@ fn issue189_furigana_is_placed_as_excel_places_it_at_every_alignment() {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     let all = words(&out_dir.join("furigana.pdf"));

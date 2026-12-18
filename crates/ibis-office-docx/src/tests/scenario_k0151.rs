@@ -186,7 +186,12 @@ fn t1_t5_entries() {
     s.settle();
     assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.borders_shading.is_some()) && e.sidebar_open), "T1: the panel is open in the sidebar");
     assert_eq!(panel(&mut s, |p| p.scope), Scope::Cell, "T1: in a cell, the panel is for the cell");
-    s.update(|e, w, cx| e.close_borders_shading(w, cx));
+    s.update(|e, w, cx| {
+        if let Some(d) = e.doc_state_mut() {
+            d.borders_shading = None;
+        }
+        e.close_right_pane(w, cx);
+    });
     // T2: the right-click menu's first line.
     let popup = s.with(|e, _| e.doc_body_popup_entries());
     let item = first_item(&popup).expect("T2: a line");
@@ -682,8 +687,8 @@ fn t34_one_list() {
     assert!(include_str!("../borders_shading.rs").contains("paragraph_decorations::BORDERS"), "T34: the panel");
 }
 
-/// T21 (R10, R12): the panel open, the document edited: it shows the borders now (undo, another cell); Esc closes it and the
-/// document has the focus.
+/// T21 (R10, R12) & K0229: the panel open, the document edited: it shows the borders now (undo, another cell); Esc keeps the panel open
+/// and gives focus back to the document (K0229 user decision 2026-12-11), and the top-right × closes it.
 fn t21_lifecycle() {
     let mut s = base();
     caret_in(&mut s, 1, 1, 1);
@@ -699,8 +704,14 @@ fn t21_lifecycle() {
     });
     assert_eq!(panel(&mut s, |p| p.edges[TOP]), Edge::Off, "T21: undone, the panel follows");
     s.key("escape");
-    assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.borders_shading.is_none())), "T21: Esc closes the panel");
+    s.settle();
+    assert!(s.with(|e, _| e.sidebar_open && e.doc_state().is_some_and(|d| d.borders_shading.is_some())), "T21/K0229: Esc keeps the panel open");
     assert!(s.update(|e, w, _| e.focus_handle.is_focused(w)), "T21: the document has the focus");
+    let _probe = crate::shell::scenario::button_probe::Probe::new();
+    s.update(|_, _, cx| cx.notify());
+    crate::shell::scenario::button_probe::click(&mut s, crate::shell::chrome::PANEL_CLOSE_ID);
+    s.settle();
+    assert!(s.with(|e, _| !e.sidebar_open), "T21/K0229: top-right × closes the panel");
 }
 
 /// T22 (R11): what the panel made (T11's 4 settings x 3 scopes on a 2 x 2 block, a fill, the diagonals) saved and read again is the same.

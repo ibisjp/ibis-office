@@ -143,9 +143,9 @@ impl Document {
         let text = std::str::from_utf8(input)
             .map_err(|e| ParseError { offset: e.valid_up_to(), message: "UTF-8 ではありません".into() })?;
         // Every tree of this crate comes from here (or is built by a program in small steps), and what walks a tree (`deep_clone`, `import`, the canonical form of a signature, the readers) follows its
-        // nest with calls: a part nested deeper than `MAX_ELEMENT_NESTING` is not made into a tree (GitHub issues #350, #351).
-        if crate::nesting::element_nesting_exceeds(text.as_bytes(), crate::nesting::MAX_ELEMENT_NESTING) {
-            return Err(ParseError { offset: 0, message: format!("要素の入れ子が {} を超えています", crate::nesting::MAX_ELEMENT_NESTING) }); // i18n-ok
+        // nest with calls: a part exceeding nesting, per-element attribute, or total element limits is not made into a tree (GitHub issues #350, #351, K0192).
+        if let Err(message) = crate::nesting::check_bytes("XML", text.as_bytes()) {
+            return Err(ParseError { offset: 0, message });
         }
         Parser { input: text, pos: 0, doc: Self { nodes: vec![Node { parent: None, children: Vec::new(), data: Data::Document }], bom } }.run()
     }
@@ -474,7 +474,8 @@ impl Document {
     /// Insert detached `id` just after `sibling`.
     pub fn insert_after(&mut self, sibling: NodeId, id: NodeId) {
         let Some(parent) = self.parent(sibling) else { return };
-        let index = self.children(parent).iter().position(|&c| c == sibling).map_or(0, |i| i + 1);
+        // Scan from the tail: appending a run of paragraphs just before a trailing `sectPr` is O(1) instead of O(N).
+        let index = self.children(parent).iter().rposition(|&c| c == sibling).map_or(0, |i| i + 1);
         self.insert(parent, index, id);
     }
 

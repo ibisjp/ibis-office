@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) ibis inc.
+# Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+name: macOS ARM64 (unsigned CI build and provenance)
+
+# By hand only (GitHub issue #285 — SLSA provenance expansion to macOS):
+#   gh workflow run macos.yml --ref main -f release_tag=v0.8.13
+# Builds an unsigned (ad-hoc signed) macOS Apple Silicon archive on GitHub's hosted macOS runner
+# and attests SLSA build provenance in a separated job. Official notarized macOS release archives
+# are signed and notarized with Apple Developer ID on ibis inc.'s Mac; nothing is attached to a release here.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional release tag whose version the build uses (e.g. v0.8.13); empty builds the checked-out tree as it is'
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  macos-arm64:
+    name: macOS ARM64 (unsigned)
+    runs-on: macos-15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository and submodules
+        timeout-minutes: 10
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      # Only GitHub's own actions are allowed in this repository: Rust comes from the official rustup installer.
+      - name: Install Rust toolchain
+        timeout-minutes: 15
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustc" -Vv
+          "$HOME/.cargo/bin/cargo" -V
+
+      - name: Use the release tag's version
+        if: inputs.release_tag != ''
+        env:
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          v="${TAG#v}"
+          printf 'Windows\t%s\nmacOS\t%s\nwasm\t%s\nLinux\t%s\n' "$v" "$v" "$v" "$v" > crates/build-version.txt
+          cat crates/build-version.txt
+
+      - name: Build macOS app bundle and zip
+        timeout-minutes: 90
+        run: |
+          scripts/bundle-macos.sh --release
+          V=$(awk -F'\t' '$1 == "macOS" { sub(/\r$/, "", $2); print $2 }' crates/build-version.txt)
+          mkdir -p target/dist
+          OUT="target/dist/ibisOffice-$V-macOS-unsigned.zip"
+          rm -f "$OUT" "$OUT.sha256"
+          ditto -c -k --sequesterRsrc --keepParent target/release/ibisOffice.app "$OUT"
+          (cd target/dist && shasum -a 256 "$(basename "$OUT")" > "$(basename "$OUT").sha256")
+          ls -lh target/dist/ibisOffice-*-macOS-unsigned.zip*
+
+      - name: Upload unsigned macOS zip artifact
+        timeout-minutes: 10
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ibisOffice-macOS-arm64-unsigned
+          path: |
+            target/dist/ibisOffice-*-macOS-unsigned.zip
+            target/dist/ibisOffice-*-macOS-unsigned.zip.sha256
+          if-no-files-found: error
+
+  # Build provenance (SLSA) runs in a separated job with no checkout, no build commands, and no contents: write.
+  attest:
+    name: Build provenance (macOS unsigned)
+    needs: [macos-arm64]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download unsigned macOS zip
+        timeout-minutes: 10
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ibisOffice-macOS-arm64-unsigned
+          path: built
+
+      - name: Attest the build provenance
+        timeout-minutes: 10
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: built/ibisOffice-*-macOS-unsigned.zip
+
+      - name: Verify the attestation, and refuse a changed file
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(ls built/ibisOffice-*-macOS-unsigned.zip | head -1)
+          gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/macos.yml" \
+            --cert-oidc-issuer https://token.actions.githubusercontent.com
+          cp "$f" changed-macOS.zip
+          printf 'x' >> changed-macOS.zip
+          if gh attestation verify changed-macOS.zip --repo "$GITHUB_REPOSITORY"; then echo "a changed file was accepted" >&2; exit 1; fi
+          if gh attestation verify "$f" --repo ibisjp/not-this-repository; then echo "another repository was accepted" >&2; exit 1; fi

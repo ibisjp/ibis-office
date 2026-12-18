@@ -186,32 +186,38 @@ mod desktop {
     }
 
     impl BaseEditor {
-        /// Whether the file on disk was changed by another app since this window read or wrote it; if so,
-        /// ask (unless that very change was already asked about).
+        /// Whether any tab's file on disk was changed by another app since it was read or written; if so,
+        /// mark that tab's watch dialog (unless that very change was already asked about; K0214 Q23/Q42).
         pub fn check_external_update(&mut self, cx: &mut Context<Self>) {
-            let Some(path) = self.path.clone() else { return };
-            if !self.has_document || self.loading {
-                return;
+            let mut changed = false;
+            for tab in &mut self.tabs {
+                let Some(path) = tab.path.clone() else { continue };
+                if !tab.has_document || tab.loading {
+                    continue;
+                }
+                // Deleted or moved: not handled.
+                let Some(now) = DiskStamp::stat(&path) else { continue };
+                let Some(known) = tab.watch.known.clone() else {
+                    tab.watch.known = Some(now);
+                    continue;
+                };
+                if known.same_stat(&now) || tab.watch.asked.as_ref().is_some_and(|asked| asked.same_stat(&now)) {
+                    continue;
+                }
+                // Written by this window (it renames a file over it): the content is the same, whatever the time says.
+                if let Some(hash) = known.hash
+                    && std::fs::read(&path).is_ok_and(|bytes| super::content_hash(&bytes) == hash)
+                {
+                    tab.watch.known = Some(DiskStamp { hash: Some(hash), ..now });
+                    continue;
+                }
+                tab.watch.asked = Some(now);
+                tab.watch.dialog = true;
+                changed = true;
             }
-            // Deleted or moved: not handled.
-            let Some(now) = DiskStamp::stat(&path) else { return };
-            let Some(known) = self.watch.known.clone() else {
-                self.watch.known = Some(now);
-                return;
-            };
-            if known.same_stat(&now) || self.watch.asked.as_ref().is_some_and(|asked| asked.same_stat(&now)) {
-                return;
+            if changed {
+                cx.notify();
             }
-            // Written by this window (it renames a file over it): the content is the same, whatever the time says.
-            if let Some(hash) = known.hash
-                && std::fs::read(&path).is_ok_and(|bytes| super::content_hash(&bytes) == hash)
-            {
-                self.watch.known = Some(DiskStamp { hash: Some(hash), ..now });
-                return;
-            }
-            self.watch.asked = Some(now);
-            self.watch.dialog = true;
-            cx.notify();
         }
 
         /// いいえ: nothing is done, and this change is not asked about again.

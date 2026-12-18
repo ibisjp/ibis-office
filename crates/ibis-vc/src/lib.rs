@@ -11,6 +11,7 @@ pub mod sd_jwt;
 pub mod sd_jwt_binding;
 pub mod sd_jwt_import;
 pub mod sd_jwt_mdoc;
+mod sd_jwt_read;
 pub mod sd_jwt_schema;
 pub mod verify;
 
@@ -18,11 +19,11 @@ pub use direct_post::{DirectPostUriError, ValidatedDirectPostUri, validate_direc
 pub use sd_jwt::{
     DcqlCredentialQuery, DcqlCredentialSet, Es256KeyPair, ExistingSdJwtPresentation,
     KeyBindingJwtOutput, MYNUMBER_OFFICIAL_MDOC_DOCTYPE, Oid4vpRequest, PLACEHOLDER_VERIFIER_CLIENT_ID, PresentRefusal,
-    PreparedExternalSdJwtPresentation, SdJwtDisclosure, SdJwtOptions, SdJwtOutput,
+    PreparedExternalSdJwtPresentation, PreparedSdJwt, SdJwtDisclosure, SdJwtOptions, SdJwtOutput,
     SplitWalletPartition, assemble_kb_jwt_from_raw_sig, base64url_decode, base64url_encode,
     build_kb_jwt_signing_input, hmac_sha256, issue_kb_jwt, issue_sd_jwt, issue_sheet_sd_jwt,
     list_sd_jwt_disclosure_paths, percent_encode_form_component,
-    prepare_existing_sd_jwt_for_external_signer, present_existing_sd_jwt, sha256, verify_es256,
+    prepare_existing_sd_jwt_for_external_signer, prepare_sd_jwt, present_existing_sd_jwt, sha256, verify_es256,
 };
 pub use sd_jwt_binding::{
     BindingSource, BoundClaim, ClaimValue, DiscloseBinding, SdJwtTemplateKind, SheetClaimBindings,
@@ -34,10 +35,10 @@ pub use sd_jwt_import::{
     parse_mdoc_bytes, parse_mdoc_text, parse_sd_jwt, unwrap_cose_sign1_array, verify_cose_sign1,
 };
 pub use sd_jwt_mdoc::{
-    MdocOptions, MdocOutput, P256PublicKey, ParsedIssuerSignedMdoc, issue_mdoc, issue_sheet_mdoc,
-    parse_issuer_signed_mdoc,
+    MdocOptions, MdocOutput, P256PublicKey, ParsedIssuerSignedMdoc, PreparedMdoc, issue_mdoc, issue_sheet_mdoc,
+    parse_issuer_signed_mdoc, prepare_mdoc,
 };
-pub use verify::{Expectation, SdJwtVerification, VerifyFailure, verify_sd_jwt};
+pub use verify::{Expectation, SdJwtVerification, VerifyFailure, verify_mdoc_text, verify_sd_jwt};
 pub use sd_jwt_schema::{
     SdJwtSchema, SdJwtSchemaClaim, SdJwtSchemaTableColumn, SdJwtSchemaValueType,
 };

@@ -16,6 +16,16 @@ fn the_cldr_categories_of_whole_numbers() {
         (Portuguese, &[(0, "one"), (1, "one"), (2, "other")]),
         (Hindi, &[(0, "one"), (1, "one"), (2, "other")]),
         (Hebrew, &[(1, "one"), (2, "two"), (3, "other"), (20, "other")]),
+        (
+            Polish,
+            &[
+                (0, "many"), (1, "one"), (2, "few"), (3, "few"), (4, "few"), (5, "many"),
+                (11, "many"), (12, "many"), (13, "many"), (14, "many"), (15, "many"),
+                (20, "many"), (21, "many"), (22, "few"), (23, "few"), (24, "few"), (25, "many"),
+                (100, "many"), (101, "many"), (102, "few"), (111, "many"), (112, "many"),
+                (121, "many"), (122, "few"), (1001, "many"),
+            ],
+        ),
         (Russian, &[(1, "one"), (2, "few"), (4, "few"), (5, "many"), (11, "many"), (12, "many"), (14, "many"), (21, "one"), (22, "few"), (25, "many"), (111, "many"), (101, "one")]),
         (Arabic, &[(0, "zero"), (1, "one"), (2, "two"), (3, "few"), (10, "few"), (11, "many"), (99, "many"), (100, "other"), (102, "other"), (103, "few"), (111, "many")]),
         (Japanese, &[(0, "other"), (1, "other"), (2, "other")]),
@@ -85,6 +95,24 @@ fn the_counted_texts_take_the_form_of_their_number() {
     assert_eq!(form(Russian, "count.rows", 2), "2 строки");
     assert_eq!(form(Russian, "count.rows", 5), "5 строк");
     assert_eq!(form(Russian, "count.rows", 21), "21 строка");
+    // #437 T05: Polish CLDR cardinal plural forms (`21` is `many`, NOT `one` like Russian).
+    assert_eq!(form(Polish, "count.rows", 1), "1 wiersz");
+    assert_eq!(form(Polish, "count.rows", 2), "2 wiersze");
+    assert_eq!(form(Polish, "count.rows", 5), "5 wierszy");
+    assert_eq!(form(Polish, "count.rows", 12), "12 wierszy");
+    assert_eq!(form(Polish, "count.rows", 21), "21 wierszy");
+    assert_eq!(form(Polish, "count.rows", 22), "22 wiersze");
+    struct RestoreLang(Language);
+    impl Drop for RestoreLang {
+        fn drop(&mut self) {
+            ibis_office_base::i18n::show(self.0);
+        }
+    }
+    let _restore = RestoreLang(ibis_office_base::i18n::language());
+    ibis_office_base::i18n::show(Polish);
+    let none_rows = ibis_office_base::i18n::plural("count.rows", None, &[]);
+    assert!(!none_rows.trim().is_empty() && none_rows != "count.rows", "Polish plural(None) falls back safely: {none_rows:?}");
+    drop(_restore);
     assert_eq!(form(English, "xlsx.names.toast.copied", 1), "Copied 1 name");
     assert_eq!(form(English, "_xlsx.find-matches-count", 1), "1 cell found");
     assert_eq!(form(English, "_xlsx.find-matches-count", 3), "3 cells found");

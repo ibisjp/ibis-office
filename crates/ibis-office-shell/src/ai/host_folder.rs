@@ -48,7 +48,7 @@ fn place(cx: &App) -> FolderPlace {
 
 /// Whether the call is a folder tool this module answers (the window's document is the host's).
 pub(crate) fn handles(cx: &App, name: &str) -> bool {
-    matches!(name, "app_list_folder_files" | "app_get_folder_file") && matches!(place(cx), FolderPlace::Host(_))
+    matches!(name, "app_list_folder_files" | "app_get_folder_file" | "pptx_add_slides_from_folder") && matches!(place(cx), FolderPlace::Host(_))
 }
 
 /// The refusal a host's failure is told to the AI as (K-U3): its reason only, never the host's message (it may hold a person's or a company's name: D5).
@@ -133,13 +133,24 @@ pub(crate) async fn call(cx: &mut AsyncApp, name: &str, args: &Value) -> Result<
 
 async fn run(place: FolderPlace, name: &str, args: &Value) -> Result<Value, Refused> {
     let count = |key: &str, default: usize| args.get(key).and_then(Value::as_u64).map(|n| n as usize).unwrap_or(default);
-    // The folder argument (the MCP server's allowed folders) is a folder of the document's at most.
-    if let Some(sub) = args.get("folder").and_then(Value::as_str).filter(|f| !f.is_empty() && *f != ".") {
-        if absolute(sub) {
-            return Err(("not_allowed_path", "the path is outside the open folder".to_string()));
+    let subfolder = match args.get("folder").and_then(Value::as_str).filter(|f| !f.is_empty() && *f != ".") {
+        Some(sub) => {
+            if absolute(sub) {
+                return Err(("not_allowed_path", "the path is outside the open folder".to_string()));
+            }
+            Some(folder::inside(sub)?)
         }
-        folder::inside(sub)?;
-    }
+        None => None,
+    };
+    let vault_options = if name == "pptx_add_slides_from_folder" {
+        let opts = ibis_doc_service::vault::parse_options(args)?;
+        if args.get("output_path").and_then(Value::as_str).is_some() {
+            return Err(("unsupported_operation", "output_path cannot be written to local disk in the browser host; omit output_path".to_string()));
+        }
+        Some(opts)
+    } else {
+        None
+    };
     let path = match name {
         "app_get_folder_file" => {
             let Some(path) = args.get("path").and_then(Value::as_str) else { return Err(("invalid_argument", "`path` is needed".to_string())) };
@@ -156,7 +167,38 @@ async fn run(place: FolderPlace, name: &str, args: &Value) -> Result<Value, Refu
     };
     let FolderPlace::Host(Some(root)) = place else { return Err(unavailable()) };
     let Some(bridge) = host::bridge_with(|c| c.list_folder && c.read_file) else { return Err(unavailable()) };
-    let (files, complete) = gather(bridge.as_ref(), &root).await?;
+    let (files, mut complete) = gather(bridge.as_ref(), &root).await?;
+    if let Some(opts) = vault_options {
+        let scoped: Vec<(String, u64, String)> = match subfolder.as_deref() {
+            Some(sub) => {
+                let prefix = format!("{sub}/");
+                files
+                    .into_iter()
+                    .filter_map(|(p, size, id)| p.strip_prefix(&prefix).map(|rel| (rel.to_string(), size, id)))
+                    .collect()
+            }
+            None => files,
+        };
+        let id_of = |relative: &str| scoped.iter().find(|(p, _, _)| p == relative).map(|(_, _, id)| id.clone());
+        let eligible_count = scoped.iter().filter(|(p, _, _)| ibis_doc_service::vault::is_eligible_markdown_candidate(p)).count();
+        if eligible_count > HEADS_MAX {
+            complete = false;
+        }
+        let mut source = MemoryFolder::new(scoped.iter().map(|(p, size, _)| (p.clone(), *size)), complete);
+        let (listed, _) = folder::FolderSource::scan(&source);
+        for relative in listed.iter().filter(|p| ibis_doc_service::vault::is_eligible_markdown_candidate(p)).take(HEADS_MAX) {
+            if folder::readable(&source, relative).is_err() {
+                continue;
+            }
+            if let Some(id) = id_of(relative) {
+                if let Ok(bytes) = fetch(bridge.as_ref(), &id).await {
+                    source.put(relative, bytes);
+                }
+            }
+        }
+        let result = ibis_doc_service::vault::generate_deck(&source, &opts)?;
+        return Ok(ibis_doc_service::vault::result_metadata_json(&result, None, None));
+    }
     let id_of = |relative: &str| files.iter().find(|(p, _, _)| p == relative).map(|(_, _, id)| id.clone());
     let mut source = MemoryFolder::new(files.iter().map(|(p, size, _)| (p.clone(), *size)), complete);
     match path {
@@ -164,7 +206,7 @@ async fn run(place: FolderPlace, name: &str, args: &Value) -> Result<Value, Refu
             let query = args.get("query").and_then(Value::as_str).unwrap_or("");
             if folder::reads_heads(query) {
                 let (listed, _) = folder::FolderSource::scan(&source);
-                for relative in listed.iter().filter(|p| p.ends_with(".md")).take(HEADS_MAX) {
+                for relative in listed.iter().filter(|p| ibis_formats::document_types::name_has_ext(p, ibis_formats::document_types::EXT_MD)).take(HEADS_MAX) {
                     if folder::readable(&source, relative).is_err() {
                         continue;
                     }
@@ -223,5 +265,56 @@ mod tests {
         for path in ["notes/plan.md", "[[plan]]", "../x", "%2e%2e/x"] {
             assert!(!absolute(path), "{path}");
         }
+    }
+
+    #[test]
+    fn issue404_vault_t25_host_folder_runs_pptx_add_slides_from_folder() {
+        use std::rc::Rc;
+        use std::task::{Context, Poll, RawWaker, RawWakerVTable, Waker};
+
+        fn noop_waker() -> Waker {
+            const VTABLE: RawWakerVTable = RawWakerVTable::new(
+                |p| RawWaker::new(p, &VTABLE),
+                |_| {},
+                |_| {},
+                |_| {},
+            );
+            // SAFETY: no-op vtable with null pointer, never dereferenced.
+            unsafe { Waker::from_raw(RawWaker::new(std::ptr::null(), &VTABLE)) }
+        }
+        fn poll_ready<F: std::future::Future>(fut: F) -> F::Output {
+            let waker = noop_waker();
+            let mut cx = Context::from_waker(&waker);
+            let mut fut = std::pin::pin!(fut);
+            match fut.as_mut().poll(&mut cx) {
+                Poll::Ready(out) => out,
+                Poll::Pending => panic!("MemoryHost future must resolve immediately"),
+            }
+        }
+
+        let mem = host::MemoryHost::new();
+        let root = mem.add_folder(None, "VAULT-HOST", true);
+        let concepts = mem.add_folder(Some(&root), "concepts", true);
+        mem.add_file(Some(&root), "index.md", b"---\ntitle: Host Deck\n---\n");
+        mem.add_file(Some(&concepts), "a.md", b"---\ntype: concept\ntitle: Host Alpha\n---\n# Host Alpha\n- Item A\n");
+        mem.add_file(Some(&concepts), "b.md", b"---\ntype: concept\ntitle: Host Beta\n---\n# Host Beta\n- Item B\n");
+        mem.add_file(Some(&root), "secrets.md", b"# Secret\nHOST_SECRET_SHOULD_NOT_BE_READ\n");
+        mem.add_file(Some(&root), ".env", b"KEY=1\n");
+
+        host::install(Rc::new(mem.clone()), host::HostCapabilities::all(), host::HostOptions::default());
+        let res = poll_ready(run(
+            FolderPlace::Host(Some(root)),
+            "pptx_add_slides_from_folder",
+            &serde_json::json!({ "query": "type:concept", "theme": "gaia" }),
+        ));
+        host::uninstall();
+
+        let val = res.expect("host_folder pptx_add_slides_from_folder");
+        assert_eq!(val["kind"], "pptx");
+        assert_eq!(val["slide_count"], 4);
+        assert_eq!(val["notes_included"], 2);
+        assert_eq!(val["theme"], "gaia");
+        assert_eq!(val["sources"], serde_json::json!(["concepts/a.md", "concepts/b.md"]));
+        assert_eq!(val["excluded"]["sensitive"], 1);
     }
 }

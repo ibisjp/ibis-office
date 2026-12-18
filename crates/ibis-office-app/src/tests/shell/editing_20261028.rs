@@ -351,6 +351,53 @@ fn workspace_crop(s: &mut Scenario, path: std::path::PathBuf) -> image::RgbImage
     )
     .to_image()
 }
+/// Capture a frame cleanly inside the requested 500 ms half of the 1000 ms caret blink cycle (`caret::visible`
+/// uses `elapsed % 1000 < 500`), given the tight `[origin_lo, origin_hi]` bracket around the last caret activity
+/// reset. Because `origin_lo <= state.changed <= origin_hi`, verifying that both `(before - origin_hi)` and
+/// `(after - origin_lo)` fall inside the same target 500 ms half mathematically guarantees the painted frame had
+/// the requested phase even under variable GPU capture latency, without weakening ON -> OFF -> ON checks.
+fn capture_blink_phase(
+    s: &mut Scenario,
+    origin_lo: std::time::Instant,
+    origin_hi: std::time::Instant,
+    want_on: bool,
+    min_ms: u128,
+    tag: &str,
+) -> (image::RgbImage, u128) {
+    const PERIOD_MS: u128 = 1000;
+    const HALF_MS: u128 = 500;
+    let (win_lo, win_hi) = if want_on { (40, 260) } else { (540, 760) };
+    let (safe_lo, safe_hi) = if want_on { (0, 480) } else { (520, 980) };
+    let mut cycle = min_ms / PERIOD_MS;
+    for attempt in 0..6u128 {
+        let target_lo = cycle * PERIOD_MS + win_lo;
+        let target_hi = cycle * PERIOD_MS + win_hi;
+        let now = origin_hi.elapsed().as_millis();
+        if now < target_lo {
+            std::thread::sleep(std::time::Duration::from_millis((target_lo - now) as u64));
+        } else if now > target_hi {
+            cycle += 1;
+            let next_lo = cycle * PERIOD_MS + win_lo;
+            let cur = origin_hi.elapsed().as_millis();
+            if cur < next_lo {
+                std::thread::sleep(std::time::Duration::from_millis((next_lo - cur) as u64));
+            }
+        }
+        let min_elapsed = origin_hi.elapsed().as_millis();
+        s.update(|_, _, cx| cx.notify());
+        let path = s.screenshot(&format!("{tag}-{attempt}"));
+        let max_elapsed = origin_lo.elapsed().as_millis();
+        let lo_phase = min_elapsed % PERIOD_MS;
+        let hi_phase = max_elapsed % PERIOD_MS;
+        let same_half = min_elapsed / HALF_MS == max_elapsed / HALF_MS;
+        if same_half && lo_phase >= safe_lo && hi_phase <= safe_hi {
+            return (workspace_crop(s, path), max_elapsed);
+        }
+        cycle = max_elapsed / PERIOD_MS + 1;
+    }
+    panic!("caret phase capture failed to land cleanly in want_on={want_on} window for {tag}");
+}
+
 fn blink() {
     for kind in [ibis_formats::Kind::Document, ibis_formats::Kind::Workbook] {
         let mut s = Scenario::start_view();
@@ -358,18 +405,14 @@ fn blink() {
         if kind == ibis_formats::Kind::Workbook {
             s.click_cell("A1");
         }
-        s.type_text("Blink");
-        let path = s.screenshot(&format!("caret-on-{kind:?}"));
-        let a = workspace_crop(&mut s, path);
-        std::thread::sleep(std::time::Duration::from_millis(550));
-        s.update(|_, _, cx| cx.notify());
-        let path = s.screenshot(&format!("caret-off-{kind:?}"));
-        let b = workspace_crop(&mut s, path);
+        s.type_text("Blin");
+        let origin_lo = std::time::Instant::now();
+        s.type_text("k");
+        let origin_hi = std::time::Instant::now();
+        let (a, t_a) = capture_blink_phase(&mut s, origin_lo, origin_hi, true, 0, &format!("caret-on-{kind:?}"));
+        let (b, t_b) = capture_blink_phase(&mut s, origin_lo, origin_hi, false, t_a.max(500), &format!("caret-off-{kind:?}"));
         assert!(a != b, "caret changes phase {kind:?}");
-        std::thread::sleep(std::time::Duration::from_millis(550));
-        s.update(|_, _, cx| cx.notify());
-        let path = s.screenshot(&format!("caret-on-again-{kind:?}"));
-        let c = workspace_crop(&mut s, path);
+        let (c, _) = capture_blink_phase(&mut s, origin_lo, origin_hi, true, (t_b / 1000 + 1) * 1000, &format!("caret-on-again-{kind:?}"));
         assert!(a == c, "caret returns to its first phase {kind:?}");
     }
 }
@@ -424,11 +467,13 @@ fn segment_motion() {
         .find(|k| k.starts_with("segment-highlight-") && k.contains("test-segment-first"))
         .unwrap();
     let before = buttons::bounds(&key).unwrap();
+    // (The hand-moved clock: on a busy machine the whole 180 ms of the motion went by before the frame that should show it on the way.)
+    s.use_test_clock();
     buttons::click(&mut s, "test-segment-second");
-    std::thread::sleep(std::time::Duration::from_millis(50));
+    s.advance_ms(50);
     s.update(|_, _, cx| cx.notify());
     let middle = buttons::bounds(&key).unwrap();
-    std::thread::sleep(std::time::Duration::from_millis(180));
+    s.advance_ms(180);
     s.update(|_, _, cx| cx.notify());
     let end = buttons::bounds(&key).unwrap();
     let target = buttons::bounds("test-segment-second").unwrap();

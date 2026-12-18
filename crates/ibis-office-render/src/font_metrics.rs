@@ -93,9 +93,24 @@ pub struct WinRowMetrics {
     pub vdmx: Option<Vec<(u16, i16, i16)>>,
     /// `head`'s yMax (font units): the top of the box of all the font's glyphs; `None` where it was not read (the table of the typefaces Office ships has not it).
     pub head_y_max: Option<f64>,
+    /// `OS/2`'s sTypoAscender, sTypoDescender (negative below the baseline) and sTypoLineGap, where the face asks for them (`fsSelection` bit 7, USE_TYPO_METRICS): what Word's line
+    /// is made of then (`word_line`). `None` for a face without the bit. GDI, and so Excel's rows, go by the Windows values whatever the bit says (Aptos 11 pt: 15.24 pt in Excel,
+    /// `2026-12-03-364-excel-row-pitch.tsv`; 14.49 in Word at 1.08 lines).
+    pub typo: Option<(f64, f64, f64)>,
 }
 
 impl WinRowMetrics {
+    /// Word's line of a Latin face in ems: its ascent, its descent and the gap above the ascent. The face's typographic values where it asks for them (`typo`: Aptos, Cambria Math,
+    /// Sitka, Poppins, Open Sans ...), else GDI's: `usWinAscent`, `usWinDescent` and the external leading. Windows Word's PDFs of 18 such typefaces, 13 with the bit and 5 without, regular and bold,
+    /// 10 to 24 pt, 1 to 2 lines: each pitch within 0.03 pt (`test/fixtures/office-truth/2026-12-17-word-line-metrics.tsv`, `scripts/corpus/word_line_metrics.py`).
+    pub fn word_line(&self) -> (f32, f32, f32) {
+        let em = |units: f64| (units / self.units_per_em) as f32;
+        match self.typo {
+            Some((ascent, descent, gap)) => (em(ascent), em(-descent), em(gap.max(0.0))),
+            None => (em(self.win_ascent), em(self.win_descent), self.external_leading()),
+        }
+    }
+
     /// A Japanese code page typeface whose `OS/2` has no script offsets Word can use: ySuperscriptYOffset 0 or the ascent itself (ＭＳ, HG: the ascent; BIZ UD, 游ゴシック, UD デジタル教科書体: 0),
     /// against the real ones of メイリオ (0.45), 游明朝 (0.35) and Noto JP. Word gives such a typeface a script of 0.6 of the body that rises by the body less its size
     /// (Windows Word's XPS, 294 typefaces at 20 and 24 pt: 47 of 47 typefaces, none outside it; `tasks/doc/requests/2026-11-16-192-rise-result.md`).
@@ -168,6 +183,9 @@ impl WinRowMetrics {
     }
 }
 
+/// `OS/2` fsSelection's bit 7.
+const USE_TYPO_METRICS: u16 = 0x80;
+
 pub(crate) fn font_file_win_row_metrics(data: &[u8], index: u32) -> Option<WinRowMetrics> {
     let u16_at = |at: usize| -> Option<u16> { Some(u16::from_be_bytes([*data.get(at)?, *data.get(at + 1)?])) };
     let i16_at = |at: usize| -> Option<i16> { u16_at(at).map(|v| v as i16) };
@@ -194,6 +212,9 @@ pub(crate) fn font_file_win_row_metrics(data: &[u8], index: u32) -> Option<WinRo
     let (y_subscript_offset, y_superscript_offset) = (f64::from(i16_at(os2 + 16)?), f64::from(i16_at(os2 + 24)?));
     let os2_version = u16_at(os2)?;
     let code_page_range_1 = if os2_version >= 1 { u32_at(os2 + 78).unwrap_or(0) } else { 0 };
+    // fsSelection, then sTypoAscender, sTypoDescender, sTypoLineGap. Whatever the version of the table: Cambria Math's is 3, where the bit is not
+    // defined yet, and Word takes its typographic values.
+    let typo = (u16_at(os2 + 62)? & USE_TYPO_METRICS != 0).then(|| Some((f64::from(i16_at(os2 + 68)?), f64::from(i16_at(os2 + 70)?), f64::from(i16_at(os2 + 72)?)))).flatten();
     let hhea = find(b"hhea")?;
     let (hhea_ascent, hhea_descent, hhea_line_gap) = (f64::from(i16_at(hhea + 4)?), f64::from(i16_at(hhea + 6)?), f64::from(i16_at(hhea + 8)?));
     let vdmx = find(b"VDMX").and_then(|v| {
@@ -211,7 +232,7 @@ pub(crate) fn font_file_win_row_metrics(data: &[u8], index: u32) -> Option<WinRo
         (0..rows).map(|i| Some((u16_at(group + 4 + 6 * i)?, i16_at(group + 6 + 6 * i)?, i16_at(group + 8 + 6 * i)?))).collect::<Option<Vec<_>>>()
     });
     let head_y_max = find(b"head").and_then(|h| i16_at(h + 42)).map(f64::from);
-    (units_per_em > 0.0).then_some(WinRowMetrics { win_ascent, win_descent, hhea_ascent, hhea_descent, hhea_line_gap, units_per_em, y_subscript_size, y_superscript_size, y_subscript_offset, y_superscript_offset, code_page_range_1, vdmx, head_y_max })
+    (units_per_em > 0.0).then_some(WinRowMetrics { win_ascent, win_descent, hhea_ascent, hhea_descent, hhea_line_gap, units_per_em, y_subscript_size, y_superscript_size, y_subscript_offset, y_superscript_offset, code_page_range_1, vdmx, head_y_max, typo })
 }
 
 /// The Windows metrics of the typefaces Office ships, for a PC that has not the typefaces: the table `data/office-font-metrics.bin` (format in `data/office-font-metrics.md`,
@@ -224,6 +245,7 @@ pub fn install_missing_face_metrics() {
     ibis_formats::font_digit::set_office_digit(office_digit);
     ibis_formats::font_digit::set_face_class(face_class);
     ibis_formats::font_digit::set_face_metrics(face_gdi_metrics);
+    ibis_formats::font_digit::set_hinted_advance(face_hinted_advance);
     ibis_formats::font_digit::set_missing_face_metrics(|name, ppem| {
         let m = office_font_face(name, false, false)?;
         let ppem = u32::try_from(ppem).ok()?;
@@ -258,11 +280,108 @@ fn face_gdi_metrics(name: &str, ppem: i32, bold: bool) -> Option<(i32, i32, i32,
     Some((ascent, descent, m.gdi_external_leading(ppem), m.code_page_range_1 & (1 << 17) != 0))
 }
 
+/// TrueType-hinted advance of `c` in the font bytes `(data, index)` at `ppem` pixels, following Windows GDI `GetCharWidth32W`
+/// where GDI is not available (macOS, Linux, the browser, or `IBIS_WITHOUT_GDI=1`; GitHub issue #189):
+/// 1. OpenType `hdmx` (precomputed hinted widths),
+/// 2. OpenType `LTSH` (linearly scaled advance at `ppem >= yPels[gid]`, e.g. Arial 117 ppem `H` (`LTSH` = 28) = 84 px),
+/// 3. `skrifa` monochrome bytecode hinting (`Target::Mono`, e.g. Arial 117 ppem `x` (`LTSH` = 213) = 57 px vs unhinted 59 px).
+#[cfg(any(feature = "export", target_family = "wasm"))]
+pub(crate) fn font_file_hinted_advance(
+    data: &[u8],
+    index: u32,
+    ppem: u32,
+    c: char,
+    variations: &[([u8; 4], f32)],
+) -> Option<u32> {
+    use skrifa::MetadataProvider as _;
+    use skrifa::instance::{LocationRef, Size};
+    use skrifa::outline::{DrawSettings, HintingInstance, HintingOptions, OutlinePen, Target};
+
+    struct NoopPen;
+    impl OutlinePen for NoopPen {
+        fn move_to(&mut self, _: f32, _: f32) {}
+        fn line_to(&mut self, _: f32, _: f32) {}
+        fn quad_to(&mut self, _: f32, _: f32, _: f32, _: f32) {}
+        fn curve_to(&mut self, _: f32, _: f32, _: f32, _: f32, _: f32, _: f32) {}
+        fn close(&mut self) {}
+    }
+
+    let font = skrifa::FontRef::from_index(data, index).ok()?;
+    let gid = font.charmap().map(c)?;
+    let g = gid.to_u32() as usize;
+    let size = Size::new(ppem as f32);
+    let location = font.axes().location(variations.iter().map(|(tag, value)| (skrifa::Tag::new(tag), *value)));
+    let loc_ref = LocationRef::from(&location);
+    let non_default_instance = location.coords().iter().any(|coord| coord.to_bits() != 0);
+    // 1. OpenType `hdmx` (Horizontal Device Metrics): precomputed GDI hinted widths for exact pixel sizes
+    // (applies only to static fonts or the default variation instance; non-default variable instances must use HVAR/hinting).
+    if !non_default_instance
+        && ppem <= 255
+        && let Some(hdmx) = font.table_data(skrifa::Tag::new(b"hdmx"))
+    {
+        let bytes = hdmx.as_bytes();
+        if bytes.len() >= 8 {
+            let num_records = u16::from_be_bytes([bytes[2], bytes[3]]) as usize;
+            let rec_size = u32::from_be_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
+            if let Some(min_rec) = g.checked_add(3)
+                && rec_size >= min_rec
+            {
+                for i in 0..num_records {
+                    let Some(at) = i.checked_mul(rec_size).and_then(|off| 8usize.checked_add(off)) else { break };
+                    let Some(end) = at.checked_add(rec_size) else { break };
+                    if end > bytes.len() {
+                        break;
+                    }
+                    if u32::from(bytes[at]) == ppem {
+                        return Some(u32::from(bytes[at + 2 + g]));
+                    }
+                }
+            }
+        }
+    }
+    // 2. OpenType `LTSH` (Linear Threshold): at ppem >= yPels[gid], Windows GDI uses the linearly scaled outline advance rather than running bytecode hinting.
+    if let Some(ltsh) = font.table_data(skrifa::Tag::new(b"LTSH")) {
+        let bytes = ltsh.as_bytes();
+        if bytes.len() >= 4 {
+            let num_glyphs = u16::from_be_bytes([bytes[2], bytes[3]]) as usize;
+            if g < num_glyphs
+                && let Some(&threshold) = g.checked_add(4).and_then(|idx| bytes.get(idx))
+                && ppem >= u32::from(threshold)
+            {
+                let adv = font.glyph_metrics(size, loc_ref).advance_width(gid)?;
+                return (adv >= 0.0).then(|| adv.round() as u32);
+            }
+        }
+    }
+    // 3. Otherwise run TrueType bytecode hinting (`Target::Mono`, matching Windows GDI `GetCharWidth32W`) at the resolved variation location (K0192 R10).
+    let outlines = font.outline_glyphs();
+    let outline = outlines.get(gid)?;
+    let hint = HintingInstance::new(&outlines, size, loc_ref, HintingOptions::from(Target::Mono)).ok()?;
+    let metrics = outline.draw(DrawSettings::hinted(&hint, false), &mut NoopPen).ok()?;
+    metrics.advance_width.filter(|w| *w >= 0.0).map(|w| w.round() as u32)
+}
+
+#[cfg(any(feature = "export", target_family = "wasm"))]
+pub(crate) fn face_hinted_advance(name: &str, ppem: u32, c: char) -> Option<u32> {
+    let (data, index, variations) = crate::metafile_fonts::face_file_with_variations(name)?;
+    font_file_hinted_advance(&data, index, ppem, c, &variations)
+}
+
+#[cfg(not(any(feature = "export", target_family = "wasm")))]
+pub(crate) fn face_hinted_advance(_name: &str, _ppem: u32, _c: char) -> Option<u32> {
+    None
+}
+
 /// How many ppem rows (8 to 254) a face of the table has for its VDMX group.
 const OFFICE_ROWS: usize = 247;
-/// The bytes of a face's record: version 1 of the table 36, version 2 44 (the digits' advance at 36, GDI's digit row at 38, PANOSE at 40).
+/// The bytes of a face's record: version 1 of the table 36, version 2 44 (the digits' advance at 36, GDI's digit row at 38, PANOSE at 40), version 3 52 (the
+/// typographic ascent, descent and line gap at 44, USE_TYPO_METRICS of fsSelection at 50).
 const fn office_record(version: u32) -> usize {
-    if version >= 2 { 44 } else { 36 }
+    match version {
+        ..=1 => 36,
+        2 => 44,
+        _ => 52,
+    }
 }
 
 /// `name`'s face of the table of the typefaces Office ships (`bold`, `italic`), as the metrics of a file. `None` for a typeface the table does not have, or a table of another version.
@@ -348,12 +467,12 @@ fn office_table_name(name: &str) -> &str {
     }
 }
 
-/// The table's version and the place of `name`'s face's record (`bold`, `italic`); `None` where it has no such face or is not a table of version 1 or 2.
+/// The table's version and the place of `name`'s face's record (`bold`, `italic`); `None` where it has no such face or is not a table of version 1 to 3.
 fn office_record_at(data: &[u8], name: &str, bold: bool, italic: bool) -> Option<(u32, usize)> {
     let u16_at = |at: usize| data.get(at..at + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));
     let u32_at = |at: usize| data.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
     let version = u32_at(4)?;
-    if data.get(..4)? != b"IBFM" || !(1..=2).contains(&version) {
+    if data.get(..4)? != b"IBFM" || !(1..=3).contains(&version) {
         return None;
     }
     let (count, index, strings) = (u32_at(8)? as usize, u32_at(12)? as usize, u32_at(16)? as usize);
@@ -381,7 +500,7 @@ fn office_font_face_in(data: &[u8], name: &str, bold: bool, italic: bool) -> Opt
     let i16_at = |at: usize| u16_at(at).map(|v| v as i16);
     let u32_at = |at: usize| data.get(at..at + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
     let rows = u32_at(24)? as usize;
-    let (_, at) = office_record_at(data, name, bold, italic)?;
+    let (version, at) = office_record_at(data, name, bold, italic)?;
     let row_at = u32_at(at + 32)?;
     let vdmx = (row_at != u32::MAX).then(|| {
         let first = rows + row_at as usize * OFFICE_ROWS * 4;
@@ -404,6 +523,7 @@ fn office_font_face_in(data: &[u8], name: &str, bold: bool, italic: bool) -> Opt
         code_page_range_1: u32_at(at + 28)?,
         vdmx,
         head_y_max: None,
+        typo: if version >= 3 && u16_at(at + 50)? & USE_TYPO_METRICS != 0 { Some((f64::from(i16_at(at + 44)?), f64::from(i16_at(at + 46)?), f64::from(i16_at(at + 48)?))) } else { None },
     })
 }
 
@@ -435,6 +555,7 @@ pub fn japanese_row_values(name: &str) -> Option<WinRowMetrics> {
         vdmx: None,
         // メイリオ's and ＭＳ 明朝's glyphs reach their win ascent (the files' `head` yMax 2171 and 220).
         head_y_max: Some(wa),
+        typo: None,
     })
 }
 
@@ -684,7 +805,7 @@ pub fn office_external_leading(name: &str) -> Option<f32> {
         "Calibri" | "Verdana" | "Tahoma" | "Cambria" | "Courier New" | "Georgia" => return Some(0.0),
         _ => return None,
     };
-    Some(WinRowMetrics { win_ascent: win_a, win_descent: win_d, hhea_ascent: hhea_a, hhea_descent: hhea_d, hhea_line_gap: gap, units_per_em: 2048.0, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx: None, head_y_max: None }.external_leading())
+    Some(WinRowMetrics { win_ascent: win_a, win_descent: win_d, hhea_ascent: hhea_a, hhea_descent: hhea_d, hhea_line_gap: gap, units_per_em: 2048.0, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx: None, head_y_max: None, typo: None }.external_leading())
 }
 
 /// The `OS/2` `sTypoAscender` (in ems) of the typefaces Office ships that Word's `rightVertical` ruby (the ruby's characters stacked at the base's right) places its box by:
@@ -1337,7 +1458,7 @@ mod tests {
 
     #[test]
     fn japanese_without_script_offsets_is_cp932_with_offset_zero_or_ascent() {
-        let m = |cp: u32, offset: f64| WinRowMetrics { win_ascent: 220.0, win_descent: 36.0, hhea_ascent: 220.0, hhea_descent: -36.0, hhea_line_gap: 0.0, units_per_em: 256.0, y_subscript_size: 128.0, y_superscript_size: 128.0, y_subscript_offset: 92.0, y_superscript_offset: offset, code_page_range_1: cp, vdmx: None, head_y_max: None };
+        let m = |cp: u32, offset: f64| WinRowMetrics { win_ascent: 220.0, win_descent: 36.0, hhea_ascent: 220.0, hhea_descent: -36.0, hhea_line_gap: 0.0, units_per_em: 256.0, y_subscript_size: 128.0, y_superscript_size: 128.0, y_subscript_offset: 92.0, y_superscript_offset: offset, code_page_range_1: cp, vdmx: None, head_y_max: None, typo: None };
         assert!(m(1 << 17, 220.0).japanese_without_script_offsets()); // ＭＳ 明朝: the ascent
         assert!(m(1 << 17, 0.0).japanese_without_script_offsets()); // BIZ UD, 游ゴシック: 0
         assert!(!m(1 << 17, 116.0).japanese_without_script_offsets()); // メイリオ, 游明朝: a real offset
@@ -1368,7 +1489,7 @@ mod tests {
         assert_eq!(class("Calibri"), Some(vec![2, 15, 2]));
         assert_eq!(class("Times New Roman"), Some(vec![2, 2, 3]));
         assert_eq!(class("Consolas").map(|c| c[2]), Some(9));
-        assert!(office_font_face_in(b"IBFM\x03\0\0\0", "Segoe UI", false, false).is_none(), "another version of the table is not read");
+        assert!(office_font_face_in(b"IBFM\x04\0\0\0", "Segoe UI", false, false).is_none(), "another version of the table is not read");
     }
 
     /// GitHub issue #364 T29: the table's GDI digit rows are what this PC's GDI measures, at every ppem 8 to 254 (Windows only; typefaces this PC has).
@@ -1407,17 +1528,17 @@ mod tests {
     fn office_table_of_version_1_is_read() {
         let data = OFFICE_FONT_METRICS;
         let u32_at = |at: usize| u32::from_le_bytes([data[at], data[at + 1], data[at + 2], data[at + 3]]) as usize;
-        assert_eq!(u32_at(4), 2);
+        assert_eq!(u32_at(4), 3);
         let (count, index, strings, strings_len, rows, rows_len) = (u32_at(8), u32_at(12), u32_at(16), u32_at(20), u32_at(24), u32_at(28));
-        // Version 1: the same table with a header of 32 bytes, each record's last 8 bytes left out, the areas after the index moved up and no digit rows.
-        let shift = (index - 32) + count * 8;
+        // Version 1: the same table with a header of 32 bytes, each record's last 16 bytes left out, the areas after the index moved up and no digit rows.
+        let shift = (index - 32) + count * 16;
         let mut v1 = data[..32].to_vec();
         v1[4..8].copy_from_slice(&1u32.to_le_bytes());
         v1[12..16].copy_from_slice(&32u32.to_le_bytes());
         v1[16..20].copy_from_slice(&((strings - shift) as u32).to_le_bytes());
         v1[24..28].copy_from_slice(&((rows - shift) as u32).to_le_bytes());
         for i in 0..count {
-            v1.extend_from_slice(&data[index + 44 * i..index + 44 * i + 36]);
+            v1.extend_from_slice(&data[index + 52 * i..index + 52 * i + 36]);
         }
         v1.extend_from_slice(&data[strings..strings + strings_len]);
         v1.resize(rows - shift, 0);
@@ -1429,6 +1550,37 @@ mod tests {
         }
         assert_eq!(office_record_at(&v1, "Calibri", false, false).map(|(version, _)| version), Some(1));
         assert!(office_digit_in(&v1, "Calibri", 15).is_none(), "version 1 has no digits");
+    }
+
+    /// Word's line is of the typographic metrics where the face asks for them (USE_TYPO_METRICS) and of the Windows ones where it does not: the pitches and the first baselines of Word's PDFs
+    /// (`2026-12-17-word-line-metrics.tsv`, the pages without a line grid), by the table of the typefaces Office ships. Excel's rows are of the Windows ones for both.
+    #[test]
+    fn word_line_is_of_the_metrics_the_face_asks_for() {
+        let tsv = include_str!("../../../test/fixtures/office-truth/2026-12-17-word-line-metrics.tsv");
+        let (mut tried, mut with_bit, mut wrong) = (0, 0, Vec::new());
+        for row in tsv.lines().skip(1).map(|l| l.split('\t').collect::<Vec<_>>()).filter(|r| r[0] == "0") {
+            let Some(m) = office_font_face(row[1], row[2] == "1", false) else { continue };
+            // The East Asian typefaces have a line of their own (docx `lead_em`, `ms_room_em`).
+            if m.code_page_range_1 & (0b1_1111 << 17) != 0 {
+                continue;
+            }
+            let number = |i: usize| row[i].parse::<f64>().unwrap();
+            let (size, lines, pitch, first) = (number(3), number(4) / 240.0, number(7), number(8));
+            assert_eq!(m.typo.is_some(), row[6] == "1", "{}", row[1]);
+            let (a, d, gap) = m.word_line();
+            let ours = f64::from(a + d + gap) * size * lines;
+            let baseline = 72.0 + f64::from(a + gap) * size;
+            tried += 1;
+            with_bit += usize::from(m.typo.is_some());
+            if (ours - pitch).abs() > 0.03 || (baseline - first).abs() > 0.2 {
+                wrong.push(format!("{row:?}: {ours:.2}, {baseline:.2}"));
+            }
+        }
+        assert!(tried >= 160 && with_bit >= 64, "{tried} pages, {with_bit} of them of a face with the bit");
+        assert!(wrong.is_empty(), "{} of {tried}:\n{}", wrong.len(), wrong.join("\n"));
+        // GDI's values, which Excel's rows follow, are not touched: Aptos 11 pt is 15.24 pt a row there.
+        let aptos = office_font_face("Aptos", false, false).unwrap();
+        assert_eq!((aptos.win_ascent, aptos.win_descent, aptos.external_leading(), aptos.typo), (2068.0, 563.0, 0.0, Some((1923.0, -577.0, 0.0))));
     }
 
     #[test]
@@ -1478,13 +1630,25 @@ mod tests {
         assert_eq!((m.hhea_ascent, m.hhea_descent, m.hhea_line_gap), (800.0, -150.0, 90.0));
         assert_eq!(m.vdmx, Some(vec![(11, 9, -3), (12, 10, -3)]));
         assert!(font_file_win_row_metrics(&build(0), 0).unwrap().vdmx.is_none(), "a VDMX group of another charset does not count");
+        // The typographic values are read where the face asks for them only (fsSelection bit 7), in any version of the table (here 0).
+        assert!(m.typo.is_none());
+        assert_eq!(m.word_line(), (0.9, 0.2, 0.0));
+        let mut asking = build(1);
+        let os2 = u32::from_be_bytes(asking[12 + 16 + 8..12 + 16 + 12].try_into().unwrap()) as usize;
+        for (at, value) in [(62, 0x80i16), (68, 750), (70, -250), (72, 100)] {
+            asking[os2 + at..os2 + at + 2].copy_from_slice(&value.to_be_bytes());
+        }
+        let m = font_file_win_row_metrics(&asking, 0).unwrap();
+        assert_eq!(m.typo, Some((750.0, -250.0, 100.0)));
+        assert_eq!(m.word_line(), (0.75, 0.25, 0.1));
+        assert_eq!((m.win_ascent, m.win_descent, m.external_leading()), (900.0, 200.0, 0.0), "GDI's values stay");
     }
 
     /// GDI's `tmAscent`/`tmDescent` at 600 dpi (#192): the VDMX row below ppem 255 (Segoe UI at ppem 100: 107 and 26 where 2210 and 514 of 2048 scale to 108 and 25), the scaled and
     /// rounded Windows ascent and descent without a row and from ppem 255 (Segoe UI at 257: 277 and 65, the table's), the external leading rounded at the pixel.
     #[test]
     fn gdi_ascent_and_descent_follow_the_vdmx_rows_under_ppem_255() {
-        let mut m = WinRowMetrics { win_ascent: 2210.0, win_descent: 514.0, hhea_ascent: 2210.0, hhea_descent: -514.0, hhea_line_gap: 67.0, units_per_em: 2048.0, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx: Some(vec![(100, 107, -26), (254, 274, -64), (255, 273, -65)]), head_y_max: None };
+        let mut m = WinRowMetrics { win_ascent: 2210.0, win_descent: 514.0, hhea_ascent: 2210.0, hhea_descent: -514.0, hhea_line_gap: 67.0, units_per_em: 2048.0, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx: Some(vec![(100, 107, -26), (254, 274, -64), (255, 273, -65)]), head_y_max: None, typo: None };
         assert_eq!(m.gdi_ascent_descent(100), (107, 26));
         assert_eq!(m.gdi_ascent_descent(254), (274, 64));
         assert_eq!(m.gdi_ascent_descent(255), (275, 64), "from 255 the outline is scaled, the VDMX row is not read");
@@ -1850,5 +2014,80 @@ mod yugothic_kern_tests {
             seen += 1;
         }
         assert_eq!(seen, 19, "the 19 columns");
+    }
+
+    /// GitHub issue #189: TrueType hinting in `font_file_hinted_advance` (`skrifa` strong monochrome hinting, used where GDI is not available)
+    /// matches Windows GDI `GetCharWidth32W` (`gdi_hinted_advance`), including Arial 14 pt (117 ppem) `x` = 57 px (unhinted outline = 59 px).
+    #[cfg(all(windows, feature = "export"))]
+    #[test]
+    fn face_hinted_advance_matches_gdi_on_windows() {
+        let fonts = std::env::var_os("WINDIR").map(|w| std::path::PathBuf::from(w).join("Fonts")).unwrap_or_else(|| std::path::PathBuf::from("C:/Windows/Fonts"));
+        for (face, file, ppem, chars) in [
+            ("Arial", "arial.ttf", 92, "Hxg0123456789"),
+            ("Arial", "arial.ttf", 117, "HxgkAbcd0123456789"),
+            ("Arial", "arial.ttf", 167, "Hxg0123456789"),
+            ("Times New Roman", "times.ttf", 117, "Hxg-0123456789"),
+            ("Calibri", "calibri.ttf", 117, "Hxg0123456789"),
+        ] {
+            let data = std::fs::read(fonts.join(file)).unwrap();
+            for ch in chars.chars() {
+                let gdi = ibis_formats::font_digit::gdi_hinted_advance(face, ppem, ch);
+                let sk = super::font_file_hinted_advance(&data, 0, ppem, ch, &[]);
+                assert_eq!(sk, gdi, "{face} ppem={ppem} ch={ch:?}: skrifa={sk:?} vs gdi={gdi:?}");
+            }
+        }
+        let arial = std::fs::read(fonts.join("arial.ttf")).unwrap();
+        assert_eq!(super::font_file_hinted_advance(&arial, 0, 117, 'x', &[]), Some(57));
+    }
+
+    /// K0192 Phase H Wave 1 H0-b T25 (R10): `font_file_hinted_advance` applies variable font axis
+    /// coordinates (`wdth` / `wght`) rather than staying pinned to `LocationRef::default()`, and
+    /// clamps out-of-range coordinates safely without panicking.
+    #[cfg(all(windows, feature = "export"))]
+    #[test]
+    fn k0192_t25_hinted_advance_follows_variable_font_axes() {
+        use skrifa::MetadataProvider as _;
+        use skrifa::instance::Size;
+
+        let fonts = std::env::var_os("WINDIR").map(|w| std::path::PathBuf::from(w).join("Fonts")).unwrap_or_else(|| std::path::PathBuf::from("C:/Windows/Fonts"));
+        let bahn = std::fs::read(fonts.join("bahnschrift.ttf")).expect("Bahnschrift installed on Windows");
+        let font = skrifa::FontRef::from_index(&bahn, 0).expect("parse Bahnschrift");
+
+        let ppem = 120u32;
+        for ch in ['M', 'W', 'H', 'A', '0'] {
+            let gid = font.charmap().map(ch).expect("glyph in Bahnschrift");
+            let adv_default = super::font_file_hinted_advance(&bahn, 0, ppem, ch, &[]).expect("default adv");
+            let adv_normal = super::font_file_hinted_advance(&bahn, 0, ppem, ch, &[(*b"wdth", 100.0)]).expect("wdth=100 adv");
+            let adv_condensed = super::font_file_hinted_advance(&bahn, 0, ppem, ch, &[(*b"wdth", 75.0)]).expect("wdth=75 adv");
+            assert_eq!(adv_default, adv_normal, "Bahnschrift default wdth should equal wdth=100 for {ch}");
+            assert!(
+                adv_condensed < adv_normal,
+                "T25: Bahnschrift wdth=75 ({adv_condensed}px) must be narrower than wdth=100 ({adv_normal}px) for {ch}"
+            );
+            // Must agree closely (within 1 px rounding) with skrifa's true variable instance advance.
+            let loc75 = font.axes().location([(skrifa::Tag::new(b"wdth"), 75.0)]);
+            let expected75 = font.glyph_metrics(Size::new(ppem as f32), &loc75).advance_width(gid).unwrap().round() as u32;
+            assert!(
+                adv_condensed.abs_diff(expected75) <= 1,
+                "T25: Bahnschrift wdth=75 hinted advance {adv_condensed}px should match instance advance {expected75}px for {ch}"
+            );
+        }
+
+        // Out-of-range axis values must clamp safely to the fvar bounds (R14).
+        let adv_min_clamp = super::font_file_hinted_advance(&bahn, 0, ppem, 'M', &[(*b"wdth", 10.0), (*b"wght", 50.0)]).expect("clamped min");
+        let adv_min_exact = super::font_file_hinted_advance(&bahn, 0, ppem, 'M', &[(*b"wdth", 75.0), (*b"wght", 300.0)]).expect("exact min");
+        assert_eq!(adv_min_clamp, adv_min_exact, "out-of-range low axis values must clamp to fvar min");
+
+        let adv_max_clamp = super::font_file_hinted_advance(&bahn, 0, ppem, 'M', &[(*b"wdth", 500.0), (*b"wght", 1200.0)]).expect("clamped max");
+        let adv_max_exact = super::font_file_hinted_advance(&bahn, 0, ppem, 'M', &[(*b"wdth", 100.0), (*b"wght", 700.0)]).expect("exact max");
+        assert_eq!(adv_max_clamp, adv_max_exact, "out-of-range high axis values must clamp to fvar max");
+
+        // Static font regression check (Calibri): passing variations is a harmless no-op.
+        let calibri = std::fs::read(fonts.join("calibri.ttf")).expect("Calibri installed on Windows");
+        assert_eq!(
+            super::font_file_hinted_advance(&calibri, 0, 117, 'H', &[(*b"wght", 700.0)]),
+            super::font_file_hinted_advance(&calibri, 0, 117, 'H', &[]),
+            "static Calibri advance must be unchanged when variations are passed"
+        );
     }
 }

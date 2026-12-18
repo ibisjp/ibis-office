@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Custom text-box inset inputs, including the selected table cell.
+use crate::chrome::TypedNumber as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -125,7 +126,7 @@ impl BaseEditor {
         };
         let value=panel.fields[4].read(cx).value();let value=value.trim();
         let scale=if value.is_empty() {None} else {
-            let scale=value.parse::<f64>().ok().filter(|v|v.is_finite() && *v>=1. && *v<=100.).map(|v|(v*1000.).round() as u32).filter(|v|*v>0);
+            let scale=value.parse_typed::<f64>().ok().filter(|v|v.is_finite() && *v>=1. && *v<=100.).map(|v|(v*1000.).round() as u32).filter(|v|*v>0);
             let Some(scale)=scale else {if let Some(p)=self.shape_edit.insets_panel.as_mut() {p.error=Some(crate::i18n::text("pptx.insets-panel.enter-text-scale-1-100").into());}return cx.notify();};Some(scale)
         };
         let commands = panel.targets.clone().into_iter().filter_map(|(slide, shape, cell, _)| {
@@ -172,9 +173,12 @@ impl BaseEditor {
         }
         if let Some(error) = error { body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error)); }
         let body = body;
-        let panel_actions = crate::chrome::action_bar()
-            .action(crate::chrome::ActionDefinition::new("pptx-insets-apply", crate::i18n::text("_shell.apply"), crate::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_text_insets_panel(w, cx))))
-            .action(crate::chrome::ActionDefinition::new("pptx-insets-cancel", crate::i18n::text("_shell.cancel"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_text_insets_panel(w, cx))));
+        let panel_actions = crate::chrome::ActionBar::ok_cancel(
+            "pptx-insets",
+            cx.listener(|e, _, w, cx| e.apply_text_insets_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_text_insets_panel(w, cx)),
+        )
+        .ok_id("pptx-insets-apply");
         Some(SidebarPanel::with_footer(crate::i18n::text("pptx.insets-panel.internal-margins-text-zoom"), body.into_any_element(), panel_actions))
     }
 }

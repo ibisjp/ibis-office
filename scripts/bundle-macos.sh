@@ -148,7 +148,7 @@ printf '</dict>\n</plist>\n' >> "$APP/Contents/Info.plist"
 
 # K0176: the Quick Look preview and thumbnail extensions (Contents/PlugIns, ids jp.ne.ibis.office.quicklook and jp.ne.ibis.office.quicklook.thumbnail, the app's version): the one script that puts them in is
 # also the test copy's (scripts/build-macos-quicklook.sh). The distribution's library is built like its executable (its own target directory, the paths of this machine remapped).
-if [[ "$PROFILE" == release ]]; then
+if [[ "$PROFILE" == release && -x scripts/macos-quicklook-appex.sh && -d apps/macos/quicklook ]]; then
   if [[ -n $QUICK ]]; then
     scripts/macos-quicklook-appex.sh "$APP" jp.ne.ibis.office
   else

@@ -297,7 +297,7 @@ fn name_as_saved(typed: &str, ext: &str, exporting: bool) -> Result<String, Name
     if typed.rsplit_once('.').is_some_and(|(stem, _)| stem.trim().is_empty()) {
         return Err(NameError::Empty);
     }
-    let text_family = |e: &str| ["csv", "tsv", "tab"].iter().any(|t| e.eq_ignore_ascii_case(t));
+    let text_family = ibis_formats::document_types::is_text_table;
     let mut ext = ext;
     let stem = match typed.rsplit_once('.') {
         // The document saved (not an export): a name typed with an extension is saved under that name, as what the name says (`ibis_formats::save_format::choose`,
@@ -309,7 +309,7 @@ fn name_as_saved(typed: &str, ext: &str, exporting: bool) -> Result<String, Name
         Some((stem, e)) if !stem.is_empty() && e.eq_ignore_ascii_case(ext) => stem,
         // A text file is saved as the other text format when the name says so (.csv, .tsv, .tab).
         // A workbook read from a text file can be saved as a workbook (.xlsx): Excel's 名前を付けて保存 offers it for a csv it opened.
-        Some((stem, e)) if !stem.is_empty() && text_family(ext) && (text_family(e) || e.eq_ignore_ascii_case("xlsx")) => {
+        Some((stem, e)) if !stem.is_empty() && text_family(ext) && (text_family(e) || ibis_formats::document_types::is_ext(e, ibis_formats::document_types::EXT_XLSX)) => {
             ext = e;
             stem
         }
@@ -569,30 +569,30 @@ impl BaseEditor {
 
     fn open_host_dialog(&mut self, mode: Mode, kind: SaveKind, export: Option<ExportJob>, then: Option<Then>, window: &mut Window, cx: &mut Context<Self>) {
         self.end_text_edit(window, cx);
+        // A Marp deck's edits kept as a .pptx (K0284): the name and the format the save suggests.
+        let suggested = if export.is_none() && mode != Mode::Open { self.save_as_suggested.take().map(|n| n.to_string()) } else { None };
         let extension = match (&export, mode) {
+            _ if suggested.is_some() => suggested.as_deref().and_then(ibis_formats::save_format::extension_of).map(|e| e.to_ascii_lowercase()).unwrap_or_default(),
             (Some(job), _) => job.extension.clone(),
             (None, Mode::Open) => String::new(),
-            // The file's own extension when it is written as what it says (a workbook read from a .csv is saved as .csv again, a document read from a .md as Markdown:
-            // `ibis_formats::save_format::choose`); else, and for a file read from an old binary format (.xls), the kind's own format.
+            // K0173 R6/R10/R12: keep the file's own extension when `open_policy` says `Overwrite` (`.odt`, `.xls`, `.ods`, `.odp`, `.csv`, `.md`, ...); otherwise propose the kind's own format.
             (None, _) => {
                 let facts = self.save_facts();
                 self.file_name
-                    .as_ref()
-                    .filter(|_| !self.opened_from_legacy)
-                    .and_then(|n| ibis_formats::save_format::extension_of(n).filter(|_| ibis_formats::save_format::choose(facts, n).is_ok()).map(|e| e.to_ascii_lowercase()))
+                    .as_deref()
+                    .filter(|n| ibis_formats::save_format::can_overwrite_name(facts, n))
+                    .and_then(ibis_formats::save_format::extension_of)
+                    .map(|e| e.to_ascii_lowercase())
                     .unwrap_or_else(|| ibis_formats::save_format::own_extension(facts.kind).to_string())
             }
         };
         let default_name = match (&export, mode) {
+            _ if suggested.is_some() => suggested.clone().unwrap_or_default(),
             (Some(job), _) => job.name.clone(),
             (None, Mode::Open) => String::new(),
             (None, _) => {
-                let name = self.file_name.as_ref().map(|n| n.to_string()).unwrap_or_default();
-                // An old binary file (.xls, .doc, .ppt) is offered under the name of the current format.
-                match name.rsplit_once('.') {
-                    Some((stem, _)) if self.opened_from_legacy && !stem.is_empty() => format!("{stem}.{extension}"),
-                    _ => name,
-                }
+                let name = self.file_name.as_deref().unwrap_or("");
+                ibis_formats::save_format::proposed_save_name(self.save_facts(), name)
             }
         };
         let name_input = cx.new(|cx| InputState::new(window, cx).default_value(default_name));
@@ -1417,7 +1417,8 @@ impl BaseEditor {
         let split = fit_split(state.split, self.dialog.bounds.map_or(super::host_file_dialog::DIALOG_WIDTH, |b| f32::from(b.size.width)));
         let mode = state.mode;
         let busy = state.busy;
-        let heading = |key: &'static str| div().h_full().flex().items_center().text_xs().font_weight(FontWeight::MEDIUM).text_color(crate::chrome::text_secondary()).child(text(key)).into_any_element();
+        use crate::chrome::virtual_table::TableCell;
+        let heading = |key: &'static str| TableCell::text(text(key)).text_xs().font_weight(FontWeight::MEDIUM).secondary();
 
         // ---- the tree ----
         let tree_rows = state.tree_rows();
@@ -1479,6 +1480,8 @@ impl BaseEditor {
                         };
                         // The arrow (open or close only) and the rest of the row (this folder becomes the current one, and nothing is
                         // opened) are two targets, each highlighted under the pointer on its own (K0046).
+                        let label_for_tip = label.clone();
+                        let has_folder = folder.is_some();
                         let rest = div()
                             .id(SharedString::from(format!("host-fd-row-{i}")))
                             .flex_1()
@@ -1490,7 +1493,7 @@ impl BaseEditor {
                             .rounded(px(3.))
                             .cursor_pointer()
                             .hover(|d| d.bg(rgb(0xf1f3f4)))
-                            .when(folder.is_some(), |d| d.child(Icon::new(Material(icon)).size(px(16.))))
+                            .when(has_folder, |d| d.child(Icon::new(Material(icon)).size(px(16.))))
                             .child(div().truncate().text_sm().when(note, |d| d.italic().text_color(crate::chrome::text_secondary())).child(label))
                             .on_click(move |_, window, cx| {
                                 if let Some((parent, deferred)) = more.clone() {
@@ -1499,8 +1502,9 @@ impl BaseEditor {
                                     click_editor.update(cx, |e, cx| e.host_fd_select_current(folder, window, cx)).ok();
                                 }
                             });
+                        let extra = f32::from(indent) + 20. + if has_folder { 20. } else { 0. };
                         let cell = h_flex().w_full().h_full().items_center().gap_1().pl(indent).child(toggle).child(rest);
-                        TableRow::new(vec![cell.into_any_element()]).selected(selected).parts_hit()
+                        TableRow::new(vec![TableCell::with_text(cell, label_for_tip).text_sm().extra_width(extra)]).selected(selected).parts_hit()
                     })
                     .collect()
             }
@@ -1540,9 +1544,9 @@ impl BaseEditor {
                             // The row after the last: 続きの表示 (pressable) or 取得中....
                             let pressable = tail?;
                             let label = if pressable { text("shell.host-file.deferred") } else { text("shell.host-file.deferred-loading") };
-                            let cell = div().w_full().truncate().text_sm().italic().text_color(crate::chrome::text_secondary()).child(label);
+                            let cell = TableCell::text(label).text_sm().italic().secondary();
                             let editor = editor.clone();
-                            return Some(TableRow::new(vec![cell.into_any_element(), div().into_any_element(), div().into_any_element()]).on_click(move |_, window, cx| {
+                            return Some(TableRow::new(vec![cell, TableCell::empty(), TableCell::empty()]).on_click(move |_, window, cx| {
                                 if pressable {
                                     editor.update(cx, |e, cx| e.host_fd_deferred_list(window, cx)).ok();
                                 }
@@ -1552,10 +1556,10 @@ impl BaseEditor {
                             ListRowKind::Folder(f) => (f.root_kind.map_or("folder_open", |k| k.icon()), f.name.clone(), String::new(), String::new(), false),
                             ListRowKind::File(f) => ("description", f.name.clone(), short_date(&f.updated_at), size_kb(f.size), selected_file.as_deref() == Some(f.id.as_str())),
                         };
-                        let name_cell = h_flex().w_full().items_center().gap_1().child(Icon::new(Material(icon)).size(px(16.))).child(div().truncate().text_sm().child(SharedString::from(name)));
-                        let small = |s: String| div().w_full().pr_1().truncate().text_xs().text_color(crate::chrome::text_secondary()).child(SharedString::from(s)).into_any_element();
+                        let name_cell = TableCell::text(name).text_sm().leading(Icon::new(Material(icon)).size(px(16.)), 20.);
+                        let small = |s: String| TableCell::text(s).text_xs().secondary().pr(px(4.));
                         let editor = editor.clone();
-                        Some(TableRow::new(vec![name_cell.into_any_element(), small(updated), small(size)]).selected(selected).on_click(move |event, window, cx| {
+                        Some(TableRow::new(vec![name_cell, small(updated), small(size)]).selected(selected).on_click(move |event, window, cx| {
                             let double = event.click_count() >= 2;
                             editor.update(cx, |e, cx| e.host_fd_click_row(index, double, window, cx)).ok();
                         }))

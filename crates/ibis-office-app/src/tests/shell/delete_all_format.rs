@@ -29,7 +29,7 @@ fn make() -> String {
     }
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("delete-all-format.docx"), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join("delete-all-format.docx"), z.finish().unwrap()).unwrap();
     "target/scenario-input/delete-all-format.docx".to_string()
 }
 

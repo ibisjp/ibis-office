@@ -23,7 +23,10 @@ impl BaseEditor {
             "frame_panel" => { self.shape_edit.frame_panel = None; }
             "text_insets_panel" => { self.shape_edit.insets_panel = None; }
             "alt_text_panel" => { self.shape_edit.alt_text_panel = None; }
-            "chart_panel" => { self.shape_edit.chart_panel = None; }
+            "chart_panel" => {
+                self.shape_edit.chart_panel = None;
+                self.shape_edit.chart_data = None;
+            }
             "compare_panel" => { state.compare_panel = None; }
             "photo_album_panel" => { state.photo_album = None; }
             "pptx_autocorrect_panel" => { self.shape_edit.autocorrect = None; }

@@ -4,9 +4,9 @@
 //! A Marp deck saved as Markdown (GitHub #404, U1): the file it was read from, with the slides that are still what they were made as written as
 //! their own lines, byte for byte, the changed ones written anew, and the front matter's `theme:` set to the theme now chosen.
 
-use ibis_doc_model::marp::{MarpOrigin, MarpRole};
+use ibis_doc_model::marp::{MarpHandoutBlock, MarpOrigin, MarpRole};
 use ibis_doc_model::text::{Paragraph, TextBody, TextField};
-use ibis_doc_model::{Presentation, ShapeKind, Slide, SlideLink};
+use ibis_doc_model::{Presentation, ShapeId, ShapeKind, Slide, SlideLink};
 
 use super::themes;
 
@@ -36,7 +36,7 @@ pub fn write(presentation: &Presentation) -> String {
         let own = origin.slides.iter().find(|s| s.id == slide.id);
         match own {
             Some(own) if made.slides.iter().any(|m| m.id == slide.id && m == slide) => out.push_str(&origin.text[own.range.clone()]),
-            _ => out.push_str(&slide_markdown(slide, origin, own.map(|o| (o.range.clone(), o.roles.as_slice())))),
+            _ => out.push_str(&slide_markdown(slide, origin, own.map(|o| (o.range.clone(), o.roles.as_slice(), o.handouts.as_slice(), o.diagrams.as_slice())))),
         }
         if last {
             continue;
@@ -81,14 +81,154 @@ fn fresh(presentation: &Presentation) -> String {
     out
 }
 
-/// A slide written anew: its directives as they were in the file, its title, its text and tables, its pictures as the file named them, its notes.
-fn slide_markdown(slide: &Slide, origin: &MarpOrigin, own: Option<(std::ops::Range<usize>, &[(ibis_doc_model::ShapeId, MarpRole)])>) -> String {
+/// Image lines outside `:::handout` containers and fenced code blocks.
+fn slide_picture_lines(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut code_fence: Option<(char, usize)> = None;
+    let mut handout: Option<(usize, Option<(char, usize)>)> = None;
+    for raw_line in text.split('\n') {
+        let line = raw_line.trim_end_matches('\r');
+        if let Some((open_colons, inner)) = &mut handout {
+            if let Some((c, n)) = *inner {
+                if super::parse::fence_close(line, c, n) {
+                    *inner = None;
+                }
+            } else if let Some(f) = super::parse::fence_open(line) {
+                *inner = Some(f);
+            } else if super::parse::handout_fence_close(line, *open_colons) {
+                handout = None;
+            }
+            continue;
+        }
+        if let Some((c, n)) = code_fence {
+            if super::parse::fence_close(line, c, n) {
+                code_fence = None;
+            }
+            continue;
+        }
+        if let Some(open_colons) = super::parse::handout_fence_open(line) {
+            handout = Some((open_colons, None));
+            continue;
+        }
+        if let Some(f) = super::parse::fence_open(line) {
+            code_fence = Some(f);
+            continue;
+        }
+        if line.trim_start().starts_with("![") {
+            out.push(line.to_string());
+        }
+    }
+    out
+}
+
+/// Extract `(title, body_markdown)` from a slide for handout generation (#404 stage 2-D).
+/// Works identically for Marp decks (using `roles`) and plain `.pptx` presentations (`roles = None`).
+pub(crate) fn slide_summary_markdown(slide: &Slide, roles: Option<&[(ShapeId, MarpRole)]>) -> (Option<String>, String) {
+    let role_of = |id: ShapeId| roles.and_then(|rs| rs.iter().find(|(s, _)| *s == id).map(|(_, r)| *r));
+    let mut title: Option<String> = None;
+    let mut body_md = String::new();
+    for shape in &slide.shapes {
+        let r = role_of(shape.id);
+        match (&shape.kind, r) {
+            (_, Some(MarpRole::Header | MarpRole::Footer | MarpRole::Number | MarpRole::Background | MarpRole::Picture | MarpRole::Missing | MarpRole::Logo | MarpRole::Decoration)) => {}
+            (kind, Some(MarpRole::Title)) if text_of(kind).is_some() => {
+                let body = text_of(kind).expect("a text");
+                let text = plain_text(body);
+                if !text.is_empty() && title.is_none() {
+                    title = Some(text);
+                }
+            }
+            (ShapeKind::Table(table), _) => {
+                append_table_markdown(table, &mut body_md);
+            }
+            (kind, _) => {
+                if let Some(body) = text_of(kind) {
+                    // For plain `.pptx` (no Marp roles), detect title by shape name or first short heading shape.
+                    let is_named_title = roles.is_none()
+                        && title.is_none()
+                        && slide
+                            .shape_names
+                            .get(&shape.id)
+                            .is_some_and(|n| n.to_ascii_lowercase().contains("title") && !n.to_ascii_lowercase().contains("subtitle"));
+                    if is_named_title {
+                        let text = plain_text(body);
+                        if !text.is_empty() {
+                            title = Some(text);
+                            continue;
+                        }
+                    }
+                    let text = body_markdown(body);
+                    if !text.trim().is_empty() {
+                        if roles.is_none() && title.is_none() && body.paragraphs.len() == 1 && body.paragraphs[0].bullet.is_none() {
+                            let plain = plain_text(body);
+                            if !plain.is_empty() && plain.chars().count() <= 120 {
+                                title = Some(plain);
+                                continue;
+                            }
+                        }
+                        body_md.push_str(&text);
+                        if !body_md.ends_with("\n\n") {
+                            body_md.push('\n');
+                        }
+                    }
+                }
+            }
+        }
+    }
+    (title, body_md)
+}
+
+fn plain_text(body: &TextBody) -> String {
+    body.paragraphs
+        .iter()
+        .map(|p| {
+            p.runs
+                .iter()
+                .filter(|r| r.style.field != Some(TextField::SlideNumber))
+                .map(|r| r.text.as_str())
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn append_table_markdown(table: &ibis_doc_model::Table, out: &mut String) {
+    for (r, row) in table.rows.iter().enumerate() {
+        let cells: Vec<String> = row.cells.iter().map(|c| c.text.paragraphs.iter().map(|p| runs_markdown_with(p, r > 0)).collect::<Vec<_>>().join(" ").replace('|', "\\|")).collect();
+        out.push_str(&format!("| {} |\n", cells.join(" | ")));
+        if r == 0 {
+            let marks: Vec<&str> = row
+                .cells
+                .iter()
+                .map(|c| match c.text.paragraphs.first().and_then(|p| p.align) {
+                    Some(ibis_doc_model::text::TextAlign::Center) => ":---:",
+                    Some(ibis_doc_model::text::TextAlign::Right) => "---:",
+                    _ => "---",
+                })
+                .collect();
+            out.push_str(&format!("|{}|\n", marks.join("|")));
+        }
+    }
+    out.push('\n');
+}
+
+/// A slide written anew: its directives as they were in the file, its title, its text, tables, diagrams, pictures, notes, and `:::handout` blocks.
+fn slide_markdown(
+    slide: &Slide,
+    origin: &MarpOrigin,
+    own: Option<(std::ops::Range<usize>, &[(ShapeId, MarpRole)], &[MarpHandoutBlock], &[(ShapeId, String, String)])>,
+) -> String {
     let mut out = String::from("\n");
-    let role = |id| own.as_ref().and_then(|(_, roles)| roles.iter().find(|(s, _)| *s == id).map(|(_, r)| *r));
-    // The lines of the old text kept as they were: its directives and its pictures (the slide does not know a picture's file).
+    let role = |id| own.as_ref().and_then(|(_, roles, _, _)| roles.iter().find(|(s, _)| *s == id).map(|(_, r)| *r));
+    let diagram_src = |id| own.as_ref().and_then(|(_, _, _, diags)| diags.iter().find(|(s, _, _)| *s == id).map(|(_, lang, src)| (lang.as_str(), src.as_str())));
+    // The lines of the old text kept as they were: its directives, its pictures (the slide does not know a picture's file), and its `:::handout` blocks.
     let mut pictures = Vec::new();
+    let mut handouts: Vec<String> = Vec::new();
     let mut level = 1;
-    if let Some((range, _)) = &own {
+    if let Some((range, _, origin_handouts, _)) = &own {
         let text = &origin.text[range.clone()];
         let read = super::parse::read_slide(text);
         for (key, value) in &read.directives {
@@ -100,12 +240,31 @@ fn slide_markdown(slide: &Slide, origin: &MarpOrigin, own: Option<(std::ops::Ran
         if let Some(super::parse::Block::Heading { level: l, .. }) = read.blocks.first() {
             level = usize::from(*l);
         }
-        pictures = text.lines().filter(|l| l.trim_start().starts_with("![")).map(str::to_string).collect();
+        pictures = slide_picture_lines(text);
+        if !origin_handouts.is_empty() {
+            handouts = origin_handouts.iter().map(|h| h.raw.clone()).collect();
+        } else {
+            handouts = read.handouts.into_iter().map(|h| h.raw).collect();
+        }
     }
     for shape in &slide.shapes {
         let r = role(shape.id);
         match (&shape.kind, r) {
-            (_, Some(MarpRole::Header | MarpRole::Footer | MarpRole::Number | MarpRole::Background | MarpRole::Picture | MarpRole::Missing)) => {}
+            (_, Some(MarpRole::Header | MarpRole::Footer | MarpRole::Number | MarpRole::Background | MarpRole::Picture | MarpRole::Missing | MarpRole::Logo | MarpRole::Decoration)) => {}
+            (kind, Some(MarpRole::Diagram)) => {
+                let recovered = diagram_src(shape.id).or_else(|| match kind {
+                    ShapeKind::Picture(p) => p
+                        .alt_text
+                        .title
+                        .strip_prefix("__diagram__:")
+                        .map(|lang| (lang, p.alt_text.description.as_str())),
+                    _ => None,
+                });
+                if let Some((lang, src)) = recovered {
+                    let fence = if src.contains("```") { "````" } else { "```" };
+                    out.push_str(&format!("{fence}{lang}\n{src}\n{fence}\n\n"));
+                }
+            }
             (kind, Some(MarpRole::Title)) if text_of(kind).is_some() => {
                 let body = text_of(kind).expect("a text");
                 // (A title is bold by its own format: not written as `**`.)
@@ -113,24 +272,7 @@ fn slide_markdown(slide: &Slide, origin: &MarpOrigin, own: Option<(std::ops::Ran
                 out.push_str(&format!("{} {}\n\n", "#".repeat(level), title.join(" ")));
             }
             (ShapeKind::Table(table), _) => {
-                for (r, row) in table.rows.iter().enumerate() {
-                    // (The header's cells are bold by the table's own format.)
-                    let cells: Vec<String> = row.cells.iter().map(|c| c.text.paragraphs.iter().map(|p| runs_markdown_with(p, r > 0)).collect::<Vec<_>>().join(" ").replace('|', "\\|")).collect();
-                    out.push_str(&format!("| {} |\n", cells.join(" | ")));
-                    if r == 0 {
-                        let marks: Vec<&str> = row
-                            .cells
-                            .iter()
-                            .map(|c| match c.text.paragraphs.first().and_then(|p| p.align) {
-                                Some(ibis_doc_model::text::TextAlign::Center) => ":---:",
-                                Some(ibis_doc_model::text::TextAlign::Right) => "---:",
-                                _ => "---",
-                            })
-                            .collect();
-                        out.push_str(&format!("|{}|\n", marks.join("|")));
-                    }
-                }
-                out.push('\n');
+                append_table_markdown(table, &mut out);
             }
             (kind, _) => {
                 if let Some(body) = text_of(kind) {
@@ -149,6 +291,12 @@ fn slide_markdown(slide: &Slide, origin: &MarpOrigin, own: Option<(std::ops::Ran
     }
     for note in slide.notes.split("\n\n").filter(|n| !n.trim().is_empty()) {
         out.push_str(&format!("<!-- {} -->\n\n", note.trim().replace("-->", "- ->")));
+    }
+    for raw_handout in handouts {
+        if !raw_handout.trim().is_empty() {
+            out.push_str(raw_handout.trim_end());
+            out.push_str("\n\n");
+        }
     }
     out
 }

@@ -20,7 +20,7 @@ use crate::package::{REL_CHART_USER_SHAPES,
 };
 use crate::style::{BulletProps, ListStyle, ParaProps, RunProps, Spacing, auto_number, bullet_glyph};
 use crate::theme::{Colors, Theme, bg_fill_style};
-use crate::xml::{attr, attr_bool, attr_i64, child, children, elements, path};
+use crate::xml::{attr, attr_bool, attr_i64, child, children, drawing_i64, drawing_whole, elements, path};
 
 type Rels = HashMap<String, Relationship>;
 
@@ -32,7 +32,7 @@ pub(crate) fn unqualified_attribute<'a>(node:Node<'a,'_>,name:&str)->Option<&'a 
     node.attributes().find(|a|a.namespace().is_none() && a.name()==name).map(|a|a.value())
 }
 pub(crate) fn drawing_child<'a, 'i>(node: Node<'a, 'i>, name: &str) -> Option<Node<'a, 'i>> {
-    namespace_child(node,"http://schemas.openxmlformats.org/drawingml/2006/main",name)
+    elements(node).find(|n| crate::package::is_drawing_ns(n.tag_name().namespace()) && n.tag_name().name() == name)
 }
 
 /// A parsed part and its relationships.
@@ -72,9 +72,6 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
         .filter_map(|rid| main_rels.get(rid).map(|r| (rid.to_string(), r.target.clone())))
         .collect();
     let slide_parts: Vec<String> = slide_refs.iter().map(|(_, part)| part.clone()).collect();
-    if slide_parts.is_empty() {
-        return Err(Error::new("スライドがありません"));
-    }
 
     let mut xml: HashMap<String, String> = HashMap::new();
     let mut chain: Vec<(String, String, String, Option<String>)> = Vec::new();
@@ -89,13 +86,39 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
         }
         chain.push((slide.clone(), layout, master, theme));
     }
-    // Every layout of the masters the slides use, for new slides and
-    // "apply layout", in each master's order.
-    let mut layouts: Vec<(String, String, Option<String>)> = Vec::new();
+    // Masters used by slides, or (for a valid 0-slide presentation, K0160 R13-R14) directly from `p:sldMasterIdLst`.
+    let mut masters_for_layouts: Vec<(String, Option<String>)> = Vec::new();
     for (_, _, master, theme) in &chain {
-        if layouts.iter().any(|(_, m, _)| m == master) {
-            continue;
+        if !masters_for_layouts.iter().any(|(m, _)| m == master) {
+            masters_for_layouts.push((master.clone(), theme.clone()));
         }
+    }
+    if slide_parts.is_empty() {
+        let master_parts: Vec<String> = child(root, "sldMasterIdLst")
+            .into_iter()
+            .flat_map(|list| children(list, "sldMasterId"))
+            .filter_map(attr_rid)
+            .filter_map(|rid| main_rels.get(rid).filter(|r| r.kind == REL_SLIDE_MASTER && !r.external).map(|r| r.target.clone()))
+            .collect();
+        if master_parts.is_empty() {
+            return Err(Error::new("スライドがありません"));
+        }
+        for master in master_parts {
+            if masters_for_layouts.iter().any(|(m, _)| m == &master) {
+                continue;
+            }
+            let theme = package.related(&master, REL_THEME)?;
+            for part in [Some(&master), theme.as_ref()].into_iter().flatten() {
+                if !xml.contains_key(part) {
+                    xml.insert(part.clone(), package.read_xml(part)?);
+                }
+            }
+            masters_for_layouts.push((master, theme));
+        }
+    }
+    // Every layout of the masters, for new slides and "apply layout", in each master's order.
+    let mut layouts: Vec<(String, String, Option<String>)> = Vec::new();
+    for (master, theme) in &masters_for_layouts {
         let master_rels = package.relationships(master)?;
         let master_doc_text = xml[master].clone();
         let master_doc = parse(master, &master_doc_text)?;
@@ -172,7 +195,7 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
         rels.insert(name.as_str(), package.relationships(name)?);
     }
     let mut themes: HashMap<&str, Theme> = HashMap::new();
-    for (_, _, _, theme) in &chain {
+    for (_, theme) in &masters_for_layouts {
         if let Some(t) = theme {
             themes.entry(t.as_str()).or_insert_with(|| Theme::read(docs[t.as_str()].root_element()));
         }
@@ -343,9 +366,9 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
     }
     reader.presentation.first_slide_number = first;
     reader.presentation.notes_size = notes_size;
-    // ヘッダーとフッター's marks: the presentation's, and the first slide's
-    // master's `p:hf` (each kind shown unless stated).
-    let hf = chain.first().and_then(|(_, _, master, _)| child(docs[master.as_str()].root_element(), "hf"));
+    // ヘッダーとフッター's marks: the presentation's, and the first master's `p:hf` (each kind shown unless stated).
+    let primary_master = masters_for_layouts.first();
+    let hf = primary_master.and_then(|(master, _)| child(docs[master.as_str()].root_element(), "hf"));
     let shown = |name: &str| hf.and_then(|h| attr_bool(h, name)).unwrap_or(true);
     reader.presentation.header_footer = ibis_doc_model::model::HeaderFooterMarks {
         on_title_slides: attr_bool(root, "showSpecialPlsOnTitleSld").unwrap_or(true),
@@ -354,19 +377,18 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
         footer: shown("ftr"),
         number: shown("sldNum"),
     };
-    // The theme of the first slide's master.
-    reader.presentation.theme_fonts = chain.first().and_then(|(_, _, _, t)| t.as_ref()).map(|t| themes[t.as_str()].fonts());
-    reader.presentation.theme_colors = chain.first().and_then(|(_, _, _, t)| t.as_ref()).map(|t| themes[t.as_str()].colors()).unwrap_or_default();
-    reader.presentation.theme_effects = chain
-        .first()
-        .and_then(|(_, _, _, t)| t.as_ref())
+    // The theme of the first slide's master (or first master in a 0-slide deck).
+    let primary_theme = primary_master.and_then(|(_, t)| t.as_ref());
+    reader.presentation.theme_fonts = primary_theme.map(|t| themes[t.as_str()].fonts());
+    reader.presentation.theme_colors = primary_theme.map(|t| themes[t.as_str()].colors()).unwrap_or_default();
+    reader.presentation.theme_effects = primary_theme
         .and_then(|t| themes[t.as_str()].fmt_scheme_name.as_deref())
         .map(|name| {
             crate::theme_effects::find_effect_preset(name)
                 .map(|p| p.id.to_string())
                 .unwrap_or_else(|| name.to_string())
         });
-    if let Some(t) = chain.first().and_then(|(_, _, _, t)| t.as_ref()) {
+    if let Some(t) = primary_theme {
         if let Some(theme_doc) = docs.get(t.as_str()) {
             let theme_colors = Colors::new(&themes[t.as_str()], None, &[]).keeping_theme_refs();
             reader.presentation.object_defaults = read_object_defaults(theme_doc.root_element(), &theme_colors);
@@ -493,10 +515,10 @@ fn read_shape_default<'d, 'i>(sp_def: Node<'d, 'i>, colors: &Colors, text_box: b
             "gradFill" => {
                 let mut stops: Vec<GradientStop> = drawing_child(node, "gsLst")
                     .into_iter()
-                    .flat_map(|l| elements(l).filter(|n| n.has_tag_name(("http://schemas.openxmlformats.org/drawingml/2006/main", "gs"))))
+                    .flat_map(|l| elements(l).filter(|n| crate::package::is_drawing_ns(n.tag_name().namespace()) && n.tag_name().name() == "gs"))
                     .filter_map(|gs| {
                         let color = colors.in_parent(gs, None)?;
-                        Some(GradientStop { position: unqualified_attribute(gs, "pos").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0).clamp(0, 100_000) as u32, color })
+                        Some(GradientStop { position: unqualified_attribute(gs, "pos").and_then(drawing_whole).unwrap_or(0).clamp(0, 100_000) as u32, color })
                     })
                     .collect();
                 stops.sort_by_key(|s| s.position);
@@ -924,7 +946,7 @@ pub(crate) fn read_diagram_drawing(package: &Package, theme: &Theme, theme_node:
     };
     let part = || Part { name: drawing.to_string(), root: doc.root_element(), rels: rels.clone() };
     let ctx = SlideCtx { colors: Colors::new(theme, None, &[]), theme: theme_node, slide: part(), layout: part(), master: part(), number: 1 };
-    let transform = Transform { sx: 1.0, sy: 1.0, tx: origin.0 as f64, ty: origin.1 as f64, turns: [None; MAX_TURNS], groups: [None; MAX_TURNS] };
+    let transform = Transform { sx: 1.0, sy: 1.0, tx: origin.0 as f64, ty: origin.1 as f64, turns: [None; MAX_TURNS], groups: [None; MAX_TURNS], own: None };
     let mut shapes = Vec::new();
     reader.shapes(&ctx, tree, &rels, Level::Slide, transform, None, &mut shapes);
     *presentation = reader.presentation;
@@ -982,6 +1004,8 @@ struct Transform {
     ty: f64,
     turns: [Option<Turn>; MAX_TURNS],
     groups: [Option<GroupFrame>; MAX_TURNS],
+    /// The size the anchor of a sheet gives the shape read first under it (`Transform::anchored`): what the shape's own `ext` is taken to be.
+    own: Option<(i64, i64)>,
 }
 
 /// A group's rotation and flips, about its centre (`cx`, `cy`, EMU).
@@ -1023,7 +1047,17 @@ impl Transform {
         ty: 0.0,
         turns: [None; MAX_TURNS],
         groups: [None; MAX_TURNS],
+        own: None,
     };
+
+    /// The transform of the shape a sheet's anchor holds: the anchor's box (`rect`, the shape's frame) is the shape's frame, whatever its `a:xfrm` says
+    /// (Excel 365 by COM, 2026-12-10, K0227: a shape under a twoCellAnchor takes the box of the anchor, under a oneCellAnchor or an absoluteAnchor the
+    /// `xdr:ext`, with the `ext` of its `a:xfrm` 0, absent or not the box's, for a text box, a rectangle, a picture, a chart, a line and a group, and
+    /// whatever `editAs` says). `off` is the `a:off` of its `a:xfrm`: where its own coordinates start (a group's children are placed from it).
+    /// The one rule that sizes a sheet's shape from its anchor; a shape with a box 0 high (a horizontal line) stays 0 high.
+    fn anchored(rect: EmuRect, off: (i64, i64)) -> Self {
+        Self { sx: 1.0, sy: 1.0, tx: (rect.x - off.0) as f64, ty: (rect.y - off.1) as f64, turns: [None; MAX_TURNS], groups: [None; MAX_TURNS], own: Some((rect.width, rect.height)) }
+    }
 
     /// The turns, outermost first, as the saving needs them.
     fn group_turns(&self) -> Vec<crate::save::pptx::GroupTurn> {
@@ -1159,6 +1193,7 @@ impl Transform {
     /// The transform for the children of a group with this `xfrm`.
     fn group(&self, xfrm: Node) -> Self {
         let (off, ext) = offset_extent(xfrm);
+        let ext = self.own.unwrap_or(ext);
         let ch_off = child(xfrm, "chOff").map(|n| point(n, "x", "y")).unwrap_or(off);
         let ch_ext = child(xfrm, "chExt").map(|n| point(n, "cx", "cy")).unwrap_or(ext);
         let scale = |e: i64, c: i64| if c == 0 { 1.0 } else { e as f64 / c as f64 };
@@ -1185,6 +1220,7 @@ impl Transform {
             ty: (off.1 as f64 - ch_off.1 as f64 * ky) * self.sy + self.ty,
             turns,
             groups,
+            own: None,
         }
     }
 }
@@ -1438,7 +1474,7 @@ fn find_placeholder<'d, 'i>(root: Node<'d, 'i>, ph: Node, by_index: bool) -> Opt
 const FILL_ELEMENTS: [&str; 6] = ["noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill"];
 
 pub(crate) fn fill_element<'d, 'i>(parent: Node<'d, 'i>) -> Option<Node<'d, 'i>> {
-    elements(parent).find(|n| n.tag_name().namespace()==Some("http://schemas.openxmlformats.org/drawingml/2006/main") && FILL_ELEMENTS.contains(&n.tag_name().name()))
+    elements(parent).find(|n| crate::package::is_drawing_ns(n.tag_name().namespace()) && FILL_ELEMENTS.contains(&n.tag_name().name()))
 }
 
 impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
@@ -1474,8 +1510,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                     let native_id=properties.and_then(|n|unqualified_attribute(n,"id")).unwrap_or("").to_owned();let name=properties.and_then(|n|unqualified_attribute(n,"name")).unwrap_or("").to_owned();
                     let has_unmodelled_children=elements(node).any(|n|n.has_tag_name((MC,"AlternateContent")) || (n.tag_name().namespace()==Some(P)&&matches!(n.tag_name().name(),"sp"|"cxnSp"|"pic"|"graphicFrame"|"contentPart")&&!paths.contains_key(&crate::xml::element_path(n))));
                     // The group's own soft edge: its children are faded as one picture (#153).
-                    const A:&str="http://schemas.openxmlformats.org/drawingml/2006/main";
-                    let soft_edge=namespace_child(node,P,"grpSpPr").and_then(|p|namespace_child(p,A,"effectLst")).and_then(|l|namespace_child(l,A,"softEdge")).and_then(|e|unqualified_attribute(e,"rad")).and_then(|v|v.parse::<i64>().ok()).filter(|&r|r>0);
+                    let soft_edge=child(node,"grpSpPr").and_then(|p|drawing_child(p,"effectLst")).and_then(|l|drawing_child(l,"softEdge")).and_then(|e|unqualified_attribute(e,"rad")).and_then(|v|v.parse::<i64>().ok()).filter(|&r|r>0);
                     out.push(ibis_doc_model::GroupMember::Group(Box::new(ibis_doc_model::ShapeGroup {native_id,name,has_unmodelled_children,soft_edge,children:groups(node,paths)})));
                 } else if let Some(&id)=paths.get(&crate::xml::element_path(node)) {out.push(ibis_doc_model::GroupMember::Shape(id));}
                 else if node.has_tag_name((MC,"AlternateContent")) {if let Some(branch)=elements(node).find(|n|n.has_tag_name((MC,"Choice"))).or_else(||elements(node).find(|n|n.has_tag_name((MC,"Fallback")))) {out.extend(groups(branch,paths));}}
@@ -1679,10 +1714,26 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                         continue;
                     }
                     // Take the first choice: its content is the richer one,
-                    // and unknown elements in it are skipped anyway.
+                    // and unknown elements in it are skipped anyway. Only when `<mc:Choice>` produces a `regionMap`
+                    // with 0 resolved regions and `<mc:Fallback>` has a picture, display the fallback (K0242 §7 #3).
                     let choice = child(node, "Choice").filter(|c| !elements(*c).any(|n| n.has_tag_name("contentPart")));
-                    let branch = choice.or_else(|| child(node, "Fallback")).or_else(|| child(node, "Choice"));
-                    if let Some(branch) = branch {
+                    let fallback = child(node, "Fallback");
+                    if let Some(choice) = choice {
+                        let before = out.len();
+                        let saved_anchor = self.anchor;
+                        self.shapes(ctx, choice, rels, level, transform, group_fill, out);
+                        let unresolved_region_map = out[before..].len() == 1
+                            && matches!(&out[before].kind, ShapeKind::Chart(c) if c.is_unresolved_region_map());
+                        if unresolved_region_map && let Some(fb_node) = fallback {
+                            let mut fb = Vec::new();
+                            self.anchor = saved_anchor;
+                            self.shapes(ctx, fb_node, rels, level, transform, group_fill, &mut fb);
+                            if !fb.is_empty() {
+                                out.truncate(before);
+                                out.extend(fb);
+                            }
+                        }
+                    } else if let Some(branch) = fallback.or_else(|| child(node, "Choice")) {
                         self.shapes(ctx, branch, rels, level, transform, group_fill, out);
                     }
                 }
@@ -1807,11 +1858,16 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
     fn placement(&self, xfrm: Option<Node>, inherited: Option<&Inherited<'d, 'i>>, transform: Transform) -> Option<(EmuRect, i32, bool, bool)> {
         let xfrm = xfrm
             .filter(|x| child(*x, "off").is_some())
-            .or_else(|| inherited.and_then(|i| i.ancestors().find_map(|a| elements(a).find_map(|pr| child(pr, "xfrm")))))?;
-        let (off, ext) = offset_extent(xfrm);
-        let rotation = attr_i64(xfrm, "rot").unwrap_or(0) as i32;
-        let flip_h = attr_bool(xfrm, "flipH").unwrap_or(false);
-        let flip_v = attr_bool(xfrm, "flipV").unwrap_or(false);
+            .or_else(|| inherited.and_then(|i| i.ancestors().find_map(|a| elements(a).find_map(|pr| child(pr, "xfrm")))));
+        // A shape of a sheet's anchor without an `a:xfrm` has the anchor's box (`Transform::anchored`).
+        let (off, ext) = match xfrm {
+            Some(x) => offset_extent(x),
+            None => ((0, 0), transform.own?),
+        };
+        let ext = transform.own.unwrap_or(ext);
+        let rotation = xfrm.and_then(|x| attr_i64(x, "rot")).unwrap_or(0) as i32;
+        let flip_h = xfrm.and_then(|x| attr_bool(x, "flipH")).unwrap_or(false);
+        let flip_v = xfrm.and_then(|x| attr_bool(x, "flipV")).unwrap_or(false);
         if transform.groups.iter().flatten().count() > 1 {
             Some(transform.apply_groups(off, ext, rotation, flip_h, flip_v))
         } else {
@@ -2072,7 +2128,7 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
         let kind = if drawable(format) {
             let crop = child(blip_fill, "srcRect")
                 .map(|r| {
-                    let v = |name| attr_i64(r, name).unwrap_or(0) as i32;
+                    let v = |name| drawing_i64(r, name).unwrap_or(0) as i32;
                     Crop { left: v("l"), top: v("t"), right: v("r"), bottom: v("b") }
                 })
                 .unwrap_or_default();
@@ -2094,19 +2150,19 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
             // A colour changed to one with no opacity is made clear.
             let clear = child(blip_fill, "blip").and_then(|b| drawing_child(b, "clrChange")).and_then(|c| crate::drawing_props::clear_color(&ctx.colors, c));
             let luminance = child(blip_fill, "blip").and_then(|b| drawing_child(b, "lum")).and_then(|l| {
-                let bright = attr_i64(l, "bright").unwrap_or(0).clamp(-100_000, 100_000) as i32;
-                let contrast = attr_i64(l, "contrast").unwrap_or(0).clamp(-100_000, 100_000) as i32;
+                let bright = drawing_i64(l, "bright").unwrap_or(0).clamp(-100_000, 100_000) as i32;
+                let contrast = drawing_i64(l, "contrast").unwrap_or(0).clamp(-100_000, 100_000) as i32;
                 (bright != 0 || contrast != 0).then_some((bright, contrast))
             });
             let tile = child(blip_fill, "tile").map(|t| ibis_doc_model::PictureTile {
                 tx: attr_i64(t, "tx").unwrap_or(0),
                 ty: attr_i64(t, "ty").unwrap_or(0),
-                sx: attr_i64(t, "sx").unwrap_or(100_000) as i32,
-                sy: attr_i64(t, "sy").unwrap_or(100_000) as i32,
+                sx: drawing_i64(t, "sx").unwrap_or(100_000) as i32,
+                sy: drawing_i64(t, "sy").unwrap_or(100_000) as i32,
                 flip: ibis_doc_model::TileFlip::parse(attr(t, "flip").unwrap_or("none")),
                 align: ibis_doc_model::TileAlign::parse(attr(t, "algn").unwrap_or("tl")),
             });
-            let fill_rect = child(blip_fill, "stretch").and_then(|s| child(s, "fillRect")).map(|r| ["l", "t", "r", "b"].map(|k| attr_i64(r, k).unwrap_or(0) as i32)).filter(|r| *r != [0, 0, 0, 0]);
+            let fill_rect = child(blip_fill, "stretch").and_then(|s| child(s, "fillRect")).map(|r| ["l", "t", "r", "b"].map(|k| drawing_i64(r, k).unwrap_or(0) as i32)).filter(|r| *r != [0, 0, 0, 0]);
             // The other colour effects: grey, black and white, one colour for all, a colour changed, the opacity.
             let mut effects = child(blip_fill, "blip").map_or_else(ibis_doc_model::BlipEffects::default, |b| crate::drawing_props::blip_effects(&ctx.colors, b));
             effects.background = sp_pr
@@ -2308,7 +2364,7 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
             let (off, ext) = xfrm.map(offset_extent).unwrap_or(((0, 0), (w as i64, h as i64)));
             let scale = |e: f64, c: i64| if c == 0 { 1.0 } else { e / c as f64 };
             let (sx, sy) = (scale(w, ext.0), scale(h, ext.1));
-            let transform = Transform { sx, sy, tx: x - off.0 as f64 * sx, ty: y - off.1 as f64 * sy, turns: [None; MAX_TURNS], groups: [None; MAX_TURNS] };
+            let transform = Transform { sx, sy, tx: x - off.0 as f64 * sx, ty: y - off.1 as f64 * sy, turns: [None; MAX_TURNS], groups: [None; MAX_TURNS], own: None };
             self.shapes(ctx, anchor, &drawing_rels, Level::Slide, transform, None, &mut shapes);
         }
         self.pending.extend(shapes);
@@ -2324,7 +2380,7 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
         let Some(part) = rels.get(rid).filter(|r| !r.external).map(|r| r.target.clone()) else { return };
         let Some((root, drawing_rels)) = self.diagrams.get(&part).cloned() else { return };
         let Some(tree) = child(root, "spTree") else { return };
-        let transform = Transform { sx: 1.0, sy: 1.0, tx: frame.x as f64, ty: frame.y as f64, turns: [None; MAX_TURNS], groups: [None; MAX_TURNS] };
+        let transform = Transform { sx: 1.0, sy: 1.0, tx: frame.x as f64, ty: frame.y as f64, turns: [None; MAX_TURNS], groups: [None; MAX_TURNS], own: None };
         let mut shapes = Vec::new();
         self.shapes(ctx, tree, &drawing_rels, Level::Slide, transform, None, &mut shapes);
         self.pending.extend(shapes);
@@ -2339,6 +2395,7 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
             return chart;
         }
         let xml = self.package.read_xml(&part).ok()?;
+        let xml = crate::chart_ex::strip_geo_cache(&xml);
         let doc = parse(&part, &xml).ok()?;
         let override_theme = self
             .package
@@ -2546,8 +2603,8 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
             }
             if let Some(fit) = drawing_child(*pr, "normAutofit") {
                 out.autofit = ibis_doc_model::TextAutofit::Shrink;
-                out.font_scale = attr_i64(fit, "fontScale").unwrap_or(100_000).clamp(1, 100_000) as u32;
-                line_reduction = attr_i64(fit, "lnSpcReduction").unwrap_or(0).clamp(0, 100_000) as u32;
+                out.font_scale = drawing_i64(fit, "fontScale").unwrap_or(100_000).clamp(1, 100_000) as u32;
+                line_reduction = drawing_i64(fit, "lnSpcReduction").unwrap_or(0).clamp(0, 100_000) as u32;
             } else if drawing_child(*pr, "spAutoFit").is_some() {
                 out.autofit = ibis_doc_model::TextAutofit::ResizeShape;
                 out.font_scale = 100_000;
@@ -2893,11 +2950,16 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
         let right_to_left = flag("rtl");
         // A table without `a:tableStyleId` has no style: PowerPoint does not
         // fall back to the `def` of `tableStyles.xml` (that one only seeds new tables).
-        let style = style_id.and_then(|target_id| {
-            self.table_styles
-                .and_then(|list| children(list, "tblStyle").find(|s| attr(*s, "styleId").is_some_and(|id| id.eq_ignore_ascii_case(target_id))))
-                .or_else(|| crate::drawing_table_style::find_builtin_style(target_id))
+        let written = style_id.and_then(|target_id| {
+            self.table_styles.and_then(|list| children(list, "tblStyle").find(|s| attr(*s, "styleId").is_some_and(|id| id.eq_ignore_ascii_case(target_id))))
         });
+        let style = written.or_else(|| style_id.and_then(crate::drawing_table_style::find_builtin_style));
+        // An edge of a cell that neither the style nor the cell states is a black line of 1 pt, outside and inside the table, with a style or without
+        // (PowerPoint for Windows, Microsoft 365, 2026-12-16: tables of 4 x 2 cells whose style states only the outer edges, or no edge, and a table
+        // with no style; `tasks/doc/test-design/odp-render-a-b-d.md` E3. No default is written in ECMA-376: the source is this measurement). PowerPoint
+        // writes all six edges of the whole table in every style it saves; the built-in definitions this reader makes up for a style the file does not
+        // carry state only the lines the style has, so for those an edge left unstated is no line.
+        let unstated_is_black = style.is_none() || written.is_some();
 
         // Style parts in the order they apply, each with the cells it covers.
         let mut parts: Vec<StylePart> = Vec::new();
@@ -2937,15 +2999,26 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
         }
 
         let mut out = Vec::new();
+        // Where each cell's left, right, top and bottom came from: `UNSTATED`, the index in `parts` of the style part, or `CELL` (its `a:tcPr`).
+        const UNSTATED: usize = usize::MAX - 1;
+        const CELL: usize = usize::MAX;
+        let mut sources: Vec<Vec<[usize; 4]>> = Vec::new();
         for (r, tr) in rows.iter().enumerate() {
             let mut cells = Vec::new();
+            let mut row_sources = Vec::new();
             for (c, tc) in children(*tr, "tc").enumerate() {
                 let mut defaults = TextDefaults::default();
                 let mut fill = Fill::None;
                 let mut borders = CellBorders::default();
+                // Which of left, right, top and bottom the style or the cell states (a line or `a:noFill`).
+                let mut stated = [false; 4];
+                let mut source = [UNSTATED; 4];
+                // The last column and row the cell covers: its right and bottom edges are those of the cells it spans.
+                let span = |name| attr_i64(tc, name).unwrap_or(1).max(1) as usize;
+                let (c_end, r_end) = (c + span("gridSpan") - 1, r + span("rowSpan") - 1);
                 // The table's own fill (`a:wholeTbl`), which a part's translucent fill is laid over.
                 let mut base_fill = Fill::None;
-                for part in parts.iter().filter(|p| (p.rows.0..=p.rows.1).contains(&r) && (p.columns.0..=p.columns.1).contains(&c)) {
+                for (part_index, part) in parts.iter().enumerate().filter(|(_, p)| (p.rows.0..=p.rows.1).contains(&r) && (p.columns.0..=p.columns.1).contains(&c)) {
                     if let Some(text) = child(part.node, "tcTxStyle") {
                         if let Some(color) = ctx.colors.in_parent(text, None) {
                             defaults.color = Some(color);
@@ -2983,17 +3056,20 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                             child(bdr, if outer { outer_name } else { inner_name })
                         };
                         let pick = |node: Option<Node>| node.map(|n| self.stroke(ctx, child(n, "ln"), Some(n)));
-                        if let Some(s) = pick(edge(c == part.columns.0, "left", "insideV")) {
-                            borders.left = s;
-                        }
-                        if let Some(s) = pick(edge(c == part.columns.1, "right", "insideV")) {
-                            borders.right = s;
-                        }
-                        if let Some(s) = pick(edge(r == part.rows.0, "top", "insideH")) {
-                            borders.top = s;
-                        }
-                        if let Some(s) = pick(edge(r == part.rows.1, "bottom", "insideH")) {
-                            borders.bottom = s;
+                        for (i, (outer, outer_name, inner_name)) in [
+                            (c == part.columns.0, "left", "insideV"),
+                            (c_end >= part.columns.1, "right", "insideV"),
+                            (r == part.rows.0, "top", "insideH"),
+                            (r_end >= part.rows.1, "bottom", "insideH"),
+                        ]
+                        .into_iter()
+                        .enumerate()
+                        {
+                            if let Some(s) = pick(edge(outer, outer_name, inner_name)) {
+                                *[&mut borders.left, &mut borders.right, &mut borders.top, &mut borders.bottom][i] = s;
+                                stated[i] = true;
+                                source[i] = part_index;
+                            }
                         }
                         if let Some(s) = pick(child(bdr, "tl2br")) {
                             borders.tl_to_br = s;
@@ -3010,16 +3086,31 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                     if let Some(f) = fill_element(tc_pr).and_then(|f| self.fill(ctx, f, rels, None, None)) {
                         fill = f;
                     }
-                    for (name, target) in [
+                    for (i, (name, target)) in [
                         ("lnL", &mut borders.left),
                         ("lnR", &mut borders.right),
                         ("lnT", &mut borders.top),
                         ("lnB", &mut borders.bottom),
                         ("lnTlToBr", &mut borders.tl_to_br),
                         ("lnBlToTr", &mut borders.bl_to_tr),
-                    ] {
+                    ]
+                    .into_iter()
+                    .enumerate()
+                    {
                         if let Some(ln) = child(tc_pr, name) {
                             *target = self.stroke(ctx, Some(ln), None);
+                            if let Some(seen) = stated.get_mut(i) {
+                                *seen = true;
+                                source[i] = CELL;
+                            }
+                        }
+                    }
+                }
+                if unstated_is_black {
+                    let black = Stroke { min_drawn_width: self.line_floor, ..Stroke::solid(ibis_doc_model::drawing::Color::opaque(ibis_doc_model::Rgb(0x000000)), 12_700) };
+                    for (seen, edge) in stated.into_iter().zip([&mut borders.left, &mut borders.right, &mut borders.top, &mut borders.bottom]) {
+                        if !seen {
+                            *edge = Some(black.clone());
                         }
                     }
                 }
@@ -3047,6 +3138,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                     };
                 }
                 let span = |name| attr_i64(tc, name).unwrap_or(1).max(1) as u32;
+                row_sources.push(source);
                 cells.push(TableCell {
                     text,
                     fill,
@@ -3058,6 +3150,31 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
             }
             let source = Some(out.len());
             out.push(TableRow { height: attr_i64(*tr, "h").unwrap_or(0), cells, source });
+            sources.push(row_sources);
+        }
+        // An edge two cells share is one line: the upper cell's bottom or the left cell's right, as resolved above (a line, none, or the black of an
+        // unstated edge), unless the lower or right cell's side of it comes from a part of the style that applies after the one the upper or left
+        // cell's comes from (or the upper or left cell's is unstated). The lower cell's `a:lnT` and the right cell's `a:lnL` there are not drawn.
+        // The cell of the grid counts, a covered one (`hMerge`, `vMerge`) too. PowerPoint for Windows, Microsoft 365, 2026-12-16: 3 x 3 tables of
+        // `tasks/doc/test-design/odp-render-a-b-d-data/n-make.py` (`n-measure.tsv`): an orange `a:lnT` under an upper cell that states nothing is
+        // drawn black (n02), an upper `a:lnB` of `a:noFill` is no line (n10), under a cell spanning two columns the second column's edge is the
+        // covered cell's (n07), and a style's `a:lastRow` top wins over the black of the unstated edge and over `a:insideH` (n12, n13).
+        // Both cells carry the line, so a renderer drawing either draws it; saving writes only edges that changed (`save/pptx_table.rs`), so a
+        // file opened and saved keeps its `a:lnT` and `a:lnL`.
+        let later_part = |mine: usize, theirs: usize| mine < UNSTATED && (theirs == UNSTATED || (theirs < UNSTATED && mine > theirs));
+        for r in 0..out.len() {
+            for c in 0..out[r].cells.len() {
+                if r > 0 && c < out[r - 1].cells.len() {
+                    let line = if later_part(sources[r][c][2], sources[r - 1][c][3]) { out[r].cells[c].borders.top.clone() } else { out[r - 1].cells[c].borders.bottom.clone() };
+                    out[r - 1].cells[c].borders.bottom = line.clone();
+                    out[r].cells[c].borders.top = line;
+                }
+                if c > 0 {
+                    let line = if later_part(sources[r][c][0], sources[r][c - 1][1]) { out[r].cells[c].borders.left.clone() } else { out[r].cells[c - 1].borders.right.clone() };
+                    out[r].cells[c - 1].borders.right = line.clone();
+                    out[r].cells[c].borders.left = line;
+                }
+            }
         }
         let column_sources = (0..columns.len()).map(Some).collect();
         Some(Table { columns, rows: out, column_sources, style_options, style_id: style_id.map(str::to_string), right_to_left })
@@ -3262,6 +3379,7 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
         .filter_map(|d| Some((attr(d, "name")?.to_lowercase(), d.text()?.to_string())))
         .filter(|(_, formula)| ibis_calc::formula::arrays::can_return_array(&ibis_calc::formula::from_file(formula), &|_| false))
         .map(|(name, _)| name)
+        .chain(xlsx::sheets_with_colon(child(root, "sheets").into_iter().flat_map(|s| children(s, "sheet")).filter_map(|s| attr(s, "name"))))
         .collect();
     // The people of the threaded comments.
     let persons = main_rels
@@ -3732,7 +3850,7 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
         shapes,
         external_parts: external_parts.clone(),
     };
-    let mut done = vec![false; sheets.len()];
+    let mut done = vec![false; sheets.len()]; // limit-ok: one bool per sheet already parsed in `sheets`
     let mut first_told = false;
     // Read whole, the sheets in order (the ids of their shapes are numbered in that order, as a file saved and read again has them); staged,
     // the sheet the file shows first, then those asked for, then the rest in order.
@@ -3919,7 +4037,7 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
         let theme_shared = std::sync::Arc::new(theme.clone());
         let charts: HashMap<String, Option<ibis_doc_model::Chart>> = par_map(&chart_parts, |part| {
             let colors = Colors::new(&theme, None, &[]);
-            let xml = package.read_xml(part).ok();
+            let xml = package.read_xml(part).ok().map(|x| crate::chart_ex::strip_geo_cache(&x).into_owned());
             let raw_xml = xml.clone().filter(|x| has_chart_ex && x.contains("chartex"));
             // A chartEx's data named by references: read from the cells.
             let xml = xml.map(|x| {
@@ -3942,7 +4060,7 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
                         grid.push(line);
                     }
                     Some(grid)
-                })
+                }, false)
             });
             let chart = xml.as_deref().and_then(|xml| parse(part, xml).ok()).and_then(|doc| {
                 let mut chart = crate::chart::read(doc.root_element(), &colors)?;
@@ -4007,9 +4125,13 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
         xlsx::extend_sheet(&mut sheet, sheet_root, (columns + GRID_MARGIN_COLUMNS).max(MIN_GRID_COLUMNS), (rows + GRID_MARGIN_ROWS).max(MIN_GRID_ROWS), digit, (&styles.default_font.0, styles.default_font.1));
         let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
         let at = |(c, r): ((u32, i64), (u32, i64))| -> (i64, i64) {
-            let x = xs[(c.0 as usize).min(xs.len() - 1)] + c.1;
-            let y = ys[(r.0 as usize).min(ys.len() - 1)] + r.1;
-            (x, y)
+            let ci = (c.0 as usize).min(xs.len() - 1);
+            let ri = (r.0 as usize).min(ys.len() - 1);
+            // Clamp in-cell anchor offsets to the cell's screen dimension so an offset from a non-quantized row
+            // (e.g. 19.91 pt in a 20 pt row floored to 19.5 pt on screen, K0231) or a hidden row/column cannot spill past its cell.
+            let col_off = if ci + 1 < xs.len() { c.1.clamp(0, (xs[ci + 1] - xs[ci]).max(0)) } else { c.1.max(0) };
+            let row_off = if ri + 1 < ys.len() { r.1.clamp(0, (ys[ri + 1] - ys[ri]).max(0)) } else { r.1.max(0) };
+            (xs[ci] + col_off, ys[ri] + row_off)
         };
         let grid = (*xs.last().unwrap_or(&0), *ys.last().unwrap_or(&0));
         let mut extent = used;
@@ -4078,23 +4200,39 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
                 master: drawing_part(),
                 number: number + 1,
             };
+            let sheet_ref = slide.shapes.first().and_then(|s| match &s.kind {
+                ShapeKind::Sheet(sh) => Some(sh.clone()),
+                _ => None,
+            });
             for anchor in &anchors {
-                let rect = match anchor.tag_name().name() {
+                let (rect, raw_anchor) = match anchor.tag_name().name() {
                     "twoCellAnchor" => {
                         let (Some(from), Some(to)) = (child(*anchor, "from"), child(*anchor, "to")) else { continue };
-                        let ((x0, y0), (x1, y1)) = (at(anchor_cell(from)), at(anchor_cell(to)));
-                        EmuRect::new(x0, y0, (x1 - x0).max(0), (y1 - y0).max(0))
+                        let (f_cell, t_cell) = (anchor_cell(from), anchor_cell(to));
+                        let ((x0, y0), (x1, y1)) = (at(f_cell), at(t_cell));
+                        let raw = ibis_doc_model::SheetAnchor::TwoCell {
+                            from: ibis_doc_model::CellAnchorPoint::new(f_cell.0.0, f_cell.0.1, f_cell.1.0, f_cell.1.1),
+                            to: ibis_doc_model::CellAnchorPoint::new(t_cell.0.0, t_cell.0.1, t_cell.1.0, t_cell.1.1),
+                        };
+                        (EmuRect::new(x0, y0, (x1 - x0).max(0), (y1 - y0).max(0)), raw)
                     }
                     "oneCellAnchor" => {
                         let (Some(from), Some(ext)) = (child(*anchor, "from"), child(*anchor, "ext")) else { continue };
-                        let (x, y) = at(anchor_cell(from));
+                        let f_cell = anchor_cell(from);
+                        let (x, y) = at(f_cell);
                         let (w, h) = point(ext, "cx", "cy");
-                        EmuRect::new(x, y, w, h)
+                        let raw = ibis_doc_model::SheetAnchor::OneCell {
+                            from: ibis_doc_model::CellAnchorPoint::new(f_cell.0.0, f_cell.0.1, f_cell.1.0, f_cell.1.1),
+                            width: w.max(0),
+                            height: h.max(0),
+                        };
+                        (EmuRect::new(x, y, w, h), raw)
                     }
                     "absoluteAnchor" => {
                         let (Some(pos), Some(ext)) = (child(*anchor, "pos"), child(*anchor, "ext")) else { continue };
                         let ((x, y), (w, h)) = (point(pos, "x", "y"), point(ext, "cx", "cy"));
-                        EmuRect::new(x, y, w, h)
+                        let r = EmuRect::new(x, y, w, h);
+                        (r, ibis_doc_model::SheetAnchor::Absolute { rect: r })
                     }
                     _ => continue,
                 };
@@ -4104,6 +4242,10 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
                     let id = reader.presentation.new_shape_id();
                     slide.shapes.push(Shape { id, frame: rect, rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Timeline(std::sync::Arc::new(timeline.clone())), floating: None });
                     slide.shape_placements.insert(id, ibis_doc_model::ObjectPlacement::MoveAndSize);
+                    slide.shape_anchors.insert(id, raw_anchor);
+                    if anchor.tag_name().name() == "twoCellAnchor" {
+                        slide.shape_two_cell.insert(id);
+                    }
                     continue;
                 }
                 // A slicer is drawn by the app from its definition (Excel puts the
@@ -4124,6 +4266,10 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
                     slide.shapes.push(Shape { id, frame: rect, rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Slicer(std::sync::Arc::new(slicer.clone())), floating: None });
                     slide.shape_placements.insert(id, placement);
                     slide.shape_prints.insert(id, print);
+                    slide.shape_anchors.insert(id, raw_anchor);
+                    if anchor.tag_name().name() == "twoCellAnchor" {
+                        slide.shape_two_cell.insert(id);
+                    }
                     continue;
                 }
                 // The shape of the anchor: its own, or in the Choice of a
@@ -4136,14 +4282,12 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
                 }) else {
                     continue;
                 };
-                // Map the shape's own box onto the anchor's.
-                let xfrm = elements(shape).find(|n| matches!(n.tag_name().name(), "spPr" | "grpSpPr")).and_then(|p| child(p, "xfrm"));
-                let (off, ext) = xfrm.map(offset_extent).unwrap_or(((0, 0), (rect.width, rect.height)));
+                // The anchor's box is the shape's frame (`Transform::anchored`; the `a:xfrm` gives only where its own coordinates start).
+                let xfrm = elements(shape).find(|n| matches!(n.tag_name().name(), "spPr" | "grpSpPr" | "xfrm")).and_then(|p| if p.tag_name().name() == "xfrm" { Some(p) } else { child(p, "xfrm") });
+                let off = xfrm.and_then(|x| child(x, "off")).map(|n| point(n, "x", "y")).unwrap_or((0, 0));
                 // A shape turned nearer a quarter turn than not is anchored by its box turned a quarter (`sheet_anchor`, the rule the writers use too).
                 let rect = crate::sheet_anchor::anchor_box(rect, xfrm.and_then(|x| attr_i64(x, "rot")).unwrap_or(0));
-                let scale = |e: i64, c: i64| if c == 0 { 1.0 } else { e as f64 / c as f64 };
-                let (sx, sy) = (scale(rect.width, ext.0), scale(rect.height, ext.1));
-                let transform = Transform { sx, sy, tx: rect.x as f64 - off.0 as f64 * sx, ty: rect.y as f64 - off.1 as f64 * sy, turns: [None; MAX_TURNS], groups: [None; MAX_TURNS] };
+                let transform = Transform::anchored(rect, off);
                 let placement = match anchor.tag_name().name() {
                     "twoCellAnchor" => match unqualified_attribute(*anchor, "editAs") {
                         Some("oneCell") => ibis_doc_model::ObjectPlacement::MoveOnly,
@@ -4175,12 +4319,22 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
                         _ => {}
                     }
                 }
+                let is_group_anchor = shape.has_tag_name("grpSp");
                 for s in &slide.shapes[start_shapes..] {
                     slide.shape_placements.insert(s.id, placement);
                     slide.shape_prints.insert(s.id, print);
                     if anchor.tag_name().name() == "twoCellAnchor" {
                         slide.shape_two_cell.insert(s.id);
                     }
+                    let shape_anchor = if is_group_anchor && rect.width > 0 && rect.height > 0 {
+                        sheet_ref
+                            .as_deref()
+                            .map(|sh| ibis_doc_model::sheet_anchor::anchor_from_frame(sh, s.frame, s.rotation, placement))
+                            .unwrap_or(raw_anchor)
+                    } else {
+                        raw_anchor
+                    };
+                    slide.shape_anchors.insert(s.id, shape_anchor);
                 }
                 // An anchor's `xdr:grpSp` is a group of the sheet (a click selects it whole, as Excel's), its groups inside it too: the shapes read from it, by where they are.
                 if shape.has_tag_name("grpSp") {
@@ -4225,11 +4379,17 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
             let Some(anchor) = child(object, "anchor") else { continue };
             let (Some(from), Some(to)) = (child(anchor, "from"), child(anchor, "to")) else { continue };
             let Some((media, _)) = reader.media(&sheet_rels, rid) else { continue };
-            let ((x0, y0), (x1, y1)) = (at(anchor_cell(from)), at(anchor_cell(to)));
+            let (f_cell, t_cell) = (anchor_cell(from), anchor_cell(to));
+            let ((x0, y0), (x1, y1)) = (at(f_cell), at(t_cell));
             extent = (extent.0.max(x1), extent.1.max(y1));
             let id = reader.presentation.new_shape_id();
-            slide.shapes.push(Shape { id, frame: EmuRect::new(x0, y0, (x1 - x0).max(1), (y1 - y0).max(1)), rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Picture(ibis_doc_model::Picture::new(media)), floating: None });
+            slide.shapes.push(Shape { id, frame: EmuRect::new(x0, y0, (x1 - x0).max(0), (y1 - y0).max(0)), rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Picture(ibis_doc_model::Picture::new(media)), floating: None });
             slide.shape_placements.insert(id, ibis_doc_model::ObjectPlacement::MoveAndSize);
+            slide.shape_two_cell.insert(id);
+            slide.shape_anchors.insert(id, ibis_doc_model::SheetAnchor::TwoCell {
+                from: ibis_doc_model::CellAnchorPoint::new(f_cell.0.0, f_cell.0.1, f_cell.1.0, f_cell.1.1),
+                to: ibis_doc_model::CellAnchorPoint::new(t_cell.0.0, t_cell.0.1, t_cell.1.0, t_cell.1.1),
+            });
         }
         // Form controls (フォーム コントロール): each `control` of the sheet with its `formControlPr`, placed by its anchor,
         // with the text its drawing shape has.
@@ -4261,7 +4421,8 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
             };
             let Some(anchor) = descendant_named(control, "anchor") else { continue };
             let (Some(from), Some(to)) = (child(anchor, "from"), child(anchor, "to")) else { continue };
-            let ((x0, y0), (x1, y1)) = (at(anchor_cell(from)), at(anchor_cell(to)));
+            let (f_cell, t_cell) = (anchor_cell(from), anchor_cell(to));
+            let ((x0, y0), (x1, y1)) = (at(f_cell), at(t_cell));
             extent = (extent.0.max(x1), extent.1.max(y1));
             let shape_id = unqualified_attribute(control, "shapeId").unwrap_or("");
             // The text and its character properties: the runs of the drawing shape of the same number.
@@ -4332,8 +4493,13 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
             if vml_hidden {
                 reader.slide_hidden.insert(id);
             }
-            slide.shapes.push(Shape { id, frame: EmuRect::new(x0, y0, (x1 - x0).max(1), (y1 - y0).max(1)), rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Control(std::sync::Arc::new(c)), floating: None });
+            slide.shapes.push(Shape { id, frame: EmuRect::new(x0, y0, (x1 - x0).max(0), (y1 - y0).max(0)), rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Control(std::sync::Arc::new(c)), floating: None });
             slide.shape_placements.insert(id, ibis_doc_model::ObjectPlacement::MoveAndSize);
+            slide.shape_two_cell.insert(id);
+            slide.shape_anchors.insert(id, ibis_doc_model::SheetAnchor::TwoCell {
+                from: ibis_doc_model::CellAnchorPoint::new(f_cell.0.0, f_cell.0.1, f_cell.1.0, f_cell.1.1),
+                to: ibis_doc_model::CellAnchorPoint::new(t_cell.0.0, t_cell.0.1, t_cell.1.0, t_cell.1.1),
+            });
         }
         // Excel 2007 form controls: no `control` element, only the VML shapes (and the `ctrlProp` parts in their order).
         if let Some(vml) = vml_doc.as_ref() {
@@ -5141,4 +5307,56 @@ fn sheet_group(node: Node, paths: &HashMap<Vec<u32>, ibis_doc_model::ShapeId>) -
         children,
     };
     (group.leaf_shape_ids().len() >= 2).then_some(group)
+}
+
+#[cfg(test)]
+mod k0220_transition_reader_tests {
+    use super::*;
+
+    fn parse_transition(xml: &str) -> ibis_doc_model::Transition {
+        let doc = Document::parse(xml).expect("valid slide xml");
+        read_transition(doc.root_element()).expect("transition present")
+    }
+
+    /// K0220 T10: `read_transition` reads `p15:prstTrans prst="origami"` with explicit `p14:dur`,
+    /// omitted `p14:dur` (PowerPoint 365 default 500 ms), `spd` values, `invX="1"`, and `advTm`.
+    #[test]
+    fn k0220_t10_read_origami_transition_durations_and_invx() {
+        let wrap = |attrs: &str, inner: &str| {
+            format!(
+                r#"<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+                         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                         xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main"
+                         xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main">
+                    <mc:AlternateContent>
+                        <mc:Choice Requires="p15">
+                            <p:transition {attrs}>{inner}</p:transition>
+                        </mc:Choice>
+                    </mc:AlternateContent>
+                </p:sld>"#
+            )
+        };
+        let t_default = parse_transition(&wrap(r#"advTm="1500""#, r#"<p15:prstTrans prst="origami"/>"#));
+        assert_eq!(t_default.effect, "origami");
+        assert_eq!(t_default.duration, 500);
+        assert_eq!(t_default.direction, None);
+        assert_eq!(t_default.after, Some(1500));
+
+        for dur in [1000u32, 2000, 3000] {
+            let t = parse_transition(&wrap(&format!(r#"p14:dur="{dur}" advTm="1500""#), r#"<p15:prstTrans prst="origami"/>"#));
+            assert_eq!(t.effect, "origami");
+            assert_eq!(t.duration, dur);
+            assert_eq!(t.direction, None);
+        }
+
+        let t_inv = parse_transition(&wrap(r#"p14:dur="2000" advTm="1500""#, r#"<p15:prstTrans prst="origami" invX="1"/>"#));
+        assert_eq!(t_inv.effect, "origami");
+        assert_eq!(t_inv.duration, 2000);
+        assert_eq!(t_inv.direction.as_deref(), Some("invX"));
+
+        let t_slow = parse_transition(&wrap(r#"spd="slow""#, r#"<p15:prstTrans prst="origami"/>"#));
+        assert_eq!(t_slow.duration, 1000);
+        let t_med = parse_transition(&wrap(r#"spd="med""#, r#"<p15:prstTrans prst="origami"/>"#));
+        assert_eq!(t_med.duration, 750);
+    }
 }

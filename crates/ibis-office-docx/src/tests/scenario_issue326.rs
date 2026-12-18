@@ -23,6 +23,10 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue326_t6_t7_word_dialog_documents_break_as_word_does", t6_t7_word_dialog_documents),
         ("docx::issue326_t3_t4_vertical_then_across_restores_the_page_and_the_short_line_is_not_spread", t4_vertical_then_across_restores_the_page),
         ("docx::issue326_t8_t9_the_size_is_fixed_in_genko_as_on_words_screen", t8_t9_size_is_fixed_in_genko),
+        ("docx::issue326_t12_horizontal_genko_gap_has_no_dividers", t12_horizontal_genko_gap_has_no_dividers),
+        ("docx::issue326_t12_vertical_genko_gap_has_no_dividers", t12_vertical_genko_gap_has_no_dividers),
+        ("docx::issue326_genko_behind_text_and_watermark", t11_genko_behind_text_and_watermark),
+        ("docx::issue326_genko_gap_respects_page_color_and_dark_page", t12_genko_gap_respects_page_color_and_dark_page),
     ]
 }
 
@@ -375,4 +379,133 @@ fn size_is_fixed(s: &mut Scenario, name: &str) {
     s.update(|e, _, cx| e.apply_text_properties(ibis_doc_model::RunFormat { size: Some(2000), ..Default::default() }, cx));
     s.settle();
     assert_eq!(size_tools(s).0.as_deref(), Some("20"), "{name}: a size set to the text itself");
+}
+
+/// Inspect the 42 原稿用紙 `Item::Shape` entries at the front of page 0:
+/// - `[0..20]` transparent character strips (`behind_doc == true`, 0.5pt)
+/// - `[20..41]` opaque gap strips filled with `expected_paper` (`behind_doc == true`, 0.5pt)
+/// - `[41]` transparent 1pt outer frame (`behind_doc == true`).
+fn assert_genko_42_shapes(items: &[Item], expected_paper: ibis_doc_model::Rgb, label: &str) {
+    assert!(items.len() >= 42, "{label}: expected at least 42 items, got {}", items.len());
+    for (i, it) in items[..42].iter().enumerate() {
+        let Item::Shape { shape, .. } = it else { panic!("{label}: item {i} is not Item::Shape") };
+        assert!(shape.floating.as_ref().is_some_and(|f| f.behind_doc), "{label}: shape {i} must have behind_doc=true");
+        let ibis_doc_model::ShapeKind::Auto(auto) = &shape.kind else { panic!("{label}: shape {i} is not AutoShape") };
+        let stroke = auto.stroke.as_ref().expect("genko stroke");
+        if i < 20 {
+            assert_eq!(auto.fill, ibis_doc_model::Fill::None, "{label}: char strip {i} must be transparent");
+            assert_eq!(stroke.width, 6_350, "{label}: char strip {i} stroke width");
+        } else if i < 41 {
+            assert_eq!(
+                auto.fill,
+                ibis_doc_model::Fill::Solid(ibis_doc_model::Color::opaque(expected_paper)),
+                "{label}: gap strip {i} must be filled with effective paper color {expected_paper:?}"
+            );
+            assert_eq!(stroke.width, 6_350, "{label}: gap strip {i} stroke width");
+        } else {
+            assert_eq!(auto.fill, ibis_doc_model::Fill::None, "{label}: outer frame must be transparent");
+            assert_eq!(stroke.width, 12_700, "{label}: outer frame stroke width");
+        }
+    }
+}
+
+/// #326 T02: horizontal 20x20 マス目付き原稿用紙 lays out 21 opaque gap strips after 20 transparent char strips, all behind body text.
+fn t12_horizontal_genko_gap_has_no_dividers() {
+    let mut s = Scenario::open(SAMPLE);
+    s.size(1200.0, 1000.0);
+    set(&mut s, false, true);
+    s.with(|e, _| {
+        let pg = &crate::flow_layout::pages(e.flow().expect("doc"), &e.resources).pages[0];
+        assert_genko_42_shapes(&pg.items, ibis_doc_model::Rgb::WHITE, "horizontal 20x20");
+        assert!(pg.hf_behind_count >= 42, "genko items must sit in hf_behind range");
+        assert!(pg.items[42..].iter().any(|it| matches!(it, Item::Text { .. })), "body text must follow genko shapes");
+    });
+}
+
+/// #326 T03: vertical 20x20 マス目付き原稿用紙 lays out 21 opaque gap strips after 20 transparent char strips, all behind body text.
+fn t12_vertical_genko_gap_has_no_dividers() {
+    let mut s = Scenario::open(SAMPLE);
+    s.size(1200.0, 1000.0);
+    set(&mut s, true, true);
+    s.with(|e, _| {
+        let pg = &crate::flow_layout::pages(e.flow().expect("doc"), &e.resources).pages[0];
+        assert_genko_42_shapes(&pg.items, ibis_doc_model::Rgb::WHITE, "vertical 20x20");
+        assert!(pg.items[42..].iter().any(|it| matches!(it, Item::Text { .. })), "body text must follow genko shapes");
+    });
+}
+
+/// #326 T11: 原稿用紙 (including opaque gap strips) renders behind both watermark and body text.
+fn t11_genko_behind_text_and_watermark() {
+    let mut s = Scenario::open(SAMPLE);
+    s.size(1200.0, 1000.0);
+    set(&mut s, false, true);
+    s.update(|e, _, cx| {
+        let _ = e.run_flow(
+            vec![ibis_doc_model::FlowCommand::SetWatermark {
+                watermark: Some(ibis_doc_model::Watermark {
+                    text: "SAMPLE".into(),
+                    font: "Calibri".into(),
+                    color: ibis_doc_model::Rgb(0xC0C0C0),
+                    semitransparent: true,
+                    rotation: 315,
+                    size: None,
+                }),
+                sections: Vec::new(),
+            }],
+            cx,
+        );
+    });
+    s.settle();
+    s.with(|e, _| {
+        let pg = &crate::flow_layout::pages(e.flow().expect("doc"), &e.resources).pages[0];
+        assert_genko_42_shapes(&pg.items, ibis_doc_model::Rgb::WHITE, "genko+watermark");
+        let wm_idx = pg
+            .items
+            .iter()
+            .position(|it| matches!(it, Item::Shape { shape, .. } if matches!(shape.kind, ibis_doc_model::ShapeKind::TextBox(_))))
+            .expect("watermark shape present");
+        let text_idx = pg.items.iter().position(|it| matches!(it, Item::Text { .. })).expect("body text present");
+        assert!(wm_idx >= 42, "watermark (idx={wm_idx}) must render AFTER all 42 genko shapes");
+        assert!(text_idx > wm_idx, "body text (idx={text_idx}) must render AFTER watermark (idx={wm_idx})");
+    });
+}
+
+/// #326 T12: gap-strip mask colour follows `page_color` and `dark_page` on screen (and `print_backgrounds` in print)
+/// so no mismatched white stripes appear over tinted or dark paper.
+fn t12_genko_gap_respects_page_color_and_dark_page() {
+    let mut s = Scenario::open(SAMPLE);
+    s.size(1200.0, 1000.0);
+    set(&mut s, false, true);
+    let cream = ibis_doc_model::Rgb(0xFFF8E7);
+    s.update(|e, _, cx| e.set_page_color(Some(cream), cx));
+    s.settle();
+    s.with(|e, _| {
+        let pg = &crate::flow_layout::pages(e.flow().expect("doc"), &e.resources).pages[0];
+        assert_genko_42_shapes(&pg.items, cream, "screen with page_color=FFF8E7");
+    });
+
+    // Print with print_backgrounds=false uses white paper -> gap strips must match white.
+    s.update(|e, _, _| {
+        e.resources.print = true;
+        e.resources.print_backgrounds = false;
+        let pg_print_white = &crate::flow_layout::pages(e.flow().expect("doc"), &e.resources).pages[0];
+        assert_genko_42_shapes(&pg_print_white.items, ibis_doc_model::Rgb::WHITE, "print without backgrounds");
+
+        // Print with print_backgrounds=true uses cream paper -> gap strips must match cream.
+        e.resources.print_backgrounds = true;
+        let pg_print_bg = &crate::flow_layout::pages(e.flow().expect("doc"), &e.resources).pages[0];
+        assert_genko_42_shapes(&pg_print_bg.items, cream, "print with backgrounds");
+
+        e.resources.print = false;
+        e.resources.print_backgrounds = false;
+    });
+
+    // Dark page on screen -> gap strips must match DARK_PAPER (0x262626), not white!
+    s.update(|e, _, cx| e.toggle_dark_page(cx));
+    s.settle();
+    s.with(|e, _| {
+        assert!(e.resources.dark_page, "dark_page enabled");
+        let pg_dark = &crate::flow_layout::pages(e.flow().expect("doc"), &e.resources).pages[0];
+        assert_genko_42_shapes(&pg_dark.items, crate::caret_backdrop::DARK_PAPER, "screen dark_page");
+    });
 }

@@ -8,6 +8,7 @@
 //! are the toolbar's buttons, and the border lines are drawn on a sample (as Excel's 罫線 tab): press
 //! a line of it to draw or take it off.
 
+use crate::shell::chrome::TypedNumber as _;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -22,7 +23,7 @@ use ibis_doc_model::{Border, BorderLine, CellAlign, CellVerticalAlign, StyleChan
 use crate::shell::chrome::gradient_slider::{GradientSliderState, gradient_slider};
 use crate::shell::chrome::preview_dropdown::{PreviewChoice, preview_dropdown};
 use crate::shell::chrome::synced_field::{Commit, FieldSpec, SyncedFields};
-use crate::shell::chrome::{ActionButtonKind, ActionDefinition, ButtonGroupItem, MenuEntry, MenuItem, SidebarPanel, ToolbarItem, button_group, color_row, control_row, dropdown_row, font_dropdown_row, text_field_row, toolbar_row};
+use crate::shell::chrome::{ButtonGroupItem, MenuEntry, MenuItem, SidebarPanel, ToolbarItem, button_group, color_row, control_row, dropdown_row, font_dropdown_row, text_field_row, toolbar_row};
 use crate::shell::editor::BaseEditor;
 use crate::shell::icons::Material;
 use crate::ext::*;
@@ -348,7 +349,7 @@ fn rotation_text(rotation: u8) -> String {
 /// The OOXML angle of the text typed in the rotation field (度, `-90..=90` or `0..=180`).
 fn parse_rotation(text: &str) -> Option<u8> {
     let normalized = crate::shell::chrome::half_width_number(text);
-    let deg = normalized.trim().trim_end_matches('°').trim_end_matches('度').trim().parse::<i16>().ok()?;
+    let deg = normalized.trim_end_matches('°').trim_end_matches('度').parse_typed::<i16>().ok()?;
     if (0..=180).contains(&deg) { Some(deg as u8) } else if (-90..=-1).contains(&deg) { Some((90 - deg) as u8) } else { None }
 }
 
@@ -364,7 +365,7 @@ fn show_color(c: &Option<ibis_doc_model::Rgb>) -> String {
 
 /// The text of a gradient stop's position (per mille) in percent: `50`, `12.5`.
 fn position_text(per_mille: u16) -> String {
-    if per_mille % 10 == 0 { format!("{}", per_mille / 10) } else { format!("{:.1}", per_mille as f32 / 10.0) }
+    crate::shell::chrome::number_text(if per_mille % 10 == 0 { format!("{}", per_mille / 10) } else { format!("{:.1}", per_mille as f32 / 10.0) })
 }
 
 /// The stops of a cell gradient.
@@ -403,8 +404,8 @@ fn format_fields(fields: &SyncedFields, editor: &BaseEditor, subs: &mut Vec<Subs
     let size = fields.add(FieldSpec::<u32> {
         id: "size", placeholder: "11", commit: Commit::Typing,
         read: |e| e.panel_style().font_size,
-        show: |v| format!("{}", *v as f32 / 100.0),
-        parse: |t| crate::shell::chrome::half_width_number(t).parse::<f32>().ok().filter(|p| (1.0..=409.0).contains(p)).map(|p| (p * 100.0).round() as u32),
+        show: |v| crate::shell::chrome::number_text(format!("{}", *v as f32 / 100.0)),
+        parse: |t| t.parse_typed::<f32>().ok().filter(|p| (1.0..=409.0).contains(p)).map(|p| (p * 100.0).round() as u32),
         write: |e, v, cx| e.panel_change(StyleChange::FontSize(v), cx),
     }, editor, subs, window, cx);
     let rotation = fields.add(FieldSpec::<u8> {
@@ -418,7 +419,7 @@ fn format_fields(fields: &SyncedFields, editor: &BaseEditor, subs: &mut Vec<Subs
         id: "indent", placeholder: "", commit: Commit::Typing,
         read: |e| e.panel_style().indent as u32,
         show: |v| v.to_string(),
-        parse: |t| crate::shell::chrome::half_width_number(t).parse::<u32>().ok().map(|n| n.min(250)),
+        parse: |t| t.parse_typed::<u32>().ok().map(|n| n.min(250)),
         write: |e, v, cx| e.panel_change(StyleChange::IndentLevel(v), cx),
     }, editor, subs, window, cx);
     let font_color = fields.add(FieldSpec::<Rgb> {
@@ -467,8 +468,7 @@ fn format_fields(fields: &SyncedFields, editor: &BaseEditor, subs: &mut Vec<Subs
         read: |e| e.panel_gradient_stop().map(|s| s.0).unwrap_or(0),
         show: |v| position_text(*v),
         parse: |t| {
-            let n = crate::shell::chrome::half_width_number(t);
-            n.trim().trim_end_matches('%').trim_end_matches('％').trim().parse::<f32>().ok().filter(|p| (0.0..=100.0).contains(p)).map(|p| (p * 10.0).round() as u16)
+            crate::shell::chrome::half_width_number(t).trim_end_matches('%').parse_typed::<f32>().ok().filter(|p| (0.0..=100.0).contains(p)).map(|p| (p * 10.0).round() as u16)
         },
         write: |e, v, cx| e.panel_edit_gradient_stop(cx, |s| s.0 = v),
     }, editor, subs, window, cx);
@@ -556,7 +556,11 @@ impl BaseEditor {
                 _subscriptions: subscriptions,
             });
         }
-        self.sidebar_open = true;
+        if focus {
+            self.promote_right_pane("custom_format_panel");
+        } else {
+            self.sidebar_open = true;
+        }
         cx.notify();
     }
 
@@ -747,7 +751,7 @@ impl BaseEditor {
 
     /// The size (点) typed in the pane, applied to the selected cells.
     fn apply_pane_size(&mut self, text: &str, cx: &mut Context<Self>) {
-        if let Ok(points) = text.parse::<f32>()
+        if let Ok(points) = text.parse_typed::<f32>()
             && (1.0..=409.0).contains(&points)
         {
             self.panel_change(StyleChange::FontSize((points * 100.0).round() as u32), cx);
@@ -993,10 +997,7 @@ impl BaseEditor {
         let labels = FormatTab::HEADER_LABELS.iter().map(|k| text(k)).collect::<Vec<_>>();
         let (title, body) = ("fix.protection.format-cells", body.into_any_element());
         // リアルタイム更新 off: 適用 in the action bar area (the same one the dialogs have), primary, off while nothing waits.
-        let apply = ActionDefinition::new("cell-format-apply", text("_shell.apply"), ActionButtonKind::Primary)
-            .disabled(draft_empty)
-            .on_click(cx.listener(|this, _, _, cx| this.panel_apply(cx)));
-        let panel = match crate::shell::chrome::LiveUpdate::footer(live, apply) {
+        let panel = match crate::shell::chrome::LiveUpdate::apply_footer(live, "cell-format", draft_empty, cx.listener(|this, _, _, cx| this.panel_apply(cx))) {
             None => SidebarPanel { title: title.into(), body },
             Some(footer) => SidebarPanel::with_footer(title, body, footer),
         };

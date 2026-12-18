@@ -6,6 +6,8 @@
 //! percent is a whole thousand (50 % is 50 000, as Office writes it). The document, spreadsheet and
 //! presentation screens' panes, the MCP tools and the commands all go through these functions (`tests/transparency_rule.rs` of the app looks for a second one).
 
+use ibis_calc::ui_number::TypedNumber as _;
+
 use crate::{Alpha, BlipEffects, Color, Fill, GradientStop, ShapeKind, Stroke};
 
 /// The alpha of a transparency in whole percent: `(100 - percent) * 1000` 100 000ths, the percent rounded. `None` for a number that is not finite; a value outside 0 to 100 is taken as
@@ -26,19 +28,7 @@ pub fn alpha_of_text(text: &str) -> Option<Alpha> {
 
 /// The percentage typed in a field (`"50"`, `"50%"`, `"５０"`, `"５０％"`), or `None` for text that is no number (the field is left as it is).
 pub fn percent_of_text(text: &str) -> Option<f64> {
-    let normalized: String = text
-        .trim()
-        .chars()
-        .map(|c| match c {
-            '０'..='９' => char::from_u32(c as u32 - '０' as u32 + '0' as u32).unwrap_or(c),
-            '．' => '.',
-            '－' | '−' => '-',
-            '＋' => '+',
-            '％' => '%',
-            _ => c,
-        })
-        .collect();
-    normalized.trim().trim_end_matches('%').trim().parse::<f64>().ok().filter(|p| p.is_finite())
+    ibis_calc::ui_number::half_width(text).trim_end_matches('%').parse_typed::<f64>().ok().filter(|p| p.is_finite())
 }
 
 /// What a field shows for an alpha: the whole percent (`"50"`).
@@ -50,7 +40,7 @@ pub fn text_of_alpha(alpha: Alpha) -> String {
 /// stop): the percent to the 100 000th, without trailing zeros (`"30"`, `"62.353"`), so a stop left untouched keeps its alpha.
 pub fn exact_text_of_alpha(alpha: Alpha) -> String {
     let text = format!("{:.3}", f64::from(100_000 - alpha.ooxml()) / 1000.0);
-    text.trim_end_matches('0').trim_end_matches('.').to_string()
+    ibis_calc::ui_number::shown(text.trim_end_matches('0').trim_end_matches('.'))
 }
 
 /// The alpha of the transparency typed in such a field (to the 100 000th: `"30"` is 70 000, `"62.353"` is 37 647); `None` for text that is no

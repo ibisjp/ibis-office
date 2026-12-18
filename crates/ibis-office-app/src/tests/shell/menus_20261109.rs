@@ -32,7 +32,7 @@ fn find_sub<'a>(entries: &'a [MenuEntry], id: &str) -> Option<&'a [MenuEntry]> {
 }
 
 /// The keys that open the submenu `id`: for each level the number of lines (items and submenus) down to it, then the right arrow.
-fn path_to(entries: &[MenuEntry], id: &str) -> Option<Vec<usize>> {
+pub(crate) fn path_to(entries: &[MenuEntry], id: &str) -> Option<Vec<usize>> {
     let focusable = |e: &MenuEntry| match e {
         MenuEntry::Item(item) => item.enabled(),
         MenuEntry::Submenu(_) => true,

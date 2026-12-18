@@ -18,6 +18,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 
 const DOCX: &str = "test/editing/docx-report.docx";
 
+/// How many times the down key is pressed in each menu to come to the submenu `id` (the key passes over the greyed lines, also before the first choosable one: K0256 R04).
 pub(super) fn path_to(entries: &[MenuEntry], id: &str) -> Option<Vec<usize>> {
     let focusable = |e: &MenuEntry| match e {
         MenuEntry::Item(item) => item.enabled(),
@@ -39,6 +40,7 @@ pub(super) fn path_to(entries: &[MenuEntry], id: &str) -> Option<Vec<usize>> {
     None
 }
 
+/// Opens the submenu `id` of the 挿入 menu with the keys.
 pub(super) fn open_submenu(s: &mut Scenario, id: &str, label: &str) {
     let (index, path) = s.with(|e, _| {
         let menus = e.menu_bar_menus();

@@ -256,6 +256,10 @@ docx.section	구역
 docx.print-layout	인쇄 레이아웃
 docx.view.read-mode	읽기 모드
 docx.view.web-layout	웹 레이아웃
+docx.view.web-layout-width	웹 레이아웃 너비
+docx.view.web-layout-width-standard	표준(A4)
+docx.view.web-layout-width-wide	넓게
+docx.view.web-layout-width-window	창 너비
 docx.view.outline	개요
 docx.view.draft	초안
 docx.view.focus	집중
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	회색 50%
 docx.toolbar.quote	인용
 docx.toolbar.intense-quote	강한 인용
 docx.toolbar.list-paragraph	목록 단락
+docx.toolbar.style-strong	굵게
+docx.toolbar.style-emphasis	강조
+docx.toolbar.style-subtle-emphasis	약한 강조
+docx.toolbar.style-intense-emphasis	강한 강조
+docx.toolbar.style-subtle-reference	약한 참조
+docx.toolbar.style-intense-reference	강한 참조
+docx.toolbar.style-book-title	책 제목
 docx.help-panels.caption	캡션
 docx.toolbar.no-spacing	간격 없음
 docx.toolbar.toc-heading	목차 제목
@@ -2405,8 +2416,8 @@ docx.style-panel.theme-body-east-asian	+본문 아시아
 docx.style-panel.theme-heading-east-asian	+제목 아시아
 docx.odt-unkept.shapes	도형 및 텍스트 상자
 docx.odt-unkept.row-lines	표의 행 안에 그은 선(Ichitaro 문서에서)
-docx.odt-unkept.format-changes	단락·표·페이지 서식의 변경 내용 추적
 docx.print.comment-balloon	메모 [{mark}]:
+docx.print.format-balloon	서식 지정:
 docx.show-borders-and-shading	테두리 및 음영…
 docx.borders-shading.title	테두리 및 음영
 docx.borders-shading.setting	설정

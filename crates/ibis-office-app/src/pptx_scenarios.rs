@@ -19,7 +19,7 @@ mod panels_20261105_group1;
 mod cmyk_20261114;
 #[path = "tests/pptx/scenario_issue208.rs"]
 mod scenario_issue208;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 #[path = "tests/pptx/issue227_links.rs"]
 mod issue227_links;
 #[path = "tests/pptx/chart_data_workbook_scenarios.rs"]
@@ -38,8 +38,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     {
         all.extend(corpus_report::all());
         all.extend(scenario_issue189::all());
-        all.extend(issue227_links::all());
     }
+    #[cfg(any(target_os = "macos", windows))]
+    all.extend(issue227_links::all());
     all.extend(binding_roundtrip::all());
     all.extend(panels_20261104::all());
     all.extend(cmyk_20261114::all());

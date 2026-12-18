@@ -247,7 +247,7 @@ fn scan_dialog_field_close_bypasses(file: &str, src: &str, dialog_fields: &BTree
     // Non-close lifecycle functions that legitimately clear other panels when opening/switching/resetting.
     let ignore_prefixes = [
         "discard_", "panel_opening", "open_", "show_", "new_", "load_", "reset_", "clear_for_",
-        "close_doc_panels", "close_settings", "close_others", "sync_", "force_close_file", "enter_", "insert_shape_tile",
+        "close_doc_panels", "close_settings", "close_others", "close_right_pane_panel", "sync_", "force_close_file", "enter_", "insert_shape_tile",
         "menus_of_sheet", "math_panel_context_menu_entries", "find_panel_context_menu_entries",
         "hide_workbook_window", "clear_conditional_selection", "clear_sparklines_action",
         "ungroup_selected_sparklines", "group_selected_sparklines", "panel_closed", "cancel_cell_jump",
@@ -284,19 +284,14 @@ fn scan_dialog_field_close_bypasses(file: &str, src: &str, dialog_fields: &BTree
 /// Every entry is a non-dialog host/pane with its explicit reason; NO modal/modeless dialog file may be listed here.
 const NON_DIALOG_SIDEBAR_FALSE: &[(&str, &str)] = &[
     ("ibis-office-shell/src/dialog.rs", "the single dialog close exit (`BaseEditor::close_dialog`)"),
-    ("ibis-office-shell/src/chrome.rs", "right pane close button (`if !this.dialog_is_modal()`)"),
+    ("ibis-office-shell/src/chrome.rs", "right pane close button (`BaseEditor::close_right_pane`)"),
     ("ibis-office-shell/src/editor.rs", "document reset when loading foreign/new files"),
     ("ibis-office-shell/src/ai/panel.rs", "AI assistant right pane toggle"),
-    ("ibis-office-shell/src/find.rs", "find right pane `FindEscape::Close`"),
-    ("ibis-office-docx/src/borders_shading.rs", "borders & shading right pane (`sidebars.rs` Pane)"),
     ("ibis-office-docx/src/immersive_reader.rs", "collapses right sidebar when entering immersive reader"),
-    ("ibis-office-docx/src/thesaurus.rs", "thesaurus right pane (`sidebars.rs` Pane)"),
-    ("ibis-office-xlsx/src/accessibility_panel.rs", "accessibility right pane (`sidebars.rs` Pane)"),
-    ("ibis-office-xlsx/src/lib.rs", "sidebar fallback when no pane remains open"),
-    ("ibis-office-xlsx/src/machine_readability_panel.rs", "machine readability right pane (`sidebars.rs` Pane)"),
+    ("ibis-office-pptx/src/master_view.rs", "restores right pane closed state when switching master slide pages without stealing focus"),
+    ("ibis-office-xlsx/src/lib.rs", "sidebar fallback when no pane remains open after dialog close"),
     ("ibis-office-xlsx/src/pivot_pane.rs", "pivot table fields right pane auto-sync"),
-    ("ibis-office-xlsx/src/selection_pane.rs", "selection right pane (`sidebars.rs` Pane)"),
-    ("ibis-office-pptx/src/accessibility_panel.rs", "accessibility right pane (`sidebars.rs` Pane)"),
+    ("ibis-office-xlsx/src/selection_pane.rs", "selection right pane toggle (`toggle_xlsx_selection_pane`)"),
 ];
 
 /// A1 (R11): `guard_panel_actions` excludes `"::AndroidBack"`, and no element intercepts `AndroidBack`.

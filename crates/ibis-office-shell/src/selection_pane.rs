@@ -11,7 +11,6 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{Icon, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
 use crate::palette::rgb;
-use gpui_kit::prelude::FluentBuilder as _;
 use ibis_doc_model::{Command, ShapeId};
 
 use crate::chrome::SidebarPanel;
@@ -189,14 +188,14 @@ impl BaseEditor {
             return Some(SidebarPanel { title: t("pptx.selection-pane.selection-pane"), body: body.into_any_element() });
         }
         use crate::chrome::data_table::{DataTable, no_drag};
-        use crate::chrome::virtual_table::{TableColumn, TableRow};
+        use crate::chrome::virtual_table::{TableCell, TableColumn, TableRow};
         let all_hidden = shapes.iter().all(|id| slide.hidden_shapes.contains(id));
         let editor = cx.entity().downgrade();
         let all_editor = editor.clone();
         let header = vec![
-            crate::chrome::action_button("sel-all-eye").small().w(px(28.)).icon(Icon::new(Material(if all_hidden { "visibility_off" } else { "visibility" }))).tooltip(if all_hidden { t("pptx.selection-pane.show-all") } else { t("pptx.selection-pane.hide-all") })
-                .on_click(move |_, _, cx| { let _ = all_editor.update(cx, |e, cx| e.set_all_hidden(!all_hidden, cx)); }).into_any_element(),
-            div().text_sm().child(t("pptx.selection-pane.selection-pane")).into_any_element(),
+            TableCell::element(crate::chrome::action_button("sel-all-eye").small().w(px(28.)).icon(Icon::new(Material(if all_hidden { "visibility_off" } else { "visibility" }))).tooltip(if all_hidden { t("pptx.selection-pane.show-all") } else { t("pptx.selection-pane.hide-all") })
+                .on_click(move |_, _, cx| { let _ = all_editor.update(cx, |e, cx| e.set_all_hidden(!all_hidden, cx)); })),
+            TableCell::text(t("pptx.selection-pane.selection-pane")).text_sm(),
         ];
         let labels: std::rc::Rc<Vec<String>> = std::rc::Rc::new(shapes.iter().map(|id| self.shape_label(*id)).collect());
         let hidden_of: std::rc::Rc<Vec<bool>> = std::rc::Rc::new(shapes.iter().map(|id| slide.hidden_shapes.contains(id)).collect());
@@ -210,20 +209,22 @@ impl BaseEditor {
                     let (hidden, n) = (hidden_of[i], id.0 as usize);
                     let t = crate::i18n::text;
                     let toggle = editor.clone();
-                    let eye = no_drag(crate::chrome::action_button(("sel-eye", n)).small().w(px(28.))
+                    let eye = TableCell::element(no_drag(crate::chrome::action_button(("sel-eye", n)).small().w(px(28.))
                         .icon(Icon::new(Material(if hidden { "visibility_off" } else { "visibility" })))
                         .tooltip(if hidden { t("_xlsx.show") } else { t("pptx.selection-pane.hide") })
-                        .on_click(move |_, _, cx| { cx.stop_propagation(); let _ = toggle.update(cx, |e, cx| e.set_shape_hidden(id, !hidden, cx)); })).into_any_element();
-                    let name: AnyElement = match &renaming {
+                        .on_click(move |_, _, cx| { cx.stop_propagation(); let _ = toggle.update(cx, |e, cx| e.set_shape_hidden(id, !hidden, cx)); })));
+                    let name: TableCell = match &renaming {
                         Some((r, field)) if *r == id => {
                             let ok = editor.clone();
-                            no_drag(h_flex().w_full().min_w_0().gap_1()
+                            TableCell::element(no_drag(h_flex().w_full().min_w_0().gap_1()
                                 // ui-row-ok: the name of an item renamed in place, inside the list
                                 .child(div().flex_1().min_w_0().child(crate::chrome::text_field(field).full_width()))
-                                .child(crate::chrome::primary_button(("sel-rename-ok", n)).small().label("OK").on_click(move |_, w, cx| { let _ = ok.update(cx, |e, cx| e.finish_renaming(w, cx)); }))).w_full().into_any_element()
+                                .child(crate::chrome::primary_button(("sel-rename-ok", n)).small().label("OK").on_click(move |_, w, cx| { let _ = ok.update(cx, |e, cx| e.finish_renaming(w, cx)); }))).w_full())
                         }
-                        _ => div().w_full().min_w_0().overflow_hidden().whitespace_nowrap().px_1().text_sm()
-                            .when(hidden, |d| d.text_color(rgb(0x9aa0a6))).child(SharedString::from(labels[i].clone())).into_any_element(),
+                        _ => {
+                            let cell = TableCell::text(labels[i].clone()).text_sm().px(px(4.));
+                            if hidden { cell.text_color(0x9aa0a6) } else { cell }
+                        }
                     };
                     let (select, rename, menu) = (editor.clone(), editor.clone(), editor.clone());
                     let row = TableRow::new(vec![eye, name])

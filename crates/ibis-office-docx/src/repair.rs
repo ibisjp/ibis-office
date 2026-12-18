@@ -29,7 +29,7 @@ static DAMAGED_DOCUMENT: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::n
 fn is_document_path(path: &std::path::Path) -> bool {
     path.extension()
         .and_then(|e| e.to_str())
-        .is_some_and(|e| ["docx", "docm", "dotx", "dotm"].iter().any(|x| e.eq_ignore_ascii_case(x)))
+        .is_some_and(ibis_formats::document_types::is_ooxml_document)
 }
 
 /// `path` could not be parsed.
@@ -388,7 +388,7 @@ impl BaseEditor {
                 v_flex()
                     .gap_1()
                     .child(
-                        crate::shell::chrome::text_field_row(text("docx.repair.file-label"), crate::shell::chrome::text_field(&file_input).full_width().path_picker("docx-repair-browse-btn",crate::shell::chrome::PathMode::File,&["docx","docm","dotx","dotm"],cx,|this,path,_,_|{
+                        crate::shell::chrome::text_field_row(text("docx.repair.file-label"), crate::shell::chrome::text_field(&file_input).full_width().path_picker("docx-repair-browse-btn",crate::shell::chrome::PathMode::File,crate::shell::open_filters::subset_filters("file.open-filter.subset.ooxml-documents",ibis_formats::document_types::PickerSubset::OoxmlDocuments),cx,|this,path,_,_|{
                             if let Some(p)=this.doc_state_mut().and_then(|s|s.repair.as_mut()){p.file_path=Some(path);}
                         }))
                     ),

@@ -8,6 +8,84 @@ use std::collections::HashMap;
 use crate::Error;
 use crate::zip::Archive;
 
+const REL_TRANSITIONAL_PREFIX: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
+const REL_STRICT_PREFIX: &str = "http://purl.oclc.org/ooxml/officeDocument/relationships/";
+
+/// Normalise an OOXML Strict relationship URI (`http://purl.oclc.org/ooxml/officeDocument/relationships/<kind>`)
+/// to its Transitional counterpart so all readers share one comparison path (#400).
+pub(crate) fn normalize_rel_kind(kind: &str) -> String {
+    match kind.strip_prefix(REL_STRICT_PREFIX) {
+        Some(rest) => format!("{REL_TRANSITIONAL_PREFIX}{rest}"),
+        None => kind.to_string(),
+    }
+}
+
+/// Whether two OPC relationship types match across OOXML Transitional and Strict URIs (#400).
+pub(crate) fn rel_kind_eq(actual: &str, transitional: &str) -> bool {
+    if actual == transitional {
+        return true;
+    }
+    match (actual.strip_prefix(REL_STRICT_PREFIX), transitional.strip_prefix(REL_TRANSITIONAL_PREFIX)) {
+        (Some(a), Some(b)) => a == b,
+        _ => false,
+    }
+}
+
+/// WordprocessingML main namespace (Transitional or Strict, ECMA-376 / ISO 29500, #400).
+pub(crate) fn is_word_ns(ns: Option<&str>) -> bool {
+    matches!(
+        ns,
+        Some(
+            "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+                | "http://purl.oclc.org/ooxml/wordprocessingml/main"
+        )
+    )
+}
+
+/// Office Document relationships attribute namespace (Transitional or Strict, #400).
+pub(crate) fn is_rel_ns(ns: Option<&str>) -> bool {
+    matches!(
+        ns,
+        Some(
+            "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+                | "http://purl.oclc.org/ooxml/officeDocument/relationships"
+        )
+    )
+}
+
+/// DrawingML main namespace (Transitional or Strict, #400).
+pub(crate) fn is_drawing_ns(ns: Option<&str>) -> bool {
+    matches!(
+        ns,
+        Some(
+            "http://schemas.openxmlformats.org/drawingml/2006/main"
+                | "http://purl.oclc.org/ooxml/drawingml/main"
+        )
+    )
+}
+
+/// DrawingML chart namespace (Transitional or Strict, #400).
+pub(crate) fn is_chart_ns(ns: Option<&str>) -> bool {
+    matches!(
+        ns,
+        Some(
+            "http://schemas.openxmlformats.org/drawingml/2006/chart"
+                | "http://purl.oclc.org/ooxml/drawingml/chart"
+        )
+    )
+}
+
+/// Office Math (OMML) namespace (Transitional or Strict, #400).
+pub(crate) fn is_math_ns(ns: Option<&str>) -> bool {
+    matches!(
+        ns,
+        Some(
+            "http://schemas.openxmlformats.org/officeDocument/2006/math"
+                | "http://purl.oclc.org/ooxml/officeDocument/math"
+        )
+    )
+}
+
 pub(crate) const REL_OFFICE_DOCUMENT: &str =
     "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument";
 pub(crate) const REL_SLIDE_LAYOUT: &str =
@@ -66,10 +144,10 @@ impl<'a> Package<'a> {
 
     pub(crate) fn read(&self, part: &str) -> Result<Vec<u8>, Error> {
         let bytes = self.archive.read(part)?.ok_or_else(|| Error::new(format!("{part} がありません")))?;
-        // Every XML part comes through here: one that nests without end overflows the stack of the readers (GitHub issue #351), so it is refused past `MAX_ELEMENT_NESTING`.
+        // Every XML part comes through here: refuse excessive nesting, per-element attributes, or total element counts before parsing (GitHub issue #351, K0192).
         let lower = part.to_ascii_lowercase();
-        if (lower.ends_with(".xml") || lower.ends_with(".rels") || lower.ends_with(".vml")) && ibis_ooxml::nesting::element_nesting_exceeds(&bytes, ibis_ooxml::nesting::MAX_ELEMENT_NESTING) {
-            return Err(Error::new(format!("{part} の要素の入れ子が深すぎます（{} 重まで）", ibis_ooxml::nesting::MAX_ELEMENT_NESTING)));
+        if lower.ends_with(".xml") || lower.ends_with(".rels") || lower.ends_with(".vml") {
+            ibis_ooxml::nesting::check_bytes(part, &bytes).map_err(Error::new)?;
         }
         Ok(bytes)
     }
@@ -114,9 +192,7 @@ impl<'a> Package<'a> {
             crate::save::staged::yield_now().await;
         }
         drop(reader);
-        if ibis_ooxml::nesting::element_nesting_exceeds(&bytes, ibis_ooxml::nesting::MAX_ELEMENT_NESTING) {
-            return Err(Error::new(format!("{part} の要素の入れ子が深すぎます（{} 重まで）", ibis_ooxml::nesting::MAX_ELEMENT_NESTING)));
-        }
+        ibis_ooxml::nesting::check_bytes(part, &bytes).map_err(Error::new)?;
         if bytes.starts_with(b"\xef\xbb\xbf") {
             bytes.drain(..3);
         }
@@ -128,10 +204,8 @@ impl<'a> Package<'a> {
         let (dir, file) = split_part(part);
         let rels_part = if dir.is_empty() { format!("_rels/{file}.rels") } else { format!("{dir}/_rels/{file}.rels") };
         let Some(bytes) = self.archive.read(&rels_part)? else { return Ok(HashMap::new()) };
-        // The relationships are an XML part like the others: refused past `MAX_ELEMENT_NESTING` (GitHub issues #350, #351).
-        if ibis_ooxml::nesting::element_nesting_exceeds(&bytes, ibis_ooxml::nesting::MAX_ELEMENT_NESTING) {
-            return Err(Error::new(format!("{rels_part} の要素の入れ子が深すぎます（{} 重まで）", ibis_ooxml::nesting::MAX_ELEMENT_NESTING)));
-        }
+        // The relationships are an XML part like the others: refused past the shared XML limits (GitHub issues #350, #351, K0192).
+        ibis_ooxml::nesting::check_bytes(&rels_part, &bytes).map_err(Error::new)?;
         let xml = String::from_utf8_lossy(&bytes).into_owned();
         let doc = roxmltree::Document::parse(&xml).map_err(|e| Error::xml(&rels_part, e))?;
         let mut rels = HashMap::new();
@@ -143,7 +217,7 @@ impl<'a> Package<'a> {
             };
             let external = node.attribute("TargetMode") == Some("External");
             let target = if external { target.to_string() } else { resolve(dir, target) };
-            rels.insert(id.to_string(), Relationship { kind: kind.to_string(), target, external });
+            rels.insert(id.to_string(), Relationship { kind: normalize_rel_kind(kind), target, external });
         }
         Ok(rels)
     }
@@ -210,6 +284,7 @@ pub(crate) fn read_doc_properties(package: &Package) -> ibis_doc_model::DocPrope
                     "creator" => properties.creator = val,
                     "keywords" => properties.keywords = val,
                     "description" => properties.description = val,
+                    "language" => properties.language = val,
                     "lastModifiedBy" => properties.last_modified_by = val,
                     "revision" => properties.revision = val,
                     "category" => properties.category = val,

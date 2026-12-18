@@ -50,8 +50,20 @@ out, name = sys.argv[1:3]
 # What the playground's app/ holds (scripts/playground.sh): no typings (*.d.ts), no .DS_Store.
 files = []
 # ibisoffice-host.js and .d.ts are for the host page (the bridge `attachIframe` and the types; publish/docs/web-embedding.md).
-for top in ("index.html", "main.js", "boot.js", "host-loader.js", "chunked-fetch.js", "subset-fetch.js", "language.js", "build-info.js", "ibisoffice-host.js", "ibisoffice-host.d.ts", "license.md"):
+# Every compiled module at the top of www/ goes in (0.8.13 lost verifiable-credentials.js to a hand-kept list,
+# and the app stopped at "loading"). The same rule is in scripts/playground.sh.
+tops = sorted(n for n in os.listdir("www") if n.endswith(".js")) + ["index.html", "ibisoffice-host.d.ts", "license.md"]
+for top in tops:
     files.append(os.path.join("www", top))
+# Every relative module a shipped script imports must be shipped too.
+import re
+shipped = set(tops)
+for top in tops:
+    if top.endswith(".js") or top.endswith(".html"):
+        text = open(os.path.join("www", top), encoding="utf-8").read()
+        for dep in re.findall(r"""(?:from\s*|import\s*\(\s*|import\s+|src=)['"]\./([\w.-]+\.js)['"]""", text):
+            if dep not in shipped:
+                sys.exit(f"www/{top} imports ./{dep}, which is not shipped")
 for top in ("pkg", "assets", "i18n"):
     for root, _dirs, names in os.walk(os.path.join("www", top)):
         for n in names:

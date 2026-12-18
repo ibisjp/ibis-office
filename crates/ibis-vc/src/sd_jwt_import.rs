@@ -9,6 +9,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use ibis_doc_model::command::Command;
 use ibis_doc_model::model::{Presentation, SlideId};
 use crate::sd_jwt::{base64url_decode, base64url_encode, sha256, verify_es256};
+use crate::sd_jwt_mdoc::{P256PublicKey, decode_mso_from_issuer_auth};
+use crate::sd_jwt_read::{CompactSdJwt, Resolved, json_part, jws_segments, read_compact, resolve};
 use crate::sd_jwt_binding::{
     ClaimValue, abs_cell_ref, clear_sd_jwt_bindings_commands, slide_sheet_formula_prefix,
 };
@@ -353,23 +355,6 @@ fn parse_ymd(s: &str) -> Option<(i64, i64, i64)> {
     Some((y, m, d))
 }
 
-pub(crate) fn parse_p256_public_coords_from_jwk(jwk_json: &str) -> Option<([u8; 32], [u8; 32])> {
-    let val = ClaimValue::parse_json(jwk_json).ok()?;
-    let obj = val.as_object()?;
-    let x_b64 = obj.get("x").and_then(ClaimValue::as_str)?;
-    let y_b64 = obj.get("y").and_then(ClaimValue::as_str)?;
-    let x_vec = base64url_decode(x_b64)?;
-    let y_vec = base64url_decode(y_b64)?;
-    if x_vec.len() != 32 || y_vec.len() != 32 {
-        return None;
-    }
-    let mut x = [0u8; 32];
-    let mut y = [0u8; 32];
-    x.copy_from_slice(&x_vec);
-    y.copy_from_slice(&y_vec);
-    Some((x, y))
-}
-
 // ============================================================================
 // RFC 9901 SD-JWT Parser & Verifier
 // ============================================================================
@@ -379,288 +364,48 @@ pub fn parse_sd_jwt(
     compact: &str,
     issuer_jwk_json: Option<&str>,
 ) -> Result<ParsedCredential, String> {
-    let trimmed = compact.trim();
-    if trimmed.is_empty() {
-        return Err("empty SD-JWT input".to_string());
-    }
-    let parts: Vec<&str> = trimmed.split('~').collect();
-    if parts.is_empty() || parts[0].is_empty() {
-        return Err("missing issuer-signed JWT".to_string());
-    }
-    let issuer_jwt = parts[0];
-    let jwt_segs: Vec<&str> = issuer_jwt.split('.').collect();
-    if jwt_segs.len() != 3 {
-        return Err("issuer JWT must have 3 dot-separated segments".to_string());
-    }
+    let compact = read_compact(compact)?;
+    let resolved = resolve(&compact.payload, &compact.disclosures)?;
+    Ok(sd_jwt_credential(&compact, resolved, issuer_jwk_json).0)
+}
 
-    let header_bytes = base64url_decode(jwt_segs[0])
-        .ok_or_else(|| "invalid base64url in JWT header".to_string())?;
-    let payload_bytes = base64url_decode(jwt_segs[1])
-        .ok_or_else(|| "invalid base64url in JWT payload".to_string())?;
-    let sig_bytes = base64url_decode(jwt_segs[2])
-        .ok_or_else(|| "invalid base64url in JWT signature".to_string())?;
-
-    let header_str =
-        std::str::from_utf8(&header_bytes).map_err(|_| "JWT header is not UTF-8".to_string())?;
-    let payload_str =
-        std::str::from_utf8(&payload_bytes).map_err(|_| "JWT payload is not UTF-8".to_string())?;
-
-    // The header must be JSON; nothing in it is trusted (see below).
-    ClaimValue::parse_json(header_str)?;
-    let payload_val = ClaimValue::parse_json(payload_str)?;
-    let payload_obj = payload_val
-        .as_object()
-        .ok_or_else(|| "JWT payload must be a JSON object".to_string())?;
-
-    // Optional ES256 signature verification
-    let signing_input = format!("{}.{}", jwt_segs[0], jwt_segs[1]);
-    // Only a key the user gave: a key the JWT carries in its own header proves nothing about who signed it (K0072 R8).
-    let pub_coords = issuer_jwk_json.and_then(parse_p256_public_coords_from_jwk);
-
-    let signature_valid = if let Some((px, py)) = pub_coords {
-        if sig_bytes.len() == 64 {
-            let mut sig = [0u8; 64];
-            sig.copy_from_slice(&sig_bytes);
-            Some(verify_es256(&px, &py, signing_input.as_bytes(), &sig))
-        } else {
-            Some(false)
-        }
-    } else {
-        // No issuer key given or in the header: the signature is not checked (there is no sample key to check it against: K0072 D6-B).
-        None
-    };
-
-    // Parse disclosures and optional trailing KB-JWT
-    let mut disclosures_by_digest: BTreeMap<String, (Option<String>, ClaimValue)> = BTreeMap::new();
-    let mut kb_sd_hash_valid: Option<bool> = None;
-    let mut repeated_disclosures = 0usize;
-
-    let trailing = &parts[1..];
-    for (idx, part) in trailing.iter().enumerate() {
-        let p = part.trim();
-        if p.is_empty() {
-            continue;
-        }
-        // Last non-empty part containing '.' is a Key Binding JWT
-        if idx == trailing.len() - 1 && p.contains('.') {
-            let kb_segs: Vec<&str> = p.split('.').collect();
-            if kb_segs.len() == 3
-                && let Some(kb_payload_bytes) = base64url_decode(kb_segs[1])
-                && let Ok(kb_payload_str) = std::str::from_utf8(&kb_payload_bytes)
-                && let Ok(kb_val) = ClaimValue::parse_json(kb_payload_str)
-                && let Some(sd_hash) = kb_val
-                    .as_object()
-                    .and_then(|m| m.get("sd_hash"))
-                    .and_then(ClaimValue::as_str)
-            {
-                let without_kb_end = trimmed.rfind('~').unwrap_or(trimmed.len());
-                let sd_jwt_with_tilde = &trimmed[..=without_kb_end];
-                let expected_hash = base64url_encode(&sha256(sd_jwt_with_tilde.as_bytes()));
-                kb_sd_hash_valid = Some(sd_hash == expected_hash);
-            }
-            continue;
-        }
-
-        let disc_bytes = base64url_decode(p)
-            .ok_or_else(|| format!("invalid base64url in disclosure #{idx}"))?;
-        let disc_str = std::str::from_utf8(&disc_bytes)
-            .map_err(|_| format!("disclosure #{idx} is not UTF-8"))?;
-        let disc_val = ClaimValue::parse_json(disc_str)?;
-        let arr = disc_val
-            .as_array()
-            .ok_or_else(|| format!("disclosure #{idx} must be a JSON array"))?;
-        let digest = base64url_encode(&sha256(p.as_bytes()));
-        match arr.len() {
-            3 => {
-                let name = arr[1]
-                    .as_str()
-                    .ok_or_else(|| format!("disclosure #{idx} claim name must be a string"))?
-                    .to_string();
-                if disclosures_by_digest.insert(digest, (Some(name), arr[2].clone())).is_some() {
-                    repeated_disclosures += 1;
-                }
-            }
-            2 => {
-                if disclosures_by_digest.insert(digest, (None, arr[1].clone())).is_some() {
-                    repeated_disclosures += 1;
-                }
-            }
-            _ => {
-                return Err(format!(
-                    "disclosure #{idx} must have 2 or 3 elements, got {}",
-                    arr.len()
-                ));
-            }
-        }
-    }
-
-    let vct_or_doctype = payload_obj
-        .get("vct")
-        .and_then(ClaimValue::as_str)
-        .unwrap_or("urn:example:sd-jwt:1")
-        .to_string();
-    let issuer = payload_obj
-        .get("iss")
-        .and_then(ClaimValue::as_str)
-        .map(str::to_string);
-
-    let mut claims = Vec::new();
-    let mut digests_verified = 0usize;
-    let mut digests_total = 0usize;
-
-    collect_sd_jwt_object(
-        payload_obj,
-        &[],
-        &mut disclosures_by_digest,
-        &mut claims,
-        &mut digests_verified,
-        &mut digests_total,
-    )?;
-
-    Ok(ParsedCredential {
+/// The credential of an SD-JWT that was read, its signature and the Key Binding's `sd_hash` checked; and the members at the top of the JWT (`exp`, `nbf`, `cnf`…).
+pub(crate) fn sd_jwt_credential(
+    compact: &CompactSdJwt<'_>,
+    resolved: Resolved,
+    issuer_jwk_json: Option<&str>,
+) -> (ParsedCredential, BTreeMap<String, ClaimValue>) {
+    // Only a key the user gave: a key the JWT carries in its own header proves nothing about who signed it (K0072 R8), and only ES256 is checked, so the header
+    // must say it (RFC 8725 section 3.1). No key given: the signature is not checked (K0072 D6-B). A key that cannot be read checks nothing: it fails.
+    let signature_valid = issuer_jwk_json.map(|jwk| compact.alg.as_deref() == Some("ES256") && es256_matches(jwk, compact.signing_input, compact.signature));
+    let kb_sd_hash_valid = compact
+        .key_binding
+        .and_then(jws_segments)
+        .and_then(|[_, payload, _]| json_part(payload).ok())
+        .and_then(|payload| payload.as_object()?.get("sd_hash")?.as_str().map(str::to_string))
+        .map(|sd_hash| sd_hash == base64url_encode(&sha256(compact.without_key_binding.as_bytes())));
+    let member = |name: &str| compact.payload.get(name).and_then(ClaimValue::as_str).map(str::to_string);
+    let credential = ParsedCredential {
         format: ParsedCredentialFormat::SdJwt,
-        vct_or_doctype,
-        issuer,
+        vct_or_doctype: member("vct").unwrap_or_else(|| "urn:example:sd-jwt:1".to_string()),
+        issuer: member("iss"),
         signature_valid,
         kb_sd_hash_valid,
-        digests_verified,
-        digests_total,
-        unreferenced_disclosures: disclosures_by_digest.len(),
-        repeated_disclosures,
-        claims,
-    })
+        digests_verified: resolved.digests_verified,
+        digests_total: resolved.digests_total,
+        unreferenced_disclosures: resolved.unreferenced,
+        repeated_disclosures: resolved.repeated,
+        claims: resolved.claims,
+    };
+    (credential, resolved.members)
 }
 
-fn collect_sd_jwt_object(
-    obj: &BTreeMap<String, ClaimValue>,
-    prefix: &[String],
-    disclosures: &mut BTreeMap<String, (Option<String>, ClaimValue)>,
-    out: &mut Vec<ParsedClaim>,
-    digests_verified: &mut usize,
-    digests_total: &mut usize,
-) -> Result<(), String> {
-    if prefix.len() >= 64 {
-        return Err("SD-JWT claim nesting limit exceeded".into());
-    }
-    // 1. Plain claims (skip metadata fields at root)
-    for (k, v) in obj {
-        if k == "_sd" || k == "_sd_alg" {
-            continue;
-        }
-        if prefix.is_empty() && matches!(k.as_str(), "cnf" | "iat" | "exp" | "nbf" | "jti") {
-            continue;
-        }
-        let mut path = prefix.to_vec();
-        path.push(k.clone());
-        match v {
-            ClaimValue::Object(child) if child.contains_key("_sd") || !child.is_empty() => {
-                collect_sd_jwt_object(child, &path, disclosures, out, digests_verified, digests_total)?;
-            }
-            ClaimValue::Array(items) => {
-                let resolved = resolve_sd_jwt_array(items, disclosures, digests_verified, digests_total);
-                out.push(ParsedClaim {
-                    mdoc_element: None,
-                    path: path.join("."),
-                    sd_jwt_path: Some(path),
-                    value: ClaimValue::Array(resolved),
-                    selective: false,
-                    disclose: true,
-                    digest_verified: None,
-                });
-            }
-            other => {
-                out.push(ParsedClaim {
-                    mdoc_element: None,
-                    path: path.join("."),
-                    sd_jwt_path: Some(path),
-                    value: other.clone(),
-                    selective: false,
-                    disclose: true,
-                    digest_verified: None,
-                });
-            }
-        }
-    }
-
-    // 2. Selectively disclosable claims referenced by `_sd`
-    if let Some(ClaimValue::Array(sd_digests)) = obj.get("_sd") {
-        for d_val in sd_digests {
-            let Some(digest) = d_val.as_str() else {
-                continue;
-            };
-            *digests_total += 1;
-            if let Some((Some(claim_name), claim_val)) = disclosures.remove(digest) {
-                *digests_verified += 1;
-                let mut path = prefix.to_vec();
-                path.push(claim_name.clone());
-                match claim_val {
-                    ClaimValue::Object(child) if child.contains_key("_sd") => {
-                        collect_sd_jwt_object(
-                            &child,
-                            &path,
-                            disclosures,
-                            out,
-                            digests_verified,
-                            digests_total,
-                        )?;
-                    }
-                    ClaimValue::Array(items) => {
-                        let resolved = resolve_sd_jwt_array(
-                            &items,
-                            disclosures,
-                            digests_verified,
-                            digests_total,
-                        );
-                        out.push(ParsedClaim {
-                            mdoc_element: None,
-                            path: path.join("."),
-                            sd_jwt_path: Some(path),
-                            value: ClaimValue::Array(resolved),
-                            selective: true,
-                            disclose: true,
-                            digest_verified: Some(true),
-                        });
-                    }
-                    other => {
-                        out.push(ParsedClaim {
-                            mdoc_element: None,
-                            path: path.join("."),
-                            sd_jwt_path: Some(path),
-                            value: other.clone(),
-                            selective: true,
-                            disclose: true,
-                            digest_verified: Some(true),
-                        });
-                    }
-                }
-            }
-        }
-    }
-    Ok(())
-}
-
-fn resolve_sd_jwt_array(
-    items: &[ClaimValue],
-    disclosures: &mut BTreeMap<String, (Option<String>, ClaimValue)>,
-    digests_verified: &mut usize,
-    digests_total: &mut usize,
-) -> Vec<ClaimValue> {
-    let mut resolved = Vec::new();
-    for item in items {
-        if let Some(obj) = item.as_object()
-            && obj.len() == 1
-            && let Some(digest) = obj.get("...").and_then(ClaimValue::as_str)
-        {
-            *digests_total += 1;
-            if let Some((None, elem_val)) = disclosures.remove(digest) {
-                *digests_verified += 1;
-                resolved.push(elem_val);
-            }
-        } else {
-            resolved.push(item.clone());
-        }
-    }
-    resolved
+/// Whether `signature_b64` is the ES256 signature of `signing_input` by the key of `jwk_json`.
+pub(crate) fn es256_matches(jwk_json: &str, signing_input: &str, signature_b64: &str) -> bool {
+    let (Some(key), Some(signature)) = (P256PublicKey::from_jwk_json(jwk_json), base64url_decode(signature_b64)) else {
+        return false;
+    };
+    <[u8; 64]>::try_from(signature.as_slice()).is_ok_and(|signature| verify_es256(&key.x, &key.y, signing_input.as_bytes(), &signature))
 }
 
 // ============================================================================
@@ -711,7 +456,7 @@ impl CborValue {
         };
         entries
             .iter()
-            .find(|(k, _)| k.as_text() == Some(key))
+            .find(|(k, _)| matches!(k, Self::Text(name) if name == key))
             .map(|(_, v)| v)
     }
 
@@ -771,10 +516,15 @@ impl CborValue {
     }
 }
 
-/// Decodes a single RFC 8949 CBOR item from `bytes`.
+/// Decodes the one RFC 8949 CBOR item that `bytes` is. Refused: bytes after it, and a map that has a key twice (RFC 8949 section 5.6; #444): the one entrance for every CBOR of a
+/// credential, so its readers need not look.
 pub fn decode_cbor(bytes: &[u8]) -> Result<CborValue, String> {
     let mut pos = 0usize;
-    decode_cbor_at(bytes, &mut pos, 0)
+    let value = decode_cbor_at(bytes, &mut pos, 0)?;
+    if pos != bytes.len() {
+        return Err(format!("{} bytes after the CBOR item", bytes.len() - pos));
+    }
+    Ok(value)
 }
 
 fn read_cbor_arg(bytes: &[u8], pos: &mut usize, ai: u8) -> Result<u64, String> {
@@ -862,8 +612,13 @@ fn decode_cbor_at(bytes: &[u8], pos: &mut usize, depth: usize) -> Result<CborVal
             let len = usize::try_from(read_cbor_arg(bytes, pos, ai)?)
                 .map_err(|_| "CBOR length exceeds address space".to_string())?;
             let mut entries = Vec::with_capacity(len.min(1024));
+            let mut keys = BTreeSet::new();
             for _ in 0..len {
                 let k = decode_cbor_at(bytes, pos, depth + 1)?;
+                // (Written again: one key can be encoded in more than one way.)
+                if !keys.insert(encode_cbor(&k)) {
+                    return Err("a key is twice in a CBOR map".into());
+                }
                 let v = decode_cbor_at(bytes, pos, depth + 1)?;
                 entries.push((k, v));
             }
@@ -966,7 +721,12 @@ pub fn parse_mdoc_text(
     input: &str,
     issuer_jwk_json: Option<&str>,
 ) -> Result<ParsedCredential, String> {
-    parse_mdoc_bytes(&decode_mdoc_text(input)?, issuer_jwk_json)
+    Ok(read_mdoc_text(input, issuer_jwk_json)?.credential)
+}
+
+/// [`parse_mdoc_text`], with what the verifier looks at.
+pub(crate) fn read_mdoc_text(input: &str, issuer_jwk_json: Option<&str>) -> Result<ReadMdoc, String> {
+    parse_mdoc_document(&decode_cbor(&decode_mdoc_text(input)?)?, issuer_jwk_json)
 }
 
 /// Reads a single mdoc or single-document DeviceResponse for diagnostic comparisons.
@@ -982,18 +742,11 @@ pub fn parse_single_mdoc_bytes(
     bytes: &[u8],
     issuer_jwk_json: Option<&str>,
 ) -> Result<ParsedCredential, String> {
-    let root = decode_cbor(bytes)?;
-    if let Some(documents) = root.map_get("documents")
-        && !documents.as_array().is_some_and(|docs| docs.len() == 1)
-    {
-        return Err("expected exactly one mDOC document".into());
-    }
-    let document = root.map_get("documents").and_then(CborValue::as_array)
-        .map_or(&root, |docs| &docs[0]);
-    if document.map_get("docType").and_then(CborValue::as_text).is_none() {
+    let mdoc = parse_mdoc_document(&decode_cbor(bytes)?, issuer_jwk_json)?;
+    if mdoc.doc_type.is_none() {
         return Err("missing mDOC docType".into());
     }
-    parse_mdoc_document(&root, issuer_jwk_json)
+    Ok(mdoc.credential)
 }
 
 fn decode_mdoc_text(input: &str) -> Result<Vec<u8>, String> {
@@ -1057,164 +810,120 @@ pub fn unwrap_cose_sign1_array(cose: &CborValue) -> Option<&[CborValue]> {
     inner.as_array().filter(|arr| arr.len() == 4)
 }
 
-/// Checks a COSE_Sign1 (tag 18 or bare) against a P-256 public JWK: `Some(true)` when it is ES256 (`alg` -7 in the protected header) and the
+/// Whether the headers of a COSE_Sign1 say ES256 (`alg` -7, protected) and nothing more must be understood: `crit` (label 2) names what must be (RFC 9052 section 3.1), and no extension is
+/// understood here, so any `crit` is refused, one that is not protected too (#444).
+pub(crate) fn cose_is_es256(protected: &[u8], unprotected: &CborValue) -> bool {
+    let is_crit = |header: &CborValue| header.map_get_int(2).is_some();
+    decode_cbor(protected).is_ok_and(|protected| protected.map_get_int(1) == Some(&CborValue::Negative(-7)) && !is_crit(&protected)) && !is_crit(unprotected)
+}
+
+/// Checks a COSE_Sign1 (tag 18 or bare) against a P-256 public JWK: `Some(true)` when it is ES256 ([`cose_is_es256`]) and the
 /// signature matches, `Some(false)` when it does not match, `None` when it is not an ES256 COSE_Sign1 with an attached payload.
 pub fn verify_cose_sign1(cose: &CborValue, external_aad: &[u8], jwk_json: &str) -> Option<bool> {
-    let [protected, _unprotected, payload, signature] = unwrap_cose_sign1_array(cose)? else {
+    let [protected, unprotected, payload, signature] = unwrap_cose_sign1_array(cose)? else {
         return None;
     };
     let protected = protected.as_bytes()?;
-    let alg = decode_cbor(protected).ok()?.map_get_int(1).cloned();
-    if alg != Some(CborValue::Negative(-7)) {
+    if !cose_is_es256(protected, unprotected) {
         return None;
     }
     let (payload, signature) = (payload.as_bytes()?, signature.as_bytes()?);
     let Ok(signature) = <[u8; 64]>::try_from(signature) else {
         return Some(false);
     };
-    let (x, y) = parse_p256_public_coords_from_jwk(jwk_json)?;
-    Some(verify_es256(&x, &y, &cose_sign1_to_be_signed(protected, external_aad, payload), &signature))
+    let key = P256PublicKey::from_jwk_json(jwk_json)?;
+    Some(verify_es256(&key.x, &key.y, &cose_sign1_to_be_signed(protected, external_aad, payload), &signature))
 }
 
 pub fn parse_mdoc_bytes(
     cbor_bytes: &[u8],
     issuer_jwk_json: Option<&str>,
 ) -> Result<ParsedCredential, String> {
-    parse_mdoc_document(&decode_cbor(cbor_bytes)?, issuer_jwk_json)
+    Ok(parse_mdoc_document(&decode_cbor(cbor_bytes)?, issuer_jwk_json)?.credential)
 }
 
-fn parse_mdoc_document(
-    root: &CborValue,
-    issuer_jwk_json: Option<&str>,
-) -> Result<ParsedCredential, String> {
-    let doc = if let Some(docs) = root.map_get("documents").and_then(CborValue::as_array) {
-        docs.first()
-            .ok_or_else(|| "mDOC DeviceResponse contains no documents".to_string())?
-    } else {
-        root
+/// An mdoc that was read, and the parts of it the verifier looks at (`verify_mdoc_text`).
+pub(crate) struct ReadMdoc {
+    pub credential: ParsedCredential,
+    /// The document's own `docType` (outside of what is signed).
+    pub doc_type: Option<String>,
+    /// The Mobile Security Object, when there is an `issuerAuth`.
+    pub mso: Option<CborValue>,
+}
+
+/// The digests of the MSO, by name space and `digestID`. `Err`: not in the form of ISO/IEC 18013-5 9.1.2.4 (`DigestID` an unsigned number, the digest bytes).
+pub(crate) fn mso_digests(mso: &CborValue) -> Result<BTreeMap<String, BTreeMap<u64, Vec<u8>>>, String> {
+    let Some(CborValue::Map(spaces)) = mso.map_get("valueDigests") else {
+        return Err("the MSO has no valueDigests".into());
     };
-
-    let doc_type = doc
-        .map_get("docType")
-        .and_then(CborValue::as_text)
-        .unwrap_or("org.iso.18013.5.1.mDL")
-        .to_string();
-
-    let issuer_signed = doc
-        .map_get("issuerSigned")
-        .ok_or_else(|| "missing issuerSigned in mDOC document".to_string())?;
-
-    // Extract MSO valueDigests and verify COSE_Sign1 issuerAuth if present
-    let mut mso_digests: BTreeMap<String, BTreeMap<i128, Vec<u8>>> = BTreeMap::new();
-    let mut signature_valid: Option<bool> = None;
-
-    if let Some(issuer_auth_val) = issuer_signed.map_get("issuerAuth")
-        && let Some(issuer_auth) = unwrap_cose_sign1_array(issuer_auth_val)
-    {
-        let payload_bytes = issuer_auth[2].as_bytes();
-
-        if let Some(pb) = payload_bytes {
-            // MSO may be directly CBOR-encoded or wrapped in Tag(24, Bytes)
-            if let Ok(mso_raw) = decode_cbor(pb) {
-                let mso = match &mso_raw {
-                    CborValue::Tag(24, inner) => inner
-                        .as_bytes()
-                        .and_then(|b| decode_cbor(b).ok())
-                        .unwrap_or(mso_raw),
-                    _ => mso_raw,
-                };
-                if let Some(CborValue::Map(ns_digests)) = mso.map_get("valueDigests") {
-                    for (ns_k, ns_v) in ns_digests {
-                        if let (Some(ns_name), Some(CborValue::Map(id_map))) = (ns_k.as_text(), Some(ns_v)) {
-                            let mut inner_map = BTreeMap::new();
-                            for (id_k, digest_v) in id_map {
-                                let id_int = match id_k {
-                                    CborValue::Unsigned(u) => Some(*u as i128),
-                                    CborValue::Negative(n) => Some(*n),
-                                    _ => None,
-                                };
-                                if let (Some(id), Some(db)) = (id_int, digest_v.as_bytes()) {
-                                    inner_map.insert(id, db.to_vec());
-                                }
-                            }
-                            mso_digests.insert(ns_name.to_string(), inner_map);
-                        }
-                    }
-                }
-            }
-
-            // No issuer key given: the signature is not checked (K0072 D6-B).
-            if let Some(jwk) = issuer_jwk_json {
-                signature_valid = Some(verify_cose_sign1(issuer_auth_val, &[], jwk) == Some(true));
-            }
+    let mut out = BTreeMap::new();
+    for (space, digests) in spaces {
+        let (CborValue::Text(space), CborValue::Map(digests)) = (space, digests) else {
+            return Err("valueDigests is not in its form".into());
+        };
+        let mut by_id = BTreeMap::new();
+        for entry in digests {
+            let (CborValue::Unsigned(id), CborValue::Bytes(digest)) = entry else {
+                return Err("valueDigests is not in its form".into());
+            };
+            by_id.insert(*id, digest.clone());
         }
+        out.insert(space.clone(), by_id);
     }
+    Ok(out)
+}
 
-    let name_spaces = issuer_signed
+/// The items of an `IssuerSigned`, each checked against its own digest.
+pub(crate) struct MdocItems {
+    pub claims: Vec<ParsedClaim>,
+    pub digests_verified: usize,
+    /// Every item that is shown: one with no digest in the MSO is counted too, and is not verified (#444).
+    pub digests_total: usize,
+}
+
+/// Reads the items of `issuer_signed` and checks each against `digests` (`None`: there is no MSO to check them with).
+pub(crate) fn mdoc_items(issuer_signed: &CborValue, digests: Option<&BTreeMap<String, BTreeMap<u64, Vec<u8>>>>) -> Result<MdocItems, String> {
+    let CborValue::Map(ns_entries) = issuer_signed
         .map_get("nameSpaces")
-        .ok_or_else(|| "missing nameSpaces in mDOC issuerSigned".to_string())?;
-    let CborValue::Map(ns_entries) = name_spaces else {
+        .ok_or_else(|| "missing nameSpaces in mDOC issuerSigned".to_string())?
+    else {
         return Err("mDOC nameSpaces must be a CBOR map".to_string());
     };
-
     let mut claims = Vec::new();
     let mut digests_verified = 0usize;
-    let mut digests_total = 0usize;
     let mut seen_ids: BTreeSet<String> = BTreeSet::new();
-
     for (ns_key, items_val) in ns_entries {
-        let Some(ns_name) = ns_key.as_text() else {
-            continue;
+        let (CborValue::Text(ns_name), CborValue::Array(items)) = (ns_key, items_val) else {
+            return Err("a mDOC name space must be a list of items under its name".into());
         };
-        let Some(items) = items_val.as_array() else {
-            continue;
-        };
+        // A digest stands for one item: an item that comes again with the same `digestID` has none of its own.
+        let mut used = BTreeSet::new();
         for tagged_item in items {
-            let (item_bytes_for_hash, item_cbor) = match tagged_item {
-                CborValue::Tag(24, inner) => {
-                    let raw = inner
-                        .as_bytes()
-                        .ok_or_else(|| "Tag(24) IssuerSignedItem must wrap bytes".to_string())?;
-                    let decoded = decode_cbor(raw)?;
-                    (encode_cbor(tagged_item), decoded)
-                }
-                other => (encode_cbor(other), other.clone()),
+            let CborValue::Tag(24, embedded) = tagged_item else {
+                return Err("an IssuerSignedItem must be in tag 24".into());
             };
-
-            let elem_id = item_cbor
+            let item = decode_cbor(embedded.as_bytes().ok_or("Tag(24) IssuerSignedItem must wrap bytes")?)?;
+            let elem_id = item
                 .map_get("elementIdentifier")
                 .and_then(CborValue::as_text)
                 .ok_or_else(|| "IssuerSignedItem missing elementIdentifier".to_string())?;
-            let elem_val = item_cbor
+            let elem_val = item
                 .map_get("elementValue")
                 .ok_or_else(|| "IssuerSignedItem missing elementValue".to_string())?;
-
-            let digest_verified = if let Some(ns_map) = mso_digests.get(ns_name)
-                && let Some(digest_id) = item_cbor.map_get("digestID").and_then(|v| match v {
-                    CborValue::Unsigned(u) => Some(*u as i128),
-                    CborValue::Negative(n) => Some(*n),
+            let digest_verified = digests.map(|digests| {
+                let expected = match item.map_get("digestID") {
+                    Some(CborValue::Unsigned(id)) if used.insert(*id) => digests.get(ns_name).and_then(|space| space.get(id)),
                     _ => None,
-                })
-                && let Some(expected_digest) = ns_map.get(&digest_id)
-            {
-                digests_total += 1;
-                let actual = sha256(&item_bytes_for_hash);
-                let ok = actual.as_slice() == expected_digest.as_slice();
-                if ok {
-                    digests_verified += 1;
-                }
-                Some(ok)
-            } else {
-                None
-            };
-
+                };
+                expected.is_some_and(|expected| expected.as_slice() == sha256(&encode_cbor(tagged_item)))
+            });
+            digests_verified += usize::from(digest_verified == Some(true));
             // Use clean elementIdentifier when unique across namespaces; prefix namespace if collision occurs
             let path = if seen_ids.insert(elem_id.to_string()) {
                 elem_id.to_string()
             } else {
                 format!("{ns_name}.{elem_id}")
             };
-
             claims.push(ParsedClaim {
                 mdoc_element: Some((ns_name.to_string(), elem_id.to_string())),
                 sd_jwt_path: None,
@@ -1226,17 +935,48 @@ fn parse_mdoc_document(
             });
         }
     }
+    Ok(MdocItems { digests_total: claims.len(), claims, digests_verified })
+}
 
-    Ok(ParsedCredential {
-        format: ParsedCredentialFormat::Mdoc,
-        vct_or_doctype: doc_type,
-        issuer: None,
-        signature_valid,
-        kb_sd_hash_valid: None,
-        digests_verified,
-        digests_total,
-        unreferenced_disclosures: 0,
-        repeated_disclosures: 0,
-        claims,
+/// Reads a document, or the DeviceResponse of one: one with more is refused, as the others would be left out without a word (#444).
+fn parse_mdoc_document(
+    root: &CborValue,
+    issuer_jwk_json: Option<&str>,
+) -> Result<ReadMdoc, String> {
+    let doc = match root.map_get("documents") {
+        None => root,
+        Some(CborValue::Array(documents)) if documents.len() == 1 => &documents[0],
+        Some(_) => return Err("expected exactly one mDOC document".into()),
+    };
+    let doc_type = doc.map_get("docType").and_then(CborValue::as_text).map(str::to_string);
+    let issuer_signed = doc
+        .map_get("issuerSigned")
+        .ok_or_else(|| "missing issuerSigned in mDOC document".to_string())?;
+    let mut mso = None;
+    let mut signature_valid: Option<bool> = None;
+    if let Some(issuer_auth) = issuer_signed.map_get("issuerAuth")
+        && unwrap_cose_sign1_array(issuer_auth).is_some_and(|parts| parts[2].as_bytes().is_some())
+    {
+        mso = Some(decode_mso_from_issuer_auth(issuer_auth)?);
+        // No issuer key given: the signature is not checked (K0072 D6-B).
+        signature_valid = issuer_jwk_json.map(|jwk| verify_cose_sign1(issuer_auth, &[], jwk) == Some(true));
+    }
+    let digests = mso.as_ref().map(mso_digests).transpose()?;
+    let items = mdoc_items(issuer_signed, digests.as_ref())?;
+    Ok(ReadMdoc {
+        credential: ParsedCredential {
+            format: ParsedCredentialFormat::Mdoc,
+            vct_or_doctype: doc_type.clone().unwrap_or_else(|| "org.iso.18013.5.1.mDL".to_string()),
+            issuer: None,
+            signature_valid,
+            kb_sd_hash_valid: None,
+            digests_verified: items.digests_verified,
+            digests_total: items.digests_total,
+            unreferenced_disclosures: 0,
+            repeated_disclosures: 0,
+            claims: items.claims,
+        },
+        doc_type,
+        mso,
     })
 }

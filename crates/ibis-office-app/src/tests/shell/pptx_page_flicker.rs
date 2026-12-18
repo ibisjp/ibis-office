@@ -354,20 +354,24 @@ fn f11_end_state() {
 /// F12: a second move while the first slide's pictures are still being made: the frames end on the last slide, and none of the frames is a half-made slide of either.
 fn f12_move_during_move() {
     let _budget = NoBudget::new();
+    const FIRST: [u8; 3] = [10, 10, 10];
     let colours2 = vec![GREEN, RED];
     let colours3 = vec![BLUE, [230, 200, 20]];
-    let mut slides = with_far_gap(vec![[10, 10, 10]], colours2.clone());
+    let mut slides = with_far_gap(vec![FIRST], colours2.clone());
     slides.extend(vec![Vec::new(); FAR]);
     slides.push(colours3.clone());
     let path = deck("f12.pptx", &slides, SIDE_SMALL, true);
     let mut s = open(&path);
     move_to_far_second(&mut s);
     let _ = s.record_frames(2 * FRAME_MS);
+    // What stands on the screen when the second move begins: the first slide while the second is held back (a busy machine), or the second.
+    let standing = image::open(s.screenshot("F12-standing")).expect("standing shot").to_rgba8();
+    let old = if share(&standing, FIRST) > 0.004 { FIRST } else { GREEN };
     let frames = frames_after(
         &mut s,
         |s| s.update_without_settling(|e, window, cx| e.show_slide_number(2 * FAR + 3, window, cx)),
         1500,
-        GREEN,
+        old,
         &colours3,
         true,
     );

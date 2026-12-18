@@ -5,6 +5,7 @@
 //! at the caret, and the sidebar panel that edits the text of the text box
 //! at the caret.
 
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::component::input::{InputEvent, InputState, TextareaState};
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
@@ -18,7 +19,7 @@ use crate::ext::*;
 /// A rotation in 60000ths of a degree as the panel's field shows it (degrees, without a trailing `.0`).
 fn degrees(rotation: i32) -> String {
     let d = f64::from(rotation) / 60_000.0;
-    if (d - d.round()).abs() < 1e-6 { format!("{}", d.round() as i64) } else { format!("{d:.2}") }
+    crate::shell::chrome::number_text(if (d - d.round()).abs() < 1e-6 { format!("{}", d.round() as i64) } else { format!("{d:.2}") })
 }
 
 /// What the panel shows of a text box: where it is, its text, size, place and text format.
@@ -114,11 +115,11 @@ pub struct BoxEdit {
 /// Points as the fields show them (a whole number without the decimals).
 fn points(emu: i64) -> String {
     let v = emu as f64 / 12_700.0;
-    if (v - v.round()).abs() < 0.005 { format!("{}", v.round() as i64) } else { format!("{v:.1}") }
+    crate::shell::chrome::number_text(if (v - v.round()).abs() < 0.005 { format!("{}", v.round() as i64) } else { format!("{v:.1}") })
 }
 
 fn emu(text: &str) -> Option<i64> {
-    crate::shell::chrome::half_width_number(text).parse::<f64>().ok().filter(|v| v.is_finite() && v.abs() < 10_000.0).map(|v| (v * 12_700.0).round() as i64)
+    text.parse_typed::<f64>().ok().filter(|v| v.is_finite() && v.abs() < 10_000.0).map(|v| (v * 12_700.0).round() as i64)
 }
 
 /// The wrapping a floating shape's panel offers.
@@ -324,7 +325,7 @@ impl BaseEditor {
                         text: text_body.text(),
                         geometry: [points(shape.frame.width), points(shape.frame.height), points(x), points(y), degrees(shape.rotation)],
                         rotation: shape.rotation,
-                        font_size: format!("{}", size as f32 / 100.0),
+                        font_size: crate::shell::chrome::number_text(format!("{}", size as f32 / 100.0)),
                         color: format!("{:06X}", color.0 & 0xffffff),
                         bold,
                         italic,
@@ -567,13 +568,10 @@ impl BaseEditor {
     pub(crate) fn selected_document_objects(&self) -> Vec<crate::shell::menu_context::ObjectKind> {
         use crate::shell::menu_context::ObjectKind;
         let mut out = Vec::new();
-        let on_one_position = self.ordered_selection().is_some_and(|(a, b)| a.para == b.para && b.offset == a.offset + 1);
-        if on_one_position {
-            if self.selected_doc_chart().is_some() {
-                out.push(ObjectKind::Chart);
-            } else if self.picture_at_caret().is_some() {
-                out.push(ObjectKind::Picture);
-            }
+        if self.selected_doc_chart().is_some() {
+            out.push(ObjectKind::Chart);
+        } else if self.ordered_selection().is_some_and(|(a, b)| a.para == b.para && b.offset == a.offset + 1) && self.picture_at_caret().is_some() {
+            out.push(ObjectKind::Picture);
         }
         if out.is_empty() && self.shape_is_selected() {
             let n = self.selected_shape_positions().len().max(1);
@@ -727,7 +725,7 @@ impl BaseEditor {
         let next = self.doc_state().and_then(|s| s.box_edit.as_ref()).map(|b| {
             let id = b.edit.shape;
             let positions = b.positions.clone();
-            let composing = self.composing_body_as(id, true);
+            let composing = self.composing_body_as(id, true).map(|body| (b.at.para, body));
             (id, positions, composing)
         });
         self.resources.edited_box = next;
@@ -1336,7 +1334,6 @@ impl BaseEditor {
         let edit = self.doc_state()?.box_edit.as_ref().filter(|e| e.page == index)?;
         let edit_at = edit.at;
         let pending = edit.pending_page_click.is_some();
-        self.ensure_caret_blink(cx);
         let live_frame = self.floating_text_box_frame_of(edit_at).map(|(_, f, _)| f).unwrap_or(edit.frame);
         let active_drag = self.doc_state().and_then(|s| s.shape_drag.clone()).filter(|d| d.page == index && d.at == edit_at);
         let (x, y, w, h) = active_drag.map_or(live_frame, |d| self.drag_frame_now(&d));
@@ -1403,6 +1400,7 @@ impl BaseEditor {
                             }
                             let Some(marks) = marks.as_ref() else { return };
                             let Some((caret, selection)) = marks.polygons(false) else { return };
+                            let show_caret = entity.read(cx).is_caret_blink_visible(window);
                             let mut paint = |q: [(f32, f32); 4], color: Hsla| {
                                 let points: Vec<Point<Pixels>> = q.iter().map(|&(px_x, px_y)| point(px(px_x), px(px_y))).collect();
                                 if let Some(p) = crate::render::shape_view::polygon(&points, None, true) {
@@ -1412,7 +1410,7 @@ impl BaseEditor {
                             for q in selection {
                                 paint(q, selected_color);
                             }
-                            if let Some(q) = caret.filter(|_| crate::shell::text_edit::caret_blink_visible()) {
+                            if let Some(q) = caret.filter(|_| show_caret) {
                                 paint(q, caret_color);
                             }
                         },
@@ -1824,16 +1822,13 @@ impl BaseEditor {
         self.open_text_box_for(info, true, window, cx);
     }
 
-    /// The panel open (`focus` puts the caret in its text), already for `info`'s text box.
+    /// The panel open (`focus` promotes it to the front of the right pane; `state.text` is not rendered in the shape-format pane, so never focus it: K0247 R11), already for `info`'s text box.
     pub(crate) fn open_text_box_for(&mut self, info: TextBoxInfo, focus: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.end_typed();
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         let text = cx.new(|cx| TextareaState::new(window, cx));
         text.update(cx, |a, cx| {
             a.set_value(info.text.clone(), window, cx);
-            if focus {
-                a.focus(window, cx);
-            }
         });
         let field = |value: &str, window: &mut Window, cx: &mut Context<Self>| {
             let value = value.to_string();
@@ -1901,7 +1896,11 @@ impl BaseEditor {
                 _subscriptions: subscriptions,
             });
         }
-        self.sidebar_open = true;
+        if focus {
+            self.promote_right_pane("text_box_panel");
+        } else {
+            self.sidebar_open = true;
+        }
         cx.notify();
     }
 
@@ -2072,7 +2071,7 @@ impl BaseEditor {
         if geometry[4] != initial.geometry[4] && let Typed::Value(raw) = rotation_field.resolve(&geometry[4]) {
             commands.push(FlowCommand::SetShapeRotation { at, rotation: raw.rem_euclid(21_600_000.0) as i32 });
         }
-        let new_size = (font_size != initial.font_size).then(|| crate::shell::chrome::half_width_number(&font_size).parse::<f32>().ok().filter(|v| (1.0..=1638.0).contains(v)).map(|v| (v * 2.0).round() as u32 * 50)).flatten();
+        let new_size = (font_size != initial.font_size).then(|| font_size.parse_typed::<f32>().ok().filter(|v| (1.0..=1638.0).contains(v)).map(|v| (v * 2.0).round() as u32 * 50)).flatten();
         let new_color = (color != initial.color).then(|| u32::from_str_radix(color.trim_start_matches('#'), 16).ok().filter(|_| color.trim_start_matches('#').len() == 6).map(Rgb)).flatten();
         let (new_bold, new_italic) = ((bold != initial.bold).then_some(bold), (italic != initial.italic).then_some(italic));
         // The fill and the line (an empty colour: none).
@@ -2204,7 +2203,7 @@ impl BaseEditor {
         let (bold, italic) = (state.bold, state.italic);
         let initial = state.initial.clone();
         let at = initial.at;
-        let size = font_size.parse::<f32>().ok().filter(|v| (1.0..=1638.0).contains(v)).map(|v| (v * 2.0).round() as u32 * 50);
+        let size = font_size.parse_typed::<f32>().ok().filter(|v| (1.0..=1638.0).contains(v)).map(|v| (v * 2.0).round() as u32 * 50);
         let color = (color.trim_start_matches('#').len() == 6).then(|| u32::from_str_radix(color.trim_start_matches('#'), 16).ok().map(Rgb)).flatten();
         let mut commands = Vec::new();
         if text != initial.text {

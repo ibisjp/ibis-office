@@ -22,6 +22,16 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::issue392_an_edit_in_the_outline_draws_that_slides_face", outline_edit_face),
         ("docx::issue392_idle_redraws_baseline", idle_after_typing_docx),
         ("xlsx::issue392_idle_redraws_baseline", idle_after_typing_xlsx),
+        // #392 re-investigation (tasks/doc/test-design/issue-392-pptx-idle-cpu-20pct.md, T01..T09):
+        ("pptx::issue392_unfocused_pptx_stops_caret_blink_frames", unfocused_pptx_stops_caret_blink_frames),
+        ("shell::issue392_unfocused_shape_text_edit_stops_blink_all_formats", unfocused_shape_text_edit_stops_blink_all_formats),
+        ("pptx::issue392_idle_after_escape_draws_zero_frames", idle_after_escape_draws_zero_frames),
+        ("pptx::issue392_pptx_blink_does_not_reshape_slide_text_or_fallback_geometry", pptx_blink_does_not_reshape_slide_text_or_fallback_geometry),
+        ("pptx::issue392_pptx_blink_does_not_rebuild_heavy_toolbar_menus", pptx_blink_does_not_rebuild_heavy_toolbar_menus),
+        ("pptx::issue392_pptx_idle_cost_independent_of_slide_and_shape_count", pptx_idle_cost_independent_of_slide_and_shape_count),
+        ("pptx::issue392_focused_pptx_caret_still_blinks_and_resets_on_key", focused_pptx_caret_still_blinks_and_resets_on_key),
+        ("pptx::issue392_edited_slide_pixels_match_full_draw_after_edits", edited_slide_pixels_match_full_draw_after_edits),
+        ("pptx::issue392_pptx_toolbar_menus_work_after_idle_optimization", pptx_toolbar_menus_work_after_idle_optimization),
     ]
 }
 
@@ -339,4 +349,480 @@ fn outline_edit_face() {
     s.render_frame();
     let full = list_pixels(&mut s);
     assert!(cached == full, "the slide list is not what a full draw makes of it");
+}
+
+// =========================================================================
+// #392 re-investigation: T01..T09 (tasks/doc/test-design/issue-392-pptx-idle-cpu-20pct.md)
+// =========================================================================
+
+/// T01 (R2 / H1): when a PPTX window editing text becomes inactive (or focus blurs to another control),
+/// caret blink timer and `frame` redraws drop to 0 within 0.5 s; reactivating resumes blinking immediately.
+fn unfocused_pptx_stops_caret_blink_frames() {
+    frame_stats::enable();
+    let mut s = new_presentation_with_text_box();
+    s.simulate_window_active(true);
+    s.type_text_without_drawing("hello");
+    s.frames_on_request(1200);
+    // Confirm active focused window DOES blink.
+    let active_blinks = {
+        let before = frame_stats::get("blink_notify");
+        s.frames_on_request(1200);
+        frame_stats::get("blink_notify") - before
+    };
+    assert!(active_blinks >= 2, "T01 setup: active focused PPTX should blink ({active_blinks})");
+
+    // 1. Window deactivation (Activity Monitor / Cmd+Tab simulation).
+    s.simulate_window_active(false);
+    s.frames_on_request(500);
+    let (f0, b0) = (frame_stats::get("frame"), frame_stats::get("blink_notify"));
+    s.frames_on_request(2000);
+    let (f_idle, b_idle) = (frame_stats::get("frame") - f0, frame_stats::get("blink_notify") - b0);
+    assert_eq!(f_idle, 0, "T01: inactive PPTX window must draw 0 frames in 2 s (got {f_idle})");
+    assert_eq!(b_idle, 0, "T01: inactive PPTX window must emit 0 blink_notify in 2 s (got {b_idle})");
+
+    // 2. Reactivate -> caret lights up immediately and blink resumes.
+    s.simulate_window_active(true);
+    s.frames_on_request(100);
+    let visible_on_return = ibis_office_shell::text_edit::caret_blink_visible();
+    assert!(visible_on_return, "T01: caret must be visible immediately upon reactivation");
+    let b_resume0 = frame_stats::get("blink_notify");
+    s.frames_on_request(1200);
+    assert!(frame_stats::get("blink_notify") - b_resume0 >= 2, "T01: blink must resume after reactivation");
+
+    // 3. Focus leaves slide workspace (e.g. blurred) while window stays active -> 0 frames.
+    s.update(|_, window, cx| window.blur(cx));
+    s.frames_on_request(500);
+    let (f1, b1) = (frame_stats::get("frame"), frame_stats::get("blink_notify"));
+    s.frames_on_request(2000);
+    assert_eq!(frame_stats::get("frame") - f1, 0, "T01: blurred PPTX workspace must draw 0 frames in 2 s");
+    assert_eq!(frame_stats::get("blink_notify") - b1, 0, "T01: blurred PPTX workspace must emit 0 blink_notify in 2 s");
+}
+
+/// T02 (R2 / H1): DOCX floating text box and VSDX shape text editing share the same focus-gated
+/// blink timer and stop drawing completely (`frame=0`, `blink_notify=0`) when deactivated.
+fn unfocused_shape_text_edit_stops_blink_all_formats() {
+    frame_stats::enable();
+    // 1. VSDX shape text editing (`shell/workspace.rs`).
+    {
+        let mut s = Scenario::new_document(ibis_formats::Kind::Diagram);
+        s.size(1400., 900.);
+        s.simulate_window_active(true);
+        let shape_id = s.update(|e, _, cx| {
+            let id = e.document.ids().new_shape_id();
+            let body = ibis_doc_model::TextBody::plain("vsdx", ibis_doc_model::TextStyle::default());
+            e.insert_shape(
+                ibis_doc_model::Shape::new(
+                    id,
+                    ibis_doc_model::EmuRect::new(1_000_000, 1_000_000, 3_000_000, 1_200_000),
+                    ibis_doc_model::ShapeKind::TextBox(body),
+                ),
+                cx,
+            );
+            id
+        });
+        s.settle();
+        s.update(|e, w, cx| e.begin_edit(shape_id, false, w, cx));
+        s.settle();
+        assert!(s.with(|e, _| e.text_editing().is_some()), "T02 VSDX: editing started");
+        let b_active = frame_stats::get("blink_notify");
+        s.frames_on_request(1200);
+        assert!(frame_stats::get("blink_notify") > b_active, "T02 VSDX: active window should blink");
+        s.simulate_window_active(false);
+        s.frames_on_request(500);
+        let (f0, b0) = (frame_stats::get("frame"), frame_stats::get("blink_notify"));
+        s.frames_on_request(2000);
+        assert_eq!(frame_stats::get("frame") - f0, 0, "T02 VSDX: inactive window must draw 0 frames in 2 s");
+        assert_eq!(frame_stats::get("blink_notify") - b0, 0, "T02 VSDX: inactive window must emit 0 blink_notify in 2 s");
+    }
+
+    // 2. DOCX floating text box (`docx/text_box_panel.rs`).
+    {
+        use ibis_office_docx::scenarios::DocSteps as _;
+        let mut s = Scenario::open("test/editing/genko-sample.docx");
+        s.size(1200., 900.);
+        s.simulate_window_active(true);
+        let (para_id, _) = s.paragraph(0);
+        s.click_text(ibis_doc_model::FlowPos::new(para_id, 0));
+        s.menu("insert.text-box");
+        let from = s.with(|e, _| {
+            let o = e.workspace_bounds.expect("workspace bounds").origin;
+            (f32::from(o.x) + 220.0, f32::from(o.y) + 220.0)
+        });
+        s.drag_through(&[from, (from.0 + 80.0, from.1 + 40.0), (from.0 + 220.0, from.1 + 110.0)]);
+        assert!(s.with(|e, _| e.text_editing().is_some()), "T02 DOCX: floating text box editing started");
+        let b_active = frame_stats::get("blink_notify");
+        s.frames_on_request(1200);
+        assert!(frame_stats::get("blink_notify") > b_active, "T02 DOCX: active text box should blink");
+        s.simulate_window_active(false);
+        s.frames_on_request(500);
+        let (f0, b0) = (frame_stats::get("frame"), frame_stats::get("blink_notify"));
+        s.frames_on_request(2000);
+        assert_eq!(frame_stats::get("frame") - f0, 0, "T02 DOCX: inactive text box must draw 0 frames in 2 s");
+        assert_eq!(frame_stats::get("blink_notify") - b0, 0, "T02 DOCX: inactive text box must emit 0 blink_notify in 2 s");
+    }
+}
+
+/// T03 (R3): after typing 20 chars in PPTX then pressing Esc twice (exit edit + deselect),
+/// waiting 2 s triggers 0 frames, 0 edited_slide, 0 thumbnail_card, 0 thumbnail_face, 0 bounds_changed.
+fn idle_after_escape_draws_zero_frames() {
+    frame_stats::enable();
+    let mut s = new_presentation_with_text_box();
+    s.simulate_window_active(true);
+    for _ in 0..20 {
+        s.type_text_without_drawing("a");
+        s.frames_on_request(80);
+    }
+    s.key("escape");
+    s.key("escape");
+    assert!(s.with(|e, _| e.text_editing().is_none() && e.selected_ids().is_empty()), "T03: exited edit and deselected");
+    s.frames_on_request(500);
+    let f0 = frame_stats::get("frame");
+    let es0 = frame_stats::get("edited_slide");
+    let tc0 = frame_stats::get("thumbnail_card");
+    let tf0 = frame_stats::get("thumbnail_face");
+    let bc0 = frame_stats::get("bounds_changed");
+    let bn0 = frame_stats::get("blink_notify");
+    s.frames_on_request(2000);
+    assert_eq!(frame_stats::get("frame") - f0, 0, "T03: frame must be 0 after Esc×2");
+    assert_eq!(frame_stats::get("edited_slide") - es0, 0, "T03: edited_slide must be 0");
+    assert_eq!(frame_stats::get("thumbnail_card") - tc0, 0, "T03: thumbnail_card must be 0");
+    assert_eq!(frame_stats::get("thumbnail_face") - tf0, 0, "T03: thumbnail_face must be 0");
+    assert_eq!(frame_stats::get("bounds_changed") - bc0, 0, "T03: bounds_changed must be 0");
+    assert_eq!(frame_stats::get("blink_notify") - bn0, 0, "T03: blink_notify must be 0");
+}
+
+fn populate_multi_shape_slide(s: &mut Scenario, shape_count: usize, extra_slides: usize) {
+    s.update(|e, _, cx| {
+        for i in 0..shape_count {
+            let id = e.document.ids().new_shape_id();
+            let col = (i % 4) as i64;
+            let row = (i / 4) as i64;
+            let text = if i == 0 { String::new() } else { format!("Shape {i}: sample text テスト文字列") };
+            let body = ibis_doc_model::TextBody::plain(&text, ibis_doc_model::TextStyle::default());
+            e.insert_shape(
+                ibis_doc_model::Shape::new(
+                    id,
+                    ibis_doc_model::EmuRect::new(400_000 + col * 2_000_000, 400_000 + row * 900_000, 1_800_000, 750_000),
+                    ibis_doc_model::ShapeKind::TextBox(body),
+                ),
+                cx,
+            );
+        }
+        // Add a 2x2 table on the same slide.
+        let tid = e.document.ids().new_shape_id();
+        let table = ibis_doc_model::Table::new_grid(2, 2, 1_200_000, 350_000);
+        e.insert_shape(
+            ibis_doc_model::Shape::new(
+                tid,
+                ibis_doc_model::EmuRect::new(400_000, 4_500_000, 2_400_000, 700_000),
+                ibis_doc_model::ShapeKind::Table(Box::new(table)),
+            ),
+            cx,
+        );
+        if extra_slides > 0 {
+            let cmds: Vec<_> = (0..extra_slides)
+                .map(|_| ibis_doc_model::Command::InsertSlide {
+                    index: e.presentation().slides.len(),
+                    slide: ibis_doc_model::Slide::new(e.document.ids().new_slide_id()),
+                })
+                .collect();
+            e.run(cmds, cx);
+        }
+    });
+    s.settle();
+    s.click_shape(0);
+    assert!(s.with(|e, _| e.text_editing().is_some()), "editing shape 0");
+}
+
+/// T04 (R1, R4 / H2, H3): on a multi-shape slide (10 text boxes + table), focused idle caret blinks
+/// perform 0 `edited_slide`, 0 `rich_text_shape_line`, 0 `caret_geometry_fallback`, 0 thumbnail draws.
+fn pptx_blink_does_not_reshape_slide_text_or_fallback_geometry() {
+    frame_stats::enable();
+    let mut s = Scenario::new_document(ibis_formats::Kind::Presentation);
+    s.size(1400., 900.);
+    populate_multi_shape_slide(&mut s, 10, 0);
+    s.simulate_window_active(true);
+    for _ in 0..20 {
+        s.type_text_without_drawing("a");
+        s.frames_on_request(80);
+    }
+    s.frames_on_request(600);
+    let f0 = frame_stats::get("frame");
+    let es0 = frame_stats::get("edited_slide");
+    let sl0 = frame_stats::get("rich_text_shape_line");
+    let cg0 = frame_stats::get("caret_geometry_fallback");
+    let tc0 = frame_stats::get("thumbnail_card");
+    let tf0 = frame_stats::get("thumbnail_face");
+    s.frames_on_request(2000);
+    let frames = frame_stats::get("frame") - f0;
+    let edited = frame_stats::get("edited_slide") - es0;
+    let shaped = frame_stats::get("rich_text_shape_line") - sl0;
+    let fallback = frame_stats::get("caret_geometry_fallback") - cg0;
+    let cards = frame_stats::get("thumbnail_card") - tc0;
+    let faces = frame_stats::get("thumbnail_face") - tf0;
+    assert!(frames >= 2 && frames <= blink_draws(2000), "T04: focused blink frames expected 2..={}, got {frames}", blink_draws(2000));
+    assert_eq!(edited, 0, "T04: edited_slide must be 0 during caret blink (got {edited})");
+    assert_eq!(shaped, 0, "T04: rich_text_shape_line must be 0 during caret blink (got {shaped})");
+    assert_eq!(fallback, 0, "T04: caret_geometry_fallback must be 0 during caret blink (got {fallback})");
+    assert_eq!(cards, 0, "T04: thumbnail_card must be 0 during caret blink (got {cards})");
+    assert_eq!(faces, 0, "T04: thumbnail_face must be 0 during caret blink (got {faces})");
+}
+
+/// T05 (R1, R4 / H4): focused idle caret blinks do not rebuild heavy PPTX toolbar menus
+/// (`animation_items`, `animation_option_items`, `shape_fill_menu_items`, `build_font_menu_entries`).
+fn pptx_blink_does_not_rebuild_heavy_toolbar_menus() {
+    frame_stats::enable();
+    let mut s = new_presentation_with_text_box();
+    s.simulate_window_active(true);
+    for _ in 0..10 {
+        s.type_text_without_drawing("b");
+        s.frames_on_request(80);
+    }
+    s.frames_on_request(600);
+    let f0 = frame_stats::get("frame");
+    let hm0 = frame_stats::get("pptx_heavy_toolbar_menu");
+    s.frames_on_request(2000);
+    let frames = frame_stats::get("frame") - f0;
+    let heavy = frame_stats::get("pptx_heavy_toolbar_menu") - hm0;
+    assert!(frames >= 2, "T05: blink frames occurred ({frames})");
+    assert_eq!(heavy, 0, "T05: heavy toolbar menus must not rebuild during caret blink (got {heavy})");
+}
+
+/// T06 (R5): idle blink cost on a 20-shape, 35-slide deck matches a 1-shape blank slide
+/// (0 `edited_slide`, 0 `rich_text_shape_line`, 0 `thumbnail_card`, 0 `thumbnail_face`, 0 `pptx_heavy_toolbar_menu`).
+fn pptx_idle_cost_independent_of_slide_and_shape_count() {
+    frame_stats::enable();
+    let measure = |shapes: usize, extra_slides: usize| -> (u64, u64, u64, u64, u64, u64) {
+        let mut s = Scenario::new_document(ibis_formats::Kind::Presentation);
+        s.size(1400., 900.);
+        populate_multi_shape_slide(&mut s, shapes, extra_slides);
+        s.simulate_window_active(true);
+        for _ in 0..20 {
+            s.type_text_without_drawing("z");
+            s.frames_on_request(80);
+        }
+        s.frames_on_request(600);
+        let f0 = frame_stats::get("frame");
+        let es0 = frame_stats::get("edited_slide");
+        let sl0 = frame_stats::get("rich_text_shape_line");
+        let tc0 = frame_stats::get("thumbnail_card");
+        let tf0 = frame_stats::get("thumbnail_face");
+        let hm0 = frame_stats::get("pptx_heavy_toolbar_menu");
+        s.frames_on_request(2000);
+        (
+            frame_stats::get("frame") - f0,
+            frame_stats::get("edited_slide") - es0,
+            frame_stats::get("rich_text_shape_line") - sl0,
+            frame_stats::get("thumbnail_card") - tc0,
+            frame_stats::get("thumbnail_face") - tf0,
+            frame_stats::get("pptx_heavy_toolbar_menu") - hm0,
+        )
+    };
+    let small = measure(1, 0);
+    let large = measure(20, 34);
+    assert!(small.0 >= 2 && small.0 <= blink_draws(2000), "T06 small frames={small:?}");
+    assert!(large.0 >= 2 && large.0 <= blink_draws(2000), "T06 large frames={large:?}");
+    assert_eq!((small.1, small.2, small.3, small.4, small.5), (0, 0, 0, 0, 0), "T06 small idle counters must be 0: {small:?}");
+    assert_eq!((large.1, large.2, large.3, large.4, large.5), (0, 0, 0, 0, 0), "T06 large idle counters must be 0: {large:?}");
+}
+
+/// T07 (R6): focused PPTX caret still toggles every 530 ms and immediately resets to visible=true on typing or arrow key.
+fn focused_pptx_caret_still_blinks_and_resets_on_key() {
+    let mut s = new_presentation_with_text_box();
+    s.simulate_window_active(true);
+    s.use_test_clock();
+    s.type_text("x");
+    assert!(ibis_office_shell::text_edit::caret_blink_visible(), "T07: visible right after typing");
+    let phases: Vec<bool> = (0..4)
+        .map(|_| {
+            s.advance_ms(530);
+            ibis_office_shell::text_edit::caret_blink_visible()
+        })
+        .collect();
+    assert_eq!(phases, vec![false, true, false, true], "T07: caret must alternate every 530 ms: {phases:?}");
+    // Wait one more 530 ms -> false, then type -> must reset immediately to true.
+    s.advance_ms(530);
+    assert!(!ibis_office_shell::text_edit::caret_blink_visible(), "T07: off before key");
+    s.type_text("y");
+    assert!(ibis_office_shell::text_edit::caret_blink_visible(), "T07: typing resets caret to visible=true");
+    // Wait 530 ms -> false, then arrow left -> must reset immediately to true.
+    s.advance_ms(530);
+    assert!(!ibis_office_shell::text_edit::caret_blink_visible(), "T07: off before arrow");
+    s.key("left");
+    assert!(ibis_office_shell::text_edit::caret_blink_visible(), "T07: arrow key resets caret to visible=true");
+}
+
+/// T08 (R6): cached `EditedSlideBody` renders pixel-identically to a full uncached `render_frame()`
+/// after typing, formatting, newline, IME marked text, move/resize/rotate, and Undo/Redo.
+fn edited_slide_pixels_match_full_draw_after_edits() {
+    let mut s = new_presentation_with_text_box();
+    s.simulate_window_active(true);
+    let assert_slide_pixels_match = |s: &mut Scenario, label: &str| {
+        s.draw_requested();
+        let (cw, cached) = s.picture();
+        s.render_frame();
+        let (fw, full) = s.picture();
+        assert_eq!(cw, fw, "T08 ({label}): width mismatch");
+        let w = cw as usize;
+        let wb = s.with(|e, _| e.workspace_bounds.expect("workspace bounds"));
+        let scale_x = w as f32 / 1400.0;
+        let scale_y = (cached.len() / 4 / w) as f32 / 900.0;
+        let x_min = (f32::from(wb.left()) * scale_x).ceil() as usize;
+        let x_max = (f32::from(wb.right()) * scale_x).floor() as usize;
+        let y_min = (f32::from(wb.top()) * scale_y).ceil() as usize;
+        let y_max = (f32::from(wb.bottom()) * scale_y).floor() as usize;
+        let diff_count = (0..cached.len() / 4)
+            .filter(|&i| {
+                let x = i % w;
+                let y = i / w;
+                x >= x_min && x < x_max && y >= y_min && y < y_max && cached[i * 4..i * 4 + 4] != full[i * 4..i * 4 + 4]
+            })
+            .count();
+        assert_eq!(diff_count, 0, "T08 ({label}): cached edited slide differed from full draw by {diff_count} px");
+    };
+
+    s.type_text_without_drawing("Hello World");
+    assert_slide_pixels_match(&mut s, "typing");
+
+    s.key("enter");
+    s.type_text_without_drawing("Line 2");
+    assert_slide_pixels_match(&mut s, "newline");
+
+    // Bold + color format on selected text.
+    s.menu("edit.select-all");
+    s.update(|e, w, cx| {
+        e.format_characters(
+            w,
+            cx,
+            ibis_doc_model::CharacterFormat {
+                bold: Some(true),
+                color: Some(ibis_doc_model::Rgb(0xc00000)),
+                ..Default::default()
+            },
+        );
+    });
+    assert_slide_pixels_match(&mut s, "bold+color");
+
+    // IME marked composition text.
+    s.update(|e, _, cx| {
+        if let Some(edit) = e.text_editing_mut() {
+            edit.marked = Some("にほんご".to_string());
+        }
+        cx.notify();
+    });
+    assert_slide_pixels_match(&mut s, "ime-marked");
+
+    // Commit/clear marked, exit edit, move + rotate shape, Undo/Redo.
+    s.update(|e, _, cx| {
+        if let Some(edit) = e.text_editing_mut() {
+            edit.marked = None;
+        }
+        cx.notify();
+    });
+    s.key("escape");
+    s.update(|e, _, cx| {
+        let id = e.slide().shapes[0].id;
+        let mut frame = e.slide().shapes[0].frame;
+        frame.x += 500_000;
+        frame.width += 400_000;
+        e.run(
+            vec![
+                ibis_doc_model::Command::SetFrame { slide: e.slide().id, frames: vec![(id, frame)], with_attached: true },
+                ibis_doc_model::Command::SetTransform { slide: e.slide().id, shape: id, rotation: 900_000, flip_h: false, flip_v: false },
+            ],
+            cx,
+        );
+    });
+    assert_slide_pixels_match(&mut s, "move+resize+rotate");
+
+    s.menu("edit.undo");
+    assert_slide_pixels_match(&mut s, "undo");
+    s.menu("edit.redo");
+    assert_slide_pixels_match(&mut s, "redo");
+}
+
+/// T09 (R6 / H4): lazy PPTX toolbar menus across selection kinds materialize and execute properly
+/// (animations, font, fill, border, background/theme/transition).
+fn pptx_toolbar_menus_work_after_idle_optimization() {
+    let mut s = new_presentation_with_text_box();
+    s.simulate_window_active(true);
+    s.type_text("menu test");
+
+    // Shape + text editing: verify lazy `font`, `fill`, `motion`, `border-color`, `line-weight`, `line-style` all materialize with entries.
+    let shape_counts: Vec<(&str, usize)> = s.with(|e, _| {
+        let items = e.toolbar_items();
+        ["font", "fill", "motion", "border-color", "line-weight", "line-style", "text-color", "highlight", "insert-shape"]
+            .into_iter()
+            .map(|id| {
+                let count = items
+                    .iter()
+                    .find_map(|it| match it {
+                        ibis_office_shell::chrome::ToolItem::Button(b) if b.id == id => b.menu.as_ref().map(Vec::len),
+                        ibis_office_shell::chrome::ToolItem::Select { id: sid, menu, .. } if *sid == id => Some(menu.len()),
+                        _ => None,
+                    })
+                    .unwrap_or(0);
+                (id, count)
+            })
+            .collect()
+    });
+    for (id, count) in &shape_counts {
+        assert!(*count > 0, "T09: shape toolbar menu `{id}` must have entries after lazy optimization (got {count})");
+    }
+
+    // Apply an animation via the materialized `motion` menu handler and verify `anim-options` becomes enabled.
+    let anim_applied = s.update(|e, w, cx| {
+        let items = e.toolbar_items();
+        let motion_menu = items.into_iter().find_map(|it| match it {
+            ibis_office_shell::chrome::ToolItem::Button(b) if b.id == "motion" => b.menu,
+            _ => None,
+        });
+        let fade = motion_menu
+            .as_deref()
+            .map(ibis_office_shell::chrome::flatten_menu_entries)
+            .and_then(|all| all.into_iter().find(|i| i.id == "pptx.animation.in.fly-bottom"))
+            .and_then(|i| i.handler);
+        if let Some(h) = fade {
+            h(e, w, cx);
+            true
+        } else {
+            false
+        }
+    });
+    assert!(anim_applied, "T09: motion menu animation item must execute");
+    let has_anim = s.with(|e, _| !e.slide().animations.is_empty());
+    assert!(has_anim, "T09: slide must now have animation attached");
+    let anim_opt_count = s.with(|e, _| {
+        e.toolbar_items()
+            .into_iter()
+            .find_map(|it| match it {
+                ibis_office_shell::chrome::ToolItem::Button(b) if b.id == "anim-options" && !b.disabled => b.menu.map(|m| m.len()),
+                _ => None,
+            })
+            .unwrap_or(0)
+    });
+    assert!(anim_opt_count > 0, "T09: anim-options menu must enable and populate after adding fly-bottom animation");
+
+    // Deselect -> SelectionKind::None: verify lazy background / layout / theme / transition menus materialize.
+    s.key("escape");
+    s.key("escape");
+    let none_counts: Vec<(&str, usize)> = s.with(|e, _| {
+        let items = e.toolbar_items();
+        ["background", "layout", "theme", "transition"]
+            .into_iter()
+            .map(|id| {
+                let count = items
+                    .iter()
+                    .find_map(|it| match it {
+                        ibis_office_shell::chrome::ToolItem::Button(b) if b.id == id => b.menu.as_ref().map(Vec::len),
+                        _ => None,
+                    })
+                    .unwrap_or(0);
+                (id, count)
+            })
+            .collect()
+    });
+    for (id, count) in &none_counts {
+        assert!(*count > 0, "T09: SelectionKind::None menu `{id}` must have entries (got {count})");
+    }
 }

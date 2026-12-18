@@ -56,7 +56,7 @@ fn make(name: &str, jc: &str, ppr: &str, text: &str, settings: &str) -> String {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join(format!("typeset68-{name}.docx"));
-    std::fs::write(&file, z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(&file, z.finish().unwrap()).unwrap();
     format!("target/scenario-input/typeset68-{name}.docx")
 }
 

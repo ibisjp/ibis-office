@@ -7,7 +7,6 @@
 //! 視覚的配置（タイトル最優先、上から下・左から右）に基づく自動整列もサポート。
 
 use gpui_kit::component::{Icon, Sizable as _, h_flex, v_flex};
-use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use crate::shell::palette::rgb;
 use ibis_doc_model::ShapeId;
@@ -198,7 +197,7 @@ impl BaseEditor {
             body = body.child(div().text_sm().text_color(rgb(0x5f6368)).child(t("pptx.selection-pane.no-shapes-slide")));
         } else {
             use crate::shell::chrome::data_table::{DataTable, no_drag};
-            use crate::shell::chrome::virtual_table::{TableColumn, TableRow};
+            use crate::shell::chrome::virtual_table::{TableCell, TableColumn, TableRow};
             let editor = cx.entity().downgrade();
             let ids: std::rc::Rc<Vec<ShapeId>> = std::rc::Rc::new(shapes.iter().map(|s| s.id).collect());
             let labels: std::rc::Rc<Vec<String>> = std::rc::Rc::new(ids.iter().map(|id| self.shape_label(*id)).collect());
@@ -212,13 +211,15 @@ impl BaseEditor {
                         let t = crate::shell::i18n::text;
                         let (n, is_decorative) = (id.0 as usize, decorative[i]);
                         let toggle = editor.clone();
-                        let eye = no_drag(crate::shell::chrome::action_button(("ro-decorative", n)).small().w(px(28.))
+                        let eye = TableCell::element(no_drag(crate::shell::chrome::action_button(("ro-decorative", n)).small().w(px(28.))
                             .icon(Icon::new(Material(if is_decorative { "visibility_off" } else { "visibility" })))
                             .tooltip(t("pptx.alt-text.decorative"))
-                            .on_click(move |_, _, cx| { cx.stop_propagation(); let _ = toggle.update(cx, |e, cx| e.toggle_shape_decorative(id, cx)); })).into_any_element();
-                        let number = div().w(px(22.)).h(px(22.)).flex_none().rounded_full().bg(rgb(0xe8eaed)).text_sm().flex().items_center().justify_center().child((i + 1).to_string()).into_any_element();
-                        let name = div().w_full().min_w_0().overflow_hidden().whitespace_nowrap().text_sm()
-                            .when(is_decorative, |d| d.text_color(rgb(0x9aa0a6)).line_through()).child(SharedString::from(labels[i].clone())).into_any_element();
+                            .on_click(move |_, _, cx| { cx.stop_propagation(); let _ = toggle.update(cx, |e, cx| e.toggle_shape_decorative(id, cx)); })));
+                        let number = TableCell::element(div().w(px(22.)).h(px(22.)).flex_none().rounded_full().bg(rgb(0xe8eaed)).text_sm().flex().items_center().justify_center().child((i + 1).to_string()));
+                        let mut name = TableCell::text(labels[i].clone()).text_sm();
+                        if is_decorative {
+                            name = name.text_color(0x9aa0a6).line_through();
+                        }
                         let select = editor.clone();
                         TableRow::new(vec![eye, number, name])
                             .selected(selected_of[i])

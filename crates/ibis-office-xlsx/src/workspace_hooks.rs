@@ -322,12 +322,56 @@ impl BaseEditor {
             }
         } else {
             let line = rgb(crate::shell::sheet_metrics::FROZEN_LINE);
+            // K0172 (R8, D2=A): when limited grid is on, frozen divider lines end at the grid's last column/row
+            // using the same `limited_grid::band_spans` helper as `render_sheet_headers`.
+            let limited_spans = crate::shell::settings_dialog::limited_grid().then(|| {
+                let (shape, sheet) = self.current_sheet()?;
+                let (col_cap, row_cap) = super::limited_grid::size(self.presentation(), self.current_slide, sheet, crate::shell::settings_dialog::grid_default());
+                let (lw, lh) = super::limited_grid::limit_px(sheet, content.scale, Some((col_cap, row_cap)))?;
+                let (head_w, head_h) = (super::sheet_ui::row_header_width(sheet), crate::shell::sheet_metrics::column_header_height(sheet));
+                let win_h = self.workspace_bounds.map_or(f32::from(content.size.height), |b| f32::from(b.size.height));
+                let (orig_x, orig_y) = (f32::from(content.slide_origin.x) + shape.frame.x as f32 * content.scale, f32::from(content.slide_origin.y) + shape.frame.y as f32 * content.scale);
+                let (grid_end_x, grid_end_y) = (orig_x + lw, orig_y + lh);
+                let direction = ibis_office_base::text_direction::Direction::from_right_to_left(right_to_left);
+                let canvas_w = super::sheet_view::canvas_size(sheet, shape.frame, content.scale, &self.resources).0;
+                let mirror_end_x = orig_x + direction.x(lw, canvas_w);
+                let mirror_start_x = orig_x + direction.x(0.0, canvas_w);
+                let (frozen_cols, frozen_rows) = sheet.frozen.unwrap_or((0, 0));
+                let sx = split_x.unwrap_or_else(|| direction.x(head_w, window_width).max(0.0));
+                let sy = split_y.unwrap_or(head_h);
+                Some(super::limited_grid::band_spans(super::limited_grid::BandSpansInput {
+                    win_size: (window_width, win_h),
+                    head_size: (head_w, head_h),
+                    grid_end: (grid_end_x, grid_end_y),
+                    scroll_shift: (f32::from(offset.x + main_lead.x), f32::from(offset.y + main_lead.y)),
+                    pane_shift: (f32::from(pane_shift.x), f32::from(pane_shift.y)),
+                    frozen_left_rtl: f32::from(columns_left),
+                    split: (sx, sy),
+                    frozen_counts: (frozen_cols, frozen_rows),
+                    grid_caps: (col_cap as usize, row_cap as usize),
+                    right_to_left,
+                    mirror_span_x: (mirror_end_x, mirror_start_x),
+                }))
+            }).flatten();
             if let Some(h) = split_y {
-                panes.push(div().absolute().left_0().top(px(h - 1.0)).w_full().h(px(1.)).bg(line).into_any_element());
+                match limited_spans {
+                    Some(s) if h <= s.row.1 + 0.5 => {
+                        panes.push(div().absolute().left(px(s.col.0)).top(px(h - 1.0)).w(px((s.col.1 - s.col.0).max(0.0))).h(px(1.)).bg(line).into_any_element());
+                    }
+                    Some(_) => {}
+                    None => panes.push(div().absolute().left_0().top(px(h - 1.0)).w_full().h(px(1.)).bg(line).into_any_element()),
+                }
             }
             if let Some(w) = split_x {
                 // The line is on the frozen columns' side that faces the cells: the right of them, the left of them in a sheet that runs right to left.
-                panes.push(div().absolute().top_0().left(px(if right_to_left { w } else { w - 1.0 })).h_full().w(px(1.)).bg(line).into_any_element());
+                let x = if right_to_left { w } else { w - 1.0 };
+                match limited_spans {
+                    Some(s) if (!right_to_left && w <= s.col.1 + 0.5) || (right_to_left && w >= s.col.0 - 0.5) => {
+                        panes.push(div().absolute().top(px(s.row.0)).left(px(x)).h(px((s.row.1 - s.row.0).max(0.0))).w(px(1.)).bg(line).into_any_element());
+                    }
+                    Some(_) => {}
+                    None => panes.push(div().absolute().top_0().left(px(x)).h_full().w(px(1.)).bg(line).into_any_element()),
+                }
             }
         }
         panes

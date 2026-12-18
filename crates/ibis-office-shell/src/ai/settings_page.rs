@@ -222,6 +222,26 @@ fn send_limit_row(cx: &Context<BaseEditor>) -> impl IntoElement {
     )
 }
 
+/// K0248: the most rounds of tool calls allowed in one AI turn (the common number row).
+fn tool_limit_row(cx: &Context<BaseEditor>) -> impl IntoElement {
+    use super::chat::{TOOL_LIMIT_MAX, TOOL_LIMIT_MIN};
+    crate::chrome::control_row(
+        text("shell.ai.tool-limit.label"),
+        crate::chrome::binding::settings_number(
+            "settings-ai-tool-limit",
+            crate::chrome::SpinnerSpec::new(1., 4).range(TOOL_LIMIT_MIN as f32, TOOL_LIMIT_MAX as f32).decimals(0),
+            crate::chrome::binding::Binding::saved_by(
+                |_| super::chat::tool_limit(),
+                |n: usize, _| {
+                    crate::settings::set(super::chat::TOOL_LIMIT_KEY, &n.clamp(TOOL_LIMIT_MIN, TOOL_LIMIT_MAX).to_string());
+                },
+            ),
+            cx,
+        )
+        .every_edit(),
+    )
+}
+
 fn send_key_row(cx: &Context<BaseEditor>) -> impl IntoElement {
     use crate::chrome::segment_control::SegmentItem;
     let now = connection::send_key();
@@ -361,6 +381,7 @@ impl BaseEditor {
             .child(panel_note(text("shell.ai.web-search.note")))
             .child(send_limit_row(cx))
             .children(super::host_ai::max_chars().map(|_| panel_note(text("shell.ai.send-limit.host-note"))))
+            .child(tool_limit_row(cx))
             .child(div().mt_2().child(section_heading(text("shell.ai.apply.heading"))))
             .child(apply)
             .child(div().mt_2().child(section_heading(text("shell.ai.log.heading"))))

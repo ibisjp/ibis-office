@@ -740,7 +740,7 @@ impl BaseEditor {
             // What the sheet shows of the object (drawn as the editor draws it), with its own drawing beside it when it is one.
             #[cfg(headless_export)]
             if let Some(shape) = self.slide().shapes.iter().find(|s| s.id == shape_id).cloned() {
-                if let Some(image) = crate::native_shape_clipboard::image_fallback(self.presentation(), std::slice::from_ref(&shape)) {
+                if let Some(image) = crate::native_shape_clipboard::image_fallback(self.presentation(), std::slice::from_ref(&shape), cx) {
                     cx.write_to_clipboard(gpui_kit::ClipboardItem::new_image(&image));
                     if let ShapeKind::Picture(pic) = &shape.kind
                         && let Some(media) = self.presentation().media(pic.media)
@@ -765,7 +765,11 @@ impl BaseEditor {
             }
         }
 
-        // 2. If a cell range is selected:
+        // 2. If a cell range is selected (one picture is of one range):
+        if self.selected_ranges().len() > 1 {
+            self.status = Some(crate::shell::i18n::text("_xlsx.cannot-use-on-multiple-selections"));
+            return cx.notify();
+        }
         if let Some(range) = self.selected_range() {
             // Vector first: the range as an SVG (cells, borders and text as text), on the clipboard beside its bitmap.
             let svg = self.current_sheet().and_then(|(_, sheet)| sheet_range_svg(sheet, range));

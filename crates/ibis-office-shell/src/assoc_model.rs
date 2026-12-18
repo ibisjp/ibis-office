@@ -56,7 +56,7 @@ pub fn key(id: &str, column: Column) -> String {
 
 /// The formats of Office (Word, Excel, PowerPoint): another program, Office itself, has the thumbnail and the preview of these.
 pub fn is_office(id: &str) -> bool {
-    matches!(id, "docx" | "xlsx" | "pptx")
+    ibis_formats::document_types::is_editable_core_extension(id)
 }
 
 /// The extensions of a format.

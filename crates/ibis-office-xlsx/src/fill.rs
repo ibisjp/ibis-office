@@ -386,6 +386,9 @@ impl BaseEditor {
     /// Over cells that hold something, Excel asks first (`move_overwrite`).
     pub fn finish_cell_move(&mut self, cx: &mut Context<Self>) -> bool {
         let Some(m) = self.sheet_state_mut().and_then(|s| s.cell_move.take()) else { return false };
+        if let Some(state) = self.sheet_state_mut() {
+            state.drag_lines = Default::default();
+        }
         cx.notify();
         if !m.moved || m.target == m.source || self.protection_refuses(super::protection::Guarded::Cells, cx) {
             return true;

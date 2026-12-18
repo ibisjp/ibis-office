@@ -256,6 +256,10 @@ docx.section	المقطع
 docx.print-layout	تخطيط الطباعة
 docx.view.read-mode	وضع القراءة
 docx.view.web-layout	تخطيط الويب
+docx.view.web-layout-width	عرض تخطيط الويب
+docx.view.web-layout-width-standard	قياسي (A4)
+docx.view.web-layout-width-wide	عريض
+docx.view.web-layout-width-window	عرض النافذة
 docx.view.outline	المخطط
 docx.view.draft	مسودة
 docx.view.focus	التركيز
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	رمادي 50%
 docx.toolbar.quote	اقتباس
 docx.toolbar.intense-quote	اقتباس مكثّف
 docx.toolbar.list-paragraph	فقرة قائمة
+docx.toolbar.style-strong	قوي
+docx.toolbar.style-emphasis	تأكيد
+docx.toolbar.style-subtle-emphasis	تأكيد خفيف
+docx.toolbar.style-intense-emphasis	تأكيد مكثف
+docx.toolbar.style-subtle-reference	مرجع خفيف
+docx.toolbar.style-intense-reference	مرجع مكثف
+docx.toolbar.style-book-title	عنوان كتاب
 docx.help-panels.caption	تسمية توضيحية
 docx.toolbar.no-spacing	بدون تباعد
 docx.toolbar.toc-heading	عنوان جدول المحتويات
@@ -2520,8 +2531,8 @@ docx.style-panel.theme-body-east-asian	+النص الأساسي الآسيوي
 docx.style-panel.theme-heading-east-asian	+العناوين الآسيوية
 docx.odt-unkept.shapes	الأشكال ومربعات النص
 docx.odt-unkept.row-lines	الخطوط المرسومة داخل صفوف الجداول (من مستندات Ichitaro)
-docx.odt-unkept.format-changes	تعقب التغييرات في تنسيق الفقرات والجداول وإعداد الصفحة
 docx.print.comment-balloon	تم التعليق [{mark}]:
+docx.print.format-balloon	منسّق:
 docx.show-borders-and-shading	الحدود والتظليل…
 docx.borders-shading.title	الحدود والتظليل
 docx.borders-shading.setting	الإعداد

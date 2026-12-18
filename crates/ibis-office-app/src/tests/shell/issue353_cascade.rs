@@ -110,6 +110,7 @@ fn opened_file() {
 
 /// The file the system hands over (a double-click, another launch: Word's `WINWORD.EXE <file>`) opens a step from the window in front; the same call for the program's own Open does not.
 fn launched_file() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open("test/editing/xlsx-kerned-wrap.xlsx");
     let first = s.with_app(|cx| cx.windows())[0];
     s.with_app(|cx| first.update(cx, |_, w, _| w.activate_window()).ok());
@@ -198,6 +199,7 @@ fn nested_from_the_front_window() {
 
 /// N1 by the key: ⌘N (Ctrl+N elsewhere) typed in the window in front is the same nested call.
 fn nested_by_the_key() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open("test/editing/xlsx-kerned-wrap.xlsx");
     s.size(1000., 700.);
     let front = windows_now(&mut s)[0];
@@ -211,6 +213,7 @@ fn nested_by_the_key() {
 
 /// N2: each line of ファイル > 新規作成 (a document, a workbook, a presentation) places the window the same, whichever is chosen.
 fn nested_menu_entries() {
+    let _separate = crate::shell::settings::MultipleFilesModeGuard::separate_windows();
     let mut s = Scenario::open("test/editing/xlsx-kerned-wrap.xlsx");
     s.size(1000., 700.);
     let mut front = windows_now(&mut s)[0];
@@ -257,6 +260,8 @@ fn nested_maximised() {
         s.with_app(|cx| made.update(cx, |_, w, _| w.remove_window()).ok());
         b
     };
+    // The window made came to the front (#445) and is closed: the test platform puts no other in front by itself, as the OS does.
+    s.with_app(|cx| front.update(cx, |_, w, _| w.activate_window()).ok());
     let before = windows_now(&mut s);
     s.with_app(|cx| front.update(cx, |_, _, cx| crate::open_window_with(cx, |e, w, cx| e.new_file(Kind::Document, w, cx))).ok());
     let made = the_new_one(&mut s, &before);

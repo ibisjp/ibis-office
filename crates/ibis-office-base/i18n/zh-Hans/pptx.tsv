@@ -446,7 +446,6 @@ pptx.chart-actions	图表数据输入
 pptx.chart.apply	应用
 pptx.chart.cancel	取消
 pptx.chart.data	编辑数据…
-pptx.chart.data-quick	编辑数据（快速）…
 pptx.insert-chart.column	簇状柱形图
 pptx.insert-chart.stacked-column	堆积柱形图
 pptx.insert-chart.percent-stacked-column	百分比堆积柱形图
@@ -1604,16 +1603,6 @@ pptx.notes-header-footer	备注页眉和页脚…
 pptx.notes-marks-panel.notes-header-footer	备注页眉和页脚
 pptx.edit-points	编辑顶点
 pptx.picture.compress	压缩图片…
-pptx.compress.compression-options	压缩选项
-pptx.compress.delete-cropped-areas-pictures	删除图片的裁剪区域
-pptx.compress.apply-only-selected-pictures	仅应用于所选图片
-pptx.compress.resolution	分辨率
-pptx.compress.print-220-ppi	打印（220 ppi）
-pptx.compress.web-150-ppi	网页（150 ppi）
-pptx.compress.e-mail-96-ppi	电子邮件（96 ppi）
-pptx.compress.compress-pictures	压缩图片
-pptx.compress.no-pictures-can-made-smaller	没有可压缩的图片
-pptx.compress.compressed-n-picture-s-before#other	已压缩 {n} 张图片（{before} KB 压缩至 {after} KB）
 transition.morph	平滑
 transition.dir.by-object	对象
 transition.dir.by-word	单词
@@ -2689,6 +2678,7 @@ pptx.sidebar.text-fill	文本填充
 shape.effects.panel-title	设置形状格式
 shape.effects.text	文本
 pptx.export-html	网页 (.html)
+pptx.export-handout-docx	讲义 (.docx)
 pptx.html-label-chart	图表
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	图片
@@ -2711,3 +2701,5 @@ pptx.marp-theme	Marp 主题…
 pptx.marp-theme.title	Marp 主题
 pptx.marp-theme.theme	主题
 pptx.marp-theme.custom	(自定义颜色)
+pptx.odp-unkept.transitions	部分幻灯片切换效果
+pptx.odp-unkept.comments	批注

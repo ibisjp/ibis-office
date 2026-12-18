@@ -15,7 +15,7 @@ use crate::service::{Args, Open, Service};
 const EMU_PER_POINT: f64 = 12700.0;
 
 pub(crate) fn tools() -> Vec<Tool> {
-    vec![
+    let mut all = vec![
         Tool { name: "pptx_list_slides", description: "The slides: number, id, title (the first text), shapes, hidden and whether it has notes.", access: Access::Read, returns_content: true, schema: &|| object(&[document_id()], &["document_id"]), run: list_slides },
         Tool {
             name: "pptx_get_slide",
@@ -39,7 +39,9 @@ pub(crate) fn tools() -> Vec<Tool> {
         Tool { name: "pptx_list_animations", description: "The animations of a slide in order: shape, class (entrance, emphasis, exit, path, media), look, start (on_click, with_previous, after_previous), delay and duration (seconds), and PowerPoint's preset id and subtype.", access: Access::Read, returns_content: true, schema: &|| object(&[document_id(), ("slide", integer("The slide's number, from 1."))], &["document_id", "slide"]), run: list_animations },
         Tool { name: "pptx_get_table", description: "The cells of a table shape: its column widths and row heights (points) and the text, fill, span and borders (null: no line) of each cell.", access: Access::Read, returns_content: true, schema: &|| object(&[document_id(), ("slide", integer("The slide's number, from 1.")), ("shape", integer("The table's shape_id."))], &["document_id", "slide", "shape"]), run: get_table },
         Tool { name: "pptx_get_notes", description: "The speaker notes of a slide.", access: Access::Read, returns_content: true, schema: &|| object(&[document_id(), ("slide", integer("The slide's number, from 1."))], &["document_id", "slide"]), run: get_notes },
-    ]
+    ];
+    all.extend(crate::tools_pptx_layout::tools());
+    all
 }
 
 pub(crate) fn presentation_of(open: &Open) -> Result<&Presentation, ToolError> {

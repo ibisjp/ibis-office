@@ -131,7 +131,7 @@ pub struct Source {
     kind: Kind,
     package: Package,
     baseline: Presentation,
-    /// Read from a text file (.csv, .tsv): the baseline is the empty sheet, whatever the window makes of the open model, so the cells are always the changes to save.
+    /// Built onto a blank package (a `.csv`/`.tsv`, Markdown, DPC, UKE, OASYS, JTD, XML preview...): the baseline is the empty document/sheet, whatever the window makes of the open model, so the imported contents are always the changes to save (`rebased` and `baseline_to_finish` leave the baseline alone).
     from_text: bool,
     map: SourceMap,
     /// New slides made with their layout's placeholders ([`Source::new_slide`]).
@@ -141,6 +141,8 @@ pub struct Source {
     new_charts: Arc<std::sync::Mutex<std::collections::HashMap<ibis_doc_model::ShapeId, NewChartEntry>>>,
     /// Charts' data edited in the workbook editor ([`Source::set_chart_data`]).
     chart_data: Arc<std::sync::Mutex<pptx_chart_data::ChartDataEdits>>,
+    /// Cached check of whether a chart's embedded workbook can be opened (`Source::chart_data_editable` / `doc_chart_data_editable`).
+    chart_workbook_ok: Arc<std::sync::Mutex<std::collections::HashMap<ibis_doc_model::ShapeId, bool>>>,
 }
 
 /// A file read for editing: its model, and what saving it needs.
@@ -176,7 +178,7 @@ pub fn open_progressive_with(
     first_chunk_rows: usize,
     csv_font: Option<&crate::csv::CsvFont>,
 ) -> Result<(Opened, Option<std::sync::mpsc::Receiver<CsvProgressiveChunk>>), Error> {
-    open_progressive_impl(data, first_chunk_rows, csv_font, false)
+    open_progressive_impl(data, first_chunk_rows, csv_font, Named::Nothing)
 }
 
 /// As `open_progressive_with` for a file whose name says it is a table (`.csv`, `.tsv`, `.tab`, #368): a text that looks like Markdown, DICOM or FHIR by its content is still read as the table its name
@@ -186,14 +188,34 @@ pub fn open_progressive_table_with(
     first_chunk_rows: usize,
     csv_font: Option<&crate::csv::CsvFont>,
 ) -> Result<(Opened, Option<std::sync::mpsc::Receiver<CsvProgressiveChunk>>), Error> {
-    open_progressive_impl(data, first_chunk_rows, csv_font, true)
+    open_progressive_impl(data, first_chunk_rows, csv_font, Named::Table)
+}
+
+/// The reason a file that is not the document its name says is refused (K0189 D5-B, #321): English for the command line, said in the user's language by the windows.
+pub const UNSUPPORTED_FORMAT_ERROR: &str = "this file format is not supported by ibisOffice";
+
+/// What the name of a file says of text that no reader of a document takes.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Named {
+    /// Nothing: read as a table.
+    Nothing,
+    /// A table (`.csv`, `.tsv`, `.tab`): read as one whatever the text looks like (#368).
+    Table,
+    /// A document (`.xlsx`, `.docx`, `.pptx`...): refused (#321).
+    Document,
+}
+
+/// As `open` for a file whose name says it is a document (`document_types::names_a_document`): content of any document format opens as what it is, and the rest
+/// (no bytes, a picture, plain text) is an error, not a table of its text (#321).
+pub fn open_named_document(data: impl Into<Arc<[u8]>>) -> Result<Opened, Error> {
+    open_progressive_impl(data, usize::MAX, None, Named::Document).map(|(opened, _)| opened)
 }
 
 fn open_progressive_impl(
     data: impl Into<Arc<[u8]>>,
     first_chunk_rows: usize,
     csv_font: Option<&crate::csv::CsvFont>,
-    named_table: bool,
+    named: Named,
 ) -> Result<(Opened, Option<std::sync::mpsc::Receiver<CsvProgressiveChunk>>), Error> {
     let mut data: Arc<[u8]> = data.into();
     crate::progress::reset();
@@ -204,9 +226,17 @@ fn open_progressive_impl(
     if crate::xls::is_bare_biff(&data) {
         return Err(crate::xls::bare_biff_error());
     }
-    // A reflowable EPUB: read into the .docx the rest reads (#376; saving makes a new .docx, the book is never written).
+    // A reflowable EPUB: opened directly through Markdown on a blank DOCX base (#376; saving makes a new .docx, the book is never written).
     if crate::epub::is_epub(&data) {
-        data = crate::epub::to_docx(&data)?.into();
+        let opened = crate::epub::open(&data)?;
+        crate::progress::fraction(1.0);
+        return Ok((opened, None));
+    }
+    // A WordPerfect 6.x document (.wpd / .wp6): converted to editable DOCX while carrying non-fatal import notices (#377).
+    if crate::wpd::is_wordperfect(&data) {
+        let opened = crate::wpd::open(&data)?;
+        crate::progress::fraction(1.0);
+        return Ok((opened, None));
     }
     // An old workbook (.xls): read into the .xlsx the rest reads.
     if crate::ppt::is_ppt(&data) {
@@ -223,7 +253,7 @@ fn open_progressive_impl(
     if crate::docx_convert::is_doc(&data) {
         data = crate::docx_convert::import_doc_to_docx_bytes(&data)?.into();
     }
-    if !named_table && crate::markdown::is_markdown(&data) {
+    if named != Named::Table && crate::markdown::is_markdown(&data) {
         let opened = crate::markdown::open_markdown_file(data.to_vec(), None)?;
         crate::progress::fraction(1.0);
         return Ok((opened, None));
@@ -233,13 +263,13 @@ fn open_progressive_impl(
     #[allow(unused_mut)]
     let mut csv_rx = None;
 
-    if let Some(dicom_md) = if named_table { None } else { crate::dicom::input_to_markdown(&data)? } {
+    if let Some(dicom_md) = if named == Named::Table { None } else { crate::dicom::input_to_markdown(&data)? } {
         let opened = crate::markdown::open_markdown(dicom_md.into_bytes())?;
         crate::progress::fraction(1.0);
         return Ok((opened, None));
     }
 
-    if let Some(fhir_md) = if named_table { None } else { crate::fhir::input_to_markdown(&data)? } {
+    if let Some(fhir_md) = if named == Named::Table { None } else { crate::fhir::input_to_markdown(&data)? } {
         let opened = crate::markdown::open_markdown(fhir_md.into_bytes())?;
         crate::progress::fraction(1.0);
         return Ok((opened, None));
@@ -258,6 +288,9 @@ fn open_progressive_impl(
     }
 
     if crate::csv::is_csv(&data) {
+        if named == Named::Document {
+            return Err(Error::new(UNSUPPORTED_FORMAT_ERROR));
+        }
         let text: std::sync::Arc<str> = std::sync::Arc::from(crate::csv::decode(&data)?);
         crate::progress::fraction(0.02);
         let delimiter = crate::csv::detect_delimiter(&text);
@@ -389,7 +422,7 @@ fn open_progressive_impl(
         let (presentation, map) = crate::reader::read_with_sources(&data)?;
         (Kind::Presentation, presentation, SourceMap::Presentation(map))
     };
-    let source = Source { kind, package, from_text: csv_baseline.is_some(), baseline: csv_baseline.unwrap_or_else(|| presentation.clone()), map, new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default() };
+    let source = Source { kind, package, from_text: csv_baseline.is_some(), baseline: csv_baseline.unwrap_or_else(|| presentation.clone()), map, new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default() };
     crate::progress::fraction(1.0);
     #[cfg(not(target_family = "wasm"))]
     std::thread::spawn(move || drop(csv_records));
@@ -416,7 +449,7 @@ pub fn open_package_file(path: &std::path::Path) -> Result<Opened, Error> {
         let (presentation, map) = crate::reader::read_with_package(&reader)?;
         (Kind::Presentation, presentation, SourceMap::Presentation(map))
     };
-    let source = Source { kind, package, from_text: false, baseline: presentation.clone(), map, new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default() };
+    let source = Source { kind, package, from_text: false, baseline: presentation.clone(), map, new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default() };
     crate::progress::fraction(1.0);
     Ok(Opened { presentation, source })
 }
@@ -444,6 +477,15 @@ pub fn open(data: impl Into<Arc<[u8]>>) -> Result<Opened, Error> {
     open_progressive(data, usize::MAX).map(|(opened, _)| opened)
 }
 
+/// Open a blank OOXML package (`blank_file` / `blank_markdown_file`) as the base for an imported non-OOXML document (Markdown, DPC, UKE, OASYS, JTD, XML preview...).
+/// Marks the source so opening it in a window (`Source::rebased` / `Source::baseline_to_finish`) keeps the empty package as the baseline instead of overwriting it with the parsed model;
+/// otherwise saving to OOXML without an edit would see no diff and write the empty blank package (K0188 A7/C5).
+pub fn open_blank_for_import(data: impl Into<Arc<[u8]>>) -> Result<Opened, Error> {
+    let mut opened = open(data)?;
+    opened.source.from_text = true;
+    Ok(opened)
+}
+
 impl Source {
     /// The package read (for the parts the model does not keep, such as the theme).
     pub(crate) fn package(&self) -> &Package {
@@ -454,12 +496,15 @@ impl Source {
         self.kind
     }
 
-    /// Whether this source is the blank document of the application (`blank_file`): a document made from another kind of file (Markdown, text...) has no package of its own, and what
+    /// Whether this source is the blank document of the application (`blank_file` / `blank_file_for_locale`): a document made from another kind of file (Markdown, text...) has no package of its own, and what
     /// is written to a Word file is then the model on the blank document. A real file's source is never this (the file would be replaced by a blank one).
     pub fn is_blank_package(&self) -> bool {
-        let Ok(blank) = crate::blank::blank_file(self.kind).map_err(|e| e.to_string()).and_then(|bytes| Package::open(bytes).map_err(|e| e.to_string())) else { return false };
         const PART: &str = "word/document.xml";
-        self.kind == Kind::Document && matches!((self.package.read(PART), blank.read(PART)), (Ok(own), Ok(blank)) if own == blank)
+        self.kind == Kind::Document
+            && self
+                .package
+                .read(PART)
+                .is_ok_and(|own| crate::blank::is_blank_docx_document_xml(&own))
     }
 
     /// Whether the file as it was read has digital signatures (the OPC `digital-signature/origin` relationship, issue #232).
@@ -481,12 +526,17 @@ impl Source {
     /// The baseline, for what the window finishes after the file opened (a workbook's sheets fitted to their rows after the first frame,
     /// GitHub issue #418): done to the baseline as to the model, it is no change to save either. `None` for a text file (its baseline is the
     /// empty sheet, not the model).
+    /// Whether this source keeps its empty baseline across window-open normalisation (`rebased` / `baseline_to_finish`), as every non-OOXML document built onto a blank package must (CSV, Markdown, DPC, UKE, OASYS, JTD, XML preview...).
+    pub fn preserves_blank_baseline(&self) -> bool {
+        self.from_text
+    }
+
     pub fn baseline_to_finish(&mut self) -> Option<&mut Presentation> {
         (!self.from_text).then_some(&mut self.baseline)
     }
 
     pub fn rebased(mut self: Arc<Self>, current: &Presentation) -> Arc<Self> {
-        // A text file's baseline is the empty sheet its cells are written onto: rebased onto the model it would save nothing (the xlsx saved from a csv was empty).
+        // An imported file built onto a blank package (CSV, Markdown, DPC, UKE, OASYS, JTD, XML preview...) has the empty package as its baseline: rebased onto the model it would save nothing (the saved OOXML would be blank).
         if self.from_text {
             return self;
         }
@@ -952,6 +1002,7 @@ impl Source {
             ex_format: None,
             excel_layout: false,
             word_layout: false,
+            lang_is_ja: false,
             cell_refs: Vec::new(),
             ex_source: None,
         };
@@ -980,32 +1031,58 @@ impl Source {
     }
 
     /// Chart `copy` was pasted from chart `original` of this file (⌘C, ⌘V): a copy of a chart inserted since is saved as that
-    /// one is (its kind, template and cells); a copy of a workbook's own chart as a copy of its part (`xlsx_shapes`). A chart of
-    /// another file, or of a document or presentation the file had, is not noted (saving it says it cannot yet).
+    /// one is (its kind, template and cells); a copy of the file's own chart (workbook, document or presentation) as a copy of its part.
     pub fn note_chart_copy(&self, original: ibis_doc_model::ShapeId, copy: ibis_doc_model::ShapeId) {
         let mut charts = self.new_charts.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(entry) = charts.get(&original).cloned() {
             charts.insert(copy, entry);
-        } else if let SourceMap::Workbook(map) = &self.map
-            && map.charts.iter().any(|c| c.shape == original)
-        {
+            return;
+        }
+        let known = match &self.map {
+            SourceMap::Workbook(map) => map.charts.iter().any(|c| c.shape == original),
+            SourceMap::Presentation(map) => map.shapes.contains_key(&original),
+            SourceMap::Document(_) => true,
+        };
+        if known {
             charts.insert(copy, NewChartEntry { kind: NewChartKind::ClusteredColumn, template: None, refs: Vec::new(), copy_of: Some(original), foreign: None });
         }
     }
 
-    /// Chart `shape` of `current` (a workbook's, as `current` has it now) for pasting into another file: the file saved, the chart's part in it and
-    /// the chart read back. `None` where the file cannot be saved or the chart is not a part of it.
+    /// Chart `shape` of `current` (workbook, presentation or document, as `current` has it now) for pasting into another file:
+    /// the file saved, the chart's part in it and the chart read back. `None` where the file cannot be saved or the chart is not a part of it.
     pub fn foreign_chart(&self, current: &Presentation, shape: ibis_doc_model::ShapeId) -> Option<ForeignChart> {
+        if let Some(flow) = current.flow.as_deref() {
+            let mut list = Vec::new();
+            docx::charts_in(&flow.body, &mut list);
+            let ordinal = list.iter().position(|(id, _)| *id == shape)?;
+            let data: Arc<[u8]> = self.save(current, SaveOptions::default()).ok()?.into();
+            let opened = open(data.clone()).ok()?;
+            let SourceMap::Document(map) = &opened.source.map else { return None };
+            let flow2 = opened.presentation.flow.as_deref()?;
+            let mut list2 = Vec::new();
+            docx::charts_in(&flow2.body, &mut list2);
+            let (_, chart) = list2.get(ordinal)?;
+            let pkg = ibis_ooxml::Package::open(data.clone()).ok()?;
+            let part = docx::chart_part_by_ordinal(&pkg, map, flow2, ordinal).ok()?;
+            return Some(ForeignChart { data, part, chart: (*chart).clone(), path: None, name: String::new() });
+        }
         let (slide, nth) = current.slides.iter().enumerate().find_map(|(i, s)| {
             let charts = s.shapes.iter().filter(|x| matches!(x.kind, ibis_doc_model::ShapeKind::Chart(_)));
             charts.enumerate().find(|(_, x)| x.id == shape).map(|(n, _)| (i, n))
         })?;
         let data: Arc<[u8]> = self.save(current, SaveOptions::default()).ok()?.into();
         let opened = open(data.clone()).ok()?;
-        let SourceMap::Workbook(map) = &opened.source.map else { return None };
         let again = opened.presentation.slides.get(slide)?.shapes.iter().filter(|x| matches!(x.kind, ibis_doc_model::ShapeKind::Chart(_))).nth(nth)?;
-        let part = map.charts.iter().find(|c| c.shape == again.id)?.chart.clone();
         let ibis_doc_model::ShapeKind::Chart(chart) = &again.kind else { return None };
+        let part = match &opened.source.map {
+            SourceMap::Workbook(map) => map.charts.iter().find(|c| c.shape == again.id)?.chart.clone(),
+            SourceMap::Presentation(map) => {
+                let src = map.shapes.get(&again.id)?;
+                let pkg = ibis_ooxml::Package::open(data.clone()).ok()?;
+                pptx_shapes::chart_part_at(&pkg, &src.part, &src.path).ok()?
+            }
+            _ => return None,
+        };
         Some(ForeignChart { data, part, chart: (**chart).clone(), path: None, name: String::new() })
     }
 
@@ -1123,6 +1200,7 @@ impl Source {
             ex_format: None,
             excel_layout: false,
             word_layout: false,
+            lang_is_ja: false,
             cell_refs: Vec::new(),
             ex_source: None,
         };
@@ -1392,6 +1470,90 @@ impl Source {
         pptx_chart_data::read_chart_data(&again.source.package, &part, chart)
     }
 
+    /// Whether this source is an actual spreadsheet workbook file (not a plain-text CSV fallback or another format).
+    pub fn is_workbook_file(&self) -> bool {
+        !self.from_text && self.kind == Kind::Workbook
+    }
+
+    /// Shared cached check for `chart_data_editable` and `doc_chart_data_editable` (K0235):
+    /// returns false for chartEx, zero-series charts, broken chart-part references, or unopenable/non-workbook data.
+    fn chart_workbook_editable(&self, shape: ibis_doc_model::ShapeId, chart: &ibis_doc_model::Chart, part: Option<Result<String, Error>>) -> bool {
+        if chart.ex.is_some() || !chart.groups.iter().any(|g| !g.series.is_empty()) {
+            return false;
+        }
+        if self.chart_data.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&shape)
+            || self.new_charts.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&shape)
+        {
+            return true;
+        }
+        if let Some(&ok) = self.chart_workbook_ok.lock().unwrap_or_else(|e| e.into_inner()).get(&shape) {
+            return ok;
+        }
+        let ok = match part {
+            Some(Ok(part)) => pptx_chart_data::read_chart_data(&self.package, &part, chart)
+                .and_then(|data| open(data.workbook))
+                .is_ok_and(|o| o.source.is_workbook_file()),
+            Some(Err(_)) => false,
+            None => pptx_chart_data::workbook_from_chart(chart)
+                .and_then(|data| open(data.workbook))
+                .is_ok_and(|o| o.source.is_workbook_file()),
+        };
+        self.chart_workbook_ok.lock().unwrap_or_else(|e| e.into_inner()).insert(shape, ok);
+        ok
+    }
+
+    /// Whether データの編集… can open chart `shape` on `slide` of `current` (K0235): not chartEx,
+    /// at least one series, and its workbook (embedded or fallback) opens cleanly. Cached per shape
+    /// without re-saving the file so menu construction stays O(1).
+    pub fn chart_data_editable(&self, current: &Presentation, slide: ibis_doc_model::SlideId, shape: ibis_doc_model::ShapeId) -> bool {
+        let Some(ibis_doc_model::ShapeKind::Chart(chart)) = current.slide(slide).and_then(|s| s.shape(shape)).map(|s| &s.kind) else {
+            return false;
+        };
+        let part = match &self.map {
+            SourceMap::Presentation(map) => map.shapes.get(&shape).map(|src| pptx_shapes::chart_part_at(&self.package, &src.part, &src.path)),
+            _ => return false,
+        };
+        self.chart_workbook_editable(shape, chart, part)
+    }
+
+    /// Whether データの編集… can open document chart `shape` of `current` (K0235): not chartEx,
+    /// at least one series, and its workbook (embedded or fallback) opens cleanly.
+    pub fn doc_chart_data_editable(&self, current: &Presentation, shape: ibis_doc_model::ShapeId) -> bool {
+        // limit-ok: walks a document tree whose nest is kept by every reader and command (`MAX_TABLE_NESTING`)
+        fn find_chart(blocks: &[ibis_doc_model::Block], target: ibis_doc_model::ShapeId) -> Option<&ibis_doc_model::Chart> {
+            for b in blocks {
+                match b {
+                    ibis_doc_model::Block::Paragraph(p) => {
+                        for r in &p.runs {
+                            if let ibis_doc_model::FlowRunKind::Shape(s) = &r.kind && s.id == target && let ibis_doc_model::ShapeKind::Chart(c) = &s.kind {
+                                return Some(c);
+                            }
+                        }
+                    }
+                    ibis_doc_model::Block::Table(t) => {
+                        if let Some(c) = t.rows.iter().flat_map(|r| &r.cells).find_map(|c| find_chart(&c.blocks, target)) {
+                            return Some(c);
+                        }
+                    }
+                }
+            }
+            None
+        }
+        let Some(flow) = current.flow.as_ref() else { return false };
+        let Some(chart) = find_chart(&flow.body, shape) else { return false };
+        let part = match (&self.map, self.baseline.flow.as_ref()) {
+            (SourceMap::Document(map), Some(old_flow)) => {
+                if find_chart(&old_flow.body, shape).is_some() {
+                    Some(docx::existing_chart_part(&self.package, map, &old_flow.body, shape))
+                } else {
+                    None
+                }
+            }
+            _ => return false,
+        };
+        self.chart_workbook_editable(shape, chart, part)
+    }
+
     /// The references the series of sheet chart `shape` (as `chart`) take their data from: those of the latest data edit that gave it these series, else the file's.
     pub fn sheet_chart_refs(&self, shape: ibis_doc_model::ShapeId, chart: &ibis_doc_model::Chart) -> Option<Vec<pptx_chart_data::SeriesRefs>> {
         // The chart knows what it reads (and follows the cells as they change).
@@ -1400,6 +1562,11 @@ impl Source {
         }
         if let Some(d) = self.chart_data.lock().unwrap_or_else(|e| e.into_inner()).get(&shape).and_then(|edits| edits.iter().rev().find(|(c, _)| c.groups == chart.groups)).map(|(_, d)| d.series.clone()) {
             return Some(d);
+        }
+        if let Some(entry) = self.new_charts.lock().unwrap_or_else(|e| e.into_inner()).get(&shape)
+            && !entry.kind.is_chart_ex()
+        {
+            return Some(entry.refs.clone());
         }
         let SourceMap::Workbook(map) = &self.map else { return None };
         let source = map.charts.iter().find(|s| s.shape == shape)?;
@@ -1411,6 +1578,7 @@ impl Source {
     /// from the data, and the workbook into the file.
     pub fn set_chart_data(&self, shape: ibis_doc_model::ShapeId, chart: ibis_doc_model::Chart, data: pptx_chart_data::ChartData) {
         self.chart_data.lock().unwrap_or_else(|e| e.into_inner()).entry(shape).or_default().push((chart, data));
+        self.chart_workbook_ok.lock().unwrap_or_else(|e| e.into_inner()).insert(shape, true);
     }
 
     /// A chartEx chart `shape` with its data edited in the workbook editor (`data`): the chart as
@@ -1526,6 +1694,7 @@ fn renumbered(slide: &ibis_doc_model::Slide, id: ibis_doc_model::SlideId, ids: &
     out.shape_placements = slide.shape_placements.iter().map(|(k, v)| (map(*k), *v)).collect();
     out.shape_prints = slide.shape_prints.iter().map(|(k, v)| (map(*k), *v)).collect();
     out.shape_two_cell = slide.shape_two_cell.iter().map(|k| map(*k)).collect();
+    out.shape_anchors = slide.shape_anchors.iter().map(|(k, v)| (map(*k), *v)).collect();
     out.shape_formulas = slide.shape_formulas.iter().map(|(k, v)| (map(*k), v.clone())).collect();
     out.attached = slide.attached.iter().map(|(k, v)| (map(*k), v.iter().map(|s| map(*s)).collect())).collect();
     out.groups = slide.groups.iter().map(|g| group(g, &map)).collect();
@@ -1536,6 +1705,26 @@ fn renumbered(slide: &ibis_doc_model::Slide, id: ibis_doc_model::SlideId, ids: &
         c.shape = c.shape.map(map);
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// #434 T12 (R5, R11): `Source::is_blank_package()` returns `true` for blank DOCX across all
+    /// locales (`en`, `vi`, `ar`, `zh-Hans`, `ko`, `ja`) and `false` for a real document with text.
+    #[test]
+    fn issue434_t12_is_blank_package_all_locales() {
+        for locale in ["en", "vi", "ar", "he", "zh-Hans", "zh-Hant", "ko", "ja", "pl"] {
+            let bytes = crate::blank_file_for_locale(Kind::Document, locale).unwrap();
+            let opened = open(bytes).unwrap();
+            assert!(opened.source.is_blank_package(), "{locale}: blank DOCX must be recognized as blank package");
+        }
+        // A real document with body text must return false.
+        let non_blank = crate::docx_convert::import_txt_to_docx_bytes_for_locale(b"Hello real body", "vi").unwrap();
+        let opened = open(non_blank).unwrap();
+        assert!(!opened.source.is_blank_package(), "real document with body text must not be a blank package");
+    }
 }
 
 mod chart_format;

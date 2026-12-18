@@ -22,10 +22,10 @@ pub fn is_mac() -> bool {
 
 #[wasm_bindgen]
 extern "C" {
-    /// Defined by `www/main.ts`: shows the browser's file picker and
+    /// Defined by `www/main.ts`: shows the browser's file picker (`accept` and `filtersJson` from the single extension list, K0189 D3-A) and
     /// resolves to `{ name, bytes }`, or to `null` when cancelled.
     #[wasm_bindgen(catch, js_name = ibisOfficePickFile)]
-    fn pick_file_js() -> Result<js_sys::Promise, JsValue>;
+    fn pick_file_js(accept: &str, filters_json: &str) -> Result<js_sys::Promise, JsValue>;
 }
 
 #[wasm_bindgen]
@@ -102,7 +102,9 @@ pub async fn pick_files(accept: &str) -> Result<Vec<(String, Vec<u8>)>, String> 
 /// Let the user choose a file; its name and contents, or `None` if cancelled.
 pub async fn pick_file() -> Result<Option<(String, Vec<u8>)>, String> {
     let describe = |err: JsValue| err.as_string().unwrap_or_else(|| format!("{err:?}"));
-    let promise = pick_file_js().map_err(describe)?;
+    let accept = ibis_formats::document_types::web_accept();
+    let filters_json = crate::open_filters::web_open_filters_json();
+    let promise = pick_file_js(&accept, &filters_json).map_err(describe)?;
     let value = wasm_bindgen_futures::JsFuture::from(promise).await.map_err(describe)?;
     if value.is_null() || value.is_undefined() {
         return Ok(None);
@@ -204,6 +206,20 @@ pub fn load_downloaded_fonts_in_background(cx: &mut gpui_kit::App) {
             cx.update(|cx| {
                 crate::fonts_late::fonts_arrived(cx, &arrivals, vec![bytes]);
             });
+        }
+    })
+    .detach();
+}
+
+/// GitHub issue #257: the full edition of the variant dictionary that セットアップ kept in IndexedDB (`resource/dictionary/variant-clusters.zst`) answers `IBIS.FIELDMATCH`
+/// from now on; read after the first drawing. Nothing changes when there is none or it is not one (the bundled basic edition answers).
+pub fn load_downloaded_dictionary(cx: &mut gpui_kit::App) {
+    cx.spawn(async move |_cx: &mut gpui_kit::AsyncApp| {
+        let key = format!("resource/dictionary/{}", ibis_office_base::app_data::VARIANT_DICTIONARY_FILE);
+        if let Some(bytes) = font_load_one(&key).await
+            && ibis_doc_model::variant_clusters::install(&bytes).is_none()
+        {
+            log::warn!("the variant dictionary kept in the browser could not be read: the bundled basic edition is used");
         }
     })
     .detach();
@@ -313,7 +329,7 @@ pub fn load_subset_blocks(cx: &mut gpui_kit::App, requests: Vec<(String, Vec<Str
 }
 
 /// The font kept in IndexedDB under `file`.
-async fn font_load_one(file: &str) -> Option<Vec<u8>> {
+pub(crate) async fn font_load_one(file: &str) -> Option<Vec<u8>> {
     let value = wasm_bindgen_futures::JsFuture::from(font_load_one_js(file).ok()?).await.ok()?;
     if value.is_null() || value.is_undefined() {
         return None;
@@ -321,16 +337,25 @@ async fn font_load_one(file: &str) -> Option<Vec<u8>> {
     Some(js_sys::Uint8Array::new(&value).to_vec())
 }
 
-/// The font file of BIZ UDGothic or BIZ UDMincho (by `families`, see `font_setup::pdf_fallback_for`) for the PDF's characters the
-/// viewer's PC has no font for, with the font's id: the copy セットアップ (or an earlier PDF) kept in IndexedDB, else downloaded now
-/// from the font list and kept (a host that switched `features.fontDownload` off has no download). `None` when it cannot be had.
-pub async fn pdf_fallback_font(families: &[String]) -> Option<(&'static str, Vec<u8>)> {
-    let (id, file) = crate::font_setup::pdf_fallback_for(families);
+/// Whether on-demand font downloads are enabled by the host options (`features.fontDownload`, K0155).
+pub fn pdf_font_download_enabled() -> bool {
+    crate::host::options().font_download
+}
+
+/// Obtain a specific font (`id`, `file`) from `font-list.txt` for Web PDF export (`K0155`):
+/// returns the cached IndexedDB copy if already kept, else downloads it when `features.fontDownload`
+/// is enabled (making zero network requests when `fontDownload` is off).
+pub async fn pdf_font_by_id(id: &'static str, file: &'static str) -> Option<(&'static str, Vec<u8>)> {
     let bytes = crate::font_setup::obtain_font(
         id,
         file,
         |file| async move { font_load_one(&file).await },
-        || async { font_fetch_text(&crate::font_setup::list_url()).await },
+        || async {
+            if !crate::host::options().font_download {
+                return Err("font downloads are off".to_string());
+            }
+            font_fetch_text(&crate::font_setup::list_url()).await
+        },
         |entry| async move {
             if !crate::host::options().font_download {
                 return Err("font downloads are off".to_string());
@@ -340,6 +365,14 @@ pub async fn pdf_fallback_font(families: &[String]) -> Option<(&'static str, Vec
     )
     .await?;
     Some((id, bytes))
+}
+
+/// The font file of BIZ UDGothic or BIZ UDMincho (by `families`, see `font_setup::pdf_fallback_for`) for the PDF's characters the
+/// viewer's PC has no font for, with the font's id: the copy セットアップ (or an earlier PDF) kept in IndexedDB, else downloaded now
+/// from the font list and kept (a host that switched `features.fontDownload` off has no download). `None` when it cannot be had.
+pub async fn pdf_fallback_font(families: &[String]) -> Option<(&'static str, Vec<u8>)> {
+    let (id, file) = crate::font_setup::pdf_fallback_for(families);
+    pdf_font_by_id(id, file).await
 }
 
 /// Opens this page in a new browser tab with `query` (`""` or `"?new=docx"`): the Web version has one editor in a page, so what the desktop
@@ -461,4 +494,36 @@ pub async fn fetch_transition_sound(id: &str) -> bool {
     };
     ibis_formats::transition_sounds::provide(id, bytes);
     true
+}
+
+/// Fetch one external image in the browser on explicit user opt-in (K0260 R10/R13).
+/// Uses `mode: "cors"`, `credentials: "omit"`, and `referrerPolicy: "no-referrer"`;
+/// CORS errors or non-image responses fail cleanly without panicking.
+pub(crate) async fn fetch_external_image(url: &str, max_bytes: usize) -> Result<ibis_formats::eml_fetch::FetchedImage, String> {
+    ibis_formats::eml_fetch::validate_external_url(url)?;
+    let global = js_sys::global();
+    let fetch_val = js_sys::Reflect::get(&global, &JsValue::from_str("fetch")).map_err(describe)?;
+    let fetch_fn: js_sys::Function = fetch_val.dyn_into().map_err(|_| "browser fetch API unavailable".to_string())?;
+    let init = js_sys::Object::new();
+    let _ = js_sys::Reflect::set(&init, &JsValue::from_str("mode"), &JsValue::from_str("cors"));
+    let _ = js_sys::Reflect::set(&init, &JsValue::from_str("credentials"), &JsValue::from_str("omit"));
+    let _ = js_sys::Reflect::set(&init, &JsValue::from_str("referrerPolicy"), &JsValue::from_str("no-referrer"));
+    let promise: js_sys::Promise = fetch_fn.call2(&global, &JsValue::from_str(url), &init).map_err(describe)?.dyn_into().map_err(|_| "fetch did not return a Promise".to_string())?;
+    let response = wasm_bindgen_futures::JsFuture::from(promise).await.map_err(describe)?;
+    let ok = js_sys::Reflect::get(&response, &JsValue::from_str("ok")).ok().and_then(|v| v.as_bool()).unwrap_or(false);
+    if !ok {
+        let status = js_sys::Reflect::get(&response, &JsValue::from_str("status")).ok().and_then(|v| v.as_f64()).unwrap_or(0.0) as u16;
+        return Err(format!("HTTP {status}"));
+    }
+    let content_type = js_sys::Reflect::get(&response, &JsValue::from_str("headers"))
+        .ok()
+        .and_then(|headers| {
+            let get_fn: js_sys::Function = js_sys::Reflect::get(&headers, &JsValue::from_str("get")).ok()?.dyn_into().ok()?;
+            get_fn.call1(&headers, &JsValue::from_str("content-type")).ok()?.as_string()
+        });
+    let ab_fn: js_sys::Function = js_sys::Reflect::get(&response, &JsValue::from_str("arrayBuffer")).map_err(describe)?.dyn_into().map_err(|_| "Response.arrayBuffer unavailable".to_string())?;
+    let ab_promise: js_sys::Promise = ab_fn.call0(&response).map_err(describe)?.dyn_into().map_err(|_| "arrayBuffer did not return a Promise".to_string())?;
+    let buffer = wasm_bindgen_futures::JsFuture::from(ab_promise).await.map_err(describe)?;
+    let bytes = js_sys::Uint8Array::new(&buffer).to_vec();
+    ibis_formats::eml_fetch::validate_fetched_image(content_type.as_deref(), &bytes, max_bytes)
 }

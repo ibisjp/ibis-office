@@ -8,7 +8,7 @@ use gpui::{
     AnyWindowHandle, Bounds, Capslock, DevicePixels, DispatchEventResult, GpuSpecs, Modifiers,
     Pixels, PlatformAtlas, PlatformDisplay, PlatformInput, PlatformInputHandler, PlatformWindow,
     Point, PromptButton, PromptLevel, RequestFrameOptions, Scene, Size, WindowAppearance,
-    WindowBackgroundAppearance, WindowBounds, WindowControlArea, WindowVisibility, px,
+    WindowBackgroundAppearance, WindowBounds, WindowControlArea, WindowVisibility,
 };
 use gpui_wgpu::{GpuContext, WgpuRenderer, WgpuSurfaceConfig};
 use ndk::native_window::NativeWindow;
@@ -75,6 +75,8 @@ pub struct AndroidWindowInner {
     pub mouse_position: Cell<Point<Pixels>>,
     pub modifiers: Cell<Modifiers>,
     pub is_active: Cell<bool>,
+    pub is_hovered: Cell<bool>,
+    title: RefCell<crate::input::TitleTracker>,
     pub visibility: Cell<WindowVisibility>,
     pub frame_requested: Arc<Mutex<bool>>,
     pub waker: AndroidAppWaker,
@@ -111,6 +113,8 @@ impl AndroidWindowInner {
             mouse_position: Cell::new(Point::default()),
             modifiers: Cell::new(Modifiers::default()),
             is_active: Cell::new(true),
+            is_hovered: Cell::new(false),
+            title: RefCell::new(crate::input::TitleTracker::default()),
             visibility: Cell::new(WindowVisibility::Visible),
             frame_requested: Arc::new(Mutex::new(true)),
             waker,
@@ -181,12 +185,14 @@ impl AndroidWindowInner {
     }
 
     pub fn notify_resize(&self, width: u32, height: u32, scale_factor: f32) {
-        {
+        let scale = {
             let mut state = self.display_state.lock();
+            let valid_scale = crate::input::sanitize_scale_factor(scale_factor, state.scale_factor);
             state.physical_width = width.max(1);
             state.physical_height = height.max(1);
-            state.scale_factor = scale_factor.max(1.0);
-        }
+            state.scale_factor = valid_scale;
+            valid_scale
+        };
         if self.surface_active.get()
             && let Some(renderer) = self.renderer.borrow_mut().as_mut()
         {
@@ -195,12 +201,35 @@ impl AndroidWindowInner {
                 height: DevicePixels(height.max(1) as i32),
             });
         }
-        let logical = Size {
-            width: px(width.max(1) as f32 / scale_factor.max(1.0)),
-            height: px(height.max(1) as f32 / scale_factor.max(1.0)),
-        };
+        let logical = crate::input::logical_window_size(width, height, scale);
         if let Some(cb) = self.callbacks.borrow_mut().resize.as_mut() {
-            cb(logical, scale_factor.max(1.0));
+            cb(logical, scale);
+        }
+        self.request_frame();
+    }
+
+    pub fn set_hovered(&self, hovered: bool) {
+        if self.is_hovered.replace(hovered) == hovered {
+            return;
+        }
+        let mut cb = self.callbacks.borrow_mut().hover_status_change.take();
+        if let Some(ref mut callback) = cb {
+            callback(hovered);
+        }
+        let mut slot = self.callbacks.borrow_mut();
+        if slot.hover_status_change.is_none() {
+            slot.hover_status_change = cb;
+        }
+    }
+
+    pub fn notify_appearance_changed(&self) {
+        let mut cb = self.callbacks.borrow_mut().appearance_changed.take();
+        if let Some(ref mut callback) = cb {
+            callback();
+        }
+        let mut slot = self.callbacks.borrow_mut();
+        if slot.appearance_changed.is_none() {
+            slot.appearance_changed = cb;
         }
         self.request_frame();
     }
@@ -255,6 +284,10 @@ impl AndroidWindowInner {
             self.mouse_position.set(ev.position);
         } else if let PlatformInput::MouseUp(ref ev) = input {
             self.mouse_position.set(ev.position);
+        } else if let PlatformInput::MouseExited(ref ev) = input {
+            self.mouse_position.set(ev.position);
+        } else if let PlatformInput::ScrollWheel(ref ev) = input {
+            self.mouse_position.set(ev.position);
         }
         let mut cb = self.callbacks.borrow_mut().input.take();
         let result = if let Some(ref mut callback) = cb {
@@ -306,20 +339,20 @@ impl PlatformWindow for AndroidWindow {
     }
 
     fn is_maximized(&self) -> bool {
-        true
+        crate::input::window_bounds_for_mode(self.bounds(), crate::jni_bridge::in_multi_window()).1
     }
 
     fn window_bounds(&self) -> WindowBounds {
-        WindowBounds::Fullscreen(self.bounds())
+        crate::input::window_bounds_for_mode(self.bounds(), crate::jni_bridge::in_multi_window()).0
     }
 
     fn content_size(&self) -> Size<Pixels> {
         let state = self.inner.display_state.lock();
-        let scale = state.scale_factor.max(1.0);
-        Size {
-            width: px(state.physical_width as f32 / scale),
-            height: px(state.physical_height as f32 / scale),
-        }
+        crate::input::logical_window_size(
+            state.physical_width,
+            state.physical_height,
+            state.scale_factor,
+        )
     }
 
     fn resize(&mut self, _size: Size<Pixels>) {}
@@ -331,7 +364,7 @@ impl PlatformWindow for AndroidWindow {
     }
 
     fn appearance(&self) -> WindowAppearance {
-        WindowAppearance::Light
+        crate::appearance::current()
     }
 
     fn display(&self) -> Option<Rc<dyn PlatformDisplay>> {
@@ -383,14 +416,18 @@ impl PlatformWindow for AndroidWindow {
     }
 
     fn is_hovered(&self) -> bool {
-        false
+        self.inner.is_hovered.get()
     }
 
     fn background_appearance(&self) -> WindowBackgroundAppearance {
         WindowBackgroundAppearance::Opaque
     }
 
-    fn set_title(&mut self, _title: &str) {}
+    fn set_title(&mut self, title: &str) {
+        if let Some(resolved) = self.inner.title.borrow_mut().update(title) {
+            crate::jni_bridge::set_window_title(&resolved);
+        }
+    }
 
     fn set_background_appearance(&self, _background_appearance: WindowBackgroundAppearance) {}
 
@@ -401,7 +438,7 @@ impl PlatformWindow for AndroidWindow {
     fn toggle_fullscreen(&self) {}
 
     fn is_fullscreen(&self) -> bool {
-        true
+        crate::input::window_bounds_for_mode(self.bounds(), crate::jni_bridge::in_multi_window()).2
     }
 
     fn frame_waker(&self) -> Option<Rc<dyn Fn()>> {

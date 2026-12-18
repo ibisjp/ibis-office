@@ -264,10 +264,10 @@ fn insert_chart(service: &mut Service, args: &Value) -> Result<Value, ToolError>
         kept = Some(data);
     }
     if let Some(t) = args.get("title") {
-        title_of(&mut chart, t)?;
+        title_of(&mut chart, t, current.theme_fonts.as_ref())?;
     }
     if let Some(l) = args.get("legend") {
-        legend_of(&mut chart, l)?;
+        legend_of(&mut chart, l, current.theme_fonts.as_ref())?;
     }
     let changed = chart != **sample;
     // The data is kept for the chart saving writes (as the window's data panel does), then the chart is put in.

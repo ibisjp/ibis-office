@@ -9,7 +9,7 @@
 //!
 //! The keys are sealed (`verifiable_credential_keys`); no field, label, message or copy shows a private key: the pane shows a key's thumbprint only,
 //! and a key is read from a file, not typed into a field (K0072 K2, K10). There is no sample key (D6-B): without a key, 発行 and 提示 are off and the
-//! pane says how to make one. The browser has no pane yet (its keys are WebCrypto's: a later stage).
+//! pane says how to make one. In the browser, keys are non-extractable WebCrypto `CryptoKey`s in IndexedDB (`www/verifiable-credentials.ts`, K0072 D4-B).
 
 use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::component::{ActiveTheme as _, v_flex};
@@ -17,10 +17,14 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use ibis_doc_model::CellRange;
 use ibis_vc::{
-    Es256KeyPair, Expectation, MdocOptions, Oid4vpRequest, ParsedCredential, ParsedCredentialFormat, PresentRefusal, SdJwtOptions, SdJwtTemplateKind,
-    SheetClaimBindings, TemplateWords, VerifyFailure, bind_range_as_sd_claim_commands, build_sd_jwt_template_commands, extract_sheet_claims, issue_mdoc,
-    issue_sd_jwt, parse_mdoc_text, validate_direct_post_uri, verify_sd_jwt,
+    Expectation, MdocOptions, Oid4vpRequest, P256PublicKey, ParsedCredential, ParsedCredentialFormat, PresentRefusal, SdJwtOptions,
+    SdJwtTemplateKind, SheetClaimBindings, TemplateWords, VerifyFailure, bind_range_as_sd_claim_commands, build_sd_jwt_template_commands,
+    extract_sheet_claims, validate_direct_post_uri, verify_mdoc_text, verify_sd_jwt,
 };
+#[cfg(not(target_family = "wasm"))]
+use ibis_vc::{Es256KeyPair, issue_mdoc, issue_sd_jwt};
+#[cfg(target_family = "wasm")]
+use ibis_vc::{assemble_kb_jwt_from_raw_sig, build_kb_jwt_signing_input, prepare_mdoc, prepare_sd_jwt};
 
 use super::verifiable_credential_keys::{self as keys, KeyRole};
 use crate::ext::*;
@@ -33,6 +37,8 @@ use crate::shell::i18n::{format as tr, text};
 
 /// The longest text a field of the pane takes (an OpenID4VP request, a credential): longer is refused with a message (K0072 U9).
 pub const MAX_INPUT_BYTES: usize = 512 * 1024;
+/// How many selective-disclosure checkboxes the Present tab renders directly before showing a summary note (K0072 U9).
+pub const MAX_SHOWN_CLAIMS: usize = 100;
 /// How long a `direct_post` may take.
 const POST_SECONDS: u32 = 20;
 
@@ -90,9 +96,11 @@ pub struct VerifiableCredentialsPanel {
     pub sending: bool,
     pub message: String,
     pub is_error: bool,
-    /// The thumbprints of the keys (`None`: no key), read when the pane opens and after a key changes.
+    /// The thumbprints and public JWKs of the keys (`None`: no key), read when the pane opens and after a key changes. Private keys are never kept here.
     pub issuer_thumbprint: Option<String>,
     pub holder_thumbprint: Option<String>,
+    pub issuer_public_jwk: Option<String>,
+    pub holder_public_jwk: Option<String>,
 }
 
 /// The template words of the sheet in the user's language (K0072 R15: masanork's templates wrote Japanese).
@@ -123,6 +131,9 @@ pub fn failure_id(failure: VerifyFailure) -> &'static str {
         VerifyFailure::KeyBindingHash => "xlsx.verifiable-credential.failure.key-binding-hash",
         VerifyFailure::Audience => "xlsx.verifiable-credential.failure.audience",
         VerifyFailure::Nonce => "xlsx.verifiable-credential.failure.nonce",
+        VerifyFailure::ValidityForm => "xlsx.verifiable-credential.failure.validity-form",
+        VerifyFailure::Digests => "xlsx.verifiable-credential.failure.digests",
+        VerifyFailure::DocumentType => "xlsx.verifiable-credential.failure.document-type",
     }
 }
 
@@ -162,27 +173,14 @@ pub fn now_seconds() -> i64 {
     (ibis_office_base::clock::unix_millis() / 1000) as i64
 }
 
-/// Checks `raw` (an SD-JWT, an SD-JWT+KB, or an mdoc as hex or Base64) with the issuer's public JWK and, when given, the audience and nonce its Key
-/// Binding JWT must have. `Err`: it cannot be read as a credential.
+/// Checks `raw` (an SD-JWT, an SD-JWT+KB, or an mdoc as hex or Base64) with the issuer's public JWK, the time and, when given, the audience and nonce its Key
+/// Binding must have. `Err`: it cannot be read as a credential.
 pub fn check_credential(raw: &str, issuer_jwk: Option<&str>, audience: Option<&str>, nonce: Option<&str>, now: i64) -> Result<Checked, String> {
     let raw = raw.trim();
-    if raw.contains('~') || raw.contains('.') {
-        let expect = Expectation { issuer_jwk_json: issuer_jwk, audience, nonce, now, require_key_binding: audience.is_some() || nonce.is_some() };
-        let verification = verify_sd_jwt(raw, &expect)?;
-        let failures = verification.failures.iter().map(|f| failure_id(*f).to_string()).collect();
-        return Ok(Checked { credential: verification.credential, failures });
-    }
-    let credential = parse_mdoc_text(raw, issuer_jwk)?;
-    let mut failures = Vec::new();
-    match (issuer_jwk, credential.signature_valid) {
-        (None, _) => failures.push(failure_id(VerifyFailure::NoIssuerKey).to_string()),
-        (Some(_), Some(true)) => {}
-        (Some(_), _) => failures.push(failure_id(VerifyFailure::IssuerSignature).to_string()),
-    }
-    if credential.digests_total == 0 || credential.digests_verified != credential.digests_total {
-        failures.push("xlsx.verifiable-credential.failure.digests".to_string());
-    }
-    Ok(Checked { credential, failures })
+    let expect = Expectation { issuer_jwk_json: issuer_jwk, audience, nonce, now, require_key_binding: audience.is_some() || nonce.is_some() };
+    let verification = if raw.contains('~') || raw.contains('.') { verify_sd_jwt(raw, &expect)? } else { verify_mdoc_text(raw, &expect)? };
+    let failures = verification.failures.iter().map(|f| failure_id(*f).to_string()).collect();
+    Ok(Checked { credential: verification.credential, failures })
 }
 
 fn optional(text: &str) -> Option<&str> {
@@ -190,8 +188,13 @@ fn optional(text: &str) -> Option<&str> {
     (!text.is_empty()).then_some(text)
 }
 
-fn thumbprint(role: KeyRole) -> Option<String> {
-    keys::load(role).ok().flatten().map(|key| key.thumbprint_short())
+#[cfg(not(target_family = "wasm"))]
+fn key_summary(role: KeyRole) -> (Option<String>, Option<String>) {
+    keys::load(role)
+        .ok()
+        .flatten()
+        .map(|key| (Some(key.thumbprint_short()), Some(key.to_public_jwk_json())))
+        .unwrap_or((None, None))
 }
 
 #[ibis_office_macros::editor_ext(VerifiableCredentials)]
@@ -204,6 +207,11 @@ impl BaseEditor {
         let issuer = crate::shell::settings::get("xlsx.verifiable-credential.issuer").unwrap_or_default();
         let credential_type = crate::shell::settings::get("xlsx.verifiable-credential.type").unwrap_or_default();
         let has_claims = extract_sheet_claims(self.presentation(), self.current_slide).is_some_and(|b| !b.claims.is_empty());
+        #[cfg(not(target_family = "wasm"))]
+        let ((issuer_thumbprint, issuer_public_jwk), (holder_thumbprint, holder_public_jwk)) =
+            (key_summary(KeyRole::Issuer), key_summary(KeyRole::Holder));
+        #[cfg(target_family = "wasm")]
+        let ((issuer_thumbprint, issuer_public_jwk), (holder_thumbprint, holder_public_jwk)) = ((None, None), (None, None));
         let panel = VerifiableCredentialsPanel {
             tab: if has_claims { Tab::Present as usize } else { Tab::Issue as usize },
             issuer: field(&issuer, window, cx),
@@ -223,13 +231,17 @@ impl BaseEditor {
             sending: false,
             message: String::new(),
             is_error: false,
-            issuer_thumbprint: thumbprint(KeyRole::Issuer),
-            holder_thumbprint: thumbprint(KeyRole::Holder),
+            issuer_thumbprint,
+            holder_thumbprint,
+            issuer_public_jwk,
+            holder_public_jwk,
         };
         let state = self.wb_mut();
         state.close_settings();
         state.panels.verifiable_credentials = Some(panel);
         self.sidebar_open = true;
+        #[cfg(target_family = "wasm")]
+        self.vc_refresh_web_keys(cx);
         cx.notify();
     }
 
@@ -258,36 +270,121 @@ impl BaseEditor {
         cx.notify();
     }
 
+    #[cfg(not(target_family = "wasm"))]
     fn vc_refresh_keys(&mut self) {
-        let (issuer, holder) = (thumbprint(KeyRole::Issuer), thumbprint(KeyRole::Holder));
+        let ((issuer, issuer_jwk), (holder, holder_jwk)) = (key_summary(KeyRole::Issuer), key_summary(KeyRole::Holder));
         if let Some(p) = self.wb_mut().panels.verifiable_credentials.as_mut() {
             p.issuer_thumbprint = issuer;
+            p.issuer_public_jwk = issuer_jwk;
             p.holder_thumbprint = holder;
+            p.holder_public_jwk = holder_jwk;
         }
     }
 
-    /// 鍵を作る.
-    pub fn create_verifiable_credential_key(&mut self, role: KeyRole, cx: &mut Context<Self>) {
-        let said = match keys::create(role) {
-            Ok(_) => (text("xlsx.verifiable-credential.key-created").to_string(), false),
-            Err(error) => (text(error.message_id()).to_string(), true),
-        };
-        self.vc_refresh_keys();
-        self.vc_say(said.0, said.1, cx);
+    #[cfg(target_family = "wasm")]
+    fn vc_set_key_info(&mut self, role: KeyRole, info: Option<keys::WebKeyInfo>) {
+        if let Some(p) = self.wb_mut().panels.verifiable_credentials.as_mut() {
+            let (thumb, jwk) = match info {
+                Some(info) => (Some(info.thumbprint), Some(info.public_jwk)),
+                None => (None, None),
+            };
+            match role {
+                KeyRole::Issuer => {
+                    p.issuer_thumbprint = thumb;
+                    p.issuer_public_jwk = jwk;
+                }
+                KeyRole::Holder => {
+                    p.holder_thumbprint = thumb;
+                    p.holder_public_jwk = jwk;
+                }
+            }
+        }
     }
 
-    /// 鍵を読み込む…: a private JWK from a file (it is not typed into a field, so the pane never shows it).
-    pub fn pick_verifiable_credential_key(&mut self, role: KeyRole, window: &mut Window, cx: &mut Context<Self>) {
-        let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: false, prompt: None });
-        cx.spawn_in(window, async move |this, cx| {
-            let Ok(Ok(Some(paths))) = picked.await else { return };
-            let Some(path) = paths.into_iter().next() else { return };
-            this.update(cx, |this, cx| this.import_verifiable_credential_key_file(role, &path, cx)).ok();
+    #[cfg(target_family = "wasm")]
+    fn vc_refresh_web_keys(&mut self, cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            let issuer = keys::web_info(KeyRole::Issuer).await.ok().flatten();
+            let holder = keys::web_info(KeyRole::Holder).await.ok().flatten();
+            this.update(cx, |editor, cx| {
+                editor.vc_set_key_info(KeyRole::Issuer, issuer);
+                editor.vc_set_key_info(KeyRole::Holder, holder);
+                cx.notify();
+            })
+            .ok();
         })
         .detach();
     }
 
+    /// 鍵を作る.
+    pub fn create_verifiable_credential_key(&mut self, role: KeyRole, cx: &mut Context<Self>) {
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let said = match keys::create(role) {
+                Ok(_) => (text("xlsx.verifiable-credential.key-created").to_string(), false),
+                Err(error) => (text(error.message_id()).to_string(), true),
+            };
+            self.vc_refresh_keys();
+            self.vc_say(said.0, said.1, cx);
+        }
+        #[cfg(target_family = "wasm")]
+        {
+            cx.spawn(async move |this, cx| {
+                let created = keys::web_create(role).await;
+                this.update(cx, |editor, cx| match created {
+                    Ok(info) => {
+                        editor.vc_set_key_info(role, Some(info));
+                        editor.vc_say(text("xlsx.verifiable-credential.key-created").to_string(), false, cx);
+                    }
+                    Err(error) => editor.vc_say(text(error.message_id()).to_string(), true, cx),
+                })
+                .ok();
+            })
+            .detach();
+        }
+    }
+
+    /// 鍵を読み込む…: a private JWK from a file (it is not typed into a field, so the pane never shows it).
+    pub fn pick_verifiable_credential_key(&mut self, role: KeyRole, window: &mut Window, cx: &mut Context<Self>) {
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: Vec::new(), multiple: false, prompt: None });
+            cx.spawn_in(window, async move |this, cx| {
+                let Ok(Ok(Some(paths))) = picked.await else { return };
+                let Some(path) = paths.into_iter().next() else { return };
+                this.update(cx, |this, cx| this.import_verifiable_credential_key_file(role, &path, cx)).ok();
+            })
+            .detach();
+        }
+        #[cfg(target_family = "wasm")]
+        {
+            let _ = window;
+            cx.spawn(async move |this, cx| {
+                let Some(picked) = keys::web_pick_key_file().await else { return };
+                let Ok(bytes) = picked else {
+                    this.update(cx, |editor, cx| editor.vc_say(text("xlsx.verifiable-credential.file-unreadable").to_string(), true, cx)).ok();
+                    return;
+                };
+                let Ok(jwk) = String::from_utf8(bytes).map(zeroize::Zeroizing::new) else {
+                    this.update(cx, |editor, cx| editor.vc_say(text("xlsx.verifiable-credential.file-unreadable").to_string(), true, cx)).ok();
+                    return;
+                };
+                let imported = keys::web_import(role, &jwk).await;
+                this.update(cx, |editor, cx| match imported {
+                    Ok(info) => {
+                        editor.vc_set_key_info(role, Some(info));
+                        editor.vc_say(text("xlsx.verifiable-credential.key-imported").to_string(), false, cx);
+                    }
+                    Err(error) => editor.vc_say(text(error.message_id()).to_string(), true, cx),
+                })
+                .ok();
+            })
+            .detach();
+        }
+    }
+
     /// Reads the private JWK of `path` as the key of `role`.
+    #[cfg(not(target_family = "wasm"))]
     pub fn import_verifiable_credential_key_file(&mut self, role: KeyRole, path: &std::path::Path, cx: &mut Context<Self>) {
         let read = std::fs::metadata(path).ok().filter(|m| m.len() as usize <= MAX_INPUT_BYTES).and_then(|_| std::fs::read_to_string(path).ok());
         let Some(jwk) = read.map(zeroize::Zeroizing::new) else {
@@ -301,22 +398,63 @@ impl BaseEditor {
         self.vc_say(said.0, said.1, cx);
     }
 
+    /// 鍵を削除（確認ダイアログの後に実行。K0072 U5: パネルの上に子の確認ダイアログを出し、閉じるとパネルに戻る）.
+    pub fn confirm_delete_verifiable_credential_key(&mut self, role: KeyRole, cx: &mut Context<Self>) {
+        self.ask(
+            text("xlsx.verifiable-credential.delete-key"),
+            text("xlsx.verifiable-credential.delete-key-confirm"),
+            std::rc::Rc::new(move |this, cx| this.delete_verifiable_credential_key(role, cx)),
+            cx,
+        );
+    }
+
     /// 鍵を削除.
     pub fn delete_verifiable_credential_key(&mut self, role: KeyRole, cx: &mut Context<Self>) {
-        keys::delete(role);
-        self.vc_refresh_keys();
-        self.vc_say(text("xlsx.verifiable-credential.key-deleted").to_string(), false, cx);
+        #[cfg(not(target_family = "wasm"))]
+        {
+            keys::delete(role);
+            self.vc_refresh_keys();
+            self.vc_say(text("xlsx.verifiable-credential.key-deleted").to_string(), false, cx);
+        }
+        #[cfg(target_family = "wasm")]
+        {
+            cx.spawn(async move |this, cx| {
+                let res = keys::web_delete(role).await;
+                this.update(cx, |editor, cx| match res {
+                    Ok(()) => {
+                        editor.vc_set_key_info(role, None);
+                        editor.vc_say(text("xlsx.verifiable-credential.key-deleted").to_string(), false, cx);
+                    }
+                    Err(error) => editor.vc_say(text(error.message_id()).to_string(), true, cx),
+                })
+                .ok();
+            })
+            .detach();
+        }
     }
 
     /// 公開鍵をコピー: the public JWK only.
     pub fn copy_verifiable_credential_public_key(&mut self, role: KeyRole, cx: &mut Context<Self>) {
-        match keys::load(role) {
-            Ok(Some(key)) => {
-                cx.write_to_clipboard(ClipboardItem::new_string(key.to_public_jwk_json()));
-                self.vc_say(text("xlsx.verifiable-credential.copied").to_string(), false, cx);
+        #[cfg(not(target_family = "wasm"))]
+        {
+            match keys::load(role) {
+                Ok(Some(key)) => {
+                    cx.write_to_clipboard(ClipboardItem::new_string(key.to_public_jwk_json()));
+                    self.vc_say(text("xlsx.verifiable-credential.copied").to_string(), false, cx);
+                }
+                Ok(None) => {}
+                Err(error) => self.vc_say(text(error.message_id()).to_string(), true, cx),
             }
-            Ok(None) => {}
-            Err(error) => self.vc_say(text(error.message_id()).to_string(), true, cx),
+        }
+        #[cfg(target_family = "wasm")]
+        {
+            let jwk = self.vc_panel().and_then(|p| match role {
+                KeyRole::Issuer => p.issuer_public_jwk.clone(),
+                KeyRole::Holder => p.holder_public_jwk.clone(),
+            });
+            if let Some(jwk) = jwk {
+                self.vc_copy(jwk, cx);
+            }
         }
     }
 
@@ -365,19 +503,8 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// The SD-JWT VC and the mdoc of the sheet, signed with the issuer's key (the holder's public key in `cnf` when `with_holder`).
-    fn vc_issue_now(&mut self, holder: Option<&Es256KeyPair>, cx: &mut Context<Self>) -> Option<(SheetClaimBindings, ibis_vc::SdJwtOutput, ibis_vc::MdocOutput)> {
-        let issuer_key = match keys::load(KeyRole::Issuer) {
-            Ok(Some(key)) => key,
-            Ok(None) => {
-                self.vc_say(text("xlsx.verifiable-credential.no-issuer-key-guide").to_string(), true, cx);
-                return None;
-            }
-            Err(error) => {
-                self.vc_say(text(error.message_id()).to_string(), true, cx);
-                return None;
-            }
-        };
+    /// Builds the shared SD-JWT and mdoc issuance options from the sheet and panel fields (unified between desktop and WebCrypto).
+    fn vc_prepare_issue_options(&mut self, holder_public_key: Option<P256PublicKey>, cx: &mut Context<Self>) -> Option<(SheetClaimBindings, SdJwtOptions, MdocOptions)> {
         let bindings = self.vc_bindings();
         if bindings.claims.is_empty() {
             self.vc_say(text("xlsx.verifiable-credential.no-claims").to_string(), true, cx);
@@ -398,15 +525,63 @@ impl BaseEditor {
             default_iss: Some(if iss.is_empty() { ibis_vc::TEMPLATE_ISSUER.to_string() } else { iss }),
             default_vct: (!vct.is_empty()).then(|| vct.clone()),
             default_iat: Some(now),
-            holder_public_jwk: holder.map(|key| key.to_public_jwk()),
+            holder_public_jwk: holder_public_key.map(|key| key.to_public_jwk()),
             ..SdJwtOptions::default()
         };
         let mdoc_options = MdocOptions {
             doc_type: if vct.is_empty() { MdocOptions::default().doc_type } else { vct },
-            holder_public_key: holder.map(ibis_vc::P256PublicKey::from_keypair),
+            holder_public_key,
             issued_at: Some(now),
             ..MdocOptions::default()
         };
+        Some((bindings, options, mdoc_options))
+    }
+
+    fn vc_record_issued(&mut self, sd_jwt: ibis_vc::SdJwtOutput, mdoc: ibis_vc::MdocOutput, claims: usize, selective: usize, cx: &mut Context<Self>) {
+        let issued = Issued {
+            sd_jwt: sd_jwt.sd_jwt_all,
+            mdoc: mdoc.base64url_all,
+            claims,
+            selective,
+        };
+        let message = crate::shell::i18n::plural(
+            "xlsx.verifiable-credential.issued",
+            Some(issued.claims as u64),
+            &[("count", &issued.claims.to_string()), ("selective", &issued.selective.to_string())],
+        );
+        if let Some(p) = self.wb_mut().panels.verifiable_credentials.as_mut() {
+            p.issued = Some(issued);
+        }
+        self.vc_say(message, false, cx);
+    }
+
+    fn vc_record_presentation(&mut self, vp_token: String, disclosed: usize, cx: &mut Context<Self>) {
+        if let Some(p) = self.wb_mut().panels.verifiable_credentials.as_mut() {
+            p.vp_token = Some(vp_token);
+        }
+        self.vc_say(
+            crate::shell::i18n::plural("xlsx.verifiable-credential.presented", Some(disclosed as u64), &[("count", &disclosed.to_string())]),
+            false,
+            cx,
+        );
+    }
+
+    /// The SD-JWT VC and the mdoc of the sheet, signed with the issuer's key (the holder's public key in `cnf` when `with_holder`).
+    #[cfg(not(target_family = "wasm"))]
+    fn vc_issue_now(&mut self, holder: Option<&Es256KeyPair>, cx: &mut Context<Self>) -> Option<(SheetClaimBindings, ibis_vc::SdJwtOutput, ibis_vc::MdocOutput)> {
+        let issuer_key = match keys::load(KeyRole::Issuer) {
+            Ok(Some(key)) => key,
+            Ok(None) => {
+                self.vc_say(text("xlsx.verifiable-credential.no-issuer-key-guide").to_string(), true, cx);
+                return None;
+            }
+            Err(error) => {
+                self.vc_say(text(error.message_id()).to_string(), true, cx);
+                return None;
+            }
+        };
+        let holder_pub = holder.map(P256PublicKey::from_keypair);
+        let (bindings, options, mdoc_options) = self.vc_prepare_issue_options(holder_pub, cx)?;
         let sd_jwt = issue_sd_jwt(&bindings, &options, &issuer_key);
         let mdoc = issue_mdoc(&bindings, &mdoc_options, &issuer_key);
         Some((bindings, sd_jwt, mdoc))
@@ -415,28 +590,71 @@ impl BaseEditor {
     /// 発行.
     pub fn issue_verifiable_credential(&mut self, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
-        let Some(p) = self.vc_panel() else { return };
-        let holder = if p.include_holder_key {
-            match keys::load(KeyRole::Holder) {
-                Ok(Some(key)) => Some(key),
-                Ok(None) => return self.vc_say(text("xlsx.verifiable-credential.no-holder-key-guide").to_string(), true, cx),
-                Err(error) => return self.vc_say(text(error.message_id()).to_string(), true, cx),
-            }
-        } else {
-            None
-        };
-        let Some((bindings, sd_jwt, mdoc)) = self.vc_issue_now(holder.as_ref(), cx) else { return };
-        let issued = Issued {
-            sd_jwt: sd_jwt.sd_jwt_all,
-            mdoc: mdoc.base64url_all,
-            claims: bindings.claims.len(),
-            selective: bindings.claims.iter().filter(|c| c.selective).count(),
-        };
-        let message = crate::shell::i18n::plural("xlsx.verifiable-credential.issued", Some(issued.claims as u64), &[("count", &issued.claims.to_string()), ("selective", &issued.selective.to_string())]);
-        if let Some(p) = self.wb_mut().panels.verifiable_credentials.as_mut() {
-            p.issued = Some(issued);
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let Some(p) = self.vc_panel() else { return };
+            let holder = if p.include_holder_key {
+                match keys::load(KeyRole::Holder) {
+                    Ok(Some(key)) => Some(key),
+                    Ok(None) => return self.vc_say(text("xlsx.verifiable-credential.no-holder-key-guide").to_string(), true, cx),
+                    Err(error) => return self.vc_say(text(error.message_id()).to_string(), true, cx),
+                }
+            } else {
+                None
+            };
+            let Some((bindings, sd_jwt, mdoc)) = self.vc_issue_now(holder.as_ref(), cx) else { return };
+            let claims = bindings.claims.len();
+            let selective = bindings.claims.iter().filter(|c| c.selective).count();
+            self.vc_record_issued(sd_jwt, mdoc, claims, selective, cx);
         }
-        self.vc_say(message, false, cx);
+        #[cfg(target_family = "wasm")]
+        {
+            let Some(p) = self.vc_panel() else { return };
+            let Some(issuer_pub) = p.issuer_public_jwk.as_deref().and_then(P256PublicKey::from_jwk_json) else {
+                return self.vc_say(text("xlsx.verifiable-credential.no-issuer-key-guide").to_string(), true, cx);
+            };
+            let holder_pub = if p.include_holder_key {
+                match p.holder_public_jwk.as_deref().and_then(P256PublicKey::from_jwk_json) {
+                    Some(pub_key) => Some(pub_key),
+                    None => return self.vc_say(text("xlsx.verifiable-credential.no-holder-key-guide").to_string(), true, cx),
+                }
+            } else {
+                None
+            };
+            let Some((bindings, options, mdoc_options)) = self.vc_prepare_issue_options(holder_pub, cx) else { return };
+            let claims = bindings.claims.len();
+            let selective = bindings.claims.iter().filter(|c| c.selective).count();
+            let prepared_sd = prepare_sd_jwt(&bindings, &options);
+            let prepared_mdoc = prepare_mdoc(&bindings, &mdoc_options, &issuer_pub);
+            cx.spawn(async move |this, cx| {
+                let sd_sig = keys::web_sign(KeyRole::Issuer, prepared_sd.signing_input().as_bytes()).await;
+                let ds_sig = match prepared_mdoc.ds_cert_tbs() {
+                    Some(tbs) => Some(keys::web_sign(KeyRole::Issuer, tbs).await),
+                    None => None,
+                };
+                let mso_sig = keys::web_sign(KeyRole::Issuer, prepared_mdoc.mso_signing_input()).await;
+                this.update(cx, |editor, cx| {
+                    let sd_sig = match sd_sig {
+                        Ok(s) => s,
+                        Err(e) => return editor.vc_say(text(e.message_id()).to_string(), true, cx),
+                    };
+                    let ds_sig = match ds_sig {
+                        Some(Ok(s)) => Some(s),
+                        Some(Err(e)) => return editor.vc_say(text(e.message_id()).to_string(), true, cx),
+                        None => None,
+                    };
+                    let mso_sig = match mso_sig {
+                        Ok(s) => s,
+                        Err(e) => return editor.vc_say(text(e.message_id()).to_string(), true, cx),
+                    };
+                    let sd_jwt = prepared_sd.finish(&sd_sig);
+                    let mdoc = prepared_mdoc.finish(ds_sig.as_ref(), &mso_sig);
+                    editor.vc_record_issued(sd_jwt, mdoc, claims, selective, cx);
+                })
+                .ok();
+            })
+            .detach();
+        }
     }
 
     pub fn copy_verifiable_credential_sd_jwt(&mut self, cx: &mut Context<Self>) {
@@ -507,18 +725,53 @@ impl BaseEditor {
             Ok((a, n)) => (a.to_string(), n.to_string()),
             Err(refusal) => return self.vc_say(text(refusal_id(refusal)).to_string(), true, cx),
         };
-        let holder = match keys::load(KeyRole::Holder) {
-            Ok(Some(key)) => key,
-            Ok(None) => return self.vc_say(text("xlsx.verifiable-credential.no-holder-key-guide").to_string(), true, cx),
-            Err(error) => return self.vc_say(text(error.message_id()).to_string(), true, cx),
-        };
-        let Some((bindings, sd_jwt, _)) = self.vc_issue_now(Some(&holder), cx) else { return };
-        let kb = sd_jwt.attach_key_binding(&audience, &nonce, now_seconds(), &holder);
-        let disclosed = bindings.claims.iter().filter(|c| c.disclose).count();
-        if let Some(p) = self.wb_mut().panels.verifiable_credentials.as_mut() {
-            p.vp_token = Some(kb.vp_token);
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let holder = match keys::load(KeyRole::Holder) {
+                Ok(Some(key)) => key,
+                Ok(None) => return self.vc_say(text("xlsx.verifiable-credential.no-holder-key-guide").to_string(), true, cx),
+                Err(error) => return self.vc_say(text(error.message_id()).to_string(), true, cx),
+            };
+            let Some((bindings, sd_jwt, _)) = self.vc_issue_now(Some(&holder), cx) else { return };
+            let kb = sd_jwt.attach_key_binding(&audience, &nonce, now_seconds(), &holder);
+            let disclosed = bindings.claims.iter().filter(|c| c.disclose).count();
+            self.vc_record_presentation(kb.vp_token, disclosed, cx);
         }
-        self.vc_say(crate::shell::i18n::plural("xlsx.verifiable-credential.presented", Some(disclosed as u64), &[("count", &disclosed.to_string())]), false, cx);
+        #[cfg(target_family = "wasm")]
+        {
+            let Some(p) = self.vc_panel() else { return };
+            let Some(holder_pub) = p.holder_public_jwk.as_deref().and_then(P256PublicKey::from_jwk_json) else {
+                return self.vc_say(text("xlsx.verifiable-credential.no-holder-key-guide").to_string(), true, cx);
+            };
+            if p.issuer_public_jwk.is_none() {
+                return self.vc_say(text("xlsx.verifiable-credential.no-issuer-key-guide").to_string(), true, cx);
+            }
+            let Some((bindings, options, _)) = self.vc_prepare_issue_options(Some(holder_pub), cx) else { return };
+            let disclosed = bindings.claims.iter().filter(|c| c.disclose).count();
+            let prepared_sd = prepare_sd_jwt(&bindings, &options);
+            let now = now_seconds();
+            cx.spawn(async move |this, cx| {
+                let issuer_sig = match keys::web_sign(KeyRole::Issuer, prepared_sd.signing_input().as_bytes()).await {
+                    Ok(sig) => sig,
+                    Err(e) => {
+                        this.update(cx, |editor, cx| editor.vc_say(text(e.message_id()).to_string(), true, cx)).ok();
+                        return;
+                    }
+                };
+                let sd_jwt = prepared_sd.finish(&issuer_sig);
+                let (normalized, sd_hash, kb_input) = build_kb_jwt_signing_input(&sd_jwt.sd_jwt_presentation, &audience, &nonce, now);
+                let holder_sig = match keys::web_sign(KeyRole::Holder, kb_input.as_bytes()).await {
+                    Ok(sig) => sig,
+                    Err(e) => {
+                        this.update(cx, |editor, cx| editor.vc_say(text(e.message_id()).to_string(), true, cx)).ok();
+                        return;
+                    }
+                };
+                let kb = assemble_kb_jwt_from_raw_sig(&normalized, sd_hash, &kb_input, &holder_sig);
+                this.update(cx, |editor, cx| editor.vc_record_presentation(kb.vp_token, disclosed, cx)).ok();
+            })
+            .detach();
+        }
     }
 
     pub fn copy_verifiable_credential_vp_token(&mut self, cx: &mut Context<Self>) {
@@ -548,7 +801,10 @@ impl BaseEditor {
         }
         self.vc_say(text("xlsx.verifiable-credential.sending").to_string(), false, cx);
         cx.spawn_in(window, async move |this, cx| {
+            #[cfg(not(target_family = "wasm"))]
             let answer = cx.background_executor().spawn(async move { crate::shell::ai::client::post_form(&uri, &body, POST_SECONDS) }).await;
+            #[cfg(target_family = "wasm")]
+            let answer = keys::web_direct_post(&uri, &body, POST_SECONDS * 1000).await;
             this.update(cx, |editor, cx| editor.verifiable_credential_sent(answer, cx)).ok();
         })
         .detach();
@@ -581,6 +837,9 @@ impl BaseEditor {
             return self.vc_say(text("xlsx.verifiable-credential.too-long").to_string(), true, cx);
         }
         let key = p.issuer_public_key.read(cx).value().to_string();
+        if key.len() > MAX_INPUT_BYTES {
+            return self.vc_say(text("xlsx.verifiable-credential.too-long").to_string(), true, cx);
+        }
         let (audience, nonce) = (p.audience.read(cx).value().to_string(), p.nonce.read(cx).value().to_string());
         match check_credential(&raw, optional(&key), optional(&audience), optional(&nonce), now_seconds()) {
             Ok(checked) => {
@@ -648,7 +907,7 @@ impl BaseEditor {
                     ButtonGroupItem::new(format!("vc-delete-{id}-key"), text("xlsx.verifiable-credential.delete-key"))
                         .kind(ActionButtonKind::Destructive)
                         .disabled(!has)
-                        .on_click(cx.listener(move |this, _, _, cx| this.delete_verifiable_credential_key(role, cx))),
+                        .on_click(cx.listener(move |this, _, _, cx| this.confirm_delete_verifiable_credential_key(role, cx))),
                 ]))
         };
         let message = p.message.clone();
@@ -722,9 +981,16 @@ impl BaseEditor {
                         ParsedCredentialFormat::SdJwt => "SD-JWT",
                         ParsedCredentialFormat::Mdoc => "mdoc",
                     };
+                    let badge = div().relative().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(color).child(words);
+                    #[cfg(feature = "scenarios")]
+                    let badge = badge.child(
+                        canvas(|_, _, _| (), |b, _, _, _| crate::shell::scenario::button_probe::record_bounds("vc-verify-badge", b))
+                            .absolute()
+                            .inset_0(),
+                    );
                     v_flex()
                         .gap_1()
-                        .child(div().text_sm().font_weight(FontWeight::SEMIBOLD).text_color(color).child(words))
+                        .child(badge)
                         .child(div().text_sm().child(SharedString::from(format!("{format} · {}", c.credential.vct_or_doctype)))) // i18n-ok（規格の名前と資格情報の種類）
                         .children(c.failures.iter().map(|id| div().text_sm().text_color(cx.theme().danger).child(text(id))))
                 });
@@ -760,7 +1026,12 @@ impl BaseEditor {
                 let has_vp = p.vp_token.is_some();
                 let has_request = p.read_request.is_some();
                 let bindings = self.vc_bindings();
-                let claims = bindings.claims.iter().filter(|c| c.selective).map(|c| (c.path_str.clone(), c.value.to_json(), c.disclose)).collect::<Vec<_>>();
+                let mut claims = bindings.claims.iter().filter(|c| c.selective).map(|c| (c.path_str.clone(), c.value.to_json(), c.disclose)).collect::<Vec<_>>();
+                let total_claims = claims.len();
+                if total_claims > MAX_SHOWN_CLAIMS {
+                    claims.truncate(MAX_SHOWN_CLAIMS);
+                }
+                let shown_claims = claims.len();
                 let body = v_flex()
                     .gap_3()
                     .when(holder_key.is_none(), |b| b.child(div().text_sm().text_color(muted).child(text("xlsx.verifiable-credential.no-holder-key-guide"))))
@@ -768,6 +1039,12 @@ impl BaseEditor {
                     .child(control_row(text("xlsx.verifiable-credential.request"), text_area_field(&request)).stacked())
                     .child(button_group([ButtonGroupItem::new("vc-read-request", text("xlsx.verifiable-credential.read-request"))
                         .on_click(cx.listener(|this, _, _, cx| this.read_verifiable_credential_request(cx)))]))
+                    .when(total_claims > shown_claims, |b| {
+                        b.child(div().text_sm().text_color(muted).child(tr(
+                            "xlsx.verifiable-credential.claims-truncated",
+                            &[("shown", &shown_claims.to_string()), ("total", &total_claims.to_string())],
+                        )))
+                    })
                     .when(!claims.is_empty(), |b| {
                         b.child(checkbox_row(
                             text("xlsx.verifiable-credential.claims"),

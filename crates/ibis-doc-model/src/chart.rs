@@ -31,6 +31,134 @@ pub struct FractionRect {
     pub height: i32,
 }
 
+/// Whether a plot area's `c:manualLayout` rectangle (`c:layoutTarget`, ECMA-376 21.2.2.95)
+/// describes the inner gridline box (`inner`) or the outer box including tick marks and tick labels (`outer`, default).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LayoutTarget {
+    /// Gridline / data area only (excludes axis tick marks, tick labels, and axis titles).
+    Inner,
+    /// Includes axis tick marks and tick labels (excludes axis titles); ECMA-376 default when omitted.
+    #[default]
+    Outer,
+}
+
+/// How an axis coordinate or size in `c:manualLayout` is interpreted (`xMode`/`yMode`/`wMode`/`hMode`, ECMA-376 21.2.2.252/224).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LayoutMode {
+    /// Absolute fraction from the chart frame's top-left edge (`w`/`h` specify the right/bottom edge).
+    Edge,
+    /// Relative offset from the default position (`x`/`y`) or fraction of the chart frame size (`w`/`h`); ECMA-376 default.
+    #[default]
+    Factor,
+}
+
+/// Manual plot-area placement (`c:plotArea/c:layout/c:manualLayout`, #249).
+/// Coordinates and dimensions are fractions of the chart frame in 100 000ths.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ManualPlotLayout {
+    pub target: LayoutTarget,
+    pub x_mode: LayoutMode,
+    pub y_mode: LayoutMode,
+    pub w_mode: LayoutMode,
+    pub h_mode: LayoutMode,
+    pub x: Option<i32>,
+    pub y: Option<i32>,
+    pub w: Option<i32>,
+    pub h: Option<i32>,
+}
+
+/// Whether a chart text typeface came from the file's theme/default or was directly specified.
+///
+/// - `Default`: no `<a:latin>`/`<a:ea>` in XML; follows theme changes on paste or theme switch,
+///   and saving omits `<a:latin>`/`<a:ea>` (matching Office).
+/// - `MajorLatin` / `MinorLatin` / `MajorEastAsian` / `MinorEastAsian`: explicit theme font slot
+///   (`+mj-lt`, `+mn-lt`, `+mj-ea`, `+mn-ea`); follows theme changes and writes that token back.
+/// - `Direct`: explicitly specified typeface name; stays fixed across theme changes and writes
+///   `<a:latin typeface="..."/>` / `<a:ea typeface="..."/>`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ChartFontSource {
+    #[default]
+    Default,
+    MajorLatin,
+    MinorLatin,
+    MajorEastAsian,
+    MinorEastAsian,
+    Direct,
+}
+
+impl ChartFontSource {
+    /// Theme font token written to XML (`+mj-lt`, `+mn-lt`, `+mj-ea`, `+mn-ea`), if this is an explicit theme slot.
+    pub fn theme_token(self) -> Option<&'static str> {
+        match self {
+            Self::MajorLatin => Some("+mj-lt"),
+            Self::MinorLatin => Some("+mn-lt"),
+            Self::MajorEastAsian => Some("+mj-ea"),
+            Self::MinorEastAsian => Some("+mn-ea"),
+            Self::Default | Self::Direct => None,
+        }
+    }
+
+    /// Classify an XML `typeface` attribute value.
+    pub fn from_typeface(name: &str) -> Self {
+        match name {
+            "+mj-lt" => Self::MajorLatin,
+            "+mn-lt" => Self::MinorLatin,
+            "+mj-ea" => Self::MajorEastAsian,
+            "+mn-ea" => Self::MinorEastAsian,
+            _ => Self::Direct,
+        }
+    }
+
+    /// Whether this typeface follows theme changes (everything except `Direct`).
+    pub fn is_theme(self) -> bool {
+        !matches!(self, Self::Direct)
+    }
+}
+
+/// Single decision source for a chart's default (theme-inherited) Latin and East Asian typefaces.
+/// Used by both the OOXML chart reader (`ibis-formats`) and every chart creator / paste rethemer.
+pub fn default_chart_fonts(theme_fonts: Option<&crate::text::ThemeFonts>, lang_is_ja: bool) -> (Option<String>, Option<String>) {
+    let minor_latin = theme_fonts.and_then(|t| t.minor.latin.as_deref()).filter(|f| !f.is_empty());
+    let minor_ea = theme_fonts.and_then(|t| t.minor.east_asian.as_deref()).filter(|f| !f.is_empty());
+    let latin = minor_latin.unwrap_or("Calibri").to_string();
+    let east_asian = match minor_ea {
+        Some(ea) if ea != latin => Some(ea.to_string()),
+        Some(_) => None,
+        None if lang_is_ja => Some("ＭＳ Ｐゴシック".to_string()),
+        None => None,
+    };
+    (Some(latin), east_asian)
+}
+
+/// Resolve an explicit theme font slot (`+mj-lt`, `+mn-lt`, `+mj-ea`, `+mn-ea`) against `theme_fonts`,
+/// falling back to `default_chart_fonts` when the theme omits that slot.
+pub fn resolve_chart_font_slot(slot: ChartFontSource, theme_fonts: Option<&crate::text::ThemeFonts>, lang_is_ja: bool) -> Option<String> {
+    let (def_latin, def_ea) = default_chart_fonts(theme_fonts, lang_is_ja);
+    match slot {
+        ChartFontSource::Default => def_latin,
+        ChartFontSource::MajorLatin => theme_fonts
+            .and_then(|t| t.major.latin.as_deref())
+            .filter(|f| !f.is_empty())
+            .map(str::to_string)
+            .or(def_latin),
+        ChartFontSource::MinorLatin => def_latin,
+        ChartFontSource::MajorEastAsian => theme_fonts
+            .and_then(|t| t.major.east_asian.as_deref())
+            .filter(|f| !f.is_empty())
+            .map(str::to_string)
+            .or_else(|| theme_fonts.and_then(|t| t.major.latin.as_deref()).filter(|f| !f.is_empty()).map(str::to_string))
+            .or(def_ea)
+            .or(def_latin),
+        ChartFontSource::MinorEastAsian => theme_fonts
+            .and_then(|t| t.minor.east_asian.as_deref())
+            .filter(|f| !f.is_empty())
+            .map(str::to_string)
+            .or(def_ea)
+            .or(def_latin),
+        ChartFontSource::Direct => None,
+    }
+}
+
 /// Formatting of chart text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChartText {
@@ -39,10 +167,14 @@ pub struct ChartText {
     pub bold: bool,
     /// `None` hides the text (no fill).
     pub color: Option<Color>,
-    /// The Latin typeface.
+    /// The resolved Latin typeface used for layout and rendering.
     pub font: Option<String>,
-    /// The East Asian typeface.
+    /// The resolved East Asian typeface used for layout and rendering.
     pub east_asian_font: Option<String>,
+    /// Whether `font` came from the theme/default or was explicitly specified.
+    pub font_source: ChartFontSource,
+    /// Whether `east_asian_font` came from the theme/default or was explicitly specified.
+    pub east_asian_font_source: ChartFontSource,
     /// Character spacing (`spc`), in hundredths of a point added after each character (negative packs them).
     pub spacing: i32,
 }
@@ -57,12 +189,36 @@ impl ChartText {
             self.font.clone().or_else(|| self.east_asian_font.clone())
         }
     }
+
+    /// Update theme-inherited typefaces to match `theme_fonts`, leaving directly specified fonts intact.
+    pub fn retheme_fonts(&mut self, theme_fonts: Option<&crate::text::ThemeFonts>, lang_is_ja: bool) {
+        let (def_latin, def_ea) = default_chart_fonts(theme_fonts, lang_is_ja);
+        match self.font_source {
+            ChartFontSource::Default => self.font = def_latin,
+            ChartFontSource::Direct => {}
+            slot => self.font = resolve_chart_font_slot(slot, theme_fonts, lang_is_ja),
+        }
+        match self.east_asian_font_source {
+            ChartFontSource::Default => self.east_asian_font = def_ea,
+            ChartFontSource::Direct => {}
+            slot => self.east_asian_font = resolve_chart_font_slot(slot, theme_fonts, lang_is_ja),
+        }
+    }
 }
 
 impl Default for ChartText {
-    /// Office's default chart text: 10 pt, dark grey.
+    /// Office's default chart text: 10 pt, dark grey, theme-inherited fonts.
     fn default() -> Self {
-        Self { size: 1000, bold: false, color: Some(Color::opaque(crate::Rgb(0x595959))), font: None, east_asian_font: None, spacing: 0 }
+        Self {
+            size: 1000,
+            bold: false,
+            color: Some(Color::opaque(crate::Rgb(0x595959))),
+            font: None,
+            east_asian_font: None,
+            font_source: ChartFontSource::Default,
+            east_asian_font_source: ChartFontSource::Default,
+            spacing: 0,
+        }
     }
 }
 
@@ -501,6 +657,101 @@ pub struct ChartGroup {
     pub three_d: Option<View3D>,
 }
 
+impl ChartGroup {
+    /// Whether this group colours each point rather than each series (`c:varyColors val="1"`:
+    /// pie, 3D pie, doughnut, and pie-of-pie / bar-of-pie unless explicitly disabled).
+    pub fn varies_by_point(&self) -> bool {
+        match self.kind {
+            ChartType::Pie { .. } | ChartType::Doughnut { .. } => true,
+            ChartType::OfPie { .. } => self.of_pie.as_ref().and_then(|o| o.vary_colors).unwrap_or(true),
+            _ => false,
+        }
+    }
+}
+
+impl Chart {
+    /// Apply default theme accent colours (`accent1..accent6`) to series of a newly inserted chart,
+    /// skipping groups whose points vary by colour (`varyColors=1`, K0160 R1/R4).
+    /// Writing a series-level `<c:spPr><a:solidFill>` on a pie/doughnut chart overrides `varyColors=1` in Excel.
+    pub fn apply_default_series_colors(&mut self, theme_colors: &[(String, crate::Rgb)], fallback: Option<&[u32; 6]>) {
+        let accents: Vec<crate::Rgb> = (1..=6)
+            .filter_map(|n| {
+                theme_colors
+                    .iter()
+                    .find(|(key, _)| key == &format!("accent{n}"))
+                    .map(|(_, c)| *c)
+                    .or_else(|| fallback.map(|fb| crate::Rgb(fb[n - 1])))
+            })
+            .collect();
+        if accents.len() != 6 {
+            return;
+        }
+        let mut index = 0usize;
+        for group in &mut self.groups {
+            if group.varies_by_point() {
+                index += group.series.len();
+                continue;
+            }
+            for series in &mut group.series {
+                let color = Color::opaque(accents[index % accents.len()]);
+                if !matches!(series.fill, Fill::None) {
+                    series.fill = Fill::Solid(color);
+                }
+                if let Some(stroke) = series.stroke.as_mut() {
+                    stroke.color = color;
+                }
+                if let Some(marker) = series.marker.as_mut() {
+                    marker.fill = Fill::Solid(color);
+                }
+                index += 1;
+            }
+        }
+    }
+
+    /// Theme-inherited text formatting resolved through the single decision source
+    /// [`default_chart_fonts`], marked [`ChartFontSource::Default`] so saving omits `<a:latin>`/`<a:ea>`.
+    pub fn default_text_style(&self, size: u32, theme_fonts: Option<&crate::text::ThemeFonts>) -> ChartText {
+        let (font, east_asian_font) = default_chart_fonts(theme_fonts, self.lang_is_ja);
+        ChartText {
+            size,
+            font,
+            east_asian_font,
+            font_source: ChartFontSource::Default,
+            east_asian_font_source: ChartFontSource::Default,
+            ..ChartText::default()
+        }
+    }
+
+    /// Re-resolve every theme-inherited font across all chart text elements (title, axis titles,
+    /// legend, data labels, point labels, and axis tick labels) against `theme_fonts`, leaving
+    /// directly specified (`ChartFontSource::Direct`) fonts unchanged.
+    pub fn retheme_fonts(&mut self, theme_fonts: Option<&crate::text::ThemeFonts>) {
+        let ja = self.lang_is_ja;
+        if let Some(t) = &mut self.title {
+            t.style.retheme_fonts(theme_fonts, ja);
+        }
+        if let Some(l) = &mut self.legend {
+            l.text.retheme_fonts(theme_fonts, ja);
+        }
+        for axis in &mut self.axes {
+            axis.text.retheme_fonts(theme_fonts, ja);
+            if let Some(t) = &mut axis.title {
+                t.style.retheme_fonts(theme_fonts, ja);
+            }
+        }
+        for series in self.groups.iter_mut().flat_map(|g| g.series.iter_mut()) {
+            if let Some(labels) = &mut series.labels {
+                labels.style.retheme_fonts(theme_fonts, ja);
+                for pt in &mut labels.points {
+                    if let Some(s) = &mut pt.style {
+                        s.retheme_fonts(theme_fonts, ja);
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// `c:view3D`: how a 3-D chart is turned. Angles are degrees; `depth_percent` and
 /// `height_percent` are percentages (`c:depthPercent`, `c:hPercent`; 100 and automatic by default).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -720,6 +971,7 @@ impl Chart {
             ex_format: None,
             excel_layout: false,
             word_layout: false,
+            lang_is_ja: false,
             cell_refs: Vec::new(),
             ex_source: None,
         }
@@ -732,8 +984,8 @@ pub struct Chart {
     pub axes: Vec<Axis>,
     pub legend: Option<Legend>,
     pub title: Option<ChartTitle>,
-    /// The inner plot area (inside the axes); `None` is automatic.
-    pub plot_area: Option<FractionRect>,
+    /// Manual plot-area layout (`c:plotArea/c:layout/c:manualLayout`); `None` is automatic (#249).
+    pub plot_area: Option<ManualPlotLayout>,
     pub background: Fill,
     pub border: Option<Stroke>,
     pub plot_background: Fill,
@@ -765,6 +1017,8 @@ pub struct Chart {
     pub excel_layout: bool,
     /// A chart in a Word document: laid out as Word does (its automatic axis intervals are not yet measured and follow the earlier rule).
     pub word_layout: bool,
+    /// Whether `c:chartSpace/c:lang` names a Japanese locale (`ja*`), used by [`default_chart_fonts`].
+    pub lang_is_ja: bool,
     /// The cells each series takes its name, categories and values from (`c:f`), for a chart of a worksheet: the chart
     /// follows them as the cells change. Empty where the chart holds its data itself.
     pub cell_refs: Vec<SeriesCells>,
@@ -900,6 +1154,136 @@ pub struct TreeNode {
     pub children: Vec<TreeNode>,
 }
 
+/// Projection type of a `regionMap` chartEx (`cx:geography projectionType`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MapProjection {
+    #[default]
+    Automatic,
+    Mercator,
+    Miller,
+    Albers,
+    Robinson,
+}
+
+/// Viewed region framing of a `regionMap` chartEx (`cx:geography viewedRegionType`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MapViewedRegion {
+    #[default]
+    Automatic,
+    DataOnly,
+    CountryRegion,
+    World,
+}
+
+/// Region label display mode (`cx:regionLabelLayout val`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum MapLabelLayout {
+    #[default]
+    None,
+    BestFitOnly,
+    ShowAll,
+}
+
+/// Position kind of a continuous color stop (`cx:valueColorPositions`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MapColorStopKind {
+    ExtremeValue,
+    Number(Number),
+    Percent(Number),
+}
+
+/// Color scale of a `regionMap` chart: continuous 2/3-color gradient (`colorVal`) or discrete categories (`colorStr`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum MapColorScale {
+    Continuous {
+        min_color: Color,
+        mid_color: Option<Color>,
+        max_color: Color,
+        min_stop: MapColorStopKind,
+        mid_stop: Option<MapColorStopKind>,
+        max_stop: MapColorStopKind,
+        min_val: Number,
+        max_val: Number,
+        format_code: String,
+    },
+    Categorical {
+        categories: Vec<(String, Color)>,
+    },
+}
+
+impl MapColorScale {
+    /// Linearly interpolate two sRGB colors (including alpha) at fraction `t` in `[0.0, 1.0]`.
+    pub fn lerp_color(a: Color, b: Color, t: f32) -> Color {
+        let t = if t.is_finite() { t.clamp(0.0, 1.0) } else { 0.5 };
+        let mix = |u: u32, v: u32| (u as f32 + (v as f32 - u as f32) * t).round().clamp(0.0, 255.0) as u32;
+        let ar = a.rgb.0;
+        let br = b.rgb.0;
+        let r = mix((ar >> 16) & 0xff, (br >> 16) & 0xff);
+        let g = mix((ar >> 8) & 0xff, (br >> 8) & 0xff);
+        let bl = mix(ar & 0xff, br & 0xff);
+        let alpha = crate::Alpha::from_ooxml(
+            ((a.alpha.ooxml() as f32) + (b.alpha.ooxml() as f32 - a.alpha.ooxml() as f32) * t).round() as i64,
+        );
+        Color { rgb: crate::Rgb((r << 16) | (g << 8) | bl), alpha, theme: None }
+    }
+
+    /// Sample a continuous color scale at normalized bar position `t` in `[0.0, 1.0]`,
+    /// honoring the configured `mid_stop` position when present.
+    pub fn sample_continuous(&self, t: f32) -> Option<Color> {
+        let Self::Continuous { min_color, mid_color, max_color, mid_stop, min_val, max_val, .. } = self else {
+            return None;
+        };
+        let t = if t.is_finite() { t.clamp(0.0, 1.0) } else { 0.5 };
+        if let Some(mid) = mid_color {
+            let span = max_val.0 - min_val.0;
+            let mid_frac = match mid_stop {
+                Some(MapColorStopKind::Percent(p)) if p.0.is_finite() => (p.0 / 100.0).clamp(0.0, 1.0) as f32,
+                Some(MapColorStopKind::Number(n)) if span > 0.0 && n.0.is_finite() => ((n.0 - min_val.0) / span).clamp(0.0, 1.0) as f32,
+                _ => 0.5,
+            };
+            if t <= mid_frac {
+                let seg = if mid_frac > 0.0 { t / mid_frac } else { 1.0 };
+                Some(Self::lerp_color(*min_color, *mid, seg))
+            } else {
+                let rem = 1.0 - mid_frac;
+                let seg = if rem > 0.0 { (t - mid_frac) / rem } else { 1.0 };
+                Some(Self::lerp_color(*mid, *max_color, seg))
+            }
+        } else {
+            Some(Self::lerp_color(*min_color, *max_color, t))
+        }
+    }
+}
+
+/// One resolved geographic entry in a `regionMap` chart.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RegionMapEntry {
+    pub raw_name: String,
+    pub region_index: usize,
+    pub value: Option<Number>,
+    pub category: Option<String>,
+    pub color: Color,
+    pub label_text: String,
+}
+
+/// Geographic choropleth map chart (`cx:series layoutId="regionMap"`, K0242).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RegionMapChart {
+    pub scope: crate::geo::GeoScope,
+    pub series_name: String,
+    pub projection: MapProjection,
+    pub viewed_region: MapViewedRegion,
+    pub label_layout: MapLabelLayout,
+    pub show_category_label: bool,
+    pub show_value_label: bool,
+    pub border_color: Option<Color>,
+    pub border_width_emu: i64,
+    pub no_data_color: Color,
+    pub scale: MapColorScale,
+    pub entries: Vec<RegionMapEntry>,
+    pub raw_point_count: usize,
+}
+
 /// The drawing of a new chart kind (chartEx) that is not a bar, line or the
 /// like (those are read as groups).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -917,9 +1301,16 @@ pub enum ChartEx {
     Treemap { nodes: Vec<TreeNode>, overlapping: bool, values: bool, labels_at_end: bool },
     /// サンバースト.
     Sunburst(Vec<TreeNode>),
+    /// 地図グラフ (`layoutId="regionMap"`, K0242).
+    RegionMap(Box<RegionMapChart>),
 }
 
 impl Chart {
+    /// True when this is a `regionMap` chart whose data had regions but none matched the bundled geo dataset
+    /// (allowing `<mc:AlternateContent>` readers to display `<mc:Fallback>` when available; K0242 §7 #3).
+    pub fn is_unresolved_region_map(&self) -> bool {
+        matches!(&self.ex, Some(ChartEx::RegionMap(m)) if m.raw_point_count > 0 && m.entries.is_empty())
+    }
     pub fn axis(&self, id: u32) -> Option<&Axis> {
         self.axes.iter().find(|a| a.id == id)
     }

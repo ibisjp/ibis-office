@@ -275,13 +275,17 @@ fn text_area_props(body: Option<&TextBody>) -> String {
     s
 }
 
-fn transform(shape: &Shape) -> String {
+/// `mirrored_once`: the object is a custom shape written with exactly one of `draw:mirror-horizontal` and `draw:mirror-vertical`, whose
+/// angle PowerPoint reads as its negative (see `odp_shape`'s custom shapes): its angle is written so that it reads back as `rot`, as
+/// PowerPoint writes it (topptx: a shape of `rot` 287.88 degrees with `flipH` is `rotate(-1.25877)`, 72.12 degrees the other way).
+fn transform(shape: &Shape, mirrored_once: bool) -> String {
     let f = shape.frame;
     if shape.rotation == 0 {
         return String::new();
     }
     // OpenDocument turns the object about its own corner and then moves it; the shape here turns about its centre.
-    let angle = -(f64::from(shape.rotation) / 60_000.0).to_radians();
+    let degrees = f64::from(shape.rotation) / 60_000.0;
+    let angle = if mirrored_once { degrees } else { -degrees }.to_radians();
     let (cos, sin) = (angle.cos(), angle.sin());
     let (hw, hh) = (f.width as f64 / 2.0, f.height as f64 / 2.0);
     let (cx, cy) = (f.x as f64 + hw, f.y as f64 + hh);
@@ -291,11 +295,15 @@ fn transform(shape: &Shape) -> String {
 }
 
 fn frame_attrs(shape: &Shape) -> String {
+    placed_attrs(shape, false)
+}
+
+fn placed_attrs(shape: &Shape, mirrored_once: bool) -> String {
     let f = shape.frame;
     if shape.rotation == 0 {
         format!(r#"svg:width="{}" svg:height="{}" svg:x="{}" svg:y="{}""#, cm(f.width), cm(f.height), cm(f.x), cm(f.y))
     } else {
-        format!(r#"svg:width="{}" svg:height="{}"{}"#, cm(f.width), cm(f.height), transform(shape))
+        format!(r#"svg:width="{}" svg:height="{}"{}"#, cm(f.width), cm(f.height), transform(shape, mirrored_once))
     }
 }
 
@@ -618,7 +626,7 @@ fn shape_xml(w: &mut W, names: &HashMap<ibis_doc_model::ShapeId, String>, shape:
             let _ = write!(
                 out,
                 r#"<draw:custom-shape{name} draw:style-name="{style}" {}>{inner}<draw:enhanced-geometry svg:viewBox="0 0 {vw} {vh}" draw:mirror-horizontal="{mh}" draw:mirror-vertical="{mv}" draw:type="{kind}"{modifiers} draw:enhanced-path="{path}"/></draw:custom-shape>"#,
-                frame_attrs(shape)
+                placed_attrs(shape, mh != mv)
             );
         }
         ShapeKind::Line(stroke) => {
@@ -641,6 +649,8 @@ fn shape_xml(w: &mut W, names: &HashMap<ibis_doc_model::ShapeId, String>, shape:
                 let len = |frac: i32, full: f64| cm((f64::from(frac) / 100_000.0 * full).round() as i64);
                 let _ = write!(gp, r#" fo:clip="rect({}, {}, {}, {})""#, len(c.top, full_h), len(c.right, full_w), len(c.bottom, full_h), len(c.left, full_w));
             }
+            // A picture turned over is `style:mirror` (ODF 1.3 20.320), as PowerPoint and Word read it back (`horizontal` is `flipH`).
+            gp.push_str(crate::odp_style::image_mirror_attr(shape.flip_h, shape.flip_v));
             let style = w.style("gr", "graphic", Some("standard"), &format!("<style:graphic-properties {gp}/>"));
             let alt = if pic.alt_text.description.is_empty() { String::new() } else { format!("<svg:desc>{}</svg:desc>", esc(&pic.alt_text.description)) };
             let _ = write!(out, r#"<draw:frame{name} draw:style-name="{style}" {}><draw:image xlink:href="{href}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>{alt}</draw:frame>"#, frame_attrs(shape));
@@ -1029,6 +1039,12 @@ pub fn write(presentation: &Presentation) -> Result<Vec<u8>, Error> {
         cm(size.height),
         w.buckets[1].xml
     );
+    // The number of the first slide (`style:first-page-number`, ODF 1.3 20.326), as PowerPoint writes it.
+    let styles = if presentation.first_slide_number == 1 {
+        styles
+    } else {
+        styles.replacen(r#" style:print-orientation="landscape"/></style:page-layout>"#, &format!(r#" style:print-orientation="landscape" style:first-page-number="{}"/></style:page-layout>"#, presentation.first_slide_number), 1)
+    };
     let mut manifest = format!(r#"<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3"><manifest:file-entry manifest:full-path="/" manifest:version="1.3" manifest:media-type="{MIMETYPE}"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>"#);
     for (name, _) in &w.pictures {
         let mime = match name.rsplit('.').next().unwrap_or("") {
@@ -1109,4 +1125,31 @@ impl<'p> SharedShapes<'p> {
     pub(crate) fn pictures(&self) -> &[(String, Vec<u8>)] {
         &self.w.pictures
     }
+}
+
+/// What a presentation has that `write` (`.odp`) does not keep, as keys (`pptx.odp-unkept.<key>`), for the save-loss confirmation (K0173 R3).
+pub(crate) fn unkept(presentation: &Presentation) -> Vec<&'static str> {
+    let mut keys = Vec::new();
+    let mut transitions = false;
+    let mut comments = false;
+    for slide in &presentation.slides {
+        if !transitions
+            && let Some(t) = &slide.transition
+            && !t.effect.is_empty()
+            && t.effect != "cut"
+            && transition_props(slide).is_empty()
+        {
+            transitions = true;
+        }
+        if !comments && !slide.comments.is_empty() {
+            comments = true;
+        }
+    }
+    if transitions {
+        keys.push("transitions");
+    }
+    if comments {
+        keys.push("comments");
+    }
+    keys
 }

@@ -136,30 +136,30 @@ pub(crate) fn read_recipient_file(path: &std::path::Path) -> Result<MergeImport,
         .and_then(|e| e.to_str())
         .unwrap_or("")
         .to_ascii_lowercase();
-    let sheets: Vec<(String, String)> = match ext.as_str() {
-        "xlsx" | "xlsm" | "xls" => {
-            let book = ibis_odf::read(&bytes).map_err(|_| error())?;
-            if book.workbook.is_none() {
-                return Err(error());
-            }
-            book.slides
-                .iter()
-                .enumerate()
-                .map(|(i, s)| {
-                    (
-                        s.name.clone().unwrap_or_else(|| (i + 1).to_string()),
-                        // save-bytes-ok: the data of a mail merge read as text (no file is written).
-                        String::from_utf8_lossy(&ibis_formats::csv::sheet_to_tsv(&book, i))
-                            .into_owned(),
-                    )
-                })
-                .collect()
+    let sheets: Vec<(String, String)> = if ibis_formats::document_types::matches_subset(&ext, ibis_formats::document_types::PickerSubset::MailMergeSpreadsheets) {
+        let book = ibis_odf::read(&bytes).map_err(|_| error())?;
+        if book.workbook.is_none() {
+            return Err(error());
         }
-        "csv" | "tsv" => vec![(
+        book.slides
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                (
+                    s.name.clone().unwrap_or_else(|| (i + 1).to_string()),
+                    // save-bytes-ok: the data of a mail merge read as text (no file is written).
+                    String::from_utf8_lossy(&ibis_formats::csv::sheet_to_tsv(&book, i))
+                        .into_owned(),
+                )
+            })
+            .collect()
+    } else if ibis_formats::document_types::matches_subset(&ext, ibis_formats::document_types::PickerSubset::MailMergeDelimited) {
+        vec![(
             tr("merge.flow.data").to_string(),
             ibis_formats::csv::decode(&bytes).map_err(|_| error())?,
-        )],
-        _ => return Err(tr("merge.flow.unsupported").to_string()),
+        )]
+    } else {
+        return Err(tr("merge.flow.unsupported").to_string());
     };
     let rows: Vec<Vec<String>> = sheets
         .first()
@@ -770,9 +770,6 @@ impl BaseEditor {
         }
         let m = self.merge_state()?;
         let task = m.dialog?;
-        let cancel = crate::shell::chrome::dialog_cancel_definition(cx);
-        let ok = crate::shell::chrome::ActionDefinition::new("merge-task-ok", tr("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary)
-            .on_click(cx.listener(|e, _, _, cx| e.finish_merge_task(cx)));
         let (key, title, body, footer) = match task {
             MergeDialog::Recipients => {
                 return self
@@ -817,7 +814,12 @@ impl BaseEditor {
                     "merge_columns",
                     "merge.flow.columns",
                     body.into_any_element(),
-                    action_bar().action(ok).action(cancel),
+                    chrome::ActionBar::ok_cancel(
+                        "merge-task",
+                        cx.listener(|e, _, _, cx| e.finish_merge_task(cx)),
+                        cx.listener(|e, _, w, cx| e.close_dialog(w, cx)),
+                    )
+                    .cancel_id("dialog-cancel"),
                 )
             }
             MergeDialog::Filter => {
@@ -886,36 +888,36 @@ impl BaseEditor {
                     "merge_filter",
                     "merge.flow.filter",
                     body.into_any_element(),
-                    action_bar()
-                        .action(
-                            crate::shell::chrome::ActionDefinition::new("merge-filter-ok", tr("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary)
-                                .on_click(cx.listener(|e, _, _, cx| {
-                                    if let Some(m) =
-                                        e.doc_state_mut().and_then(|s| s.merge.as_mut())
-                                    {
-                                        let value = m.filter_field.read(cx).value().to_string();
-                                        m.filter = (!value.trim().is_empty()).then(|| {
-                                        ibis_doc_model::merge::RecordFilter {
-                                            any_of: vec![vec![
-                                                ibis_doc_model::merge::FilterCondition {
-                                                    field: m.filter_column,
-                                                    op: if m.filter_contains {
-                                                        ibis_doc_model::merge::FilterOp::Contains
-                                                    } else {
-                                                        ibis_doc_model::merge::FilterOp::Equal
-                                                    },
-                                                    value,
+                    chrome::ActionBar::ok_cancel(
+                        "merge-filter",
+                        cx.listener(|e, _, _, cx| {
+                            if let Some(m) =
+                                e.doc_state_mut().and_then(|s| s.merge.as_mut())
+                            {
+                                let value = m.filter_field.read(cx).value().to_string();
+                                m.filter = (!value.trim().is_empty()).then(|| {
+                                    ibis_doc_model::merge::RecordFilter {
+                                        any_of: vec![vec![
+                                            ibis_doc_model::merge::FilterCondition {
+                                                field: m.filter_column,
+                                                op: if m.filter_contains {
+                                                    ibis_doc_model::merge::FilterOp::Contains
+                                                } else {
+                                                    ibis_doc_model::merge::FilterOp::Equal
                                                 },
-                                            ]],
-                                        }
-                                    });
-                                        m.current = 0;
+                                                value,
+                                            },
+                                        ]],
                                     }
-                                    e.sync_merge_preview(cx);
-                                    e.finish_merge_task(cx);
-                                })),
-                        )
-                        .action(cancel),
+                                });
+                                m.current = 0;
+                            }
+                            e.sync_merge_preview(cx);
+                            e.finish_merge_task(cx);
+                        }),
+                        cx.listener(|e, _, w, cx| e.close_dialog(w, cx)),
+                    )
+                    .cancel_id("dialog-cancel"),
                 )
             }
 
@@ -946,30 +948,31 @@ impl BaseEditor {
                     "merge_condition",
                     "merge.flow.condition",
                     body.into_any_element(),
-                    action_bar()
-                        .action(
-                            crate::shell::chrome::ActionDefinition::new("merge-condition-ok", tr("_shell.insert"), crate::shell::chrome::ActionButtonKind::Primary)
-                                .on_click(cx.listener(|e, _, w, cx| {
-                                    let Some(m) = e.merge_state() else { return };
-                                    let Some(field) = m.fields.get(m.condition_column) else {
-                                        return;
-                                    };
-                                    let quote =
-                                        |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
-                                    let rule = format!(
-                                        "IF {{ {} }} = \"{}\" \"{}\" \"{}\"",
-                                        merge_field_instruction(field),
-                                        quote(&m.condition_value.read(cx).value()),
-                                        quote(&m.condition_yes.read(cx).value()),
-                                        quote(&m.condition_no.read(cx).value())
-                                    );
-                                    let input = m.rule_field.clone();
-                                    input.update(cx, |i, cx| i.set_value(rule, w, cx));
-                                    e.insert_merge_rule(cx);
-                                    e.finish_merge_task(cx);
-                                })),
-                        )
-                        .action(cancel),
+                    chrome::ActionBar::primary_cancel(
+                        "merge-condition-ok",
+                        tr("_shell.insert"),
+                        cx.listener(|e, _, w, cx| {
+                            let Some(m) = e.merge_state() else { return };
+                            let Some(field) = m.fields.get(m.condition_column) else {
+                                return;
+                            };
+                            let quote =
+                                |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
+                            let rule = format!(
+                                "IF {{ {} }} = \"{}\" \"{}\" \"{}\"",
+                                merge_field_instruction(field),
+                                quote(&m.condition_value.read(cx).value()),
+                                quote(&m.condition_yes.read(cx).value()),
+                                quote(&m.condition_no.read(cx).value())
+                            );
+                            let input = m.rule_field.clone();
+                            input.update(cx, |i, cx| i.set_value(rule, w, cx));
+                            e.insert_merge_rule(cx);
+                            e.finish_merge_task(cx);
+                        }),
+                        "dialog-cancel",
+                        cx.listener(|e, _, w, cx| e.close_dialog(w, cx)),
+                    ),
                 )
             }
             MergeDialog::Mapping => {
@@ -1015,17 +1018,17 @@ impl BaseEditor {
                     "merge_mapping",
                     "docx.merge-panel.match-fields",
                     body.into_any_element(),
-                    action_bar()
-                        .action(
-                            crate::shell::chrome::ActionDefinition::new("merge-mapping-ok", tr("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary)
-                                .on_click(cx.listener(|e, _, _, cx| {
-                                    let map = e.merge_state().unwrap().mapping_draft.clone();
-                                    crate::document_values::APPLY_MERGE_FIELD_MAP.run(e, vec![FlowCommand::SetMailMergeFieldMap(map)], cx);
-                                    e.sync_merge_preview(cx);
-                                    e.finish_merge_task(cx);
-                                })),
-                        )
-                        .action(cancel),
+                    chrome::ActionBar::ok_cancel(
+                        "merge-mapping",
+                        cx.listener(|e, _, _, cx| {
+                            let map = e.merge_state().unwrap().mapping_draft.clone();
+                            crate::document_values::APPLY_MERGE_FIELD_MAP.run(e, vec![FlowCommand::SetMailMergeFieldMap(map)], cx);
+                            e.sync_merge_preview(cx);
+                            e.finish_merge_task(cx);
+                        }),
+                        cx.listener(|e, _, w, cx| e.close_dialog(w, cx)),
+                    )
+                    .cancel_id("dialog-cancel"),
                 )
             }
             MergeDialog::Kind => {
@@ -1120,21 +1123,28 @@ impl BaseEditor {
                             ),
                         )
                     });
+                let kind_footer = if replaces {
+                    chrome::ActionBar::primary_cancel(
+                        "merge-kind-ok",
+                        tr("merge.review.replace-action"),
+                        cx.listener(|e, _, _, cx| e.apply_merge_kind_review(cx)),
+                        "dialog-cancel",
+                        cx.listener(|e, _, w, cx| e.close_dialog(w, cx)),
+                    )
+                    .primary_disabled(!m.replace_body_ack)
+                } else {
+                    chrome::ActionBar::ok_cancel(
+                        "merge-kind",
+                        cx.listener(|e, _, _, cx| e.apply_merge_kind_review(cx)),
+                        cx.listener(|e, _, w, cx| e.close_dialog(w, cx)),
+                    )
+                    .cancel_id("dialog-cancel")
+                };
                 (
                     "merge_kind",
                     "docx.merge-panel.document-type",
                     body.into_any_element(),
-                    action_bar()
-                        .action(
-                            crate::shell::chrome::ActionDefinition::new("merge-kind-ok", tr(if replaces {
-                                    "merge.review.replace-action"
-                                } else {
-                                    "_shell.apply"
-                                }), crate::shell::chrome::ActionButtonKind::Primary)
-                                .disabled(replaces && !m.replace_body_ack)
-                                .on_click(cx.listener(|e, _, _, cx| e.apply_merge_kind_review(cx))),
-                        )
-                        .action(cancel),
+                    kind_footer,
                 )
             }
             MergeDialog::Output => {
@@ -1218,59 +1228,57 @@ impl BaseEditor {
                     MergeOutput::Pdf => "merge.flow.pdf",
                     MergeOutput::Print => "merge.flow.print",
                 };
+                let output_disabled = !self.review_can_output()
+                    || self.merge_output_indices(cx).is_err()
+                    || self.merge_output_indices(cx).is_ok_and(|r| r.is_empty());
                 (
                     "merge_output",
                     "merge.flow.output-title",
                     body.into_any_element(),
-                    action_bar()
-                        .action(
-                            crate::shell::chrome::ActionDefinition::new("merge-output-confirm", tr(label), crate::shell::chrome::ActionButtonKind::Primary)
-                                .disabled(
-                                    !self.review_can_output()
-                                        || self.merge_output_indices(cx).is_err()
-                                        || self
-                                            .merge_output_indices(cx)
-                                            .is_ok_and(|r| r.is_empty()),
-                                )
-                                .on_click(cx.listener(|e, _, w, cx| {
-                                    if !e.review_can_output() {
-                                        if let Some(m) =
-                                            e.doc_state_mut().and_then(|s| s.merge.as_mut())
-                                        {
-                                            m.step = MergeStep::Preview;
-                                            m.dialog = None;
-                                        }
-                                        cx.notify();
-                                        return;
-                                    }
-                                    let Some(m) = e.merge_state() else { return };
-                                    let output = m.output;
-                                    let separate = m.separate;
-                                    if let Err(err) = e.merge_output_indices(cx) {
-                                        e.status = Some(err.into());
-                                        cx.notify();
-                                        return;
-                                    }
-                                    // Validate before opening a save/print prompt; invalid ranges retain this dialog.
-                                    if let Err(err) =
-                                        e.merged_document_for_range(e.current_merge_print_range(cx))
-                                    {
-                                        e.status = Some(err.into());
-                                        cx.notify();
-                                        return;
-                                    }
-                                    e.finish_merge_task(cx);
-                                    match output {
-                                        MergeOutput::Document if separate => {
-                                            e.save_merged_separately(w, cx)
-                                        }
-                                        MergeOutput::Document => e.save_merged_documents(w, cx),
-                                        MergeOutput::Pdf => e.export_merged_pdf(w, cx),
-                                        MergeOutput::Print => e.print_merged_documents(w, cx),
-                                    }
-                                })),
-                        )
-                        .action(cancel),
+                    chrome::ActionBar::primary_cancel(
+                        "merge-output-confirm",
+                        tr(label),
+                        cx.listener(|e, _, w, cx| {
+                            if !e.review_can_output() {
+                                if let Some(m) =
+                                    e.doc_state_mut().and_then(|s| s.merge.as_mut())
+                                {
+                                    m.step = MergeStep::Preview;
+                                    m.dialog = None;
+                                }
+                                cx.notify();
+                                return;
+                            }
+                            let Some(m) = e.merge_state() else { return };
+                            let output = m.output;
+                            let separate = m.separate;
+                            if let Err(err) = e.merge_output_indices(cx) {
+                                e.status = Some(err.into());
+                                cx.notify();
+                                return;
+                            }
+                            // Validate before opening a save/print prompt; invalid ranges retain this dialog.
+                            if let Err(err) =
+                                e.merged_document_for_range(e.current_merge_print_range(cx))
+                            {
+                                e.status = Some(err.into());
+                                cx.notify();
+                                return;
+                            }
+                            e.finish_merge_task(cx);
+                            match output {
+                                MergeOutput::Document if separate => {
+                                    e.save_merged_separately(w, cx)
+                                }
+                                MergeOutput::Document => e.save_merged_documents(w, cx),
+                                MergeOutput::Pdf => e.export_merged_pdf(w, cx),
+                                MergeOutput::Print => e.print_merged_documents(w, cx),
+                            }
+                        }),
+                        "dialog-cancel",
+                        cx.listener(|e, _, w, cx| e.close_dialog(w, cx)),
+                    )
+                    .primary_disabled(output_disabled),
                 )
             }
         };

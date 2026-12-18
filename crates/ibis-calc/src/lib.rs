@@ -23,6 +23,7 @@ pub mod recalc;
 pub mod region;
 pub mod special;
 pub mod text_order;
+pub mod ui_number;
 pub mod value;
 
 pub use value::{CellError, CellValue, number_to_xml};

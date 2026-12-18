@@ -446,7 +446,6 @@ pptx.chart-actions	קלט נתוני תרשים
 pptx.chart.apply	החל
 pptx.chart.cancel	ביטול
 pptx.chart.data	ערוך נתונים…
-pptx.chart.data-quick	ערוך נתונים (מהיר)…
 pptx.insert-chart.column	עמודות מקובצות
 pptx.insert-chart.stacked-column	עמודות מוערמות
 pptx.insert-chart.percent-stacked-column	עמודות מוערמות 100%
@@ -1612,18 +1611,6 @@ pptx.notes-header-footer	כותרת עליונה ותחתונה להערות…
 pptx.notes-marks-panel.notes-header-footer	כותרת עליונה ותחתונה להערות
 pptx.edit-points	ערוך נקודות
 pptx.picture.compress	דחיסת תמונות…
-pptx.compress.compression-options	אפשרויות דחיסה
-pptx.compress.delete-cropped-areas-pictures	מחק אזורים חתוכים בתמונות
-pptx.compress.apply-only-selected-pictures	החל רק על התמונות שנבחרו
-pptx.compress.resolution	רזולוציה
-pptx.compress.print-220-ppi	הדפסה (220 ppi)
-pptx.compress.web-150-ppi	אינטרנט (150 ppi)
-pptx.compress.e-mail-96-ppi	דואר אלקטרוני (96 ppi)
-pptx.compress.compress-pictures	דחיסת תמונות
-pptx.compress.no-pictures-can-made-smaller	לא ניתן להקטין אף תמונה
-pptx.compress.compressed-n-picture-s-before#one	נדחסה {n} תמונה ({before} KB ל-{after} KB)
-pptx.compress.compressed-n-picture-s-before#two	נדחסו {n} תמונות ({before} KB ל-{after} KB)
-pptx.compress.compressed-n-picture-s-before#other	נדחסו {n} תמונות ({before} KB ל-{after} KB)
 transition.morph	מורף
 transition.dir.by-object	אובייקטים
 transition.dir.by-word	מילים
@@ -2721,6 +2708,7 @@ pptx.sidebar.text-fill	מילוי טקסט
 shape.effects.panel-title	עיצוב צורה
 shape.effects.text	טקסט
 pptx.export-html	דף אינטרנט (.html)
+pptx.export-handout-docx	דפי מידע (.docx)
 pptx.html-label-chart	תרשים
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	תמונה
@@ -2743,3 +2731,5 @@ pptx.marp-theme	ערכת נושא של Marp…
 pptx.marp-theme.title	ערכת נושא של Marp
 pptx.marp-theme.theme	ערכת נושא
 pptx.marp-theme.custom	(צבעים מותאמים אישית)
+pptx.odp-unkept.transitions	חלק ממעברי השקופיות
+pptx.odp-unkept.comments	הערות

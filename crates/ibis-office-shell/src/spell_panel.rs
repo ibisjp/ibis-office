@@ -24,7 +24,8 @@ pub struct SpellActions {
     pub learn: Act,
     /// The next word (false: the previous).
     pub step: fn(&mut BaseEditor, bool, &mut Window, &mut Context<BaseEditor>),
-    pub close: Act,
+    /// Optional close button for modal dialogs (XLSX); right-pane panels (DOCX/PPTX) pass `None` and close only via the top-right × (K0229).
+    pub close: Option<Act>,
 }
 
 /// What the panel shows.
@@ -73,6 +74,10 @@ pub fn sidebar(view: SpellView, actions: SpellActions, cx: &mut Context<BaseEdit
     } else {
         body = body.child(div().text_sm().child(t("pptx.spelling-panel.no-spelling-errors-found")));
     }
-    let panel_terminal_actions = crate::chrome::action_bar().action(crate::chrome::ActionDefinition::new(id("close"), t("_shell.close"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(move |e, _, w, cx| (actions.close)(e, w, cx))));
+    if let Some(close) = actions.close {
+        let panel_terminal_actions = crate::chrome::action_bar().action(crate::chrome::ActionDefinition::new(id("close"), t("_shell.close"), crate::chrome::ActionButtonKind::Normal).on_click(cx.listener(move |e, _, w, cx| close(e, w, cx))));
         SidebarPanel::with_footer(t("pptx.spelling-panel.spelling"), body.into_any_element(), panel_terminal_actions)
+    } else {
+        SidebarPanel { title: t("pptx.spelling-panel.spelling"), body: body.into_any_element() }
+    }
 }

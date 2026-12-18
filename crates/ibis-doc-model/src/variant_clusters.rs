@@ -126,6 +126,80 @@ impl VariantClusters {
     }
 }
 
+/// The bytes of a dictionary of `clusters` (each a representative first, then the other members; a character in one cluster only), in the format
+/// `VariantClusters::from_bytes` reads: for the tests of the downloaded full edition (GitHub issue #257), whose data is not in the repository.
+pub fn encode(clusters: &[Vec<char>]) -> Vec<u8> {
+    let mut members: Vec<(u32, u16)> = clusters.iter().enumerate().flat_map(|(g, c)| c.iter().map(move |&m| (m as u32, g as u16))).collect();
+    members.sort_unstable();
+    let mut pages: Vec<(u32, [u32; 8], u32)> = Vec::new(); // (page, bits, members before)
+    for (i, &(cp, _)) in members.iter().enumerate() {
+        if pages.last().is_none_or(|p| p.0 != cp >> 8) {
+            pages.push((cp >> 8, [0; 8], i as u32));
+        }
+        let low = cp & 255;
+        pages.last_mut().expect("a page").1[(low / 32) as usize] |= 1 << (low % 32);
+    }
+    let mut out = Vec::new();
+    for v in [members.len() as u32, clusters.len() as u32, pages.len() as u32, 0] {
+        out.extend(v.to_le_bytes());
+    }
+    let mut directory = vec![0u16; VariantClusters::DIRECTORY]; // limit-ok: a constant of the format (4352 pages), not a number from a file
+    for (n, page) in pages.iter().enumerate() {
+        directory[page.0 as usize] = n as u16 + 1;
+    }
+    directory.iter().for_each(|d| out.extend(d.to_le_bytes()));
+    for (_, bits, before) in &pages {
+        out.extend(before.to_le_bytes());
+        bits.iter().for_each(|b| out.extend(b.to_le_bytes()));
+    }
+    members.iter().for_each(|(_, g)| out.extend(g.to_le_bytes()));
+    let mut at = 0u32;
+    out.extend(at.to_le_bytes());
+    for c in clusters {
+        at += c.len() as u32;
+        out.extend(at.to_le_bytes());
+    }
+    clusters.iter().for_each(|c| out.extend((c[0] as u32).to_le_bytes()));
+    clusters.iter().flatten().for_each(|&m| out.extend((m as u32).to_le_bytes()));
+    out
+}
+
+/// The basic edition's clusters (each its representative first) and `more` after them, as `encode` takes them: a full edition for the tests (GitHub issue #257).
+#[doc(hidden)]
+pub fn basic_with(more: &[Vec<char>]) -> Vec<Vec<char>> {
+    let Some(basic) = basic() else { return more.to_vec() };
+    let mut clusters: Vec<Vec<char>> = (0..basic.len().1 as u32)
+        .filter_map(|g| {
+            let (rep, members) = basic.members(g)?;
+            Some(std::iter::once(rep).chain(members.into_iter().filter(|m| *m != rep)).collect())
+        })
+        .collect();
+    clusters.extend(more.iter().cloned());
+    clusters
+}
+
+/// The first two ideographs (from U+4E00) that no cluster of the basic edition has: the tests' full edition makes them a pair, as the MJ map adds pairs to it.
+#[doc(hidden)]
+pub fn unclustered_pair() -> (char, char) {
+    let mut free = ('\u{4E00}'..='\u{9FFF}').filter(|&c| basic_cluster_of(c).is_none());
+    let first = free.next().unwrap_or('\u{4E00}');
+    (first, free.next().unwrap_or('\u{4E01}'))
+}
+
+/// `bytes` in a zstd frame of stored (raw) blocks, which every zstd decoder reads (RFC 8878 3.1.1): the tests' dictionaries, with no compressor.
+#[doc(hidden)]
+pub fn stored_zstd(bytes: &[u8]) -> Vec<u8> {
+    let mut out = vec![0x28, 0xB5, 0x2F, 0xFD, 0xA0]; // the magic number; one segment, the content size in 4 bytes, no checksum
+    out.extend((bytes.len() as u32).to_le_bytes());
+    let blocks: Vec<&[u8]> = if bytes.is_empty() { vec![&[][..]] } else { bytes.chunks(128 * 1024).collect() };
+    for (i, block) in blocks.iter().enumerate() {
+        let last = u32::from(i + 1 == blocks.len());
+        out.extend(&((block.len() as u32) << 3 | last).to_le_bytes()[..3]); // type 0: raw
+        out.extend(*block);
+    }
+    out
+}
+
 /// The pairs of characters that are not variants but are easily taken for one another.
 pub struct Confusables(Vec<(char, char, ConfusableKind)>);
 
@@ -180,12 +254,12 @@ fn read_capped(reader: impl std::io::Read) -> Option<Vec<u8>> {
 }
 
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
-fn zstd_decode(compressed: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn zstd_decode(compressed: &[u8]) -> Option<Vec<u8>> {
     read_capped(zstd::stream::read::Decoder::new(compressed).ok()?)
 }
 
 #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
-fn zstd_decode(compressed: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn zstd_decode(compressed: &[u8]) -> Option<Vec<u8>> {
     read_capped(ruzstd::decoding::StreamingDecoder::new(compressed).ok()?)
 }
 
@@ -203,9 +277,95 @@ pub fn basic() -> Option<&'static VariantClusters> {
     BASIC.as_ref()
 }
 
+// ---- The full edition, downloaded with セットアップ (GitHub issue #257) ----------------------------------------------------------
+//
+// The full edition (the basic one and IPA's MJ 縮退マップ, CC BY-SA 2.1 JP) is not bundled: セットアップ downloads it when the user checks it (the app's
+// `resources/<id>/` folder, or the browser's IndexedDB). It takes the place of the basic edition for `cluster_of` once it is installed. The app names where it
+// is (`set_installed_source`): read the first time a character is looked up, so a start or a command line export does not wait for it.
+
+use std::sync::{Arc, OnceLock, RwLock};
+
+/// The full edition installed, if any (`None`: the basic edition answers).
+static INSTALLED: RwLock<Option<Arc<VariantClusters>>> = RwLock::new(None);
+/// Where the app keeps the installed full edition: called once, at the first look-up.
+static SOURCE: OnceLock<fn() -> Option<Vec<u8>>> = OnceLock::new();
+static SOURCE_READ: std::sync::Once = std::sync::Once::new();
+
+/// The app's way to the downloaded full edition's `variant-clusters.zst` (its bytes, `None` when it is not there). Set once, at the start.
+pub fn set_installed_source(source: fn() -> Option<Vec<u8>>) {
+    let _ = SOURCE.set(source);
+}
+
+/// Use the full edition of `compressed` (`variant-clusters.zst`) from now on: its characters and clusters, or `None` (and nothing changes) when it is not one
+/// (broken, cut, or decoding to more than the cap).
+/// (What it says comes after the app's source: the source is not read over it at the first look-up.)
+pub fn install(compressed: &[u8]) -> Option<(usize, usize)> {
+    let dictionary = VariantClusters::from_zstd(compressed)?;
+    SOURCE_READ.call_once(|| {});
+    Some(put(Some(dictionary)))
+}
+
+/// Back to the bundled basic edition (the full edition's file was removed).
+pub fn uninstall() {
+    SOURCE_READ.call_once(|| {});
+    put(None);
+}
+
+/// The full edition that answers from now on (`None`: the basic one), and its characters and clusters.
+fn put(dictionary: Option<VariantClusters>) -> (usize, usize) {
+    let len = dictionary.as_ref().map_or((0, 0), VariantClusters::len);
+    *INSTALLED.write().unwrap_or_else(|e| e.into_inner()) = dictionary.map(Arc::new);
+    len
+}
+
+/// The dictionary that answers: the installed full edition, else the basic one. (The app's source is read the first time.)
+pub fn current() -> Option<Arc<VariantClusters>> {
+    SOURCE_READ.call_once(read_source);
+    INSTALLED.read().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+/// Read the app's source again (`set_installed_source`): its full edition answers, or the basic edition when it has none or the file is not a dictionary (cut,
+/// broken, over the cap: the names are compared as before it was downloaded). What a start does; the tests of a restart call it.
+pub fn reload() {
+    SOURCE_READ.call_once(|| {});
+    read_source();
+}
+
+fn read_source() {
+    put(SOURCE.get().and_then(|source| source()).and_then(|bytes| VariantClusters::from_zstd(&bytes)));
+}
+
+/// The number of the cluster `c` is in, in the dictionary that answers (what `Book::name_variant_cluster` gives): the full edition when it is installed.
+/// (The numbers of the two editions are not the same: compare two characters' numbers from one call of this to the next only while no edition is installed between.)
+pub fn cluster_of(c: char) -> Option<u32> {
+    match current() {
+        Some(full) => full.cluster_of(c),
+        None => basic_cluster_of(c),
+    }
+}
+
 /// The bundled basic dictionary of characters that are easily mixed up.
 pub fn basic_confusables() -> Option<&'static Confusables> {
     BASIC_CONFUSABLES.as_ref()
+}
+
+/// For the tests of the full edition (here and `sheet_calc`): one test at a time changes the edition that answers.
+#[cfg(test)]
+pub(crate) fn tests_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+
+/// The tests' full edition: the basic edition's clusters and `unclustered_pair`, compressed.
+#[cfg(test)]
+pub(crate) fn tests_full_edition() -> Vec<u8> {
+    let (a, b) = unclustered_pair();
+    assert!(basic_cluster_of(a).is_none() && basic_cluster_of(b).is_none(), "the pair is not in the basic edition");
+    let encoded = encode(&basic_with(&[vec![a, b]]));
+    let compressed = zstd::stream::encode_all(&encoded[..], 3).expect("encodes");
+    assert_eq!(zstd_decode(&stored_zstd(&encoded)), Some(encoded), "a frame of stored blocks reads as the same bytes");
+    compressed
 }
 
 #[cfg(test)]
@@ -241,6 +401,77 @@ mod tests {
         }
         assert_eq!(found, 21819);
         assert_eq!(basic_confusables().expect("the pairs read").len(), 775);
+    }
+
+    /// GitHub issue #257 T04, T05: a full edition installed answers for the basic one: its own pair (not in the basic edition) is one cluster, the basic pairs
+    /// stay, characters that are not variants stay apart; a file that is not one (empty, cut, broken, over the cap) changes nothing; uninstalled, the basic
+    /// edition answers again. (The basic edition's clusters with one more pair: the MJ map itself is not in the repository.)
+    #[test]
+    fn issue257_runtime_full_dictionary_overrides_basic_clusters() {
+        let _one = super::tests_lock();
+        let full = super::tests_full_edition();
+        let (a, b) = super::unclustered_pair();
+        assert!(super::cluster_of(a).is_none() && super::cluster_of(b).is_none(), "before: not in the basic edition");
+        for bad in [Vec::new(), full[..full.len() / 2].to_vec(), b"not zstd".to_vec(), zstd::stream::encode_all(&vec![0u8; 24 * 1024 * 1024][..], 3).unwrap()] {
+            assert_eq!(super::install(&bad), None, "a file that is not a dictionary is refused");
+            assert_eq!(super::cluster_of('髙'), basic_cluster_of('髙'), "the basic edition still answers");
+        }
+        assert_eq!(super::install(&full), Some((21819 + 2, 8476 + 1)));
+        assert!(super::cluster_of(a).is_some());
+        assert_eq!(super::cluster_of(a), super::cluster_of(b), "the full edition's own pair");
+        assert_eq!(super::cluster_of('髙'), super::cluster_of('高'));
+        assert_eq!(super::cluster_of('﨑'), super::cluster_of('崎'));
+        assert!(super::cluster_of('托').is_none() || super::cluster_of('托') != super::cluster_of('拓'), "托/拓 are not one cluster");
+        assert!(super::cluster_of('佑').is_none() || super::cluster_of('佑') != super::cluster_of('祐'), "佑/祐 are not one cluster");
+        assert_eq!(super::cluster_of('a'), None);
+        super::uninstall();
+        assert!(super::cluster_of(a).is_none(), "after: the basic edition again");
+        assert_eq!(super::cluster_of('髙'), basic_cluster_of('髙'));
+    }
+
+    /// GitHub issue #257 T05: at a start (`reload`), the app's file answers when it is a dictionary; none, an empty one, a cut one or one that is not zstd leaves the
+    /// basic edition (no panic), and a good one installed before is dropped when its file is gone.
+    #[test]
+    fn issue257_missing_or_corrupt_full_dictionary_falls_back_to_basic() {
+        static FILE: std::sync::Mutex<Option<Vec<u8>>> = std::sync::Mutex::new(None);
+        fn source() -> Option<Vec<u8>> {
+            FILE.lock().unwrap().clone()
+        }
+        let _one = super::tests_lock();
+        super::set_installed_source(source);
+        let full = super::tests_full_edition();
+        let (a, b) = super::unclustered_pair();
+        let paired = || super::cluster_of(a).is_some() && super::cluster_of(a) == super::cluster_of(b);
+        for (file, want, what) in [
+            (None, false, "none downloaded"),
+            (Some(full.clone()), true, "the full edition"),
+            (Some(Vec::new()), false, "an empty file"),
+            (Some(full.clone()), true, "the full edition again"),
+            (Some(full[..full.len() - 10].to_vec()), false, "a cut file"),
+            (Some(b"<html>404</html>".to_vec()), false, "not zstd"),
+            (None, false, "removed"),
+        ] {
+            *FILE.lock().unwrap() = file;
+            super::reload();
+            assert_eq!(paired(), want, "{what}");
+            assert_eq!(super::cluster_of('髙'), super::cluster_of('高'), "{what}: the basic pairs answer either way");
+            assert!(super::cluster_of('髙').is_some());
+        }
+        super::uninstall();
+    }
+
+    /// GitHub issue #257 T07: the app carries the basic edition only (its size and counts as published, `data/variant-clusters/basic/`); no full edition is in the
+    /// repository's data (the MJ map, CC BY-SA, is downloaded with セットアップ only).
+    #[test]
+    fn issue257_full_dictionary_is_not_bundled_in_app() {
+        assert_eq!(basic().map(super::VariantClusters::len), Some((21819, 8476)), "the bundled one is the basic edition");
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/variant-clusters");
+        let folders: Vec<String> = std::fs::read_dir(&data).unwrap().flatten().filter(|f| f.path().is_dir()).map(|f| f.file_name().to_string_lossy().into_owned()).collect();
+        assert_eq!(folders, ["basic"], "no other edition's folder");
+        let source = include_str!("variant_clusters.rs");
+        let bundled: Vec<&str> = source.lines().filter(|l| l.contains("include_bytes!(") && !l.trim_start().starts_with("//") && !l.contains("filter(")).collect();
+        assert!(bundled.iter().all(|l| l.contains("/basic/")), "only the basic files are bundled: {bundled:?}");
+        assert_eq!(bundled.len(), 2);
     }
 
     /// 髙 is a variant of 高, 﨑 of 崎; 托 and 拓 are different characters; a letter is in no cluster.

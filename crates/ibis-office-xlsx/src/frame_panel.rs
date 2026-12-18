@@ -4,6 +4,7 @@
 //! サイズと位置 (書式 > サイズと位置…): 選択中の図形の高さ・幅・回転・横位置・縦位置の
 //! 数値入力および縦横比固定の設定を行うサイドバーパネル。
 
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::*;
 use crate::shell::palette::rgb;
@@ -80,7 +81,7 @@ fn shape_attrs(shape: &ibis_doc_model::Shape) -> (Vec<String>, bool, bool) {
     let hex = |c: &ibis_doc_model::Color| format!("{:06X}", c.rgb.0 & 0xffffff);
     let points = |emu: i64| {
         let v = emu as f64 / 12_700.;
-        if (v - v.round()).abs() < 0.005 { format!("{}", v.round() as i64) } else { format!("{v:.2}").trim_end_matches('0').to_string() }
+        crate::shell::chrome::number_text(if (v - v.round()).abs() < 0.005 { format!("{}", v.round() as i64) } else { format!("{v:.2}").trim_end_matches('0').to_string() })
     };
     let (fill, line, width, has_fill) = match &shape.kind {
         ShapeKind::Auto(a) => (
@@ -89,10 +90,10 @@ fn shape_attrs(shape: &ibis_doc_model::Shape) -> (Vec<String>, bool, bool) {
                 _ => String::new(),
             },
             a.stroke.as_ref().map_or(String::new(), |s| hex(&s.color)),
-            a.stroke.as_ref().map_or("0.75".to_string(), |s| points(s.width)),
+            a.stroke.as_ref().map_or(crate::shell::chrome::number_text("0.75"), |s| points(s.width)),
             true,
         ),
-        ShapeKind::TextBox(_) => (String::new(), String::new(), "0.75".to_string(), true),
+        ShapeKind::TextBox(_) => (String::new(), String::new(), crate::shell::chrome::number_text("0.75"), true),
         ShapeKind::Line(s) => (String::new(), hex(&s.color), points(s.width), false),
         _ => (String::new(), String::new(), String::new(), false),
     };
@@ -386,14 +387,14 @@ impl BaseEditor {
             }
         }
         if values[2] != before[2]
-            && let Ok(pt) = crate::shell::chrome::half_width_number(&values[2]).parse::<f64>()
+            && let Ok(pt) = values[2].parse_typed::<f64>()
             && pt > 0.0
             && pt <= 1584.0
         {
             self.stroke_sheet_shape_width((pt * 12_700.).round() as i64, cx);
         }
         if values[3] != before[3]
-            && let Ok(pt) = crate::shell::chrome::half_width_number(&values[3]).parse::<f32>()
+            && let Ok(pt) = values[3].parse_typed::<f32>()
             && (1.0..=409.0).contains(&pt)
         {
             let _ = window;

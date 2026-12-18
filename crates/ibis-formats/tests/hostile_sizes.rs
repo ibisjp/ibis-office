@@ -76,3 +76,52 @@ fn a_font_size_past_the_largest_is_limited() {
     // The size is in hundredths of a point: 1638 pt is 163,800.
     assert!(largest <= 163_800, "the size is {largest} hundredths of a point");
 }
+
+/// K0192 H6-4: the size a legacy check box has of its own is held to the largest font size, as a run's is.
+#[test]
+fn a_check_box_past_the_largest_size_is_limited() {
+    let blank = ibis_formats::blank_file(Kind::Document).unwrap();
+    let mut package = ibis_ooxml::Package::open(blank).unwrap();
+    let xml = String::from_utf8(package.read("word/document.xml").unwrap()).unwrap();
+    let at = xml.find("<w:body>").unwrap() + "<w:body>".len();
+    let field = r#"<w:p><w:r><w:fldChar w:fldCharType="begin"><w:ffData><w:name w:val="c"/><w:enabled/><w:checkBox><w:size w:val="4294967295"/><w:default w:val="0"/></w:checkBox></w:ffData></w:fldChar></w:r><w:r><w:instrText> FORMCHECKBOX </w:instrText></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>"#;
+    package.set_bytes("word/document.xml", format!("{}{field}{}", &xml[..at], &xml[at..]).into_bytes());
+    let opened = ibis_formats::open(package.save(ibis_ooxml::SaveOptions::default()).unwrap()).expect("the file is read");
+    let flow = opened.presentation.flow.as_ref().expect("a document");
+    let sizes: Vec<Option<u32>> = flow
+        .body
+        .iter()
+        .filter_map(|b| if let ibis_doc_model::Block::Paragraph(p) = b { Some(p) } else { None })
+        .flat_map(|p| &p.runs)
+        .filter_map(|r| match &r.kind {
+            ibis_doc_model::FlowRunKind::FormField(f) => match &f.kind {
+                ibis_doc_model::FormFieldKind::CheckBox { size, .. } => Some(*size),
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect();
+    assert_eq!(sizes, [Some(3276)], "1638 pt in half points");
+}
+
+/// A table's grid is made as long as its cells' spans say: a span and the columns skipped at a row's ends are held to a number of columns (a `w:gridSpan` of 4,294,967,295 asked for 34 GB).
+#[test]
+fn a_span_and_skipped_columns_past_any_table_are_limited() {
+    let blank = ibis_formats::blank_file(Kind::Document).unwrap();
+    let mut package = ibis_ooxml::Package::open(blank).unwrap();
+    let xml = String::from_utf8(package.read("word/document.xml").unwrap()).unwrap();
+    let at = xml.find("<w:body>").unwrap() + "<w:body>".len();
+    let cell = |pr: &str| format!("<w:tc><w:tcPr>{pr}</w:tcPr><w:p/></w:tc>");
+    let table = format!(
+        r#"<w:tbl><w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/></w:tblGrid><w:tr>{}</w:tr><w:tr><w:trPr><w:gridBefore w:val="4294967295"/><w:gridAfter w:val="4294967295"/></w:trPr>{}</w:tr></w:tbl>"#,
+        cell(r#"<w:gridSpan w:val="4294967295"/>"#),
+        cell("")
+    );
+    package.set_bytes("word/document.xml", format!("{}{table}{}", &xml[..at], &xml[at..]).into_bytes());
+    let opened = ibis_formats::open(package.save(ibis_ooxml::SaveOptions::default()).unwrap()).expect("the file is read");
+    let flow = opened.presentation.flow.as_ref().expect("a document");
+    let most = ibis_doc_model::MAX_TABLE_COLUMNS;
+    let table = flow.body.iter().find_map(|b| if let ibis_doc_model::Block::Table(t) = b { Some(t) } else { None }).expect("the table");
+    assert!(table.columns.len() <= most as usize + 1, "{} columns", table.columns.len());
+    assert!(table.rows.iter().all(|r| r.grid_before <= most && r.grid_after <= most && r.cells.iter().all(|c| c.span <= most)));
+}

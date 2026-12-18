@@ -113,7 +113,7 @@ pub(crate) const BUTTONS: &[(&str, &str, &str)] = &[
     ("anim-options", "", "pptx.animation.options"),
     ("anim-painter", "", "pptx.animation.painter"),
     ("order", "flip_to_front", "pptx.chrome.order"),
-    ("arrange", "align_horizontal_left", "_shell.arrange"),
+    ("arrange", "align_horizontal_left", "_shell.alignment"),
     ("table.borders", "border_all", "menu.group.borders"),
     ("table.rows", "table", "menu.group.rows-columns"),
     ("table.style", "grid_view", "pptx.chrome.table-styles"),

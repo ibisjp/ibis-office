@@ -37,6 +37,15 @@ pub(crate) enum Guarded {
     Sort,
     AutoFilter,
     InsertHyperlinks,
+    Objects,
+}
+
+/// What the size of a line, and whether it is shown, are to the sheet's protection.
+pub(crate) fn size_guard(axis: Axis) -> Guarded {
+    match axis {
+        Axis::Rows => Guarded::FormatRows,
+        Axis::Columns => Guarded::FormatColumns,
+    }
 }
 
 pub(crate) struct ProtectPanel {
@@ -152,6 +161,7 @@ impl BaseEditor {
             Guarded::Sort => !a.sort,
             Guarded::AutoFilter => !a.auto_filter,
             Guarded::InsertHyperlinks => !a.insert_hyperlinks,
+            Guarded::Objects => !a.objects,
         };
         if refused {
             self.status = Some(text(REFUSED));

@@ -241,10 +241,20 @@ impl BaseEditor {
             .py(px(8.))
             .p_0().child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("pptx.links.address"), crate::shell::chrome::text_field(&address).full_width()))
             ;
-        let panel_actions = crate::shell::chrome::action_bar()
-                    .action(crate::shell::chrome::ActionDefinition::new("link-apply", crate::shell::i18n::text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).disabled(address.read(cx).value().trim().is_empty()).on_click(cx.listener(|this,_,w,cx|this.apply_doc_link(w,cx))))
-            .action(crate::shell::chrome::dialog_cancel_definition(cx))
-                    .when(self.link_at_selection().is_some(),|bar|bar.action(crate::shell::chrome::ActionDefinition::new("link-remove", crate::shell::i18n::text("_shell.remove-link"), crate::shell::chrome::ActionButtonKind::Destructive).on_click(cx.listener(|this, _, w, cx| {this.set_link("", cx);this.close_dialog(w,cx);})))) ;
+        let panel_actions = crate::shell::chrome::ActionBar::ok_cancel(
+            "link",
+            cx.listener(|this, _, w, cx| this.apply_doc_link(w, cx)),
+            cx.listener(|this, _, w, cx| this.close_dialog(w, cx)),
+        )
+        .ok_id("link-apply")
+        .cancel_id("dialog-cancel")
+        .primary_disabled(address.read(cx).value().trim().is_empty())
+        .when(self.link_at_selection().is_some(), |bar| {
+            bar.with_destructive("link-remove", crate::shell::i18n::text("_shell.remove-link"), cx.listener(|this, _, w, cx| {
+                this.set_link("", cx);
+                this.close_dialog(w, cx);
+            }))
+        });
         Some(SidebarPanel::with_footer(crate::shell::i18n::text("_shell.link"), body.into_any_element(), panel_actions))
     }
 }

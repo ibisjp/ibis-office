@@ -38,8 +38,11 @@
 //! answers 「はい」, and `IBIS_UPDATE_SKIP_SIGNATURE=1` skips the signature
 //! check, only in an app that is not signed by ibis inc. itself.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Condvar, Mutex, OnceLock, Weak};
 use std::time::Duration;
 
 use gpui_kit::{App, AsyncApp, ClipboardItem, PromptButton, PromptLevel};
@@ -181,7 +184,7 @@ pub fn reveal_log(cx: &mut App) {
 // ---- Start-up ----------------------------------------------------------
 
 /// What the background check found.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 enum Found {
     /// This copy is the latest.
     Nothing,
@@ -194,6 +197,79 @@ enum Found {
     /// move the app to Applications; a Flatpak or a build from the source: what to do for each).
     Manual { version: String, kind: ManualKind },
 }
+
+struct FlightSlot {
+    result: Mutex<Option<Found>>,
+    ready: Condvar,
+}
+
+/// Coalesces overlapping update checks in this process so `background_check`, `check_now` and rapid repeat calls share
+/// one network check / download instead of racing on the same update folder (#433).
+struct SingleFlight {
+    active: Mutex<Option<Arc<FlightSlot>>>,
+}
+
+impl SingleFlight {
+    const fn new() -> Self {
+        Self { active: Mutex::new(None) }
+    }
+
+    fn run(&self, work: impl FnOnce() -> Found) -> Found {
+        enum Role {
+            Leader(Arc<FlightSlot>),
+            Follower(Arc<FlightSlot>),
+        }
+        let role = {
+            let mut active = self.active.lock().unwrap_or_else(|e| e.into_inner());
+            if let Some(slot) = active.as_ref() {
+                Role::Follower(Arc::clone(slot))
+            } else {
+                let slot = Arc::new(FlightSlot { result: Mutex::new(None), ready: Condvar::new() });
+                *active = Some(Arc::clone(&slot));
+                Role::Leader(slot)
+            }
+        };
+        match role {
+            Role::Follower(slot) => {
+                let mut res = slot.result.lock().unwrap_or_else(|e| e.into_inner());
+                while res.is_none() {
+                    res = slot.ready.wait(res).unwrap_or_else(|e| e.into_inner());
+                }
+                res.clone().unwrap_or(Found::Failed)
+            }
+            Role::Leader(slot) => {
+                // Drop guard clears the active slot and wakes followers even if `work` panics.
+                struct Finish<'a> {
+                    flight: &'a SingleFlight,
+                    slot: Arc<FlightSlot>,
+                    result: Option<Found>,
+                }
+                impl Drop for Finish<'_> {
+                    fn drop(&mut self) {
+                        let outcome = self.result.take().unwrap_or(Found::Failed);
+                        {
+                            let mut res = self.slot.result.lock().unwrap_or_else(|e| e.into_inner());
+                            *res = Some(outcome);
+                        }
+                        {
+                            let mut active = self.flight.active.lock().unwrap_or_else(|e| e.into_inner());
+                            if active.as_ref().is_some_and(|cur| Arc::ptr_eq(cur, &self.slot)) {
+                                *active = None;
+                            }
+                        }
+                        self.slot.ready.notify_all();
+                    }
+                }
+                let mut finish = Finish { flight: self, slot, result: None };
+                let found = work();
+                finish.result = Some(found.clone());
+                found
+            }
+        }
+    }
+}
+
+static CHECK_FLIGHT: SingleFlight = SingleFlight::new();
 
 thread_local! {
     /// The newer version the start-up check found (kept for the About window's 「新しいバージョンがあります。」 button, which asks
@@ -335,15 +411,22 @@ pub fn check_now(cx: &mut App) {
         if CHECKING.with(|c| c.replace(true)) {
             return;
         }
+        // Advance the UI check epoch so any in-flight `background_check` knows the user's check took ownership of the prompt.
+        CHECK_EPOCH.with(|e| e.set(e.get().wrapping_add(1)));
         cx.spawn(async move |cx: &mut AsyncApp| {
             // A version the start-up check found and downloaded is asked about at once.
             let known = AVAILABLE.with(|a| a.borrow().clone());
             let found = match known {
                 Some(found @ (Found::Ready { .. } | Found::Manual { .. })) => found,
-                _ => cx.background_executor().spawn(async { check() }).await,
+                _ => {
+                    let found = cx.background_executor().spawn(async { check() }).await;
+                    LAST_BACKGROUND.with(|l| l.set(Some(crate::clock::unix_millis())));
+                    found
+                }
             };
             if matches!(found, Found::Ready { .. } | Found::Manual { .. }) {
                 AVAILABLE.with(|a| *a.borrow_mut() = Some(found.clone()));
+                cx.update(|cx| cx.refresh_windows());
             }
             match found {
                 Found::Ready { version, zip } => offer(cx, version, zip, true).await,
@@ -385,6 +468,8 @@ thread_local! {
     static BACKGROUND: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// When the last background check was started (`clock::unix_millis`).
     static LAST_BACKGROUND: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) };
+    /// Incremented whenever `check_now` takes over, so an overlapping `background_check` does not show a duplicate prompt.
+    static CHECK_EPOCH: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
 }
 
 fn background_check(cx: &mut App, ask: bool, delay: Duration) {
@@ -397,19 +482,24 @@ fn background_check(cx: &mut App, ask: bool, delay: Duration) {
     #[allow(unreachable_code)]
     {
         let now = crate::clock::unix_millis();
-        // A newer version is already known; or the check was made lately, or is running (a start window opened at launch).
-        if available_version().is_some() || BACKGROUND.with(|b| b.get()) {
+        // A newer version is already known; or a check (background or user-initiated) was made lately or is running.
+        if available_version().is_some() || BACKGROUND.with(|b| b.get()) || CHECKING.with(|c| c.get()) {
             return;
         }
         if LAST_BACKGROUND.with(|l| l.get()).is_some_and(|last| now.saturating_sub(last) < RECHECK_MILLIS) {
             return;
         }
+        let epoch = CHECK_EPOCH.with(|e| e.get());
         BACKGROUND.with(|b| b.set(true));
         LAST_BACKGROUND.with(|l| l.set(Some(now)));
         cx.spawn(async move |cx: &mut AsyncApp| {
             if !delay.is_zero() {
                 // Not while the app is starting.
                 cx.background_executor().timer(delay).await;
+                if available_version().is_some() || CHECKING.with(|c| c.get()) || CHECK_EPOCH.with(|e| e.get()) != epoch {
+                    BACKGROUND.with(|b| b.set(false));
+                    return;
+                }
             }
             let found = cx.background_executor().spawn(async { check() }).await;
             BACKGROUND.with(|b| b.set(false));
@@ -418,7 +508,8 @@ fn background_check(cx: &mut App, ask: bool, delay: Duration) {
                 // The start window shows its button.
                 cx.update(|cx| cx.refresh_windows());
             }
-            if !ask {
+            // If `check_now` joined this same flight, it owns presenting the single prompt to the user.
+            if !ask || CHECKING.with(|c| c.get()) || CHECK_EPOCH.with(|e| e.get()) != epoch {
                 return;
             }
             match found {
@@ -439,8 +530,16 @@ fn background_check(cx: &mut App, ask: bool, delay: Duration) {
     }
 }
 
-/// The steps up to the downloaded zip (run off the main thread).
+/// The steps up to the downloaded zip (run off the main thread), coalesced across overlapping callers in this process.
 fn check() -> Found {
+    run_check_with(|| installed_copy().map(|_| ()))
+}
+
+fn run_check_with(install_ok: impl FnOnce() -> Result<(), String>) -> Found {
+    CHECK_FLIGHT.run(|| check_inner(install_ok))
+}
+
+fn check_inner(install_ok: impl FnOnce() -> Result<(), String>) -> Found {
     cleanup_old_files();
     clear_attempts_if_updated();
 
@@ -462,7 +561,7 @@ fn check() -> Found {
         log.info("check", &format!("{MAX_ATTEMPTS} attempts at {latest} did not end in it running: no more offers"));
         return Found::Manual { version: latest, kind: ManualKind::Other };
     }
-    if let Err(reason) = installed_copy().map(|_| ()) {
+    if let Err(reason) = install_ok() {
         log.fail("check", &format!("this copy cannot update itself: {reason}"));
         return unusable_copy(&latest, &reason);
     }
@@ -747,51 +846,155 @@ fn hash_in_output(out: &str) -> Option<String> {
     })
 }
 
+/// Per-directory mutex inside this process so two threads never race on the same update folder.
+fn download_dir_lock(dir: &Path) -> Arc<Mutex<()>> {
+    static LOCKS: OnceLock<Mutex<HashMap<PathBuf, Weak<Mutex<()>>>>> = OnceLock::new();
+    // limit-ok: weak references are pruned once no download for that folder is active.
+    let map = LOCKS.get_or_init(|| Mutex::new(HashMap::new()));
+    let mut guard = map.lock().unwrap_or_else(|e| e.into_inner());
+    guard.retain(|_, v| v.strong_count() > 0);
+    if let Some(existing) = guard.get(dir).and_then(Weak::upgrade) {
+        return existing;
+    }
+    let lock = Arc::new(Mutex::new(()));
+    guard.insert(dir.to_path_buf(), Arc::downgrade(&lock));
+    lock
+}
+
+/// Removes only this caller's unique `.part` file on error or panic, never touching the shared folder or another caller's file.
+struct PartGuard(Option<PathBuf>);
+
+impl PartGuard {
+    fn disarm(&mut self) {
+        self.0 = None;
+    }
+}
+
+impl Drop for PartGuard {
+    fn drop(&mut self) {
+        if let Some(path) = self.0.take() {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+}
+
+/// Rename `part` to `zip`, tolerating a concurrent process that already published a verified `zip` on Windows.
+fn publish_part(part: &Path, zip: &Path, expected_hash: Option<&str>) -> Result<(), String> {
+    match std::fs::rename(part, zip) {
+        Ok(()) => Ok(()),
+        Err(first_err) => {
+            if zip.is_file() {
+                let can_replace = match expected_hash {
+                    Some(expected) => match sha256_of(zip) {
+                        Ok(actual) if actual == expected => {
+                            let _ = std::fs::remove_file(part);
+                            return Ok(());
+                        }
+                        // Only delete `zip` when we actually verified its contents are stale/corrupt;
+                        // do not unlink another process's active file on a transient read error.
+                        Ok(_) => true,
+                        Err(_) => false,
+                    },
+                    None => match std::fs::metadata(zip) {
+                        Ok(meta) if meta.len() > 0 => {
+                            let _ = std::fs::remove_file(part);
+                            return Ok(());
+                        }
+                        Ok(_) => true,
+                        Err(_) => false,
+                    },
+                };
+                if can_replace {
+                    let _ = std::fs::remove_file(zip);
+                    if std::fs::rename(part, zip).is_ok() {
+                        return Ok(());
+                    }
+                }
+            }
+            Err(format!("{}: {first_err}", zip.display()))
+        }
+    }
+}
+
 /// Download `version`'s zip (Linux: AppImage) into its update folder; on Windows and Linux it must match its `.sha256`.
 fn download(log: &Log, version: &str) -> Result<PathBuf, String> {
     let dir = paths::update_dir(version).ok_or("no folder for the update")?;
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let lock = download_dir_lock(&dir);
+    let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+    download_unlocked(log, version, &dir)
+}
+
+/// Whether a download is checked against the release's `.sha256` file (and a file already downloaded is used again when it matches): on Windows and Linux.
+/// On macOS the app in the zip is checked by its signature instead (`codesign --verify`, Gatekeeper) before anything in it is run, so the zip is downloaded
+/// each time. The product and the tests read this one place (#433 T07).
+const CHECKS_SHA256: bool = cfg!(any(windows, target_os = "linux"));
+
+fn download_unlocked(log: &Log, version: &str, dir: &Path) -> Result<PathBuf, String> {
+    static PART_SEQ: AtomicU64 = AtomicU64::new(1);
+
+    // Keep the shared version folder intact instead of `remove_dir_all`, so concurrent callers never delete each other's files (#433).
+    std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     // The best file first; a 404 (a release without the ARM64 zip) goes on to the next one.
     let names = zip_names(version);
     let mut found = None;
     for (index, name) in names.iter().enumerate() {
-        let part = dir.join(format!("{name}.part"));
+        let zip = dir.join(name);
         let url = zip_url(name, version);
+        // Reuse an already-downloaded file when its SHA-256 matches the release's `.sha256`.
+        if CHECKS_SHA256
+            && let Ok(meta) = std::fs::metadata(&zip)
+            && meta.is_file()
+            && meta.len() > 0
+            && let Ok(sha_text) = fetch_text(&format!("{url}.sha256"))
+            && let Some(expected) = parse_sha256(&sha_text)
+            && sha256_of(&zip).is_ok_and(|actual| actual == expected)
+        {
+            log.ok("download", &format!("reused verified {} ({} bytes)", zip.display(), meta.len()));
+            return Ok(zip);
+        }
+        let seq = PART_SEQ.fetch_add(1, Ordering::Relaxed);
+        let part = dir.join(format!("{name}.part-{}-{seq}", std::process::id()));
+        let part_guard = PartGuard(Some(part.clone()));
         log.start("download", &url);
         match run(curl(&url, 1800).arg("--output").arg(&part)) {
             Ok(_) => {
-                found = Some((name.clone(), part, url));
+                let size = std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
+                if size == 0 {
+                    return Err("downloaded file is empty".into());
+                }
+                found = Some((name.clone(), part, part_guard, url, size));
                 break;
             }
             Err(err) if err.contains("404") && index + 1 < names.len() => log.fail("download", &format!("{err} (trying {})", names[index + 1])),
             Err(err) => {
-                let _ = std::fs::remove_dir_all(&dir);
                 // curl exit 22 with a 404: the version.txt was pushed before the release was made.
                 let hint = if err.contains("404") { " (not published yet?)" } else { "" };
                 return Err(format!("{err}{hint}"));
             }
         }
     }
-    let (name, part, url) = found.ok_or("no file to download")?;
+    let (name, part, mut part_guard, url, size) = found.ok_or("no file to download")?;
     let zip = dir.join(&name);
-    let size = std::fs::metadata(&part).map(|m| m.len()).unwrap_or(0);
     log.ok("download", &format!("{size} bytes"));
 
-    if cfg!(any(windows, target_os = "linux")) {
+    let mut expected_hash = None;
+    if CHECKS_SHA256 {
         log.start("verify-hash", "SHA-256 against the .sha256 file");
         let verified = (|| {
             let expected = parse_sha256(&fetch_text(&format!("{url}.sha256"))?).ok_or("the .sha256 file has no hash")?;
             let actual = sha256_of(&part)?;
-            if expected == actual { Ok(()) } else { Err(format!("the download's SHA-256 is {actual}, the .sha256 file says {expected}")) }
+            if expected == actual { Ok(expected) } else { Err(format!("the download's SHA-256 is {actual}, the .sha256 file says {expected}")) }
         })();
-        if let Err(err) = verified {
-            let _ = std::fs::remove_dir_all(&dir);
-            return Err(format!("not installing: {err}"));
+        match verified {
+            Ok(expected) => {
+                expected_hash = Some(expected);
+                log.ok("verify-hash", "the hash matches");
+            }
+            Err(err) => return Err(format!("not installing: {err}")),
         }
-        log.ok("verify-hash", "the hash matches");
     }
-    std::fs::rename(&part, &zip).map_err(|e| format!("{}: {e}", zip.display()))?;
+    publish_part(&part, &zip, expected_hash.as_deref())?;
+    part_guard.disarm();
     Ok(zip)
 }
 
@@ -1101,6 +1304,11 @@ fn start_updater(log: &Log, version: &str, unpacked: &Unpacked) -> Result<(), St
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::{Read as _, Write as _};
+    use std::net::TcpListener;
+    use std::sync::atomic::AtomicBool;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn a_sha256_file_names_the_hash_first() {
@@ -1129,7 +1337,8 @@ mod tests {
 
     #[test]
     fn a_windows_arm64_pc_prefers_the_arm64_zip_and_falls_back_to_the_x64_one() {
-        // SAFETY: no other test reads this variable.
+        let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        // SAFETY: serialised by ENV_LOCK across tests in this module.
         unsafe { std::env::set_var("IBIS_WINDOWS_ARM64", "1") };
         let arm = zip_names("0.9.0");
         unsafe { std::env::set_var("IBIS_WINDOWS_ARM64", "0") };
@@ -1141,5 +1350,534 @@ mod tests {
         } else {
             assert_eq!(arm, plain);
         }
+    }
+
+    // ---- #433 helpers --------------------------------------------------
+
+    struct TestDir(PathBuf);
+
+    impl TestDir {
+        fn new(label: &str) -> Self {
+            static SEQ: AtomicU64 = AtomicU64::new(1);
+            let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/test-out/issue433-shell");
+            let dir = root.join(format!("{label}-{}-{}", std::process::id(), SEQ.fetch_add(1, Ordering::Relaxed)));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).expect("create test dir under target/test-out");
+            Self(dir)
+        }
+
+        fn path(&self) -> &Path {
+            &self.0
+        }
+    }
+
+    impl Drop for TestDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    struct EnvGuard {
+        saved: Vec<(&'static str, Option<String>)>,
+    }
+
+    impl EnvGuard {
+        fn set(pairs: &[(&'static str, Option<&str>)]) -> Self {
+            let mut saved = Vec::with_capacity(pairs.len());
+            for &(k, v) in pairs {
+                saved.push((k, std::env::var(k).ok()));
+                // SAFETY: all callers hold ENV_LOCK.
+                match v {
+                    Some(val) => unsafe { std::env::set_var(k, val) },
+                    None => unsafe { std::env::remove_var(k) },
+                }
+            }
+            Self { saved }
+        }
+    }
+
+    impl Drop for EnvGuard {
+        fn drop(&mut self) {
+            for (k, prev) in self.saved.drain(..).rev() {
+                // SAFETY: caller still holds ENV_LOCK until after this drops.
+                match prev {
+                    Some(val) => unsafe { std::env::set_var(k, val) },
+                    None => unsafe { std::env::remove_var(k) },
+                }
+            }
+        }
+    }
+
+    #[derive(Clone)]
+    struct MockReply {
+        status: u16,
+        body: Vec<u8>,
+        delay: Duration,
+    }
+
+    struct MockServer {
+        base_url: String,
+        routes: Arc<Mutex<HashMap<String, MockReply>>>,
+        counts: Arc<Mutex<HashMap<String, usize>>>,
+        zip_started: Arc<(Mutex<bool>, Condvar)>,
+        stop: Arc<AtomicBool>,
+        handle: Option<std::thread::JoinHandle<()>>,
+    }
+
+    impl MockServer {
+        fn start(routes: HashMap<String, MockReply>, watch_path: Option<String>) -> Self {
+            let listener = TcpListener::bind("127.0.0.1:0").expect("bind mock update server");
+            let addr = listener.local_addr().unwrap();
+            listener.set_nonblocking(true).unwrap();
+
+            let routes = Arc::new(Mutex::new(routes));
+            let counts = Arc::new(Mutex::new(HashMap::new()));
+            let zip_started = Arc::new((Mutex::new(false), Condvar::new()));
+            let stop = Arc::new(AtomicBool::new(false));
+
+            let routes_bg = Arc::clone(&routes);
+            let counts_bg = Arc::clone(&counts);
+            let started_bg = Arc::clone(&zip_started);
+            let stop_bg = Arc::clone(&stop);
+
+            let handle = std::thread::spawn(move || {
+                while !stop_bg.load(Ordering::Relaxed) {
+                    match listener.accept() {
+                        Ok((mut stream, _)) => {
+                            let routes = Arc::clone(&routes_bg);
+                            let counts = Arc::clone(&counts_bg);
+                            let started = Arc::clone(&started_bg);
+                            let watch = watch_path.clone();
+                            std::thread::spawn(move || {
+                                // Windows inherits the listener's non-blocking mode on accepted sockets.
+                                let _ = stream.set_nonblocking(false);
+                                let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+                                let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
+                                let mut req_bytes = Vec::new();
+                                let mut chunk = [0u8; 1024];
+                                while !req_bytes.windows(4).any(|w| w == b"\r\n\r\n") && req_bytes.len() < 16384 {
+                                    match stream.read(&mut chunk) {
+                                        Ok(0) | Err(_) => break,
+                                        Ok(n) => req_bytes.extend_from_slice(&chunk[..n]),
+                                    }
+                                }
+                                let req = String::from_utf8_lossy(&req_bytes);
+                                let path = req.lines().next().and_then(|l| l.split_whitespace().nth(1)).unwrap_or("/").to_string();
+                                *counts.lock().unwrap().entry(path.clone()).or_insert(0) += 1;
+                                if watch.as_deref() == Some(path.as_str()) {
+                                    let (lock, cv) = &*started;
+                                    *lock.lock().unwrap() = true;
+                                    cv.notify_all();
+                                }
+                                let reply = routes.lock().unwrap().get(&path).cloned();
+                                match reply {
+                                    Some(r) => {
+                                        if !r.delay.is_zero() {
+                                            std::thread::sleep(r.delay);
+                                        }
+                                        let reason = if r.status == 200 { "OK" } else { "Internal Server Error" };
+                                        let header = format!(
+                                            "HTTP/1.1 {} {reason}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                                            r.status,
+                                            r.body.len()
+                                        );
+                                        let _ = stream.write_all(header.as_bytes());
+                                        let _ = stream.write_all(&r.body);
+                                    }
+                                    None => {
+                                        let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                                    }
+                                }
+                                let _ = stream.flush();
+                                let _ = stream.shutdown(std::net::Shutdown::Write);
+                                let _ = stream.set_read_timeout(Some(Duration::from_millis(200)));
+                                while matches!(stream.read(&mut chunk), Ok(n) if n > 0) {}
+                            });
+                        }
+                        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => std::thread::sleep(Duration::from_millis(5)),
+                        Err(_) => break,
+                    }
+                }
+            });
+
+            Self {
+                base_url: format!("http://{addr}"),
+                routes,
+                counts,
+                zip_started,
+                stop,
+                handle: Some(handle),
+            }
+        }
+
+        fn wait_watched_started(&self, timeout: Duration) -> bool {
+            let (lock, cv) = &*self.zip_started;
+            let guard = lock.lock().unwrap();
+            let (guard, _) = cv.wait_timeout_while(guard, timeout, |started| !*started).unwrap();
+            *guard
+        }
+
+        fn count(&self, path: &str) -> usize {
+            *self.counts.lock().unwrap().get(path).unwrap_or(&0)
+        }
+
+        fn set_route(&self, path: &str, reply: MockReply) {
+            self.routes.lock().unwrap().insert(path.to_string(), reply);
+        }
+    }
+
+    impl Drop for MockServer {
+        fn drop(&mut self) {
+            self.stop.store(true, Ordering::Relaxed);
+            if let Some(h) = self.handle.take() {
+                let _ = h.join();
+            }
+        }
+    }
+
+    fn test_payload_and_sha(dir: &Path, payload: &[u8]) -> String {
+        let tmp = dir.join("_payload_hash.tmp");
+        std::fs::write(&tmp, payload).expect("write payload for hashing");
+        let hash = sha256_of(&tmp).expect("hash test payload");
+        let _ = std::fs::remove_file(&tmp);
+        hash
+    }
+
+    fn version_txt_for(version: &str) -> Vec<u8> {
+        format!("{}\t{version}\n", version::PLATFORM).into_bytes()
+    }
+
+    fn leftover_part_files(dir: &Path) -> Vec<PathBuf> {
+        let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+        entries
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.contains(".part")))
+            .collect()
+    }
+
+    // ---- T04: unwritable install folder (Program Files equivalent) -----
+
+    #[test]
+    fn issue433_t04_unwritable_folder_handled_safely() {
+        let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let root = TestDir::new("t04");
+        let parent = root.path().join("install-root");
+        let app = parent.join("ibisOffice");
+        let update_dir = root.path().join("update-dir");
+        std::fs::create_dir_all(&app).unwrap();
+        let existing = app.join("ibisOffice.exe");
+        std::fs::write(&existing, b"original-binary").unwrap();
+
+        struct RestoreAcl(PathBuf);
+        impl Drop for RestoreAcl {
+            fn drop(&mut self) {
+                #[cfg(windows)]
+                {
+                    let _ = Command::new("icacls").arg(&self.0).args(["/remove:d", "*S-1-1-0"]).output();
+                }
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt as _;
+                    let _ = std::fs::set_permissions(&self.0, std::fs::Permissions::from_mode(0o755));
+                }
+            }
+        }
+        let _restore = RestoreAcl(app.clone());
+        #[cfg(windows)]
+        {
+            let out = Command::new("icacls").arg(&app).args(["/deny", "*S-1-1-0:(W)"]).output().expect("run icacls");
+            assert!(out.status.success(), "icacls /deny failed: {}", String::from_utf8_lossy(&out.stderr));
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt as _;
+            std::fs::set_permissions(&parent, std::fs::Permissions::from_mode(0o555)).unwrap();
+        }
+        #[cfg(unix)]
+        let _restore_parent = RestoreAcl(parent.clone());
+
+        let err = probe_writable(&parent, &app).expect_err("read-only install folder must be rejected");
+        let manual = unusable_copy("99.0.0", &err);
+        assert!(matches!(manual, Found::Manual { ref version, kind: ManualKind::Other } if version == "99.0.0"), "unexpected: {manual:?}");
+
+        // End-to-end check path returns ManualKind::Other without downloading or touching existing files.
+        let zip_file = zip_name("99.0.0");
+        let mut routes = HashMap::new();
+        routes.insert("/version.txt".into(), MockReply { status: 200, body: version_txt_for("99.0.0"), delay: Duration::ZERO });
+        let server = MockServer::start(routes, None);
+        let _env = EnvGuard::set(&[
+            ("IBIS_UPDATE_URL_BASE", Some(&server.base_url)),
+            ("IBIS_UPDATE_DIR", Some(update_dir.to_str().unwrap())),
+            ("IBIS_WINDOWS_ARM64", Some("0")),
+        ]);
+        let found = run_check_with(|| probe_writable(&parent, &app));
+        assert!(matches!(found, Found::Manual { ref version, kind: ManualKind::Other } if version == "99.0.0"), "unexpected: {found:?}");
+        assert_eq!(server.count(&format!("/{zip_file}")), 0, "unwritable folder must not download zip");
+        assert_eq!(std::fs::read(&existing).unwrap(), b"original-binary", "existing install files must remain intact");
+    }
+
+    // ---- T05: check_now joins in-flight background download ------------
+
+    #[test]
+    fn issue433_t05_check_now_joins_inflight_background_download() {
+        let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let root = TestDir::new("t05");
+        let update_dir = root.path().join("update-dir");
+        let version = "99.0.5";
+        let zip_file = zip_name(version);
+        let zip_path = format!("/{zip_file}");
+        let payload = b"PK\x03\x04issue433-t05-payload-bytes".to_vec();
+        let hash = test_payload_and_sha(root.path(), &payload);
+
+        let mut routes = HashMap::new();
+        routes.insert("/version.txt".into(), MockReply { status: 200, body: version_txt_for(version), delay: Duration::ZERO });
+        routes.insert(zip_path.clone(), MockReply { status: 200, body: payload.clone(), delay: Duration::from_millis(400) });
+        routes.insert(format!("{zip_path}.sha256"), MockReply { status: 200, body: format!("{hash}  {zip_file}\n").into_bytes(), delay: Duration::ZERO });
+        let server = MockServer::start(routes, Some(zip_path.clone()));
+
+        let _env = EnvGuard::set(&[
+            ("IBIS_UPDATE_URL_BASE", Some(&server.base_url)),
+            ("IBIS_UPDATE_DIR", Some(update_dir.to_str().unwrap())),
+            ("IBIS_WINDOWS_ARM64", Some("0")),
+        ]);
+        settings::set(ATTEMPT_KEY, "");
+
+        let bg = std::thread::spawn(|| run_check_with(|| Ok(())));
+        assert!(server.wait_watched_started(Duration::from_secs(5)), "background download never started");
+        // User clicks 更新を確認 while background download is still in flight.
+        let manual = run_check_with(|| Ok(()));
+        let bg_res = bg.join().expect("background thread panicked");
+
+        let (Found::Ready { version: v1, zip: z1 }, Found::Ready { version: v2, zip: z2 }) = (bg_res, manual) else {
+            panic!("both callers must receive Ready");
+        };
+        assert_eq!(v1, version);
+        assert_eq!(v2, version);
+        assert_eq!(z1, z2);
+        assert_eq!(std::fs::read(&z1).unwrap(), payload);
+        assert_eq!(server.count(&zip_path), 1, "zip must be downloaded only once");
+        let log_text = std::fs::read_to_string(paths::log_file().unwrap()).unwrap_or_default();
+        assert!(!log_text.contains("download FAIL"), "unexpected download FAIL in log:\n{log_text}");
+        assert!(!log_text.contains("os error 2"), "unexpected os error 2 in log:\n{log_text}");
+    }
+
+    // ---- T06: rapid repeated checks download only once -----------------
+
+    #[test]
+    fn issue433_t06_rapid_repeated_checks_download_once() {
+        let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let root = TestDir::new("t06");
+        let update_dir = root.path().join("update-dir");
+        let version = "99.0.6";
+        let zip_file = zip_name(version);
+        let zip_path = format!("/{zip_file}");
+        let payload = b"PK\x03\x04issue433-t06-rapid-checks".to_vec();
+        let hash = test_payload_and_sha(root.path(), &payload);
+
+        let mut routes = HashMap::new();
+        routes.insert("/version.txt".into(), MockReply { status: 200, body: version_txt_for(version), delay: Duration::ZERO });
+        routes.insert(zip_path.clone(), MockReply { status: 200, body: payload.clone(), delay: Duration::from_millis(400) });
+        routes.insert(format!("{zip_path}.sha256"), MockReply { status: 200, body: format!("{hash}  {zip_file}\n").into_bytes(), delay: Duration::ZERO });
+        let server = MockServer::start(routes, Some(zip_path.clone()));
+
+        let _env = EnvGuard::set(&[
+            ("IBIS_UPDATE_URL_BASE", Some(&server.base_url)),
+            ("IBIS_UPDATE_DIR", Some(update_dir.to_str().unwrap())),
+            ("IBIS_WINDOWS_ARM64", Some("0")),
+        ]);
+        settings::set(ATTEMPT_KEY, "");
+
+        // 1 leader (start) + 4 overlapping callers (check_for_start_window + 3 rapid check_now calls).
+        let leader = std::thread::spawn(|| run_check_with(|| Ok(())));
+        assert!(server.wait_watched_started(Duration::from_secs(5)), "leader download never started");
+        let followers: Vec<_> = (0..4).map(|_| std::thread::spawn(|| run_check_with(|| Ok(())))).collect();
+        let mut results = vec![leader.join().unwrap()];
+        for f in followers {
+            results.push(f.join().unwrap());
+        }
+        for res in results {
+            assert!(matches!(res, Found::Ready { ref version, .. } if version == "99.0.6"), "unexpected result: {res:?}");
+        }
+        assert_eq!(server.count(&zip_path), 1, "rapid repeated checks must issue only 1 zip GET");
+        let log_text = std::fs::read_to_string(paths::log_file().unwrap()).unwrap_or_default();
+        assert!(!log_text.contains("FAIL"), "unexpected FAIL in log:\n{log_text}");
+    }
+
+    // ---- T07: concurrent download() and cross-process download_unlocked()
+
+    #[test]
+    fn issue433_t07_concurrent_download_does_not_clobber_part_file() {
+        let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let root = TestDir::new("t07");
+        let update_dir = root.path().join("update-dir");
+        let version = "99.0.7";
+        let zip_file = zip_name(version);
+        let zip_path = format!("/{zip_file}");
+        let payload = b"PK\x03\x04issue433-t07-concurrent-payload".to_vec();
+        let hash = test_payload_and_sha(root.path(), &payload);
+
+        let mut routes = HashMap::new();
+        routes.insert(zip_path.clone(), MockReply { status: 200, body: payload.clone(), delay: Duration::from_millis(200) });
+        routes.insert(format!("{zip_path}.sha256"), MockReply { status: 200, body: format!("{hash}  {zip_file}\n").into_bytes(), delay: Duration::ZERO });
+        let server = MockServer::start(routes, None);
+
+        let _env = EnvGuard::set(&[
+            ("IBIS_UPDATE_URL_BASE", Some(&server.base_url)),
+            ("IBIS_UPDATE_DIR", Some(update_dir.to_str().unwrap())),
+            ("IBIS_WINDOWS_ARM64", Some("0")),
+        ]);
+
+        // Part A: two threads racing inside the same process (`download` serialises via per-dir mutex; the second reuses the verified zip where `CHECKS_SHA256`).
+        let barrier_a = Arc::new(std::sync::Barrier::new(2));
+        let handles_a: Vec<_> = (0..2)
+            .map(|_| {
+                let b = Arc::clone(&barrier_a);
+                std::thread::spawn(move || {
+                    let log = log_for(version).unwrap();
+                    b.wait();
+                    download(&log, version)
+                })
+            })
+            .collect();
+        for h in handles_a {
+            let zip = h.join().unwrap().expect("in-process concurrent download must succeed");
+            assert_eq!(std::fs::read(&zip).unwrap(), payload);
+        }
+        // Where a download is checked by its `.sha256` the second one uses the verified zip again; on macOS each downloads it (`CHECKS_SHA256`).
+        let downloads = if CHECKS_SHA256 { 1 } else { 2 };
+        assert_eq!(server.count(&zip_path), downloads, "the second in-process download reuses the verified zip only where it is checked by its .sha256");
+
+        // Part B: simulate two separate processes bypassing the in-process mutex (`download_unlocked`) with overlapping .part writes.
+        let version_b = "99.0.8";
+        let zip_file_b = zip_name(version_b);
+        let zip_path_b = format!("/{zip_file_b}");
+        server.set_route(&zip_path_b, MockReply { status: 200, body: payload.clone(), delay: Duration::from_millis(200) });
+        server.set_route(&format!("{zip_path_b}.sha256"), MockReply { status: 200, body: format!("{hash}  {zip_file_b}\n").into_bytes(), delay: Duration::ZERO });
+        let dir_b = paths::update_dir(version_b).unwrap();
+        let barrier_b = Arc::new(std::sync::Barrier::new(2));
+        let handles_b: Vec<_> = (0..2)
+            .map(|_| {
+                let b = Arc::clone(&barrier_b);
+                let dir_b = dir_b.clone();
+                std::thread::spawn(move || {
+                    let log = log_for(version_b).unwrap();
+                    b.wait();
+                    download_unlocked(&log, version_b, &dir_b)
+                })
+            })
+            .collect();
+        for h in handles_b {
+            let zip = h.join().unwrap().expect("cross-process concurrent download_unlocked must not hit os error 2");
+            assert_eq!(std::fs::read(&zip).unwrap(), payload);
+            assert_eq!(sha256_of(&zip).unwrap(), hash);
+        }
+        assert!(leftover_part_files(&dir_b).is_empty(), "leftover .part files in {}", dir_b.display());
+        let log_text = std::fs::read_to_string(paths::log_file().unwrap()).unwrap_or_default();
+        assert!(!log_text.contains("os error 2"), "unexpected os error 2 in log:\n{log_text}");
+    }
+
+    // ---- T08: failed download releases lock & temp files for retry -----
+
+    #[test]
+    fn issue433_t08_failed_download_releases_lock_and_allows_retry() {
+        let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let root = TestDir::new("t08");
+        let update_dir = root.path().join("update-dir");
+        let version = "99.0.9";
+        let zip_file = zip_name(version);
+        let zip_path = format!("/{zip_file}");
+        let good_payload = b"PK\x03\x04issue433-t08-good-payload".to_vec();
+        let good_hash = test_payload_and_sha(root.path(), &good_payload);
+        let bad_hash = "0".repeat(64);
+
+        let mut routes = HashMap::new();
+        // Subcase 1: SHA-256 mismatch.
+        routes.insert(zip_path.clone(), MockReply { status: 200, body: good_payload.clone(), delay: Duration::ZERO });
+        routes.insert(format!("{zip_path}.sha256"), MockReply { status: 200, body: format!("{bad_hash}  {zip_file}\n").into_bytes(), delay: Duration::ZERO });
+        let server = MockServer::start(routes, None);
+
+        let _env = EnvGuard::set(&[
+            ("IBIS_UPDATE_URL_BASE", Some(&server.base_url)),
+            ("IBIS_UPDATE_DIR", Some(update_dir.to_str().unwrap())),
+            ("IBIS_WINDOWS_ARM64", Some("0")),
+        ]);
+
+        let log = log_for(version).unwrap();
+        let dir = paths::update_dir(version).unwrap();
+
+        if CHECKS_SHA256 {
+            let err = download(&log, version).expect_err("SHA mismatch must fail");
+            assert!(err.contains("SHA-256"), "unexpected error: {err}");
+            assert!(leftover_part_files(&dir).is_empty(), "SHA mismatch must not leave .part behind");
+        }
+
+        // Subcase 2: 0-byte empty zip response.
+        server.set_route(&zip_path, MockReply { status: 200, body: Vec::new(), delay: Duration::ZERO });
+        let err = download(&log, version).expect_err("0-byte download must fail");
+        assert!(err.contains("empty"), "unexpected error: {err}");
+        assert!(leftover_part_files(&dir).is_empty(), "0-byte failure must not leave .part behind");
+
+        // Subcase 3: HTTP 500 server error (simulated interrupted/failed transfer).
+        server.set_route(&zip_path, MockReply { status: 500, body: b"boom".to_vec(), delay: Duration::ZERO });
+        assert!(download(&log, version).is_err(), "HTTP 500 must fail");
+        assert!(leftover_part_files(&dir).is_empty(), "HTTP 500 must not leave .part behind");
+
+        // Immediate retry with healthy server must succeed with no stuck lock or stale temp file.
+        server.set_route(&zip_path, MockReply { status: 200, body: good_payload.clone(), delay: Duration::ZERO });
+        server.set_route(&format!("{zip_path}.sha256"), MockReply { status: 200, body: format!("{good_hash}  {zip_file}\n").into_bytes(), delay: Duration::ZERO });
+        let zip = download(&log, version).expect("retry after failures must succeed");
+        assert_eq!(std::fs::read(&zip).unwrap(), good_payload);
+        assert!(leftover_part_files(&dir).is_empty(), "no leftover .part after retry success");
+    }
+
+    // ---- T09: untouched settings & existing update paths ---------------
+
+    #[test]
+    fn issue433_t09_untouched_settings_and_app_resources_unchanged() {
+        let _env_lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let prev_check = settings::get(CHECK_KEY);
+        let prev_attempt = settings::get(ATTEMPT_KEY);
+
+        // 1. app.check-updates ON/OFF toggles cleanly.
+        set_check_enabled(false);
+        assert!(!check_enabled());
+        set_check_enabled(true);
+        assert!(check_enabled());
+
+        // 2. app.update-attempt 2-attempt cap stops automatic downloads and returns ManualKind::Other.
+        let root = TestDir::new("t09");
+        let update_dir = root.path().join("update-dir");
+        let version = "99.0.10";
+        let zip_file = zip_name(version);
+        let mut routes = HashMap::new();
+        routes.insert("/version.txt".into(), MockReply { status: 200, body: version_txt_for(version), delay: Duration::ZERO });
+        let server = MockServer::start(routes, None);
+        let _env = EnvGuard::set(&[
+            ("IBIS_UPDATE_URL_BASE", Some(&server.base_url)),
+            ("IBIS_UPDATE_DIR", Some(update_dir.to_str().unwrap())),
+            ("IBIS_WINDOWS_ARM64", Some("0")),
+        ]);
+
+        settings::set(ATTEMPT_KEY, "");
+        assert_eq!(attempts(version), 0);
+        count_attempt(version);
+        assert_eq!(attempts(version), 1);
+        count_attempt(version);
+        assert_eq!(attempts(version), MAX_ATTEMPTS);
+
+        let found = run_check_with(|| Ok(()));
+        assert!(matches!(found, Found::Manual { ref version, kind: ManualKind::Other } if version == "99.0.10"), "unexpected: {found:?}");
+        assert_eq!(server.count(&format!("/{zip_file}")), 0, "max-attempts copy must not download zip");
+
+        // 3. Existing macOS / Flatpak / source-build unusable_copy classification unchanged.
+        assert!(matches!(unusable_copy("99.0.10", "running from macOS's App Translocation"), Found::Manual { kind: ManualKind::Translocated, .. }));
+        assert!(matches!(unusable_copy("99.0.10", "a Flatpak (it is updated ...)"), Found::Manual { kind: ManualKind::Flatpak, .. }));
+        assert!(matches!(unusable_copy("99.0.10", "a build run from the source tree"), Found::Manual { kind: ManualKind::Source, .. }));
+        assert!(matches!(unusable_copy("99.0.10", "C:\\Program Files\\ibisOffice is not writable"), Found::Manual { kind: ManualKind::Other, .. }));
+
+        // Restore settings.
+        settings::set(CHECK_KEY, prev_check.as_deref().unwrap_or("1"));
+        settings::set(ATTEMPT_KEY, prev_attempt.as_deref().unwrap_or(""));
     }
 }

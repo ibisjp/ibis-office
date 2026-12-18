@@ -8,6 +8,7 @@
 //!
 //! The grid's numbers are linked as in Word: the number of characters (lines) along the text area and the pitch of one character
 //! (line) give each other (`pitch = area / count`, `count = floor(area / pitch)`), so changing one sets the other.
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -97,19 +98,19 @@ pub struct PageSetupPanel {
 
 fn mm(emu: i64) -> String {
     let v = (emu as f64 / EMU_PER_MM * 10.0).round() / 10.0;
-    if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v:.1}") }
+    crate::shell::chrome::number_text(if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v:.1}") })
 }
 
 /// A length in pt, two decimals, without the trailing zeros.
 pub(crate) fn pt_str(emu: i64) -> String {
     let v = (emu as f64 / EMU_PER_POINT as f64 * 100.0).round() / 100.0;
-    if v.fract() == 0.0 {
+    crate::shell::chrome::number_text(if v.fract() == 0.0 {
         format!("{v:.0}")
     } else if (v * 10.0).fract() == 0.0 {
         format!("{v:.1}")
     } else {
         format!("{v:.2}")
-    }
+    })
 }
 
 fn mm_to_emu(mm: f64) -> i64 {
@@ -123,10 +124,7 @@ fn twip_round(emu: i64) -> i64 {
 /// The text area of a page along its lines (where the characters are) and across them (where the lines are), EMU: for across
 /// writing the width and the height of the text area, for 縦書き the height and the width.
 pub(crate) fn grid_area(width: i64, height: i64, top: i64, bottom: i64, left: i64, right: i64, gutter: i64, gutter_at_top: bool, vertical: bool) -> (i64, i64) {
-    let w = width - left - right - if !gutter_at_top { gutter } else { 0 };
-    let h = height - top - bottom - if gutter_at_top { gutter } else { 0 };
-    let (along, across) = if vertical { (h, w) } else { (w, h) };
-    (along.max(1), across.max(1))
+    ibis_doc_model::PageSetup::grid_area_dims(width, height, top, bottom, left, right, gutter, gutter_at_top, vertical)
 }
 
 /// The number of characters (or lines) of `pitch` in `area`: Word's whole number; the small addition keeps a pitch shown with two
@@ -135,14 +133,13 @@ pub(crate) fn count_in(area: i64, pitch: i64) -> i64 {
     ((area as f64 / pitch.max(1) as f64) + 0.05).floor().max(1.0) as i64
 }
 
-/// `w:charSpace` for a character pitch of `pitch` EMU: the pitch less the characters' size (`base_pitch`), in whole 1/4096 pt (as the
-/// reader converts it), returned in EMU.
+/// `w:charSpace` for a character pitch of `pitch` EMU: delegates to `PageSetup::char_space_of`.
 fn char_space_of(pitch: f64, base_pitch: i64) -> i64 {
-    (((pitch - base_pitch as f64) * 4096.0 / EMU_PER_POINT as f64).round() as i64) * EMU_PER_POINT / 4096
+    ibis_doc_model::PageSetup::char_space_of(pitch, base_pitch)
 }
 
 fn parse_number(s: &str) -> Option<f64> {
-    s.trim().parse::<f64>().ok().filter(|v| v.is_finite())
+    s.parse_typed::<f64>().ok().filter(|v| v.is_finite())
 }
 
 #[ibis_office_macros::editor_ext(PageSetupExt)]
@@ -297,7 +294,7 @@ impl BaseEditor {
             }
             Some(LINK_LINES) => {
                 if let Some(n) = read(LINK_LINES).filter(|n| *n >= 1.0) {
-                    sets.push((LINK_LINE_PITCH, pt_str((across as f64 / n.floor()).round() as i64)));
+                    sets.push((LINK_LINE_PITCH, pt_str(ibis_doc_model::PageSetup::line_pitch_for_area(across, n.floor() as u32))));
                 }
             }
             Some(LINK_CHAR_PITCH) => {
@@ -449,7 +446,7 @@ impl BaseEditor {
                 v[i] = p.opened[15 - i].0;
                 continue;
             }
-            match shown.parse::<f64>() {
+            match shown.parse_typed::<f64>() {
                 Ok(x) if x >= 0.0 && x.is_finite() => v[i] = mm_to_emu(x),
                 _ => return self.page_setup_message(crate::shell::i18n::format("page-setup.bad", &[("field", &text(FIELDS[i]))]).into(), cx),
             }
@@ -499,7 +496,7 @@ impl BaseEditor {
                 Some(pt) if pt > 0.0 => Some(twip_round((pt * EMU_PER_POINT as f64).round() as i64).max(EMU_PER_TWIP)),
                 _ => {
                     let n = p.lines.read(cx).value().trim().parse::<u32>().ok().filter(|n| *n >= 1)?;
-                    Some(twip_round(across_area / n as i64).max(EMU_PER_TWIP))
+                    Some(ibis_doc_model::PageSetup::line_pitch_for_area(across_area, n))
                 }
             }
         };
@@ -518,7 +515,7 @@ impl BaseEditor {
         let (line_pitch, char_space) = if let (Some(_), Some(n_chars), Some(n_lines)) = (genko, genko_chars, genko_lines) {
             // 原稿用紙: the pitch of a line is Word's whole twips of the area's share, a character's pitch the area's share less the
             // characters' size, in 1/4096 pt.
-            let pitch = (across_area / EMU_PER_TWIP / n_lines).max(1) * EMU_PER_TWIP;
+            let pitch = ibis_doc_model::PageSetup::line_pitch_for_area(across_area, n_lines as u32);
             (Some(pitch), Some(char_space_of(along_area as f64 / n_chars as f64, base_pitch)))
         } else {
             match grid_type {

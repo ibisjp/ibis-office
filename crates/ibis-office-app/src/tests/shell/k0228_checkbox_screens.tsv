@@ -1,16 +1,15 @@
-# K0228 T24 & T25: all 27 former Checkbox::new production files (115 call sites) across docx / xlsx / pptx / shell.
+# K0228 T24 & T25: all 26 former Checkbox::new production files across docx / xlsx / pptx / shell (docx/compress_panel.rs unified into shell/compress.rs by K0221).
 # Columns: file<TAB>kind<TAB>opener<TAB>ids (semicolon-separated)<TAB>reason
 ibis-office-docx/src/paragraph_panel.rs	docx	docx_paragraph	para-widow-control;para-suppress-line-numbers;para-suppress-auto-hyphens;para-contextual-spacing	
 ibis-office-docx/src/print_panel.rs	docx	docx_print	docx-print-collate;docx-print-page-border;docx-print-opt-markup;docx-print-opt-bg;docx-print-opt-hidden	
 ibis-office-docx/src/ruler_panel.rs	docx	docx_ruler	ruler-horizontal;ruler-vertical;ruler-gridlines	
-ibis-office-docx/src/compress_panel.rs	docx	docx_compress	docx-compress-delete	
 ibis-office-docx/src/merge_panel/workflow/review.rs	docx	docx_merge_review	merge-header-all	
 ibis-office-docx/src/help_panels.rs	docx	docx_help_panels	bookmark-hidden;watermark-semi;word-count-include-notes;btn_exclude_label;btn_chapter;docx-doc-props-embed-fonts;docx-doc-props-save-subset;docx-doc-props-embed-system;xref-hyperlink	
 ibis-office-pptx/src/threed_and_nav.rs	pptx	pptx_trust_center	pptx-trust-links;pptx-trust-media;pptx-trust-protected-view	
 ibis-office-pptx/src/properties_panel.rs	pptx	pptx_properties	pptx-doc-props-embed-fonts	
 ibis-office-pptx/src/notes_marks_panel.rs	pptx	pptx_notes_marks	pptx-nm-header;pptx-nm-date;pptx-nm-auto;pptx-nm-number;pptx-nm-footer	
 ibis-office-pptx/src/master_view.rs	pptx	pptx_master_view	pptx-master-style-bold	
-ibis-office-shell/src/compress.rs	shell	shell_compress	pptx-compress-delete;pptx-compress-selected	
+ibis-office-shell/src/compress.rs	shell	shell_compress	pptx-compress-delete	
 ibis-office-shell/src/header_footer.rs	shell	shell_header_footer	pptx-hf-date;pptx-hf-auto;pptx-hf-number;pptx-hf-footer;pptx-hf-title	
 ibis-office-shell/src/font_setup_dialog.rs	shell	shell_font_setup	font-setup-all;font-setup-check-0	
 ibis-office-shell/src/dicom_dialog.rs	shell	shell_dicom_tags	dicom-tags-all;dicom-tag-	

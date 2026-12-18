@@ -146,19 +146,14 @@ impl BaseEditor {
             )
             .child(crate::shell::chrome::text_field_row(text("fix.phonetic.furigana"), crate::shell::chrome::text_field(&p.input).full_width()))
             ;
-        let panel_actions = crate::shell::chrome::action_bar()
-                    .action(
-                        crate::shell::chrome::ActionDefinition::new("phonetic-apply", "", crate::shell::chrome::ActionButtonKind::Primary)
-                            .label(text("_shell.apply"))
-                            .on_click(cx.listener(|this, _, window, cx| this.apply_phonetic(window, cx))),
-                    )
-
-            .action(crate::shell::chrome::dialog_cancel_definition(cx))
-                    .action(
-                        crate::shell::chrome::ActionDefinition::new("phonetic-clear", "", crate::shell::chrome::ActionButtonKind::Destructive)
-                            .label(text("_shell.delete"))
-                            .on_click(cx.listener(|this, _, window, cx| this.clear_phonetic(window, cx))),
-                    );
+        let panel_actions = crate::shell::chrome::ActionBar::ok_cancel(
+            "phonetic",
+            cx.listener(|this, _, window, cx| this.apply_phonetic(window, cx)),
+            cx.listener(|this, _, window, cx| this.close_dialog(window, cx)),
+        )
+        .ok_id("phonetic-apply")
+        .cancel_id("dialog-cancel")
+        .with_destructive("phonetic-clear", text("_shell.delete"), cx.listener(|this, _, window, cx| this.clear_phonetic(window, cx)));
         Some(SidebarPanel::with_footer(text("fix.phonetic.edit-furigana").to_string(), body.into_any_element(), panel_actions))
     }
 }

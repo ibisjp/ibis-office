@@ -15,7 +15,7 @@ use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
-use super::chat::{self, ChatMsg, Item, MAX_TOOL_ROUNDS, RESULT_CHARS_MAX, Role, Stream, Target, ToolCall};
+use super::chat::{self, ChatMsg, Item, RESULT_CHARS_MAX, Role, Stream, Target, ToolCall};
 use super::client::TestError;
 use super::connection::{self, ApplyMode};
 
@@ -49,15 +49,27 @@ pub struct FolderQuestion {
 }
 
 /// The changes the AI asked for that wait for the user's 適用: the calls of the round (the reads already ran; their results are in `results`,
-/// a change has none yet).
+/// a change has none yet). Bound to `target_document_id` (K0214 D39/Q18) so switching tabs still applies to the intended tab.
 pub struct Proposal {
     calls: Vec<ToolCall>,
     results: Vec<Option<ChatMsg>>,
     /// For each call: what is there now (read with a reading tool), when the change has one to read.
     current: Vec<Option<String>>,
+    /// Default document id (`w<n>`) active when the proposal was created.
+    target_document_id: String,
 }
 
 impl Proposal {
+    /// Whether this pending proposal targets `document_id` (directly or via explicit call args).
+    pub fn targets_document(&self, document_id: &str) -> bool {
+        (0..self.calls.len()).filter(|i| self.results[*i].is_none()).any(|i| {
+            let explicit = serde_json::from_str::<serde_json::Value>(&self.calls[i].args)
+                .ok()
+                .and_then(|v| v.get("document_id").and_then(|s| s.as_str()).map(str::to_string));
+            explicit.as_deref().unwrap_or(&self.target_document_id) == document_id
+        })
+    }
+
     /// The changes that wait, as lines for the card.
     pub fn lines(&self) -> Vec<String> {
         (0..self.calls.len())
@@ -106,6 +118,8 @@ pub struct AiChat {
     folder_question: Option<FolderQuestion>,
     /// A tool is running (the round is between the answer and the next send).
     working: bool,
+    /// K0213 D19 / D21: user-only 1-line notice from the host (never sent in AI messages).
+    pub(crate) host_notice: Option<String>,
     /// Counts the stops while tools ran (K0212: a tool of the host's folder waits for the host): a round that ends after a stop is dropped.
     stops: u64,
     /// How many times the AI called tools since the user's message.
@@ -122,6 +136,9 @@ pub struct AiChat {
     pub glide: crate::scroll_glide::Glide,
     /// The words selected by a drag of the pointer (K0193).
     pub select: super::select::Shared,
+    /// Tools dynamically promoted during this session via `app_list_category_tools`, `app_add_document`, or `app_open_document` (K0263).
+    /// Ordered oldest -> newest so OpenAI's 128-tool cap prioritizes the most recently promoted tools.
+    promoted_tools: Vec<ToolDef>,
 }
 
 impl AiChat {
@@ -131,12 +148,24 @@ impl AiChat {
     pub fn error(&self) -> Option<&TestError> {
         self.error.as_ref()
     }
-    /// K0207: the session's ask has been answered and there is no error: the connection works, so the panel hides the dropdowns at its top (an error, or a new session, shows them again).
+    /// K0207 / K0249: the AI has started responding in this session (a committed assistant turn or
+    /// the first non-empty streaming chunk) and no connection/service error requires re-showing the
+    /// top pickers. Local limit errors (`too-long`, `tool-limit`) after a response keep them hidden.
     pub fn answered(&self) -> bool {
-        self.error.is_none() && self.messages.iter().any(|m| m.role == Role::Assistant)
+        let responded = self.messages.iter().any(|m| m.role == Role::Assistant)
+            || self.streaming.as_ref().is_some_and(|s| !s.text.is_empty());
+        let connection_error = self
+            .error
+            .as_ref()
+            .is_some_and(|e| !matches!(e.summary, "shell.ai.error.too-long" | "shell.ai.error.tool-limit"));
+        responded && !connection_error
     }
     pub fn proposal(&self) -> Option<&Proposal> {
         self.proposal.as_ref()
+    }
+    /// Whether a pending AI change proposal targets `document_id` (`w<n>`, K0214 Q18/D45).
+    pub fn has_proposal_for(&self, document_id: &str) -> bool {
+        self.proposal.as_ref().is_some_and(|p| p.targets_document(document_id))
     }
     /// The progress line now (for the scenarios).
     pub fn progress(&self) -> Option<&Progress> {
@@ -145,6 +174,14 @@ impl AiChat {
     /// How many runs of the link wait.
     pub fn queued(&self) -> usize {
         self.queue.len()
+    }
+    /// Whether a folder access confirmation card is waiting for the user.
+    pub fn has_folder_question(&self) -> bool {
+        self.folder_question.is_some()
+    }
+    /// Clear dynamically promoted cross-format tools (on new session or manual format tab switch, K0263).
+    pub(crate) fn clear_promoted(&mut self) {
+        self.promoted_tools.clear();
     }
 }
 
@@ -219,14 +256,46 @@ fn shown_to_ai(name: &str, result: Result<serde_json::Value, String>) -> String 
 }
 
 impl BaseEditor {
-    /// The id the tools name this window's document by.
-    pub(crate) fn ai_window_id(&self, cx: &Context<Self>) -> String {
-        format!("w{}", cx.entity_id().as_u64())
+    /// The id the tools name this window's active document by (`w<n>`, K0214 D38).
+    pub(crate) fn ai_window_id(&self, _cx: &Context<Self>) -> String {
+        self.active_document_id_string()
     }
 
-    /// The tools this screen gives the AI.
+    /// The tools this screen gives the AI: initial tools (`{screen}_*` + `app_* \ NOT_FOR_THE_AI`)
+    /// plus any tools dynamically promoted in this session (deduplicated, preserving promotion recency at tail, K0263).
     fn ai_tool_defs(&self) -> Vec<ToolDef> {
-        tools::screen_of(self.kind()).map(tools::definitions).unwrap_or_default()
+        let mut defs = tools::screen_of(self.kind()).map(tools::definitions).unwrap_or_default();
+        if !self.ai_chat.promoted_tools.is_empty() {
+            let mut seen: std::collections::HashSet<String> = defs.iter().map(|t| t.name.clone()).collect();
+            for tool in &self.ai_chat.promoted_tools {
+                if seen.insert(tool.name.clone()) {
+                    defs.push(tool.clone());
+                }
+            }
+        }
+        defs
+    }
+
+    /// Scenario inspection helper for active tool declarations (K0263).
+    #[cfg(feature = "scenarios")]
+    pub fn ai_tool_defs_for_scenarios(&self) -> Vec<ToolDef> {
+        self.ai_tool_defs()
+    }
+
+    /// Record newly unlocked tools from `app_list_category_tools` / `app_add_document` / `app_open_document` (K0263).
+    fn ai_apply_promotions(&mut self, promotions: &[ToolPromotion]) {
+        for promo in promotions {
+            let incoming = match promo {
+                ToolPromotion::Category(cat) => tools::category_definitions(cat),
+                ToolPromotion::Screen(screen) => tools::screen_definitions(screen),
+            };
+            for tool in incoming {
+                if let Some(pos) = self.ai_chat.promoted_tools.iter().position(|t| t.name == tool.name) {
+                    self.ai_chat.promoted_tools.remove(pos);
+                }
+                self.ai_chat.promoted_tools.push(tool);
+            }
+        }
     }
 
     /// The guide to the tools of this window's screen that goes with the system words (K0194).
@@ -347,7 +416,7 @@ impl BaseEditor {
     }
 
     /// 送信 (and Shift+Enter): send what is in the input.
-    pub(crate) fn ai_send(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn ai_send(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.ai_chat.is_busy() || self.ai_chat.proposal.is_some() || self.ai_chat.folder_question.is_some() {
             return;
         }
@@ -407,6 +476,7 @@ impl BaseEditor {
 
     fn ai_start(&mut self, target: Target, range: &str, cx: &mut Context<Self>) {
         self.ai_chat.error = None;
+        self.ai_chat.host_notice = None;
         // The folder the folder tools read is the one of this window's file.
         #[cfg(not(target_family = "wasm"))]
         super::folder::set_root(cx, self.file_path());
@@ -456,7 +526,12 @@ impl BaseEditor {
             cx.notify();
             return true;
         };
-        let words = self.ai_chat.streaming.take().map(|s| s.text).unwrap_or_default();
+        let (words, gemini_parts) = self
+            .ai_chat
+            .streaming
+            .take()
+            .map(|s| (s.text, s.stream.take_gemini_parts()))
+            .unwrap_or_default();
         match result {
             Err(error) => {
                 if !words.is_empty() {
@@ -470,7 +545,9 @@ impl BaseEditor {
             Ok(calls) if calls.is_empty() => {
                 if !words.is_empty() {
                     self.ai_link_event(cx, serde_json::json!({"type": "assistant", "text": words}));
-                    self.ai_chat.messages.push(ChatMsg::assistant(words));
+                    self.ai_chat.messages.push(ChatMsg::assistant(words).with_gemini_parts(gemini_parts));
+                } else if !gemini_parts.is_empty() {
+                    self.ai_chat.messages.push(ChatMsg::assistant(String::new()).with_gemini_parts(gemini_parts));
                 }
                 self.ai_end_run("answered", cx);
             }
@@ -478,7 +555,7 @@ impl BaseEditor {
                 if !words.is_empty() {
                     self.ai_link_event(cx, serde_json::json!({"type": "assistant", "text": words}));
                 }
-                self.ai_chat.messages.push(ChatMsg::assistant_calls(words, calls.clone()));
+                self.ai_chat.messages.push(ChatMsg::assistant_calls(words, calls.clone()).with_gemini_parts(gemini_parts));
                 self.ai_run_round(calls, cx);
             }
         }
@@ -488,13 +565,14 @@ impl BaseEditor {
 
     /// The AI called tools: what it reads is run, what it changes is run or shown, by the setting.
     fn ai_run_round(&mut self, calls: Vec<ToolCall>, cx: &mut Context<Self>) {
+        let limit = chat::tool_limit();
         self.ai_chat.rounds += 1;
-        if self.ai_chat.rounds > MAX_TOOL_ROUNDS {
+        if self.ai_chat.rounds > limit {
             // The AI is not given another round: each call is answered (the conversation stays well formed) and it stops here.
             for call in &calls {
                 self.ai_chat.messages.push(ChatMsg::tool_result(call, "error: too many rounds of tools"));
             }
-            let error = TestError { models: Vec::new(), summary: "shell.ai.error.tool-limit", detail: crate::i18n::plural("shell.ai.error.tool-limit-detail", Some(MAX_TOOL_ROUNDS as u64), &[("rounds", &MAX_TOOL_ROUNDS)]) };
+            let error = TestError { models: Vec::new(), summary: "shell.ai.error.tool-limit", detail: crate::i18n::plural("shell.ai.error.tool-limit-detail", Some(limit as u64), &[("rounds", &limit)]) };
             self.ai_link_event(cx, serde_json::json!({"type": "error", "summary": error.summary, "detail": error.detail}));
             self.ai_chat.error = Some(error);
             self.ai_end_run("failed", cx);
@@ -525,7 +603,7 @@ impl BaseEditor {
         let stops = self.ai_chat.stops;
         cx.spawn(async move |this, cx| {
             let to_run: Vec<usize> = (0..calls.len()).filter(|i| !waiting.contains(i)).collect();
-            let (results, notes, applied) = run_calls(cx, &window_id, &calls, results, &edit_names, &to_run).await;
+            let (results, notes, applied, promotions) = run_calls(cx, &window_id, &calls, results, &edit_names, &to_run).await;
             // What is there now, for the change that waits (read with the reading tool; the AI is not told).
             let mut current: Vec<Option<String>> = vec![None; calls.len()];
             for &i in &waiting {
@@ -546,6 +624,7 @@ impl BaseEditor {
                     return;
                 }
                 this.ai_chat.working = false;
+                this.ai_apply_promotions(&promotions);
                 for n in &notes {
                     this.ai_link_event(cx, serde_json::json!({"type": "tool", "text": n}));
                 }
@@ -557,7 +636,8 @@ impl BaseEditor {
                 if waiting.is_empty() {
                     this.ai_continue(results.into_iter().flatten().collect(), cx);
                 } else {
-                    let proposal = Proposal { calls, results, current };
+                    let target_document_id = this.ai_window_id(cx);
+                    let proposal = Proposal { calls, results, current, target_document_id };
                     this.ai_link_event(cx, serde_json::json!({"type": "proposal", "changes": proposal.lines()}));
                     if let Some(run) = &this.ai_chat.run {
                         super::link::set_state(cx, run, "proposed");
@@ -599,7 +679,7 @@ impl BaseEditor {
     /// 添付: the system's file chooser; the files chosen are attached.
     #[cfg(not(target_family = "wasm"))]
     pub(crate) fn ai_pick_attachments(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, extensions: Vec::new(), multiple: true, prompt: None });
+        let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: Vec::new(), multiple: true, prompt: None });
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Ok(Some(paths))) = picked.await else { return };
             this.update_in(cx, |this, _, cx| this.ai_attach_paths(&paths, cx)).ok();
@@ -617,7 +697,7 @@ impl BaseEditor {
 
     /// The answer to the question about a folder (kept while the app runs): the round goes on, and a folder not allowed is refused to the AI as an error.
     #[cfg(not(target_family = "wasm"))]
-    pub(crate) fn ai_answer_folder(&mut self, allow: bool, cx: &mut Context<Self>) {
+    pub fn ai_answer_folder(&mut self, allow: bool, cx: &mut Context<Self>) {
         let Some(FolderQuestion { folder, calls }) = self.ai_chat.folder_question.take() else { return };
         super::folder::decide(cx, &folder, allow);
         self.ai_run_round(calls, cx);
@@ -637,10 +717,10 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// 適用: the changes that wait are made (in the window's document, one Undo step each), and the AI is told.
-    pub(crate) fn ai_apply_proposal(&mut self, cx: &mut Context<Self>) {
+    /// 適用: the changes that wait are made (in the target tab's document, one Undo step each), and the AI is told.
+    pub fn ai_apply_proposal(&mut self, cx: &mut Context<Self>) {
         let Some(proposal) = self.ai_chat.proposal.take() else { return };
-        let window_id = self.ai_window_id(cx);
+        let window_id = proposal.target_document_id.clone();
         let edit_names: Vec<String> = tools::edit_names();
         self.ai_chat.working = true;
         cx.notify();
@@ -648,9 +728,10 @@ impl BaseEditor {
             let Proposal { calls, results, .. } = proposal;
             // Only the calls that wait are run now (the others ran and have their results).
             let pending: Vec<usize> = (0..calls.len()).filter(|i| results[*i].is_none()).collect();
-            let (results, notes, applied) = run_calls(cx, &window_id, &calls, results, &edit_names, &pending).await;
+            let (results, notes, applied, promotions) = run_calls(cx, &window_id, &calls, results, &edit_names, &pending).await;
             this.update(cx, |this, cx| {
                 this.ai_chat.working = false;
+                this.ai_apply_promotions(&promotions);
                 if let Some(run) = this.ai_chat.run.clone() {
                     if applied > 0 {
                         super::link::note_decision(cx, &run, true);
@@ -668,7 +749,7 @@ impl BaseEditor {
     }
 
     /// やめる: the changes are not made; the AI is told so, and answers.
-    pub(crate) fn ai_reject_proposal(&mut self, cx: &mut Context<Self>) {
+    pub fn ai_reject_proposal(&mut self, cx: &mut Context<Self>) {
         let Some(Proposal { calls, results, .. }) = self.ai_chat.proposal.take() else { return };
         if let Some(run) = self.ai_chat.run.clone() {
             super::link::note_decision(cx, &run, false);
@@ -704,7 +785,7 @@ impl BaseEditor {
 
     /// 新しいセッション (K0207): what is coming is stopped (an answer that arrives later is not put in the new session: the stream is cancelled and dropped), then this window's conversation, its error, its change proposal and what was
     /// attached are emptied; the next send has only the system's words and the new ask.
-    pub(crate) fn ai_new_session(&mut self, cx: &mut Context<Self>) {
+    pub fn ai_new_session(&mut self, cx: &mut Context<Self>) {
         self.ai_stop(cx);
         self.ai_end_run("stopped", cx);
         let chat = &mut self.ai_chat;
@@ -715,9 +796,11 @@ impl BaseEditor {
         chat.error = None;
         chat.proposal = None;
         chat.folder_question = None;
+        chat.host_notice = None;
         chat.attachments.clear();
         chat.shortened = false;
         chat.progress = None;
+        chat.promoted_tools.clear();
         cx.notify();
     }
 
@@ -810,6 +893,9 @@ impl BaseEditor {
                 );
             log = log.child(card);
         }
+        if let Some(host_notice) = &self.ai_chat.host_notice {
+            log = log.child(note(host_notice.clone()));
+        }
         if let Some(error) = &self.ai_chat.error {
             let retry = action_button("ai-panel-retry").label(text("shell.ai.panel.retry")).on_click(cx.listener(|e, _, _, cx| e.ai_retry(cx)));
             let settings = action_button("ai-panel-error-settings").label(text("shell.ai.panel.connect")).on_click(|_, _, cx| crate::settings_dialog::open_at(crate::settings_dialog::CATEGORY_AI, cx));
@@ -831,25 +917,17 @@ impl BaseEditor {
         // The conversation and, over its lower edge at the right, the button that takes it to the end (it stays where it is in the view when the conversation scrolls; it shows only when the view can scroll down).
         let theme = cx.theme();
         let to_bottom = div()
-            .id("ai-panel-to-bottom")
             .absolute()
             .bottom_2()
             .right_3()
-            .size(px(32.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .rounded_full()
-            .bg(theme.background)
-            .border_1()
-            .border_color(theme.border)
-            .shadow_md()
-            .cursor_pointer()
-            .hover(|d| d.bg(theme.secondary))
-            .active(|d| d.bg(theme.secondary_active))
-            .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(text("shell.ai.panel.to-bottom")).build(window, cx))
-            .child(crate::chrome::icon("arrow_downward", 20., theme.foreground))
-            .on_click(cx.listener(|e, _, window, cx| e.ai_scroll_to_bottom(window, cx)));
+            .child(
+                crate::chrome::floating_icon_button("ai-panel-to-bottom", "arrow_downward")
+                    .icon_size(20.)
+                    .circle()
+                    .tooltip(text("shell.ai.panel.to-bottom"))
+                    .probe("ai-panel-to-bottom")
+                    .on_click(cx.listener(|e, _, window, cx| e.ai_scroll_to_bottom(window, cx))),
+            );
         let conversation = div()
             .id("ai-panel-conversation")
             .relative()
@@ -902,31 +980,93 @@ fn progress_row(progress: &Progress, accent: Hsla) -> AnyElement {
         .into_any_element()
 }
 
+/// Dynamic tool promotion discovered during a tool round (K0263).
+enum ToolPromotion {
+    Category(String),
+    Screen(&'static str),
+}
+
+fn promotion_for(name: &str, args: &serde_json::Value, value: &serde_json::Value) -> Option<ToolPromotion> {
+    match name {
+        "app_list_category_tools" => {
+            let cat = value
+                .get("category")
+                .or_else(|| args.get("category"))
+                .and_then(serde_json::Value::as_str)?;
+            (!cat.is_empty()).then(|| ToolPromotion::Category(cat.to_string()))
+        }
+        "app_add_document" | "app_open_document" => {
+            let kind_word = value
+                .get("kind")
+                .or_else(|| args.get("kind"))
+                .and_then(serde_json::Value::as_str)
+                .or_else(|| {
+                    value
+                        .get("path")
+                        .or_else(|| args.get("path"))
+                        .and_then(serde_json::Value::as_str)
+                        .and_then(|p| std::path::Path::new(p).extension().and_then(|e| e.to_str()))
+                })?;
+            tools::screen_from_kind_word(kind_word).map(ToolPromotion::Screen)
+        }
+        _ => None,
+    }
+}
+
 /// Run the calls `run` names, each in an update of the app (where a window's document can be taken). The results are put in place; the lines say
 /// what was read or done.
-async fn run_calls(cx: &mut AsyncApp, window_id: &str, calls: &[ToolCall], mut results: Vec<Option<ChatMsg>>, edit_names: &[String], run: &[usize]) -> (Vec<Option<ChatMsg>>, Vec<String>, usize) {
+async fn run_calls(
+    cx: &mut AsyncApp,
+    window_id: &str,
+    calls: &[ToolCall],
+    mut results: Vec<Option<ChatMsg>>,
+    edit_names: &[String],
+    run: &[usize],
+) -> (Vec<Option<ChatMsg>>, Vec<String>, usize, Vec<ToolPromotion>) {
     let mut notes = Vec::new();
-    // What this answer changes is one Undo step.
-    let from = cx.update(|app| crate::live_access::undo_len(app, window_id));
-    let mut changes = 0;
+    let mut promotions = Vec::new();
+    // What this answer changes is one Undo step per document (K0213 R05 / K-B16).
+    let mut undo_marks: std::collections::HashMap<String, (Option<usize>, usize)> = std::collections::HashMap::new();
     let mut applied = 0;
     for &i in run {
         let call = &calls[i];
         let args: serde_json::Value = serde_json::from_str(&call.args).unwrap_or_else(|_| serde_json::json!({}));
-        // K0212: the folder tools of a document the host gave wait for the host's answers.
+        let target_doc = args
+            .get("document_id")
+            .and_then(serde_json::Value::as_str)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(window_id)
+            .to_string();
+        if edit_names.contains(&call.name) {
+            undo_marks.entry(target_doc.clone()).or_insert_with(|| (cx.update(|app| crate::live_access::undo_len(app, &target_doc)), 0));
+        }
+        // K0212 / K0213: host folder tools and Web host document add/save tools wait asynchronously for host RPCs.
         let result = if cx.update(|app| super::host_folder::handles(app, &call.name)) {
             super::host_folder::call(cx, &call.name, &args).await
+        } else if cx.update(|app| super::host_document::handles(app, &call.name)) {
+            super::host_document::call(cx, window_id, &call.name, &args).await
         } else {
             cx.update(|app| tools::call(app, window_id, &call.name, &args))
         };
+        if let Ok(ref value) = result
+            && let Some(promo) = promotion_for(&call.name, &args, value)
+        {
+            promotions.push(promo);
+        }
         let changed = edit_names.contains(&call.name) && result.is_ok();
-        changes += usize::from(changed);
-        applied += usize::from(changed);
+        if changed {
+            if let Some((_, count)) = undo_marks.get_mut(&target_doc) {
+                *count += 1;
+            }
+            applied += 1;
+        }
         notes.push(if changed { super::tool_words::done(&call.name) } else { format("shell.ai.note.read", &[("what", &tools::summary(&call.name, &args))]) });
         results[i] = Some(ChatMsg::tool_result(call, shown_to_ai(&call.name, result)));
     }
-    if let (Some(from), true) = (from, changes > 1) {
-        cx.update(|app| crate::live_access::merge_undo_since(app, window_id, from));
+    for (doc_id, (from, changes)) in undo_marks {
+        if let (Some(from), true) = (from, changes > 1) {
+            cx.update(|app| crate::live_access::merge_undo_since(app, &doc_id, from));
+        }
     }
-    (results, notes, applied)
+    (results, notes, applied, promotions)
 }

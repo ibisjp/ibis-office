@@ -136,10 +136,10 @@ fn counts_and_pitches_follow() {
     type_in(&mut s, "char-space", "12");
     assert_eq!(field(&mut s, "char-space"), "12");
     assert_eq!(field(&mut s, "chars"), count_in(along, 12 * EMU_PER_POINT).to_string());
-    // Lines the same way.
+    // Lines use K0160 R10/R12 twip-floored line_pitch_for_area so N lines never overflow to page 2.
     type_in(&mut s, "lines", "30");
     let pitch: f64 = field(&mut s, "line-pitch").parse().unwrap();
-    let want = across as f64 / 30.0 / EMU_PER_POINT as f64;
+    let want = ibis_doc_model::PageSetup::line_pitch_for_area(across, 30) as f64 / EMU_PER_POINT as f64;
     assert!((pitch - want).abs() < 0.006, "{pitch} vs {want}");
     type_in(&mut s, "line-pitch", "24");
     assert_eq!(field(&mut s, "line-pitch"), "24");
@@ -170,7 +170,7 @@ fn make(name: &str, sect: &str) -> String {
     z.add("word/document.xml", EntryMeta::new(), document.as_bytes()).unwrap();
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("k0063-{name}.docx")), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("k0063-{name}.docx")), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/k0063-{name}.docx")
 }
 

@@ -4,8 +4,7 @@
 //! Scenarios of the shared 挿入 > 図形 and 挿入 > グラフ grids on the three screens (K0031, K0032): the shapes four to a row and the
 //! charts three to a row on the document, spreadsheet and presentation screens, each built by the one shared part; choosing a tile
 //! inserts the shape or the chart on each screen. Pictures go to `target/scenario/<name>/NN-<label>.png`.
-use super::menus_20261112_scenarios::center;
-use crate::shell::chrome::{MenuEntry, MenuId};
+use super::menus_20261112_scenarios::{center, open_submenu};
 use crate::shell::scenario::{Scenario, button_probe as buttons};
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
@@ -19,40 +18,6 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::menus_20261114_xlsx_chart_grid_is_three_columns_and_inserts", xlsx_charts),
         ("shell::menus_20261114_pptx_chart_grid_is_three_columns_and_inserts", pptx_charts),
     ]
-}
-
-/// Opens the submenu `id` of the 挿入 menu with the keys. A disabled item (the presentation screen's first one) still takes a key press.
-fn open_submenu(s: &mut Scenario, id: &str, label: &str) {
-    fn path(entries: &[MenuEntry], id: &str) -> Option<Vec<usize>> {
-        for (i, entry) in entries.iter().enumerate() {
-            if let MenuEntry::Submenu(sub) = entry {
-                let downs = entries[..=i].iter().filter(|e| matches!(e, MenuEntry::Item(_) | MenuEntry::Submenu(_))).count();
-                if sub.id == id {
-                    return Some(vec![downs]);
-                }
-                if let Some(mut rest) = path(&sub.items, id) {
-                    rest.insert(0, downs);
-                    return Some(rest);
-                }
-            }
-        }
-        None
-    }
-    let (index, steps) = s.with(|e, _| {
-        let menus = e.menu_bar_menus();
-        let index = menus.menus.iter().position(|(m, _)| *m == MenuId::Insert).expect("the insert menu");
-        (index, path(&menus.menus[index].1, id).unwrap_or_else(|| panic!("no submenu {id}")))
-    });
-    s.hover((0., 0.));
-    s.update(move |e, w, cx| e.open_menu_at(index, w, cx));
-    for downs in steps {
-        for _ in 0..downs {
-            s.key("down");
-        }
-        s.key("right");
-    }
-    s.settle();
-    s.screenshot(label);
 }
 
 const DOCX: &str = "test/editing/docx-report.docx";

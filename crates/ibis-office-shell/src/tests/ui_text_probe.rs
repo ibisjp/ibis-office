@@ -25,6 +25,23 @@ use gpui_kit::*;
 
 use super::Scenario;
 
+/// One painted text run decoded from the windows' recorded paint commands (for cell/tooltip checks such as #456).
+#[derive(Clone, Debug)]
+pub struct PaintedRun {
+    pub window: usize,
+    pub text: String,
+    pub left: f32,
+    pub right: f32,
+    pub top: f32,
+    pub bottom: f32,
+    pub font_size: f32,
+    pub clip: Bounds<Pixels>,
+    /// Wholly outside its clip rect.
+    pub hidden: bool,
+    /// Covered completely by an opaque quad painted after this run.
+    pub covered: bool,
+}
+
 /// One thing found on a screen.
 #[derive(Clone, Debug)]
 pub struct Finding {
@@ -61,6 +78,72 @@ struct Run {
 thread_local! {
     static DECODED: std::cell::RefCell<HashMap<(FontId, GlyphId), String>> = std::cell::RefCell::new(HashMap::new());
     static DONE_FONTS: std::cell::RefCell<std::collections::HashSet<(FontId, u64)>> = std::cell::RefCell::new(std::collections::HashSet::new());
+    static DONE_PIECES: std::cell::RefCell<std::collections::HashSet<(FontId, String)>> = std::cell::RefCell::new(std::collections::HashSet::new());
+    static GLYPH_INK_CACHE: std::cell::RefCell<HashMap<(FontId, GlyphId, u32), Option<(f32, f32)>>> = std::cell::RefCell::new(HashMap::new());
+    static X_HEIGHT_CACHE: std::cell::RefCell<HashMap<(FontId, u32), f32>> = std::cell::RefCell::new(HashMap::new());
+}
+
+fn hash_bounds(b: &Bounds<Pixels>, h: &mut impl std::hash::Hasher) {
+    use std::hash::Hash;
+    [f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height)].map(f32::to_bits).hash(h);
+}
+
+fn hash_hsla(c: &Hsla, h: &mut impl std::hash::Hasher) {
+    use std::hash::Hash;
+    [c.h, c.s, c.l, c.a].map(f32::to_bits).hash(h);
+}
+
+fn hash_paint_record(record: &PaintRecord, h: &mut impl std::hash::Hasher) {
+    use std::hash::Hash;
+    std::mem::discriminant(record).hash(h);
+    match record {
+        PaintRecord::Quad { bounds, clip, background, border_color, border_widths, corner_radii, border_style } => {
+            hash_bounds(bounds, h);
+            hash_bounds(clip, h);
+            background.as_solid().map(|c| [c.h, c.s, c.l, c.a].map(f32::to_bits)).hash(h);
+            hash_hsla(border_color, h);
+            [f32::from(border_widths.top), f32::from(border_widths.right), f32::from(border_widths.bottom), f32::from(border_widths.left)].map(f32::to_bits).hash(h);
+            [f32::from(corner_radii.top_left), f32::from(corner_radii.top_right), f32::from(corner_radii.bottom_right), f32::from(corner_radii.bottom_left)].map(f32::to_bits).hash(h);
+            std::mem::discriminant(border_style).hash(h);
+        }
+        PaintRecord::Path { outline, triangles, color, clip } => {
+            outline.is_some().hash(h);
+            triangles.len().hash(h);
+            color.as_solid().map(|c| [c.h, c.s, c.l, c.a].map(f32::to_bits)).hash(h);
+            hash_bounds(clip, h);
+        }
+        PaintRecord::Glyph { origin, font_id, glyph_id, font_size, color, transformation, emoji, clip, turned_clip } => {
+            [f32::from(origin.x), f32::from(origin.y), f32::from(*font_size)].map(f32::to_bits).hash(h);
+            font_id.0.hash(h);
+            glyph_id.0.hash(h);
+            hash_hsla(color, h);
+            transformation.is_some().hash(h);
+            emoji.hash(h);
+            hash_bounds(clip, h);
+            turned_clip.is_some().hash(h);
+        }
+        PaintRecord::Image { bounds, clip, crop, rotation, flip_h, flip_v, elliptical, frame_index, grayscale, opacity, image, .. } => {
+            hash_bounds(bounds, h);
+            hash_bounds(clip, h);
+            hash_bounds(crop, h);
+            [rotation.to_bits(), opacity.to_bits()].hash(h);
+            (flip_h, flip_v, elliptical, frame_index, grayscale, image.id).hash(h);
+        }
+        PaintRecord::Line { bounds, color, wavy, clip } => {
+            hash_bounds(bounds, h);
+            hash_hsla(color, h);
+            wavy.hash(h);
+            hash_bounds(clip, h);
+        }
+        PaintRecord::Shadow { bounds, color, blur_radius, inset, element, clip, .. } => {
+            hash_bounds(bounds, h);
+            hash_hsla(color, h);
+            f32::from(*blur_radius).to_bits().hash(h);
+            inset.hash(h);
+            hash_bounds(element, h);
+            hash_bounds(clip, h);
+        }
+    }
 }
 
 fn flush(run: &mut Option<Run>, out: &mut Vec<Run>) {
@@ -75,9 +158,50 @@ impl Scenario {
         self.ui_text_findings_in(candidates, false)
     }
 
-    /// As `ui_text_findings`; with `bars_scroll` (a narrow window on a touch device: its bars scroll sideways, K0061) a line that is cut by the window's own right or left edge is the part of a scrolled bar
-    /// that shows at its end, `scrolled`, not a cut.
-    pub fn ui_text_findings_in(&mut self, candidates: &str, bars_scroll: bool) -> Vec<Finding> {
+    /// Returns all decoded non-empty text runs currently painted in the windows, along with their bounds, clips, and visibility.
+    pub fn ui_painted_runs(&mut self, candidates: &str) -> Vec<PaintedRun> {
+        let (runs, quads, _) = self.capture_runs(candidates);
+        let text_of = |r: &Run| -> String { DECODED.with(|d| { let d = d.borrow(); r.glyphs.iter().map(|g| d.get(g).map(|s| s.as_str()).unwrap_or("\u{fffd}")).collect() }) };
+        let mut out = Vec::with_capacity(runs.len());
+        for r in &runs {
+            let text = text_of(r);
+            if text.trim().is_empty() {
+                continue;
+            }
+            let clip = r.clip;
+            let (cl, cr, ct, cb) = (f32::from(clip.left()), f32::from(clip.right()), f32::from(clip.top()), f32::from(clip.bottom()));
+            let hidden = r.right <= cl || r.left >= cr || r.bottom <= ct || r.top >= cb;
+            let covered = if hidden {
+                false
+            } else {
+                let (vx0, vx1) = (r.left.max(cl), r.right.min(cr));
+                let (vy0, vy1) = (r.top.max(ct), r.bottom.min(cb));
+                quads.iter().any(|(w, place, q)| {
+                    *w == r.window
+                        && *place > r.last
+                        && f32::from(q.left()) <= vx0
+                        && f32::from(q.right()) >= vx1
+                        && f32::from(q.top()) <= vy0
+                        && f32::from(q.bottom()) >= vy1
+                })
+            };
+            out.push(PaintedRun {
+                window: r.window,
+                text,
+                left: r.left,
+                right: r.right,
+                top: r.top,
+                bottom: r.bottom,
+                font_size: r.font_size,
+                clip,
+                hidden,
+                covered,
+            });
+        }
+        out
+    }
+
+    fn capture_runs(&mut self, candidates: &str) -> (Vec<Run>, Vec<(usize, usize, Bounds<Pixels>)>, Vec<Size<Pixels>>) {
         let handles = self.cx.update(|app| app.windows());
         // What the windows paint is read when it has stopped changing: a frame that is drawn again is the same frame (fonts, pictures and layouts the first frames asked for have come; the text of a
         // script that a fallback font draws is shaped with the font that is there, not with one that is still being found). At most ten frames are waited for.
@@ -95,10 +219,10 @@ impl Scenario {
             let signature: Vec<u64> = recorded
                 .iter()
                 .map(|records| {
-                    use std::hash::{Hash, Hasher};
+                    use std::hash::Hasher;
                     let mut hasher = std::collections::hash_map::DefaultHasher::new();
                     for record in records {
-                        format!("{record:?}").hash(&mut hasher);
+                        hash_paint_record(record, &mut hasher);
                     }
                     hasher.finish()
                 })
@@ -133,17 +257,28 @@ impl Scenario {
                         continue;
                     }
                     let (x, y, size) = (f32::from(origin.x), f32::from(origin.y), f32::from(font_size));
+                    let size_bits = size.to_bits();
                     // A new line when it jumps back or down, changes the size, the font or the clip, or leaves a gap of more than three ems.
-                    let ink = if emoji { Some((px(0.), font_size)) } else { text_system.glyph_ink_extent(font_id, glyph_id, font_size) };
+                    let ink = if emoji {
+                        Some((0.0f32, size))
+                    } else {
+                        GLYPH_INK_CACHE.with(|c| {
+                            *c.borrow_mut().entry((font_id, glyph_id, size_bits)).or_insert_with(|| {
+                                text_system.glyph_ink_extent(font_id, glyph_id, font_size).map(|(l, r)| (f32::from(l), f32::from(r)))
+                            })
+                        })
+                    };
                     // (A mark that is drawn over the letter before it - a Thai vowel sign, an Arabic or Hebrew point, a Devanagari matra - steps back, and is narrow.)
-                    let narrow = ink.is_some_and(|(l, r)| f32::from(r) - f32::from(l) < size * 0.6);
+                    let narrow = ink.is_some_and(|(l, r)| r - l < size * 0.6);
                     let continues = last.is_some_and(|(lx, ly, ls, lf)| (ly - y).abs() < 0.5 && (x >= lx - 0.01 || (narrow && x >= lx - size)) && x - lx < size * 3. && (ls - size).abs() < 0.01 && (lf == font_id || narrow))
                         && current.as_ref().is_some_and(|r| r.clip == clip);
                     if !continues {
                         flush(&mut current, &mut out);
                     }
                     last = Some((x, y, size, font_id));
-                    let x_height = f32::from(text_system.x_height(font_id, font_size));
+                    let x_height = X_HEIGHT_CACHE.with(|c| {
+                        *c.borrow_mut().entry((font_id, size_bits)).or_insert_with(|| f32::from(text_system.x_height(font_id, font_size)))
+                    });
                     let r = current.get_or_insert_with(|| Run {
                         window: index,
                         glyphs: Vec::new(),
@@ -159,8 +294,8 @@ impl Scenario {
                     r.last = place;
                     r.glyphs.push((font_id, glyph_id));
                     if let Some((l, rr)) = ink {
-                        r.left = r.left.min(x + f32::from(l));
-                        r.right = r.right.max(x + f32::from(rr));
+                        r.left = r.left.min(x + l);
+                        r.right = r.right.max(x + rr);
                     }
                 }
                 flush(&mut current, &mut out);
@@ -179,6 +314,13 @@ impl Scenario {
             f
         };
         self.decode_fonts(&fonts, candidates);
+        (runs, quads, sizes)
+    }
+
+    /// As `ui_text_findings`; with `bars_scroll` (a narrow window on a touch device: its bars scroll sideways, K0061) a line that is cut by the window's own right or left edge is the part of a scrolled bar
+    /// that shows at its end, `scrolled`, not a cut.
+    pub fn ui_text_findings_in(&mut self, candidates: &str, bars_scroll: bool) -> Vec<Finding> {
+        let (runs, quads, sizes) = self.capture_runs(candidates);
         let text_of = |r: &Run| -> String { DECODED.with(|d| { let d = d.borrow(); r.glyphs.iter().map(|g| d.get(g).map(|s| s.as_str()).unwrap_or("\u{fffd}")).collect() }) };
         let text_system = self.cx.update(|app| app.text_system().clone());
         let family_of = |r: &Run| -> String { r.glyphs.first().and_then(|g| text_system.get_font_for_id(g.0)).map(|f| f.family.to_string()).unwrap_or_default() };
@@ -194,6 +336,19 @@ impl Scenario {
             if wholly_out {
                 out.push(Finding { kind: "hidden", text: text.clone(), px: 0., at: (r.left, r.top), window: r.window, font: family_of(r) });
             } else {
+                // Covered: a solid shape painted after this run (e.g. a modal dialog over the document or title bar) hides it completely.
+                let (vx0, vx1) = (r.left.max(cl), r.right.min(cr));
+                let (vy0, vy1) = (r.top.max(ct), r.bottom.min(cb));
+                if quads.iter().any(|(w, place, q)| {
+                    *w == r.window
+                        && *place > r.last
+                        && f32::from(q.left()) <= vx0
+                        && f32::from(q.right()) >= vx1
+                        && f32::from(q.top()) <= vy0
+                        && f32::from(q.bottom()) >= vy1
+                }) {
+                    continue;
+                }
                 let across = (cl - r.left).max(r.right - cr);
                 let down = (ct - r.top).max(r.bottom - cb);
                 // A line the clip cuts across its width is words that do not fit: `cut`. A line it cuts at the top or the bottom is what a scrolled view shows at its edge (the clip of a half-shown
@@ -289,11 +444,17 @@ impl Scenario {
         pieces.extend(["ff", "fi", "fl", "ffi", "ffl", "ft", "fj", "tt", "Th"].map(String::from));
         let window = self.window;
         let text_system = self.cx.update(|app| app.text_system().clone());
+        let theme_family = self.cx.update(|app| { use gpui_kit::component::ActiveTheme as _; app.theme().font_family.clone() });
         self.cx.update_window(window.into(), |_, w, _| {
             let wts = w.text_system().clone();
+            let unknown = todo.iter().any(|f| text_system.get_font_for_id(*f).is_none());
             for font_id in todo {
                 let Some(font) = text_system.get_font_for_id(font_id) else { continue };
                 for s in &pieces {
+                    let already = DONE_PIECES.with(|p| p.borrow().contains(&(font_id, s.clone())));
+                    if already {
+                        continue;
+                    }
                     let run = TextRun { len: s.len(), font: font.clone(), color: Hsla::default(), background_color: None, underline: None, strikethrough: None };
                     let layout = wts.layout_line(s, px(16.), &[run], None);
                     // Only a piece that is one glyph says which it is.
@@ -301,8 +462,32 @@ impl Scenario {
                     if glyphs.len() == 1 {
                         DECODED.with(|d| { d.borrow_mut().entry(glyphs[0]).or_insert_with(|| s.clone()); });
                     }
+                    DONE_PIECES.with(|p| { p.borrow_mut().insert((font_id, s.clone())); });
                 }
                 DONE_FONTS.with(|d| { d.borrow_mut().insert((font_id, key)); });
+            }
+            // A font this app's text system has no name for (a font the system chose for letters the UI font has not, or one an app of an earlier scenario loaded:
+            // the numbers are the platform's, one for the process): the letters are shaped in the UI font, in the weights the chrome uses, and each glyph is
+            // recorded under the font it came out in (#456: Russian and accented letters came out as U+FFFD after other scenarios).
+            if unknown {
+                let window_font = w.text_style().font();
+                let theme_font = Font { family: theme_family.clone(), ..window_font.clone() };
+                for (n, (base, weight)) in [&window_font, &theme_font].into_iter().flat_map(|b| [FontWeight::NORMAL, FontWeight::MEDIUM, FontWeight::SEMIBOLD, FontWeight::BOLD].map(|w| (b, w))).enumerate() {
+                    let font = Font { weight, ..base.clone() };
+                    let done_as = FontId(usize::MAX - n);
+                    for s in &pieces {
+                        if DONE_PIECES.with(|p| p.borrow().contains(&(done_as, s.clone()))) {
+                            continue;
+                        }
+                        let run = TextRun { len: s.len(), font: font.clone(), color: Hsla::default(), background_color: None, underline: None, strikethrough: None };
+                        let layout = wts.layout_line(s, px(16.), &[run], None);
+                        let glyphs: Vec<_> = layout.runs.iter().flat_map(|r| r.glyphs.iter().map(move |g| (r.font_id, g.id))).collect();
+                        if glyphs.len() == 1 {
+                            DECODED.with(|d| { d.borrow_mut().entry(glyphs[0]).or_insert_with(|| s.clone()); });
+                        }
+                        DONE_PIECES.with(|p| { p.borrow_mut().insert((done_as, s.clone())); });
+                    }
+                }
             }
         }).ok();
     }

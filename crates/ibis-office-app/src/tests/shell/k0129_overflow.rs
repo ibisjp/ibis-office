@@ -19,6 +19,7 @@ use crate::shell::i18n::{Language, LanguageSetting};
 use crate::shell::scenario::Scenario;
 use ibis_formats::Kind;
 
+use super::issue447_448_452_menus::is_false_ellipsis;
 use super::k0129_languages::{end_settings, settings_folder};
 use super::menu_every_item_scenarios::{bar_rows, handler_of};
 
@@ -27,6 +28,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("shell::k0129_t37_no_ui_text_overflows_in_19_languages", t37 as fn()),
         ("shell::k0129_t39_menus_fit_in_19_languages", t39),
+        ("shell::k0129_t39_menus_and_submenus_fit_in_20_languages", t39_all_20_and_submenus),
         ("shell::k0129_t40_infobars_and_questions_fit_in_19_languages", t40),
         ("shell::k0129_t41_narrow_window_long_languages", t41),
     ]
@@ -132,23 +134,34 @@ const SETTINGS_PAGES: std::ops::Range<usize> = 0..10;
 fn t37() {
     let _ = settings_folder("k0129-t37");
     let mut table = Table::new();
-    for language in languages() {
-        let words = candidates(language);
-        for (size_name, size) in SIZES {
-            let mut s = Scenario::start_view();
-            s.update(move |_, _, cx| crate::shell::settings_dialog::choose_language(LanguageSetting::Fixed(language), cx));
-            s.size(size.0, size.1);
-            s.settle();
-            table.scan(&mut s, language, &words, &format!("S1 start {size_name}"), "start");
-            drop(s);
-            for (kind, kind_name) in KINDS {
-                let mut s = screen(kind, language, size);
-                table.scan(&mut s, language, &words, &format!("S{} {kind_name} {size_name}", match kind { Kind::Document => 2, Kind::Workbook => 3, _ => 4 }), "base");
+    let langs: Vec<(Language, String)> = languages().into_iter().map(|l| (l, candidates(l))).collect();
+    // Reuse one window per screen kind across all languages and sizes (4 windows instead of 152),
+    // and let `table.scan` (`ui_text_findings_in`) drive frame convergence instead of settling 3 extra frames before every scan.
+    {
+        let mut s = Scenario::start_view();
+        for (language, words) in &langs {
+            let lang = *language;
+            s.update_without_settle(move |_, _, cx| crate::shell::settings_dialog::choose_language(LanguageSetting::Fixed(lang), cx));
+            for (size_name, size) in SIZES {
+                s.size_without_settle(size.0, size.1);
+                table.scan(&mut s, lang, words, &format!("S1 start {size_name}"), "start");
+            }
+        }
+    }
+    for (kind, kind_name) in KINDS {
+        let screen_num = match kind { Kind::Document => 2, Kind::Workbook => 3, _ => 4 };
+        let mut s = Scenario::new_document(kind);
+        for (language, words) in &langs {
+            let lang = *language;
+            s.update_without_settle(move |_, _, cx| crate::shell::settings_dialog::choose_language(LanguageSetting::Fixed(lang), cx));
+            for (size_name, size) in SIZES {
+                s.size_without_settle(size.0, size.1);
+                table.scan(&mut s, lang, words, &format!("S{screen_num} {kind_name} {size_name}"), "base");
                 for page in SETTINGS_PAGES {
-                    s.update(move |e, w, cx| e.open_settings(page, w, cx));
-                    s.settle();
-                    table.scan(&mut s, language, &words, &format!("S5 settings {kind_name} {size_name}"), &format!("page {page}"));
+                    s.update_without_settle(move |e, w, cx| e.open_settings(page, w, cx));
+                    table.scan(&mut s, lang, words, &format!("S5 settings {kind_name} {size_name}"), &format!("page {page}"));
                 }
+                s.update_without_settle(|e, w, cx| e.close_dialog(w, cx));
             }
         }
     }
@@ -218,6 +231,134 @@ fn t39() {
         }
     }
     table.finish("t39");
+}
+
+/// Collect all i18n text values of `language` (plus `en` fallback) to distinguish designed trailing `…` from false truncation (#448 T13).
+fn language_labels(language: Language) -> std::collections::HashSet<String> {
+    let base = crate::shell::scenario::repo_root().join("crates/ibis-office-base/i18n");
+    let mut set = std::collections::HashSet::new();
+    for code in [language.code(), "en"] {
+        if let Ok(dir) = std::fs::read_dir(base.join(code)) {
+            for f in dir.flatten() {
+                for line in std::fs::read_to_string(f.path()).unwrap_or_default().lines() {
+                    if let Some((_, v)) = line.split_once('\t') {
+                        let clean = crate::shell::access_key::plain(v);
+                        set.insert(clean);
+                    }
+                }
+            }
+        }
+    }
+    set
+}
+
+/// T13 (#448 R07/R08/R09): all 5 screens (DOCX, XLSX, PPTX, PDF, VSDX) x all 20 languages,
+/// scanning every bar menu plus key submenus for 0 cuts, 0 overlaps, and 0 unintended `…` truncations.
+fn t39_all_20_and_submenus() {
+    let _ = settings_folder("k0129-t39-20");
+    let mut table = Table::new();
+    let mut false_ellipses: Vec<String> = Vec::new();
+    let langs: Vec<(Language, String, std::collections::HashSet<String>)> = languages().into_iter().map(|l| (l, candidates(l), language_labels(l))).collect();
+
+    let five_screens: [(&str, Option<Kind>, Option<&str>); 5] = [
+        ("docx", Some(Kind::Document), None),
+        ("xlsx", Some(Kind::Workbook), None),
+        ("pptx", Some(Kind::Presentation), None),
+        ("pdf", None, Some("test/editing/pdf-redaction/jp-horizontal.pdf")),
+        ("vsdx", None, Some("test/editing/k0230/visio-authored-picture.vsdx")),
+    ];
+
+    for (screen_name, kind_opt, file_opt) in five_screens {
+        let mut s = match (kind_opt, file_opt) {
+            (Some(k), _) => Scenario::new_document(k),
+            (_, Some(f)) => Scenario::open(f),
+            _ => unreachable!(),
+        };
+        s.size(1280., 800.);
+        for (language, words, labels) in &langs {
+            let lang = *language;
+            s.update_without_settle(move |_, _, cx| crate::shell::settings_dialog::choose_language(LanguageSetting::Fixed(lang), cx));
+            s.settle();
+            // Record ellipsis strings already shown on the base screen (e.g. narrow toolbar style dropdown)
+            // so we only flag ellipsis runs introduced by the opened menu/submenu.
+            let base_ellipses: std::collections::HashSet<String> = s
+                .ui_text_findings_in(words, false)
+                .into_iter()
+                .filter(|f| f.kind == "ellipsis")
+                .map(|f| f.text.replace('\t', " ").replace('\n', " "))
+                .collect();
+            let count = s.with(|e, _| {
+                let bar = e.menu_bar_all();
+                bar.statics.menus.len() + bar.contexts.len()
+            });
+            for ix in 0..count {
+                s.update(move |e, w, cx| e.open_menu_at(ix, w, cx));
+                let findings = s.ui_text_findings_in(words, false);
+                table.scans += 1;
+                for f in &findings {
+                    let clean_text = f.text.replace('\t', " ").replace('\n', " ");
+                    let _ = writeln!(table.text, "{}\t{screen_name}\tmenu {ix}\t{}\t{}\t{:.0}\t{:.0}\t{:.1}\t{clean_text}", lang.code(), f.kind, f.window, f.at.0, f.at.1, f.px);
+                    let entry = table.per_language.entry(lang.code()).or_default();
+                    match f.kind {
+                        "cut" => { table.cut += 1; entry.0 += 1; }
+                        "overlap" => { table.overlap += 1; entry.1 += 1; }
+                        "hidden" | "scrolled" => table.hidden += 1,
+                        "ellipsis" => {
+                            table.ellipsis += 1;
+                            if !base_ellipses.contains(&clean_text) && is_false_ellipsis(&clean_text, labels) {
+                                false_ellipses.push(format!("{} {screen_name} menu {ix}: {clean_text:?}", lang.code()));
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                s.update(|e, _, cx| e.close_menu(cx));
+            }
+            // Key submenus (Design > Paragraph Spacing on DOCX, Insert > Page/Break or Layout submenus)
+            if screen_name == "docx" {
+                let sub_path = s.with(|e, _| {
+                    let menus = e.menu_bar_menus();
+                    let ix = menus.menus.iter().position(|(m, _)| *m == crate::shell::chrome::MenuId::Design)?;
+                    let focusable = |en: &crate::shell::chrome::MenuEntry| match en {
+                        crate::shell::chrome::MenuEntry::Item(i) => i.enabled(),
+                        crate::shell::chrome::MenuEntry::Submenu(_) => true,
+                        _ => false,
+                    };
+                    let entries = &menus.menus[ix].1;
+                    let pos = entries.iter().position(|en| matches!(en, crate::shell::chrome::MenuEntry::Submenu(sub) if sub.id == "docx.design.paragraph-spacing"))?;
+                    let downs = entries[..=pos].iter().filter(|en| focusable(en)).count();
+                    Some((ix, downs))
+                });
+                if let Some((ix, downs)) = sub_path {
+                    s.hover((0., 0.));
+                    s.update(move |e, w, cx| e.open_menu_at(ix, w, cx));
+                    for _ in 0..downs {
+                        s.key("down");
+                    }
+                    s.key("right");
+                    s.settle();
+                    let findings = s.ui_text_findings_in(words, false);
+                    table.scans += 1;
+                    for f in &findings {
+                        let clean_text = f.text.replace('\t', " ").replace('\n', " ");
+                        let entry = table.per_language.entry(lang.code()).or_default();
+                        match f.kind {
+                            "cut" => { table.cut += 1; entry.0 += 1; }
+                            "overlap" => { table.overlap += 1; entry.1 += 1; }
+                            "ellipsis" if !base_ellipses.contains(&clean_text) && is_false_ellipsis(&clean_text, labels) => {
+                                false_ellipses.push(format!("{} docx Design>ParagraphSpacing: {clean_text:?}", lang.code()));
+                            }
+                            _ => {}
+                        }
+                    }
+                    s.key("escape");
+                    s.update(|e, _, cx| e.close_menu(cx));
+                }
+            }
+        }
+    }
+    assert!(false_ellipses.is_empty(), "T13: unintended menu ellipsis truncations ({}):\n{}", false_ellipses.len(), false_ellipses.join("\n"));
+    table.finish("t39-20");
 }
 
 /// T41: a narrow window on a touch device (K0061: 719 px, the bars at the bottom, scrolling).

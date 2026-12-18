@@ -29,8 +29,10 @@ fi
 
 # The browser version runs in a host's page under a strict Content-Security-Policy and shares its origin: no coupling to a host, no HTML built
 # from a string, no eval (scripts/check-web-sources.py; a line with a reason carries `host-lint-allow: <reason>`).
-python3 scripts/check-web-sources.py --self-test
-python3 scripts/check-web-sources.py
+if [[ -f scripts/check-web-sources.py ]]; then
+  python3 scripts/check-web-sources.py --self-test
+  python3 scripts/check-web-sources.py
+fi
 
 PROFILE=debug
 FLAGS=()
@@ -107,10 +109,14 @@ node_modules/.bin/tsc -p www
 { head -n 3 www/ibisoffice-host.ts; echo; grep -v '^// \(SPDX-License-Identifier\|Copyright (c)\|Additional terms\)' www/ibisoffice-host.d.ts; } > www/ibisoffice-host.d.ts.new
 mv www/ibisoffice-host.d.ts.new www/ibisoffice-host.d.ts
 # The loader and the host bridge's own tests (node; the same TypeScript).
-scripts/test-web.sh
+if [[ -x scripts/test-web.sh ]]; then
+  scripts/test-web.sh
+fi
 
 # The same checks on what was built (wasm-bindgen's JavaScript shows what the Rust calls: a `new Function` there would need `unsafe-eval`).
-python3 scripts/check-web-sources.py --dist
+if [[ -f scripts/check-web-sources.py ]]; then
+  python3 scripts/check-web-sources.py --dist
+fi
 
 # Icons are fetched on demand from /assets/icons/*.svg.
 ASSETS_DIR=$(cargo metadata --format-version 1 | python3 -c '

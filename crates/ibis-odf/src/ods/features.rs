@@ -57,9 +57,31 @@ fn excel(formula: &str) -> String {
 fn sqref(addresses: &str) -> String {
     addresses
         .split_whitespace()
-        .map(|range| range.split(':').map(|p| split_reference(p).1.replace('$', "")).collect::<Vec<_>>().join(":"))
+        .map(|range| {
+            let (a, b) = super::split_range_colon(range);
+            let ca = split_reference(a).1.replace('$', "");
+            match b {
+                Some(b) => format!("{ca}:{}", split_reference(b).1.replace('$', "")),
+                None => ca,
+            }
+        })
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// Expand an Excel `sqref` (`A1:B3 D1`) into `(row, col)` cells (bounded per range to guard hostile files).
+fn expand_sqref_cells(sq: &str, out: &mut BTreeSet<(u32, u32)>) {
+    for part in sq.split_whitespace() {
+        let (a, b) = part.split_once(':').map_or((part, part), |(x, y)| (x, y));
+        let (Some((c0, r0)), Some((c1, r1))) = (super::cell_address(a), super::cell_address(b)) else { continue };
+        let (r0, r1) = (r0.min(r1), r0.max(r1));
+        let (c0, c1) = (c0.min(c1), c0.max(c1));
+        for r in r0..=r1.min(r0.saturating_add(2047)) {
+            for c in c0..=c1.min(c0.saturating_add(255)) {
+                out.insert((r, c));
+            }
+        }
+    }
 }
 
 fn dxf_of(format: &Format) -> String {
@@ -150,9 +172,11 @@ fn condition_rule(value: &str, base: &str, dxf: Option<usize>, priority: u32) ->
     })
 }
 
-/// The `conditionalFormatting` elements of a table (`calcext:conditional-formats`). `own` gives what the style of a name says.
-pub(super) fn conditional_xml(table: Node, own: &dyn Fn(&str) -> Option<Format>, styles: &mut Styles) -> String {
+/// The `conditionalFormatting` elements of a table (`calcext:conditional-formats`) and the cells they cover,
+/// so standard `style:map` rules on non-overlapping cells can coexist without duplicating overlapping cells (ODF-S4).
+pub(super) fn conditional_xml(table: Node, own: &dyn Fn(&str) -> Option<Format>, styles: &mut Styles) -> (String, BTreeSet<(u32, u32)>) {
     let mut out = String::new();
+    let mut covered = BTreeSet::new();
     let mut priority = 1u32;
     for formats in children(table, CALCEXT, "conditional-formats") {
         for format in children(formats, CALCEXT, "conditional-format") {
@@ -212,11 +236,12 @@ pub(super) fn conditional_xml(table: Node, own: &dyn Fn(&str) -> Option<Format>,
                 }
             }
             if !rules.is_empty() {
+                expand_sqref_cells(&sq, &mut covered);
                 out.push_str(&format!("<conditionalFormatting sqref=\"{}\">{rules}</conditionalFormatting>", esc(&sq)));
             }
         }
     }
-    out
+    (out, covered)
 }
 
 /// The conditional formats Excel writes as `style:map` elements of a cell style (the cells with the style, the conditions with the

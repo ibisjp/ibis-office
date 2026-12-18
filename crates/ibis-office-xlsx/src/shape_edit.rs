@@ -927,11 +927,72 @@ impl BaseEditor {
 
     /// Insert an image file on the worksheet as a floating picture.
     pub fn insert_sheet_picture(&mut self, name: &str, data: Vec<u8>, cx: &mut Context<Self>) -> Option<ShapeId> {
-        self.insert_sheet_picture_impl(name,data,false,cx)
+        self.insert_sheet_picture_impl(name, data, false, None, cx)
     }
-    pub(crate) fn paste_sheet_picture(&mut self,name:&str,data:Vec<u8>,cx:&mut Context<Self>)->Option<ShapeId>{self.insert_sheet_picture_impl(name,data,true,cx)}
-    fn insert_sheet_picture_impl(&mut self,name:&str,data:Vec<u8>,paste:bool,cx:&mut Context<Self>)->Option<ShapeId>{
-        let stamp=crate::shell::paste_placement::stamp(&data);
+    pub(crate) fn paste_sheet_picture(&mut self, name: &str, data: Vec<u8>, cx: &mut Context<Self>) -> Option<ShapeId> {
+        self.insert_sheet_picture_impl(name, data, true, None, cx)
+    }
+
+    /// Visible sheet area (viewport minus headers and scrollbars) in sheet EMU coordinates (K0230 §2 / R4).
+    pub fn visible_sheet_emu_rect(&self) -> Option<EmuRect> {
+        let ws = self.workspace_bounds?;
+        let layout = self.slide_layout()?;
+        let (shape, sheet) = self.current_sheet()?;
+        let (head_l, head_r) = if sheet.headings { crate::shell::sheet_metrics::row_header_room(sheet) } else { (0.0, 0.0) };
+        let head_t = if sheet.headings { crate::shell::sheet_metrics::column_header_height(sheet) } else { 0.0 };
+        let sb = super::sheet_ui::SCROLLBAR_ROOM;
+        let left_px = ws.origin.x + px(head_l);
+        let right_px = (ws.origin.x + ws.size.width - px(head_r + sb)).max(left_px + px(1.0));
+        let top_px = ws.origin.y + px(head_t);
+        let bottom_px = (ws.origin.y + ws.size.height - px(sb)).max(top_px + px(1.0));
+        let p0 = layout.to_emu(point(left_px, top_px));
+        let p1 = layout.to_emu(point(right_px, bottom_px));
+        let min_x = p0.x.min(p1.x).max(shape.frame.x);
+        let max_x = p0.x.max(p1.x).max(min_x + 1);
+        let min_y = p0.y.min(p1.y).max(shape.frame.y);
+        let max_y = p0.y.max(p1.y).max(min_y + 1);
+        Some(EmuRect::new(min_x, min_y, max_x - min_x, max_y - min_y))
+    }
+
+    /// Insert dropped picture bytes `(name, data)` onto the worksheet as floating pictures ("over cells", K0230 R1/R3-R7).
+    pub(crate) fn drop_sheet_pictures(&mut self, items: Vec<(String, Vec<u8>)>, position: Point<Pixels>, cx: &mut Context<Self>) -> bool {
+        if self.is_read_only() || self.sheet_state().is_some_and(|s| s.find.is_some()) || self.protection_refuses(crate::protection::Guarded::Objects, cx) {
+            return false;
+        }
+        // Validate before committing an active edit so invalid drops leave state completely untouched (K0230 T8).
+        let valid: Vec<(String, Vec<u8>)> = items
+            .into_iter()
+            .filter(|(name, data)| {
+                let format = ibis_doc_model::MediaFormat::from_path(name);
+                crate::shell::shape_items::validated_picture_size(format, data).is_some()
+            })
+            .collect();
+        if valid.is_empty() {
+            return false;
+        }
+        // Commit any active in-cell / formula-bar edit before inserting so text is preserved as its own undo step (K0230 T9).
+        self.commit_cell_edit(cx);
+        let Some(layout) = self.slide_layout() else { return false };
+        let Some(visible) = self.visible_sheet_emu_rect() else { return false };
+        let at = layout.to_emu(position);
+        let mut inserted = Vec::new();
+        for (name, data) in valid {
+            let step = inserted.len();
+            if let Some(id) = self.insert_sheet_picture_impl(&name, data, false, Some(((at.x, at.y), visible, step)), cx) {
+                inserted.push(id);
+            }
+        }
+        if !inserted.is_empty() {
+            self.set_selection(inserted);
+            cx.notify();
+            true
+        } else {
+            false
+        }
+    }
+
+    fn insert_sheet_picture_impl(&mut self, name: &str, data: Vec<u8>, paste: bool, drop_at: Option<((i64, i64), EmuRect, usize)>, cx: &mut Context<Self>) -> Option<ShapeId> {
+        let stamp = crate::shell::paste_placement::stamp(&data);
         let format = ibis_doc_model::MediaFormat::from_path(name);
         let (w, h) = crate::shell::shape_items::validated_picture_size(format, &data)?;
         let (x, y) = self.sheet_insertion_origin();
@@ -946,7 +1007,10 @@ impl BaseEditor {
             w_emu = (w_emu as f64 * scale) as i64;
             h_emu = (h_emu as f64 * scale) as i64;
         }
-        let frame = EmuRect::new(x, y, w_emu, h_emu);
+        let frame = match drop_at {
+            Some((center, visible, step)) => crate::shell::shape_items::place_dropped_floating(w_emu, h_emu, center, visible, step),
+            None => EmuRect::new(x, y, w_emu, h_emu),
+        };
         let media = self.document.ids().add_media(format, data.clone());
         self.resources.add_picture(media, format, &data);
         let id = self.document.ids().new_shape_id();
@@ -1936,19 +2000,7 @@ impl BaseEditor {
     ) -> (usize, usize, usize) {
         let (count, before, after) = self.compress_pictures(resolution, delete_crop, selected_only, cx);
         self.sync_peers(cx);
-        let message = if count == 0 {
-            crate::shell::i18n::text("pptx.compress.no-pictures-can-made-smaller").to_string()
-        } else {
-            let before_kb = before / 1024;
-            let after_kb = after / 1024;
-            crate::shell::i18n::plural("pptx.compress.compressed-n-picture-s-before", Some(count as u64), &[
-                ("n", &count),
-                ("before", &before_kb),
-                ("after", &after_kb),
-            ])
-        };
-        self.status = Some(message.into());
-        cx.notify();
+        self.report_compressed(count, before, after, cx);
         (count, before, after)
     }
 }
@@ -2052,7 +2104,7 @@ impl BaseEditor {
                 match entry {
                     gpui::ClipboardEntry::ExternalPaths(paths) => {
                         for path in paths.paths() {
-                            let ok = path.extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "png" | "jpg" | "jpeg" | "gif" | "bmp" | "svg" | "emf" | "wmf"));
+                            let ok = ibis_formats::document_types::is_picture_path(path);
                             if let (true, Ok(data)) = (ok, std::fs::read(path)) {
                                 let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Screenshot.png".into());
                                 return self.insert_sheet_picture(&name, data, cx);
@@ -2093,7 +2145,7 @@ impl BaseEditor {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
                 directories: false,
-                extensions: Vec::new(),
+                filters: crate::shell::open_filters::extensions_filters("file.open-filter.subset.3d-model", &["glb", "gltf", "obj", "3mf"]),
                 multiple: false,
                 prompt: Some(crate::shell::i18n::text("_shell.insert").to_string().into()),
             });

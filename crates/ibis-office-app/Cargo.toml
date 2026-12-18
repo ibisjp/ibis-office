@@ -180,8 +180,10 @@ console_error_panic_hook = "0.1"
 
 # This crate's tests build it with the scenario driver.
 [dev-dependencies]
+gpui-base = "=0.6.6"
 ibis-office-shell.workspace = true
 ibis-ofd.workspace = true
+ibis-pdf = { path = "../ibis-pdf" }
 ibis-vsdx.workspace = true
 ibis-xps.workspace = true
 ibis-office-app = { path = ".", features = ["scenarios"] }

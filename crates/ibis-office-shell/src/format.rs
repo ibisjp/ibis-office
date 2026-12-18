@@ -28,13 +28,13 @@ use gpui_kit::*;
 use ibis_doc_model::{EmuRect, Presentation, SlideId};
 use ibis_formats::Kind;
 
-/// What Escape does in the find field of a screen's find panel: the document screen follows Word (the first Escape empties the field, the next gives the keys back to the document, the panel stays),
-/// the presentation screen PowerPoint (the keys go back to the slide at once, the field keeps its text, the panel stays), the spreadsheet screen Excel (Escape closes the find window: the panel).
+/// What Escape does in the find field of a screen's find panel (K0229: panels never close on Escape):
+/// the document screen clears the field on the first Escape and returns focus to the document on the next;
+/// the spreadsheet and presentation screens return focus to the document at once while keeping the panel open.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FindEscape {
     ClearThenDocument,
     Document,
-    Close,
 }
 
 use crate::chrome::{Menus, SidebarPanel, ToolItem};
@@ -61,6 +61,22 @@ pub struct PdfJob {
     pub slides: Option<Vec<usize>>,
     pub format: &'static str,
     pub args: Option<Vec<String>>,
+}
+
+impl PdfJob {
+    /// Export CLI arguments for this job (`args` or `--range` from `slides`) plus the format's `extra_args`.
+    /// Shared by desktop PDF export/print (`file_actions::write_pdf_with`) and Web PDF (`web_pdf::make_now`) (#436).
+    pub fn cli_args(&self, extra_args: &[String]) -> Vec<String> {
+        let mut out = Vec::new();
+        if let Some(args) = &self.args {
+            out.extend(args.iter().cloned());
+        } else if let Some(slides) = &self.slides {
+            out.push("--range".into());
+            out.push(slides.iter().map(|n| n.to_string()).collect::<Vec<_>>().join(","));
+        }
+        out.extend(extra_args.iter().cloned());
+        out
+    }
 }
 
 /// A button of the title row's right-hand part that only one format has (`FormatEditor::title_buttons`): the element's id,
@@ -376,6 +392,11 @@ pub trait FormatEditor {
 
     /// The window's content between the toolbar and the status bar (the sidebar goes on its right).
     fn render_body(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> AnyElement;
+
+    /// Whether the status bar shows the `"Page 1 / N"` counter (suppressed in DOCX Web Layout, K0261 D5).
+    fn show_status_page_count(_editor: &BaseEditor) -> bool {
+        true
+    }
 
     /// Items the status bar shows after the page number.
     fn status_items(_editor: &BaseEditor) -> Vec<SharedString> {
@@ -790,7 +811,11 @@ pub trait FormatEditor {
 
     /// Put back what `view_kept` took, on the file that was read again, as far as it is still there. `_kept` is
     /// downcast to the screen's own type; a value of another type (kept by another kind of screen) is left.
-    fn view_put_back(_editor: &mut BaseEditor, _kept: &dyn std::any::Any, _window: &mut Window, _cx: &mut Context<BaseEditor>) {}
+    /// Returns whether the screen restored zoom and scroll itself (workbooks restore scroll by visible row/column, K0234);
+    /// returning `false` lets `shell/view_state.rs` apply the saved zoom and pixel scroll.
+    fn view_put_back(_editor: &mut BaseEditor, _kept: &dyn std::any::Any, _zoom: Option<f32>, _scroll: Point<Pixels>, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
+        false
+    }
 
     /// The interval of the autorecover snapshots the file itself keeps, in minutes (`shell/autorecover.rs`; a
     /// document's save frequency): `Some(0)` is off for this file, `None` leaves it to the app's setting.
@@ -891,6 +916,12 @@ pub trait FormatEditor {
     /// Whether a finger that goes down at `position` is on the shape that is selected in this format's own page (a document's floating shape: not the shell's shapes), or within
     /// `reach` pixels of it (its handles): then it is the page's mouse, which moves or resizes the shape, and not a scroll (GitHub issue #330).
     fn touch_hits_selection(_editor: &BaseEditor, _position: Point<Pixels>, _reach: f32) -> bool {
+        false
+    }
+
+    /// Picture bytes `(name, data)` dropped on the window at `position` (K0230 R1-R10).
+    /// Returns whether the format accepted picture drops for this screen.
+    fn drop_pictures(_editor: &mut BaseEditor, _items: Vec<(String, Vec<u8>)>, _position: Point<Pixels>, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
         false
     }
 
@@ -1043,6 +1074,11 @@ pub trait FormatEditor {
         None
     }
 
+    /// Note that `shapes` were just copied from this screen (`BaseEditor::copy_office_shapes`, `shell/shape_clipboard.rs`),
+    /// with the same `stamp` that `place_pasted_shapes` will receive if those bytes are pasted back (K0232: a sheet remembers
+    /// the copied shapes' cell and bounding box). Nothing by default.
+    fn note_copied_shapes(_editor: &mut BaseEditor, _shapes: &[ibis_doc_model::Shape], _stamp: u64) {}
+
     /// Move the shapes a paste is about to insert (`BaseEditor::paste_office_shapes`, `shell/shape_clipboard.rs`) to where the screen puts a
     /// paste. `stamp` stands for the clipboard's data (`shell::paste_placement::stamp`), so a screen can step a
     /// repeated paste of the same data. Nothing by default: the shapes keep the place the common paste gave them
@@ -1178,6 +1214,11 @@ pub trait FormatEditor {
         source.chart_data(editor.presentation(), slide, shape)
     }
 
+    /// Whether データの編集… can open chart `shape` (K0235): not chartEx, at least one series, and its workbook opens cleanly.
+    fn can_open_chart_data(editor: &BaseEditor, source: &ibis_formats::Source, slide: SlideId, shape: ibis_doc_model::ShapeId) -> bool {
+        source.chart_data_editable(editor.presentation(), slide, shape)
+    }
+
     /// The data grid of chart `shape` changed: the chart is made anew from `data` (`book`: the grid's workbook model).
     /// By default the chart is a shape of page `slide` (`BaseEditor::apply_shape_chart_data`).
     fn apply_chart_data(editor: &mut BaseEditor, slide: SlideId, shape: ibis_doc_model::ShapeId, book: &Presentation, data: ibis_formats::ChartData, cx: &mut Context<BaseEditor>) {
@@ -1250,8 +1291,8 @@ pub trait FormatEditor {
     }
 
     /// More arguments for this program's `--export` run of the open file (`BaseEditor::write_pdf_with`, `write_png`,
-    /// `write_gif`): what the format's settings of the window say of the output (a document's print options).
-    fn export_args(_editor: &BaseEditor) -> Vec<&'static str> {
+    /// `write_gif`): what the format's settings of the window say of the output (a document's print options and markup view).
+    fn export_args(_editor: &BaseEditor) -> Vec<String> {
         Vec::new()
     }
 
@@ -1413,10 +1454,28 @@ pub trait FormatEditor {
         Vec::new()
     }
 
+    /// Modal or modeless dialog of the format (`modal_named` / `modeless_named`): evaluated ahead of the right pane so open resident panels (including AI assistant) never shadow dialogs (K0247).
+    fn dialog(_editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
+        None
+    }
+
     /// The sidebar's content. `None`: nothing to show (no sidebar).
     fn sidebar(_editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
         None
     }
+
+    /// Active resident right-pane panel keys of this format (K0251: centralized stack ordering in shell).
+    fn right_pane_candidates(_editor: &BaseEditor) -> Vec<&'static str> {
+        Vec::new()
+    }
+
+    /// Render the chosen resident right-pane panel `key` for this format (K0251).
+    fn render_right_pane_panel(_editor: &mut BaseEditor, _key: &'static str, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
+        None
+    }
+
+    /// Close only the resident right-pane panel `key` when the shared right-pane × button is clicked (K0251).
+    fn close_right_pane_panel(_editor: &mut BaseEditor, _key: &'static str, _window: &mut Window, _cx: &mut Context<BaseEditor>) {}
 
     /// The tabs across the sidebar's top, for the panels that stand side by
     /// side (a workbook's 書式設定・グラフ エディター・データの入力規則).
@@ -1484,6 +1543,7 @@ pub trait FormatDriver: Sync {
     fn shows_pages_at(&self, _editor: &BaseEditor, _position: Point<Pixels>) -> bool;
     fn before_render(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>);
     fn render_body(&self, editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> AnyElement;
+    fn show_status_page_count(&self, _editor: &BaseEditor) -> bool;
     fn status_items(&self, _editor: &BaseEditor) -> Vec<SharedString>;
     fn status_items_at_right(&self) -> bool;
     fn status_hint(&self, _editor: &BaseEditor) -> Option<SharedString>;
@@ -1567,7 +1627,7 @@ pub trait FormatDriver: Sync {
     fn view_from_model(&self, _editor: &mut BaseEditor);
     fn model_from_peer(&self, _editor: &mut BaseEditor);
     fn view_kept(&self, _editor: &BaseEditor) -> Option<Box<dyn std::any::Any>>;
-    fn view_put_back(&self, _editor: &mut BaseEditor, _kept: &dyn std::any::Any, _window: &mut Window, _cx: &mut Context<BaseEditor>);
+    fn view_put_back(&self, _editor: &mut BaseEditor, _kept: &dyn std::any::Any, _zoom: Option<f32>, _scroll: Point<Pixels>, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool;
     fn autorecover_minutes(&self, _editor: &BaseEditor) -> Option<u32>;
     fn set_autorecover_minutes(&self, _editor: &mut BaseEditor, _minutes: u32, _cx: &mut Context<BaseEditor>);
     fn used_fonts(&self, _editor: &BaseEditor) -> Vec<String>;
@@ -1591,6 +1651,7 @@ pub trait FormatDriver: Sync {
     fn show_element(&self, _editor: &BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<AnyElement>;
     fn show_in_main(&self, _editor: &BaseEditor) -> bool;
     fn touch_hits_selection(&self, _editor: &BaseEditor, _position: Point<Pixels>, _reach: f32) -> bool;
+    fn drop_pictures(&self, _editor: &mut BaseEditor, _items: Vec<(String, Vec<u8>)>, _position: Point<Pixels>, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool;
     fn touch_grab_selection_handle(&self, _editor: &mut BaseEditor, _position: Point<Pixels>, _reach: f32) -> Option<Point<Pixels>>;
     fn touch_text_ends(&self, _editor: &BaseEditor) -> Vec<(bool, f32, f32, f32)>;
     fn open_link_panel_for_page(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>);
@@ -1622,6 +1683,7 @@ pub trait FormatDriver: Sync {
     fn crop_pointer(&self, _editor: &BaseEditor, _target: &crate::crop_mode::CropTarget, _position: Point<Pixels>) -> Option<(f64, f64)>;
     fn open_sidebar(&self, _editor: &mut BaseEditor, _id: &'static str, _window: &mut Window, _cx: &mut Context<BaseEditor>);
     fn draw_command(&self, _editor: &BaseEditor, _command: crate::draw_menu::DrawCommand) -> Option<crate::chrome::Handler>;
+    fn note_copied_shapes(&self, _editor: &mut BaseEditor, _shapes: &[ibis_doc_model::Shape], _stamp: u64);
     fn place_pasted_shapes(&self, _editor: &mut BaseEditor, _shapes: &mut [ibis_doc_model::Shape], _stamp: u64);
     fn paste_shapes_in_text(&self, _editor: &mut BaseEditor, _shapes: Vec<ibis_doc_model::Shape>, _groups: Vec<ibis_doc_model::ShapeGroup>, _cx: &mut Context<BaseEditor>) -> bool;
     fn body_popup_lines(&self, _editor: &BaseEditor) -> Vec<crate::chrome::MenuEntry>;
@@ -1646,6 +1708,7 @@ pub trait FormatDriver: Sync {
     fn chart_data_window<'a>(&self, _editor: &'a BaseEditor) -> Option<&'a crate::chart_data::DataWindow>;
     fn chart_data_slot<'a>(&self, _editor: &'a mut BaseEditor) -> Option<&'a mut Option<crate::chart_data::DataWindow>>;
     fn read_chart_data(&self, _editor: &BaseEditor, _source: &ibis_formats::Source, _slide: SlideId, _shape: ibis_doc_model::ShapeId) -> Result<ibis_formats::ChartData, ibis_formats::Error>;
+    fn can_open_chart_data(&self, _editor: &BaseEditor, _source: &ibis_formats::Source, _slide: SlideId, _shape: ibis_doc_model::ShapeId) -> bool;
     fn apply_chart_data(&self, _editor: &mut BaseEditor, _slide: SlideId, _shape: ibis_doc_model::ShapeId, _book: &Presentation, _data: ibis_formats::ChartData, _cx: &mut Context<BaseEditor>);
     fn chart_panel_apply(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>);
     fn palette_theme_colors(&self, _editor: &BaseEditor) -> [ibis_doc_model::Rgb; 10];
@@ -1661,7 +1724,7 @@ pub trait FormatDriver: Sync {
     fn save_loss(&self, _editor: &BaseEditor, _path: &std::path::Path) -> Option<String>;
     #[cfg(not(target_family = "wasm"))]
     fn new_file_save_folder(&self, _editor: &BaseEditor) -> Option<std::path::PathBuf>;
-    fn export_args(&self, _editor: &BaseEditor) -> Vec<&'static str>;
+    fn export_args(&self, _editor: &BaseEditor) -> Vec<String>;
     fn chrome_hidden(&self, _editor: &BaseEditor) -> bool;
     fn box_edit_active(&self, _editor: &BaseEditor) -> bool;
     fn box_text_edit<'a>(&self, _editor: &'a BaseEditor) -> Option<&'a crate::text_edit::TextEditing>;
@@ -1693,7 +1756,11 @@ pub trait FormatDriver: Sync {
     fn menu_items(&self, _editor: &BaseEditor, _part: crate::chrome::MenuPart) -> Vec<crate::chrome::MenuEntry>;
     fn prepare_model(&self, _presentation: &mut Presentation, _resources: &crate::render::shape_view::Resources, _text_system: &TextSystem, _file_name: Option<&str>, _reloaded: bool);
     fn menu_buttons(&self, _editor: &BaseEditor) -> Vec<ToolItem>;
+    fn dialog(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel>;
     fn sidebar(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel>;
+    fn right_pane_candidates(&self, _editor: &BaseEditor) -> Vec<&'static str>;
+    fn render_right_pane_panel(&self, _editor: &mut BaseEditor, _key: &'static str, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel>;
+    fn close_right_pane_panel(&self, _editor: &mut BaseEditor, _key: &'static str, _window: &mut Window, _cx: &mut Context<BaseEditor>);
     fn sidebar_tabs(&self) -> Vec<crate::chrome::SidebarTab>;
     fn sidebar_on_request(&self) -> bool;
     fn sidebar_toggled(&self, _editor: &mut BaseEditor);
@@ -1781,6 +1848,9 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     }
     fn render_body(&self, editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) -> AnyElement {
         F::render_body(editor, window, cx)
+    }
+    fn show_status_page_count(&self, _editor: &BaseEditor) -> bool {
+        F::show_status_page_count(_editor)
     }
     fn status_items(&self, _editor: &BaseEditor) -> Vec<SharedString> {
         F::status_items(_editor)
@@ -2031,8 +2101,8 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     fn view_kept(&self, _editor: &BaseEditor) -> Option<Box<dyn std::any::Any>> {
         F::view_kept(_editor)
     }
-    fn view_put_back(&self, _editor: &mut BaseEditor, _kept: &dyn std::any::Any, _window: &mut Window, _cx: &mut Context<BaseEditor>) {
-        F::view_put_back(_editor, _kept, _window, _cx)
+    fn view_put_back(&self, _editor: &mut BaseEditor, _kept: &dyn std::any::Any, _zoom: Option<f32>, _scroll: Point<Pixels>, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
+        F::view_put_back(_editor, _kept, _zoom, _scroll, _window, _cx)
     }
     fn autorecover_minutes(&self, _editor: &BaseEditor) -> Option<u32> {
         F::autorecover_minutes(_editor)
@@ -2097,6 +2167,9 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     }
     fn touch_hits_selection(&self, _editor: &BaseEditor, _position: Point<Pixels>, _reach: f32) -> bool {
         F::touch_hits_selection(_editor, _position, _reach)
+    }
+    fn drop_pictures(&self, _editor: &mut BaseEditor, _items: Vec<(String, Vec<u8>)>, _position: Point<Pixels>, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
+        F::drop_pictures(_editor, _items, _position, _window, _cx)
     }
     fn touch_grab_selection_handle(&self, _editor: &mut BaseEditor, _position: Point<Pixels>, _reach: f32) -> Option<Point<Pixels>> {
         F::touch_grab_selection_handle(_editor, _position, _reach)
@@ -2186,6 +2259,9 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     fn draw_command(&self, _editor: &BaseEditor, _command: crate::draw_menu::DrawCommand) -> Option<crate::chrome::Handler> {
         F::draw_command(_editor, _command)
     }
+    fn note_copied_shapes(&self, _editor: &mut BaseEditor, _shapes: &[ibis_doc_model::Shape], _stamp: u64) {
+        F::note_copied_shapes(_editor, _shapes, _stamp)
+    }
     fn place_pasted_shapes(&self, _editor: &mut BaseEditor, _shapes: &mut [ibis_doc_model::Shape], _stamp: u64) {
         F::place_pasted_shapes(_editor, _shapes, _stamp)
     }
@@ -2258,6 +2334,9 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     fn read_chart_data(&self, _editor: &BaseEditor, _source: &ibis_formats::Source, _slide: SlideId, _shape: ibis_doc_model::ShapeId) -> Result<ibis_formats::ChartData, ibis_formats::Error> {
         F::read_chart_data(_editor, _source, _slide, _shape)
     }
+    fn can_open_chart_data(&self, _editor: &BaseEditor, _source: &ibis_formats::Source, _slide: SlideId, _shape: ibis_doc_model::ShapeId) -> bool {
+        F::can_open_chart_data(_editor, _source, _slide, _shape)
+    }
     fn apply_chart_data(&self, _editor: &mut BaseEditor, _slide: SlideId, _shape: ibis_doc_model::ShapeId, _book: &Presentation, _data: ibis_formats::ChartData, _cx: &mut Context<BaseEditor>) {
         F::apply_chart_data(_editor, _slide, _shape, _book, _data, _cx)
     }
@@ -2299,7 +2378,7 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     fn new_file_save_folder(&self, _editor: &BaseEditor) -> Option<std::path::PathBuf> {
         F::new_file_save_folder(_editor)
     }
-    fn export_args(&self, _editor: &BaseEditor) -> Vec<&'static str> {
+    fn export_args(&self, _editor: &BaseEditor) -> Vec<String> {
         F::export_args(_editor)
     }
     fn chrome_hidden(&self, _editor: &BaseEditor) -> bool {
@@ -2391,8 +2470,20 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     fn menu_buttons(&self, _editor: &BaseEditor) -> Vec<ToolItem> {
         F::menu_buttons(_editor)
     }
+    fn dialog(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
+        F::dialog(_editor, _window, _cx)
+    }
     fn sidebar(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
         F::sidebar(_editor, _window, _cx)
+    }
+    fn right_pane_candidates(&self, _editor: &BaseEditor) -> Vec<&'static str> {
+        F::right_pane_candidates(_editor)
+    }
+    fn render_right_pane_panel(&self, _editor: &mut BaseEditor, _key: &'static str, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
+        F::render_right_pane_panel(_editor, _key, _window, _cx)
+    }
+    fn close_right_pane_panel(&self, _editor: &mut BaseEditor, _key: &'static str, _window: &mut Window, _cx: &mut Context<BaseEditor>) {
+        F::close_right_pane_panel(_editor, _key, _window, _cx)
     }
     fn sidebar_tabs(&self) -> Vec<crate::chrome::SidebarTab> {
         F::sidebar_tabs()

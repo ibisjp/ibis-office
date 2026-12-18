@@ -245,7 +245,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
             returns_content: false,
             schema: &|| {
                 object(
-                    &[document_id(), ("sheet", string("The sheet's name.")), ("range", string("A1 range; its first cell is where the values start.")), ("values", json!({ "description": "A value, or rows of values.", "oneOf": [{ "type": "array", "items": { "type": "array" } }, { "type": ["string", "number", "boolean", "null"] }] }))],
+                    &[document_id(), ("sheet", string("The sheet's name.")), ("range", string("A1 range; its first cell is where the values start.")), ("values", json!({ "description": "A value, or rows of values.", "oneOf": [{ "type": "array", "items": { "type": "array", "items": { "type": ["string", "number", "boolean", "null"] } } }, { "type": ["string", "number", "boolean", "null"] }] }))],
                     &["document_id", "sheet", "range", "values"],
                 )
             },

@@ -11,7 +11,7 @@
 //! The fingers are raw `TouchEvent`s with the mock clock moving between them, as K0065's and K0073's scenarios do. The platforms' own touch paths
 //! (iOS, Android) are not exercised here but on the simulators (the design's section 5): no scenario here is proof of them.
 //! The numbers are K0065's: rubber band `x * d * 0.55 / (d + 0.55 x)`, return by a critically damped spring (0.524 s scale; under 1 px in 0.7 s),
-//! a fling of v px/ms coasts 624.5 v px (K0133 item 19: the rate is 0.9984 per ms, the old 0.998's 499 v px was short of the screen a short flick should go), 92.4 px in the first 100 ms for 1 px/ms.
+//! a fling slows by `scroll_motion::DECELERATION_PER_MS` (0.996: the user's decision of 2026-12-03, K0153 item 4), and `coast` works out how far it goes from it.
 use crate::shell::chrome::MenuId;
 use crate::shell::scenario::{Scenario, button_probe as buttons};
 use gpui_kit::*;
@@ -22,11 +22,6 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0078_d1_the_wheel_and_the_trackpad_scroll_the_menu_with_no_stretch", d1_wheel),
         ("shell::k0078_ld1_the_wheel_scrolls_a_dropdown_list_with_no_stretch", ld1_wheel),
         ("shell::k0078_d2_a_menu_that_is_not_cut_has_nothing_to_scroll_and_a_finger_does_not_press_it", d2_not_cut),
-    ]
-}
-
-pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![
         ("shell::k0078_ms1_a_finger_drags_the_menu_one_for_one_and_presses_nothing", ms1_drag),
         ("shell::k0078_ms2_a_flick_coasts_on_after_the_finger_lifts_and_stops", ms2_flick),
         ("shell::k0078_ms3_a_finger_down_stops_the_coasting_and_is_not_a_press", ms3_catch),
@@ -48,6 +43,18 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
 }
 
 const STEP_MS: u64 = 16;
+
+/// How far a fling of `speed` px/ms goes on in `ms` after the lift (`None`: until it stops): the speed falls to `DECELERATION_PER_MS` of itself each
+/// millisecond, so it is the sum of `speed * rate^t`.
+fn coast(speed: f32, ms: Option<f32>) -> f32 {
+    let rate = gpui_kit::scroll_motion::DECELERATION_PER_MS;
+    speed * (1.0 - ms.map_or(0.0, |ms| rate.powf(ms))) / -rate.ln()
+}
+
+/// Within 25 % (the frames' steps, and the speed taken from the finger's last moves).
+fn about(px: f32, expected: f32) -> bool {
+    (px - expected).abs() < 0.25 * expected
+}
 
 fn pt(x: f32, y: f32) -> Point<Pixels> {
     point(px(x), px(y))
@@ -133,6 +140,8 @@ fn to_the_middle(s: &mut Scenario, at: Point<Pixels>) {
 /// drawn move as far as the offset says; and the drag does not press the line it began on.
 fn ms1_drag() {
     let _probe = buttons::Probe::new();
+    // (The window is a finger's from the start, as in MS6: a finger's lift would change the heights of the lines and the bars in the middle.)
+    let _touch = ibis_office_base::touch_mode::ForcedTouch::new();
     buttons::dry_run(true);
     let (mut s, at) = open(1200., 340., true);
     let max = state(&mut s).2;
@@ -156,8 +165,7 @@ fn ms1_drag() {
     assert!(state(&mut s).0.abs() < 1.5, "and back: {}", state(&mut s).0);
 }
 
-/// MS2: a flick (0.2 px/ms: 60 px in 300 ms) lifts; the menu goes on by 0.9984^t per ms (K0133 item 19; it was 0.998): 18.5 px in the first 100 ms and 124.9 px in all (within 25 %),
-/// and then it stops and stays.
+/// MS2: a flick (0.2 px/ms: 60 px in 300 ms) lifts; the menu goes on as far as `coast` says in the first 100 ms and in all (within 25 %), then stops.
 fn ms2_flick() {
     let _probe = buttons::Probe::new();
     let (mut s, at) = open(1200., 340., true);
@@ -166,10 +174,10 @@ fn ms2_flick() {
     let at_lift = scrolled(&mut s);
     run(&mut s, 100);
     let first = scrolled(&mut s) - at_lift;
-    assert!((first - 18.5).abs() < 4.6, "in the first 100 ms it coasts about 18 px ({first})");
+    assert!(about(first, coast(0.2, Some(100.))), "in the first 100 ms it coasts {:.1} px, within 25 % ({first})", coast(0.2, Some(100.)));
     run(&mut s, 5000);
     let total = scrolled(&mut s) - at_lift;
-    assert!((total - 124.9).abs() < 31.2, "in all it coasts about 125 px ({total})");
+    assert!(about(total, coast(0.2, None)), "in all it coasts {:.1} px, within 25 % ({total})", coast(0.2, None));
     run(&mut s, 2000);
     assert!((scrolled(&mut s) - at_lift - total).abs() < 1.0, "and it has stopped");
 }
@@ -304,20 +312,23 @@ fn ms8_tap() {
 /// off, and the menu it hangs from is not scrolled.
 fn ms9_submenu() {
     let _probe = buttons::Probe::new();
+    // (The window is a finger's from the start, as in MS6: a finger's lift would change the heights of the lines and the bars in the middle.)
+    let _touch = ibis_office_base::touch_mode::ForcedTouch::new();
     let (mut s, _) = open(1200., 340., true);
-    let index = s.with(|e, _| e.menu_bar_menus().menus.iter().find(|(id, _)| *id == MenuId::Insert).map(|(_, v)| v.iter().position(|x| matches!(x, crate::shell::chrome::MenuEntry::Submenu(sub) if sub.id == "insert.chart")).unwrap()).unwrap());
-    let _ = index;
-    buttons::clear();
-    // Down the menu's lines, opening each submenu (right) and looking whether it is cut (it has a scroll bar); left closes it again.
-    for _ in 0..40 {
-        s.key("down");
-        s.key("right");
-        s.advance_ms(300);
-        if buttons::bounds("submenu-scroll-track").is_some() {
-            break;
+    // (By the keys, as a user: the lines that cannot be chosen are passed over.)
+    let downs = s.with(|e, _| {
+        let menus = e.menu_bar_menus();
+        let (_, insert) = menus.menus.iter().find(|(id, _)| *id == MenuId::Insert).expect("the Insert menu");
+        super::menus_20261109_scenarios::path_to(insert, "insert.chart").expect("Insert > Chart")
+    });
+    for downs in downs {
+        for _ in 0..downs {
+            s.key("down");
         }
-        s.key("left");
+        s.key("right");
     }
+    s.advance_ms(300);
+    s.settle();
     let Some(track) = buttons::bounds("submenu-scroll-track") else { panic!("setup: a cut submenu: {:?}", buttons::all()) };
     let thumb0 = buttons::bounds("submenu-scroll-thumb").unwrap();
     let parent0 = state(&mut s).0;
@@ -347,6 +358,8 @@ fn ms10_narrow() {
 /// MS11: a finger on the menu scrolls the menu, not the sheet under it.
 fn ms11_body_stays() {
     let _probe = buttons::Probe::new();
+    // (The window is a finger's from the start, as in MS6: a finger's lift would change the heights of the lines and the bars in the middle.)
+    let _touch = ibis_office_base::touch_mode::ForcedTouch::new();
     let (mut s, at) = open(1200., 340., true);
     let before = s.with(|e, _| e.cell_center(0, 0).map(|p| (f32::from(p.x), f32::from(p.y))));
     one_finger(&mut s, at, -120.0, 400, true);
@@ -467,17 +480,17 @@ fn ls1_drag() {
     assert!(s.with(|e, _| e.toolbar_search_open.is_some()), "the list is still open: a drag picks nothing");
 }
 
-/// LS2: a flick (0.2 px/ms, 60 px in 300 ms) goes on after the lift by about 18 px in 100 ms and 100 px in all (within 25 %), then stops.
+/// LS2: a flick (0.2 px/ms, 60 px in 300 ms) goes on after the lift as far as `coast` says in 100 ms and in all (within 25 %), then stops.
 fn ls2_flick() {
     let (mut s, handle, at) = open_list(1200., 700., true);
     one_finger(&mut s, at, -60.0, 300, true);
     let at_lift = list_state(&handle).0;
     run(&mut s, 100);
     let first = list_state(&handle).0 - at_lift;
-    assert!((first - 18.5).abs() < 4.6, "in the first 100 ms it coasts about 18 px ({first})");
+    assert!(about(first, coast(0.2, Some(100.))), "in the first 100 ms it coasts {:.1} px, within 25 % ({first})", coast(0.2, Some(100.)));
     run(&mut s, 5000);
     let total = list_state(&handle).0 - at_lift;
-    assert!((total - 124.9).abs() < 31.2, "in all it coasts about 125 px ({total})");
+    assert!(about(total, coast(0.2, None)), "in all it coasts {:.1} px, within 25 % ({total})", coast(0.2, None));
     run(&mut s, 2000);
     assert!((list_state(&handle).0 - at_lift - total).abs() < 1.0, "and has stopped");
 }
@@ -553,6 +566,8 @@ fn ld1_wheel() {
 /// first tab and return, and the wheel stays as it was (a step moves them, no stretch). The strip is the 12 px at the top of the 26 px status bar,
 /// over the tabs' scrollbar.
 fn st1_sheet_tabs() {
+    // (As MS1: the bars have a finger's height from the start, so the tabs stay where they are when the finger lifts.)
+    let _touch = ibis_office_base::touch_mode::ForcedTouch::new();
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.size(1200., 700.);
     s.update(|e, _, cx| {
@@ -566,13 +581,14 @@ fn st1_sheet_tabs() {
     s.settle();
     let handle = s.with(|e, _| e.sheet_state().expect("a workbook").tab_scroll.clone());
     assert!(f32::from(handle.max_offset().x) > 300.0, "setup: the tabs overflow ({:?})", handle.max_offset());
+    let tabs_y = f32::from(handle.bounds().center().y);
     // Back to the first tab (the sheets just added brought the last into view).
-    s.wheel((600.0, 676.0), 100_000.0);
+    s.wheel((600.0, tabs_y), 100_000.0);
     run(&mut s, 400);
     let x_of = |h: &ScrollHandle| -f32::from(h.offset().x);
     let stretch_of = |h: &ScrollHandle| f32::from(h.bounce_offset().x);
     assert!(x_of(&handle).abs() < 1.0, "setup: at the first tab ({})", x_of(&handle));
-    let strip = pt(600.0, 700.0 - 26.0 + 6.0);
+    let strip = pt(600.0, tabs_y);
     let to = |dx: f32| pt(f32::from(strip.x) + dx, f32::from(strip.y));
     // Drag: 80 px to the left over 1.6 s, held, lifted: the tabs moved 80 px, one for one, and nothing coasts.
     s.dispatch(vec![touch(1, TouchPhase::Started, strip)]);
@@ -584,7 +600,7 @@ fn st1_sheet_tabs() {
     s.dispatch(vec![touch(1, TouchPhase::Ended, to(-80.0))]);
     run(&mut s, 1500);
     assert!((x_of(&handle) - 80.0).abs() < 1.5, "the tabs follow the finger one for one ({} for 80)", x_of(&handle));
-    // Flick: 0.2 px/ms for 300 ms (60 px), lifted: they coast on about 100 px (within 25 %).
+    // Flick: 0.2 px/ms for 300 ms (60 px), lifted: they coast on as `coast` says (within 25 %).
     let before = x_of(&handle);
     s.dispatch(vec![touch(1, TouchPhase::Started, to(0.0))]);
     for i in 1..=18 {
@@ -596,9 +612,9 @@ fn st1_sheet_tabs() {
     run(&mut s, 5000);
     let coasted = x_of(&handle) - at_lift;
     assert!(at_lift - before > 50.0, "setup: the flick moved the tabs ({})", at_lift - before);
-    assert!((coasted - 124.9).abs() < 31.2, "after the lift they coast about 125 px ({coasted})");
+    assert!(about(coasted, coast(0.2, None)), "after the lift they coast {:.1} px, within 25 % ({coasted})", coast(0.2, None));
     // Pull right of the first tab (back to the start first by the wheel): they stretch, and return within 0.7 s.
-    s.wheel((600.0, 676.0), 100_000.0);
+    s.wheel((600.0, tabs_y), 100_000.0);
     run(&mut s, 400);
     s.dispatch(vec![touch(1, TouchPhase::Started, to(0.0))]);
     for i in 1..=100 {
@@ -611,7 +627,7 @@ fn st1_sheet_tabs() {
     run(&mut s, 700);
     assert!(stretch_of(&handle).abs() < 1.0, "and are back within 0.7 s ({})", stretch_of(&handle));
     // The wheel (not fingers) as before: a step moves the tabs and nothing stretches them or goes on by itself.
-    s.wheel((600.0, 676.0), -60.0);
+    s.wheel((600.0, tabs_y), -60.0);
     let stepped = x_of(&handle);
     run(&mut s, 800);
     assert!(stepped > 20.0 && (x_of(&handle) - stepped).abs() < 0.5 && stretch_of(&handle).abs() < 0.5, "the wheel as before ({stepped} -> {})", x_of(&handle));

@@ -301,12 +301,13 @@ fn t16() {
     format(&mut s, StyleChange::Font(Some("Calibri".into())));
     format(&mut s, StyleChange::FontSize(2000));
     let calibri = measure(&mut s, "Calibri 20");
-    s.key("ctrl-z");
-    s.key("ctrl-z");
+    // Undo and redo as the scenarios write them: cmd, which is Ctrl on Windows and Linux (`scenario::platform_keystroke`); a Mac's ctrl-z is no undo.
+    s.key("cmd-z");
+    s.key("cmd-z");
     s.settle();
     let undone = measure(&mut s, "undo");
-    s.key("ctrl-y");
-    s.key("ctrl-y");
+    s.key("cmd-y");
+    s.key("cmd-y");
     s.settle();
     let redone = measure(&mut s, "redo");
     eprintln!("T16: {steps:?}");

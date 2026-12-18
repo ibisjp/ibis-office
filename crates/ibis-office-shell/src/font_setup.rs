@@ -39,6 +39,9 @@ const SKIP_PREFIX: &str = "font-setup.skip.";
 /// | `license` | the licence's name, as shown (`SIL OFL 1.1`) |
 /// | `license_url` | the address of the licence's file (https) |
 /// | `sha256` | the file's SHA-256, hex (optional; checked when given) |
+/// | `kind` | `font` (the default) or `dictionary`: the full edition of the variant dictionary (GitHub issue #257; its file is `.zst`, kept in `resources/<id>/`) |
+/// | `checked` | `false`: the row is off until the user checks it, and its absence alone does not open the dialog at a start (default `true`) |
+/// | `more_urls` | the addresses of other files kept beside it (its notice and licences), separated by spaces |
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FontEntry {
     pub id: String,
@@ -50,9 +53,30 @@ pub struct FontEntry {
     pub license: String,
     pub license_url: String,
     pub sha256: Option<String>,
+    /// What it is: a font, or a dictionary.
+    pub kind: EntryKind,
+    /// Whether its row is checked when the dialog opens (the list's `checked`; the full dictionary is not, GitHub issue #257).
+    pub checked_by_default: bool,
+    /// The other files kept beside it (`more_urls`).
+    pub more_urls: Vec<String>,
+}
+
+/// What an entry of the list is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum EntryKind {
+    #[default]
+    Font,
+    /// The full edition of the variant dictionary (`IBIS.FIELDMATCH`; GitHub issue #257).
+    Dictionary,
 }
 
 impl FontEntry {
+    /// The file's name for the address `url` (its last part), when it is a plain name.
+    fn file_of(url: &str) -> Option<String> {
+        let last = url.split(['?', '#']).next().unwrap_or("").rsplit('/').next().unwrap_or("");
+        safe_name(last).then(|| last.to_string())
+    }
+
     /// The name in the language of the UI.
     pub fn display_name(&self) -> &str {
         if crate::i18n::language() == ibis_office_base::i18n::Language::Japanese { &self.name_ja } else { &self.name_en }
@@ -60,8 +84,12 @@ impl FontEntry {
 
     /// The licence file's name beside the font (the last part of its address).
     pub fn license_file(&self) -> String {
-        let last = self.license_url.split(['?', '#']).next().unwrap_or("").rsplit('/').next().unwrap_or("");
-        if safe_name(last) { last.to_string() } else { "LICENSE.txt".to_string() }
+        Self::file_of(&self.license_url).unwrap_or_else(|| "LICENSE.txt".to_string())
+    }
+
+    /// The other files (`more_urls`) with the names they are kept under.
+    pub fn more_files(&self) -> Vec<(String, String)> {
+        self.more_urls.iter().filter_map(|url| Some((url.clone(), Self::file_of(url)?))).collect()
     }
 }
 
@@ -81,6 +109,7 @@ pub(crate) fn safe_url(url: &str) -> bool {
 pub(crate) enum Json {
     Str(String),
     Num(f64),
+    Bool(bool),
     Other,
 }
 
@@ -164,7 +193,9 @@ pub(crate) fn parse_object(line: &str) -> Option<Vec<(String, Json)>> {
                 }
                 match word.parse::<f64>() {
                     Ok(n) => Json::Num(n),
-                    Err(_) if matches!(word.as_str(), "true" | "false" | "null") => Json::Other,
+                    Err(_) if word == "true" => Json::Bool(true),
+                    Err(_) if word == "false" => Json::Bool(false),
+                    Err(_) if word == "null" => Json::Other,
                     Err(_) => return None,
                 }
             }
@@ -206,7 +237,20 @@ pub fn parse_list_at(text: &str, base: Option<&str>) -> Vec<FontEntry> {
             log::warn!("font-list.txt: a font without name_en, file or url: {line}");
             continue;
         };
-        let extension_ok = file.rsplit_once('.').is_some_and(|(_, e)| matches!(e.to_ascii_lowercase().as_str(), "ttf" | "otf" | "ttc"));
+        let kind = match string("kind").as_deref() {
+            None | Some("font") => EntryKind::Font,
+            Some("dictionary") => EntryKind::Dictionary,
+            Some(_) => {
+                log::warn!("font-list.txt: a kind that is not known: {line}");
+                continue;
+            }
+        };
+        let extension = file.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
+        let extension_ok = match kind {
+            EntryKind::Font => matches!(extension.as_str(), "ttf" | "otf" | "ttc"),
+            // The dictionary is the one file the app reads (`ibis_office_base::app_data::VARIANT_DICTIONARY_FILE`).
+            EntryKind::Dictionary => file == ibis_office_base::app_data::VARIANT_DICTIONARY_FILE,
+        };
         let id = string("id").unwrap_or_else(|| file.rsplit_once('.').map_or(file.clone(), |(stem, _)| stem.to_ascii_lowercase()));
         let absolute = |u: String| match base {
             Some(base) => crate::resource_list::resolve_url(base, &u).unwrap_or(u),
@@ -214,7 +258,11 @@ pub fn parse_list_at(text: &str, base: Option<&str>) -> Vec<FontEntry> {
         };
         let license_url = string("license_url").unwrap_or_default();
         let (url, license_url) = (absolute(url), if license_url.is_empty() { license_url } else { absolute(license_url) });
-        if !safe_name(&file) || !extension_ok || !safe_name(&id) || !safe_url(&url) || (!license_url.is_empty() && !safe_url(&license_url)) {
+        let more_urls: Vec<String> = string("more_urls").map(|m| m.split_whitespace().map(|u| absolute(u.to_string())).collect()).unwrap_or_default();
+        let more_ok = more_urls.iter().all(|u| safe_url(u) && FontEntry::file_of(u).is_some());
+        // A dictionary is not kept without its licence beside it (CC BY-SA 2.1 JP: the licence goes with the data).
+        let license_ok = kind == EntryKind::Font || !license_url.is_empty();
+        if !safe_name(&file) || !extension_ok || !safe_name(&id) || !safe_url(&url) || (!license_url.is_empty() && !safe_url(&license_url)) || !more_ok || !license_ok {
             log::warn!("font-list.txt: a name or an address that is not allowed: {line}");
             continue;
         }
@@ -236,6 +284,9 @@ pub fn parse_list_at(text: &str, base: Option<&str>) -> Vec<FontEntry> {
             license: string("license").unwrap_or_default(),
             license_url,
             sha256,
+            kind,
+            checked_by_default: !matches!(get("checked"), Some(Json::Bool(false))),
+            more_urls,
         });
     }
     out
@@ -260,10 +311,23 @@ pub fn set_skipped(file: &str, skipped: bool) {
 
 // ---- What is installed ----------------------------------------------------
 
-/// The folder of a font: `fonts/<id>` in the app's data.
+/// The folder of an entry: `fonts/<id>` in the app's data, and `resources/<id>` for a dictionary (GitHub issue #257).
 #[cfg(not(target_family = "wasm"))]
 pub fn font_folder(entry: &FontEntry) -> Option<std::path::PathBuf> {
-    Some(ibis_office_base::app_data::fonts_dir()?.join(&entry.id))
+    let root = match entry.kind {
+        EntryKind::Font => ibis_office_base::app_data::fonts_dir()?,
+        EntryKind::Dictionary => ibis_office_base::app_data::resources_dir()?,
+    };
+    Some(root.join(&entry.id))
+}
+
+/// The key the browser keeps an entry's file under in IndexedDB: the font's file name, and `resource/dictionary/<file>` for a dictionary (the keys under
+/// `resource/` are not fonts: `www/main.ts`).
+pub fn browser_key(entry: &FontEntry) -> String {
+    match entry.kind {
+        EntryKind::Font => entry.file.clone(),
+        EntryKind::Dictionary => format!("resource/dictionary/{}", entry.file),
+    }
 }
 
 /// Whether the font's file is installed (here, with the size the list gives).
@@ -283,6 +347,9 @@ fn family_key(name: &str) -> String {
 /// name in English or in Japanese, not by the file. A font the PC already has is not offered for download (GitHub issue #233: BIZ UD
 /// Gothic and Mincho come with Windows 10 1809 and later).
 pub fn is_installed_on_pc(entry: &FontEntry, os_families: &std::collections::HashSet<String>) -> bool {
+    if entry.kind != EntryKind::Font {
+        return false;
+    }
     let keys = [family_key(&entry.name_en), family_key(&entry.name_ja)];
     os_families.iter().any(|f| {
         let f = family_key(f);
@@ -310,7 +377,7 @@ pub fn build_rows(entries: &[FontEntry], installed: impl Fn(&FontEntry) -> bool,
         .filter(|e| !installed(e))
         .map(|e| {
             let skipped = skipped(e);
-            Row { entry: e.clone(), checked: !skipped, skipped }
+            Row { entry: e.clone(), checked: !skipped && e.checked_by_default, skipped }
         })
         .collect();
     // A stable sort: the list's order is kept inside each part.
@@ -318,9 +385,10 @@ pub fn build_rows(entries: &[FontEntry], installed: impl Fn(&FontEntry) -> bool,
     rows
 }
 
-/// Whether the startup check has something to ask: a font that is not installed and not skipped.
+/// Whether the startup check has something to ask: a font that is not installed and not skipped. An entry that is off by default (the full dictionary,
+/// GitHub issue #257) does not open the dialog by itself: it is offered with the others, and at Help > セットアップ.
 pub fn has_new(entries: &[FontEntry], installed: impl Fn(&FontEntry) -> bool, skipped: impl Fn(&FontEntry) -> bool) -> bool {
-    entries.iter().any(|e| !installed(e) && !skipped(e))
+    entries.iter().any(|e| e.checked_by_default && !installed(e) && !skipped(e))
 }
 
 /// The header checkbox: all on, all off, or some of both (`None`).
@@ -477,21 +545,52 @@ pub fn download(entry: &FontEntry, progress: &std::sync::atomic::AtomicU64, canc
     let dir = font_folder(entry).ok_or_else(|| failed("no folder for the fonts".into()))?;
     std::fs::create_dir_all(&dir).map_err(|e| failed(format!("{}: {e}", dir.display())))?;
     progress.store(0, Ordering::SeqCst);
+    let mut beside: Vec<(String, String)> = Vec::new();
     if !entry.license_url.is_empty() {
-        let license = dir.join(entry.license_file());
-        let part = dir.join(format!("{}.part", entry.license_file()));
-        let result = fetch_to_file(&entry.license_url, &part, 120, None, cancel);
-        finish(result, &part, &license, None, None)?;
+        beside.push((entry.license_url.clone(), entry.license_file()));
+    }
+    beside.extend(entry.more_files());
+    for (url, name) in beside {
+        let part = dir.join(format!("{name}.part"));
+        let result = fetch_to_file(&url, &part, 120, None, cancel);
+        finish(result, &part, &dir.join(&name), None, None, None)?;
     }
     let font = dir.join(&entry.file);
     let part = dir.join(format!("{}.part", entry.file));
     let result = fetch_to_file(&entry.url, &part, 1800, Some(progress), cancel);
-    finish(result, &part, &font, (entry.size > 0).then_some(entry.size), entry.sha256.as_deref())
+    // A dictionary is put in its place only when it reads as one (not cut, not broken, not decoding past the cap: RUSTSEC-2026-0344); the one there stays otherwise.
+    let readable = |part: &std::path::Path| -> Result<(), String> {
+        let bytes = std::fs::read(part).map_err(|e| format!("{}: {e}", part.display()))?;
+        ibis_doc_model::variant_clusters::VariantClusters::from_zstd(&bytes).map(|_| ()).ok_or_else(|| "the file is not a variant dictionary".to_string())
+    };
+    let check: Option<&dyn Fn(&std::path::Path) -> Result<(), String>> = (entry.kind == EntryKind::Dictionary).then_some(&readable as _);
+    finish(result, &part, &font, (entry.size > 0).then_some(entry.size), entry.sha256.as_deref(), check)?;
+    if entry.kind == EntryKind::Dictionary {
+        use_dictionary(entry);
+    }
+    Ok(())
+}
+
+/// The dictionary of `entry`, just downloaded, answers `IBIS.FIELDMATCH` from now on (a sheet open shows it at its next calculation, F9).
+#[cfg(not(target_family = "wasm"))]
+pub fn use_dictionary(entry: &FontEntry) {
+    let Some(path) = font_folder(entry).map(|dir| dir.join(&entry.file)) else { return };
+    match std::fs::read(&path).ok().and_then(|bytes| ibis_doc_model::variant_clusters::install(&bytes)) {
+        Some((characters, clusters)) => log::info!("variant dictionary {}: {characters} characters in {clusters} clusters", path.display()),
+        None => log::warn!("variant dictionary {}: not read", path.display()),
+    }
 }
 
 /// The end of one transfer: on failure the part is removed; else it is checked and put in its place.
 #[cfg(not(target_family = "wasm"))]
-fn finish(result: Result<(), DownloadError>, part: &std::path::Path, to: &std::path::Path, size: Option<u64>, sha256: Option<&str>) -> Result<(), DownloadError> {
+fn finish(
+    result: Result<(), DownloadError>,
+    part: &std::path::Path,
+    to: &std::path::Path,
+    size: Option<u64>,
+    sha256: Option<&str>,
+    check: Option<&dyn Fn(&std::path::Path) -> Result<(), String>>,
+) -> Result<(), DownloadError> {
     let fail = |e: DownloadError| {
         let _ = std::fs::remove_file(part);
         Err(e)
@@ -512,29 +611,155 @@ fn finish(result: Result<(), DownloadError>, part: &std::path::Path, to: &std::p
             Err(e) => return fail(DownloadError::Failed(e)),
         }
     }
+    if let Some(check) = check
+        && let Err(e) = check(part)
+    {
+        return fail(DownloadError::Failed(e));
+    }
     std::fs::rename(part, to).map_err(|e| {
         let _ = std::fs::remove_file(part);
         DownloadError::Failed(format!("{}: {e}", to.display()))
     })
 }
 
-// ---- The browser version's PDF: the fonts it fetches by itself (K0037) -----------
+// ---- The browser version's PDF: the fonts it fetches by itself (K0037 / K0155) -----------
 
 /// The gothic font the browser version's PDF falls back to for a character the viewer's PC has no font for: its id in `font-list.txt`
 /// and its file's name (BIZ UDGothic, SIL OFL 1.1; the licence lets the PDF embed a subset).
 pub const PDF_FALLBACK_GOTHIC: (&str, &str) = ("BIZUDGothic", "BIZUDGothic-Regular.ttf");
 /// The mincho (serif) one: BIZ UDMincho.
 pub const PDF_FALLBACK_MINCHO: (&str, &str) = ("BIZUDMincho", "BIZUDMincho-Regular.ttf");
+/// Simplified Chinese sans/serif fallbacks (already published on GitHub Pages in `font-list.txt`, SIL OFL 1.1; K0155).
+pub const PDF_FALLBACK_SC_SANS: (&str, &str) = ("NotoSansCJKsc", "NotoSansCJKsc-Regular.otf");
+pub const PDF_FALLBACK_SC_SERIF: (&str, &str) = ("NotoSerifCJKsc", "NotoSerifCJKsc-Regular.otf");
+/// Korean Hangul sans/serif fallbacks (already published on GitHub Pages in `font-list.txt`, SIL OFL 1.1; K0155).
+pub const PDF_FALLBACK_KR_SANS: (&str, &str) = ("NotoSansCJKkr", "NotoSansCJKkr-Regular.otf");
+pub const PDF_FALLBACK_KR_SERIF: (&str, &str) = ("NotoSerifCJKkr", "NotoSerifCJKkr-Regular.otf");
+/// Traditional Chinese sans/serif fallbacks (already published on GitHub Pages in `font-list.txt`, SIL OFL 1.1; K0155).
+pub const PDF_FALLBACK_TC_SANS: (&str, &str) = ("NotoSansCJKtc", "NotoSansCJKtc-Regular.otf");
+pub const PDF_FALLBACK_TC_SERIF: (&str, &str) = ("NotoSerifCJKtc", "NotoSerifCJKtc-Regular.otf");
+/// Optional vector symbols fallback (SIL OFL 1.1) used automatically when listed in the active font list or cached locally (K0155).
+pub const PDF_FALLBACK_SYMBOLS2: (&str, &str) = ("NotoSansSymbols2", "NotoSansSymbols2-Regular.ttf");
+
+/// Whether `families` asks for a serif (mincho / song / batang) typeface.
+fn is_serif_families(families: &[String]) -> bool {
+    families.iter().any(|f| {
+        let f = f.to_lowercase();
+        let generic_serif = f == "serif" || f.contains("times") || f.contains("georgia") || f.contains("garamond") || f.contains("cambria");
+        let cjk_serif = f.contains("mincho")
+            || f.contains("\u{660e}\u{671d}")
+            || f.contains("ming")
+            || f.contains("song")
+            || f.contains("simsun")
+            || f.contains("batang")
+            || f.contains("gungsuh")
+            || f.contains("myungjo");
+        generic_serif || cjk_serif
+    })
+}
+
+/// Whether `c` is a Korean Hangul syllable or Jamo character.
+pub fn is_hangul_char(c: char) -> bool {
+    matches!(
+        c,
+        '\u{1100}'..='\u{11FF}'
+            | '\u{3130}'..='\u{318F}'
+            | '\u{A960}'..='\u{A97F}'
+            | '\u{AC00}'..='\u{D7AF}'
+            | '\u{D7B0}'..='\u{D7FF}'
+    )
+}
+
+/// Whether `c` is a CJK Unified / Compatibility Ideograph.
+pub fn is_cjk_ideograph(c: char) -> bool {
+    matches!(
+        c,
+        '\u{3400}'..='\u{4DBF}'
+            | '\u{4E00}'..='\u{9FFF}'
+            | '\u{F900}'..='\u{FAFF}'
+            | '\u{20000}'..='\u{323AF}'
+    )
+}
+
+/// Whether `c` is a Dingbat, arrow, technical/geometric symbol, or pictograph eligible for
+/// Noto Sans Symbols 2 / Canvas image XObject fallback in Web PDF export (`K0155` §3 ②).
+pub fn is_pdf_symbol_or_dingbat(c: char) -> bool {
+    matches!(
+        c,
+        '\u{2190}'..='\u{2BFF}'
+            | '\u{1F000}'..='\u{1FAFF}'
+            | '\u{E000}'..='\u{F8FF}'
+    )
+}
 
 /// The fallback font for text asked in `families` (first to last): mincho when a family is a serif face (名に「明朝」「mincho」「serif」…),
 /// else gothic.
 pub fn pdf_fallback_for(families: &[String]) -> (&'static str, &'static str) {
-    let serif = families.iter().any(|f| {
-        let f = f.to_lowercase();
-        let generic_serif = f == "serif" || f.contains("times") || f.contains("georgia") || f.contains("garamond") || f.contains("cambria");
-        generic_serif || f.contains("mincho") || f.contains("\u{660e}\u{671d}") || f.contains("ming") || f.contains("song")
+    if is_serif_families(families) { PDF_FALLBACK_MINCHO } else { PDF_FALLBACK_GOTHIC }
+}
+
+/// Ordered on-demand OFL-1.1 fallback fonts (`(id, file)`) needed to cover `uncovered` characters
+/// for a Web PDF text request in `families` (`K0155` §3 ①②).
+///
+/// The caller stops downloading as soon as every character in `uncovered` is covered, so Japanese-only
+/// documents fetch only BIZ UD (4.6–6.1 MB) and never download Noto CJK SC/KR unless SC-only Hanzi
+/// or Hangul characters actually remain uncovered.
+pub fn pdf_fallback_chain_for(families: &[String], uncovered: &std::collections::BTreeSet<char>) -> Vec<(&'static str, &'static str)> {
+    let mut chain = Vec::new();
+    let mut push_unique = |entry: (&'static str, &'static str)| {
+        if !chain.contains(&entry) {
+            chain.push(entry);
+        }
+    };
+    let serif = is_serif_families(families);
+    let has_hangul = uncovered.iter().copied().any(is_hangul_char);
+    let has_ideograph = uncovered.iter().copied().any(is_cjk_ideograph);
+    let has_kana_or_cjk_punct = uncovered.iter().copied().any(|c| {
+        matches!(
+            c,
+            '\u{3000}'..='\u{30FF}' | '\u{31F0}'..='\u{31FF}' | '\u{FF01}'..='\u{FFEF}'
+        )
     });
-    if serif { PDF_FALLBACK_MINCHO } else { PDF_FALLBACK_GOTHIC }
+    let has_symbol = uncovered.iter().copied().any(is_pdf_symbol_or_dingbat);
+    if !has_hangul && !has_ideograph && !has_kana_or_cjk_punct && !has_symbol {
+        return chain;
+    }
+
+    let prefers_sc = families.iter().any(|f| {
+        let l = f.to_lowercase();
+        l.contains("simsun") || l.contains("simhei") || l.contains("yahei") || l.contains("pingfang sc") || l.contains("cjk sc") || l.contains("noto sans sc") || l.contains("noto serif sc")
+    });
+    let prefers_tc = families.iter().any(|f| {
+        let l = f.to_lowercase();
+        l.contains("mingliu") || l.contains("jhenghei") || l.contains("pingfang tc") || l.contains("cjk tc") || l.contains("noto sans tc") || l.contains("noto serif tc")
+    });
+    let prefers_kr = families.iter().any(|f| {
+        let l = f.to_lowercase();
+        l.contains("malgun") || l.contains("batang") || l.contains("gulim") || l.contains("dotum") || l.contains("gungsuh") || l.contains("apple sd gothic") || l.contains("cjk kr") || l.contains("noto sans kr") || l.contains("noto serif kr")
+    });
+
+    // 1. Fast Japanese/common-CJK/MiscSym fallback (BIZ UD, 4.6–6.1 MB) whenever non-Hangul CJK
+    //    or symbol characters exist and the request does not explicitly ask for SC/TC/KR.
+    if (has_kana_or_cjk_punct || has_ideograph || has_symbol) && !prefers_sc && !prefers_tc && !prefers_kr {
+        push_unique(if serif { PDF_FALLBACK_MINCHO } else { PDF_FALLBACK_GOTHIC });
+    }
+    // 2. Korean Hangul (Noto Sans/Serif CJK KR — already published on GitHub Pages).
+    if has_hangul || prefers_kr {
+        push_unique(if serif { PDF_FALLBACK_KR_SERIF } else { PDF_FALLBACK_KR_SANS });
+    }
+    // 3. Simplified Chinese / remaining CJK ideographs (Noto Sans/Serif CJK SC — already on GitHub Pages).
+    if has_ideograph || prefers_sc {
+        push_unique(if serif { PDF_FALLBACK_SC_SERIF } else { PDF_FALLBACK_SC_SANS });
+    }
+    // 4. Traditional Chinese if explicitly requested or ideographs remain.
+    if prefers_tc {
+        push_unique(if serif { PDF_FALLBACK_TC_SERIF } else { PDF_FALLBACK_TC_SANS });
+    }
+    // 5. Optional vector symbol font (Noto Sans Symbols 2) when Dingbats/symbols remain.
+    if has_symbol {
+        push_unique(PDF_FALLBACK_SYMBOLS2);
+    }
+    chain
 }
 
 /// The font file `file` of the list's font `id`, for the PDF: the copy already kept (`load`) is used as it is; else the list is read
@@ -673,7 +898,7 @@ pub mod test_support {
 
 #[cfg(test)]
 mod tests {
-    use super::{all_checked, build_rows, has_new, is_installed_on_pc, list_url, obtain_font, parse_list, parse_list_at, pdf_fallback_for, size_text, toggle_all, FontEntry};
+    use super::{all_checked, build_rows, has_new, is_installed_on_pc, list_url, obtain_font, parse_list, parse_list_at, pdf_fallback_for, size_text, toggle_all, EntryKind, FontEntry, LIST_URL};
 
     fn entry(file: &str) -> FontEntry {
         parse_list(&format!("{{\"name_en\":\"N\",\"file\":\"{file}\",\"url\":\"https://example.com/{file}\"}}")).remove(0)
@@ -749,6 +974,90 @@ mod tests {
             "{\"name_en\":\"Broken\",\"file\":\"b.ttf\",\"url\":\"https://x.example/b.ttf\"\n",
         ));
         assert_eq!(list.iter().map(|f| f.file.as_str()).collect::<Vec<_>>(), ["l.ttf"], "one font, the first of the same file name");
+    }
+
+    const DICTIONARY_LINE: &str = "{\"id\":\"vc-full\",\"kind\":\"dictionary\",\"checked\":false,\"name_en\":\"Variants, full\",\"name_ja\":\"\\u7570\\u4f53\\u5b57\",\"file\":\"variant-clusters.zst\",\"size\":170136,\"url\":\"https://x.example/vc/variant-clusters.zst\",\"license\":\"CC BY-SA 2.1 JP\",\"license_url\":\"https://x.example/vc/NOTICE.md\",\"more_urls\":\"https://x.example/vc/LICENSE-Mozc.txt https://x.example/vc/LICENSE-NIJL.txt\"}";
+
+    /// GitHub issue #257 T01: a dictionary line is read with its kind, its default (off), its licence and the other files beside it; a font line without the new keys is a
+    /// font, on by default, as before.
+    #[test]
+    fn issue257_list_parses_optional_variant_dictionary_entry() {
+        let list = parse_list(&format!("{DICTIONARY_LINE}\n{{\"name_en\":\"F\",\"file\":\"f.ttf\",\"url\":\"https://x.example/f.ttf\"}}\n"));
+        assert_eq!(list.len(), 2);
+        let d = &list[0];
+        assert_eq!((d.kind, d.checked_by_default, d.id.as_str(), d.file.as_str(), d.size), (EntryKind::Dictionary, false, "vc-full", "variant-clusters.zst", 170136));
+        assert_eq!((d.name_ja.as_str(), d.license.as_str(), d.license_file()), ("異体字", "CC BY-SA 2.1 JP", "NOTICE.md".to_string()));
+        assert_eq!(d.more_files(), vec![("https://x.example/vc/LICENSE-Mozc.txt".to_string(), "LICENSE-Mozc.txt".to_string()), ("https://x.example/vc/LICENSE-NIJL.txt".to_string(), "LICENSE-NIJL.txt".to_string())]);
+        let f = &list[1];
+        assert_eq!((f.kind, f.checked_by_default, f.more_urls.len()), (EntryKind::Font, true, 0));
+        // `"checked":true` and a kind `font` are the defaults written out.
+        let explicit = parse_list("{\"kind\":\"font\",\"checked\":true,\"name_en\":\"G\",\"file\":\"g.otf\",\"url\":\"https://x.example/g.otf\"}");
+        assert_eq!((explicit[0].kind, explicit[0].checked_by_default), (EntryKind::Font, true));
+    }
+
+    /// GitHub issue #257 T02: the dictionary's row is off when the dialog opens and the fonts' rows are as before (on, the skipped last and off); an entry that is
+    /// off by default does not by itself make the start ask; the header's check box turns it on with the others.
+    #[test]
+    fn issue257_optional_entry_defaults_unchecked_and_preserves_font_rows() {
+        let list = parse_list(&format!("{DICTIONARY_LINE}\n{{\"name_en\":\"A\",\"file\":\"a.ttf\",\"url\":\"https://x.example/a.ttf\"}}\n{{\"name_en\":\"B\",\"file\":\"b.ttf\",\"url\":\"https://x.example/b.ttf\"}}\n"));
+        let mut rows = build_rows(&list, |_| false, |e| e.file == "b.ttf");
+        let shown: Vec<(&str, bool, bool)> = rows.iter().map(|r| (r.entry.file.as_str(), r.checked, r.skipped)).collect();
+        assert_eq!(shown, vec![("variant-clusters.zst", false, false), ("a.ttf", true, false), ("b.ttf", false, true)]);
+        assert_eq!(all_checked(&rows), None, "mixed");
+        toggle_all(&mut rows);
+        assert!(rows.iter().all(|r| r.checked), "the header's box turns the dictionary on too");
+        assert!(has_new(&list, |_| false, |_| false), "a font not installed: the start asks");
+        assert!(!has_new(&list, |e| e.kind == EntryKind::Font, |_| false), "only the dictionary not installed: the start does not ask for it alone");
+        // Not a font: a PC's families never make it installed.
+        let families: std::collections::HashSet<String> = ["Variants, full".to_string(), "異体字".to_string()].into();
+        assert!(!is_installed_on_pc(&list[0], &families));
+    }
+
+    /// GitHub issue #257 T09: lines that would put a file where it must not be, or that are not a dictionary the app reads, are left out; the rest of the list stays.
+    #[test]
+    fn issue257_list_rejects_unsafe_names_and_handles_edge_lists() {
+        let line = |change: &dyn Fn(&str) -> String| change(DICTIONARY_LINE);
+        for (bad, why) in [
+            (line(&|l| l.replace("\"id\":\"vc-full\"", "\"id\":\"../vc\"")), "an id that climbs"),
+            (line(&|l| l.replace("\"file\":\"variant-clusters.zst\"", "\"file\":\"../variant-clusters.zst\"")), "a file that climbs"),
+            (line(&|l| l.replace("\"file\":\"variant-clusters.zst\"", "\"file\":\"other.zst\"")), "a file the app does not read"),
+            (line(&|l| l.replace("\"file\":\"variant-clusters.zst\"", "\"file\":\"variant-clusters.ttf\"")), "not the dictionary's file"),
+            (line(&|l| l.replace("\"kind\":\"dictionary\"", "\"kind\":\"plugin\"")), "a kind that is not known"),
+            (line(&|l| l.replace("https://x.example/vc/LICENSE-NIJL.txt", "http://x.example/vc/LICENSE-NIJL.txt")), "a licence over plain http"),
+            (line(&|l| l.replace("https://x.example/vc/LICENSE-NIJL.txt", "https://x.example/vc/")), "a licence address with no file name"),
+            (line(&|l| l.replace("\"license_url\":\"https://x.example/vc/NOTICE.md\",", "")), "a dictionary without its licence"),
+            (line(&|l| l.replace("https://x.example/vc/variant-clusters.zst", "file:///C:/variant-clusters.zst")), "not https"),
+        ] {
+            assert!(parse_list(&bad).is_empty(), "{why}: {bad}");
+            let with_font = parse_list(&format!("{bad}\n{{\"name_en\":\"A\",\"file\":\"a.ttf\",\"url\":\"https://x.example/a.ttf\"}}"));
+            assert_eq!(with_font.len(), 1, "{why}: the font after it is read");
+        }
+        // A font may not be a .zst; an empty list and one of comments only are empty; the dictionary alone is a list of one.
+        assert!(parse_list("{\"name_en\":\"A\",\"file\":\"variant-clusters.zst\",\"url\":\"https://x.example/variant-clusters.zst\"}").is_empty());
+        assert!(parse_list("").is_empty() && parse_list("# none\n\n").is_empty());
+        assert_eq!(parse_list(DICTIONARY_LINE).len(), 1);
+    }
+
+    /// GitHub issue #257 T17: the published list has the full edition: a dictionary, off by default, its file on Pages under `resources/<id>/` with its size and
+    /// sha256 (of the file as distributed, dict20261129d), the CC BY-SA licence with NOTICE.md and the other sources' licence files beside it.
+    #[test]
+    fn issue257_published_list_has_valid_mj_dictionary_entry() {
+        let text = include_str!("../../../publish/docs/font-list.txt");
+        let list = parse_list_at(text, Some(LIST_URL));
+        let dictionaries: Vec<&FontEntry> = list.iter().filter(|e| e.kind == EntryKind::Dictionary).collect();
+        assert_eq!(dictionaries.len(), 1);
+        let d = dictionaries[0];
+        let base = "https://ibisjp.github.io/ibis-office/resources/variant-clusters-full/";
+        assert_eq!((d.id.as_str(), d.file.as_str(), d.checked_by_default), ("variant-clusters-full", "variant-clusters.zst", false));
+        assert_eq!((d.size, d.sha256.as_deref()), (170_136, Some("ee1db43868ee854988a63a50a16d7537337214b3c669f8f6a2f5c91cb7f5884e")));
+        assert_eq!(d.url, format!("{base}variant-clusters.zst"));
+        assert_eq!((d.license.as_str(), d.license_url.clone()), ("CC BY-SA 2.1 JP", format!("{base}NOTICE.md")));
+        let more: Vec<String> = d.more_files().into_iter().map(|(_, name)| name).collect();
+        assert_eq!(more, ["LICENSE-Mozc.txt", "LICENSE-NIJL.txt", "LICENSE-OpenCC.txt", "LICENSE-Unicode.txt"]);
+        // Short enough for the table's name column (the full name was cut there); the licence column says CC BY-SA and links the notice that names the MJ map.
+        assert_eq!((d.name_ja.as_str(), d.name_en.as_str()), ("異体字の辞書（完全版）", "Variant dictionary (full)"));
+        // It alone does not make a start ask (everything else installed).
+        assert!(!has_new(&list, |e| e.kind == EntryKind::Font, |_| false));
     }
 
     /// K0136: the published list offers Noto Sans CJK KR and Noto Serif CJK KR (SIL OFL 1.1, the Google/Adobe files as distributed, from github.com/notofonts/noto-cjk), in the form
@@ -851,6 +1160,30 @@ mod tests {
     }
 
     #[test]
+    fn k0155_pdf_fallback_chain_selects_sc_kr_and_symbols_on_demand() {
+        use std::collections::BTreeSet;
+        let fam = |names: &[&str]| names.iter().map(|n| n.to_string()).collect::<Vec<_>>();
+        let ids = |names: &[&str], text: &str| -> Vec<&'static str> {
+            let set: BTreeSet<char> = text.chars().collect();
+            super::pdf_fallback_chain_for(&fam(names), &set).into_iter().map(|(id, _)| id).collect()
+        };
+        // ASCII only -> no downloads.
+        assert!(ids(&["sans-serif"], "Hello 123").is_empty());
+        // Pure kana -> BIZ UD only (no SC/KR download).
+        assert_eq!(ids(&["sans-serif"], "あいうえお"), vec!["BIZUDGothic"]);
+        // Hangul only -> NotoSansCJKkr directly (no BIZ UD needed).
+        assert_eq!(ids(&["sans-serif"], "한글테스트"), vec!["NotoSansCJKkr"]);
+        assert_eq!(ids(&["Batang", "serif"], "한글테스트"), vec!["NotoSerifCJKkr"]);
+        // Simplified Chinese ideographs -> BIZ UD then NotoSansCJKsc (serif -> NotoSerifCJKsc).
+        assert_eq!(ids(&["sans-serif"], "简测试"), vec!["BIZUDGothic", "NotoSansCJKsc"]);
+        assert_eq!(ids(&["SimSun"], "简测试"), vec!["NotoSerifCJKsc"]);
+        // Mixed JA + SC + KR -> BIZ UD + KR + SC.
+        assert_eq!(ids(&["游明朝"], "日本語简测试한글"), vec!["BIZUDMincho", "NotoSerifCJKkr", "NotoSerifCJKsc"]);
+        // Dingbats -> includes NotoSansSymbols2 candidate.
+        assert_eq!(ids(&["sans-serif"], "✂✈✔"), vec!["BIZUDGothic", "NotoSansSymbols2"]);
+    }
+
+    #[test]
     fn a_kept_font_is_used_without_asking_the_list() {
         let got = block_on(obtain_font(
             "BIZUDGothic",
@@ -949,6 +1282,100 @@ mod tests {
             clean(&wrong_size);
         }
 
+        /// GitHub issue #257 T03: the dictionary is kept in `resources/<id>/` with its notice and licences, answers at once, and is checked before it takes the
+        /// place of the one there: a wrong size or hash, a file that is not a dictionary (cut, not zstd, decoding past 16 MiB) and a cancel fail, leave no `.part`, and
+        /// leave the dictionary installed before (its file and the one that answers).
+        #[test]
+        fn issue257_download_verifies_license_size_sha256_and_zstd_integrity() {
+            use ibis_doc_model::variant_clusters::{self as vc, basic_with, encode, stored_zstd};
+            let extra = ibis_doc_model::variant_clusters::unclustered_pair();
+            let good = stored_zstd(&encode(&basic_with(&[vec![extra.0, extra.1]])));
+            let bomb = stored_zstd(&vec![0u8; 17 * 1024 * 1024]);
+            let sha = {
+                let file = ibis_office_base::app_data::resources_dir().unwrap().join("t-d-sha.zst");
+                std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+                std::fs::write(&file, &good).unwrap();
+                let sha = crate::update::sha256_of(&file).expect("the hash");
+                let _ = std::fs::remove_file(&file);
+                sha
+            };
+            let mut routes: Vec<(String, Route)> = vec![];
+            for id in ["t-d-ok", "t-d-size", "t-d-hash", "t-d-cut", "t-d-junk", "t-d-bomb", "t-d-cancel"] {
+                routes.push((format!("/{id}/NOTICE.md"), Route::Body(b"CC BY-SA 2.1 JP".to_vec())));
+                routes.push((format!("/{id}/LICENSE-Mozc.txt"), Route::Body(b"BSD".to_vec())));
+            }
+            for (id, body) in [("t-d-ok", good.clone()), ("t-d-size", good.clone()), ("t-d-hash", good.clone()), ("t-d-cut", good[..good.len() / 2].to_vec()), ("t-d-junk", vec![7; 4000]), ("t-d-bomb", bomb.clone())] {
+                routes.push((format!("/{id}/variant-clusters.zst"), Route::Body(body)));
+            }
+            routes.push(("/t-d-cancel/variant-clusters.zst".into(), Route::Stalls { total: 1 << 20 }));
+            let server = Server::start(routes.iter().map(|(p, r)| (p.as_str(), r.clone())).collect());
+            let dictionary = |id: &str, size: usize, sha256: Option<&str>| -> FontEntry {
+                let sha = sha256.map(|h| format!(",\"sha256\":\"{h}\"")).unwrap_or_default();
+                let e = parse_list(&format!(
+                    "{{\"id\":\"{id}\",\"kind\":\"dictionary\",\"checked\":false,\"name_en\":\"V\",\"file\":\"variant-clusters.zst\",\"size\":{size},\"url\":\"{}\",\"license\":\"CC BY-SA 2.1 JP\",\"license_url\":\"{}\",\"more_urls\":\"{}\"{sha}}}",
+                    server.url(&format!("/{id}/variant-clusters.zst")),
+                    server.url(&format!("/{id}/NOTICE.md")),
+                    server.url(&format!("/{id}/LICENSE-Mozc.txt")),
+                ))
+                .remove(0);
+                let _ = std::fs::remove_dir_all(font_folder(&e).unwrap());
+                e
+            };
+            let (progress, cancel) = (AtomicU64::new(0), AtomicBool::new(false));
+            vc::uninstall();
+            // (a) As it should be: in resources/<id>/, beside its notice and licence, nothing unfinished; it answers now.
+            let ok = dictionary("t-d-ok", good.len(), Some(&sha));
+            assert_eq!(download(&ok, &progress, &cancel), Ok(()));
+            let dir = font_folder(&ok).unwrap();
+            assert_eq!(dir, ibis_office_base::app_data::resources_dir().unwrap().join("t-d-ok"));
+            assert!(is_installed(&ok));
+            assert_eq!(std::fs::read(dir.join("NOTICE.md")).unwrap(), b"CC BY-SA 2.1 JP");
+            assert_eq!(std::fs::read(dir.join("LICENSE-Mozc.txt")).unwrap(), b"BSD");
+            let names = |dir: &std::path::Path| -> Vec<String> { let mut n: Vec<String> = std::fs::read_dir(dir).unwrap().flatten().map(|f| f.file_name().to_string_lossy().into_owned()).collect(); n.sort(); n };
+            assert_eq!(names(&dir), ["LICENSE-Mozc.txt", "NOTICE.md", "variant-clusters.zst"]);
+            assert_eq!(vc::cluster_of(extra.0), vc::cluster_of(extra.1), "the full edition answers at once");
+            assert!(vc::cluster_of(extra.0).is_some());
+            // (b) (c) (e) Each fails and leaves nothing of its own; the one installed stays (file and answers).
+            let bad = [
+                dictionary("t-d-size", good.len() - 1, None),
+                dictionary("t-d-hash", good.len(), Some(&"0".repeat(64))),
+                dictionary("t-d-cut", good.len() / 2, None),
+                dictionary("t-d-junk", 4000, None),
+                dictionary("t-d-bomb", bomb.len(), None),
+            ];
+            for e in &bad {
+                let result = download(e, &progress, &cancel);
+                assert!(matches!(result, Err(DownloadError::Failed(_))), "{}: {result:?}", e.id);
+                assert!(!is_installed(e), "{}", e.id);
+                let left: Vec<String> = names(&font_folder(e).unwrap()).into_iter().filter(|n| n.ends_with(".part") || n.ends_with(".zst")).collect();
+                assert!(left.is_empty(), "{}: {left:?}", e.id);
+                assert_eq!(vc::cluster_of(extra.0), vc::cluster_of(extra.1), "{}: the installed one still answers", e.id);
+                assert_eq!(std::fs::read(dir.join("variant-clusters.zst")).unwrap(), good, "{}: its file is intact", e.id);
+            }
+            // (d) A cancel stops it and removes the unfinished file.
+            let stall = dictionary("t-d-cancel", 1 << 20, None);
+            let (progress, cancel) = (AtomicU64::new(0), AtomicBool::new(false));
+            let result = std::thread::scope(|scope| {
+                scope.spawn(|| {
+                    for _ in 0..100 {
+                        if progress.load(Ordering::SeqCst) > 0 {
+                            break;
+                        }
+                        std::thread::sleep(std::time::Duration::from_millis(50));
+                    }
+                    cancel.store(true, Ordering::SeqCst);
+                });
+                download(&stall, &progress, &cancel)
+            });
+            assert_eq!(result, Err(DownloadError::Cancelled));
+            assert!(!font_folder(&stall).unwrap().join("variant-clusters.zst.part").exists());
+            assert!(!is_installed(&stall));
+            for e in bad.iter().chain([&ok, &stall]) {
+                clean(e);
+            }
+            vc::uninstall();
+        }
+
         #[test]
         fn no_server_is_a_failure_not_a_panic() {
             let server = Server::start(vec![]);
@@ -990,8 +1417,8 @@ mod tests {
             let list = parse_list(include_str!("../../../publish/docs/font-list.txt"));
             // IPAmj Mincho, then the Digital Agency's Add Character_GJMincho (the characters MJ lacks, #158), then the PDF stand-ins BIZ UDGothic / BIZ UDMincho
             // the Korean stand-ins Noto Sans / Serif CJK KR (K0136, #297), and the Japanese, Simplified and Traditional Chinese
-            // Noto Sans / Serif CJK (#362, for a PDF whose CJK fonts are not embedded): twelve lines.
-            assert_eq!(list.len(), 12);
+            // Noto Sans / Serif CJK (#362, for a PDF whose CJK fonts are not embedded): twelve fonts, and the full edition of the variant dictionary (#257).
+            assert_eq!(list.len(), 13);
             for (id, file, size) in [
                 ("NotoSansCJKjp", "NotoSansCJKjp-Regular.otf", 16_467_736),
                 ("NotoSerifCJKjp", "NotoSerifCJKjp-Regular.otf", 24_573_864),

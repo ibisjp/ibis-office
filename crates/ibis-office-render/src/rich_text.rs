@@ -1523,9 +1523,9 @@ impl Element for RichParagraphElement {
             let q = quota.get_or_insert_with(|| balanced_quota(&t.block.line_boxes.borrow(), column_height, count));
             (!q.is_empty()).then(|| q.clone())
         });
-        // The embedding level of each character of an rtl paragraph (UAX #9, base level 1), by character.
+        // The embedding level of each character (UAX #9, with the paragraph's direction as the base) of a paragraph that runs right to left or has text that does.
         // limit-ok: one level for each character of `layout.chars`, which this paragraph has already laid out (the same length).
-        let bidi_levels: Option<Vec<unicode_bidi::Level>> = paragraph.rtl.then(|| bidi_levels_of(layout.chars.iter().map(|c| c.c)));
+        let bidi_levels: Option<Vec<unicode_bidi::Level>> = (paragraph.rtl || layout.chars.iter().any(|c| is_rtl_base_letter(c.c))).then(|| bidi_levels_of(layout.chars.iter().map(|c| c.c), paragraph.rtl));
         for (n, line) in layout.lines.iter().enumerate() {
             let mut column_shift = 0.0;
             if let Some((t, (column_height, pitch, count))) = flow {
@@ -1729,7 +1729,7 @@ impl Element for RichParagraphElement {
                     underline: None,
                     strikethrough: None,
                 };
-                let shaped = window.text_system().shape_line(text.to_string().into(), px(piece.size), &[run], None);
+                let shaped = shape_line_cached(window.text_system(), text, piece.size, &run);
                 let y = baseline - piece.raise + align_offset(paragraph.font_align, piece, reference);
                 let turn = line_turn;
                 let advance: f32 = (i..j).map(|k| layout.chars[k].advance + char_extra(k)).sum();
@@ -1753,10 +1753,11 @@ impl Element for RichParagraphElement {
                     let mut readable = true;
                     'glyphs: for run in &shaped.runs {
                         let Some((data, index)) = window.text_system().font_data(run.font_id) else { readable = false; break };
+                        let variations = window.text_system().font_variations(run.font_id);
                         for glyph in &run.glyphs {
-                            let before = text[..glyph.index.min(text.len())].chars().count() as f32;
-                            let (gx, gy) = (x + f32::from(glyph.position.x) + piece.spacing_px() * before, y + f32::from(glyph.position.y));
-                            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size) else { readable = false; break 'glyphs };
+                            let moved = moved_by(&shaped, text, glyph.index, |_| piece.spacing_px());
+                            let (gx, gy) = (x + f32::from(glyph.position.x) + moved, y + f32::from(glyph.position.y));
+                            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size, &variations) else { readable = false; break 'glyphs };
                             let polygons = slanted_if_synthetic(polygons, window.text_system().synthetic_style(run.font_id).1);
                             let mut polygons: Vec<Vec<(f32, f32)>> = polygons.into_iter().map(|p| p.into_iter().map(|(a, b)| (gx + a, gy + b)).collect()).collect();
                             // East Asian vertical writing bent to 四角: an East Asian character is turned a quarter turn counter-clockwise about the middle of its cell (the screen's y runs down:
@@ -1845,10 +1846,11 @@ impl Element for RichParagraphElement {
                     let mut readable = true;
                     'glow_glyphs: for run in &shaped.runs {
                         let Some((data, index)) = window.text_system().font_data(run.font_id) else { readable = false; break };
+                        let variations = window.text_system().font_variations(run.font_id);
                         for glyph in &run.glyphs {
-                            let before = text[..glyph.index.min(text.len())].chars().count() as f32;
-                            let (gx, gy) = (x + f32::from(glyph.position.x) + (piece.spacing_px() + extra) * before, y + f32::from(glyph.position.y));
-                            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size) else { readable = false; break 'glow_glyphs };
+                            let moved = moved_by(&shaped, text, glyph.index, |_| piece.spacing_px() + extra);
+                            let (gx, gy) = (x + f32::from(glyph.position.x) + moved, y + f32::from(glyph.position.y));
+                            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size, &variations) else { readable = false; break 'glow_glyphs };
                             let polygons = slanted_if_synthetic(polygons, window.text_system().synthetic_style(run.font_id).1);
                             let polygons: crate::blur_shadow::Polygons = polygons.into_iter().map(|p| p.into_iter().map(|(a, b)| (gx + a, gy + b)).collect()).collect();
                             if grow > 0.0 {
@@ -1880,8 +1882,8 @@ impl Element for RichParagraphElement {
                                     if cluster.trim().is_empty() {
                                         continue;
                                     }
-                                    let before = text[..start].chars().count() as f32;
-                                    clusters.push((cluster.to_string(), margin + f32::from(glyph.position.x) + (piece.spacing_px() + extra) * before));
+                                    let moved = moved_by(&shaped, text, start, |_| piece.spacing_px() + extra);
+                                    clusters.push((cluster.to_string(), margin + f32::from(glyph.position.x) + moved));
                                 }
                             }
                             let css = crate::browser_raster::css_font(&piece.font, piece.size);
@@ -1909,8 +1911,8 @@ impl Element for RichParagraphElement {
                         let at = point(px(x + dx + ox), px(y + dy + oy));
                         for run in &shaped.runs {
                             for glyph in &run.glyphs {
-                                let before = text[..glyph.index.min(text.len())].chars().count() as f32;
-                                let _ = window.paint_glyph(at + glyph.position + point(px((piece.spacing_px() + extra) * before), px(0.0)), run.font_id, glyph.id, px(piece.size), tint);
+                                let moved = moved_by(&shaped, text, glyph.index, |_| piece.spacing_px() + extra);
+                                let _ = window.paint_glyph(at + glyph.position + point(px(moved), px(0.0)), run.font_id, glyph.id, px(piece.size), tint);
                             }
                         }
                     }
@@ -1922,11 +1924,12 @@ impl Element for RichParagraphElement {
                     let mut all: Vec<Vec<(f32, f32)>> = Vec::new();
                     for run in &shaped.runs {
                         let (data, index) = window.text_system().font_data(run.font_id)?;
+                        let variations = window.text_system().font_variations(run.font_id);
                         let italic = window.text_system().synthetic_style(run.font_id).1;
                         for glyph in &run.glyphs {
                             let before = text[..glyph.index.min(text.len())].chars().count();
-                            let dx: f32 = (i..(i + before).min(j)).map(|k| layout.chars[k].advance + char_extra(k) - layout.chars[k].raw).sum::<f32>() + layout.chars.get(i + before).filter(|_| i + before < j).map_or(0.0, |c| c.shift);
-                            let polygons = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size)?;
+                            let dx: f32 = moved_by(&shaped, text, glyph.index, |k| layout.chars.get(i + k).filter(|_| i + k < j).map_or(0.0, |c| c.advance + char_extra(i + k) - c.raw)) + layout.chars.get(i + before).filter(|_| i + before < j).map_or(0.0, |c| c.shift);
+                            let polygons = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size, &variations)?;
                             let (gx, gy) = (x + f32::from(glyph.position.x) + dx, y + f32::from(glyph.position.y));
                             all.extend(slanted_if_synthetic(polygons, italic).into_iter().map(|c| c.into_iter().map(|(a, b)| (gx + a, gy + b)).collect()));
                         }
@@ -1946,7 +1949,7 @@ impl Element for RichParagraphElement {
                         for run in &shaped.runs {
                             for glyph in &run.glyphs {
                                 let before = text[..glyph.index.min(text.len())].chars().count();
-                                let dx: f32 = (i..(i + before).min(j)).map(|k| layout.chars[k].advance + char_extra(k) - layout.chars[k].raw).sum::<f32>() + layout.chars.get(i + before).filter(|_| i + before < j).map_or(0.0, |c| c.shift);
+                                let dx: f32 = moved_by(&shaped, text, glyph.index, |k| layout.chars.get(i + k).filter(|_| i + k < j).map_or(0.0, |c| c.advance + char_extra(i + k) - c.raw)) + layout.chars.get(i + before).filter(|_| i + before < j).map_or(0.0, |c| c.shift);
                                 let _ = window.paint_glyph(at + glyph.position + point(px(dx), px(0.0)), run.font_id, glyph.id, px(piece.size), color);
                             }
                         }
@@ -2060,20 +2063,21 @@ fn paint_glyph_scaled(window: &mut Window, at: (f32, f32), angle: f32, xscale: f
 fn paint_glyph_sheared(window: &mut Window, (tx, ty): (f32, f32), angle: f32, xscale: f32, shear: f32, font_id: FontId, glyph: GlyphId, size: f32, color: Hsla, trace: Option<&Trace>) {
     if let Some(trace) = trace {
         // The glyph's contours where it is painted (its outline is stroked over it once the line is painted).
-        if let Some((data, index)) = window.text_system().font_data(font_id)
-            && let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.0, size)
-        {
-            let polygons = slanted_if_synthetic(polygons, window.text_system().synthetic_style(font_id).1);
-            let (sin, cos) = angle.sin_cos();
-            trace.borrow_mut().extend(polygons.into_iter().map(|contour| {
-                contour
-                    .into_iter()
-                    .map(|(a, b)| {
-                        let x = a * xscale + shear * b;
-                        (cos * x - sin * b + tx, sin * x + cos * b + ty)
-                    })
-                    .collect()
-            }));
+        if let Some((data, index)) = window.text_system().font_data(font_id) {
+            let variations = window.text_system().font_variations(font_id);
+            if let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.0, size, &variations) {
+                let polygons = slanted_if_synthetic(polygons, window.text_system().synthetic_style(font_id).1);
+                let (sin, cos) = angle.sin_cos();
+                trace.borrow_mut().extend(polygons.into_iter().map(|contour| {
+                    contour
+                        .into_iter()
+                        .map(|(a, b)| {
+                            let x = a * xscale + shear * b;
+                            (cos * x - sin * b + tx, sin * x + cos * b + ty)
+                        })
+                        .collect()
+                }));
+            }
         }
     }
     let scale = window.scale_factor();
@@ -2125,14 +2129,15 @@ fn paint_turned(shaped: &ShapedLine, text: &str, chars: &[Char], piece: &Piece, 
         paint_turned_rect(window, (x, y - piece.ascent, advance, piece.ascent + piece.descent), color, turn);
     }
     let glyph_at = |index: usize, position: Point<Pixels>| {
-        let before = text[..index.min(text.len())].chars().count() as f32;
-        (x + f32::from(position.x) + piece.spacing_px() * before, y + f32::from(position.y))
+        let moved = moved_by(shaped, text, index, |_| piece.spacing_px());
+        (x + f32::from(position.x) + moved, y + f32::from(position.y))
     };
     // The outline (`a:ln`): the glyphs' contours stroked over the fill (as the unturned text's is), where they can be read; where they
     // cannot it is the glyphs painted round themselves, under the fill.
     let readable = piece.outline.is_some()
         && shaped.runs.iter().all(|run| {
-            window.text_system().font_data(run.font_id).is_some_and(|(data, index)| run.glyphs.iter().all(|g| crate::glyph_outline::glyph_polygons(&data, index, g.id.0, piece.size).is_some()))
+            let variations = window.text_system().font_variations(run.font_id);
+            window.text_system().font_data(run.font_id).is_some_and(|(data, index)| run.glyphs.iter().all(|g| crate::glyph_outline::glyph_polygons(&data, index, g.id.0, piece.size, &variations).is_some()))
         });
     let trace: Trace = Trace::default();
     let trace_ref = readable.then_some(&trace);
@@ -2271,10 +2276,11 @@ fn paint_filled(
     let mut contours: Vec<Vec<(f32, f32)>> = Vec::new();
     for run in &shaped.runs {
         let Some((data, index)) = window.text_system().font_data(run.font_id) else { return false };
+        let variations = window.text_system().font_variations(run.font_id);
         for glyph in &run.glyphs {
-            let before = text[..glyph.index.min(text.len())].chars().count() as f32;
-            let (gx, gy) = (x + f32::from(glyph.position.x) + piece.spacing_px() * before, y + f32::from(glyph.position.y));
-            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size) else { return false };
+            let moved = moved_by(&shaped, text, glyph.index, |_| piece.spacing_px());
+            let (gx, gy) = (x + f32::from(glyph.position.x) + moved, y + f32::from(glyph.position.y));
+            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size, &variations) else { return false };
             let polygons = slanted_if_synthetic(polygons, window.text_system().synthetic_style(run.font_id).1);
             contours.extend(polygons.into_iter().map(|p| p.into_iter().map(|(px_, py)| (gx + px_ - bx, gy + py - by)).collect()));
         }
@@ -2313,10 +2319,11 @@ fn paint_reflection(shaped: &ShapedLine, text: &str, piece: &Piece, extra: f32, 
     let mut contours: Vec<Vec<(f32, f32)>> = Vec::new();
     for run in &shaped.runs {
         let Some((data, index)) = window.text_system().font_data(run.font_id) else { return };
+        let variations = window.text_system().font_variations(run.font_id);
         for glyph in &run.glyphs {
-            let before = text[..glyph.index.min(text.len())].chars().count() as f32;
-            let (gx, gy) = (x + f32::from(glyph.position.x) + (piece.spacing_px() + extra) * before, y + f32::from(glyph.position.y));
-            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size) else { return };
+            let moved = moved_by(&shaped, text, glyph.index, |_| piece.spacing_px() + extra);
+            let (gx, gy) = (x + f32::from(glyph.position.x) + moved, y + f32::from(glyph.position.y));
+            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size, &variations) else { return };
             let polygons = slanted_if_synthetic(polygons, window.text_system().synthetic_style(run.font_id).1);
             contours.extend(polygons.into_iter().map(|p| p.into_iter().map(|(a, b)| crate::text_reflection::reflected_point(r, (gx + a, gy + b), x, y, px_per_point)).collect::<Vec<_>>()));
         }
@@ -2333,16 +2340,72 @@ fn paint_reflection(shaped: &ShapedLine, text: &str, piece: &Piece, extra: f32, 
     let local: Vec<Vec<(f32, f32)>> = contours.iter().map(|c| c.iter().map(|&(a, b)| (a - x, b - top)).collect()).collect();
     crate::gradient::paint_gradient(window, &faded, &local, (advance.max(1.0), height.max(1.0)), 1.0, &|pts: &[(f32, f32)]| pts.iter().map(|&(a, b)| point(px(a + x), px(b + top))).collect());
 }
+
+thread_local! {
+    static LINE_SHAPES: std::cell::RefCell<(u64, std::collections::HashMap<u64, (Font, std::rc::Rc<ShapedLine>)>)> =
+        std::cell::RefCell::new((0, std::collections::HashMap::new()));
+}
+
+/// Forget the shaped lines. Their keys hold the text system they were shaped by: a Quick Look request draws with a text system of its own, so what it shaped
+/// is never found again by the next one and would stay (K0276).
+pub fn clear_line_shapes() {
+    LINE_SHAPES.with(|c| c.borrow_mut().1 = std::collections::HashMap::new());
+}
+
+/// #392 H2: cache `WindowTextSystem::shape_line` across `lay_out_in` and `paint` (and across frames
+/// for unchanged text runs) so CoreText / DirectWrite shaping is not repeated twice per piece per frame.
+/// Keyed by `(text system, fonts_generation, text, font, size_px.to_bits())` and restyled with the caller's color/decorations.
+/// The text system is in the key because a shaped line holds its font numbers (`FontId`): a line shaped by the headless app that
+/// drew the clipboard's picture was taken by that of the next copy, and DirectWrite panicked on a number it did not have.
+fn shape_line_cached(text_system: &gpui_kit::WindowTextSystem, text: &str, size_px: f32, run: &TextRun) -> ShapedLine {
+    use std::hash::{Hash, Hasher};
+    let ts_gen = crate::shape_view::fonts_generation();
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    let system: &gpui_kit::TextSystem = text_system;
+    std::ptr::from_ref(system).hash(&mut hasher);
+    ts_gen.hash(&mut hasher);
+    text.hash(&mut hasher);
+    run.font.hash(&mut hasher);
+    size_px.to_bits().hash(&mut hasher);
+    let key = hasher.finish();
+    if let Some(cached) = LINE_SHAPES.with(|c| {
+        let state = c.borrow();
+        (state.0 == ts_gen)
+            .then(|| {
+                state
+                    .1
+                    .get(&key)
+                    .filter(|(f, l)| *f == run.font && l.text.as_ref() == text && l.font_size == px(size_px))
+                    .map(|(_, l)| l.clone())
+            })
+            .flatten()
+    }) {
+        return cached.restyled(std::slice::from_ref(run));
+    }
+    ibis_office_base::frame_stats::count("rich_text_shape_line");
+    let shaped = text_system.shape_line(SharedString::from(text.to_string()), px(size_px), std::slice::from_ref(run), None);
+    let rc = std::rc::Rc::new(shaped.clone());
+    LINE_SHAPES.with(|c| {
+        let mut state = c.borrow_mut();
+        if state.0 != ts_gen || state.1.len() >= 16_384 {
+            state.1.clear();
+            state.0 = ts_gen;
+        }
+        state.1.insert(key, (run.font.clone(), rc));
+    });
+    shaped
+}
+
 /// How wide a bullet's text is, pixels.
 fn bullet_width(b: &BulletMark, window: &mut Window) -> f32 {
     let run = TextRun { len: b.text.len(), font: b.font.clone(), color: b.color, background_color: None, underline: None, strikethrough: None };
-    f32::from(window.text_system().shape_line(b.text.clone().into(), px(b.size), &[run], None).width)
+    f32::from(shape_line_cached(window.text_system(), &b.text, b.size, &run).width)
 }
 
 /// A bullet (a number) with its baseline's start at (`x`, `y`).
 fn paint_bullet(b: &BulletMark, x: f32, y: f32, window: &mut Window) {
     let run = TextRun { len: b.text.len(), font: b.font.clone(), color: b.color, background_color: None, underline: None, strikethrough: None };
-    let shaped = window.text_system().shape_line(b.text.clone().into(), px(b.size), &[run], None);
+    let shaped = shape_line_cached(window.text_system(), &b.text, b.size, &run);
     for run in &shaped.runs {
         for glyph in &run.glyphs {
             let _ = window.paint_glyph(point(px(x + f32::from(glyph.position.x)), px(y + f32::from(glyph.position.y))), run.font_id, glyph.id, px(b.size), b.color);
@@ -2353,7 +2416,7 @@ fn paint_bullet(b: &BulletMark, x: f32, y: f32, window: &mut Window) {
 /// A turned text's bullet, its baseline's start at (`x`, `y`).
 fn paint_turned_bullet(b: &BulletMark, x: f32, y: f32, turn: Turn, window: &mut Window) {
     let run = TextRun { len: b.text.len(), font: b.font.clone(), color: b.color, background_color: None, underline: None, strikethrough: None };
-    let shaped = window.text_system().shape_line(b.text.clone().into(), px(b.size), &[run], None);
+    let shaped = shape_line_cached(window.text_system(), &b.text, b.size, &run);
     for run in &shaped.runs {
         for glyph in &run.glyphs {
             paint_turned_glyph(window, (x + f32::from(glyph.position.x), y + f32::from(glyph.position.y)), run.font_id, glyph.id, b.size, b.color, turn, None);
@@ -2386,19 +2449,20 @@ fn paint_inner_shadow(
     let spaced = !(piece.spacing_px() == 0.0 && extra == 0.0 && piece.kana_widths.is_none() && piece.advance_table.is_none() && !piece.proportional_alnum && !text.contains('\t'));
     for run in &shaped.runs {
         let Some((data, index)) = window.text_system().font_data(run.font_id) else { continue };
+        let variations = window.text_system().font_variations(run.font_id);
         let synth_italic = window.text_system().synthetic_style(run.font_id).1;
         for glyph in &run.glyphs {
             if glyph.is_emoji {
                 continue;
             }
-            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size) else { continue };
+            let Some(polygons) = crate::glyph_outline::glyph_polygons(&data, index, glyph.id.0, piece.size, &variations) else { continue };
             let polygons = slanted_if_synthetic(polygons, synth_italic);
             if polygons.is_empty() {
                 continue;
             }
             let shift_x = if spaced {
                 let before = text[..glyph.index.min(text.len())].chars().count();
-                chars[..before.min(chars.len())].iter().map(|c| c.advance + extra - c.raw).sum::<f32>() + chars.get(before).map_or(0.0, |c| c.shift)
+                moved_by(shaped, text, glyph.index, |k| chars.get(k).map_or(0.0, |c| c.advance + extra - c.raw)) + chars.get(before).map_or(0.0, |c| c.shift)
             } else {
                 0.0
             };
@@ -2538,11 +2602,34 @@ fn glyph_ink_box(window: &Window, piece: &Piece, c: &Char) -> Option<(f32, f32, 
     Some((f32::from(r.x_min) * em + c.shift, f32::from(r.x_max) * em + c.shift, -f32::from(r.y_max) * em - piece.raise, -f32::from(r.y_min) * em - piece.raise))
 }
 
+/// How far the glyph at byte `index` of `text` is moved along the line `shaped` by what its characters are wider than the shaper made them (`wider`, of character `k` of the text): the sum over the
+/// characters at its left, which in right to left text are those after it, and its own there (the room after such a letter is at its left).
+fn moved_by(shaped: &ShapedLine, text: &str, index: usize, wider: impl Fn(usize) -> f32) -> f32 {
+    if shaped.bidi.is_empty() {
+        return (0..text[..index.min(text.len())].chars().count()).map(wider).sum();
+    }
+    // What the characters of the text before each byte are wider by, summed: the letters below are not in the order of the text.
+    let mut sums = vec![0.0f32; text.len() + 1]; // limit-ok: one entry per byte of the piece just shaped (in memory already)
+    for (k, (at, c)) in text.char_indices().enumerate() {
+        sums[at + c.len_utf8()] = sums[at] + wider(k);
+    }
+    let mut left = 0.0;
+    for letter in &shaped.bidi {
+        let own = sums[letter.end.min(text.len())] - sums[letter.start.min(text.len())];
+        if letter.start == index {
+            return if letter.right_to_left { left + own } else { left };
+        }
+        left += own;
+    }
+    left
+}
+
 fn paint_spaced(shaped: &ShapedLine, text: &str, chars: &[Char], start_index: usize, char_extra: &dyn Fn(usize) -> f32, piece: &Piece, baseline: Point<Pixels>, window: &mut Window) {
     for run in &shaped.runs {
         for glyph in &run.glyphs {
             let before = text[..glyph.index.min(text.len())].chars().count();
-            let dx: f32 = chars[..before.min(chars.len())].iter().enumerate().map(|(k, c)| c.advance + char_extra(start_index + k) - c.raw).sum::<f32>() + chars.get(before).map_or(0.0, |c| c.shift);
+            let wider = |k: usize| chars.get(k).map_or(0.0, |c| c.advance + char_extra(start_index + k) - c.raw);
+            let dx: f32 = moved_by(shaped, text, glyph.index, wider) + chars.get(before).map_or(0.0, |c| c.shift);
             let at = point(baseline.x + glyph.position.x + px(dx), baseline.y + glyph.position.y);
             if let Some(c) = text.get(glyph.index..).and_then(|t| t.chars().next()) {
                 crate::glyph_text::note(run.font_id, glyph.id, at, c);
@@ -2641,7 +2728,7 @@ fn lay_out_in(paragraph: &RichParagraph, width: Option<f32>, top_above: f32, tex
             underline: None,
             strikethrough: None,
         };
-        let shaped = text.shape_line(piece.text.clone().into(), px(piece.size), &[run], None);
+        let shaped = shape_line_cached(text, &piece.text, piece.size, &run);
         let emboldened = shaped.runs.first().is_some_and(|r| text.synthetic_style(r.font_id).0);
         piece.synthetic_bold.set(if emboldened { OFFICE_PDF_DEVICE_PIXEL_PT * paragraph.px_per_point } else { 0.0 });
         let first_of_piece = chars.len();
@@ -3231,6 +3318,11 @@ pub fn mark_stands_alone(prev: Option<char>, c: char) -> bool {
     prev.is_none() && matches!(c as u32, 0x0300..=0x036F | 0x1AB0..=0x1AFF | 0x1DC0..=0x1DFF | 0x20D0..=0x20FF | 0x302A..=0x302F | 0x3099..=0x309A | 0xFE20..=0xFE2F)
 }
 
+/// Whether `c` (after `prev` in a text drawn one cluster at a time; `None` at its start) is not drawn by itself: it is a part of the glyph before it.
+pub fn drawn_with_previous(prev: Option<char>, c: char) -> bool {
+    joins_previous(prev, c) && !mark_stands_alone(prev, c)
+}
+
 /// Whether `c` is a variation selector: U+FE00..FE0F, or an ideographic one (U+E0100..E01EF) that makes an IVS with a kanji. The caret and Backspace
 /// take the base character and the selector as one character (Word does the same with an IVS).
 pub fn is_variation_selector(c: char) -> bool {
@@ -3316,6 +3408,12 @@ pub fn joins_previous(prev: Option<char>, c: char) -> bool {
         return is_pictograph(c);
     }
     (is_hangul(p) || is_hangul(c)) && one_cluster(p, c)
+}
+
+/// Whether `c` is drawn on or in the glyph of `before`, whatever run it is in: a mark, a selector or a joiner, or the picture a joiner puts to another (not the jamo of a Hangul syllable, which
+/// are letters of their own).
+pub fn is_drawn_on(before: char, c: char) -> bool {
+    (before == '\u{200D}' || is_cluster_extender(c)) && joins_previous(Some(before), c)
 }
 
 /// A regional indicator (U+1F1E6..1F1FF): two of them, one after the other, are a flag (🇯🇵), one cluster.
@@ -3477,6 +3575,40 @@ pub(crate) fn text_shadow_offsets(blur: f32) -> Vec<(f32, f32)> {
 #[cfg(test)]
 mod tests {
     use super::glyph_shift;
+
+    /// A line of a right to left cell, from the left: the parts in the order they are seen, the signs between them turned (Excel 365's PDFs of `readingOrder="2"`).
+    #[test]
+    fn a_right_to_left_line_begins_at_the_right() {
+        let seen = |text: &str| super::parts_as_seen(&[text], true).into_iter().map(|p| (text[p.range].to_string(), p.text, p.turned)).collect::<Vec<_>>();
+        let part = |text: &str, drawn: &str, turned| (text.to_string(), drawn.to_string(), turned);
+        assert_eq!(seen("mm \u{5d5}\u{5e9}"), [part("\u{5d5}\u{5e9}", "\u{5d5}\u{5e9}", false), part(" ", " ", true), part("mm", "mm", false)]);
+        assert_eq!(seen("ab ("), [part(" (", ") ", true), part("ab", "ab", false)]);
+        // (A pair of brackets after a word takes its direction: UAX #9, rule N0.)
+        assert_eq!(seen("ab (12)"), [part("ab (12)", "ab (12)", false)]);
+        assert_eq!(seen("abc"), [part("abc", "abc", false)]);
+    }
+
+    /// Words cut from each other by a piece of a space (a substitute draws it in a size of its own) are seen in the order they have in one piece, whichever side the line begins at.
+    #[test]
+    fn the_pieces_of_a_line_are_put_in_order_as_one_text() {
+        let seen = |pieces: &[&str], rtl: bool| super::parts_as_seen(pieces, rtl).into_iter().map(|p| p.text).collect::<String>();
+        let cut: &[&[&str]] = &[
+            &["\u{5d0}\u{5d1}", " ", "\u{5d2}\u{5d3}", " ", "\u{5d4}\u{5d5}"],
+            &["abc ", "\u{5d0}\u{5d1}", " ", "\u{5d2}\u{5d3}", " def"],
+            &["\u{5d0}\u{5d1}", " 12 ", "\u{5d2}\u{5d3}", " 34"],
+            &["(", "\u{5d0}\u{5d1}", " (12) ", "\u{5d2}\u{5d3}", ")!"],
+            &["\u{645}\u{631}", " 12-34 ", "\u{628}\u{643}"],
+            &["\u{65e5}\u{672c}", " ", "\u{5d0}\u{5d1}", "\u{3000}", "\u{5d2}\u{5d3}"],
+        ];
+        for pieces in cut {
+            for rtl in [false, true] {
+                assert_eq!(seen(pieces, rtl), seen(&[&pieces.concat()], rtl), "{pieces:?} {rtl}");
+            }
+        }
+        assert_eq!(seen(cut[0], false), "\u{5d4}\u{5d5} \u{5d2}\u{5d3} \u{5d0}\u{5d1}");
+        // Text with nothing from right to left stays in the pieces it was cut in.
+        assert_eq!(super::parts_as_seen(&["ab", " ", "\u{65e5}"], false).len(), 3);
+    }
 
     /// A cell narrowed from a full em: an opening bracket goes the whole difference left, a closing bracket stays, kana and `・` go half;
     /// a cell not narrower is not moved. Two sizes and two cells (Meiryo UI's `ア` 209/256 and `・` 128/256 of 1 em; 76/256 of 2 em).
@@ -4002,6 +4134,33 @@ pub(crate) struct MeasuredLine {
 mod k0121_clusters;
 
 #[cfg(test)]
+mod marks_after_letters_tests {
+    use super::marks_after_letters;
+
+    fn of(seen: &str) -> (String, Vec<f32>, Option<(String, f32)>) {
+        marks_after_letters(seen.to_owned(), (0..seen.chars().count()).map(|k| k as f32).collect())
+    }
+
+    #[test]
+    fn a_mark_is_drawn_with_the_letter_it_is_written_after() {
+        // A Thaana word (meem, ibifili, alifu, eebeefili) seen from the left, and a Hebrew bet with a dagesh and a qamats after a he with a patah.
+        assert_eq!(of("\u{7a9}\u{787}\u{7a8}\u{789}"), ("\u{787}\u{7a9}\u{789}\u{7a8}".into(), vec![1.0, 0.0, 3.0, 2.0], None));
+        assert_eq!(of("\u{5b8}\u{5bc}\u{5d1}\u{5b7}\u{5d4}"), ("\u{5d1}\u{5bc}\u{5b8}\u{5d4}\u{5b7}".into(), vec![2.0, 1.0, 0.0, 4.0, 3.0], None));
+    }
+
+    #[test]
+    fn letters_without_marks_are_as_they_were() {
+        assert_eq!(of("\u{5d2}\u{5d1}\u{5d0}"), ("\u{5d2}\u{5d1}\u{5d0}".into(), vec![0.0, 1.0, 2.0], None));
+    }
+
+    #[test]
+    fn a_mark_with_no_letter_is_not_put_on_the_letter_on_its_left() {
+        assert_eq!(of("\u{5d0}\u{5b7}"), ("\u{5d0}".into(), vec![0.0], Some(("\u{5b7}".into(), 1.0))));
+        assert_eq!(of("\u{200c}"), (String::new(), vec![], None));
+    }
+}
+
+#[cfg(test)]
 mod mark_composes_tests {
     use super::mark_composes;
 
@@ -4016,10 +4175,10 @@ mod mark_composes_tests {
     }
 }
 
-/// The embedding levels (UAX #9, with a right to left base level) of `chars`, one for each.
-fn bidi_levels_of(chars: impl Iterator<Item = char>) -> Vec<unicode_bidi::Level> {
+/// The embedding levels (UAX #9, with the base level of a paragraph that runs right to left, `rtl`, or left to right) of `chars`, one for each.
+fn bidi_levels_of(chars: impl Iterator<Item = char>, rtl: bool) -> Vec<unicode_bidi::Level> {
     let text: String = chars.collect();
-    let info = unicode_bidi::BidiInfo::new(&text, Some(unicode_bidi::Level::rtl()));
+    let info = unicode_bidi::BidiInfo::new(&text, Some(if rtl { unicode_bidi::Level::rtl() } else { unicode_bidi::Level::ltr() }));
     text.char_indices().map(|(at, _)| info.levels[at]).collect()
 }
 
@@ -4062,7 +4221,7 @@ fn visual_segments(chars: &[Char], start: usize, end: usize, levels: Option<&[un
 /// drawn in the order it is written (no unit of a right to left level and a left to right paragraph, or an order that is the same). A unit that is not a character (a tab, a picture)
 /// is given as U+FFFC (a neutral), a tab as itself.
 pub fn line_bidi_order(chars: &[char], rtl_base: bool) -> Option<Vec<(usize, bool)>> {
-    if chars.is_empty() || (!rtl_base && !chars.iter().any(|&c| is_rtl_letter(c) && !matches!(unicode_bidi::bidi_class(c), unicode_bidi::BidiClass::NSM))) {
+    if chars.is_empty() || (!rtl_base && !chars.iter().any(|&c| is_rtl_base_letter(c))) {
         return None;
     }
     let text: String = chars.iter().collect();
@@ -4079,9 +4238,71 @@ pub fn line_bidi_order(chars: &[char], rtl_base: bool) -> Option<Vec<(usize, boo
     Some(order.into_iter().map(|k| (k, levels[k].is_rtl())).collect())
 }
 
+/// A part of a line as it is seen: the piece of the line it is of, its bytes in that piece, what is drawn for them, and whether that is the characters turned.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SeenPart {
+    pub piece: usize,
+    pub range: std::ops::Range<usize>,
+    pub text: String,
+    pub turned: bool,
+}
+
+/// The parts a line is drawn in, from the left (UAX #9), for a line that is cut into `pieces` (a substitute typeface, a size of its own): right to left letters as they are written, for the
+/// text system turns them; the signs between them turned and mirrored here (`turned`). The pieces are read as one text, so that words cut from each other by a piece of a space still go from
+/// right to left. `rtl_base`: the line begins at the right.
+pub fn parts_as_seen(pieces: &[&str], rtl_base: bool) -> Vec<SeenPart> {
+    // (Of each character: its piece, where it is in it, and itself.)
+    let chars: Vec<(usize, usize, char)> = pieces.iter().enumerate().flat_map(|(p, text)| text.char_indices().map(move |(at, c)| (p, at, c))).collect();
+    let plain: Vec<char> = chars.iter().map(|c| c.2).collect();
+    let Some(order) = line_bidi_order(&plain, rtl_base) else {
+        return pieces.iter().enumerate().map(|(piece, text)| SeenPart { piece, range: 0..text.len(), text: (*text).to_owned(), turned: false }).collect();
+    };
+    // (The first and the last character of each part, in the order of the text, and whether it is of signs or of letters of an odd level.)
+    let mut parts: Vec<(usize, usize, bool, bool)> = Vec::new();
+    for (k, odd) in order {
+        let letters = odd && is_rtl_letter(plain[k]);
+        match parts.last_mut() {
+            Some((first, last, o, l)) if *o == odd && *l == letters && chars[*first].0 == chars[k].0 && if odd { k + 1 == *first } else { *last + 1 == k } => (*first, *last) = ((*first).min(k), (*last).max(k)),
+            _ => parts.push((k, k, odd, letters)),
+        }
+    }
+    parts
+        .into_iter()
+        .map(|(first, last, odd, letters)| {
+            let piece = chars[first].0;
+            let range = chars[first].1..chars[last].1 + plain[last].len_utf8();
+            let part = &pieces[piece][range.clone()];
+            let turned = odd && !letters;
+            SeenPart { piece, text: if turned { mirror_brackets(part) } else { part.to_owned() }, range, turned }
+        })
+        .collect()
+}
+
 /// The mirror image of a bracket or angle sign drawn in a right to left level (UAX #9 rule L4, the ASCII ones as `mirror_brackets`).
 pub fn mirrored(c: char) -> char {
     match c { '(' => ')', ')' => '(', '[' => ']', ']' => '[', '{' => '}', '}' => '{', '<' => '>', '>' => '<', c => c }
+}
+
+/// A run of a right to left level, given as it is seen from the left (its last character first) with where each character is, with the marks of each letter after it, as they are written
+/// (UAX #9 rule L3): the letters keep their order from the left, and every character its place. The marks at the run's start, which have no letter in it, are given apart, with where the first of
+/// them is: after the letter on their left they would be drawn on it. (A joiner or a selector there has nothing to show and is left out.)
+#[allow(clippy::type_complexity)]
+pub fn marks_after_letters(seen: String, places: Vec<f32>) -> (String, Vec<f32>, Option<(String, f32)>) {
+    if !seen.chars().any(is_cluster_extender) {
+        return (seen, places, None);
+    }
+    let mut written: Vec<(char, f32)> = seen.chars().zip(places).collect();
+    written.reverse();
+    let mut clusters: Vec<&[(char, f32)]> = written.chunk_by(|a, b| joins_previous(Some(a.0), b.0)).collect();
+    let alone = if written.first().is_some_and(|(c, _)| is_cluster_extender(*c)) { Some(clusters.remove(0)) } else { None };
+    let (text, places) = clusters.into_iter().rev().flatten().copied().unzip();
+    let alone = alone.filter(|marks| marks.iter().any(|&(c, _)| is_mark(c) && !is_variation_selector(c)));
+    (text, places, alone.map(|marks| (marks.iter().map(|(c, _)| *c).collect(), marks[0].1)))
+}
+
+/// A letter of a right to left script (a mark is of none of its own).
+fn is_rtl_base_letter(c: char) -> bool {
+    matches!(unicode_bidi::bidi_class(c), unicode_bidi::BidiClass::R | unicode_bidi::BidiClass::AL)
 }
 
 /// A letter of a right to left script (or a mark on one).
@@ -4089,9 +4310,19 @@ fn is_rtl_letter(c: char) -> bool {
     matches!(unicode_bidi::bidi_class(c), unicode_bidi::BidiClass::R | unicode_bidi::BidiClass::AL | unicode_bidi::BidiClass::NSM)
 }
 
+/// A mark that stands on the letter before it.
+pub fn is_mark(c: char) -> bool {
+    unicode_bidi::bidi_class(c) == unicode_bidi::BidiClass::NSM
+}
+
+/// A letter of a script whose letters join (Arabic, Syriac, N'Ko and the like): its glyph, and how wide it is, is that of its place in the word, not the one of the letter alone.
+pub fn joins(c: char) -> bool {
+    unicode_bidi::bidi_class(c) == unicode_bidi::BidiClass::AL || ('\u{07C0}'..='\u{07FF}').contains(&c)
+}
+
 /// What lies between the letters of a right to left level (spaces, brackets, signs) as it is drawn from the left: in the reverse order, with the brackets and angle signs swapped
 /// for their mirror images (UAX #9 rules L2 and L4, ASCII ones).
-fn mirror_brackets(text: &str) -> String {
+pub fn mirror_brackets(text: &str) -> String {
     text.chars().rev().map(|c| match c { '(' => ')', ')' => '(', '[' => ']', ']' => '[', '{' => '}', '}' => '{', '<' => '>', '>' => '<', c => c }).collect()
 }
 
@@ -4110,7 +4341,7 @@ mod k0129_rtl_paragraph_layout {
     /// The text of each stretch in the order drawn from the left (the characters of the right to left levels as they are drawn).
     fn drawn(text: &str, rtl: bool) -> Vec<String> {
         let chars = chars_of(text);
-        let levels = rtl.then(|| bidi_levels_of(chars.iter().map(|c| c.c)));
+        let levels = rtl.then(|| bidi_levels_of(chars.iter().map(|c| c.c), true));
         let all: Vec<char> = text.chars().collect();
         visual_segments(&chars, 0, chars.len(), levels.as_deref(), |_| 10.0)
             .into_iter()
@@ -4139,10 +4370,66 @@ mod k0129_rtl_paragraph_layout {
     #[test]
     fn the_stretches_of_a_right_to_left_line_start_after_the_widths_of_those_drawn_before_them() {
         let chars = chars_of(&format!("{WORD} ab"));
-        let levels = bidi_levels_of(chars.iter().map(|c| c.c));
+        let levels = bidi_levels_of(chars.iter().map(|c| c.c), true);
         let segments = visual_segments(&chars, 0, chars.len(), Some(&levels), |_| 10.0);
         // From the left: "ab" (2 characters), the space, the word: they start at 0, 20 and 30.
         let starts: Vec<f32> = segments.iter().map(|s| s.2.unwrap()).collect();
         assert_eq!(starts, vec![0.0, 20.0, 30.0]);
+    }
+
+    /// K0192 Phase H3 T16: `line_bidi_order` uses logical-order levels (post-L1, with UAX #9 Rule N0
+    /// paired-bracket resolution) to compute both the visual index order and each logical index's
+    /// `is_rtl` flag across mixed Hebrew/Arabic/Latin/digit/bracket strings.
+    #[test]
+    fn k0192_h3_t16_line_bidi_order_mixed_and_brackets() {
+        use super::line_bidi_order;
+
+        // (1) Hebrew + "(2026)" + "Test" in an RTL paragraph:
+        // Visual order left-to-right: "Test" (even) + ' ' (odd) + ')' (odd) + "2026" (even) + '(' (odd) + ' ' (odd) + Hebrew (odd, reversed).
+        let s1: Vec<char> = "שלום עולם (2026) Test".chars().collect();
+        let ord1 = line_bidi_order(&s1, true).expect("RTL base returns visual order");
+        assert_eq!(ord1.len(), s1.len());
+        let vis1: String = ord1.iter().map(|&(k, _)| s1[k]).collect();
+        assert_eq!(vis1, "Test )2026( םלוע םולש");
+        let open_k1 = s1.iter().position(|&c| c == '(').unwrap();
+        let close_k1 = s1.iter().position(|&c| c == ')').unwrap();
+        let t_k1 = s1.iter().position(|&c| c == 'T').unwrap();
+        let d_k1 = s1.iter().position(|&c| c == '2').unwrap();
+        let is_rtl1 = |k: usize| ord1.iter().find(|&&(idx, _)| idx == k).unwrap().1;
+        assert!(is_rtl1(open_k1), "'(' in RTL paragraph must have odd level for L4 mirroring");
+        assert!(is_rtl1(close_k1), "')' in RTL paragraph must have odd level for L4 mirroring");
+        assert!(!is_rtl1(t_k1), "'T' in 'Test' must have even level");
+        assert!(!is_rtl1(d_k1), "'2' in '2026' must have even level");
+
+        // (2) Arabic + "(123)" + "ABC-456" + Arabic in an RTL paragraph:
+        let s2: Vec<char> = "العربية (123) ABC-456 نهاية".chars().collect();
+        let ord2 = line_bidi_order(&s2, true).expect("RTL base returns visual order");
+        assert_eq!(ord2.len(), s2.len());
+        let vis2: String = ord2.iter().map(|&(k, _)| s2[k]).collect();
+        assert_eq!(vis2, "ةياهن ABC-456 )123( ةيبرعلا");
+        let open_k2 = s2.iter().position(|&c| c == '(').unwrap();
+        let close_k2 = s2.iter().position(|&c| c == ')').unwrap();
+        let is_rtl2 = |k: usize| ord2.iter().find(|&&(idx, _)| idx == k).unwrap().1;
+        assert!(is_rtl2(open_k2));
+        assert!(is_rtl2(close_k2));
+
+        // (3) LTR base with embedded Arabic:
+        let s3: Vec<char> = "LTR نص عربي LTR".chars().collect();
+        let ord3 = line_bidi_order(&s3, false).expect("embedded RTL returns visual order");
+        assert_eq!(ord3.len(), s3.len());
+        let vis3: String = ord3.iter().map(|&(k, _)| s3[k]).collect();
+        assert_eq!(vis3, "LTR يبرع صن LTR");
+        let is_rtl3 = |k: usize| ord3.iter().find(|&&(idx, _)| idx == k).unwrap().1;
+        assert!(!is_rtl3(0), "leading LTR 'L' must be even");
+        assert!(is_rtl3(4), "Arabic letter must be odd");
+        assert!(!is_rtl3(s3.len() - 1), "trailing LTR 'R' must be even");
+
+        // (4) Boundary: empty and punctuation-only RTL "( ) [ ]":
+        assert!(line_bidi_order(&[], true).is_none());
+        let s4: Vec<char> = "( ) [ ]".chars().collect();
+        let ord4 = line_bidi_order(&s4, true).expect("RTL punctuation line");
+        assert!(ord4.iter().all(|&(_, rtl)| rtl), "all neutral brackets in RTL base are odd");
+        let vis4: String = ord4.iter().map(|&(k, _)| s4[k]).collect();
+        assert_eq!(vis4, "] [ ) (");
     }
 }

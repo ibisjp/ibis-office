@@ -493,63 +493,81 @@ fix.update.latest.detail	Você tem a versão {current}.
 fix.update.check-failed	Não foi possível verificar atualizações.
 fix.update.check-failed.detail	Verifique sua conexão com a Internet e tente novamente.
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	a
+access.menu.edit	e
+access.menu.insert	i
+access.menu.design	s
+access.menu.layout	l
+access.menu.page-layout	l
+access.menu.references	f
+access.menu.mailings	c
+access.menu.formulas	f
+access.menu.data	o
+access.menu.transitions	t
+access.menu.animations	m
+access.menu.slide-show	p
+access.menu.review	r
+access.menu.view	x
+access.menu.window	n
+access.menu.help	u
+access.menu.tools	m
 access.file.new	n
-access.file.open	o
+access.file.open	a
 access.file.recent	r
 access.file.save	s
-access.file.save-as	a
-access.file.copy	y
+access.file.save-as	l
+access.file.copy	f
 access.file.export	e
 access.file.print	p
 access.file.info	i
-access.tools.settings	t
+access.tools.settings	o
 access.file.close	c
 access.file.page-setup	u
-access.edit.undo	u
+access.edit.undo	d
 access.edit.redo	r
 access.edit.cut	t
-access.edit.copy	c
-access.edit.paste	p
+access.edit.copy	o
+access.edit.paste	c
 access.docx.paste-special	s
-access.edit.copy-format	o
+access.edit.copy-format	f
 access.edit.paste-format	m
-access.edit.select-all	a
-access.edit.delete	d
-access.edit.duplicate	i
-access.edit.find-replace	f
-access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.select-all	n
+access.edit.delete	e
+access.edit.duplicate	u
+access.edit.find-replace	z
+access.docx.find.next	l
+access.docx.find.previous	a
+access.edit.go-to	i
 access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
+access.insert.image	i
+access.insert.shape	f
 access.insert.chart	c
 access.insert.link	l
 access.insert.comment	m
 access.review.comments	c
 access.insert.text-box	x
 access.insert.equation	q
-access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
+access.insert.symbol	s
+access.docx.bookmark	n
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
 access.view.zoom	z
-access.view.fullscreen	f
+access.view.fullscreen	t
 access.window.new-window	n
 access.window.arrange-all	a
 access.window.cascade	c
 access.window.tile-side-by-side	s
-access.window.tile-stacked	t
-access.help.help	h
-access.help.search	s
-access.help.shortcuts	k
+access.window.tile-stacked	e
+access.help.help	a
+access.help.search	p
+access.help.shortcuts	d
 access.help.check-update	u
-access.help.about	a
-access.tools.spelling	s
-access.tools.word-count	w
+access.help.about	s
+access.tools.spelling	o
+access.tools.word-count	p
 access.tools.dictionary	d
 access.tools.accessibility	a
 fix.update.user-files#one	Esta pasta contém {count} arquivo que não faz parte do ibisOffice. A atualização não o excluirá. Por segurança, recomendamos movê-lo para outra pasta.
@@ -598,7 +616,7 @@ docx.form-fill.definition-loaded#one	Definição de {count} campo lida (tipo, ma
 docx.form-fill.definition-loaded#other	Definição de {count} campos lida (tipo, maxChars, formato).
 docx.form-fill.too-long#one	{chars} caractere; o limite é {max}.
 docx.form-fill.too-long#other	{chars} caracteres; o limite é {max}.
-docx.form-fill.not-number	Digite um número (dígitos e um ponto decimal, sem vírgulas nem unidades).
+docx.form-fill.not-number	Digite um número (dígitos e um separador decimal, sem separadores de milhar nem unidades).
 docx.form-fill.export-refused	Não gravado: corrija antes estes campos: {fields}
 fix.update.log-none	Ainda não há registro de atualização.
 fix.update.log-unreadable	Não foi possível ler o registro de atualização: {reason}

@@ -6,6 +6,7 @@
 //! Rendering is split by area: `chrome.rs`, `status_bar.rs`, `workspace.rs` and
 //! `thumbnails.rs` add `impl BaseEditor` blocks for their part of the window.
 
+use crate::chrome::TypedNumber as _;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::slider::{SliderEvent, SliderScale, SliderState};
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
@@ -20,7 +21,7 @@ use ibis_doc_model::{
 
 use crate::render::shape_view::Resources;
 use crate::chrome::SidebarPanel;
-use crate::format::{FormatState, state_for_model, with_format};
+use crate::format::{state_for_model, with_format};
 use crate::actions::{CancelTool, CloseFile, DeleteSelection, NextSlide, Open, PreviousSlide, Redo, Undo};
 
 /// Key context of the editor; see the bindings in `ibis_office_app::init`.
@@ -75,7 +76,7 @@ const SLIDE_PROGRESS_STEP_MS: u64 = 200;
 pub(crate) struct SlideHold {
     target: SlideId,
     holding: Option<SlideId>,
-    allowed: Option<std::collections::HashSet<ibis_doc_model::MediaId>>,
+    allowed: Option<ibis_office_render::shape_view::AllowedPictures>,
     gate_open: bool,
     change_serial: u64,
     token: u64,
@@ -301,6 +302,11 @@ impl RulerUnit {
     }
 }
 
+/// Maximum number of picture files accepted in a single external or Web drop batch (K0230).
+const MAX_DROPPED_PICTURES: usize = 64;
+/// Maximum byte size of a single dropped picture file read into memory (128 MiB, K0230).
+const MAX_DROPPED_PICTURE_BYTES: u64 = 128 * 1024 * 1024;
+
 // The ruler's unit is one setting for the three screens (each screen's menus call these).
 impl BaseEditor {
     /// The colour just picked from a palette: with its theme reference when it was a square of the theme's rows (so a fill or an outline
@@ -335,14 +341,24 @@ impl BaseEditor {
 }
 
 pub struct BaseEditor {
+    /// Open document tabs in this window (always non-empty; Stage 0 starts with length 1).
+    /// Window-level state (AI conversation D39, geometry, chrome, menus, modals) lives on
+    /// `BaseEditor`; document-owned state lives on each [`crate::tab_document::TabDocument`]
+    /// and is transparently accessible on the active tab via `Deref`/`DerefMut`.
+    pub tabs: Vec<crate::tab_document::TabDocument>,
+    /// Index of the active tab inside [`Self::tabs`] (always `< self.tabs.len()`).
+    pub active_tab: usize,
     /// The theme reference of the theme square of a colour palette just picked, for the format that takes the colour to keep (see
     /// `picked_color`). Cleared when another square is picked.
     pub theme_pick: Option<ibis_doc_model::ThemeRef>,
     /// Focus of the workspace; key presses reach the editor through it.
     pub focus_handle: FocusHandle,
+    /// Root focus anchor on `BaseEditor`'s outer element (not a tab stop): when focus is blurred or left on an unmounted handle,
+    /// anchoring here keeps window-level actions (`Print`, `Save`, `⌘P`, macOS `NSMenu`) routed through `BaseEditor` while leaving
+    /// every text field blurred (K0247 R11 / K0241).
+    pub(crate) window_focus: FocusHandle,
     /// Focus of the slide list.
     pub list_focus: FocusHandle,
-    pub list_scroll: ScrollHandle,
     /// Trackpad scrolling not yet turned into a page, in pixels.
     wheel: f32,
     /// The menu of the menu bar that is open (shell/menu_bar.rs).
@@ -369,30 +385,16 @@ pub struct BaseEditor {
     /// Parts of a wheel notch not yet turned into a page (Windows only).
     #[cfg(target_os = "windows")]
     wheel_notches: f32,
-    pub document: Document,
-    pub document_memory: super::document_memory::DocumentMemoryStore,
-    pub current_slide: SlideId,
-    pub selection: Option<ShapeId>,
-    pub tool: Tool,
-    /// The state of editing shapes and their text, the same for every format (`shell/shape_state.rs`).
-    pub shape_edit: crate::shape_state::ShapeEditState,
-    pub drag: Option<Drag>,
-    /// トリミング on the slide (`shell/crop_mode.rs`).
-    pub(crate) crop_mode: Option<crate::crop_mode::CropMode>,
-    pub editing: Option<TextEdit>,
     /// Bounds of the workspace around the slide, from the last prepaint.
     pub workspace_bounds: Option<Bounds<Pixels>>,
-    /// Scrolling of the workspace when the zoomed slide does not fit.
-    pub workspace_scroll: ScrollHandle,
-    /// Zoom chosen in the status bar, 1.0 being 100%; `None` fits the slide
-    /// to the workspace.
-    pub zoom: Option<f32>,
     /// The zoom slider of the status bar, in percent.
     pub(crate) zoom_slider: Entity<SliderState>,
     /// Where the status bar was drawn last, in window coordinates: its left
     /// and right edges and the zoom slider's left edge (the sheet tabs'
     /// scrollbar lies between the tabs' left edge and the slider).
     pub status_layout: std::rc::Rc<std::cell::Cell<[f32; 3]>>,
+    /// Floating non-modal toast notification (`K0264`).
+    pub(crate) toast: crate::chrome::toast::ToastState,
     /// Where the zoom percentage button of the status bar was painted (for the scenarios to press it).
     pub(crate) zoom_controls_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     /// The menu bar's logo (it opens the start window), where it was last drawn.
@@ -406,7 +408,7 @@ pub struct BaseEditor {
     /// The status bar's list of zooms is open.
     pub zoom_menu_open: bool,
     /// 「指定」 of the list of zooms: a zoom typed in percent.
-    pub(crate) zoom_input: Entity<InputState>,
+    pub zoom_input: Entity<InputState>,
     _zoom_input_subscription: Subscription,
     /// Whether the zoom dialog is open.
     pub zoom_dialog_open: bool,
@@ -452,63 +454,18 @@ pub struct BaseEditor {
     /// The 図形の書式 pane of a selection with a picture shows its 画像 tab, not 図形 (K0180; `shape_format_pane::PictureTab`). It starts on 画像
     /// (what a picture is selected for) and keeps the last choice.
     pub shape_pane_picture_tab: bool,
-    /// Decoded pictures and fonts for the open presentation.
-    pub resources: Resources,
-    /// The pictures of charts and SmartArt being drawn for the Web page export (`html_raster.rs`).
-    #[cfg(target_family = "wasm")]
-    pub(crate) html_rasters: crate::html_raster::HtmlRasters,
-    /// Redraws the editor as pictures decode (`watch_pictures`).
-    pub(crate) picture_watch: Option<Task<()>>,
-    /// The slide actually drawn on screen in the last frame (kept on screen while a new slide's pictures decode; K0217).
-    pub(crate) last_drawn_slide: Option<SlideId>,
-    /// Active slide transition hold / 200 ms progressive-step state (K0217).
-    pub(crate) slide_hold: Option<SlideHold>,
-    /// Monotonic token for cancelling superseded 200 ms slide-hold timers (K0217).
-    slide_hold_serial: u64,
-    /// Finishes, a page at a time after the first frame, what opening left for later (`confirm_rows`, #418), and tells the page that
-    /// embeds the browser version how far it is (`tell_page_loaded`). Replaced (so stopped) when another document opens.
-    pub(crate) rows_drain: Option<Task<()>>,
-    /// The rest of a workbook opened a sheet at a time (GitHub issue #418, `set_book_rest`), with the text system its sheets are prepared
-    /// with (`FormatEditor::sheets_read`): read by `confirm_rows` (the page asked for, or all) and, a sheet at a step, by `rows_drain`.
-    book_rest: Option<(ibis_formats::BookRest, std::sync::Arc<gpui::WindowTextSystem>)>,
-    /// The sheets of the workbook being read that cannot be read (name, why), not told yet (`tell_broken_sheets`).
-    broken_sheets: Vec<(String, String)>,
-    /// Name of the open file; `None` for a new presentation.
-    pub file_name: Option<SharedString>,
-    /// Progress or error of the last file operation, for the status bar.
-    pub status: Option<SharedString>,
-    /// What a save left out, to say once the save is done (an old .xls leaves things out).
-    pub save_note: Option<SharedString>,
-    /// A chart's workbook (データの編集): the ranges its series take their
-    /// data from, framed on the sheet.
-    pub chart_ranges: Option<Vec<ibis_formats::SeriesRefs>>,
     /// The workbook's grid only (no title row, menus, toolbar, side pane or status bar): a workbook editor
     /// embedded in a panel of another editor (the chart's データの編集 in the presentation's pane).
     pub grid_only: bool,
-    /// フォントの置換 (the panel shared by the document, spreadsheet and presentation screens: `shell/replace_fonts.rs`).
-    pub replace_fonts: Option<crate::replace_fonts::ReplaceFontsState>,
-    /// ファイル名を変更 (the dialog of the menu at the file name in the title row: `shell/rename_file.rs`).
-    pub rename_file: Option<crate::rename_file::RenameFileState>,
-    /// The AIアシスタント panel while it is open in the right pane (#229).
+    /// The AIアシスタント panel while it is open in the right pane (#229). One per window (K0214 D39).
     pub ai_panel: Option<crate::ai::panel::AiPanelState>,
-    /// The AIアシスタント conversation (kept while the app runs, also with the panel closed).
+    /// The AIアシスタント conversation (kept while the app runs, also with the panel closed). One per window (K0214 D39).
     pub ai_chat: crate::ai::chat_ui::AiChat,
-    /// 校閲 > 医療画像（DICOM）の匿名化と挿入… (the dialog that blacks out parts of the image: `shell/dicom_dialog.rs`).
-    pub dicom_dialog: Option<crate::dicom_dialog::DicomDialogState>,
-    /// The host that embeds the editor and keeps the file (`shell/host_editor.rs`): the file the document is tied to, read-only by the host.
-    pub host: crate::host_editor::EditorHost,
-    /// パスワード (the dialog that asks for or sets a password: `shell/password_window.rs`).
-    #[cfg(not(target_family = "wasm"))]
-    pub password_dialog: Option<crate::password_window::PasswordState>,
     /// ツール > 設定 (the modal dialog of the app's settings: `shell/settings_dialog.rs`).
     pub settings: Option<crate::settings_dialog::SettingsDialog>,
     /// Recently opened files, most recent first, for ファイル > 履歴.
     #[cfg(not(target_family = "wasm"))]
     pub recent_files: Vec<std::path::PathBuf>,
-    /// The password the open file is protected with (パスワードを使用して暗号化):
-    /// what is saved is protected again with it.
-    #[cfg(not(target_family = "wasm"))]
-    pub protection_password: Option<String>,
     /// The colours picked lately from a palette, the last first (for the palette's row of them).
     pub recent_colors: Vec<ibis_doc_model::Rgb>,
     /// The colour last picked from each toolbar palette button (by its id), for the split button's left half.
@@ -524,6 +481,10 @@ pub struct BaseEditor {
     pub start_new_scroll: ScrollHandle,
     /// Where the title row's middle part begins and where its buttons right of it begin, as this window last drew them (K0133 item 18: the room the file name has).
     pub title_name_geometry: std::rc::Rc<std::cell::Cell<(f32, f32)>>,
+    /// Last frame's `narrow_layout::is_narrow(window)` (`< 720px`) for seamless title-bar mode switches (`K0269` D7 / T14).
+    pub last_narrow_title: Option<bool>,
+    /// Last painted bounds of the narrow `< 720px` `title-file-name` button so the shared `PopupMenu` anchors directly below it (`K0269` R03).
+    pub title_file_name_bounds: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     /// Where the open list of a dropdown was drawn last in this window (K0133 item 8: a touch outside it only closes it).
     pub dropdown_surface: std::rc::Rc<std::cell::Cell<Option<Bounds<Pixels>>>>,
     /// Whether each file of the recent list exists, checked once on a background thread (a network share
@@ -534,30 +495,21 @@ pub struct BaseEditor {
     /// The check of `recent_exists` is running.
     #[cfg(not(target_family = "wasm"))]
     pub(crate) recent_checking: std::cell::Cell<bool>,
-    /// A file is open; until one is, the window shows the start view.
-    pub has_document: bool,
     /// The window was made as a start window (`open_window_at`): it takes the document window's size when a document is first shown in it (K0191), not when the placeholder is put up (a file that cannot be read leaves it).
     pub(crate) resize_when_loaded: bool,
-    /// `begin_loading` is putting up the placeholder document.
-    placeholder: bool,
-    /// How many times a file was closed (`close_file`): a file still being
-    /// read when the count changes is not opened.
-    pub(crate) closed: u32,
-    #[cfg(target_family = "wasm")]
-    web_open_generation: u64,
-    /// An empty document stands in for the file being read (`begin_loading`).
-    pub loading: bool,
-    /// What the box over the window says while this window's file is written (K0200: `begin_busy`), or `None`.
-    pub saving: Option<SharedString>,
-    /// How far this window's file is read or written: its own (K0200 R12), the bar of the box (`render_loading`).
-    pub progress: ibis_formats::progress::Progress,
-    /// What only the open document's format has (see `shell/format.rs`).
-    pub format: Box<dyn FormatState>,
+    /// Last non-minimized window presentation state (`Normal` or `Maximized`, K0233 R13b): kept so closing while minimized preserves the pre-minimize state.
+    pub(crate) last_visible_window_state: crate::app::WindowState,
+    /// Programmatic maximize/zoom was just requested (`open_window` or start-to-document); ignore transient `Normal` bounds events until it takes effect.
+    pub(crate) awaiting_maximize: bool,
     /// What each format keeps for this window over the files loaded into it (`FormatEditor::new_prefs`): one of every
     /// format, never looked into here.
     pub(crate) format_prefs: Vec<Box<dyn std::any::Any>>,
     /// The sidebar is asked for (the title row's toggle, a panel opened). Whether it is on screen is `right_pane`.
     pub sidebar_open: bool,
+    /// Order of open right-pane panels (oldest first, active front last; K0251).
+    pub(crate) right_pane_stack: Vec<&'static str>,
+    /// Right-pane candidate keys active on the previous frame (K0251: detects newly opened panels centrally).
+    pub(crate) right_pane_prev_active: Vec<&'static str>,
     /// Whether the right pane was on screen at the last draw: when it goes (closed by whatever way), the keys go back to the document if the pane's field had them (#310).
     sidebar_was_open: bool,
     /// The last text typed into the find panel (kept after the panel closes: ⌘G / Shift+⌘G find with it).
@@ -568,7 +520,6 @@ pub struct BaseEditor {
     pub link_hover: bool,
     /// The cursor a drag in the document area keeps (K0142 T32, `drag_cursor.rs`).
     pub drag_cursor: crate::drag_cursor::DragCursor,
-    pub link_text_positions: std::cell::RefCell<std::collections::HashMap<(ibis_doc_model::ShapeId,Option<(usize,usize)>),crate::render::rich_text::TextPositions>>,
     pub link_popup: Option<super::links::LinkPopup>,
     pub theme_colors_ui: super::theme_colors::ThemeColorsUi,
     pub dialog: super::dialog::DialogState,
@@ -587,12 +538,8 @@ pub struct BaseEditor {
     pub(crate) sidebar_drag: Option<(f32, f32)>,
     /// 記号と特殊文字 (挿入 > 特殊文字…), while open in the sidebar.
     pub symbol: Option<crate::symbols::SymbolState>,
-    /// A document's outline (概要) is shown.
-    pub outline_open: bool,
     /// A document's ruler measurement unit (ルーラーの測定単位, DOCX-VIEW-013).
     pub ruler_unit: RulerUnit,
-    /// A document's gridlines (グリッド線) are shown.
-    pub gridlines_open: bool,
     /// The title row and the menu bar are hidden (the toolbar's ^).
     pub chrome_compact: bool,
     /// Where the toolbar's bar was drawn last (for the scenarios: its left edge is clear of the Mac window's buttons).
@@ -608,8 +555,6 @@ pub struct BaseEditor {
     pub mouse_seen: bool,
     /// When a finger last touched this window (a touch screen's mouse events that follow it are not a mouse's).
     pub last_touch_at: Option<crate::clock::Instant>,
-    /// When the arrow key last moved the selected shapes and how long the history was then (`shape_nudge`: presses a moment apart are one step of undo).
-    pub arrow_group: Option<(crate::clock::Instant, usize)>,
     /// The colours (0xRRGGBB, above and below) of the bands this window drew last (`apply_edge_colors`): the window's root paints them over its safe-area margins (K0102). The window's own
     /// (it was a `thread_local` shared by every window).
     pub(crate) edge_colors: std::cell::Cell<(u32, u32)>,
@@ -634,28 +579,19 @@ pub struct BaseEditor {
     /// K0140: the text the app took in when it ended the input method's composition itself (the focus went to another place: `end_ime_session`), kept for the input method's own commit of the same text
     /// that may follow (the Windows input method commits a click's composition too): `ime_replace_text` ignores that one commit. Ended by a key press, a new composition or the commit.
     pub(crate) ime_entered: Option<String>,
+    /// K0168: true when `ime_entered` was set by window deactivation (`sync_open_documents`); survives the first
+    /// non-modifier keystroke after reactivation so macOS IMK's late `insertText:` inside `handleEvent:` is deduplicated.
+    pub(crate) ime_entered_from_deactivate: bool,
     /// What the soft keyboard's scrolling last saw (`keyboard_scroll.rs`): the keyboard's height and where what is typed into is on the content, and how many more frames to look.
     pub(crate) kb_scroll: crate::keyboard_scroll::KeyboardScroll,
+    /// Per-window state for `reveal_dialog_caret` (`keyboard_scroll.rs`, K0239): kept on each editor so another window never resets it.
+    pub(crate) dialog_reveal: crate::keyboard_scroll::DialogReveal,
     /// The places the splitters (the lines a finger can take hold of, K0084) were drawn at: kept again with each render (`splitter_mark`).
     pub(crate) splitter_lines: std::rc::Rc<std::cell::RefCell<Vec<Bounds<Pixels>>>>,
     /// The sideways scroll of the keyboard toolbar's buttons (K0064).
     pub keyboard_toolbar_scroll: ScrollHandle,
-    /// Where the open file came from, for saving it (`shell/save.rs`);
-    /// `None` for a new document or one that cannot be saved.
-    pub source: Option<std::sync::Arc<ibis_formats::Source>>,
-    /// The file's path, for ⌘S (none in the browser, or for a new document).
-    #[cfg(not(target_family = "wasm"))]
-    pub path: Option<std::path::PathBuf>,
-    /// A unique identifier of the file read into the window, shared by the windows that show the same file
-    /// (`FormatInfo::several_windows`). 0: none.
-    pub file_id: u64,
-    /// Sequence number when multiple windows view the same file (e.g. 1 for Book1:1 / Doc:1, 2 for Book1:2 / Doc:2).
-    pub(crate) window_number: Option<usize>,
-    /// Whether the save confirmation dialog is open (shown when closing the last window with unsaved edits).
-    pub save_confirm_dialog_open: bool,
     /// The open message box's buttons and the one the keyboard is on (shell/message_box.rs).
     pub(crate) msgbox: crate::message_box::MessageBoxKeys,
-    pub panel_message: Option<SharedString>,
     /// A message box with OK only (title, message), over the dimmed window: an error the user must see, such as a save
     /// dialog that could not open (shell/dialog.rs `show_alert`).
     pub alert: Option<(SharedString, SharedString)>,
@@ -665,28 +601,10 @@ pub struct BaseEditor {
     pub count_question: Option<crate::count_question::CountQuestion>,
     /// The About dialog inside the window, while it is open (shell/about.rs `render_modal`, on every platform).
     pub(crate) about_open: bool,
-    /// A comment's delete waiting for the answer (shell/comments.rs).
-    pub comment_delete: Option<crate::comments::PendingDelete>,
-    /// 表示 > 印刷の色で表示: the screen shows the colours as the press prints them (a file with the CMYK mode on; on by default).
-    pub(crate) soft_proof: bool,
-    /// The file's CMYK mode as it was when a print panel was opened: Cancel (and the window's close) put it back, 設定を保存 and
-    /// 印刷 keep what was set (`shell/print_common.rs`).
-    pub(crate) print_cmyk_origin: Option<ibis_doc_model::CmykMode>,
-    /// The information bar about the CMYK profile (shell/cmyk_profile.rs), while it is showing.
-    pub cmyk_notice: Option<crate::cmyk_profile::CmykNotice>,
-    /// The file's digital signatures: whether it has any and whether the user was told saving invalidates them (shell/signature.rs).
-    pub signature: crate::signature::SignatureState,
-    /// The question of what the file written does not keep (`after_save_loss_confirmed`) was answered with 続ける for this document.
-    pub(crate) save_loss_acknowledged: bool,
     /// For the scenarios (K0129 T40): the information bar shown whatever the file is, so that every kind of bar can be looked at. `None` in the app.
     pub infobar_forced: Option<crate::infobar::InfoBarKind>,
-    /// Whether the save confirmation was asked by closing the window (its close button, or quitting the app) rather
-    /// than by ファイル > 閉じる: once answered, the window goes instead of showing the start view (GitHub issue #27).
-    pub close_window_after_confirm: bool,
     /// Whether the confirmation dialog asking to specify the Office executable path is open (#26).
     pub office_path_confirm_dialog_open: bool,
-    /// The watching of the file on disk for changes by other apps, and the question it asks (shell/file_watch.rs).
-    pub watch: crate::file_watch::ExternalWatch,
     /// Whether side-by-side comparison mode (並べて比較 / XLSX-VIEW-013) is active.
     pub side_by_side: bool,
     /// Whether synchronous scrolling (同期スクロール / XLSX-VIEW-014) is active.
@@ -697,80 +615,621 @@ pub struct BaseEditor {
     pub(crate) is_syncing_scroll: std::cell::Cell<bool>,
     /// Last scroll offset synced with peer window.
     pub(crate) last_synced_scroll: std::cell::Cell<Point<Pixels>>,
-    /// Whether this document was opened from an AutoRecover snapshot (XLSX-FILE-015).
-    pub is_recovered: bool,
-    /// Path of the autorecover backup file associated with this open document (if any).
-    pub active_autorecover_file: Option<std::path::PathBuf>,
-    /// 自動回復's panels (the settings, the recovery list), while one is the one shown.
-    pub autorecover_settings: Option<crate::autorecover::AutoRecoverSettingsPanel>,
-    pub recover_unsaved: Option<crate::autorecover::RecoverUnsavedPanel>,
-    /// 自動回復 is off for this file.
-    pub autorecover_off: bool,
-    /// When (ms) its last snapshot was written (or the timer started).
-    pub last_autorecover_ms: u64,
-    pub(crate) autorecover_timer_started: bool,
-    /// Whether this document was opened after repairing corruption (XLSX-FILE-020).
-    pub is_repaired: bool,
-    /// Summary text of repairs applied (XLSX-FILE-020).
-    pub repair_summary: Option<String>,
-    /// Detailed report of repairs applied (XLSX-FILE-020).
-    pub repair_report: Option<ibis_formats::repair::RepairReport>,
-    /// The open file was read from an old binary format (.xls, .ppt, .doc) and not yet saved in a current one: the compatibility bar is shown.
-    pub opened_from_legacy: bool,
-    /// Whether this document is opened in read-only / viewing mode (--read-only or ?view=1).
-    pub read_only: bool,
-    /// The file the window opened has the read-only attribute (or no write permission): the window can still be edited and saved elsewhere, as Word does; what cannot be edited shows no editing
-    /// marks (#331, `is_view_only_window`).
-    pub file_read_only: bool,
-    /// The window shows the update log (`updater.log`: ヘルプ > 更新のログを表示): a copy of its text, read only, with no file (K0125). The menu again reads it again into this window.
-    pub update_log: bool,
     /// The window has been rendered at least once (the セットアップ dialog of the startup check does not open before the first frame).
     pub rendered_once: bool,
-    /// The original bytes of a document of another word processor (一太郎, OASYS: `crate::foreign`): presence makes this document permanently read-only.
-    pub foreign_original: Option<std::sync::Arc<[u8]>>,
-    /// Which word processor `foreign_original` is of.
-    pub foreign_format: crate::foreign::ForeignFormat,
-    /// An auxiliary preview, not a reconstruction of the source document.
-    pub jtd_gallery: bool,
-    /// Body preview retained while its unplaced image list is open.
-    pub jtd_gallery_body: Option<Presentation>,
-    /// Embedded snapshot and the immediately preceding body or image-list view.
-    pub jtd_thumbnail: bool,
-    pub jtd_thumbnail_previous: Option<(Presentation, bool, Option<Presentation>)>,
-    /// Invalidates image-list work when the document or open request changes.
-    jtd_gallery_generation: u64,
-    /// The shapes of the last copy in this window's file as they are in it, with the native bytes that went to the clipboard (`shape_clipboard`):
-    /// a paste in the same file that finds those bytes takes the shapes as they were (K0132 T33, Windows 2026-12-06: a rectangle of a document of the
-    /// Office 2013 theme cut and pasted came back in the clipboard's theme, its accent 1 fill 156082 instead of 4472C4 and its letters in Aptos, as the
-    /// bytes carry no theme and read back as a blank presentation's). The window's own (two windows copying do not disturb each other); `load` forgets
-    /// it, as another file is then shown. Shapes with pictures or groups are left to the bytes (their pictures' ids are the file's).
-    pub(crate) own_copy: Option<(Vec<u8>, Vec<ibis_doc_model::Shape>)>,
-    /// Source path to protect after converting a JTD to an editable document.
-    #[cfg(not(target_family = "wasm"))]
-    pub foreign_source_path: Option<std::path::PathBuf>,
-    /// The password to modify the file (書き込みパスワード) was given, or set here; until then a file that has one is read-only.
-    pub(crate) modify_unlocked: bool,
     /// Whether the menu bar is shown (false by default when ?view=1 unless ?menuBar=1).
     pub show_menu_bar: bool,
     /// Whether the toolbar is shown (false by default when ?view=1 unless ?toolBar=1).
     pub show_toolbar: bool,
-    /// Whether the editor is currently streaming CSV rows in the background.
-    pub(crate) is_csv_streaming: bool,
+    /// K0214: pending multi-tab / window close confirmation flow (D33 / Q8 / Q9).
+    pub(crate) pending_close: Option<PendingClose>,
+    /// K0214 / K0213: horizontal scroll state of the shared document tab bar.
+    pub(crate) tab_bar_scroll: ScrollHandle,
+    /// K0214 / K0213: in-progress tab drag within the tab bar (T6 / Q10).
+    pub(crate) tab_drag: Option<crate::chrome::tab_bar::TabDragState>,
+    /// Last-painted bounds of each tab in the tab bar (used for drag target calculation).
+    pub(crate) tab_bounds: std::rc::Rc<std::cell::RefCell<Vec<Bounds<Pixels>>>>,
+    /// Last-painted bounds of the whole document tab bar strip (used for cross-window & detach hit testing, K0214 D34).
+    pub(crate) tab_bar_bounds: std::rc::Rc<std::cell::RefCell<Bounds<Pixels>>>,
+    /// Deferred cross-window transfer awaiting D45 confirmation (1-tab window with pending AI proposal; Q35).
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) pending_tab_transfer: Option<crate::chrome::tab_bar::PendingTabTransfer>,
+    /// Window-level flag ensuring at most one autorecover timer runs per window across tab moves (`K0214` Q42).
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) window_autorecover_timer_started: bool,
+    /// K0213 D10: `document_id` of the primary document opened via `IbisOfficeHandle.load()` (for `snapshot()` and read-only inheritance).
+    pub(crate) primary_host_document_id: Option<u64>,
+    /// K0213: window-level guard so at most one host auto-save timer loop runs per window across all open tabs.
+    pub(crate) window_host_auto_save_timer_started: bool,
+    /// Optional test hook overriding external resource fetching (K0260 scenarios). `None` in production.
+    pub external_resource_fetcher: Option<std::rc::Rc<dyn Fn(&str) -> Result<ibis_formats::eml_fetch::FetchedImage, String>>>,
+    /// Document IDs with an external resource fetch currently in flight (prevents duplicate fetches per tab without blocking other tabs).
+    pub(crate) external_resource_loading: std::collections::HashSet<u64>,
+    /// #392 H1: per-window shape-text caret blink state (isolated per window; stops blinking when unfocused or inactive).
+    pub(crate) caret_blink: crate::text_edit::CaretBlinkState,
 }
 
-static NEXT_FILE_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+/// Pending close confirmation sequence for multi-tab windows (K0214 T5 / D33 / Q8 / Q9).
+#[derive(Clone, Debug)]
+pub(crate) enum PendingClose {
+    /// Closing a single tab (`document_id`) while keeping the window and other tabs open.
+    SingleTab(u64),
+    /// Closing the whole window: remaining unsaved/proposal tab `document_id`s to confirm sequentially.
+    /// No tab is removed until every entry is confirmed; cancelling aborts without closing anything.
+    WindowTabs { remaining: Vec<u64> },
+}
+
+impl std::ops::Deref for BaseEditor {
+    type Target = crate::tab_document::TabDocument;
+
+    fn deref(&self) -> &Self::Target {
+        &self.tabs[self.active_tab]
+    }
+}
+
+impl std::ops::DerefMut for BaseEditor {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.tabs[self.active_tab]
+    }
+}
 
 impl BaseEditor {
+    /// Whether the start window will resize to document bounds on its next load (K0191 / K0214 Q43).
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn resize_when_loaded(&self) -> bool {
+        self.resize_when_loaded
+    }
+
+    /// Set `resize_when_loaded` in scenarios (K0214 Q43).
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn set_resize_when_loaded(&mut self, value: bool) {
+        self.resize_when_loaded = value;
+    }
+
+    /// The active tab's document state (K0213 / K0214 Stage 0).
+    pub fn active_tab(&self) -> &crate::tab_document::TabDocument {
+        &self.tabs[self.active_tab]
+    }
+
+    /// Mutable access to the active tab's document state (K0213 / K0214 Stage 0).
+    pub fn active_tab_mut(&mut self) -> &mut crate::tab_document::TabDocument {
+        &mut self.tabs[self.active_tab]
+    }
+
+    /// All open tabs in this window in display order.
+    pub fn tabs(&self) -> &[crate::tab_document::TabDocument] {
+        &self.tabs
+    }
+
+    /// Number of open tabs in this window (always `>= 1`).
+    pub fn tab_count(&self) -> usize {
+        self.tabs.len()
+    }
+
+    /// Zero-based index of the active tab.
+    pub fn active_tab_index(&self) -> usize {
+        self.active_tab
+    }
+
+    /// Borrow a tab by index.
+    pub fn tab(&self, index: usize) -> Option<&crate::tab_document::TabDocument> {
+        self.tabs.get(index)
+    }
+
+    /// Mutably borrow a tab by index.
+    pub fn tab_mut(&mut self, index: usize) -> Option<&mut crate::tab_document::TabDocument> {
+        self.tabs.get_mut(index)
+    }
+
+    /// Immutable numeric `document_id` of the active tab (`w<n>`, K0214 D38).
+    pub fn active_document_id(&self) -> u64 {
+        self.tabs[self.active_tab].document_id
+    }
+
+    /// Immutable MCP / AI tool handle (`w<n>`) of the active tab.
+    pub fn active_document_id_string(&self) -> String {
+        self.tabs[self.active_tab].document_id_string()
+    }
+
+    /// Locate a tab index by its immutable `document_id`.
+    pub fn tab_index_by_document_id(&self, document_id: u64) -> Option<usize> {
+        self.tabs.iter().position(|t| t.document_id == document_id)
+    }
+
+    /// Borrow a tab by its immutable `document_id`.
+    pub fn tab_by_document_id(&self, document_id: u64) -> Option<&crate::tab_document::TabDocument> {
+        self.tabs.iter().find(|t| t.document_id == document_id)
+    }
+
+    /// Mutably borrow a tab by its immutable `document_id`.
+    pub fn tab_by_document_id_mut(&mut self, document_id: u64) -> Option<&mut crate::tab_document::TabDocument> {
+        self.tabs.iter_mut().find(|t| t.document_id == document_id)
+    }
+
+    /// Append a new tab to this window and return its index.
+    pub fn push_tab(&mut self, tab: crate::tab_document::TabDocument) -> usize {
+        let idx = self.tabs.len();
+        self.tabs.push(tab);
+        idx
+    }
+
+    /// Switch the active tab to `index`; returns `false` if `index` is out of bounds.
+    pub fn switch_tab(&mut self, index: usize) -> bool {
+        if index >= self.tabs.len() {
+            return false;
+        }
+        self.active_tab = index;
+        true
+    }
+
+    /// Remove and return the tab at `index` when more than one tab is open, preserving
+    /// the D35 active-tab rule (right neighbour first, otherwise left neighbour).
+    /// Returns `None` if `index` is out of bounds or it is the last remaining tab.
+    pub fn take_tab(&mut self, index: usize) -> Option<crate::tab_document::TabDocument> {
+        if self.tabs.len() <= 1 || index >= self.tabs.len() {
+            return None;
+        }
+        let removed = self.tabs.remove(index);
+        if self.active_tab > index || self.active_tab >= self.tabs.len() {
+            self.active_tab = self.active_tab.saturating_sub(1).min(self.tabs.len() - 1);
+        }
+        Some(removed)
+    }
+
+    /// Temporarily point `active_tab` to the tab with `document_id` while running `f`, then restore the previously active tab.
+    /// Returns `None` if no tab with `document_id` exists in this window.
+    pub(crate) fn with_tab_active<R>(&mut self, document_id: u64, f: impl FnOnce(&mut Self) -> R) -> Option<R> {
+        let target_idx = self.tab_index_by_document_id(document_id)?;
+        let prev_id = self.active_document_id();
+        self.active_tab = target_idx;
+        let out = f(self);
+        if let Some(prev_idx) = self.tab_index_by_document_id(prev_id) {
+            self.active_tab = prev_idx;
+        } else if self.active_tab >= self.tabs.len() {
+            self.active_tab = self.tabs.len().saturating_sub(1);
+        }
+        Some(out)
+    }
+
+    /// Clean up transient popups and commit pending edits before switching tabs.
+    fn prepare_tab_switch(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.commit_edit(window, cx);
+        self.commit_composition(window, cx);
+        crate::text_field_registry::commit_focused_composition(window, cx);
+        if self.open_menu.is_some() {
+            self.close_menu(cx);
+        }
+        self.dismiss_toolbar_dropdown(window, cx);
+        self.font_size_menu_open = false;
+        self.set_zoom_menu_open(false, window, cx);
+        self.shape_edit.popup = None;
+        // K0214 D39: keep window-level AI panel open on the right-pane stack across tab switches.
+        if self.ai_panel.is_some() {
+            self.right_pane_stack.retain(|&k| k == crate::chrome::AI_PANE_KEY);
+            self.right_pane_prev_active.retain(|&k| k == crate::chrome::AI_PANE_KEY);
+        } else {
+            self.right_pane_stack.clear();
+            self.right_pane_prev_active.clear();
+        }
+    }
+
+    /// Update window title, sidebar default, menus, and `OpenDocuments` after changing active tab.
+    fn after_tab_activated(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.ai_panel.is_none() {
+            self.sidebar_open = !self.is_read_only() && !with_format!(self, sidebar_on_request());
+        }
+        if self.has_document {
+            self.refresh_window_title(window);
+            #[cfg(not(target_family = "wasm"))]
+            self.start_autorecover_timer(window, cx);
+        } else {
+            window.set_window_title(&crate::start_view::start_title());
+        }
+        crate::app::set_app_menus(cx);
+        self.tab_bar_scroll.scroll_to_item(self.active_tab);
+        self.sync_open_documents_now(window, cx);
+        cx.notify();
+    }
+
+    /// Switch the active tab to `index`, committing edits on the previous tab and updating chrome (K0214 T3/T8/Q24).
+    pub fn select_tab(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if index >= self.tabs.len() || index == self.active_tab {
+            return;
+        }
+        let prev_kind = self.kind();
+        self.prepare_tab_switch(window, cx);
+        self.switch_tab(index);
+        if !self.ai_chat.is_busy() && self.kind() != prev_kind {
+            self.ai_chat.clear_promoted();
+        }
+        self.after_tab_activated(window, cx);
+    }
+
+    /// Step to the next (`forward = true`) or previous (`forward = false`) tab, wrapping around (K0214 T8/Q12).
+    pub fn step_tab(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let len = self.tabs.len();
+        if len < 2 {
+            return;
+        }
+        let next = if forward { (self.active_tab + 1) % len } else { (self.active_tab + len - 1) % len };
+        self.select_tab(next, window, cx);
+    }
+
+    /// Jump to tab by 1-based shortcut digit: `1..=8` selects index `digit - 1`, `9` selects the last tab (K0214 T8/D35).
+    pub fn select_tab_by_shortcut(&mut self, digit: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let len = self.tabs.len();
+        if len < 2 || digit == 0 {
+            return;
+        }
+        let target = if digit >= 9 { len - 1 } else { digit - 1 };
+        if target < len {
+            self.select_tab(target, window, cx);
+        }
+    }
+
+    /// Append a new empty file as a new tab in this window and make it active (K0214 T2/T4/T11).
+    pub(crate) fn open_new_tab(
+        &mut self,
+        opened: ibis_formats::Opened,
+        name: SharedString,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> u64 {
+        self.prepare_tab_switch(window, cx);
+        let tab = crate::tab_document::TabDocument::new_empty(window, cx);
+        let doc_id = tab.document_id;
+        let idx = self.push_tab(tab);
+        self.switch_tab(idx);
+        self.show_new(opened, name, window, cx);
+        self.after_tab_activated(window, cx);
+        doc_id
+    }
+
+    /// Create and open a new blank tab of `kind` in this window (tab bar `+` / `▼`, K0214 D32).
+    pub fn new_tab_of_kind(&mut self, kind: ibis_formats::Kind, window: &mut Window, cx: &mut Context<Self>) {
+        let opened = match crate::file_actions::new_opened(kind) {
+            Ok(opened) => opened,
+            Err(err) => {
+                self.status = Some(crate::i18n::format("file.new-failed", &[("error", &err)]).into());
+                return cx.notify();
+            }
+        };
+        let name = crate::file_actions::next_new_file_name(kind);
+        if self.has_document {
+            self.open_new_tab(opened, name, window, cx);
+        } else {
+            self.show_new(opened, name, window, cx);
+        }
+    }
+
+    /// Open `path` in a freshly appended tab of this window (K0214 T2 / Q3 / Q43).
+    #[cfg(not(target_family = "wasm"))]
+    pub fn open_path_in_new_tab(
+        &mut self,
+        path: std::path::PathBuf,
+        slide: Option<usize>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> u64 {
+        self.prepare_tab_switch(window, cx);
+        let tab = crate::tab_document::TabDocument::new_empty(window, cx);
+        let doc_id = tab.document_id;
+        let idx = self.push_tab(tab);
+        self.switch_tab(idx);
+        self.open_path(path, slide, window, cx);
+        doc_id
+    }
+
+    /// Replace the single placeholder initial tab with an already-populated detached `TabDocument` (K0214 D36 / T20).
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn replace_initial_tab_with(
+        &mut self,
+        tab: crate::tab_document::TabDocument,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.tabs.clear();
+        self.tabs.push(tab);
+        self.active_tab = 0;
+        self.resize_when_loaded = false;
+        self.after_tab_activated(window, cx);
+    }
+
+    /// Single core function for reordering a tab within this window (K0214 T6 / Q10 / Q26 / Q41).
+    pub fn move_tab(&mut self, from: usize, to: usize, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let len = self.tabs.len();
+        if from >= len || to >= len || from == to {
+            return false;
+        }
+        let active_id = self.active_document_id();
+        let tab = self.tabs.remove(from);
+        self.tabs.insert(to, tab);
+        if let Some(new_active) = self.tab_index_by_document_id(active_id) {
+            self.active_tab = new_active;
+        }
+        self.sync_open_documents_now(window, cx);
+        cx.notify();
+        true
+    }
+
+    /// Extract tab `index` from a multi-tab window for transfer or detach (`K0214` Q41 single core primitive).
+    pub(crate) fn take_tab_for_transfer(
+        &mut self,
+        index: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<crate::tab_document::TabDocument> {
+        if self.tabs.len() <= 1 || index >= self.tabs.len() {
+            return None;
+        }
+        if index == self.active_tab {
+            self.prepare_tab_switch(window, cx);
+        }
+        let tab = self.take_tab(index)?;
+        self.after_tab_activated(window, cx);
+        Some(tab)
+    }
+
+    /// Extract the sole remaining tab from a 1-tab window for transfer or merge (`K0214` Q30 / Q31 / Q41).
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn take_last_tab_for_transfer(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<crate::tab_document::TabDocument> {
+        if self.tabs.len() != 1 {
+            return None;
+        }
+        self.prepare_tab_switch(window, cx);
+        let placeholder = crate::tab_document::TabDocument::new_empty(window, cx);
+        let tab = std::mem::replace(&mut self.tabs[0], placeholder);
+        self.active_tab = 0;
+        crate::open_documents::OpenDocuments::unregister(cx, self.entity_id);
+        Some(tab)
+    }
+
+    /// Insert a transferred [`TabDocument`] at `insert_index` (or at the end when `None`), activate it,
+    /// and sync menus / `OpenDocuments` / autorecover timer (`K0214` Q27 / Q30 / Q41 / Q42).
+    pub(crate) fn receive_transferred_tab(
+        &mut self,
+        tab: crate::tab_document::TabDocument,
+        insert_index: Option<usize>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.prepare_tab_switch(window, cx);
+        // Replace an empty start-view placeholder tab instead of leaving an empty tab alongside the transferred file.
+        if self.tabs.len() == 1 && !self.tabs[0].has_document {
+            self.tabs[0] = tab;
+            self.active_tab = 0;
+        } else {
+            let idx = insert_index.unwrap_or(self.tabs.len()).min(self.tabs.len());
+            self.tabs.insert(idx, tab);
+            self.active_tab = idx;
+        }
+        self.resize_when_loaded = false;
+        self.after_tab_activated(window, cx);
+    }
+
+    /// Detach the tab at `index` into a new window of its own, keeping all state and its immutable `document_id` (K0214 D36 / T28 / Q40 / Q41).
+    #[cfg(not(target_family = "wasm"))]
+    pub fn detach_tab_to_new_window(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        crate::chrome::tab_bar::detach_document_tab(self, index, None, window, cx)
+    }
+
+    /// Merge all tabs from every other document window into this window (K0214 D36 / T10 / Q41).
+    #[cfg(not(target_family = "wasm"))]
+    pub fn merge_all_windows_into_current(&mut self, window: &mut Window, cx: &mut Context<Self>) -> usize {
+        crate::chrome::tab_bar::merge_all_windows_into_tab_bar(self, window, cx)
+    }
+
+    /// Transfer tab `index` into another ibisOffice window through the single transfer core (`K0214` D34 / T19 / T28 / Q27 / Q40 / Q41).
+    #[cfg(not(target_family = "wasm"))]
+    pub fn transfer_tab_to_other_window(
+        &mut self,
+        index: usize,
+        target_window: AnyWindowHandle,
+        target_entity: EntityId,
+        insert_index: Option<usize>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> crate::chrome::tab_bar::TransferOutcome {
+        crate::chrome::tab_bar::transfer_tab_to_window(
+            self,
+            index,
+            target_window,
+            target_entity,
+            insert_index,
+            false,
+            window,
+            cx,
+        )
+    }
+
+    /// Confirm the pending D45 tab transfer (closes the 1-tab source window after discarding its pending AI proposal; `Q35`).
+    #[cfg(not(target_family = "wasm"))]
+    pub fn confirm_pending_tab_transfer(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(pending) = self.pending_tab_transfer.take() else { return false };
+        let Some(idx) = self.tab_index_by_document_id(pending.document_id) else {
+            cx.notify();
+            return false;
+        };
+        crate::chrome::tab_bar::transfer_tab_to_window(
+            self,
+            idx,
+            pending.target_window,
+            pending.target_entity,
+            pending.insert_index,
+            true,
+            window,
+            cx,
+        ) == crate::chrome::tab_bar::TransferOutcome::Moved
+    }
+
+    /// Cancel the pending D45 tab transfer, leaving the source window, tab, and pending AI proposal intact (`Q35`).
+    #[cfg(not(target_family = "wasm"))]
+    pub fn cancel_pending_tab_transfer(&mut self, cx: &mut Context<Self>) {
+        if self.pending_tab_transfer.take().is_some() {
+            cx.notify();
+        }
+    }
+
+    /// Whether the D45 confirmation dialog for transferring a sole tab with a pending AI proposal is open (`Q35`).
+    #[cfg(not(target_family = "wasm"))]
+    pub fn pending_tab_transfer_open(&self) -> bool {
+        self.pending_tab_transfer.is_some()
+    }
+
+    /// Start a tab drag at window-local position `local_pos` (same path as mouse-down on a tab; `K0214` T18..T26).
+    pub fn begin_tab_drag_at(&mut self, index: usize, local_pos: Point<Pixels>, window: &Window) {
+        crate::chrome::tab_bar::begin_tab_drag(self, index, local_pos, window);
+    }
+
+    /// Update an active tab drag with window-local and global screen positions (same path as `on_pointer_move`; `K0214` T18..T26).
+    pub fn update_tab_drag_at(
+        &mut self,
+        local_pos: Point<Pixels>,
+        screen_pos: Point<Pixels>,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        crate::chrome::tab_bar::update_tab_drag(self, local_pos, screen_pos, window, cx)
+    }
+
+    /// Finish an active tab drag (same path as `on_pointer_up`; `K0214` T18..T26).
+    pub fn finish_tab_drag_now(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> crate::chrome::tab_bar::TabDragFinish {
+        crate::chrome::tab_bar::finish_tab_drag(self, window, cx)
+    }
+
+    /// Cancel an active tab drag (same path as Escape / window deactivation / dragged tab close; `K0214` Q37).
+    pub fn cancel_tab_drag_now(&mut self, cx: &mut Context<Self>) -> bool {
+        crate::chrome::tab_bar::cancel_tab_drag(self, cx)
+    }
+
+    /// Current drag classification while a tab drag is active (after threshold; `K0214` Q36 / Q37).
+    pub fn tab_drag_destination(&self) -> Option<crate::chrome::tab_bar::TabDragDestination> {
+        self.tab_drag.as_ref().filter(|d| d.dragging).map(|d| d.destination)
+    }
+
+    /// Recorded bounds of each tab in the document tab bar (last painted frame).
+    pub fn tab_bounds_snapshot(&self) -> Vec<Bounds<Pixels>> {
+        self.tab_bounds.borrow().clone()
+    }
+
+    /// Recorded bounds of the whole document tab bar strip (last painted frame).
+    pub fn tab_bar_bounds_snapshot(&self) -> Bounds<Pixels> {
+        *self.tab_bar_bounds.borrow()
+    }
+
+    /// Whether tab `index` has unsaved changes.
+    pub fn tab_is_dirty_at(&self, index: usize) -> bool {
+        if index == self.active_tab {
+            self.is_dirty()
+        } else {
+            self.tabs.get(index).is_some_and(|t| t.has_document && t.document.is_dirty())
+        }
+    }
+
+    /// Whether any tab in this window has unsaved changes.
+    pub fn has_any_dirty_tab(&self) -> bool {
+        (0..self.tabs.len()).any(|i| self.tab_is_dirty_at(i))
+    }
+
+    /// Whether tab `index` needs user confirmation before closing (unsaved changes or pending AI proposal, K0214 Q8/Q18).
+    pub fn tab_needs_close_confirm(&self, index: usize) -> bool {
+        let Some(tab) = self.tabs.get(index) else { return false };
+        if !tab.has_document {
+            return false;
+        }
+        self.tab_is_dirty_at(index) || self.ai_chat.has_proposal_for(&tab.document_id_string())
+    }
+
+    /// Whether any tab in this window needs confirmation before closing.
+    pub fn has_any_tab_needing_close_confirm(&self) -> bool {
+        (0..self.tabs.len()).any(|i| self.tab_needs_close_confirm(i))
+    }
+
+    /// Immediately release and remove tab `index` (when `tabs.len() > 1`), activating D35 neighbour (right, else left).
+    fn remove_tab_now(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if self.tabs.len() <= 1 || index >= self.tabs.len() {
+            return;
+        }
+        // K0214 Q37: closing the tab currently being dragged cancels the drag cleanly.
+        let closing_id = self.tabs[index].document_id;
+        if self.tab_drag.as_ref().is_some_and(|d| d.document_id == closing_id) {
+            crate::chrome::tab_bar::cancel_tab_drag(self, cx);
+        }
+        let was_active = index == self.active_tab;
+        if was_active {
+            self.prepare_tab_switch(window, cx);
+        }
+        if let Some(tab) = self.take_tab(index) {
+            self.host_on_tab_closed(&tab, cx);
+            if let Some(path) = tab.file_path() {
+                crate::working_copy::release(&path);
+            }
+            crate::document_release::released(tab.presentation());
+        }
+        self.after_tab_activated(window, cx);
+    }
+
+    /// Close the tab at `index` (tab `×`, middle click, `Ctrl+W`/`⌘W`, context menu; K0214 T4/T5/Q7/Q8/Q18).
+    pub fn close_tab(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if index >= self.tabs.len() {
+            return;
+        }
+        if self.tabs.len() <= 1 {
+            self.close_file(&crate::actions::CloseFile, window, cx);
+            return;
+        }
+        if index == self.active_tab {
+            self.commit_edit(window, cx);
+            self.commit_composition(window, cx);
+            crate::text_field_registry::commit_focused_composition(window, cx);
+        }
+        if self.tab_needs_close_confirm(index) {
+            let doc_id = self.tabs[index].document_id;
+            self.select_tab(index, window, cx);
+            self.pending_close = Some(PendingClose::SingleTab(doc_id));
+            self.ask_to_save(false, cx);
+            return;
+        }
+        self.remove_tab_now(index, window, cx);
+    }
+
+    /// Close all clean tabs other than `keep_index`; if any other tab is dirty, prompts on the first one.
+    pub fn close_other_tabs(&mut self, keep_index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(keep_id) = self.tabs.get(keep_index).map(|t| t.document_id) else { return };
+        let other_ids: Vec<u64> = self.tabs.iter().filter(|t| t.document_id != keep_id).map(|t| t.document_id).collect();
+        for doc_id in other_ids {
+            let Some(idx) = self.tab_index_by_document_id(doc_id) else { continue };
+            if self.tab_needs_close_confirm(idx) {
+                self.close_tab(idx, window, cx);
+                return;
+            }
+            self.remove_tab_now(idx, window, cx);
+        }
+        if let Some(idx) = self.tab_index_by_document_id(keep_id) {
+            self.select_tab(idx, window, cx);
+        }
+    }
+
     pub fn new(mut presentation: Presentation, window: &mut Window, cx: &mut Context<Self>) -> Self {
         crate::menu_bar::install_item_row_height();
         crate::app::track_start_window(cx.entity_id(),Some(window.window_handle()),true,cx);
-        // When the window's editor is released, the formats let go of what they kept of its document (`document_release`).
+        // When the window's editor is released, the formats let go of what they kept of every tab's document (`document_release`).
         cx.on_release(|this, _| {
-            // K0170: the working copy of a phone's file goes with the window (a window closed by its own button never reaches `force_close_file`).
-            if let Some(path) = this.file_path() {
-                crate::working_copy::release(&path);
+            for tab in &this.tabs {
+                // K0170: the working copy of a phone's file goes with the window (a window closed by its own button never reaches `force_close_file`).
+                if let Some(path) = tab.file_path() {
+                    crate::working_copy::release(&path);
+                }
+                crate::document_release::released(tab.presentation());
             }
-            crate::document_release::released(this.presentation())
         })
         .detach();
         let owner = window.window_handle();
@@ -779,24 +1238,63 @@ impl BaseEditor {
             if window.window_handle() == owner {
                 // K0208: asked before the editor is borrowed below (the field's handler reaches the editor).
                 let composing = crate::emacs_keys::composing_now(&event.keystroke, window, app);
+                let is_ctrl_tab = event.keystroke.key == "tab"
+                    && event.keystroke.modifiers.control
+                    && !event.keystroke.modifiers.alt
+                    && !event.keystroke.modifiers.platform;
+                let ctrl_tab_composing = is_ctrl_tab && window.marked_text_range(app).is_some_and(|r| !r.is_empty());
                 editor.update(app, |this, cx| {
-                    // K0140: a key press (whichever place has the focus) ends the memory of what `end_ime_session` entered: the input method's late commit comes without one.
-                    this.ime_entered = None;
+                    // K0140 / K0168: a key press ends the memory of what `commit_composition` / `end_ime_session`
+                    // entered, except the first non-modifier keystroke after window deactivation (on macOS, IMK
+                    // can flush the pre-deactivation composition inside `handleEvent:` right after `KeyDown`).
+                    let (clear_entered, next_from_deactivate) = should_clear_ime_entered_on_keystroke(
+                        this.ime_entered.as_deref(),
+                        this.ime_entered_from_deactivate,
+                        event.keystroke.key.as_str(),
+                        event.keystroke.key_char.as_deref(),
+                    );
+                    if clear_entered {
+                        this.ime_entered = None;
+                    }
+                    this.ime_entered_from_deactivate = next_from_deactivate;
                     // A key pressed with Alt held makes a combination, whoever takes the key (the app's own shortcuts, Ctrl+Alt+letter, take it before the bar's
                     // handler sees it): letting go of Alt is then not "Alt alone", which puts the focus on the bar (K0070, F1 of the Windows check).
-                    if event.keystroke.modifiers.alt {
+                    // (A character typed with AltGr comes without its modifiers: `alt_held` says it, #455.)
+                    if event.keystroke.modifiers.alt || this.bar_keys.alt_held {
                         this.bar_keys.alt_combo = true;
+                    }
+                    // K0258 D2 / R04: while the Window List popup is open, Tab / Shift+Tab and
+                    // Ctrl+Tab / Ctrl+Shift+Tab step the popup's selection directly before Root's
+                    // Tab/TabPrev or format Tab bindings can steal focus from the popup.
+                    #[cfg(not(target_family = "wasm"))]
+                    if let Some(switcher) = &this.window_switcher
+                        && event.keystroke.key == "tab"
+                        && !event.keystroke.modifiers.alt
+                        && !event.keystroke.modifiers.platform
+                    {
+                        this.step_window_switcher(event.keystroke.modifiers.shift, switcher.popup_focus_handle(cx), window, cx);
+                        cx.stop_propagation();
+                        return;
+                    }
+                    // K0258 D3 / R06: Ctrl+Tab / Ctrl+Shift+Tab must not disturb active IME composition.
+                    if is_ctrl_tab
+                        && (ctrl_tab_composing
+                            || with_format!(this, marked_text_range(this, window, cx)).is_some_and(|r| !r.is_empty()))
+                    {
+                        cx.stop_propagation();
+                        return;
                     }
                     // K0140: a command key (Ctrl, or the platform key on a Mac, with a letter, a digit or a named key, not the modifier alone) moves the focus to a command, whose key binding takes it before the
                     // handlers of the keys: what the input method is composing goes in first (`commit_composition`).
                     let command = event.keystroke.modifiers.platform || (event.keystroke.modifiers.control && !cfg!(target_os = "macos"));
                     if command && !matches!(event.keystroke.key.as_str(), "control" | "shift" | "alt" | "platform" | "cmd" | "meta" | "super" | "function") {
                         this.commit_composition(window, cx);
+                        crate::text_field_registry::commit_focused_composition(window, cx);
                     }
                     // Every message box by the keyboard (K0012, shell/message_box.rs): Tab and Shift+Tab move the ring over its
                     // buttons, Enter and Space press the ringed one, Esc presses the cancel.
                     if matches!(this.interaction_layer(), crate::dialog::InteractionLayer::External | crate::dialog::InteractionLayer::Save | crate::dialog::InteractionLayer::FileChanged
-                        | crate::dialog::InteractionLayer::CommentDelete | crate::dialog::InteractionLayer::Alert | crate::dialog::InteractionLayer::Ask | crate::dialog::InteractionLayer::Message)
+                        | crate::dialog::InteractionLayer::CommentDelete | crate::dialog::InteractionLayer::TabTransfer | crate::dialog::InteractionLayer::Alert | crate::dialog::InteractionLayer::Ask | crate::dialog::InteractionLayer::Message)
                         && !event.keystroke.modifiers.platform && !event.keystroke.modifiers.control && !event.keystroke.modifiers.alt {
                         use crate::message_box::KeyResult;
                         match this.msgbox.key(event.keystroke.key.as_str(), event.keystroke.modifiers.shift) {
@@ -810,6 +1308,66 @@ impl BaseEditor {
                         }
                     }
                     if this.interaction_layer().is_confirmation() { return; }
+                    // K0214 T26/Q37: Escape cancels an active tab drag (tab-bar PopupMenu handles Escape itself, K0256).
+                    if event.keystroke.key == "escape" {
+                        if crate::chrome::tab_bar::cancel_tab_drag(this, cx) {
+                            cx.stop_propagation();
+                            return;
+                        }
+                    }
+                    // K0214 T8 / D35 / Q12 + K0258 D1: direct multi-tab keyboard shortcuts
+                    // (macOS `⌘⇧]` / `⌘⇧[`, `Ctrl+1..9` / `⌘1..9`). On desktop, `Ctrl+Tab` /
+                    // `Ctrl+Shift+Tab` is always left to `WindowList` / `WindowListBack` (K0258);
+                    // only Web (`wasm`, which has no `window_switcher`) keeps direct `Ctrl+Tab` stepping.
+                    #[cfg(not(target_family = "wasm"))]
+                    let switcher_open = this.window_switcher.is_some();
+                    #[cfg(target_family = "wasm")]
+                    let switcher_open = false;
+                    if this.has_document
+                        && this.tabs.len() >= 2
+                        && !this.show_running()
+                        && !this.dialog_is_modal()
+                        && this.open_menu.is_none()
+                        && this.toolbar_search_open.is_none()
+                        && !switcher_open
+                        && !composing
+                        && this.editing.is_none()
+                        && !with_format!(this, has_pending_edit(this))
+                        && crate::text_field_registry::focused_field(window, cx).is_none()
+                    {
+                        let ks = &event.keystroke;
+                        #[cfg(target_family = "wasm")]
+                        if ks.modifiers.control && !ks.modifiers.alt && !ks.modifiers.platform && ks.key == "tab" {
+                            this.step_tab(!ks.modifiers.shift, window, cx);
+                            cx.stop_propagation();
+                            return;
+                        }
+                        if crate::app::is_mac()
+                            && ks.modifiers.platform
+                            && ks.modifiers.shift
+                            && !ks.modifiers.control
+                            && !ks.modifiers.alt
+                            && (ks.key == "]" || ks.key == "[")
+                        {
+                            this.step_tab(ks.key == "]", window, cx);
+                            cx.stop_propagation();
+                            return;
+                        }
+                        let primary_mod = if crate::app::is_mac() {
+                            ks.modifiers.platform && !ks.modifiers.control
+                        } else {
+                            ks.modifiers.control && !ks.modifiers.platform
+                        };
+                        if primary_mod && !ks.modifiers.alt && !ks.modifiers.shift && ks.key.len() == 1 {
+                            if let Some(digit) = ks.key.chars().next().and_then(|c| c.to_digit(10))
+                                && (1..=9).contains(&digit)
+                            {
+                                this.select_tab_by_shortcut(digit as usize, window, cx);
+                                cx.stop_propagation();
+                                return;
+                            }
+                        }
+                    }
                     // The menu bar has the focus (F10): its arrows, Enter and Esc come before the actions bound to them.
                     if this.bar_keys.focus.is_some() && this.bar_key_down(&event.keystroke, window, cx) {
                         cx.stop_propagation();
@@ -841,7 +1399,7 @@ impl BaseEditor {
         for (_, driver) in crate::format::drivers() {
             driver.prepare_model(&mut presentation, &resources, &window.text_system().clone(), None, false);
         }
-        let current_slide = presentation.slides[0].id;
+        let current_slide = presentation.slides.first().map(|s| s.id).unwrap_or(ibis_doc_model::SlideId(0));
         // Logarithmic, so equal distances on the slider are equal zoom ratios.
         let zoom_slider = cx.new(|_| {
             SliderState::new()
@@ -912,11 +1470,20 @@ impl BaseEditor {
         // Returning focus to the document body (Blur from any sidebar input) ends any live typing undo session (K0180 U2(b)).
         cx.on_focus(&focus_handle, window, |this, _, _| this.end_typed()).detach();
         let entity_id = cx.entity_id();
+        let initial_tab = crate::tab_document::TabDocument::new_with_id(
+            entity_id.as_u64(),
+            presentation,
+            resources,
+            format,
+            current_slide,
+        );
         Self {
+            tabs: vec![initial_tab],
+            active_tab: 0,
             theme_pick: None,
             focus_handle,
+            window_focus: cx.focus_handle(),
             list_focus: cx.focus_handle(),
-            list_scroll: ScrollHandle::new(),
             wheel: 0.0,
             open_menu: None,
             menu_dismissed_at: None,
@@ -932,20 +1499,10 @@ impl BaseEditor {
             wheel_at: f64::NEG_INFINITY,
             #[cfg(target_os = "windows")]
             wheel_notches: 0.0,
-            document: Document::new(presentation),
-            document_memory: Default::default(),
-            current_slide,
-            selection: None,
-            shape_edit: Default::default(),
-            tool: Tool::Select,
-            drag: None,
-            crop_mode: None,
-            editing: None,
             workspace_bounds: None,
-            workspace_scroll: ScrollHandle::new(),
-            zoom: None,
             zoom_slider,
             status_layout: Default::default(),
+            toast: Default::default(),
             zoom_trigger_bounds: Default::default(),
             zoom_controls_bounds: Default::default(),
             logo_bounds: Default::default(),
@@ -977,34 +1534,12 @@ impl BaseEditor {
             sidebar_scroll: ScrollHandle::new(),
             pane_focus: None,
             shape_pane_picture_tab: true,
-            resources,
-            #[cfg(target_family = "wasm")]
-            html_rasters: Default::default(),
-            picture_watch: None,
-            last_drawn_slide: None,
-            slide_hold: None,
-            slide_hold_serial: 0,
-            rows_drain: None,
-            book_rest: None,
-            broken_sheets: Vec::new(),
-            file_name: None,
-            status: None,
-            save_note: None,
-            chart_ranges: None,
             grid_only: false,
-            replace_fonts: None,
-            rename_file: None,
             ai_panel: None,
             ai_chat: Default::default(),
-            dicom_dialog: None,
-            host: Default::default(),
-            #[cfg(not(target_family = "wasm"))]
-            password_dialog: None,
             settings: None,
             #[cfg(not(target_family = "wasm"))]
             recent_files: crate::recent_files::load(),
-            #[cfg(not(target_family = "wasm"))]
-            protection_password: None,
             recent_colors: Vec::new(),
             last_colors: Default::default(),
             last_choices: Default::default(),
@@ -1012,30 +1547,26 @@ impl BaseEditor {
             recent_scroll: ScrollHandle::new(),
             start_new_scroll: ScrollHandle::new(),
             title_name_geometry: Default::default(),
+            last_narrow_title: None,
+            title_file_name_bounds: Default::default(),
             dropdown_surface: Default::default(),
             #[cfg(not(target_family = "wasm"))]
             recent_exists: Default::default(),
             #[cfg(not(target_family = "wasm"))]
             recent_checking: Default::default(),
-            has_document: false,
             resize_when_loaded: false,
-            placeholder: false,
-            closed: 0,
-            #[cfg(target_family = "wasm")]
-            web_open_generation: 0,
-            loading: false,
-            saving: None,
-            progress: ibis_formats::progress::Progress::new(),
-            format,
+            last_visible_window_state: crate::app::WindowState::Normal,
+            awaiting_maximize: false,
             format_prefs: crate::format::drivers().iter().map(|(_, driver)| driver.new_prefs()).collect(),
             sidebar_open: true,
+            right_pane_stack: Vec::new(),
+            right_pane_prev_active: Vec::new(),
             sidebar_was_open: true,
             last_find_query: String::new(),
             sidebar_layout:Default::default(),
             active_row_dnd:None,
             link_hover: false,
             drag_cursor: Default::default(),
-            link_text_positions: Default::default(),
             link_popup: None,
             theme_colors_ui: Default::default(),
             dialog: Default::default(),
@@ -1047,9 +1578,7 @@ impl BaseEditor {
             sidebar_width: crate::chrome::SIDEBAR_WIDTH,
             sidebar_drag: None,
             symbol: None,
-            outline_open: false,
             ruler_unit: RulerUnit::default(),
-            gridlines_open: false,
             chrome_compact: false,
             toolbar_bounds: Default::default(),
             slideshow_pill_width: Default::default(),
@@ -1057,7 +1586,6 @@ impl BaseEditor {
             touch_seen: false,
             mouse_seen: false,
             last_touch_at: None,
-            arrow_group: None,
             edge_colors: std::cell::Cell::new((0, 0)),
             touch_down: false,
             menu_bar_scroll: ScrollHandle::new(),
@@ -1068,67 +1596,24 @@ impl BaseEditor {
             soft_keyboard: crate::keyboard_toolbar::SoftKeyboard::HIDDEN,
             keyboard_closed: crate::mobile_os::is_mobile_os(),
             ime_entered: None,
+            ime_entered_from_deactivate: false,
             kb_scroll: Default::default(),
+            dialog_reveal: Default::default(),
             splitter_lines: Default::default(),
             keyboard_toolbar_scroll: ScrollHandle::new(),
-            source: None,
-            opened_from_legacy: false,
-            #[cfg(not(target_family = "wasm"))]
-            path: None,
-            file_id: NEXT_FILE_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
-            window_number: None,
-            save_confirm_dialog_open: false,
             msgbox: Default::default(),
-            panel_message: None,
             alert: None,
             ask: None,
             count_question: None,
             about_open: false,
-            comment_delete: None,
-            cmyk_notice: None,
-            signature: Default::default(),
-            save_loss_acknowledged: false,
             infobar_forced: None,
-            soft_proof: true,
-            print_cmyk_origin: None,
-            close_window_after_confirm: false,
             office_path_confirm_dialog_open: false,
-            watch: Default::default(),
             side_by_side: false,
             sync_scrolling: false,
             side_by_side_peer: None,
             is_syncing_scroll: std::cell::Cell::new(false),
             last_synced_scroll: std::cell::Cell::new(Point::default()),
-            is_recovered: false,
-            autorecover_settings: None,
-            recover_unsaved: None,
-            autorecover_off: false,
-            last_autorecover_ms: 0,
-            autorecover_timer_started: false,
-            active_autorecover_file: None,
-            is_repaired: false,
-            repair_summary: None,
-            repair_report: None,
-            #[cfg(target_arch = "wasm32")]
-            read_only: crate::embed::is_view_only(),
-            #[cfg(not(target_arch = "wasm32"))]
-            read_only: false,
-            update_log: false,
-            file_read_only: false,
             rendered_once: false,
-
-
-            foreign_original: None,
-            foreign_format: Default::default(),
-            jtd_gallery: false,
-            jtd_gallery_body: None,
-            jtd_thumbnail: false,
-            jtd_thumbnail_previous: None,
-            jtd_gallery_generation: 0,
-            own_copy: None,
-            #[cfg(not(target_family = "wasm"))]
-            foreign_source_path: None,
-            modify_unlocked: false,
             #[cfg(target_arch = "wasm32")]
             show_menu_bar: crate::embed::show_menu_bar(),
             #[cfg(not(target_arch = "wasm32"))]
@@ -1137,8 +1622,111 @@ impl BaseEditor {
             show_toolbar: crate::embed::show_tool_bar(),
             #[cfg(not(target_arch = "wasm32"))]
             show_toolbar: true,
-            is_csv_streaming: false,
+            pending_close: None,
+            tab_bar_scroll: ScrollHandle::new(),
+            tab_drag: None,
+            tab_bounds: std::rc::Rc::new(std::cell::RefCell::new(Vec::new())),
+            tab_bar_bounds: std::rc::Rc::new(std::cell::RefCell::new(Bounds::default())),
+            #[cfg(not(target_family = "wasm"))]
+            pending_tab_transfer: None,
+            #[cfg(not(target_family = "wasm"))]
+            window_autorecover_timer_started: false,
+            primary_host_document_id: None,
+            window_host_auto_save_timer_started: false,
+            external_resource_fetcher: None,
+            external_resource_loading: std::collections::HashSet::new(),
+            caret_blink: crate::text_edit::CaretBlinkState::default(),
         }
+    }
+
+    /// Single window drop entrypoint (K0230 R1/R5/R7/R10): splits dropped external paths into
+    /// picture files (read into `(name, bytes)` and routed through `drop_picture_bytes`) and
+    /// non-picture files (opened via `open_dropped_files`). Mixed drops do both.
+    pub fn handle_external_drop(&mut self, paths: &[std::path::PathBuf], position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+        let mut pic_paths = Vec::new();
+        let mut other_paths = Vec::new();
+        for path in paths {
+            if ibis_formats::document_types::is_picture_path(path) {
+                if pic_paths.len() < MAX_DROPPED_PICTURES {
+                    pic_paths.push(path.clone());
+                }
+            } else {
+                other_paths.push(path.clone());
+            }
+        }
+        #[cfg(target_family = "wasm")]
+        let _ = position;
+        if !pic_paths.is_empty() && self.has_document && !self.is_read_only() && !self.dialog_is_modal() {
+            #[cfg(not(target_family = "wasm"))]
+            {
+                let mut items = Vec::with_capacity(pic_paths.len().min(MAX_DROPPED_PICTURES));
+                for path in &pic_paths {
+                    match std::fs::metadata(path) {
+                        Ok(meta) if meta.len() == 0 => {
+                            log::warn!("{}: empty picture file", path.display());
+                            continue;
+                        }
+                        Ok(meta) if meta.len() > MAX_DROPPED_PICTURE_BYTES => {
+                            log::warn!("{}: dropped picture exceeds {MAX_DROPPED_PICTURE_BYTES} bytes", path.display());
+                            continue;
+                        }
+                        Ok(_) => {}
+                        Err(e) => {
+                            log::warn!("{}: {e}", path.display());
+                            continue;
+                        }
+                    }
+                    match std::fs::read(path) {
+                        Ok(data) if !data.is_empty() => {
+                            let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                            items.push((name, data));
+                        }
+                        Ok(_) => log::warn!("{}: empty picture file", path.display()),
+                        Err(e) => log::warn!("{}: {e}", path.display()),
+                    }
+                }
+                if !items.is_empty() {
+                    self.drop_picture_bytes(items, position, window, cx);
+                }
+            }
+        }
+        if !other_paths.is_empty() {
+            self.open_dropped_files(&other_paths, window, cx);
+        }
+    }
+
+    /// Single browser drop entrypoint (K0230 R10 / #404 A9): splits dropped `(name, bytes)` into
+    /// picture files (routed through the shared `drop_picture_bytes` for all 4 screens) and
+    /// document files (opened via `open_web_bytes` on Web, including Marp `.md`).
+    pub fn handle_web_drop(&mut self, items: Vec<(String, Vec<u8>)>, position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+        let mut pictures = Vec::new();
+        let mut others = Vec::new();
+        for (name, data) in items {
+            if ibis_formats::document_types::is_picture_name(&name) {
+                if pictures.len() < MAX_DROPPED_PICTURES && (data.len() as u64) <= MAX_DROPPED_PICTURE_BYTES {
+                    pictures.push((name, data));
+                }
+            } else {
+                others.push((name, data));
+            }
+        }
+        if !pictures.is_empty() && self.has_document && !self.is_read_only() && !self.dialog_is_modal() {
+            self.drop_picture_bytes(pictures, position, window, cx);
+        }
+        if let Some((name, data)) = others.into_iter().next() {
+            #[cfg(target_family = "wasm")]
+            self.open_web_bytes(name, data, false, window, cx);
+            #[cfg(not(target_family = "wasm"))]
+            let _ = (name, data);
+        }
+    }
+
+    /// Path-independent picture drop entrypoint taking `(name, bytes)` pairs and window drop point (K0230 R10/T12, shared by desktop and Web drop).
+    pub fn drop_picture_bytes(&mut self, items: Vec<(String, Vec<u8>)>, position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if !self.has_document || self.is_read_only() || self.dialog_is_modal() || items.is_empty() {
+            return false;
+        }
+        with_format!(self, drop_pictures(self, items, position, window, cx))
     }
 
     /// Documents dropped from the Finder on the window are opened: the window's own file is raised, a window with no document takes the
@@ -1146,18 +1734,35 @@ impl BaseEditor {
     pub fn open_dropped_files(&mut self, paths: &[std::path::PathBuf], window: &mut Window, cx: &mut Context<Self>) {
         #[cfg(not(target_family = "wasm"))]
         for path in paths {
-            if ibis_formats::Kind::of_path(path).is_some() {
+            if ibis_formats::Kind::of_path(path).is_some() || ibis_formats::document_types::is_known_openable_or_aux_path(path) {
                 // The file this window has (it cannot be looked up from the app while it is updating) is raised, not opened again.
-                if self.shows_path(path) {
+                if let Some(tab_index) = self.tab_index_for_path(path) {
+                    self.select_tab(tab_index, window, cx);
                     window.activate_window();
                     continue;
                 }
+                if crate::open_guard::raise_if_open(path, Some(cx.entity_id()), cx) {
+                    continue;
+                }
                 // A window that shows no document (or an untouched new one) takes the file that was dropped ON it (K0191 T18), not the first such window of the app.
-                if self.replaceable_by_open() && !crate::open_guard::raise_if_open(path, None, cx) {
+                if self.replaceable_by_open() {
                     self.open_path(path.clone(), None, window, cx);
                     continue;
                 }
+                if crate::settings::open_multiple_files_in_tabs() {
+                    self.open_path_in_new_tab(path.clone(), None, window, cx);
+                    continue;
+                }
                 crate::app::open_path_in_app(path.clone(), cx);
+            } else {
+                // K0189 D5-B / T16: unsupported files are refused explicitly with their file name and never silently ignored.
+                let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| path.display().to_string());
+                let message = crate::i18n::format(
+                    "file.open-failed",
+                    &[("name", &name), ("error", &crate::fixed_layout::readable(crate::fixed_layout::UNSUPPORTED_FORMAT_ERROR))],
+                );
+                self.show_open_failed(message.clone().into(), cx);
+                self.set_status(message, cx);
             }
         }
         #[cfg(target_family = "wasm")]
@@ -1376,13 +1981,17 @@ impl BaseEditor {
         self.opened_from_legacy = presentation.opened_from_legacy;
         self.signature = Default::default();
         self.save_loss_acknowledged = false;
+        self.marp_loss_acknowledged = None;
+        self.save_as_suggested = None;
+        self.marp_auto_save_held = false;
         self.foreign_original = None;
         self.jtd_gallery = false;
         self.jtd_gallery_body = None;
         self.jtd_thumbnail = false;
         self.jtd_thumbnail_previous = None;
         #[cfg(not(target_family = "wasm"))]
-        { self.foreign_source_path = None; }
+        { self.foreign_source_path = None; self.origin_folder = None; }
+        self.xml_view = false;
         self.modify_unlocked = false;
         self.zoom_menu_open = false;
         self.editing = None;
@@ -1417,7 +2026,16 @@ impl BaseEditor {
         // for (a workbook's tabs have no panel to show until one is chosen;
         // either would take the room of the sheet or the slide, which is
         // fitted to the width without it): `FormatEditor::sidebar_on_request`.
-        self.sidebar_open = !self.is_read_only() && !with_format!(self, sidebar_on_request());
+        // K0214 D39: opening/creating another tab in the same window keeps the window-level AI panel open.
+        if self.ai_panel.is_some() {
+            self.sidebar_open = true;
+            self.right_pane_stack.retain(|&k| k == crate::chrome::AI_PANE_KEY);
+            self.right_pane_prev_active.retain(|&k| k == crate::chrome::AI_PANE_KEY);
+        } else {
+            self.sidebar_open = !self.is_read_only() && !with_format!(self, sidebar_on_request());
+            self.right_pane_stack.clear();
+            self.right_pane_prev_active.clear();
+        }
         self.document = Document::new(presentation);
         self.reflow_chains_on_load();
         self.document_memory = Default::default();
@@ -1460,18 +2078,20 @@ impl BaseEditor {
         self.file_name = Some(name);
         let resize = self.resize_when_loaded && !self.placeholder;
         self.has_document = true;
-        // The start window that becomes a document is the size of a document window (K0191).
+        // The start window that becomes a document is the size of a document window (K0191) and maximized when the saved state is maximized (K0233 R12).
         #[cfg(not(target_family = "wasm"))]
         if resize {
             self.resize_when_loaded = false;
-            crate::app::resize_to_document_size(window, cx);
+            let (state, awaiting) = crate::app::resize_to_document_size(window, cx);
+            self.last_visible_window_state = state;
+            self.awaiting_maximize = awaiting;
         }
         // (The browser's window is the page's: nothing is resized there.)
         #[cfg(target_family = "wasm")]
         let _ = resize;
         crate::app::track_start_window(cx.entity_id(),None,false,cx);
         self.loading = false;
-        self.file_id = NEXT_FILE_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        self.file_id = crate::tab_document::allocate_file_id();
         self.window_number = None;
         self.save_confirm_dialog_open = false;
         self.office_path_confirm_dialog_open = false;
@@ -1510,6 +2130,9 @@ impl BaseEditor {
             self.cancel_load_notices();
         } else {
             self.tell_page_loaded(window, cx);
+            if self.presentation().external_resources.iter().any(|r| r.auto_load && !r.loaded) {
+                self.load_auto_external_resources(window, cx);
+            }
         }
         cx.notify();
     }
@@ -1536,13 +2159,9 @@ impl BaseEditor {
     fn tell_page_loaded(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let name = self.file_name.clone().unwrap_or_default().to_string();
         let presentation = self.presentation();
-        let (kind, total) = match ibis_formats::Kind::of(presentation) {
-            ibis_formats::Kind::Document => ("docx", 1),
-            ibis_formats::Kind::Workbook => ("xlsx", presentation.slides.len().max(1)),
-            ibis_formats::Kind::Presentation => ("pptx", 1),
-            ibis_formats::Kind::Pdf => ("pdf", 1),
-            ibis_formats::Kind::Diagram => ("vsdx", 1),
-        };
+        let doc_kind = ibis_formats::Kind::of(presentation);
+        let kind = doc_kind.own_extension();
+        let total = if doc_kind == ibis_formats::Kind::Workbook { presentation.slides.len().max(1) } else { 1 };
         let drawn = std::rc::Rc::new(std::cell::Cell::new(false));
         {
             let (drawn, name) = (drawn.clone(), name.clone());
@@ -1679,7 +2298,7 @@ impl BaseEditor {
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
                 directories: false,
-                extensions: ibis_formats::Kind::OPENABLE_EXTENSIONS.iter().map(|e| e.to_string()).collect(),
+                filters: crate::open_filters::open_document_filters(),
                 multiple: false,
                 prompt: Some(crate::i18n::text("_shell.open").into()),
             });
@@ -1732,6 +2351,7 @@ impl BaseEditor {
                     match result {
                         Ok((presentation, gallery)) => this.load_foreign(format, presentation, name, data, gallery, window, cx),
                         Err(err) => {
+                            log::error!("{err}");
                             crate::embed::notify_open_failed(&name, &err.to_string());
                             this.fail_loading(crate::i18n::format("file.open-failed", &[("name", &name), ("error", &crate::fixed_layout::readable(&err))]), cx)
                         }
@@ -1753,6 +2373,7 @@ impl BaseEditor {
                     }
                 }
                 Err(err) => {
+                    log::error!("{err}");
                     crate::embed::notify_open_failed(&name, &err.to_string());
                     this.fail_loading(crate::i18n::format("file.open-failed", &[("name", &name), ("error", &crate::fixed_layout::readable(&err))]), cx)
                 }
@@ -1764,17 +2385,25 @@ impl BaseEditor {
 
     /// Show a file read from bytes (the browser's local file, a host's file): as the window's document, under `name`.
     /// `rest`: the rest of a workbook opened a sheet at a time (`set_book_rest`).
-    pub(crate) fn apply_opened(&mut self, name: SharedString, opened: ibis_formats::Opened, rest: Option<ibis_formats::BookRest>, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn apply_opened(&mut self, name: SharedString, opened: ibis_formats::Opened, rest: Option<ibis_formats::BookRest>, window: &mut Window, cx: &mut Context<Self>) {
         let is_ppsx = name.rsplit_once('.').is_some_and(|(_, e)| ibis_formats::is_slideshow(e));
-        let is_tmpl = name.rsplit_once('.').is_some_and(|(_, e)| ibis_formats::is_template(e));
-        let hangul = name.rsplit_once('.').is_some_and(|(_, e)| ibis_formats::hwp::is_extension(e) || ibis_formats::hwpx::is_extension(e) || ibis_formats::epub::is_extension(e));
-        // A Hancom document (HWP 5.0, HWPX) or an EPUB (#376) is read as a Word document: saving goes to a new .docx beside its name.
-        let doc_name = if is_tmpl { crate::file_actions::next_new_file_name(ibis_formats::Kind::of(&opened.presentation)) } else if hangul { format!("{}.docx", name.rsplit_once('.').map_or(name.as_ref(), |(stem, _)| stem)).into() } else { name };
+        let facts = ibis_formats::save_format::SaveFacts::of(&opened.presentation, Some(&name));
+        // K0173 R1/R12: keep the original name for every format except templates, via the single `open_policy`.
+        let doc_name = if ibis_formats::save_format::open_policy(facts, &name) == ibis_formats::save_format::OpenPolicy::NewFromTemplate {
+            crate::file_actions::next_new_file_name(facts.kind)
+        } else {
+            name
+        };
+        let import_notice = opened.presentation.import_notice.clone();
         self.load(opened.presentation, doc_name, window, cx);
+        self.refresh_window_title(window);
         self.set_loaded_source(std::sync::Arc::new(opened.source));
         self.set_book_rest(rest, window);
         // (A presentation opens without the speaker notes, as a new one does.)
         with_format!(self, file_opened(self));
+        if let Some(msg) = build_import_notice(&import_notice) {
+            self.set_status(msg, cx);
+        }
         if is_ppsx {
             with_format!(self, show_start(self, window, cx));
         }
@@ -1816,49 +2445,62 @@ impl BaseEditor {
         // This path is taken: opening it again (Finder, the Open dialog) raises this window instead.
         self.watch.opening_path = Some(path.clone());
         let closed = self.closed;
+        let target_doc_id = self.active_document_id();
         // The reading reports to this window's progress (K0200 R12: not to another window's box).
         let progress = self.progress.clone();
         cx.spawn_in(window, async move |this, cx| {
             let result = cx.background_executor().spawn(async move { progress.run(read) }).await;
-            this.update(cx, |this, _| this.watch.opening_path = None).ok();
+            this.update(cx, |this, _| {
+                if let Some(tab) = this.tab_by_document_id_mut(target_doc_id) {
+                    tab.watch.opening_path = None;
+                }
+            })
+            .ok();
             this.update_in(cx, |this, window, cx| {
+            this.with_tab_active(target_doc_id, |this| {
             let restore = this.watch.restore_view.take().filter(|(p, _)| *p == path).map(|(_, view)| view);
             match result {
                 // Closed (ファイル > 閉じる) while it was read.
                 _ if this.closed != closed => {}
                 Ok(loaded) => {
-                    let is_tmpl = path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::is_template);
+                    // The update log (K0125): shown as a copy of its text that cannot be changed, and no file: saving asks where (as `updater-log.docx`), and never writes `updater.log`.
+                    let is_update_log = ibis_office_updater::paths::log_file().is_some_and(|log| crate::open_guard::same_file(&log, &path));
+                    let mut facts = ibis_formats::save_format::SaveFacts::of(&loaded.presentation, Some(&name));
+                    if loaded.xml_view {
+                        facts.law = false;
+                    }
+                    let policy = ibis_formats::save_format::open_policy(facts, &name);
+                    let import_notice = loaded.presentation.import_notice.clone();
                     if let Some((format, bytes)) = loaded.foreign_original {
                         this.load_foreign(format, loaded.presentation, name, bytes, loaded.jtd_gallery, window, cx);
                         this.set_file_path(Some(path.clone()));
                         this.refresh_window_title(window);
                         this.watch.known = stamp_before_read;
-                    } else if is_tmpl {
-                        let tmpl_name = crate::file_actions::next_new_file_name(ibis_formats::Kind::of(&loaded.presentation));
+                    } else if is_update_log {
+                        this.load(loaded.presentation, name.clone(), window, cx);
+                        this.set_loaded_source(loaded.source);
+                        this.path = None;
+                        this.document.set_file(None);
+                        this.update_log = true;
+                        window.set_window_title(&format!("{} - ibisOffice", crate::i18n::format("fix.update.log-title", &[("name", &name)])));
+                        this.read_only = true;
+                        this.document.set_read_only(true);
+                    } else if policy == ibis_formats::save_format::OpenPolicy::NewFromTemplate {
+                        let tmpl_name = crate::file_actions::next_new_file_name(facts.kind);
                         this.load(loaded.presentation, tmpl_name, window, cx);
                         this.set_loaded_source(loaded.source);
                         this.path = None;
                         this.document.set_file(None);
-                    } else if (ibis_formats::Kind::of(&loaded.presentation) == ibis_formats::Kind::Workbook && path.extension().is_some_and(|e| e.eq_ignore_ascii_case("json")))
-                        || loaded.xml_view
-                        || path.extension().is_some_and(|e| ["xls", "ods", "ppt", "pps", "pot", "odp", "otp", "odt", "ott", "hwp", "hwpx", "epub", "doc", "dot", "rtf", "txt", "text", "log", "html", "htm", "pdf"].iter().any(|x| e.eq_ignore_ascii_case(x))) {
-                        // An old workbook or presentation (or an OpenDocument workbook) is read as a new .xlsx or .pptx: saving asks where, and leaves the old file as it is.
-                        let stem = path.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                        let extension = crate::format::info(ibis_formats::Kind::of(&loaded.presentation)).extension;
-                        // The update log (K0125): shown as a copy of its text that cannot be changed, and no file: saving asks where (as `updater-log.docx`), and never writes `updater.log`.
-                        let is_update_log = ibis_office_updater::paths::log_file().is_some_and(|log| crate::open_guard::same_file(&log, &path));
-                        this.load(loaded.presentation, if is_update_log { name.clone() } else { format!("{stem}.{extension}").into() }, window, cx);
+                    } else if matches!(policy, ibis_formats::save_format::OpenPolicy::AskSaveAs(_)) {
+                        // K0173 R1/R4/R12: unwritable imported formats keep their original name and folder, with no writable `path` so the original file is never overwritten.
+                        this.load(loaded.presentation, name.clone(), window, cx);
                         this.set_loaded_source(loaded.source);
                         this.path = None;
                         this.document.set_file(None);
-                        this.update_log = is_update_log;
-                        if is_update_log {
-                            window.set_window_title(&format!("{} - ibisOffice", crate::i18n::format("fix.update.log-title", &[("name", &name)])));
-                        }
-                        if this.update_log {
-                            this.read_only = true;
-                            this.document.set_read_only(true);
-                        }
+                        this.origin_folder = path.parent().map(std::path::Path::to_path_buf);
+                        this.xml_view = loaded.xml_view;
+                        this.refresh_window_title(window);
+                        this.protection_password = loaded.password.clone();
                     } else {
                         this.load(loaded.presentation, name, window, cx);
                         // A sheet read in chunks is saved as changes from the empty sheet it starts as.
@@ -1877,6 +2519,10 @@ impl BaseEditor {
                     this.set_book_rest(loaded.rest, window);
                     // (A presentation opens with its notes pane as the file's normal view left it.)
                     with_format!(this, file_opened(this));
+                    // #377 R2/R7/R8: show non-fatal import notices across every open policy (including AskSaveAs for .wpd/.wp6).
+                    if let Some(msg) = build_import_notice(&import_notice) {
+                        this.set_status(msg, cx);
+                    }
                     if let Some(rx) = loaded.csv_stream {
                         this.is_csv_streaming = true;
                         this.set_status(crate::i18n::text("editor.csv.loading-first").to_string(), cx);
@@ -1991,7 +2637,10 @@ impl BaseEditor {
                     this.show_open_failed(message.clone().into(), cx);
                     this.fail_loading(message, cx)
                 }
-            }})
+            }
+            });
+            this.sync_open_documents_now(window, cx);
+            })
             .ok();
         })
         .detach();
@@ -2028,6 +2677,11 @@ impl BaseEditor {
             }
         })
         .detach();
+    }
+
+    /// Format a non-fatal foreign-document import notice in the active UI language (#377 R2/R7/R8).
+    pub fn format_import_notice(notice: &ibis_doc_model::ImportNotice) -> Option<String> {
+        build_import_notice(notice)
     }
 
     /// The window's file starts being written (K0200): the box of the opening, saying `label`, over the window with the bar of
@@ -2067,9 +2721,13 @@ impl BaseEditor {
         self.set_status(status, cx);
     }
 
-    /// ファイル > 閉じる: close the open file and show the start view
-    /// (スタート画面) in the window, as Office does.
+    /// ファイル > 閉じる (`Ctrl+W` / `⌘W`): close the active tab when multiple tabs are open (K0214 T4/Q7),
+    /// or close the window / return to start view when it is the last tab.
     pub fn close_file(&mut self, _: &CloseFile, window: &mut Window, cx: &mut Context<Self>) {
+        if self.tabs.len() > 1 {
+            self.close_tab(self.active_tab, window, cx);
+            return;
+        }
         self.jtd_gallery_generation = self.jtd_gallery_generation.wrapping_add(1);
         if !self.has_document {
             // The start window closes too (⌘W / Ctrl+W) on desktop OSes; in single-window environments
@@ -2110,7 +2768,7 @@ impl BaseEditor {
                 }
                 self.file_id = 0;
                 self.window_number = None;
-                crate::app::close_editor_window(true, window, cx);
+                crate::app::close_editor_window(true, self.last_visible_window_state, window, cx);
                 Self::renumber_windows(my_id, cx);
                 return;
             }
@@ -2122,7 +2780,7 @@ impl BaseEditor {
         }
         // The window closes, in every format (not the start view in it); the app ends with its last window.
         self.force_close_file(window, cx);
-        crate::app::close_editor_window(true, window, cx);
+        crate::app::close_editor_window(true, self.last_visible_window_state, window, cx);
     }
 
     /// The title row's ＜ and the format's icon (K0067): back to the start window.
@@ -2161,22 +2819,38 @@ impl BaseEditor {
         cx.notify();
     }
 
-    /// The window's close button (the red button on a Mac, × elsewhere): whether the window may close now. With edits
-    /// not saved in the last window on its file, it stays and asks whether to save them (GitHub issue #27).
-    pub(crate) fn window_should_close(&mut self, window: &Window, cx: &mut Context<Self>) -> bool {
+    /// The window's close button (the red button on a Mac, × elsewhere): whether the window may close now.
+    /// With edits not saved (or pending AI proposals) in any tab, asks one tab at a time (K0214 D33 / Q9 / Q18).
+    pub fn window_should_close(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        // K0168 R6: closing the window completes any active IME composition before checking dirty state.
+        self.commit_composition(window, cx);
+        crate::text_field_registry::commit_focused_composition(window, cx);
         if self.save_confirm_dialog_open {
             // Already asking: the answer closes it.
             return false;
         }
-        if !self.is_dirty() {
-            return true;
-        }
         let me = cx.entity_id();
-        let shared = self.format_info().several_windows.is_some() && !Self::find_other_matching_windows(self.file_id, me, cx).is_empty();
-        if shared {
-            // Another window shows the same file, with the edits: only this view goes.
+        let mut to_confirm: Vec<u64> = Vec::new();
+        for idx in 0..self.tabs.len() {
+            if !self.tab_needs_close_confirm(idx) {
+                continue;
+            }
+            let tab = &self.tabs[idx];
+            let shared = crate::format::info(tab.format.kind()).several_windows.is_some()
+                && tab.file_id != 0
+                && !Self::find_other_matching_windows(tab.file_id, me, cx).is_empty();
+            if !shared {
+                to_confirm.push(tab.document_id);
+            }
+        }
+        if to_confirm.is_empty() {
             return true;
         }
+        let first = to_confirm.remove(0);
+        if let Some(idx) = self.tab_index_by_document_id(first) {
+            self.select_tab(idx, window, cx);
+        }
+        self.pending_close = Some(PendingClose::WindowTabs { remaining: to_confirm });
         // The window may be behind another (its close button works on a window that is not active): bring it to the front, so
         // the question can be seen (GitHub issue #201). The same for every route (button, Alt+F4, 終了, すべて閉じる).
         window.activate_window();
@@ -2184,19 +2858,53 @@ impl BaseEditor {
         false
     }
 
-    /// The question answered with 保存 (once saved) or 保存しない: close the file, or the window when the question came
-    /// from closing it.
-    pub(crate) fn finish_close_after_confirm(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// The question answered with 保存 (once saved) or 保存しない: close the tab, advance to the next unsaved tab (D33),
+    /// or close the window once all unsaved tabs have been confirmed.
+    pub fn finish_close_after_confirm(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.save_confirm_dialog_open = false;
         // With a host: what the question was asked for goes on (open another file, a new one, the host's close), the window stays.
         if let Some(after) = self.host.after_confirm.take() {
             self.close_window_after_confirm = false;
+            self.pending_close = None;
             self.host_run_after(after, window, cx);
             return;
         }
+        if let Some(pending) = self.pending_close.take() {
+            match pending {
+                PendingClose::SingleTab(doc_id) => {
+                    self.close_window_after_confirm = false;
+                    if let Some(idx) = self.tab_index_by_document_id(doc_id) {
+                        if self.tabs.len() > 1 {
+                            self.remove_tab_now(idx, window, cx);
+                            return;
+                        }
+                    }
+                    self.force_close_file(window, cx);
+                    crate::app::close_editor_window(true, self.last_visible_window_state, window, cx);
+                    return;
+                }
+                PendingClose::WindowTabs { mut remaining } => {
+                    while let Some(next_id) = (!remaining.is_empty()).then(|| remaining.remove(0)) {
+                        if let Some(idx) = self.tab_index_by_document_id(next_id)
+                            && self.tab_needs_close_confirm(idx)
+                        {
+                            self.select_tab(idx, window, cx);
+                            self.pending_close = Some(PendingClose::WindowTabs { remaining });
+                            self.ask_to_save(true, cx);
+                            return;
+                        }
+                    }
+                    self.close_window_after_confirm = false;
+                    let had_doc = self.tabs.iter().any(|t| t.has_document);
+                    self.force_close_file(window, cx);
+                    crate::app::close_editor_window(had_doc, self.last_visible_window_state, window, cx);
+                    return;
+                }
+            }
+        }
         if std::mem::take(&mut self.close_window_after_confirm) {
             self.force_close_file(window, cx);
-            crate::app::close_editor_window(true, window, cx);
+            crate::app::close_editor_window(true, self.last_visible_window_state, window, cx);
         } else {
             self.force_close_file(window, cx);
         }
@@ -2221,6 +2929,8 @@ impl BaseEditor {
     }
 
     pub fn force_close_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // K0214 Q37: clear any active tab drag when the sole/last document in this window is force-closed.
+        crate::chrome::tab_bar::cancel_tab_drag(self, cx);
         // K0170: the working copy of a file opened on a phone is a temporary file of the open document: it goes when the document is closed.
         if let Some(path) = self.file_path() {
             crate::working_copy::release(&path);
@@ -2324,9 +3034,11 @@ impl BaseEditor {
     }
 
     pub fn slide(&self) -> &Slide {
+        static EMPTY_SLIDE: std::sync::LazyLock<Slide> = std::sync::LazyLock::new(|| Slide::new(ibis_doc_model::SlideId(0)));
         self.presentation()
             .slide(self.current_slide)
-            .unwrap_or(&self.presentation().slides[0])
+            .or_else(|| self.presentation().slides.first())
+            .unwrap_or(&EMPTY_SLIDE)
     }
 
     /// The slide currently shown on screen (K0217): stays on the previously drawn slide while the target slide's pictures decode within 200 ms (or until at least one picture is ready),
@@ -2340,9 +3052,21 @@ impl BaseEditor {
         self.slide()
     }
 
-    /// When a slow slide (> 200 ms) is shown in 200 ms progressive steps (K0217), the exact set of pictures allowed in the current step (`None`: unrestricted).
-    pub fn allowed_slide_pictures(&self) -> Option<&std::collections::HashSet<ibis_doc_model::MediaId>> {
+    /// When a slow slide (> 200 ms) is shown in 200 ms progressive steps (K0217 / K0254), the exact set of raster & SVG pictures allowed in the current step (`None`: unrestricted).
+    pub fn allowed_slide_pictures(&self) -> Option<&ibis_office_render::shape_view::AllowedPictures> {
         self.slide_hold.as_ref().and_then(|h| h.allowed.as_ref())
+    }
+
+    /// Records the px-per-EMU scale used to draw the current slide (editing, slideshow, notes page) so slide-hold SVG probes match the rendered size (K0254).
+    pub fn note_slide_scale(&self, scale: f32) {
+        if scale.is_finite() && scale > 0.0 {
+            self.last_slide_scale.set(scale);
+        }
+    }
+
+    /// Readiness of every raster and SVG/EMF/processed picture on `slide` (K0217 / K0254).
+    fn slide_pictures_status(&self, slide: &Slide) -> ibis_office_render::preload::SlidePictures {
+        self.resources.prepare_slide_pictures(slide, self.last_slide_scale.get())
     }
 
     /// Whether the editor is currently holding the previously drawn slide while the target slide's pictures decode (K0217).
@@ -2373,8 +3097,7 @@ impl BaseEditor {
             self.slide_hold = None;
             return false;
         };
-        self.resources.preload.prioritize(&slide);
-        let status = self.resources.preload.slide_pictures(&slide);
+        let status = self.slide_pictures_status(&slide);
         if status.all_ready() || self.last_drawn_slide.is_none() || self.last_drawn_slide == Some(target) {
             self.slide_hold = None;
             return false;
@@ -2419,7 +3142,7 @@ impl BaseEditor {
             } else if hold.change_serial != serial {
                 self.slide_hold = None;
             } else if let Some(slide) = self.presentation().slide(target) {
-                let status = self.resources.preload.slide_pictures(slide);
+                let status = self.slide_pictures_status(slide);
                 if status.all_ready() && (hold.allowed.is_none() || hold.gate_open) {
                     self.slide_hold = None;
                 }
@@ -2445,13 +3168,13 @@ impl BaseEditor {
             cx.notify();
             return;
         };
-        let status = self.resources.preload.slide_pictures(&slide);
+        let status = self.slide_pictures_status(&slide);
         if status.all_ready() {
             self.slide_hold = None;
             cx.notify();
             return;
         }
-        if status.ready.is_empty() {
+        if !status.any_ready() {
             if let Some(hold) = self.slide_hold.as_mut() {
                 hold.gate_open = true;
                 hold._timer = None;
@@ -2459,7 +3182,7 @@ impl BaseEditor {
             return;
         }
         let prev_count = hold.allowed.as_ref().map_or(0, |a| a.len());
-        let has_progress = hold.holding.is_some() || status.ready.len() > prev_count;
+        let has_progress = hold.holding.is_some() || status.ready_count() > prev_count;
         if !has_progress {
             if let Some(hold) = self.slide_hold.as_mut() {
                 hold.gate_open = true;
@@ -2472,7 +3195,7 @@ impl BaseEditor {
         self.slide_hold = Some(SlideHold {
             target,
             holding: None,
-            allowed: Some(status.ready),
+            allowed: Some(ibis_office_render::shape_view::AllowedPictures { media: status.ready, svgs: status.ready_svgs }),
             gate_open: false,
             change_serial: self.document.change_serial(),
             token: next_token,
@@ -2491,27 +3214,27 @@ impl BaseEditor {
             self.slide_hold = None;
             return true;
         };
-        let status = self.resources.preload.slide_pictures(&slide);
+        let status = self.slide_pictures_status(&slide);
         if status.all_ready() {
             // Fast path (no progressive step shown yet): draw the whole slide immediately.
-            // Slow path (a progressive step was already shown): respect the 200 ms step spacing (F9).
+            // Slow path (a progressive step was already shown): respect the 200 ms step spacing (F9 / S10).
             if hold.allowed.is_none() || hold.gate_open {
                 self.slide_hold = None;
                 return true;
             }
             return false;
         }
-        if !hold.gate_open || status.ready.is_empty() {
+        if !hold.gate_open || !status.any_ready() {
             return false;
         }
         let prev_count = hold.allowed.as_ref().map_or(0, |a| a.len());
-        if hold.holding.is_some() || status.ready.len() > prev_count {
+        if hold.holding.is_some() || status.ready_count() > prev_count {
             let next_token = self.next_slide_hold_token();
             let next_timer = self.spawn_slide_hold_timer(next_token, cx);
             self.slide_hold = Some(SlideHold {
                 target,
                 holding: None,
-                allowed: Some(status.ready),
+                allowed: Some(ibis_office_render::shape_view::AllowedPictures { media: status.ready, svgs: status.ready_svgs }),
                 gate_open: false,
                 change_serial: self.document.change_serial(),
                 token: next_token,
@@ -2831,10 +3554,13 @@ impl BaseEditor {
         let jtd_thumbnail_previous = self.jtd_thumbnail_previous.clone();
         #[cfg(not(target_family = "wasm"))]
         let foreign_source_path = self.foreign_source_path.clone();
+        #[cfg(not(target_family = "wasm"))]
+        let origin_folder = self.origin_folder.clone();
+        let xml_view = self.xml_view;
         if self.format_info().several_windows.is_some() {
             // The same file in another window: the two share the document and the file's id.
             let file_id = if self.file_id == 0 {
-                let id = NEXT_FILE_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let id = crate::tab_document::allocate_file_id();
                 self.file_id = id;
                 id
             } else {
@@ -2868,7 +3594,8 @@ impl BaseEditor {
                 editor.jtd_thumbnail = jtd_thumbnail;
                 editor.jtd_thumbnail_previous = jtd_thumbnail_previous;
                 #[cfg(not(target_family = "wasm"))]
-                { editor.foreign_source_path = foreign_source_path; }
+                { editor.foreign_source_path = foreign_source_path; editor.origin_folder = origin_folder; }
+                editor.xml_view = xml_view;
                 editor.file_id = file_id;
                 editor.window_number = Some(new_num);
                 editor.current_slide = current;
@@ -2917,6 +3644,7 @@ impl BaseEditor {
             if let Some(path) = &path {
                 self.watch.known = crate::file_watch::DiskStamp::stat(path);
                 crate::file_watch::watch(path);
+                self.origin_folder = None;
             }
             self.file_read_only = path.as_ref().is_some_and(|p| std::fs::metadata(p).is_ok_and(|m| m.permissions().readonly()));
             self.path = path;
@@ -3256,10 +3984,16 @@ impl BaseEditor {
 
     /// The message box button the keyboard is on (0 is the first button).
     pub fn message_box_focus(&self) -> usize { self.msgbox.focus() }
+
+    /// Move keyboard focus back to the editor's main surface (e.g. when entering or leaving header/footer editing).
+    pub fn focus_surface(&self, window: &mut Window, cx: &mut Context<Self>) {
+        self.focus_handle.focus(window, cx);
+    }
     pub fn close_save_confirm_dialog(&mut self, cx: &mut Context<Self>) {
         // キャンセル also gives up the ⌘Q that asked (K0150: a Mac's app ends with its last window only when a quit is waiting for the answers).
         crate::app::cancel_pending_quit();
         self.save_confirm_dialog_open = false;
+        self.pending_close = None;
         self.host.after_confirm = None;
         self.close_window_after_confirm = false;
         cx.notify();
@@ -3408,15 +4142,15 @@ impl BaseEditor {
         {
             let key = self.office_setting_key();
             #[cfg(target_os = "macos")]
-            let extensions = vec!["app".to_string()];
+            let filters = crate::open_filters::extensions_filters("file.open-filter.subset.application", &["app"]);
             #[cfg(target_os = "windows")]
-            let extensions = vec!["exe".to_string()];
+            let filters = crate::open_filters::extensions_filters("file.open-filter.subset.application", &["exe"]);
             #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-            let extensions: Vec<String> = Vec::new();
+            let filters: Vec<gpui_kit::PathFilter> = Vec::new();
             let picked = cx.prompt_for_paths(PathPromptOptions {
                 files: true,
                 directories: false,
-                extensions,
+                filters,
                 multiple: false,
                 prompt: Some(crate::i18n::text("_shell.open").into()),
             });
@@ -3461,7 +4195,12 @@ impl BaseEditor {
 
     pub(crate) fn render_save_confirm_dialog(&self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let name = self.file_name.as_ref().map(|s| s.to_string()).unwrap_or_else(|| crate::i18n::text(self.format_info().untitled_key).to_string());
-        let message = crate::i18n::text("fix.editor.do-you-want-save-changes");
+        let has_proposal = self.ai_chat.has_proposal_for(&self.active_document_id_string());
+        let message: SharedString = if has_proposal {
+            format!("{}\n{}", crate::i18n::text("fix.editor.do-you-want-save-changes"), crate::i18n::text("tab.unsaved-proposal-note")).into()
+        } else {
+            crate::i18n::text("fix.editor.do-you-want-save-changes")
+        };
 
         use crate::chrome::{ActionButtonKind, ActionDefinition, action_bar};
         // The shared message box and action bar: the buttons get their Alt access keys there (shell/access_key.rs).
@@ -3546,10 +4285,29 @@ impl BaseEditor {
         EmuRect::new(left + dir.span_left_i64(frame.x - left, frame.width, right - left), frame.y, frame.width, frame.height)
     }
 
+    /// The frame of `shape` in zoomed screen EMU on a worksheet (before RTL mirroring and drag preview):
+    /// `twoCellAnchor` shapes track Windows Excel 365's zoomed integer-pixel grid (`Sheet::zoomed_shape_frame`),
+    /// while `oneCellAnchor` pictures keep their fixed size and `absoluteAnchor` shapes stay fixed.
+    pub fn zoomed_shape_frame(&self, shape: &Shape) -> EmuRect {
+        let slide = self.slide();
+        let Some((sheet_shape, sheet)) = sheet_of(slide) else {
+            return shape.frame;
+        };
+        sheet.zoomed_shape_frame(sheet_shape.frame, slide, shape, f64::from(self.current_zoom()))
+    }
+
     /// The frame to draw for `shape`, including an in-progress drag, where it is shown (turned over in a sheet that runs right to left).
     pub fn display_frame(&self, shape: &Shape) -> EmuRect {
-        let (Some(Drag::Shape(drag)), Some(layout)) = (&self.drag, self.slide_layout()) else { return self.mirror_frame(shape.frame) };
+        let base = self.zoomed_shape_frame(shape);
+        let (Some(Drag::Shape(drag)), Some(layout)) = (&self.drag, self.slide_layout()) else {
+            return self.mirror_frame(base);
+        };
+        let dx = base.x - shape.frame.x;
+        let dy = base.y - shape.frame.y;
+        let dw = base.width - shape.frame.width;
+        let dh = base.height - shape.frame.height;
         let frame = self.gesture_preview(drag, shape, &|d| layout.to_emu_len(d), self.shape_edit.shift).0;
+        let frame = EmuRect::new(frame.x + dx, frame.y + dy, (frame.width + dw).max(0), (frame.height + dh).max(0));
         // A sheet's shapes stay in its quadrant.
         self.mirror_frame(EmuRect::new(frame.x.max(0), frame.y.max(0), frame.width, frame.height))
     }
@@ -3672,8 +4430,9 @@ impl BaseEditor {
     /// (`file.open-failed`, the embedding page's `ibisoffice:open-failed`), with the sheet's name in the reason. The others are shown; the sheet
     /// is empty in the model, so the workbook is read only, as one whose rest cannot be read is (`finish_book`).
     fn tell_broken_sheets(&mut self, cx: &mut Context<Self>) {
-        if let Some((rest, _)) = self.book_rest.as_ref() {
-            self.broken_sheets.extend(rest.take_broken());
+        let tab = self.active_tab_mut();
+        if let Some((rest, _)) = tab.book_rest.as_ref() {
+            tab.broken_sheets.extend(rest.take_broken());
         }
         if self.broken_sheets.is_empty() {
             return;
@@ -3688,10 +4447,18 @@ impl BaseEditor {
 
     /// The sheets of `page` (`None`: all, and the workbook's last steps) read into the model, for `confirm_rows` only. Returns whether the model changed.
     fn read_sheets(&mut self, page: Option<SlideId>) -> bool {
-        let Some((rest, _)) = self.book_rest.as_mut() else { return false };
+        if self.book_rest.is_none() {
+            return false;
+        }
         let Some(page) = page else { return self.finish_book() };
-        let slides = &self.document.presentation().slides;
-        let Some(position) = slides.iter().position(|s| s.id == page).filter(|&at| ibis_formats::is_unread(&slides[at])) else { return false };
+        let position = {
+            let slides = &self.document.presentation().slides;
+            let Some(position) = slides.iter().position(|s| s.id == page).filter(|&at| ibis_formats::is_unread(&slides[at])) else {
+                return false;
+            };
+            position
+        };
+        let Some((rest, _)) = self.book_rest.as_mut() else { return false };
         let pieces = rest.read_now(position);
         self.put_pieces(pieces)
     }
@@ -3758,7 +4525,7 @@ impl BaseEditor {
                         .as_ref()
                         .and_then(|w| w.sheets.iter().find_map(|s| s.slide))
                 })
-                .unwrap_or(self.presentation().slides[0].id);
+                .unwrap_or_else(|| self.presentation().slides.first().map(|s| s.id).unwrap_or(ibis_doc_model::SlideId(0)));
             self.set_current_slide(target);
         }
         if let Some(id) = self.selection {
@@ -3797,6 +4564,16 @@ impl BaseEditor {
         self.resources.color_mode == crate::render::ColorMode::Grayscale
     }
 
+    /// The screen after a step of the history was applied or put back.
+    pub(crate) fn after_history(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        with_format!(self, history_applied_early(self, window, cx));
+        with_format!(self, view_from_model(self));
+        self.fix_selection();
+        with_format!(self, history_applied(self, cx));
+        self.sync_peers(cx);
+        cx.notify();
+    }
+
     pub fn undo(&mut self, _: &Undo, window: &mut Window, cx: &mut Context<Self>) {
         if self.show_running() {
             return;
@@ -3808,6 +4585,8 @@ impl BaseEditor {
         if with_format!(self, history_held(self)) {
             return;
         }
+        self.end_typed();
+        self.shape_edit.typed_ended = None;
         self.commit_edit(window, cx);
         self.confirm_rows(None);
         let (order, was) = (self.presentation().slides.iter().map(|s| s.id).collect::<Vec<_>>(), self.current_slide);
@@ -3821,12 +4600,7 @@ impl BaseEditor {
                 }
             }
         }
-        with_format!(self, history_applied_early(self, window, cx));
-        with_format!(self, view_from_model(self));
-        self.fix_selection();
-        with_format!(self, history_applied(self, cx));
-        self.sync_peers(cx);
-        cx.notify();
+        self.after_history(window, cx);
     }
 
     pub fn redo(&mut self, _: &Redo, window: &mut Window, cx: &mut Context<Self>) {
@@ -3839,15 +4613,12 @@ impl BaseEditor {
         if with_format!(self, history_held(self)) {
             return;
         }
+        self.end_typed();
+        self.shape_edit.typed_ended = None;
         self.commit_edit(window, cx);
         self.confirm_rows(None);
         self.document.redo();
-        with_format!(self, history_applied_early(self, window, cx));
-        with_format!(self, view_from_model(self));
-        self.fix_selection();
-        with_format!(self, history_applied(self, cx));
-        self.sync_peers(cx);
-        cx.notify();
+        self.after_history(window, cx);
     }
 
     pub fn delete_selection(
@@ -3980,8 +4751,10 @@ impl BaseEditor {
     /// The layout of a slide added after `slide`: its own, but "Title and Content" after a title slide
     /// ([`ibis_doc_model::Presentation::layout_after`]). Every way of adding a slide goes by this.
     pub fn layout_for_slide_after(&self, slide: ibis_doc_model::SlideId) -> Option<ibis_doc_model::LayoutId> {
-        let layout = self.presentation().slide(slide).and_then(|s| s.layout)?;
-        Some(self.presentation().layout_after(layout))
+        match self.presentation().slide(slide).and_then(|s| s.layout) {
+            Some(layout) => Some(self.presentation().layout_after(layout)),
+            None => self.presentation().layouts.first().map(|l| l.id),
+        }
     }
 
     /// A new slide `id` to put at `index`, following `layout` (else the
@@ -4046,6 +4819,9 @@ impl BaseEditor {
             return;
         }
         let slides = &self.presentation().slides;
+        if slides.is_empty() {
+            return;
+        }
         let index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
         let next = if forward { (index + 1).min(slides.len() - 1) } else { index.saturating_sub(1) };
         // Past the first or last slide nothing changes, and nothing is drawn
@@ -4060,6 +4836,9 @@ impl BaseEditor {
     /// Show the next or previous worksheet.
     pub(crate) fn step_sheet(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
         let slides = &self.presentation().slides;
+        if slides.is_empty() {
+            return;
+        }
         let index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
         let next = if forward { (index + 1).min(slides.len() - 1) } else { index.saturating_sub(1) };
         // Past the first or last slide nothing changes, and nothing is drawn
@@ -4074,6 +4853,9 @@ impl BaseEditor {
     /// Show slide `number` (1-based), clamped to the presentation.
     pub fn show_slide_number(&mut self, number: usize, window: &mut Window, cx: &mut Context<Self>) {
         let slides = &self.presentation().slides;
+        if slides.is_empty() {
+            return;
+        }
         let id = slides[number.clamp(1, slides.len()) - 1].id;
         self.select_slide(id, window, cx);
     }
@@ -4101,6 +4883,9 @@ impl BaseEditor {
             return cx.propagate();
         }
         let count = self.presentation().slides.len();
+        if count == 0 {
+            return;
+        }
         let index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
         let target = if last { count - 1 } else { 0 };
         if target != index {
@@ -4415,12 +5200,45 @@ impl BaseEditor {
         cx.notify();
     }
 
+    /// Shared tab-drag pointer-move handler used by both window-wide capture (`tab_drag_pointer_capture`)
+    /// and `on_pointer_move` so tab-drag dispatch stays in a single place (`K0214` Stage 2B).
+    fn handle_tab_drag_move(
+        &mut self,
+        event: &MouseMoveEvent,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if self.tab_drag.is_none() {
+            return false;
+        }
+        if event.pressed_button == Some(MouseButton::Left) {
+            let screen_pos = window.bounds().origin + event.position;
+            crate::chrome::tab_bar::update_tab_drag(self, event.position, screen_pos, window, cx);
+        } else {
+            crate::chrome::tab_bar::cancel_tab_drag(self, cx);
+        }
+        true
+    }
+
+    /// Shared tab-drag left-button-release handler used by both window-wide capture
+    /// (`tab_drag_pointer_capture`) and `on_pointer_up` (`K0214` Stage 2B).
+    fn handle_tab_drag_up(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.tab_drag.is_none() {
+            return false;
+        }
+        crate::chrome::tab_bar::finish_tab_drag(self, window, cx);
+        true
+    }
+
     pub fn on_pointer_move(
         &mut self,
         event: &MouseMoveEvent,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.handle_tab_drag_move(event, window, cx) {
+            return;
+        }
         if with_format!(self, pointer_move_early(self, event, window, cx)) { return; }
         if self.crop_pointer_move(event.position, event.pressed_button == Some(MouseButton::Left), cx) { return; }
         if with_format!(self, range_pick_move(self, event, window, cx)) { return; }
@@ -4436,6 +5254,9 @@ impl BaseEditor {
     }
 
     pub fn on_pointer_up(&mut self, event: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.handle_tab_drag_up(window, cx) {
+            return;
+        }
         with_format!(self, pointer_up_early(self));
         if self.crop_pointer_up(cx) { return; }
         if with_format!(self, range_pick_up(self, window, cx)) { return; }
@@ -4536,7 +5357,7 @@ impl BaseEditor {
         self.commit_edit(window, cx);
         let Some(layout) = self.slide_layout() else { return };
         let Some(group) = crate::group_box::slide_groups(self.slide(), &self.selected_ids()).into_iter().find(|g| g.leaves.contains(&leaf)) else { return };
-        let shown = self.mirror_frame(group.frame);
+        let shown = crate::group_box::box_of(group.leaves.iter().filter_map(|id| self.slide().shape(*id)).map(|s| self.display_frame(s))).unwrap_or_else(|| self.mirror_frame(group.frame));
         let c = interaction::P::new(shown.x as f64 + shown.width as f64 / 2.0, shown.y as f64 + shown.height as f64 / 2.0);
         let center = layout.origin + point(px(c.x as f32 * layout.scale), px(c.y as f32 * layout.scale));
         self.drag = Some(Drag::Shape(crate::group_box::gesture(self.slide(), &group, handle, center, event.position).at_scroll(self.workspace_scroll.offset())));
@@ -4550,10 +5371,9 @@ impl BaseEditor {
         }
         let Some(layout) = self.slide_layout() else { return };
         let Some(s) = self.slide().shape(shape) else { return };
-        let c = interaction::P::new(s.frame.x as f64 + s.frame.width as f64 / 2.0, s.frame.y as f64 + s.frame.height as f64 / 2.0);
         // (The centre of where it is shown, which the pointer turns it about.)
-        let shown = self.mirror_frame(s.frame);
-        let c = interaction::P::new(shown.x as f64 + shown.width as f64 / 2.0, c.y);
+        let shown = self.display_frame(s);
+        let c = interaction::P::new(shown.x as f64 + shown.width as f64 / 2.0, shown.y as f64 + shown.height as f64 / 2.0);
         let center = layout.origin + point(px(c.x as f32 * layout.scale), px(c.y as f32 * layout.scale));
         self.drag = Some(Drag::Shape(crate::shape_gesture::ShapeDrag::turn(shape, s.rotation, center, event.position).at_scroll(self.workspace_scroll.offset())));
         cx.notify();
@@ -4581,14 +5401,13 @@ pub(crate) fn zoom_levels() -> Vec<u32> {
 
 /// A font size typed in points (1 to 1638, what Word accepts), such as `10.5` or ` 12 `.
 pub fn parse_font_size(text: &str) -> Option<f32> {
-    crate::chrome::half_width_number(text).parse::<f32>().ok().filter(|pt| pt.is_finite() && (1.0..=1638.).contains(pt))
+    text.parse_typed::<f32>().ok().filter(|pt| pt.is_finite() && (1.0..=1638.).contains(pt))
 }
 
 /// A zoom typed in percent, such as `150`, `150%` or ` 72.5 `.
 pub(crate) fn parse_percent(text: &str) -> Option<f32> {
-    let text = text.trim();
-    let text = text.strip_suffix('%').or_else(|| text.strip_suffix('％')).unwrap_or(text).trim();
-    text.parse::<f32>().ok().filter(|p| p.is_finite() && *p > 0.0)
+    let text = crate::chrome::half_width_number(text);
+    text.strip_suffix('%').unwrap_or(&text).parse_typed::<f32>().ok().filter(|p| p.is_finite() && *p > 0.0)
 }
 
 /// The scrolling on one axis that keeps the content point at `anchor` (from
@@ -4730,6 +5549,7 @@ impl Render for BaseEditor {
             self.zoom_menu_open = false;
         }
         with_format!(self, before_render(self, window, cx));
+        self.sync_caret_blink(window, cx);
         self.sync_slide_hold(cx);
         // The browser version: the characters typed or pasted after the file was opened that the chunks taken so far lack are followed (GitHub issue #157).
         #[cfg(target_family = "wasm")]
@@ -4740,20 +5560,40 @@ impl Render for BaseEditor {
             with_format!(self, range_pick_suspend_drag(self, window));
         }
         crate::access_key::begin_frame(window);
+        crate::text_field_registry::begin_render_frame(window, cx);
         // The pictures the Web page export is drawing (textures only: nothing shows).
         #[cfg(target_family = "wasm")]
         let raster_overlay = self.html_raster_overlay(window, cx);
         #[cfg(not(target_family = "wasm"))]
         let raster_overlay = Vec::<AnyElement>::new();
+        // K0247 R11: when focus is empty (after blur / popup dismiss) or points to an unmounted handle outside `BaseEditor`
+        // (e.g. a closed right-pane input), anchor focus on `window_focus` after this frame's dispatch tree is built so window-level
+        // actions (`Print`, `Save`, `⌘P`, macOS `NSMenu`) always reach `BaseEditor` while leaving text inputs blurred (K0241).
+        // Skip for embedded `grid_only` editors (chart data grid inside a panel) so they never steal focus from the host window.
+        if !self.grid_only && window.focused(cx).is_none_or(|h| h != self.window_focus && !self.window_focus.contains_focused(window, cx)) {
+            let editor = cx.entity().downgrade();
+            window.defer(cx, move |window, cx| {
+                editor
+                    .update(cx, |this, cx| {
+                        if window.focused(cx).is_none_or(|_| !this.window_focus.contains_focused(window, cx)) {
+                            this.window_focus.focus(window, cx);
+                        }
+                    })
+                    .ok();
+            });
+        }
         let theme = cx.theme();
         v_flex()
             .id("slide-editor").relative()
+            .when(!self.grid_only, |d| d.track_focus(&self.window_focus))
             .children(raster_overlay)
             // K0142 T32: the cursor a drag keeps (a request of the whole window: it wins over the places' hitboxes wherever it is painted).
             .child(self.drag_cursor.element(self.workspace_bounds))
             .children(with_format!(self, root_event_surface(self, cx)))
             .child(gpui_kit::component::popup_guard::begin())
             .child(gpui_kit::component::popup_guard::catcher())
+            // Clear this window's keep-focus regions at the start of every paint so only regions painted in the current frame stay active (K0241).
+            .child(canvas(|_, _, _| (), |_, _, window, cx| crate::text_field_registry::begin_paint_frame(window, cx)).absolute().size_0())
             // A window with no file open (the start window) has the keys of `start_menu.rs` besides the editor's.
             .key_context(if self.has_document { CONTEXT } else { crate::start_menu::START_WINDOW_CONTEXTS })
             // A press that closes a popup only closes it (`popup_guard`): the root asks first, `popup_guard::catcher` decides.
@@ -4781,9 +5621,9 @@ impl Render for BaseEditor {
             .map(|d| self.guard_panel_actions(d, cx))
             .on_modifiers_changed(cx.listener(|this, e: &ModifiersChangedEvent, _, cx| with_format!(this, modifiers_changed(this, e, cx))))
             // Alt held: the access letters of the bar's menus are underlined (Windows and Linux).
-            .on_modifiers_changed(cx.listener(|this, e: &ModifiersChangedEvent, window, cx| this.bar_alt_changed(e.modifiers.alt, window, cx)))
-            // Documents dropped from the Finder on the window are opened (pictures dropped on a slide are put on it).
-            .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| this.open_dropped_files(paths.paths(), window, cx)))
+            .on_modifiers_changed(cx.listener(|this, e: &ModifiersChangedEvent, window, cx| this.bar_alt_changed(e.modifiers, window, cx)))
+            // Files dropped from Explorer/Finder: pictures insert into the active document, other files open as documents (K0230).
+            .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| this.handle_external_drop(paths.paths(), window.mouse_position(), window, cx)))
             .on_action(cx.listener(|e,_:&crate::actions::AddSlide,w,cx|{if e.pages_are_slides(){e.add_slide(w,cx);}}))
             // The keys are on the slide list after a presentation is opened, which is outside the slide workspace that handles the find keys: the window takes them too (#310).
             .on_action(cx.listener(|e, _: &crate::find::OpenFind, w, cx| { if e.pages_are_slides() { e.open_pptx_find(w, cx); } }))
@@ -4804,6 +5644,11 @@ impl Render for BaseEditor {
             .on_action(cx.listener(|this, _: &crate::actions::StartNewDocument, window, cx| this.new_file(ibis_formats::Kind::Document, window, cx)))
             .on_action(cx.listener(|this, _: &crate::actions::StartNewWorkbook, window, cx| this.new_file(ibis_formats::Kind::Workbook, window, cx)))
             .on_action(cx.listener(|this, _: &crate::actions::StartNewPresentation, window, cx| this.new_file(ibis_formats::Kind::Presentation, window, cx)))
+            .when(!self.has_document, |d| {
+                d.on_action(cx.listener(|this, _: &crate::actions::StartKeyNewDocument, window, cx| this.new_file(ibis_formats::Kind::Document, window, cx)))
+                    .on_action(cx.listener(|this, _: &crate::actions::StartKeyNewWorkbook, window, cx| this.new_file(ibis_formats::Kind::Workbook, window, cx)))
+                    .on_action(cx.listener(|this, _: &crate::actions::StartKeyNewPresentation, window, cx| this.new_file(ibis_formats::Kind::Presentation, window, cx)))
+            })
             .on_action(cx.listener(|this, _: &crate::actions::StartNewDrawing, window, cx| this.new_file(ibis_formats::Kind::Diagram, window, cx)))
             .on_action(cx.listener(|this, action: &crate::actions::OpenRecent, window, cx| {
                 #[cfg(not(target_family = "wasm"))]
@@ -4853,8 +5698,8 @@ impl Render for BaseEditor {
             .map(|d| {
                 #[cfg(not(target_family = "wasm"))]
                 let d = d
-                    .on_action(cx.listener(|this, _: &crate::actions::WindowList, window, cx| this.open_window_switcher(false, window, cx)))
-                    .on_action(cx.listener(|this, _: &crate::actions::WindowListBack, window, cx| this.open_window_switcher(true, window, cx)))
+                    .on_action(cx.listener(|this, _: &crate::actions::WindowList, window, cx| this.window_list_shortcut(false, window, cx)))
+                    .on_action(cx.listener(|this, _: &crate::actions::WindowListBack, window, cx| this.window_list_shortcut(true, window, cx)))
                     .on_action(cx.listener(|this, _: &crate::actions::NextWindow, window, cx| this.step_window(true, window, cx)))
                     .on_action(cx.listener(|this, _: &crate::actions::PreviousWindow, window, cx| this.step_window(false, window, cx)));
                 d
@@ -4912,6 +5757,7 @@ impl Render for BaseEditor {
                 #[cfg(not(any(target_os = "ios", target_os = "android")))]
                 let covered = self.soft_keyboard.covered();
                 crate::safe_area::set_keyboard_cover(covered);
+                self.sync_shortcut_display_context(window);
                 gpui_kit::set_safe_insets([area[0], area[1], area[2], crate::safe_area::bottom_with_keyboard(area[3], covered)]);
                 area[0]
             }))
@@ -4931,6 +5777,10 @@ impl Render for BaseEditor {
             // The touch gestures of the whole window (`shell/gesture.rs`): here, once, for every format.
             .child(crate::gesture::touch_session_listener(cx))
             .child(crate::touch_scroll::touch_scroll_listener(cx))
+            // K0214 Stage 2B (Q27/Q28/Q30/Q31/Q32): capture pointer moves and left-button releases
+            // during an active tab drag even after the cursor leaves the source window's bounds
+            // (`div().on_mouse_move` / `on_mouse_up` gate on `hitbox.is_hovered(window)`).
+            .child(tab_drag_pointer_capture(cx))
             // The handles at the ends of the text being edited, on a touch screen (K0116).
             .children(self.touch_text_handle_elements())
             .when_some(crate::host::watermark().filter(|_| self.has_document), |d, mark| d.child(crate::host_editor::watermark_overlay(&mark, window)))
@@ -4940,11 +5790,23 @@ impl Render for BaseEditor {
                 let d = d.when_some(self.render_window_switcher(window, cx), |d, list| d.child(list));
                 d
             })
+            .when_some(crate::chrome::tab_bar::render_tab_drag_preview(self, window, cx), |d, preview| d.child(preview))
+            .when_some(self.render_toast(window, cx), |d, toast| d.child(toast))
             .child(crate::frame_bench::end_marker())
     }
 }
 
 impl BaseEditor {
+    /// Syncs the thread-local shortcut-display context (`hardware_keyboard`, `viewport_width`) used by
+    /// `chrome::shown_shortcut` (#435 D4).
+    pub(crate) fn sync_shortcut_display_context(&self, window: &Window) {
+        #[cfg(any(target_os = "ios", target_os = "android"))]
+        let hw_keyboard = crate::keyboard_toolbar::os_keyboard().kind == crate::keyboard_toolbar::KeyboardKind::Hardware;
+        #[cfg(not(any(target_os = "ios", target_os = "android")))]
+        let hw_keyboard = self.soft_keyboard.kind == crate::keyboard_toolbar::KeyboardKind::Hardware;
+        crate::chrome::set_shortcut_display_context(hw_keyboard, f32::from(window.viewport_size().width));
+    }
+
     /// The editor window's parts, into `d`: the title bar, and the start view
     /// or the chrome, the document and the status bar.
     fn render_window(&mut self, d: Stateful<Div>, window: &mut Window, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -4953,6 +5815,19 @@ impl BaseEditor {
         // open documents, but it has hosts).
         self.host_sync_dirty();
         self.sync_context_menus(cx);
+        // K0269 D7 / T14: crossing the 720 px title-bar mode boundary safely dismisses transient popups and tab drags.
+        let is_narrow_title = crate::narrow_layout::is_narrow(window);
+        if self.last_narrow_title.replace(is_narrow_title) == Some(!is_narrow_title) {
+            if !is_narrow_title {
+                self.title_file_name_bounds.set(None);
+            }
+            if self.shape_edit.popup.is_some() {
+                self.shape_edit.popup = None;
+            }
+            if self.tab_drag.is_some() {
+                crate::chrome::tab_bar::cancel_tab_drag(self, cx);
+            }
+        }
         #[cfg(not(target_family = "wasm"))]
         self.advance_window_switcher(window, cx);
         // The mock's layout (shell/chrome.rs): the title row, the menu bar
@@ -5340,19 +6215,58 @@ impl BaseEditor {
         }
     }
 
-    /// The browser has one window and no Window menu: it only tells the table about it (the AIアシスタント's tools find the document through the table).
+    /// Build the per-tab snapshots of all open documents in this window for `OpenDocuments::sync_window`.
+    fn open_document_entries(&self) -> Vec<crate::open_documents::TabEntry> {
+        self.tabs
+            .iter()
+            .enumerate()
+            .filter(|(_, tab)| tab.has_document)
+            .map(|(idx, tab)| {
+                let is_active = idx == self.active_tab;
+                let name = if is_active { self.window_menu_label() } else { tab.display_label() };
+                let dirty = if is_active { self.is_dirty() } else { tab.document.is_dirty() };
+                crate::open_documents::TabEntry {
+                    document_id: tab.document_id,
+                    tab_index: idx,
+                    active_in_window: is_active,
+                    name,
+                    kind: tab.format.kind(),
+                    dirty,
+                }
+            })
+            .collect()
+    }
+
+    /// Synchronize this window's tabs into `OpenDocuments` immediately (used after tab open/switch/reorder/close).
+    pub(crate) fn sync_open_documents_now(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::open_documents::OpenDocuments;
+        let entries = self.open_document_entries();
+        if !entries.is_empty() {
+            let (handle, me, weak) = (window.window_handle(), self.entity_id, cx.entity().downgrade());
+            OpenDocuments::sync_window(cx, handle, me, weak, &entries, false);
+        } else {
+            OpenDocuments::unregister(cx, self.entity_id);
+        }
+        #[cfg(not(target_family = "wasm"))]
+        {
+            self.open_documents = OpenDocuments::mru(cx);
+        }
+    }
+
+    /// The browser has one window and no Window menu: it only tells the table about its tabs (the AIアシスタント's tools find them through the table).
     #[cfg(target_family = "wasm")]
     fn sync_open_documents(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         use crate::open_documents::OpenDocuments;
-        if self.has_document {
+        let entries = self.open_document_entries();
+        if !entries.is_empty() {
             let (handle, me, weak) = (window.window_handle(), self.entity_id, cx.entity().downgrade());
-            OpenDocuments::sync(cx, handle, me, weak, self.window_menu_label(), self.kind(), self.is_dirty(), false);
+            OpenDocuments::sync_window(cx, handle, me, weak, &entries, false);
         } else {
             OpenDocuments::unregister(cx, self.entity_id);
         }
     }
 
-    /// Tell the app's table of open documents about this window, and read the table back (once a frame).
+    /// Tell the app's table of open documents about all tabs of this window, and read the table back (once a frame).
     #[cfg(not(target_family = "wasm"))]
     fn sync_open_documents(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         use crate::open_documents::OpenDocuments;
@@ -5360,23 +6274,34 @@ impl BaseEditor {
         let activated = active && !self.window_was_active;
         let deactivated = !active && self.window_was_active;
         self.window_was_active = active;
-        // K0140: the window going to the background moves the focus away: what the input method is composing goes in first (the one place, `commit_composition`).
+        // K0140 / K0168: the window going to the background moves the focus away: complete any active IME composition first.
         if deactivated {
+            // K0214 T26 / Q37: switching to another app mid-drag cancels the drag without leaving ghost previews or empty windows.
+            crate::chrome::tab_bar::cancel_tab_drag(self, cx);
+            // K0256: close any open shared context popup when the window loses focus, restoring editor focus for return.
+            if self.shape_edit.popup.take().is_some() {
+                self.focus_handle.focus(window, cx);
+            }
             self.commit_composition(window, cx);
+            if self.ime_entered.is_some() {
+                self.ime_entered_from_deactivate = true;
+            }
+            crate::text_field_registry::commit_focused_composition(window, cx);
         }
-        if self.has_document {
+        let entries = self.open_document_entries();
+        if !entries.is_empty() {
             let (handle, me, weak) = (window.window_handle(), self.entity_id, cx.entity().downgrade());
-            OpenDocuments::sync(cx, handle, me, weak, self.window_menu_label(), self.kind(), self.is_dirty(), activated);
+            OpenDocuments::sync_window(cx, handle, me, weak, &entries, activated);
         } else {
             OpenDocuments::unregister(cx, self.entity_id);
         }
         self.open_documents = OpenDocuments::mru(cx);
     }
 
-    /// Menu entries for the open document windows at the bottom of the Window menu (#111; the redesign's list): in the
-    /// order they were opened, at most five (this window always one of them), the current one checked, each with the
-    /// screen's icon and a ● when it has unsaved changes. More than five end with 「その他のウィンドウ（N）…」, which
-    /// opens the list of windows.
+    /// Menu entries for the open documents at the bottom of the Window menu (#111 / K0214 T6/T9/Q14):
+    /// grouped by window (in opening order) and within each window by tab order; at most five (this
+    /// active tab always included), with a ● when dirty and the format icon. More than five end with
+    /// 「その他のウィンドウ（N）…」, which opens the switcher.
     #[cfg(not(target_family = "wasm"))]
     pub fn open_window_menu_items(&self) -> Vec<crate::chrome::MenuEntry> {
         use crate::chrome::{MenuEntry, MenuItem};
@@ -5385,36 +6310,47 @@ impl BaseEditor {
         const LIMIT: usize = 5;
         const IDS: [&str; LIMIT] = ["window.open.0", "window.open.1", "window.open.2", "window.open.3", "window.open.4"];
         let mut docs = self.open_documents.clone();
-        docs.sort_by_key(|d| d.opened_seq);
+        let mut window_counts: std::collections::HashMap<EntityId, usize> = std::collections::HashMap::new();
+        for d in &docs {
+            *window_counts.entry(d.id).or_insert(0) += 1;
+        }
+        crate::open_documents::OpenDocuments::sort_by_window_and_tab(&mut docs);
+        let my_doc_id = self.active_document_id();
         let total = docs.len();
         if docs.len() > LIMIT {
-            let mine = docs.iter().position(|d| d.id == self.entity_id);
+            let mine = docs.iter().position(|d| d.id == self.entity_id && d.document_id == my_doc_id);
             docs.truncate(LIMIT);
-            if let Some(at) = mine.filter(|at| *at >= LIMIT) {
-                let _ = at;
-                // This window is not among the first five: it takes the last place (the others keep their order).
-                let me = self.open_documents.iter().find(|d| d.id == self.entity_id).cloned();
+            if mine.is_some_and(|at| at >= LIMIT) {
+                let me = self.open_documents.iter().find(|d| d.id == self.entity_id && d.document_id == my_doc_id).cloned();
                 if let Some(me) = me {
                     docs.pop();
                     docs.push(me);
                 }
             }
         }
+        // Group windows with a separator when multiple windows exist and at least one has multiple tabs (K0214 Q14).
+        let show_window_separators = window_counts.len() >= 2 && window_counts.values().any(|&c| c >= 2);
         let mut entries: Vec<MenuEntry> = Vec::new();
+        let mut prev_window: Option<EntityId> = None;
         for (ix, doc) in docs.iter().enumerate() {
+            if show_window_separators && prev_window.is_some_and(|prev| prev != doc.id) {
+                entries.push(MenuEntry::Separator);
+            }
+            prev_window = Some(doc.id);
             let id = doc.id;
-            let is_self = id == self.entity_id;
+            let doc_id = doc.document_id;
+            let is_self = id == self.entity_id && doc_id == my_doc_id;
             entries.push(
                 MenuItem::new(IDS[ix], document_label(doc))
                     .checked(is_self)
                     .format_mark(format_color(doc.kind), crate::format::info(doc.kind).icon)
-                    .on(move |this, window, cx| this.activate_open_document(id, window, cx))
+                    .on(move |this, window, cx| this.activate_open_tab(id, doc_id, window, cx))
                     .into(),
             );
         }
         // The start window (no file open) is not a document: it is not listed (#265: "プレゼンテーション1.pptx" was always there).
-        if self.has_document && !docs.iter().any(|d| d.id == self.entity_id) {
-            // Not in the table yet (before its first frame): this window alone.
+        if self.has_document && !docs.iter().any(|d| d.id == self.entity_id && d.document_id == my_doc_id) {
+            // Not in the table yet (before its first frame): this tab alone.
             entries.insert(
                 0,
                 MenuItem::new("window.open.0", self.window_menu_label())
@@ -5487,6 +6423,44 @@ pub fn wheel_zoom_listener(cx: &Context<BaseEditor>) -> impl IntoElement {
     .size_full()
 }
 
+/// Captures `MouseMoveEvent` and `MouseUpEvent` across the whole window (including coordinates outside
+/// the window viewport during an OS pointer grab) while a document-tab drag is active (`K0214` Stage 2B).
+/// Without this, `div().on_mouse_move` and `div().on_mouse_up` stop firing as soon as the pointer
+/// leaves the source window's hitbox, freezing cross-window hit-testing and dropping outside releases.
+fn tab_drag_pointer_capture(cx: &Context<BaseEditor>) -> impl IntoElement {
+    let editor_move = cx.entity().downgrade();
+    let editor_up = cx.entity().downgrade();
+    canvas(
+        |_, _, _| {},
+        move |_, _, window, _| {
+            let editor_move = editor_move.clone();
+            window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
+                if phase == DispatchPhase::Capture {
+                    // `Err` only occurs if the editor entity was already dropped as the window closed.
+                    let _ = editor_move.update(cx, |this, cx| {
+                        if this.handle_tab_drag_move(event, window, cx) {
+                            cx.stop_propagation();
+                        }
+                    });
+                }
+            });
+            let editor_up = editor_up.clone();
+            window.on_mouse_event(move |event: &MouseUpEvent, phase, window, cx| {
+                if phase == DispatchPhase::Capture && event.button == MouseButton::Left {
+                    // `Err` only occurs if the editor entity was already dropped as the window closed.
+                    let _ = editor_up.update(cx, |this, cx| {
+                        if this.handle_tab_drag_up(window, cx) {
+                            cx.stop_propagation();
+                        }
+                    });
+                }
+            });
+        },
+    )
+    .absolute()
+    .size_0()
+}
+
 impl BaseEditor {
     /// What a touch on the page can change in the window now, for `GestureTransaction` (`shell/gesture.rs`). Here, not there,
     /// because it names every private field of the editor.
@@ -5497,11 +6471,13 @@ impl BaseEditor {
         // panels, dialogs, menus, caches and settings that a touch on the page does not change, or that the document
         // history already carries (`document`).
         let BaseEditor {
+                tabs,
+                active_tab,
                 rendered_once: _,
                 theme_pick: _,
                 focus_handle: _,
+                window_focus: _,
                 list_focus: _,
-                list_scroll: _,
                 wheel: _,
                 open_menu: _,
                 menu_dismissed_at: _,
@@ -5517,20 +6493,10 @@ impl BaseEditor {
                 wheel_at: _,
                 #[cfg(target_os = "windows")]
                 wheel_notches: _,
-                document: _,
-                document_memory: _,
-                current_slide,
-                selection,
-                tool,
-                shape_edit,
-                drag,
-                crop_mode: _,
-                editing: _,
                 workspace_bounds: _,
-                workspace_scroll,
-                zoom,
                 zoom_slider: _,
                 status_layout: _,
+                toast: _,
                 zoom_controls_bounds: _,
                 logo_bounds: _,
                 bar_keys: _,
@@ -5563,30 +6529,10 @@ impl BaseEditor {
                 sidebar_scroll: _,
                 pane_focus: _,
                 shape_pane_picture_tab: _,
-                resources: _,
-                picture_watch: _,
-                last_drawn_slide: _,
-                slide_hold: _,
-                slide_hold_serial: _,
-                rows_drain: _,
-                book_rest: _,
-                broken_sheets: _,
-                file_name: _,
-                status: _,
-                save_note: _,
-                chart_ranges: _,
                 grid_only: _,
-                replace_fonts: _,
-                rename_file: _,
-                dicom_dialog: _,
-                host: _,
-                #[cfg(not(target_family = "wasm"))]
-                password_dialog: _,
                 settings: _,
                 #[cfg(not(target_family = "wasm"))]
                 recent_files: _,
-                #[cfg(not(target_family = "wasm"))]
-                protection_password: _,
                 recent_colors: _,
                 last_colors: _,
                 last_choices: _,
@@ -5594,30 +6540,26 @@ impl BaseEditor {
                 recent_scroll: _,
                 start_new_scroll: _,
                 title_name_geometry: _,
+                last_narrow_title: _,
+                title_file_name_bounds: _,
                 dropdown_surface: _,
                 #[cfg(not(target_family = "wasm"))]
                 recent_exists: _,
                 #[cfg(not(target_family = "wasm"))]
                 recent_checking: _,
-                has_document: _,
                 resize_when_loaded: _,
-                placeholder: _,
-                closed: _,
-                #[cfg(target_family = "wasm")]
-                web_open_generation: _,
-                loading: _,
-                saving: _,
-                progress: _,
-                format,
+                last_visible_window_state: _,
+                awaiting_maximize: _,
                 format_prefs: _,
                 sidebar_open: _,
+                right_pane_stack: _,
+                right_pane_prev_active: _,
                 sidebar_was_open: _,
                 last_find_query: _,
                 sidebar_layout: _,
                 active_row_dnd: _,
                 link_hover: _,
                 drag_cursor: _,
-                link_text_positions: _,
                 link_popup: _,
                 theme_colors_ui: _,
                 dialog: _,
@@ -5629,9 +6571,7 @@ impl BaseEditor {
                 sidebar_width: _,
                 sidebar_drag: _,
                 symbol: _,
-                outline_open: _,
                 ruler_unit: _,
-                gridlines_open: _,
                 chrome_compact: _,
                 toolbar_bounds: _,
                 slideshow_pill_width: _,
@@ -5639,7 +6579,6 @@ impl BaseEditor {
                 touch_seen: _,
                 mouse_seen: _,
                 last_touch_at: _,
-                arrow_group: _,
                 edge_colors: _,
                 touch_down: _,
                 menu_bar_scroll: _,
@@ -5650,55 +6589,91 @@ impl BaseEditor {
                 soft_keyboard: _,
                 keyboard_closed: _,
                 ime_entered: _,
+                ime_entered_from_deactivate: _,
                 kb_scroll: _,
+                dialog_reveal: _,
                 splitter_lines: _,
                 keyboard_toolbar_scroll: _,
-                source: _,
-                #[cfg(not(target_family = "wasm"))]
-                path: _,
-                file_id: _,
-                window_number: _,
-                save_confirm_dialog_open: _,
                 msgbox: _,
-                panel_message: _,
                 alert: _,
                 ask: _,
                 count_question: _,
                 about_open: _,
-                comment_delete: _,
-                // The CMYK display and the print panel's undo point are settings, not what a touch changes.
-                soft_proof: _,
-                print_cmyk_origin: _,
-                cmyk_notice: _,
-                signature: _,
-                save_loss_acknowledged: _,
                 infobar_forced: _,
-                close_window_after_confirm: _,
                 office_path_confirm_dialog_open: _,
-                watch: _,
                 side_by_side: _,
                 sync_scrolling: _,
                 side_by_side_peer: _,
                 is_syncing_scroll: _,
                 last_synced_scroll: _,
-                is_recovered: _,
-                active_autorecover_file: _,
-                autorecover_settings: _,
-                recover_unsaved: _,
-                autorecover_off: _,
-                last_autorecover_ms: _,
-                autorecover_timer_started: _,
-                is_repaired: _,
-                repair_summary: _,
-                repair_report: _,
-                opened_from_legacy: _,
+                show_menu_bar: _,
+                show_toolbar: _,
+                pending_close: _,
+                tab_bar_scroll: _,
+                tab_drag: _,
+                tab_bounds: _,
+                tab_bar_bounds: _,
+                #[cfg(not(target_family = "wasm"))]
+                pending_tab_transfer: _,
+                #[cfg(not(target_family = "wasm"))]
+                window_autorecover_timer_started: _,
+                primary_host_document_id: _,
+                window_host_auto_save_timer_started: _,
+                external_resource_fetcher: _,
+                external_resource_loading: _,
+                caret_blink: _,
+                ai_panel: _,
+                ai_chat: _,
+        } = editor;
+        let crate::tab_document::TabDocument {
+                document_id: _,
+                document: _,
+                document_memory: _,
+                current_slide,
+                selection,
+                tool,
+                shape_edit,
+                drag,
+                crop_mode: _,
+                editing: _,
+                workspace_scroll,
+                list_scroll: _,
+                zoom,
+                resources: _,
+                #[cfg(target_family = "wasm")]
+                html_rasters: _,
+                picture_watch: _,
+                last_drawn_slide: _,
+                slide_hold: _,
+                slide_hold_serial: _,
+                last_slide_scale: _,
+                rows_drain: _,
+                book_rest: _,
+                broken_sheets: _,
+                format,
+                outline_open: _,
+                gridlines_open: _,
+                arrow_group: _,
+                link_text_positions: _,
+                file_name: _,
+                has_document: _,
+                placeholder: _,
+                closed: _,
+                #[cfg(target_family = "wasm")]
+                web_open_generation: _,
+                loading: _,
+                saving: _,
+                progress: _,
+                source: _,
+                #[cfg(not(target_family = "wasm"))]
+                path: _,
+                file_id: _,
+                window_number: _,
+                #[cfg(not(target_family = "wasm"))]
+                protection_password: _,
                 read_only: _,
                 file_read_only: _,
                 update_log: _,
-                modify_unlocked: _,
-                show_menu_bar: _,
-                show_toolbar: _,
-                is_csv_streaming: _,
                 foreign_original: _,
                 foreign_format: _,
                 jtd_gallery: _,
@@ -5706,16 +6681,51 @@ impl BaseEditor {
                 jtd_thumbnail: _,
                 jtd_thumbnail_previous: _,
                 jtd_gallery_generation: _,
-                own_copy: _,
                 #[cfg(not(target_family = "wasm"))]
                 foreign_source_path: _,
-                #[cfg(target_family = "wasm")]
-                html_rasters: _,
-                ai_panel: _,
-                ai_chat: _,
-        } = editor;
+                #[cfg(not(target_family = "wasm"))]
+                origin_folder: _,
+                xml_view: _,
+                modify_unlocked: _,
+                is_csv_streaming: _,
+                chart_ranges: _,
+                watch: _,
+                is_recovered: _,
+                active_autorecover_file: _,
+                autorecover_off: _,
+                last_autorecover_ms: _,
+                signature: _,
+                save_loss_acknowledged: _,
+                marp_loss_acknowledged: _,
+                save_as_suggested: _,
+                marp_auto_save_held: _,
+                opened_from_legacy: _,
+                is_repaired: _,
+                repair_summary: _,
+                repair_report: _,
+                own_copy: _,
+                host: _,
+                status: _,
+                save_note: _,
+                panel_message: _,
+                comment_delete: _,
+                // The CMYK display and the print panel's undo point are settings, not what a touch changes.
+                soft_proof: _,
+                print_cmyk_origin: _,
+                cmyk_notice: _,
+                replace_fonts: _,
+                rename_file: _,
+                dicom_dialog: _,
+                #[cfg(not(target_family = "wasm"))]
+                password_dialog: _,
+                autorecover_settings: _,
+                recover_unsaved: _,
+                save_confirm_dialog_open: _,
+                close_window_after_confirm: _,
+        } = &tabs[*active_tab];
         let crate::shape_state::ShapeEditState {
                 typed: _,
+                typed_ended: _,
                 selection: shape_selection,
                 drag: shape_drag,
                 shift: shape_shift,
@@ -5833,6 +6843,40 @@ mod tests {
         assert!(!wheel_zooms(&Modifiers::default(), false));
         assert!(!wheel_zooms(&Modifiers::default(), true));
     }
+
+    #[test]
+    fn k0168_keystroke_keeps_deactivate_ime_guard_across_first_key() {
+        use super::should_clear_ime_entered_on_keystroke;
+        // Modifier-only keys do not consume the deactivation guard.
+        assert_eq!(should_clear_ime_entered_on_keystroke(Some("日本語"), true, "platform", None), (false, true));
+        // First real key after deactivation keeps `ime_entered` so macOS IMK's late `insertText:`
+        // inside `handleEvent:` is deduplicated, while clearing the one-shot deactivate flag.
+        assert_eq!(should_clear_ime_entered_on_keystroke(Some("日本語"), true, "a", Some("a")), (false, false));
+        // A second keystroke (now `from_deactivate == false`) clears `ime_entered`.
+        assert_eq!(should_clear_ime_entered_on_keystroke(Some("日本語"), false, "b", Some("b")), (true, false));
+        // Identical plain ASCII character clears immediately so a real ASCII key is never swallowed.
+        assert_eq!(should_clear_ime_entered_on_keystroke(Some("a"), true, "a", Some("a")), (true, false));
+        // Normal (non-deactivate) key press clears immediately (K0140 L06).
+        assert_eq!(should_clear_ime_entered_on_keystroke(Some("あ"), false, "right", None), (true, false));
+    }
+}
+
+/// K0140 / K0168: decides on `intercept_keystrokes` whether to clear `BaseEditor::ime_entered` and
+/// what `ime_entered_from_deactivate` should become.
+pub(crate) fn should_clear_ime_entered_on_keystroke(
+    ime_entered: Option<&str>,
+    from_deactivate: bool,
+    key: &str,
+    key_char: Option<&str>,
+) -> (bool, bool) {
+    if matches!(key, "control" | "shift" | "alt" | "platform" | "cmd" | "meta" | "super" | "function") {
+        return (false, from_deactivate);
+    }
+    if from_deactivate && ime_entered.is_some() && ime_entered != key_char {
+        (false, false)
+    } else {
+        (true, false)
+    }
 }
 
 impl BaseEditor {
@@ -5875,5 +6919,32 @@ pub(crate) fn is_looking_action(name: &str) -> bool {
     ["SelectCell", "ExtendCells", "ExtendPage", "ExtendRow", "ExtendFirstCell", "ExtendLastCell", "SelectFirstCell", "SelectLastCell", "SelectRow", "SelectRows", "SelectColumns", "Scroll", "NextSheet", "PreviousSheet", "NextSlide", "PreviousSlide", "CellTab", "CellEnter", "Zoom", "CancelTool", "Copy"]
         .iter()
         .any(|prefix| short.starts_with(prefix))
+}
+
+/// Format non-fatal import notices (unmapped characters, skipped images, skipped features; #377 R2/R7/R8)
+/// in the active UI language.
+fn build_import_notice(notice: &ibis_doc_model::ImportNotice) -> Option<String> {
+    if notice.is_empty() {
+        return None;
+    }
+    let mut parts: Vec<String> = Vec::new();
+    if notice.skipped_images > 0 {
+        let count = notice.skipped_images.to_string();
+        parts.push(crate::i18n::format("_shell.import-notice-skipped-images", &[("count", &count)]));
+    }
+    if notice.unmapped_chars > 0 {
+        let count = notice.unmapped_chars.to_string();
+        parts.push(crate::i18n::format("_shell.import-notice-unmapped-chars", &[("count", &count)]));
+    }
+    if !notice.skipped_features.is_empty() {
+        let items: Vec<String> = notice
+            .skipped_features
+            .iter()
+            .map(|(k, n)| format!("{k} ({n})"))
+            .collect();
+        let joined = items.join(", ");
+        parts.push(crate::i18n::format("_shell.import-notice-skipped-features", &[("items", &joined)]));
+    }
+    (!parts.is_empty()).then(|| parts.join(" / "))
 }
 

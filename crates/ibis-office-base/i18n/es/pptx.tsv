@@ -446,7 +446,6 @@ pptx.chart-actions	Entrada de datos del gráfico
 pptx.chart.apply	Aplicar
 pptx.chart.cancel	Cancelar
 pptx.chart.data	Editar datos…
-pptx.chart.data-quick	Editar datos (rápido)…
 pptx.insert-chart.column	Columna agrupada
 pptx.insert-chart.stacked-column	Columna apilada
 pptx.insert-chart.percent-stacked-column	Columna apilada al 100 %
@@ -1608,17 +1607,6 @@ pptx.notes-header-footer	Encabezado y pie de página de las notas…
 pptx.notes-marks-panel.notes-header-footer	Encabezado y pie de página de las notas
 pptx.edit-points	Editar puntos
 pptx.picture.compress	Comprimir imágenes…
-pptx.compress.compression-options	Opciones de compresión
-pptx.compress.delete-cropped-areas-pictures	Eliminar las áreas recortadas de las imágenes
-pptx.compress.apply-only-selected-pictures	Aplicar solo a las imágenes seleccionadas
-pptx.compress.resolution	Resolución
-pptx.compress.print-220-ppi	Impresión (220 ppp)
-pptx.compress.web-150-ppi	Web (150 ppp)
-pptx.compress.e-mail-96-ppi	Correo electrónico (96 ppp)
-pptx.compress.compress-pictures	Comprimir imágenes
-pptx.compress.no-pictures-can-made-smaller	No se pueden reducir las imágenes
-pptx.compress.compressed-n-picture-s-before#one	Se comprimió {n} imagen ({before} KB a {after} KB)
-pptx.compress.compressed-n-picture-s-before#other	Se comprimieron {n} imágenes ({before} KB a {after} KB)
 transition.morph	Morfosis
 transition.dir.by-object	Objetos
 transition.dir.by-word	Palabras
@@ -2705,6 +2693,7 @@ pptx.sidebar.text-fill	Relleno de texto
 shape.effects.panel-title	Dar formato a la forma
 shape.effects.text	Texto
 pptx.export-html	Página web (.html)
+pptx.export-handout-docx	Documento de distribución (.docx)
 pptx.html-label-chart	Gráfico
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Imagen
@@ -2727,3 +2716,5 @@ pptx.marp-theme	Tema de Marp…
 pptx.marp-theme.title	Tema de Marp
 pptx.marp-theme.theme	Tema
 pptx.marp-theme.custom	(Colores personalizados)
+pptx.odp-unkept.transitions	algunas transiciones de diapositiva
+pptx.odp-unkept.comments	comentarios

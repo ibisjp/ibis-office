@@ -1705,6 +1705,7 @@ xlsx.solver.goal-value	指定値
 xlsx.solver.variables	変化させるセル
 xlsx.solver.constraints	制約条件
 xlsx.solver.cell-reference	セル参照
+xlsx.solver.relation	関係
 xlsx.solver.constraint-value	制約条件の値（数値またはセル）
 xlsx.solver.add	追加
 xlsx.solver.change	変更
@@ -2448,6 +2449,7 @@ _xlsx.col-headers-enabled	列の見出しスタイルを有効にしました
 _xlsx.col-headers-disabled	列の見出しスタイルを無効にしました
 _xlsx.pivot-style-applied	ピボットテーブル スタイル「{style}」を適用しました
 _xlsx.cannot-use-on-multiple-selections	その操作は複数の選択範囲に対しては実行できません
+xlsx.selection.overlapping	その操作は重なり合う選択範囲に対しては実行できません
 xlsx.match-entire-cell	セル内容が完全に同一であるものを検索
 xlsx.find-all	すべて検索
 _xlsx.find-matches-count#other	{n} 件見つかりました
@@ -3200,11 +3202,11 @@ xlsx.verifiable-credential.import-unverified	検証できないものも読み�
 xlsx.verifiable-credential.imported	シートに読み込みました。
 xlsx.verifiable-credential.failure.no-issuer-key	発行者の公開鍵がないので、署名を確かめていません。
 xlsx.verifiable-credential.failure.issuer-signature	発行者の署名が合いません。
-xlsx.verifiable-credential.failure.hash-algorithm	ハッシュの方式（_sd_alg）に対応していません。
+xlsx.verifiable-credential.failure.hash-algorithm	ハッシュの方式に対応していません。
 xlsx.verifiable-credential.failure.unreferenced-disclosure	署名された内容にない開示が含まれています。
 xlsx.verifiable-credential.failure.repeated-disclosure	同じ開示が 2 回含まれています。
-xlsx.verifiable-credential.failure.expired	有効期限 (exp) が過ぎています。
-xlsx.verifiable-credential.failure.not-yet-valid	まだ有効になっていません (nbf)。
+xlsx.verifiable-credential.failure.expired	有効期限が過ぎています。
+xlsx.verifiable-credential.failure.not-yet-valid	まだ有効になっていません。
 xlsx.verifiable-credential.failure.key-binding-missing	保有者の署名（Key Binding JWT）がありません。
 xlsx.verifiable-credential.failure.key-binding-form	保有者の署名（Key Binding JWT）の形が正しくありません。
 xlsx.verifiable-credential.failure.key-binding-signature	保有者の署名（Key Binding JWT）が cnf の鍵と合いません。
@@ -3212,6 +3214,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	保有者の署名が、こ�
 xlsx.verifiable-credential.failure.audience	宛先 (aud) が違います。
 xlsx.verifiable-credential.failure.nonce	nonce が違います。
 xlsx.verifiable-credential.failure.digests	mdoc の項目のハッシュが合いません。
+xlsx.verifiable-credential.failure.validity-form	有効期間を読み取れません。
+xlsx.verifiable-credential.failure.document-type	文書の種類 (docType) が、署名されたものと違います。
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	属性 (PID Claim)
 xlsx.verifiable-credential.template.header-element	項目 (ISO 18013-5 Element)
@@ -3244,3 +3248,10 @@ xlsx.verifiable-credential.template.sample-authority	東京都公安委員会
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	余白には 0 以上の数値を入力してください。
 xlsx.cell.calculating	計算待ち…
+xlsx.verifiable-credential.delete-key-confirm	この鍵を削除しますか？削除すると元に戻せません。
+xlsx.verifiable-credential.claims-truncated	全 {total} 件のうち先頭 {shown} 件を表示中（残りはシートか要求で切替）。
+xlsx.ods-unkept.sparklines	スパークライン
+xlsx.ods-unkept.pivot-tables	ピボットテーブル
+xlsx.xls-unkept.cells-out-of-range	65,536 行または 256 列を超えるセル
+xlsx.xls-unkept.sparklines	スパークライン
+xlsx.xls-unkept.tables	テーブル

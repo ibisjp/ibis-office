@@ -113,4 +113,11 @@ fn the_automatic_registration_is_for_a_distributed_ordinary_start_only() {
         let uses: Vec<_> = shell.match_indices(caller).collect();
         assert!(uses.len() <= 2, "sync() is called from auto_sync (and nowhere else in the page's code): {uses:?}");
     }
+    // K0114 (2026-12-11): `-h` / `--help` / `-V` / `--version` exit before any association registration and are also excluded from `live_link_wanted`.
+    let run_native = &lib[lib.find("pub fn run_native(").expect("run_native")..];
+    let help_at = run_native.find("cli_help::answer(").expect("cli_help::answer");
+    let open_with_at = run_native.find("open_with::register(").expect("open_with::register");
+    let start_sync_at = run_native.find("start_sync(").expect("start_sync");
+    assert!(help_at < open_with_at && help_at < start_sync_at, "cli_help::answer must precede association registration");
+    assert!(run_native.contains("!cli_help::is_help_or_version("), "live_link_wanted must also exclude --help/--version");
 }

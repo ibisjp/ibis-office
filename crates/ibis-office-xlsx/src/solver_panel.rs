@@ -7,6 +7,7 @@
 //! (or not) with the model saved in the sheet's hidden `solver_*` names and,
 //! if asked, a 解答レポート (Answer Report) sheet.
 
+use crate::shell::chrome::TypedNumber as _;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -76,6 +77,7 @@ pub(crate) const IDS: &[&str] = &[
     "xlsx.solver.variables",
     "xlsx.solver.constraints",
     "xlsx.solver.cell-reference",
+    "xlsx.solver.relation",
     "xlsx.solver.constraint-value",
     "xlsx.solver.add",
     "xlsx.solver.change",
@@ -176,16 +178,22 @@ pub struct SolverPanel {
     slide: SlideId,
 }
 
+/// The right side of a constraint as the panel shows it: a number with the region's decimal separator, cells as they are.
+fn constraint_value_text(rhs: &str) -> String {
+    if rhs.parse::<f64>().is_ok() { crate::shell::chrome::number_text(rhs) } else { rhs.to_string() }
+}
+
 fn number_text(v: f64) -> String {
-    ibis_calc::number_to_xml(v)
+    crate::shell::chrome::number_text(ibis_calc::number_to_xml(v))
 }
 
 #[ibis_office_macros::editor_ext(SolverPanelExt)]
 impl BaseEditor {
     pub(crate) fn normalize_solver_ref(&self, raw: &str) -> String {
         let trimmed = raw.trim();
-        if trimmed.is_empty() || trimmed.parse::<f64>().is_ok() {
-            return trimmed.to_string();
+        // A number of a constraint is kept as the workbook writes it (`.`); the panel shows it through `constraint_value_text`.
+        if trimmed.is_empty() || trimmed.parse_typed::<f64>().is_ok() {
+            return crate::shell::chrome::half_width_number(trimmed);
         }
         let mut pieces = Vec::new();
         for part in trimmed.split(',') {
@@ -317,12 +325,12 @@ impl BaseEditor {
         let read = |e: &Entity<InputState>| e.read(cx).value().trim().to_string();
         let number = |e: &Entity<InputState>, default: f64| -> Result<f64, String> {
             let t = read(e);
-            if t.is_empty() { Ok(default) } else { t.parse::<f64>().map_err(|_| text("xlsx.solver.bad-number").to_string()) }
+            if t.is_empty() { Ok(default) } else { t.parse_typed::<f64>().map_err(|_| text("xlsx.solver.bad-number").to_string()) }
         };
         let goal = match p.goal {
             GoalKind::Max => Goal::Max,
             GoalKind::Min => Goal::Min,
-            GoalKind::Value => Goal::Value(read(&p.goal_value).parse::<f64>().map_err(|_| text("xlsx.solver.bad-number").to_string())?),
+            GoalKind::Value => Goal::Value(read(&p.goal_value).parse_typed::<f64>().map_err(|_| text("xlsx.solver.bad-number").to_string())?),
         };
         let constraints = p
             .constraints
@@ -663,7 +671,7 @@ impl BaseEditor {
         if let Some(p)=self.wb_mut().panels.solver.as_mut(){
             p.selected=index;
             let(lhs,rel,rhs)=index.and_then(|i|p.constraints.get(i).cloned()).unwrap_or((String::new(),Rel::Le,String::new()));
-            p.c_lhs.update(cx,|i,cx|i.set_value(lhs,w,cx));p.c_rhs.update(cx,|i,cx|i.set_value(rhs,w,cx));p.c_rel=rel;p.editor=Some(index.is_some());p.message.clear();
+            p.c_lhs.update(cx,|i,cx|i.set_value(lhs,w,cx));p.c_rhs.update(cx,|i,cx|i.set_value(constraint_value_text(&rhs),w,cx));p.c_rel=rel;p.editor=Some(index.is_some());p.message.clear();
         }
         self.dialog.bounds=None;cx.notify();
     }
@@ -672,7 +680,7 @@ impl BaseEditor {
         let choices=RELATIONS.iter().map(|&rel|crate::shell::chrome::MenuItem::new("solver-relation-choice",text(relation_id(rel))).checked(rel==p.c_rel).on(move|e,_,cx|{if let Some(p)=e.wb_mut().panels.solver.as_mut(){p.c_rel=rel;}cx.notify();}).into()).collect();
         let body=crate::shell::chrome::panel_form().p_0()
             .child(crate::shell::chrome::text_field_row(text("xlsx.solver.cell-reference"),super::range_field::local_range_field(&p.c_lhs,"solver-constraint-lhs",false,cx)))
-            .child(crate::shell::chrome::dropdown_row(text("xlsx.solver.constraints"),div().w(crate::shell::chrome::FIELD_WIDTH).child(crate::shell::chrome::Dropdown::from_entries("solver-rel",text(relation_id(p.c_rel)),choices,true,0,&cx.weak_entity()).into_any_element())))
+            .child(crate::shell::chrome::dropdown_row(text("xlsx.solver.relation"),div().w(crate::shell::chrome::FIELD_WIDTH).child(crate::shell::chrome::Dropdown::from_entries("solver-rel",text(relation_id(p.c_rel)),choices,true,0,&cx.weak_entity()).into_any_element())))
             .child(crate::shell::chrome::text_field_row(text("xlsx.solver.constraint-value"),crate::shell::chrome::text_field(&p.c_rhs).disabled(!matches!(p.c_rel,Rel::Le|Rel::Eq|Rel::Ge))))
             .children(crate::shell::chrome::panel_message(&p.message));
         let footer=crate::shell::chrome::action_bar()
@@ -756,21 +764,31 @@ impl BaseEditor {
             .child(mark("variables", super::range_field::local_range_field(&p.variables,"solver_panel-p-variables",false,cx).into_any_element()));
 
         // Constraints are edited separately; the main table stays focused on the model.
-        let header=vec![text("xlsx.solver.cell-reference").into_any_element(),text("xlsx.solver.constraints").into_any_element(),text("xlsx.solver.report.value").into_any_element(),div().into_any_element()];
+        use crate::shell::chrome::virtual_table::{TableCell, TableColumn, TableRow};
+        let header = vec![
+            TableCell::text(text("xlsx.solver.cell-reference")),
+            TableCell::text(text("xlsx.solver.relation")),
+            TableCell::text(text("xlsx.solver.report.value")),
+            TableCell::empty(),
+        ];
         let constraint_rows:Vec<(String,Rel,String)>=p.constraints.clone();
         let row_count=constraint_rows.len();
         let editor_weak=cx.entity().downgrade();
-        let build=move|range:std::ops::Range<usize>,_:&mut Window,_:&mut App|->Vec<crate::shell::chrome::virtual_table::TableRow>{
+        let build=move|range:std::ops::Range<usize>,_:&mut Window,_:&mut App|->Vec<TableRow>{
             range.filter_map(|i|constraint_rows.get(i).map(|r|(i,r))).map(|(i,(lhs,rel,rhs))|{
                 let (edit_editor,delete_editor)=(editor_weak.clone(),editor_weak.clone());
                 let actions=h_flex().gap_1()
                     .child(crate::shell::chrome::action_button(("solver-constraint-edit",i)).w(px(28.)).h(px(28.)).px_0().icon(crate::shell::icons::Material("edit")).on_click(move|_,w,cx|{let _=edit_editor.update(cx,|e,cx|e.open_solver_constraint(Some(i),w,cx));}))
                     .child(crate::shell::chrome::action_button(("solver-constraint-delete",i)).w(px(28.)).h(px(28.)).px_0().icon(crate::shell::icons::Material("delete")).on_click(move|_,_,cx|{let _=delete_editor.update(cx,|e,cx|{if let Some(p)=e.wb_mut().panels.solver.as_mut(){if i<p.constraints.len(){p.constraints.remove(i);}}cx.notify();});}));
-                crate::shell::chrome::virtual_table::TableRow::new(vec![div().truncate().child(lhs.clone()).into_any_element(),text(relation_id(*rel)).into_any_element(),div().truncate().child(rhs.clone()).into_any_element(),actions.into_any_element()])
+                TableRow::new(vec![
+                    TableCell::text(lhs.clone()),
+                    TableCell::text(text(relation_id(*rel))),
+                    TableCell::text(constraint_value_text(rhs)),
+                    TableCell::element(actions),
+                ])
             }).collect()
         };
-        use crate::shell::chrome::virtual_table::TableColumn;
-        let columns=vec![TableColumn::resizable("lhs",60.,110.,260.),TableColumn::resizable("rel",40.,80.,160.),TableColumn::flex("rhs"),TableColumn::fixed("actions",64.)];
+        let columns=vec![TableColumn::resizable("lhs",60.,110.,260.),TableColumn::resizable("rel",40.,90.,160.),TableColumn::flex("rhs"),TableColumn::fixed("actions",64.)];
         let table=crate::shell::chrome::data_table::DataTable::virtualized("solver-constraints",columns,header,p.constraint_table.clone(),row_count,build,cx);
         body=body.child(h_flex().w_full().items_center().justify_between().child(caption("xlsx.solver.constraints")).child(mark("c-add",crate::shell::chrome::action_button("solver-add").label(text("xlsx.solver.add")).on_click(cx.listener(|e,_,w,cx|e.open_solver_constraint(None,w,cx))).into_any_element())))
             .child(div().w_full().h(px(180.)).child(table));

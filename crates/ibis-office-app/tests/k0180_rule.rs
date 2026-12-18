@@ -101,6 +101,6 @@ fn tab_words_in_every_language() {
             }
         }
     }
-    assert_eq!(languages, 19);
+    assert_eq!(languages, ibis_office_base::i18n::Language::ALL.len());
     assert!(missing.is_empty(), "{missing:?}");
 }

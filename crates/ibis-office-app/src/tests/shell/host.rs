@@ -320,7 +320,7 @@ fn window_start_folder() {
     let mut s = Scenario::start_view();
     s.update(|e, w, cx| e.new_file(ibis_formats::Kind::Document, w, cx));
     // The document of a file in 2025: the window starts there, and the tree is opened down to it (only the folders on the way are asked).
-    s.update(|e, _, _| e.host.binding = Some(crate::shell::host_editor::HostBinding { folder_id: Some(year.clone()), version: "v1".into() }));
+    s.update(|e, _, _| e.host.binding = Some(crate::shell::host_editor::HostBinding::primary(Some(year.clone()), "v1".into())));
     s.update(|e, w, cx| e.open_file(&crate::shell::actions::Open, w, cx));
     s.settle();
     assert!(s.with(|e, _| e.host.dialog.as_ref().is_some_and(|d| d.current_folder() == Some(year.as_str()))));
@@ -1032,22 +1032,40 @@ fn xlsx_save_as() {
     host::uninstall();
 }
 
-/// K0062: a file read from an old binary format (.xls) is not written back over its name: 名前を付けて保存 asks for the new name (.xlsx).
+/// K0062 + K0173: an unwritable old binary format (.ppt) is not written back over its name (R4 notice -> Save As .pptx);
+/// a writable old binary format (.xls) overwrites in BIFF8 (.xls) via `saveFile`, never writing a ZIP over `.xls`.
 fn legacy_saves_as() {
-    let blank = ibis_formats::blank_file(ibis_formats::Kind::Workbook).expect("a blank workbook");
-    let xls = ibis_formats::write_xls(&ibis_formats::open(blank).expect("opens").presentation).expect("an old binary workbook");
-    assert!(ibis_formats::is_legacy_binary(&xls));
-    let (mut s, host, folder, _file) = start_with("old.xls", &xls);
+    // Unwritable legacy binary (.ppt): R4 notice -> Save As `.pptx`, never calls `saveFile`.
+    let ppt = std::fs::read(crate::shell::scenario::repo_root().join("test/editing/legacy-compat.ppt")).expect("legacy ppt fixture");
+    assert!(ibis_formats::is_legacy_binary(&ppt));
+    let (mut s, host, folder, _file) = start_with("old.ppt", &ppt);
     assert!(s.with(|e, _| e.opened_from_legacy), "read as an old binary file");
     s.update(|e, w, cx| e.save(&crate::shell::actions::Save, w, cx));
     s.settle();
-    assert!(!host.calls().contains(&"saveFile".to_string()), "no ZIP over the .xls");
+    assert!(!host.calls().contains(&"saveFile".to_string()), "no ZIP over the .ppt");
+    assert!(s.with(|e, _| e.ask.is_some()), "R4 notice asks before Save As");
+    s.update(|e, _, cx| e.answer_ask(true, cx));
+    s.settle();
     assert!(s.with(|e, _| e.host.dialog.as_ref().is_some_and(|d| d.mode() == crate::shell::host_file_dialog::Mode::SaveAs)), "save as opens");
     s.update(|e, w, cx| e.host_fd_confirm(w, cx));
     s.settle();
-    let id = host.find_file(Some(&folder), "old.xlsx").expect("offered as old.xlsx");
+    let id = host.find_file(Some(&folder), "old.pptx").expect("offered as old.pptx");
     assert!(host.bytes_of(&id).expect("bytes").starts_with(b"PK"));
     assert!(s.with(|e, _| !e.opened_from_legacy), "the bar is gone");
+    drop(s);
+    host::uninstall();
+
+    // Writable legacy binary (.xls): K0173 R2/R10 overwrites in place as BIFF8 (CFB), never ZIP.
+    let blank = ibis_formats::blank_file(ibis_formats::Kind::Workbook).expect("a blank workbook");
+    let xls = ibis_formats::write_xls(&ibis_formats::open(blank).expect("opens").presentation).expect("an old binary workbook");
+    assert!(ibis_formats::is_legacy_binary(&xls));
+    let (mut s, host, _folder, file) = start_with("old.xls", &xls);
+    assert!(s.with(|e, _| e.opened_from_legacy), "read as an old binary file");
+    s.update(|e, w, cx| e.save(&crate::shell::actions::Save, w, cx));
+    s.settle();
+    assert!(host.calls().contains(&"saveFile".to_string()), ".xls overwrites via saveFile");
+    let saved = host.bytes_of(&file).expect("saved xls bytes");
+    assert!(saved.starts_with(b"\xD0\xCF\x11\xE0"), "written as CFB/BIFF8, not ZIP");
     host::uninstall();
 }
 

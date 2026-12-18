@@ -298,7 +298,136 @@ fn issue_178_margin_types_fixed_widths_and_nil() {
     assert!(fit.grid_given && fit.grid_trusted);
 }
 
+/// GitHub issue #355 T20: right-to-left table (`w:bidiVisual`) read, column width / indent / cell shading edits, and save round-trip.
+#[test]
+fn issue_355_t20_bidi_visual_table_read_edit_and_save_roundtrip() {
+    if !fixtures_present() { return; }
+    let make_row = |labels: [&str; 3]| {
+        format!(
+            "<w:tr>{}{}{}</w:tr>",
+            cell(r#"<w:tcW w:w="1440" w:type="dxa"/>"#, 1).replace(">x<", &format!(">{}<", labels[0])),
+            cell(r#"<w:tcW w:w="2160" w:type="dxa"/>"#, 1).replace(">x<", &format!(">{}<", labels[1])),
+            cell(r#"<w:tcW w:w="2880" w:type="dxa"/>"#, 1).replace(">x<", &format!(">{}<", labels[2])),
+        )
+    };
+    let rows = format!("{}{}", make_row(["C00", "C01", "C02"]), make_row(["C10", "C11", "C12"]));
+    let bidi_xml = |flag: &str| {
+        format!(
+            r#"<w:tbl><w:tblPr>{flag}<w:tblW w:w="6480" w:type="dxa"/><w:tblInd w:w="720" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="1440"/><w:gridCol w:w="2160"/><w:gridCol w:w="2880"/></w:tblGrid>{rows}</w:tbl>"#
+        )
+    };
+    let on_bytes = with_table(&bidi_xml("<w:bidiVisual/>"));
+    assert!(last_table(&on_bytes).bidi_visual, "w:bidiVisual empty element is true");
+    assert!(!last_table(&with_table(&bidi_xml(r#"<w:bidiVisual w:val="0"/>"#))).bidi_visual, "w:bidiVisual val=0 is false");
+    assert!(!last_table(&with_table(&bidi_xml(""))).bidi_visual, "absent w:bidiVisual is false");
+
+    // Edit column widths, table indent, and cell shading on the bidiVisual table, then save & reload.
+    let mut opened = ibis_formats::save::open(on_bytes).unwrap();
+    let table_id = opened.presentation.flow.as_deref().unwrap().body.iter().rev().find_map(|b| if let Block::Table(t) = b { Some(t.id) } else { None }).unwrap();
+    let flow = std::sync::Arc::make_mut(opened.presentation.flow.as_mut().unwrap());
+    let red = ibis_doc_model::Rgb(0xC00000);
+    for edit in [
+        ibis_doc_model::TableEdit::ColumnWidth { column: 0, width: 1920 * TWIP },
+        ibis_doc_model::TableEdit::ColumnWidth { column: 1, width: 1680 * TWIP },
+        ibis_doc_model::TableEdit::Indent(1080 * TWIP),
+        ibis_doc_model::TableEdit::Shading { cells: vec![(0, 0), (0, 1)], color: Some(red) },
+    ] {
+        ibis_doc_model::flow_command::apply_to(flow, ibis_doc_model::FlowCommand::EditTable { table: table_id, edit }).unwrap();
+    }
+    let saved = opened.source.save(&opened.presentation, ibis_ooxml::SaveOptions::default()).unwrap();
+    let pkg = ibis_ooxml::Package::open(saved.clone()).unwrap();
+    let doc_xml = String::from_utf8(pkg.read("word/document.xml").unwrap()).unwrap();
+    assert!(doc_xml.contains("<w:bidiVisual/>") || doc_xml.contains("<w:bidiVisual "), "saved document.xml keeps w:bidiVisual");
+
+    let reloaded = last_table(&saved);
+    assert!(reloaded.bidi_visual, "reloaded table keeps bidi_visual");
+    assert_eq!(reloaded.columns, vec![1920 * TWIP, 1680 * TWIP, 2880 * TWIP], "reloaded column widths match edited values");
+    assert_eq!(reloaded.indent, 1080 * TWIP, "reloaded indent matches edited value");
+    assert_eq!(reloaded.rows[0].cells[0].shading, Some(red));
+    assert_eq!(reloaded.rows[0].cells[1].shading, Some(red));
+    assert_eq!(reloaded.rows[0].cells[2].shading, None);
+    assert_eq!(reloaded.rows[1].cells[0].shading, None);
+}
+
 /// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).
 fn fixtures_present() -> bool {
     ["editing"].iter().all(|f| ibis_doc_model::test_fixture::folder(f).is_some())
+}
+
+/// `w:tblInd` through an edit and a save (K0192: before mode 15 it is to the first cell's text, which the table's edge is out of by the margin, the border and the spacing between
+/// the cells): for spacing or none, a left margin of 0 or Word's 108, a left border of 0.5 or 6 pt and an indent of none, 0, 163 and -200 twips, in modes 14 and 15.
+#[test]
+fn a_tables_indent_through_an_edit_and_a_save() {
+    fn tables(presentation: &mut ibis_doc_model::Presentation) -> Vec<&mut FlowTable> {
+        let flow = std::sync::Arc::make_mut(presentation.flow.as_mut().unwrap());
+        flow.body.iter_mut().filter_map(|b| if let Block::Table(t) = b { Some(t) } else { None }).collect()
+    }
+    fn indents(data: &[u8]) -> Vec<i64> {
+        tables(&mut ibis_formats::read(data).unwrap()).iter().map(|t| t.indent).collect()
+    }
+    fn written(data: &[u8]) -> Vec<String> {
+        let package = ibis_ooxml::Package::open(data.to_vec()).unwrap();
+        let xml = String::from_utf8(package.read("word/document.xml").unwrap()).unwrap();
+        xml.split("<w:tbl>").skip(1).map(|t| t.split("<w:tblInd ").nth(1).map_or("none".into(), |i| i.split("w:w=\"").nth(1).unwrap().split('"').next().unwrap().to_string())).collect()
+    }
+    type Edit = fn(&mut FlowTable);
+    let text: Edit = |t| {
+        let Block::Paragraph(p) = &mut t.rows[0].cells[0].blocks[0] else { panic!("a paragraph") };
+        let ibis_doc_model::FlowRunKind::Text(text) = &mut p.runs[0].kind else { panic!("a text") };
+        *text = "edited".into();
+    };
+    let moved: Edit = |t| t.indent += 100 * TWIP;
+    let spaced: Edit = |t| t.cell_spacing = if t.cell_spacing.is_some() { None } else { Some(60 * TWIP) };
+    let bordered: Edit = |t| {
+        for cell in t.rows.iter_mut().flat_map(|r| &mut r.cells) {
+            let mut border = cell.borders[3].unwrap();
+            border.width = 3 * 12_700;
+            cell.own_borders[3] = Some(Some(border));
+            cell.borders[3] = Some(border);
+        }
+    };
+    for mode in [14, 15] {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../test/fixtures/k0192-table-spacing/spacing-{mode}.docx"));
+        let mut package = ibis_ooxml::Package::open(std::fs::read(path).unwrap()).unwrap();
+        let mut body = String::new();
+        let mut said = Vec::new();
+        for spacing in ["", r#"<w:tblCellSpacing w:w="20" w:type="dxa"/>"#] {
+            for margin in [0, 108] {
+                for border in [4, 48] {
+                    for ind in [None, Some(0), Some(163), Some(-200)] {
+                        let tbl_ind = ind.map_or(String::new(), |i| format!(r#"<w:tblInd w:w="{i}" w:type="dxa"/>"#));
+                        let lines: String = ["top", "left", "bottom", "right"].iter().map(|s| format!(r#"<w:{s} w:val="single" w:sz="{border}" w:space="0" w:color="auto"/>"#)).collect();
+                        body += &format!(
+                            r#"<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="dxa"/>{spacing}{tbl_ind}<w:tblBorders>{lines}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="{margin}" w:type="dxa"/><w:right w:w="{margin}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="5000"/></w:tblGrid><w:tr>{}</w:tr></w:tbl><w:p/>"#,
+                            cell(r#"<w:tcW w:w="5000" w:type="dxa"/>"#, 1)
+                        );
+                        said.push(ind.map_or("none".to_string(), |i| i.to_string()));
+                    }
+                }
+            }
+        }
+        let xml = String::from_utf8(package.read("word/document.xml").unwrap()).unwrap();
+        let (from, to) = (xml.find("<w:body>").unwrap() + "<w:body>".len(), xml.rfind("<w:sectPr").unwrap());
+        package.set_bytes("word/document.xml", format!("{}{body}{}", &xml[..from], &xml[to..]).into_bytes());
+        let data = package.save(ibis_ooxml::SaveOptions::default()).unwrap();
+        let before = indents(&data);
+        assert_eq!(before.len(), said.len());
+        for (what, edit, by) in [("text", text, 0), ("moved", moved, 100 * TWIP), ("spacing", spaced, 0), ("left border", bordered, 0)] {
+            let mut opened = ibis_formats::open(data.clone()).unwrap();
+            tables(&mut opened.presentation).into_iter().for_each(edit);
+            let saved = opened.source.save(&opened.presentation, ibis_formats::SaveOptions::default()).unwrap();
+            let after = indents(&saved);
+            for (i, (after, before)) in after.iter().zip(&before).enumerate() {
+                // (To a twip: that is what the file holds; a border of an odd number of eighths has its half between two.)
+                assert!((after - (before + by)).abs() <= TWIP, "mode {mode}, {what}, table {i} (tblInd {}): the edge at {after}, not {}", said[i], before + by);
+            }
+            if what == "text" {
+                assert_eq!(written(&saved), said, "mode {mode}: the file's indents are kept as they are");
+                assert_eq!(after, before);
+            }
+            if mode == 15 && what != "moved" {
+                assert_eq!(written(&saved), said, "mode 15, {what}: the indent is to the edge and does not change");
+            }
+        }
+    }
 }

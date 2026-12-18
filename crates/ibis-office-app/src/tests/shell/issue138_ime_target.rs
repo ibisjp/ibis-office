@@ -117,7 +117,7 @@ fn in_docx_box(){
     s.update(|e,_,cx|e.input_mark(TEXT,cx));
     s.update(|e,w,cx|with_format!(e,set_ime_clauses(e,word_like(),w,cx)));
     s.settle();
-    let kinds=s.with(|e,_|{let (_,_,comp)=e.resources.edited_box.as_ref().expect("the edited box");body_kinds(comp.as_ref().expect("composing body"),0,10)});
+    let kinds=s.with(|e,_|{let (_,_,comp)=e.resources.edited_box.as_ref().expect("the edited box");body_kinds(&comp.as_ref().expect("composing body").1,0,10)});
     // As Word draws a text box: the converting clause reversed (no line), every other clause thin dotted.
     let mut word_box=vec![Underline::Words;3];word_box.extend(vec![Underline::Dotted;7]);
     assert_eq!(kinds,word_box);

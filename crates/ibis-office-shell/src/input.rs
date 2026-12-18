@@ -104,6 +104,21 @@ impl InputHandler for FormatInput {
     }
 }
 
+/// K0241: forward a press (mouse left click, touch tap, pen, touch long press) to `text_field_registry::blur_for_press_outside`.
+fn blur_focused_field_at(editor: &Entity<BaseEditor>, position: Point<Pixels>, window: &mut Window, cx: &mut App) {
+    let (container_focus, popup_open) = {
+        let e = editor.read(cx);
+        let in_dialog = e.dialog.active
+            && (e.dialog_is_modal() || e.dialog.lifted.or(e.dialog.bounds).is_some_and(|b| b.contains(&position)));
+        let container_focus = in_dialog.then(|| e.dialog.focus.clone()).flatten();
+        let popup_open = e.popup_takes_escape(window, cx) || e.font_size_menu_open || e.zoom_menu_open || e.toolbar_search_open.is_some();
+        (container_focus, popup_open)
+    };
+    if crate::text_field_registry::blur_for_press_outside(position, container_focus.as_ref(), popup_open, window, cx) {
+        editor.update(cx, |_, cx| cx.notify());
+    }
+}
+
 /// An element over the document area that, while the format wants text,
 /// registers [`FormatInput`] for the editor's focus when painted.
 pub(crate) fn input_region(cx: &Context<BaseEditor>) -> impl IntoElement {
@@ -125,6 +140,20 @@ pub(crate) fn input_region(cx: &Context<BaseEditor>) -> impl IntoElement {
                     && with_format!(e, wants_text_input(e, window, cx));
                 (register, e.focus_handle.clone())
             });
+            // K0241: the one place a press outside the focused field of a dialog or a panel (mouse left click, touch tap, pen, or touch long press) takes the focus off it,
+            // captured before the pressed control runs so the field commits any IME composition and emits `Blur` first. Touch scrolls/flings send only ScrollWheelEvent and never hit this.
+            let editor_for_press = editor.clone();
+            window.on_mouse_event(move |e: &MouseDownEvent, phase, window, cx| {
+                if phase == DispatchPhase::Capture && e.button == MouseButton::Left {
+                    blur_focused_field_at(&editor_for_press, e.position, window, cx);
+                }
+            });
+            let editor_for_long_press = editor.clone();
+            window.on_mouse_event(move |e: &LongPressEvent, phase, window, cx| {
+                if phase == DispatchPhase::Capture && e.phase == TouchPhase::Started {
+                    blur_focused_field_at(&editor_for_long_press, e.start_position, window, cx);
+                }
+            });
             if wants {
                 window.handle_input(&focus, FormatInput::new(editor.downgrade(), bounds), cx);
             }
@@ -144,6 +173,7 @@ impl BaseEditor {
             return;
         }
         let entered = self.ime_entered.take();
+        self.ime_entered_from_deactivate = false;
         ime_log(&format!("replace_text range={range:?} text={text:?} entered={entered:?}"));
         if entered.as_deref() == Some(text) && range.is_none() && with_format!(self, marked_text_range(self, window, cx)).is_none() {
             return;
@@ -157,25 +187,32 @@ impl BaseEditor {
             return;
         }
         ime_log(&format!("replace_and_mark range={range:?} text={text:?}"));
-        self.ime_entered = None;
+        // K0168: only a non-empty new composition ends `ime_entered`. An empty `replace_and_mark("")`
+        // (such as XIM `PreeditDraw("")` arriving asynchronously right before `Commit` after `ResetIc`)
+        // must not erase the duplicate-commit guard before the matching commit arrives.
+        if !text.is_empty() {
+            self.ime_entered = None;
+            self.ime_entered_from_deactivate = false;
+        }
         with_format!(self, replace_and_mark_text_in_range(self, range, text, selected, window, cx));
         // The input method asked for the place of the composing text once, when the composition began, before the text was painted: the place is asked again after the next frame (K0140 D8: a text on a shape of a document had
         // none at that moment and the candidates opened at the shape's top-left corner). The one place every screen's composition goes through (the document's body asked for it by itself before).
         window.invalidate_character_coordinates();
     }
 
-    /// The app has taken the text the input method was composing in (`entered`; `None` when there was none) because the focus goes to another place (a click, a cell left, the edit ended):
-    /// the input method's session ends with it, so that what it composes next does not join it (#202, K0140). The one place the three screens end a session by. Deferred: the window is
-    /// borrowed while the editor updates. What was entered is kept for the input method's own commit of it (`ime_replace_text`).
+    /// Ends the OS input method's composition session from call sites that do not hold `&mut Window` (e.g.
+    /// `commit_cell_edit`, `end_composing`) via `Window::complete_ime_composition` (K0168, K0140, #202).
+    /// What was entered is kept as a minimal guard against an asynchronous duplicate commit (`ime_replace_text`).
     pub fn end_ime_session(&mut self, entered: Option<String>, cx: &mut Context<Self>) {
         ime_log(&format!("end_ime_session entered={entered:?}"));
         // (A screen that does not know the text — `None` — leaves what the one that took it in kept.)
         if let Some(text) = entered.filter(|t| !t.is_empty()) {
             self.ime_entered = Some(text);
+            self.ime_entered_from_deactivate = false;
         }
         cx.defer(move |cx| {
             if let Some(handle) = cx.active_window() {
-                handle.update(cx, |_, window, _| window.discard_marked_text()).ok();
+                handle.update(cx, |_, window, _| { let _ = window.complete_ime_composition(); }).ok();
             }
         });
     }

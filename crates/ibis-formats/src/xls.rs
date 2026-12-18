@@ -239,6 +239,8 @@ struct Xf {
     rotation: u8,
     indent: u8,
     shrink: bool,
+    /// 0 by the text, 1 left to right, 2 right to left.
+    reading_order: u8,
     /// left, right, top, bottom: (style, colour index)
     borders: [(u8, u16); 4],
     pattern: u8,
@@ -561,6 +563,7 @@ fn to_xlsx_stream_from(stream: &[u8], from_biff5: bool) -> Result<Vec<u8>, Error
                     rotation: d.get(7).copied().unwrap_or(0),
                     indent: d.get(8).map_or(0, |b| b & 15),
                     shrink: d.get(8).is_some_and(|b| b & 16 != 0),
+                    reading_order: d.get(8).map_or(0, |b| b >> 6),
                     borders: [
                         ((borders1 & 15) as u8, colors1 & 0x7F),
                         (((borders1 >> 4) & 15) as u8, (colors1 >> 7) & 0x7F),
@@ -1327,9 +1330,10 @@ fn emit(book: &Book) -> Result<Vec<u8>, Error> {
             _ => "",
         };
         let rotation = if xf.rotation != 0 { format!(" textRotation=\"{}\"", xf.rotation) } else { String::new() };
+        let reading_order = if matches!(xf.reading_order, 1 | 2) { format!(" readingOrder=\"{}\"", xf.reading_order) } else { String::new() };
         let indent = if xf.indent != 0 { format!(" indent=\"{}\"", xf.indent) } else { String::new() };
         xfs_xml.push_str(&format!(
-            "<xf numFmtId=\"{num_fmt}\" fontId=\"{font_id}\" fillId=\"{fill_id}\" borderId=\"{border_id}\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment{horizontal}{vertical}{}{rotation}{indent}{}/></xf>",
+            "<xf numFmtId=\"{num_fmt}\" fontId=\"{font_id}\" fillId=\"{fill_id}\" borderId=\"{border_id}\" xfId=\"0\" applyNumberFormat=\"1\" applyFont=\"1\" applyFill=\"1\" applyBorder=\"1\" applyAlignment=\"1\"><alignment{horizontal}{vertical}{}{rotation}{indent}{}{reading_order}/></xf>",
             if xf.wrap { " wrapText=\"1\"" } else { "" },
             if xf.shrink { " shrinkToFit=\"1\"" } else { "" },
         ));

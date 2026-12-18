@@ -123,7 +123,7 @@ fn export_bytes(data: &[u8], name: &str, markup: bool) -> Vec<Page> {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     read_pdf(&std::fs::read(out_dir.join(format!("{name}.pdf"))).expect("the PDF"))
@@ -449,10 +449,9 @@ fn issue400_t18_no_print_markup_no_pane_no_scale() {
     assert_word("c01 without markup", &pages[1], "Omega", f32::MAX, 72.02, 93.86);
 }
 
-/// T21 (R17, the user's decision): a range that starts in a table's cell and ends after the table: Word for Windows prints it as any other comment, the box beside the
-/// cell's line (the range's last character). Word for Mac prints no comment at all for such a document (T22). One of the two is kept when the user decides.
+/// T21 (R17, board d-400-comment-pane Q2=A: follow Word for Windows): a range that starts in a table's cell and ends after the table
+/// is printed as any other comment, the box beside the cell's line (the range's last character).
 #[cfg_attr(windows, test)]
-#[ignore = "#400: ユーザーの判断待ち（Windows の Word に合わせるなら外す。T22 と逆）"]
 fn issue400_t21_range_out_of_a_table_windows() {
     let pages = export_fixture("c16-range-out-of-a-table", true);
     assert_pages("c16", &pages, &[LETTER]);
@@ -523,20 +522,5 @@ fn issue400_t19_bench_documents_pane_and_pages() {
                 (o, w) => panic!("{what}: Word's pane (in page points, scale) is {w:?}; ibisOffice's {o:?}"),
             }
         }
-    }
-}
-
-/// T22 (R17, the user's decision): the bench's document whose one comment starts in a table's cell and ends after the table: Word for Mac printed no comment and no pane
-/// (two pages at their own size; so for all 27 such documents of the bench). Word for Windows prints the comment (T21).
-#[cfg_attr(windows, test)]
-#[ignore = "#400: ユーザーの判断待ち（ベンチの Mac の Word に合わせるなら外す。T21 と逆）"]
-fn issue400_t22_range_out_of_a_table_mac_bench() {
-    let Some(dir) = bench() else { return };
-    let (docx, word_pages) = bench_document(&dir, "fcd2a42b64_r4_04_accept_tracked");
-    let pages = export_bytes(&docx, "bench_table", true);
-    assert_pages("r4_04_accept_tracked", &pages, &word_pages.iter().map(|p| (p.width, p.height)).collect::<Vec<_>>());
-    assert!(word_pages.iter().all(|p| p.panes.is_empty()), "Word for Mac's PDF has no pane");
-    for (i, page) in pages.iter().enumerate() {
-        assert!(page.panes.is_empty() && page.boxes.is_empty(), "r4_04_accept_tracked page {}: no pane, no box, as Word for Mac prints it; {:?}", i + 1, page.panes);
     }
 }

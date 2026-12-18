@@ -112,6 +112,8 @@ pub struct Prefs {
     pub(crate) view_only_seen: bool,
     /// How many changes of the marks' settings this window has read (`settings_dialog::docx_marks_generation`).
     pub(crate) marks_generation: u64,
+    /// UI language seen when `formatting_marks_options` was last loaded (`#438`: unset defaults depend on language).
+    pub(crate) marks_language: crate::shell::i18n::Language,
     /// ページ間の余白の表示 (DOCX-VIEW-017). True displays normal page gaps and margins; false collapses page gaps into a thin dividing line.
     pub(crate) show_white_space: bool,
     /// 貼付の既定動作 (DOCX-OPTIONS-006).
@@ -143,6 +145,7 @@ impl Default for Prefs {
             view_marks_options: FormattingMarksOptions::NONE,
             view_only_seen: false,
             marks_generation: crate::shell::settings_dialog::docx_marks_generation(),
+            marks_language: crate::shell::i18n::language(),
             show_white_space: true,
             default_paste_mode: DefaultPasteMode::default(),
             custom_user_name: None,

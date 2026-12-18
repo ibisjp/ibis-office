@@ -16,6 +16,8 @@ ibis-office-pdf = { path = "../ibis-office-pdf" }
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]
+# Single extension table (K0189 T21).
+ibis-doc-model = { path = "../ibis-doc-model" }
 # The memory the extension may still use (`ibis_ooxml::memory_guard`): the readers and the layout ask it; the samples of the fixed layout formats are written by the tests (a ZIP of a page each) with the same crate.
 ibis-ooxml = { path = "../ibis-ooxml" }
 

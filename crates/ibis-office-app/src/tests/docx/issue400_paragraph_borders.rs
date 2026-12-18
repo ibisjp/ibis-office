@@ -145,7 +145,7 @@ pub(super) fn export_bytes(data: &[u8], name: &str) -> Vec<Page> {
         notes_pages: false,
         outline_pages: false,
         notes_source: None,
-        pdfa: None, handout_marks: Default::default(),
+        pdfa: None, handout_marks: Default::default(), markup_view: Default::default(),
     };
     export(presentation, &options).expect("the PDF");
     read_pdf(&std::fs::read(out_dir.join(format!("{name}.pdf"))).expect("the PDF"))

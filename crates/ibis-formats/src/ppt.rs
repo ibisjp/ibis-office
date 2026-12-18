@@ -756,7 +756,7 @@ fn parse_ruler_tabs(d: &[u8]) -> Vec<(i16, u16)> {
 /// of how deep an XML part nests, GitHub issues #350, #351; `tests/xml_entry_rule.rs`).
 fn xml_bytes(archive: &crate::zip::Archive, name: &str) -> Option<Vec<u8>> {
     let bytes = archive.read(name).ok().flatten()?;
-    (!ibis_ooxml::nesting::element_nesting_exceeds(&bytes, ibis_ooxml::nesting::MAX_ELEMENT_NESTING)).then_some(bytes)
+    ibis_ooxml::nesting::check_bytes(name, &bytes).ok().map(|()| bytes)
 }
 
 /// The spacing between characters of each paragraph of the shape's DrawingML: per paragraph, per run (the characters it has, its `spc`).

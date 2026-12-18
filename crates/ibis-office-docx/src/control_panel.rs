@@ -109,7 +109,20 @@ impl BaseEditor {
             let r = c.repeating_fields.as_ref().map(|(st, no_edit)| (st.read(cx).value().trim().to_string(), *no_edit));
             (c.para, c.at, c.title.read(cx).value().trim().to_string(), c.tag.read(cx).value().trim().to_string(), c.lock, g, r)
         }) else { return };
-        let info = ControlInfo { title, tag, lock };
+        let multi_line = self
+            .flow()
+            .and_then(|doc| ibis_doc_model::flow_command::paragraph(doc, para))
+            .and_then(|p| {
+                let mut offset = 0;
+                p.runs.iter().find(|r| {
+                    let here = offset == at;
+                    offset += r.len();
+                    here
+                })
+            })
+            .and_then(|r| r.control.as_deref())
+            .is_some_and(|c| c.multi_line);
+        let info = ControlInfo { title, tag, lock, multi_line };
         let info = if info == ControlInfo::default() { None } else { Some(Box::new(info)) };
         let mut cmds = vec![FlowCommand::SetControlInfo { at: FlowPos::new(para, at), info }];
         if let Some((gallery, category)) = gallery_meta {
@@ -174,14 +187,17 @@ impl BaseEditor {
                 choice("control-lock-content", "docx.control-panel.lock-content", ControlLock::Content, cx),
                 choice("control-lock-both", "docx.control-panel.lock-both", ControlLock::Both, cx),
             ]));
-        let panel_actions = crate::shell::chrome::action_bar()
-                    .action(crate::shell::chrome::ActionDefinition::new("control-apply", text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|this, _, window, cx| this.apply_control_properties(window, cx))))
-                    .action(crate::shell::chrome::ActionDefinition::new("control-cancel", text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|this, _, window, cx| {
-                        if let Some(state) = this.doc_state_mut() {
-                            state.control = None;
-                        }
-                        this.close_dialog(window, cx);
-                    })));
+        let panel_actions = crate::shell::chrome::ActionBar::ok_cancel(
+            "control",
+            cx.listener(|this, _, window, cx| this.apply_control_properties(window, cx)),
+            cx.listener(|this, _, window, cx| {
+                if let Some(state) = this.doc_state_mut() {
+                    state.control = None;
+                }
+                this.close_dialog(window, cx);
+            }),
+        )
+        .ok_id("control-apply");
         Some(SidebarPanel::with_footer(text("docx.control-panel.panel-title"), body.into_any_element(), panel_actions))
     }
 }

@@ -35,6 +35,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::menu_audit_static_docx", static_docx),
         ("shell::menu_audit_static_xlsx", static_xlsx),
         ("shell::menu_audit_static_pptx", static_pptx),
+        ("shell::menu_audit_static_vsdx", static_vsdx),
         // The same audit on what is distributed (the planned lines hidden, `menu_layout::show_planned`).
         ("shell::menu_audit_static_hidden_docx", || crate::shell::menu_layout::with_planned(false, static_docx)),
         ("shell::menu_audit_static_hidden_xlsx", || crate::shell::menu_layout::with_planned(false, static_xlsx)),
@@ -65,8 +66,12 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 /// with `IBIS_PANEL_STATES` (the names of the states, separated by commas, or by semicolons when a name has a comma: `IBIS_PANEL_STATES=protected,shape`).
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     vec![
-        ("shell::menu_every_item_is_bound_and_acts_docx", acts_docx),
-        ("shell::menu_every_item_is_bound_and_acts_pptx", acts_pptx),
+        ("shell::menu_every_item_is_bound_and_acts_docx_1of3", || run_screen_part(&screen_of("docx"), 0, 3)),
+        ("shell::menu_every_item_is_bound_and_acts_docx_2of3", || run_screen_part(&screen_of("docx"), 1, 3)),
+        ("shell::menu_every_item_is_bound_and_acts_docx_3of3", || run_screen_part(&screen_of("docx"), 2, 3)),
+        ("shell::menu_every_item_is_bound_and_acts_pptx_1of3", || run_screen_part(&screen_of("pptx"), 0, 3)),
+        ("shell::menu_every_item_is_bound_and_acts_pptx_2of3", || run_screen_part(&screen_of("pptx"), 1, 3)),
+        ("shell::menu_every_item_is_bound_and_acts_pptx_3of3", || run_screen_part(&screen_of("pptx"), 2, 3)),
         ("shell::panel_primary_states_docx", || run_panel_primary_states("docx")),
         ("shell::panel_primary_states_xlsx", || run_panel_primary_states("xlsx")),
         ("shell::panel_primary_states_pptx", || run_panel_primary_states("pptx")),
@@ -77,10 +82,10 @@ const DOCX: &str = "test/editing/docx-report.docx";
 const XLSX: &str = "test/editing/xlsx-compatibility-v1.xlsx";
 const PPTX: &str = "test/editing/pptx-plan.pptx";
 
-/// A 1 x 1 PNG (a picture to put in a document).
-const PNG: [u8; 69] = [
+/// A valid 1 x 1 RGBA PNG (a picture to put in a document).
+const PNG: [u8; 70] = [
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
-    0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xff, 0xff, 0x3f, 0x00, 0x05, 0xfe, 0x02, 0xfe, 0xa7, 0x35, 0x81, 0x84, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+    0x89, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xcf, 0xc0, 0xf0, 0x1f, 0x00, 0x05, 0x00, 0x01, 0xff, 0x89, 0x99, 0x3d, 0x1d, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
 ];
 
 // ---- The lines of the bar ----
@@ -137,6 +142,44 @@ pub(crate) fn bar_rows(s: &mut Scenario) -> Vec<Row> {
             walk(entries, &crate::shell::i18n::text(ctx.key()).to_string(), &mut out);
         }
         walk(&bar.draw, "draw", &mut out);
+        out
+    })
+}
+
+/// Every enabled handler of the bar now, by id (one `menu_bar_all` build for the whole state).
+fn bar_handlers(s: &mut Scenario) -> HashMap<&'static str, Handler> {
+    s.with(|e, _| {
+        let bar = e.menu_bar_all();
+        let mut out = HashMap::new();
+        fn collect(entries: &[MenuEntry], out: &mut HashMap<&'static str, Handler>) {
+            for entry in entries {
+                match entry {
+                    MenuEntry::Item(i) if i.enabled() => {
+                        if let Some(h) = &i.handler {
+                            out.entry(i.id).or_insert_with(|| h.clone());
+                        }
+                    }
+                    MenuEntry::Submenu(s) => collect(&s.items, out),
+                    MenuEntry::Tiles(items) => {
+                        for i in items {
+                            if i.enabled()
+                                && let Some(h) = &i.handler
+                            {
+                                out.entry(i.id).or_insert_with(|| h.clone());
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        for (_, entries) in &bar.statics.menus {
+            collect(entries, &mut out);
+        }
+        for (_, entries) in &bar.contexts {
+            collect(entries, &mut out);
+        }
+        collect(&bar.draw, &mut out);
         out
     })
 }
@@ -511,8 +554,47 @@ fn sheet_cell(s: &mut Scenario) {
     s.key("down");
 }
 
+/// Row 1 given an explicit tall manual height (60 pt) and selected, so row actions including `xlsx.autofit-row-height` act on it.
 fn sheet_row(s: &mut Scenario) {
+    s.update(|e, _, cx| {
+        let sheet = e.current_slide;
+        e.run(
+            vec![ibis_doc_model::Command::Sheet(ibis_doc_model::SheetCommand::SetSize {
+                sheet,
+                axis: ibis_doc_model::sheet_command::Axis::Rows,
+                first: 0,
+                last: 0,
+                size: 60 * 12_700,
+            })],
+            cx,
+        );
+        cx.notify();
+    });
     s.key("shift-space");
+}
+
+/// Two floating text boxes at different Y positions with the lower one selected, so both single-shape commands and `arrange.align-top` act without adding an extra state.
+fn sheet_shape(s: &mut Scenario) {
+    s.update(|e, _, cx| {
+        let slide = e.current_slide;
+        let id1 = e.document.ids().new_shape_id();
+        let id2 = e.document.ids().new_shape_id();
+        let frame1 = ibis_doc_model::EmuRect::new(1_000_000, 600_000, 1_500_000, 800_000);
+        let frame2 = ibis_doc_model::EmuRect::new(2_800_000, 1_800_000, 1_500_000, 800_000);
+        let base = e.slide().shapes.len();
+        e.run(
+            vec![ibis_doc_model::Command::InsertShape {
+                slide,
+                shapes: vec![
+                    (base, ibis_doc_model::Shape::text_box(id1, frame1, "a")),
+                    (base + 1, ibis_doc_model::Shape::text_box(id2, frame2, "x")),
+                ],
+            }],
+            cx,
+        );
+        e.set_selection(vec![id2]);
+        cx.notify();
+    });
 }
 
 fn sheet_column(s: &mut Scenario) {
@@ -536,14 +618,12 @@ struct Fingerprint {
     windows: usize,
 }
 
-fn fingerprint(s: &mut Scenario) -> Fingerprint {
+/// Editor and menu state without a full GPU pixel capture (used both by `fingerprint` and fast state-restore checks).
+fn state_fingerprint(s: &mut Scenario) -> (usize, u64) {
     let windows = s.window_count();
-    // The item closed the window (ファイル > 閉じる): nothing to draw, and the count of windows says it.
     if windows == 0 {
-        return Fingerprint { pixels: 0, state: 0, windows };
+        return (0, 0);
     }
-    let (w, px) = s.picture();
-    let pixels = hash_of(&(w, px));
     // The lines of the bar: which are grey and which are checked (a toggle, a copied format that makes 書式の貼り付け available).
     let lines: Vec<(&'static str, bool, bool)> = bar_rows(s).into_iter().map(|r| (r.id, r.enabled, r.checked)).collect();
     let state = s.with(|e, app| {
@@ -552,13 +632,34 @@ fn fingerprint(s: &mut Scenario) -> Fingerprint {
             (lines, format!("{:?}", e.tool)),
             // A drawing tool the item armed (挿入 ▸ 図形 of a document: drag on the page to draw).
             e.doc_state().map(|s| format!("{:?}", (s.draw_table_mode, e.armed_kind()))),
-            format!("{:?}", e.presentation()),
+            (e.document.change_serial(), e.presentation().slides.len(), e.selected_ids(), e.text_editing().is_some()),
             (e.is_dirty(), e.status.as_ref().map(|t| t.to_string()), e.menu_notice.as_ref().map(|t| t.to_string()), e.save_note.as_ref().map(|t| t.to_string())),
             e.status_texts().into_iter().map(|t| t.to_string()).collect::<Vec<_>>(),
-            (e.open_menu.is_some(), e.sidebar_open, e.zoom.map(|z| z.to_bits())),
+            (
+                e.open_menu.is_some(),
+                e.sidebar_open,
+                e.right_pane.shown,
+                e.right_pane.shown.then(|| crate::shell::chrome::LAST_SIDEBAR_TITLE.with(|t| t.borrow().clone())),
+                e.zoom.map(|z| z.to_bits()),
+                e.dialog.active,
+                e.dialog.key,
+                e.open_dialog_primary().is_some(),
+                e.dialog_is_modal(),
+            ),
             clipboard,
         ))
     });
+    (windows, state)
+}
+
+fn fingerprint(s: &mut Scenario) -> Fingerprint {
+    let (windows, state) = state_fingerprint(s);
+    // The item closed the window (ファイル > 閉じる): nothing to draw, and the count of windows says it.
+    if windows == 0 {
+        return Fingerprint { pixels: 0, state: 0, windows };
+    }
+    let (w, px) = s.picture();
+    let pixels = hash_of(&(w, px));
     Fingerprint { pixels, state, windows }
 }
 
@@ -649,12 +750,7 @@ const PRIMARY_IDLE_OK: &[(&str, &str)] = &[];
 /// closes, something changes (the document, a message in the panel, an alert), or the button is greyed. A coloured button that
 /// does nothing (as the slicer's OK with no table) is listed in `target/menu-audit/panel-primary-<screen>.tsv` and fails the scenario.
 fn run_panel_primary(name: &str, kind: Kind) {
-    let fresh = || {
-        let mut s = Scenario::new_document(kind);
-        s.size(1400., 900.);
-        s.settle();
-        s
-    };
+    let fresh = || Scenario::new_document_sized(kind, 1400., 900.);
     primary_in_state(name, "new document", &fresh, &format!("panel-primary-{name}"), 10, false);
 }
 
@@ -739,6 +835,25 @@ fn use_own_update_log() {
     unsafe { std::env::set_var("IBIS_UPDATE_DIR", &dir) };
 }
 
+/// Fast state-only restore for `primary_in_state`: skips Escape when nothing is open or the document is already dirty,
+/// and verifies editor state (including right-pane panel title) without a full GPU pixel capture.
+fn restore_state(s: &mut Scenario, baseline: (usize, u64)) -> bool {
+    if s.window_count() != baseline.0 || s.with(|e, _| e.is_dirty()) {
+        return false;
+    }
+    for _ in 0..3 {
+        let open = s.with(|e, _| e.dialog.active || e.dialog.key.is_some() || e.open_dialog_primary().is_some() || e.open_menu.is_some());
+        if !open {
+            break;
+        }
+        s.key("escape");
+    }
+    if s.with(|e, _| e.open_menu.is_some()) {
+        s.update(|e, _, cx| e.close_menu(cx));
+    }
+    state_fingerprint(s) == baseline
+}
+
 fn primary_in_state(name: &str, state: &str, fresh: &dyn Fn() -> Scenario, report_name: &str, least_opened: usize, toolbar: bool) {
     use_own_update_log();
     let mut s = fresh();
@@ -750,17 +865,17 @@ fn primary_in_state(name: &str, state: &str, fresh: &dyn Fn() -> Scenario, repor
     if toolbar {
         entries.extend(toolbar_entries(&mut s, &bar_ids).into_iter().map(|(k, p, _)| (k, p)));
     }
-    let mut report = String::from("id	status	path
-");
+    let mut report = String::from("id\tstatus\tpath\n");
     let mut bad: Vec<String> = Vec::new();
-    let mut baseline = steady_or(&mut s, "", false);
+    let mut handlers = bar_handlers(&mut s);
+    let mut baseline_state = state_fingerprint(&mut s);
     let (mut opened, mut pressed) = (0, 0);
     for (key, path) in entries {
         let handler = if let Some(k) = key.strip_prefix("toolbar:") {
             let _ = k;
             toolbar_entries(&mut s, &bar_ids).into_iter().find(|(kk, _, _)| *kk == key).map(|(_, _, h)| h)
         } else {
-            handler_of(&mut s, &key)
+            handlers.get(key.as_str()).cloned().or_else(|| handler_of(&mut s, &key))
         };
         let Some(handler) = handler else { continue };
         let row = Row { path, id: "", label: String::new(), enabled: true, checked: false, has_handler: true, hint: String::new(), group: 0 };
@@ -768,23 +883,32 @@ fn primary_in_state(name: &str, state: &str, fresh: &dyn Fn() -> Scenario, repor
         eprintln!("[panel-primary {name}:{state}] {row_id}");
         crate::shell::external::take_launched();
         s.update(|e, w, cx| handler(e, w, cx));
-        s.settle();
+        let mut opened_this = false;
         match s.with(|e, _| e.open_dialog_primary()) {
             None => {}
             Some((has_primary, press)) => {
+                opened_this = true;
                 opened += 1;
                 let status = match (has_primary, press) {
                     (false, _) => "no primary".to_string(),
                     (true, None) => "primary greyed".to_string(),
                     (true, Some(press)) => {
                         pressed += 1;
-                        let before = steady_or(&mut s, "", false);
+                        let before_state = state_fingerprint(&mut s);
+                        let before_pixels = hash_of(&s.picture());
                         // Deferred, as the keyboard's Enter runs it (the handler updates the editor itself).
                         s.update(move |_, w, cx| w.defer(cx, move |w, cx| press(&gpui_kit::ClickEvent::default(), w, cx)));
-                        s.settle();
-                        let after = steady_or(&mut s, "", false);
                         let closed = s.window_count() == 0 || s.with(|e, _| e.open_dialog_primary().is_none());
-                        if closed || after != before || !crate::shell::external::take_launched().is_empty() {
+                        let acted = closed
+                            || !crate::shell::external::take_launched().is_empty()
+                            || state_fingerprint(&mut s) != before_state
+                            || hash_of(&s.picture()) != before_pixels
+                            || {
+                                // Mirror `steady_or` fallback: if the window settles further after a frame, that pixel change also counts.
+                                s.update(|_, _, _| {});
+                                hash_of(&s.picture()) != before_pixels
+                            };
+                        if acted {
                             "acts".to_string()
                         } else {
                             "NO EFFECT".to_string()
@@ -794,14 +918,14 @@ fn primary_in_state(name: &str, state: &str, fresh: &dyn Fn() -> Scenario, repor
                 if status == "NO EFFECT" && !PRIMARY_IDLE_OK.iter().any(|(id, why)| *id == row_id && !why.is_empty()) {
                     bad.push(format!("{} ({}) in {state}", row_id, row.path));
                 }
-                report.push_str(&format!("{}	{status}	{}
-", row_id, row.path));
+                report.push_str(&format!("{}\t{status}\t{}\n", row_id, row.path));
             }
         }
-        if !restore(&mut s, &baseline) {
+        if opened_this || !restore_state(&mut s, baseline_state) {
             drop(s);
             s = fresh();
-            baseline = steady_or(&mut s, "", false);
+            handlers = bar_handlers(&mut s);
+            baseline_state = state_fingerprint(&mut s);
         }
     }
     report.push_str(&format!("# dialogs opened {opened}, primary pressed {pressed}
@@ -878,10 +1002,13 @@ fn run_screen_part(screen: &Screen, part: u32, parts: u32) {
             if !restore(&mut s, &baseline) {
                 // The item changed the document or left a window: a fresh copy of the state.
                 drop(s);
+                let _ = ibis_office_base::picture_cache::take_dropped();
                 s = open_state(screen, state);
                 baseline = steady(&mut s, "a fresh state");
             }
         }
+        drop(s);
+        let _ = ibis_office_base::picture_cache::take_dropped();
     }
     // The items that never ran (disabled in every state) and the ones that did nothing.
     let ran: HashSet<&str> = outcomes.keys().copied().collect();
@@ -934,7 +1061,7 @@ const XLSX_STATES: &[State] = &[
     ("all", None, select_all),
     ("row", None, sheet_row),
     ("column", None, sheet_column),
-    ("shape", None, insert_shape),
+    ("shape", None, sheet_shape),
     ("chart", None, insert_chart),
     ("rectangle", None, sheet_rectangle),
     ("pivot", Some("test/editing/xlsx-pivot-not-refreshed.xlsx"), pivot_cell),
@@ -1003,6 +1130,7 @@ const IDLE_OK: &[(&str, &str)] = &[
     ("pptx.new-from-template", "opens the template picker window"),
     ("image.file", "native open dialog"),
     ("docx.picture.file", "native open dialog"),
+    ("vsdx.picture.file", "native open dialog"),
     ("docx.picture.replace", "native open dialog"),
     ("insert.audio", "native open dialog"),
     ("insert.video", "native open dialog"),
@@ -1088,14 +1216,6 @@ fn screen_of(name: &str) -> Screen {
     }
 }
 
-fn acts_docx() {
-    run_screen(&screen_of("docx"));
-}
-
-fn acts_pptx() {
-    run_screen(&screen_of("pptx"));
-}
-
 /// A PDF that is looked at has the document's menus, with what it cannot do grey: what is enabled runs.
 fn acts_pdf() {
     run_screen(&screen_of("pdf"));
@@ -1169,7 +1289,7 @@ const UNREACHABLE_OK: &[(&str, &str)] = &[
     ("docx.math.struct.", "state-limited: the equation's context (no equation in the document states)"),
     ("docx.section.", "state-limited: the header and footer mode's context"),
     ("docx.shape.", "state-limited: the shape's context (no drawing shape in the document states)"),
-    ("pptx.chart.data-quick", "state-limited: the chart's context"),
+    ("pptx.chart.data", "state-limited: the chart's context"),
     ("pptx.clip.", "state-limited: the video's context (no video in the sample)"),
     ("pptx.picture.convert-to-shape", "state-limited: the SmartArt's context"),
     ("xlsx.picture.", "state-limited: the picture's context (no picture in the sheet states)"),
@@ -1636,6 +1756,26 @@ fn static_xlsx() {
 
 fn static_pptx() {
     static_audit(&screen_of("pptx"));
+}
+
+/// K0230 T13b: every enabled item of the editable drawing screen's menu bar has a handler,
+/// and 挿入 > 画像 > ファイルから… (`vsdx.picture.file`) is present and bound.
+fn static_vsdx() {
+    let mut s = Scenario::start_view();
+    s.update(|e, window, cx| e.new_file(Kind::Diagram, window, cx));
+    s.settle();
+    let rows = bar_rows(&mut s);
+    let mut problems = Vec::new();
+    for row in &rows {
+        if row.enabled && !row.has_handler {
+            problems.push(format!("{}: enabled and has no handler ({})", row.id, row.path));
+        }
+    }
+    let pic = rows.iter().find(|r| r.id == "vsdx.picture.file");
+    if pic.is_none_or(|r| !r.enabled || !r.has_handler) {
+        problems.push("vsdx.picture.file must be present, enabled, and bound on the drawing menu bar".to_string());
+    }
+    assert!(problems.is_empty(), "vsdx static menu audit: {} problems:\n{}", problems.len(), problems.join("\n"));
 }
 
 // ---- The four items the audit could not decide (2026-11-10) ----

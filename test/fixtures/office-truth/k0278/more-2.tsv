@@ -1,0 +1,346 @@
+# Word 365 (16.0.20625) after Fields.Update: the paragraph of the field and its number, its instruction, its result
+in c [③]	REF A1 \r	2
+in c [③]	REF B1 \r	（2）
+in c [③]	REF C1 \r	②
+in b [（3）]	REF A1 \r	2
+in b [（3）]	REF B1 \r	（2）
+in b [（3）]	REF C1 \r	（2）②
+in a [3.]	REF A1 \n	2
+in a [3.]	REF A1 \w	2
+in a [3.]	REF A1 \r	2
+in a [3.]	REF A1 \n \t	2
+in a [3.]	REF A1 \w \t	2
+in a [3.]	REF A1 \r \t	2
+in a [3.]	REF B1 \n	（2）
+in a [3.]	REF B1 \w	2.（2）
+in a [3.]	REF B1 \r	2.（2）
+in a [3.]	REF B1 \n \t	2
+in a [3.]	REF B1 \w \t	2.2
+in a [3.]	REF B1 \r \t	2.2
+in a [3.]	REF C1 \n	②
+in a [3.]	REF C1 \w	2.（2）②
+in a [3.]	REF C1 \r	2.（2）②
+in a [3.]	REF C1 \n \t	②
+in a [3.]	REF C1 \w \t	2.2②
+in a [3.]	REF C1 \r \t	2.2②
+plain  []	REF A1 \n	2
+plain  []	REF A1 \w	2
+plain  []	REF A1 \r	2
+plain  []	REF A1 \n \t	2
+plain  []	REF A1 \w \t	2
+plain  []	REF A1 \r \t	2
+plain  []	REF B1 \n	（2）
+plain  []	REF B1 \w	2.（2）
+plain  []	REF B1 \r	2.（2）
+plain  []	REF B1 \n \t	2
+plain  []	REF B1 \w \t	2.2
+plain  []	REF B1 \r \t	2.2
+plain  []	REF C1 \n	②
+plain  []	REF C1 \w	2.（2）②
+plain  []	REF C1 \r	2.（2）②
+plain  []	REF C1 \n \t	②
+plain  []	REF C1 \w \t	2.2②
+plain  []	REF C1 \r \t	2.2②
+in c [ｳ.]	REF A2 \r	2
+in c [ｳ.]	REF B2 \r	第2項
+in c [ｳ.]	REF C2 \r	ｲ
+in b [第3項]	REF A2 \r	2
+in b [第3項]	REF B2 \r	第2項
+in b [第3項]	REF C2 \r	第2項ｲ
+in a [3.]	REF A2 \n	2
+in a [3.]	REF A2 \w	2
+in a [3.]	REF A2 \r	2
+in a [3.]	REF A2 \n \t	2
+in a [3.]	REF A2 \w \t	2
+in a [3.]	REF A2 \r \t	2
+in a [3.]	REF B2 \n	第2項
+in a [3.]	REF B2 \w	2.第2項
+in a [3.]	REF B2 \r	2.第2項
+in a [3.]	REF B2 \n \t	2
+in a [3.]	REF B2 \w \t	2.2
+in a [3.]	REF B2 \r \t	2.2
+in a [3.]	REF C2 \n	ｲ
+in a [3.]	REF C2 \w	2.第2項ｲ
+in a [3.]	REF C2 \r	2.第2項ｲ
+in a [3.]	REF C2 \n \t	ｲ
+in a [3.]	REF C2 \w \t	2.2ｲ
+in a [3.]	REF C2 \r \t	2.2ｲ
+plain  []	REF A2 \n	2
+plain  []	REF A2 \w	2
+plain  []	REF A2 \r	2
+plain  []	REF A2 \n \t	2
+plain  []	REF A2 \w \t	2
+plain  []	REF A2 \r \t	2
+plain  []	REF B2 \n	第2項
+plain  []	REF B2 \w	2.第2項
+plain  []	REF B2 \r	2.第2項
+plain  []	REF B2 \n \t	2
+plain  []	REF B2 \w \t	2.2
+plain  []	REF B2 \r \t	2.2
+plain  []	REF C2 \n	ｲ
+plain  []	REF C2 \w	2.第2項ｲ
+plain  []	REF C2 \r	2.第2項ｲ
+plain  []	REF C2 \n \t	ｲ
+plain  []	REF C2 \w \t	2.2ｲ
+plain  []	REF C2 \r \t	2.2ｲ
+in c [-c.]	REF A3 \r	2
+in c [-c.]	REF B3 \r	 2
+in c [-c.]	REF C3 \r	-b
+in b [ 3.]	REF A3 \r	2
+in b [ 3.]	REF B3 \r	 2
+in b [ 3.]	REF C3 \r	 2.-b
+in a [3.]	REF A3 \n	2
+in a [3.]	REF A3 \w	2
+in a [3.]	REF A3 \r	2
+in a [3.]	REF A3 \n \t	2
+in a [3.]	REF A3 \w \t	2
+in a [3.]	REF A3 \r \t	2
+in a [3.]	REF B3 \n	 2
+in a [3.]	REF B3 \w	2. 2
+in a [3.]	REF B3 \r	2. 2
+in a [3.]	REF B3 \n \t	2
+in a [3.]	REF B3 \w \t	2.2
+in a [3.]	REF B3 \r \t	2.2
+in a [3.]	REF C3 \n	-b
+in a [3.]	REF C3 \w	2. 2.-b
+in a [3.]	REF C3 \r	2. 2.-b
+in a [3.]	REF C3 \n \t	-b
+in a [3.]	REF C3 \w \t	2.2.-b
+in a [3.]	REF C3 \r \t	2.2.-b
+plain  []	REF A3 \n	2
+plain  []	REF A3 \w	2
+plain  []	REF A3 \r	2
+plain  []	REF A3 \n \t	2
+plain  []	REF A3 \w \t	2
+plain  []	REF A3 \r \t	2
+plain  []	REF B3 \n	 2
+plain  []	REF B3 \w	2. 2
+plain  []	REF B3 \r	2. 2
+plain  []	REF B3 \n \t	2
+plain  []	REF B3 \w \t	2.2
+plain  []	REF B3 \r \t	2.2
+plain  []	REF C3 \n	-b
+plain  []	REF C3 \w	2. 2.-b
+plain  []	REF C3 \r	2. 2.-b
+plain  []	REF C3 \n \t	-b
+plain  []	REF C3 \w \t	2.2.-b
+plain  []	REF C3 \r \t	2.2.-b
+in c [3.]	REF A4 \r	
+in c [3.]	REF B4 \r	-
+in c [3.]	REF C4 \r	2
+in b [-]	REF A4 \r	
+in b [-]	REF B4 \r	-
+in b [-]	REF C4 \r	-2
+in a []	REF A4 \n	
+in a []	REF A4 \w	
+in a []	REF A4 \r	
+in a []	REF A4 \n \t	0
+in a []	REF A4 \w \t	0
+in a []	REF A4 \r \t	0
+in a []	REF B4 \n	-
+in a []	REF B4 \w	-
+in a []	REF B4 \r	-
+in a []	REF B4 \n \t	-
+in a []	REF B4 \w \t	-
+in a []	REF B4 \r \t	-
+in a []	REF C4 \n	2
+in a []	REF C4 \w	-2
+in a []	REF C4 \r	-2
+in a []	REF C4 \n \t	2
+in a []	REF C4 \w \t	-2
+in a []	REF C4 \r \t	-2
+plain  []	REF A4 \n	
+plain  []	REF A4 \w	
+plain  []	REF A4 \r	
+plain  []	REF A4 \n \t	0
+plain  []	REF A4 \w \t	0
+plain  []	REF A4 \r \t	0
+plain  []	REF B4 \n	-
+plain  []	REF B4 \w	-
+plain  []	REF B4 \r	-
+plain  []	REF B4 \n \t	-
+plain  []	REF B4 \w \t	-
+plain  []	REF B4 \r \t	-
+plain  []	REF C4 \n	2
+plain  []	REF C4 \w	-2
+plain  []	REF C4 \r	-2
+plain  []	REF C4 \n \t	2
+plain  []	REF C4 \w \t	-2
+plain  []	REF C4 \r \t	-2
+in c [[]^_`{|}~§–—•、。·・－3’ ]	REF A5 \r	ab!"#$2%%
+in c [[]^_`{|}~§–—•、。·・－3’ ]	REF B5 \r	'()*+,-./:;=?@2
+in c [[]^_`{|}~§–—•、。·・－3’ ]	REF C5 \r	[]^_`{|}~§–—•、。·・－2’ 
+in b ['()*+,-./:;=?@3]	REF A5 \r	ab!"#$2%%
+in b ['()*+,-./:;=?@3]	REF B5 \r	'()*+,-./:;=?@2
+in b ['()*+,-./:;=?@3]	REF C5 \r	'()*+,-./:;=?@2[]^_`{|}~§–—•、。·・－2’ 
+in a [ab!"#$3%%]	REF A5 \n	ab!"#$2%%
+in a [ab!"#$3%%]	REF A5 \w	ab!"#$2%%
+in a [ab!"#$3%%]	REF A5 \r	ab!"#$2%%
+in a [ab!"#$3%%]	REF A5 \n \t	2
+in a [ab!"#$3%%]	REF A5 \w \t	2
+in a [ab!"#$3%%]	REF A5 \r \t	2
+in a [ab!"#$3%%]	REF B5 \n	'()*+,-./:;=?@2
+in a [ab!"#$3%%]	REF B5 \w	ab!"#$2%%'()*+,-./:;=?@2
+in a [ab!"#$3%%]	REF B5 \r	ab!"#$2%%'()*+,-./:;=?@2
+in a [ab!"#$3%%]	REF B5 \n \t	(),-./:;2
+in a [ab!"#$3%%]	REF B5 \w \t	2(),-./:;2
+in a [ab!"#$3%%]	REF B5 \r \t	2(),-./:;2
+in a [ab!"#$3%%]	REF C5 \n	[]^_`{|}~§–—•、。·・－2’ 
+in a [ab!"#$3%%]	REF C5 \w	ab!"#$2%%'()*+,-./:;=?@2[]^_`{|}~§–—•、。·・－2’ 
+in a [ab!"#$3%%]	REF C5 \r	ab!"#$2%%'()*+,-./:;=?@2[]^_`{|}~§–—•、。·・－2’ 
+in a [ab!"#$3%%]	REF C5 \n \t	[]{|}–—2
+in a [ab!"#$3%%]	REF C5 \w \t	2(),-./:;2[]{|}–—2
+in a [ab!"#$3%%]	REF C5 \r \t	2(),-./:;2[]{|}–—2
+plain  []	REF A5 \n	ab!"#$2%%
+plain  []	REF A5 \w	ab!"#$2%%
+plain  []	REF A5 \r	ab!"#$2%%
+plain  []	REF A5 \n \t	2
+plain  []	REF A5 \w \t	2
+plain  []	REF A5 \r \t	2
+plain  []	REF B5 \n	'()*+,-./:;=?@2
+plain  []	REF B5 \w	ab!"#$2%%'()*+,-./:;=?@2
+plain  []	REF B5 \r	ab!"#$2%%'()*+,-./:;=?@2
+plain  []	REF B5 \n \t	(),-./:;2
+plain  []	REF B5 \w \t	2(),-./:;2
+plain  []	REF B5 \r \t	2(),-./:;2
+plain  []	REF C5 \n	[]^_`{|}~§–—•、。·・－2’ 
+plain  []	REF C5 \w	ab!"#$2%%'()*+,-./:;=?@2[]^_`{|}~§–—•、。·・－2’ 
+plain  []	REF C5 \r	ab!"#$2%%'()*+,-./:;=?@2[]^_`{|}~§–—•、。·・－2’ 
+plain  []	REF C5 \n \t	[]{|}–—2
+plain  []	REF C5 \w \t	2(),-./:;2[]{|}–—2
+plain  []	REF C5 \r \t	2(),-./:;2[]{|}–—2
+in c [3.]	REF A6 \r	<2>
+in c [3.]	REF B6 \r	“2”
+in c [3.]	REF C6 \r	2
+in b [“3”.]	REF A6 \r	<2>
+in b [“3”.]	REF B6 \r	“2”
+in b [“3”.]	REF C6 \r	“2”.2
+in a [<3>.]	REF A6 \n	<2>
+in a [<3>.]	REF A6 \w	<2>
+in a [<3>.]	REF A6 \r	<2>
+in a [<3>.]	REF A6 \n \t	2
+in a [<3>.]	REF A6 \w \t	2
+in a [<3>.]	REF A6 \r \t	2
+in a [<3>.]	REF B6 \n	“2”
+in a [<3>.]	REF B6 \w	<2>.“2”
+in a [<3>.]	REF B6 \r	<2>.“2”
+in a [<3>.]	REF B6 \n \t	2
+in a [<3>.]	REF B6 \w \t	2.2
+in a [<3>.]	REF B6 \r \t	2.2
+in a [<3>.]	REF C6 \n	2
+in a [<3>.]	REF C6 \w	<2>.“2”.2
+in a [<3>.]	REF C6 \r	<2>.“2”.2
+in a [<3>.]	REF C6 \n \t	2
+in a [<3>.]	REF C6 \w \t	2.2.2
+in a [<3>.]	REF C6 \r \t	2.2.2
+plain  []	REF A6 \n	<2>
+plain  []	REF A6 \w	<2>
+plain  []	REF A6 \r	<2>
+plain  []	REF A6 \n \t	2
+plain  []	REF A6 \w \t	2
+plain  []	REF A6 \r \t	2
+plain  []	REF B6 \n	“2”
+plain  []	REF B6 \w	<2>.“2”
+plain  []	REF B6 \r	<2>.“2”
+plain  []	REF B6 \n \t	2
+plain  []	REF B6 \w \t	2.2
+plain  []	REF B6 \r \t	2.2
+plain  []	REF C6 \n	2
+plain  []	REF C6 \w	<2>.“2”.2
+plain  []	REF C6 \r	<2>.“2”.2
+plain  []	REF C6 \n \t	2
+plain  []	REF C6 \w \t	2.2.2
+plain  []	REF C6 \r \t	2.2.2
+in c [3.]	REF A7 \r	2
+in c [3.]	REF B7 \r	10345021
+in c [3.]	REF C7 \r	2
+in b []	REF A7 \r	2
+in b []	REF B7 \r	10345021
+in b []	REF C7 \r	2
+in a [3.]	REF A7 \n	2
+in a [3.]	REF A7 \w	2
+in a [3.]	REF A7 \r	2
+in a [3.]	REF A7 \n \t	2
+in a [3.]	REF A7 \w \t	2
+in a [3.]	REF A7 \r \t	2
+in a [3.]	REF B7 \n	0
+in a [3.]	REF B7 \w	10345021
+in a [3.]	REF B7 \r	10345021
+in a [3.]	REF B7 \n \t	0
+in a [3.]	REF B7 \w \t	10345021
+in a [3.]	REF B7 \r \t	10345021
+in a [3.]	REF C7 \n	2
+in a [3.]	REF C7 \w	2.2
+in a [3.]	REF C7 \r	2.2
+in a [3.]	REF C7 \n \t	2
+in a [3.]	REF C7 \w \t	2.2
+in a [3.]	REF C7 \r \t	2.2
+plain  []	REF A7 \n	2
+plain  []	REF A7 \w	2
+plain  []	REF A7 \r	2
+plain  []	REF A7 \n \t	2
+plain  []	REF A7 \w \t	2
+plain  []	REF A7 \r \t	2
+plain  []	REF B7 \n	0
+plain  []	REF B7 \w	10345021
+plain  []	REF B7 \r	10345021
+plain  []	REF B7 \n \t	0
+plain  []	REF B7 \w \t	10345021
+plain  []	REF B7 \r \t	10345021
+plain  []	REF C7 \n	2
+plain  []	REF C7 \w	2.2
+plain  []	REF C7 \r	2.2
+plain  []	REF C7 \n \t	2
+plain  []	REF C7 \w \t	2.2
+plain  []	REF C7 \r \t	2.2
+in c [93.]	REF A8 \r	02
+in c [93.]	REF B8 \r	2.02
+in c [93.]	REF C8 \r	92
+in b [2.03.]	REF A8 \r	02
+in b [2.03.]	REF B8 \r	2.02
+in b [2.03.]	REF C8 \r	2.02.92
+in a [03.]	REF A8 \n	02
+in a [03.]	REF A8 \w	02
+in a [03.]	REF A8 \r	02
+in a [03.]	REF A8 \n \t	2
+in a [03.]	REF A8 \w \t	2
+in a [03.]	REF A8 \r \t	2
+in a [03.]	REF B8 \n	2.02
+in a [03.]	REF B8 \w	2.02
+in a [03.]	REF B8 \r	2.02
+in a [03.]	REF B8 \n \t	2.2
+in a [03.]	REF B8 \w \t	2.2
+in a [03.]	REF B8 \r \t	2.2
+in a [03.]	REF C8 \n	92
+in a [03.]	REF C8 \w	2.02.92
+in a [03.]	REF C8 \r	2.02.92
+in a [03.]	REF C8 \n \t	2
+in a [03.]	REF C8 \w \t	2.2.2
+in a [03.]	REF C8 \r \t	2.2.2
+plain  []	REF A8 \n	02
+plain  []	REF A8 \w	02
+plain  []	REF A8 \r	02
+plain  []	REF A8 \n \t	2
+plain  []	REF A8 \w \t	2
+plain  []	REF A8 \r \t	2
+plain  []	REF B8 \n	2.02
+plain  []	REF B8 \w	2.02
+plain  []	REF B8 \r	2.02
+plain  []	REF B8 \n \t	2.2
+plain  []	REF B8 \w \t	2.2
+plain  []	REF B8 \r \t	2.2
+plain  []	REF C8 \n	92
+plain  []	REF C8 \w	2.02.92
+plain  []	REF C8 \r	2.02.92
+plain  []	REF C8 \n \t	2
+plain  []	REF C8 \w \t	2.2.2
+plain  []	REF C8 \r \t	2.2.2
+l2 last [4.]	REF D1 \r	（1）
+l2 last [4.]	REF D1 \w	4.（1）
+plain after []	REF D1 \r	（1）
+plain after []	REF D1 \w	4.（1）
+plain after []	REF B2 \r	2.第2項
+fwd  [第1項]	REF F2 \r	第2項
+fwd  [第1項]	REF F2 \n \p	第2項 下の
+fwd  [第1項]	REF F2 \p	下の
+fwd  [第1項]	REF F2 \n \p \t	2 下の

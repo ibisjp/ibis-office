@@ -106,16 +106,15 @@ impl ChartPanel {
 
 /// A value as the grid shows it.
 fn shown(v: Option<Number>) -> String {
-    v.map(|Number(x)| format!("{x}")).unwrap_or_default()
+    v.map(|Number(x)| crate::chrome::number_text(format!("{x}"))).unwrap_or_default()
 }
 
 /// A typed value: empty is no value; else a number (`1,234.5` too).
 fn typed(text: &str) -> Result<Option<Number>, ()> {
-    let t = text.trim().replace(',', "");
-    if t.is_empty() {
+    if text.trim().is_empty() {
         return Ok(None);
     }
-    t.parse::<f64>().ok().filter(|v| v.is_finite()).map(|v| Some(Number(v))).ok_or(())
+    ibis_calc::ui_number::parse_grouped(text).ok().filter(|v| v.is_finite()).map(|v| Some(Number(v))).ok_or(())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -231,11 +230,12 @@ impl BaseEditor {
     /// `position == Some(pos)` なら表示（`pos` は `Option<LabelPosition>` で、`None` は自動位置、`Some(p)` は指定位置）。
     pub fn set_chart_labels_position(&mut self, position: Option<Option<LabelPosition>>, cx: &mut Context<Self>) {
         let Some((slide, shape, mut chart)) = self.selected_chart() else { return };
+        let default_label_style = chart.default_text_style(ibis_doc_model::ChartText::default().size, self.presentation().effective_theme_fonts());
         for series in chart.groups.iter_mut().flat_map(|g| g.series.iter_mut()) {
             series.labels = match (position, series.labels.take()) {
                 (None, _) => None,
                 (Some(pos), Some(l)) => Some(ibis_doc_model::DataLabels { position: pos, ..l }),
-                (Some(pos), None) => Some(ibis_doc_model::DataLabels { show_value: true, position: pos, ..Default::default() }),
+                (Some(pos), None) => Some(ibis_doc_model::DataLabels { show_value: true, position: pos, style: default_label_style.clone(), ..Default::default() }),
             };
         }
         self.set_chart_through_file(slide, shape, chart, cx);
@@ -255,8 +255,9 @@ impl BaseEditor {
     /// データラベルの表示項目（値、項目名、系列名、パーセント）をトグル。
     pub fn toggle_chart_label_flag(&mut self, flag: ChartLabelFlag, cx: &mut Context<Self>) {
         let Some((slide, shape, mut chart)) = self.selected_chart() else { return };
+        let default_label_style = chart.default_text_style(ibis_doc_model::ChartText::default().size, self.presentation().effective_theme_fonts());
         for series in chart.groups.iter_mut().flat_map(|g| g.series.iter_mut()) {
-            let mut labels = series.labels.take().unwrap_or_else(|| ibis_doc_model::DataLabels { ..Default::default() });
+            let mut labels = series.labels.take().unwrap_or_else(|| ibis_doc_model::DataLabels { style: default_label_style.clone(), ..Default::default() });
             match flag {
                 ChartLabelFlag::Value => labels.show_value = !labels.show_value,
                 ChartLabelFlag::Category => labels.show_category = !labels.show_category,
@@ -411,7 +412,12 @@ impl BaseEditor {
             (false, _) => None,
             (true, Some(t)) => Some(ChartTitle { at: None, ..t }),
             (true, None) => {
-                let base_style = chart.axes.first().map(|a| a.text.clone()).unwrap_or_default();
+                let base_style = chart
+                    .axes
+                    .first()
+                    .map(|a| a.text.clone())
+                    .or_else(|| chart.legend.as_ref().map(|l| l.text.clone()))
+                    .unwrap_or_else(|| chart.default_text_style(1400, self.presentation().effective_theme_fonts()));
                 Some(ChartTitle {
                     text: crate::i18n::text("_xlsx.chart-title").to_string(),
                     style: ChartText { size: 1400, ..base_style },
@@ -438,10 +444,11 @@ impl BaseEditor {
             ShapeKind::Chart(c) => c.legend,
             _ => None,
         });
+        let default_legend_text = chart.default_text_style(ibis_doc_model::ChartText::default().size, self.presentation().effective_theme_fonts());
         chart.legend = match (position, chart.legend.take().or(original)) {
             (None, _) => None,
             (Some(p), Some(l)) => Some(Legend { source_position: Some(p), side: side(p), layout: None, ..l }),
-            (Some(p), None) => Some(Legend { source_position: Some(p), side: side(p), overlay: Some(false), layout: None, text: Default::default(), hidden: Vec::new() }),
+            (Some(p), None) => Some(Legend { source_position: Some(p), side: side(p), overlay: Some(false), layout: None, text: default_legend_text, hidden: Vec::new() }),
         };
         self.set_chart_through_file(slide, shape, chart, cx);
     }
@@ -486,7 +493,7 @@ impl ChartPanel {
 /// データの編集's panel: the grid of the chart's data, its title and value axis.
 pub fn chart_panel_sidebar(p: &ChartPanel, actions: ChartPanelActions, cx: &mut Context<BaseEditor>) -> SidebarPanel {
     {
-        let axis_row = |t: &str, e: &Entity<InputState>| crate::chrome::text_field_row(crate::i18n::text(t), crate::chrome::text_field(e));
+        let axis_row = |t: &str, e: &Entity<InputState>| crate::chrome::text_field_row(crate::i18n::text(t), crate::chrome::text_field(e).grouped_number());
         let mut body = v_flex().gap_2().px(px(18.)).py(px(8.)).p_0();
         if let Some(title) = &p.title {
             body = body.child(crate::chrome::text_field_row(crate::i18n::text("_shell.title"), crate::chrome::text_field(title).full_width()));

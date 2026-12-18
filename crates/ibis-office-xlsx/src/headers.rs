@@ -129,16 +129,6 @@ pub(crate) fn hit(spans: &[(u32, f32, f32)], at: f32) -> Option<HeaderHit> {
 
 #[ibis_office_macros::editor_ext(Headers)]
 impl BaseEditor {
-    /// The columns (or rows) selected whole, if the selection is that.
-    pub(crate) fn selected_lines(&self, axis: Axis) -> Option<(u32, u32)> {
-        let (_, sheet) = self.current_sheet()?;
-        let r = self.selected_range()?;
-        match axis {
-            Axis::Columns => (r.first_row == 0 && r.last_row as usize + 1 >= sheet.rows.len()).then_some((r.first_column, r.last_column)),
-            Axis::Rows => (r.first_column == 0 && r.last_column as usize + 1 >= sheet.columns.len()).then_some((r.first_row, r.last_row)),
-        }
-    }
-
     fn header_geometry(&self) -> HeaderGeometry {
         self.sheet_state().map(|s| s.header_geometry.borrow().clone()).unwrap_or_default()
     }
@@ -187,6 +177,12 @@ impl BaseEditor {
         self.select_all_cells(cx);
     }
 
+    /// The right button on the corner: everything is selected, and the menu (the columns') is for it, as in Excel.
+    pub(crate) fn on_header_corner_right_down(&mut self, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        self.on_header_corner_down(event, window, cx);
+        self.open_header_menu(Axis::Columns, event.position, window, cx);
+    }
+
     /// Press on a header strip.
     pub(crate) fn on_header_down(&mut self, axis: Axis, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         cx.stop_propagation();
@@ -226,8 +222,8 @@ impl BaseEditor {
                 let anchor_cell = self.current_cell().map(|(c, r)| if axis == Axis::Columns { c } else { r });
                 match (event.modifiers.shift, anchor_cell.or(anchor)) {
                     (true, Some(a)) => self.select_lines(axis, a, index, cx),
-                    // ⌘: if already selected, deselect it; otherwise add to selection.
-                    _ if event.modifiers.platform => {
+                    // Ctrl (⌘ on a Mac): if already selected, deselect it; otherwise add to selection.
+                    _ if crate::shell::selection_handles::toggles_selection(event.modifiers) => {
                         let line_range = match axis {
                             Axis::Columns => CellRange {
                                 first_column: index,
@@ -242,13 +238,9 @@ impl BaseEditor {
                                 last_row: index,
                             },
                         };
-                        let current = self.selected_ranges();
-                        let intersects = current.iter().any(|r| match axis {
-                            Axis::Columns => (r.first_column..=r.last_column).contains(&index),
-                            Axis::Rows => (r.first_row..=r.last_row).contains(&index),
-                        });
-                        if intersects {
-                            let remaining = super::goto_special::subtract_ranges(&current, line_range);
+                        // Selected already: the line itself, not some of its cells (a column that crosses a row does not select it).
+                        if self.whole_lines(axis).iter().any(|&(first, last)| (first..=last).contains(&index)) {
+                            let remaining = super::goto_special::subtract_ranges(&self.selected_ranges(), line_range);
                             if !remaining.is_empty() {
                                 self.set_selected_ranges(&remaining);
                                 cx.notify();
@@ -261,6 +253,7 @@ impl BaseEditor {
                     }
                     _ => self.select_lines(axis, index, index, cx),
                 }
+                self.drag_pressed_at(event.position);
                 self.wb_mut().header_select = Some(axis);
             }
             None => {}
@@ -281,7 +274,7 @@ impl BaseEditor {
             None => return,
         };
         // Within whole columns (rows) selected: the menu is for them.
-        let within = self.selected_lines(axis).is_some_and(|(a, b)| (a..=b).contains(&index));
+        let within = self.whole_lines(axis).iter().any(|&(a, b)| (a..=b).contains(&index));
         if !within {
             self.select_lines(axis, index, index, cx);
         }
@@ -337,6 +330,7 @@ impl BaseEditor {
         if event.pressed_button != Some(MouseButton::Left) {
             state.header_drag = None;
             state.header_select = None;
+            state.drag_lines = Default::default();
             // On a header's line: the resize pointer.
             let (x, y) = (f32::from(event.position.x), f32::from(event.position.y));
             let (ox, oy) = geometry.origin;
@@ -370,17 +364,25 @@ impl BaseEditor {
             if self.drag_pointer_moved(event.position, false, cx) {
                 return;
             }
-            let geometry = self.header_geometry();
-            let (spans, at) = match axis {
-                Axis::Columns => (&geometry.columns, f32::from(event.position.x)),
-                Axis::Rows => (&geometry.rows, f32::from(event.position.y)),
-            };
-            let index = spans.iter().find(|(_, s, e)| (*s..*e).contains(&at)).map(|s| s.0);
-            if let (Some(index), Some((c, r))) = (index, self.current_cell()) {
-                let was_kept = self.selected_ranges().len() > 1;
-                self.select_lines(axis, if axis == Axis::Columns { c } else { r }, index, cx);
-                self.extra_ranges_follow(was_kept);
-            }
+            self.select_lines_to(axis, event.position, cx);
+        }
+    }
+
+    /// A drag along the headers of `axis`: the selection goes to the line shown at `pointer`, the nearest one past the ends of the lines shown.
+    pub(crate) fn select_lines_to(&mut self, axis: Axis, pointer: Point<Pixels>, cx: &mut Context<Self>) {
+        let geometry = self.header_geometry();
+        let (spans, at) = match axis {
+            Axis::Columns => (&geometry.columns, f32::from(pointer.x)),
+            Axis::Rows => (&geometry.rows, f32::from(pointer.y)),
+        };
+        // (Where two lines meet, the pointer is in the second. A hidden line has no room and is never the one under the pointer.)
+        let outside = |(_, s, e): &(u32, f32, f32)| (s - at).max(at - e);
+        let under = spans.iter().find(|(_, s, e)| (*s..*e).contains(&at));
+        let line = under.or_else(|| spans.iter().filter(|(_, s, e)| e > s).min_by(|a, b| outside(a).total_cmp(&outside(b)))).map(|s| s.0);
+        if let (Some(index), Some((c, r))) = (line, self.current_cell()) {
+            let was_kept = self.selected_ranges().len() > 1;
+            self.select_lines(axis, if axis == Axis::Columns { c } else { r }, index, cx);
+            self.extra_ranges_follow(was_kept);
         }
     }
 
@@ -388,6 +390,7 @@ impl BaseEditor {
     pub(crate) fn on_header_up(&mut self, cx: &mut Context<Self>) {
         let Some(state) = self.sheet_state_mut() else { return };
         state.header_select = None;
+        state.drag_lines = Default::default();
         let Some(drag) = state.header_drag.take() else { return };
         if !drag.line.moved {
             return;
@@ -408,41 +411,69 @@ impl BaseEditor {
             (((px_size / scale) as Emu / (EMU_PER_POINT / 4)) * (EMU_PER_POINT / 4)).min(max_emu)
         };
         // The selected columns or rows too, if the one dragged is among them.
-        let (first, last) = self.selected_lines(drag.axis).filter(|(a, b)| (*a..=*b).contains(&drag.index)).unwrap_or((drag.index, drag.index));
-        let slide = self.current_slide;
+        let spans = self.pressed_lines(drag.axis, drag.index);
         let started = crate::debug_timing::start();
-        if let Err(err) = self.document.execute(self.group_commands(vec![Command::Sheet(SheetCommand::SetSize { sheet: slide, axis: drag.axis, first, last, size })])) {
-            log::warn!("sizing rejected: {err}");
-        }
+        self.set_line_sizes(drag.axis, &spans, size, cx);
         crate::debug_timing::report("resize header: execute", started);
-        // A column's width changed: the rows not fixed by hand fit again to their wrapping cells (Excel does it at once), in the same step.
-        if drag.axis == Axis::Columns {
-            self.fit_wrapped_rows(CellRange { first_row: 0, last_row: u32::MAX, first_column: first, last_column: last }, cx);
+    }
+
+    /// The size of the lines `spans` (a drag, the size panel), in one step. With a column's width the rows not fixed by hand fit again to their wrapping
+    /// cells, as Excel does at once.
+    pub(crate) fn set_line_sizes(&mut self, axis: Axis, spans: &[super::line_ranges::LineSpan], size: Emu, cx: &mut Context<Self>) {
+        let sheet = self.current_slide;
+        let commands = spans.iter().map(|&(first, last)| Command::Sheet(SheetCommand::SetSize { sheet, axis, first, last, size })).collect();
+        let commands = self.group_commands(commands);
+        match self.document.execute(commands) {
+            Err(err) => log::warn!("sizing rejected: {err}"),
+            Ok(_) if axis == Axis::Columns => self.fit_rows_of_columns(spans, cx),
+            Ok(_) => {}
         }
         cx.notify();
+    }
+
+    /// The widths of the columns `spans` changed: the rows of their wrapping cells fit again, in the same step.
+    fn fit_rows_of_columns(&mut self, spans: &[super::line_ranges::LineSpan], cx: &mut Context<Self>) {
+        for &(first_column, last_column) in spans {
+            self.fit_wrapped_rows(CellRange { first_row: 0, last_row: u32::MAX, first_column, last_column }, cx);
+        }
     }
 
     /// Fit column `index` (and the selected ones, if it is among them) to
     /// the widest text in it, as a double-click on its right line does.
     pub(crate) fn fit_columns(&mut self, index: u32, window: &mut Window, cx: &mut Context<Self>) {
-        let (first, last) = self.selected_lines(Axis::Columns).filter(|(a, b)| (*a..=*b).contains(&index)).unwrap_or((index, index));
+        let spans = self.pressed_lines(Axis::Columns, index);
+        self.fit_lines(Axis::Columns, &spans, window, cx);
+    }
+
+    /// Fit the lines `spans`, each to its own contents, in one step.
+    fn fit_lines(&mut self, axis: Axis, spans: &[super::line_ranges::LineSpan], window: &mut Window, cx: &mut Context<Self>) {
         let ts = window.text_system().clone();
         let started = crate::debug_timing::start();
         // With several sheets selected together every sheet of the group is fitted, each to its own contents (Excel, the Windows check of #238).
-        let mut commands = self.fit_columns_commands(self.current_slide, first, last, &ts);
-        for id in self.sheet_group().into_iter().filter(|id| *id != self.current_slide) {
-            commands.extend(self.fit_columns_commands(id, first, last, &ts));
+        let sheets: Vec<_> = std::iter::once(self.current_slide).chain(self.sheet_group().into_iter().filter(|id| *id != self.current_slide)).collect();
+        let mut commands = Vec::new();
+        for id in sheets {
+            for &(first, last) in spans {
+                commands.extend(match axis {
+                    Axis::Columns => self.fit_columns_commands(id, first, last, &ts),
+                    Axis::Rows => self.fit_rows_commands_for(id, first, last, &ts),
+                });
+            }
         }
-        crate::debug_timing::report("fit columns: measure", started);
+        crate::debug_timing::report("fit lines: measure", started);
         if commands.is_empty() {
-            return;
+            return cx.notify();
         }
-        if let Err(err) = self.document.execute(commands) {
-            log::warn!("fitting rejected: {err}");
+        match self.document.execute(commands) {
+            Err(err) => log::warn!("fitting rejected: {err}"),
+            Ok(_) if axis == Axis::Columns => {
+                self.fit_rows_of_columns(spans, cx);
+                if let (Some(&(first, _)), Some(&(_, last))) = (spans.first(), spans.last()) {
+                    self.scroll_columns_horizontally_into_view(first, last);
+                }
+            }
+            Ok(_) => {}
         }
-        // The rows not fixed by hand fit again to the new widths, in the same step.
-        self.fit_wrapped_rows(CellRange { first_row: 0, last_row: u32::MAX, first_column: first, last_column: last }, cx);
-        self.scroll_columns_horizontally_into_view(first, last);
         cx.notify();
     }
 
@@ -488,19 +519,8 @@ impl BaseEditor {
     /// Fit row `index` (and the selected ones, if it is among them) to
     /// their contents, as a double-click on its bottom line does.
     pub(crate) fn fit_rows(&mut self, index: u32, window: &mut Window, cx: &mut Context<Self>) {
-        let (first, last) = self.selected_lines(Axis::Rows).filter(|(a, b)| (*a..=*b).contains(&index)).unwrap_or((index, index));
-        let ts = window.text_system().clone();
-        let mut commands = self.fit_rows_commands(first, last, &ts);
-        // With several sheets selected together every sheet of the group is fitted, each to its own contents.
-        for id in self.sheet_group().into_iter().filter(|id| *id != self.current_slide) {
-            commands.extend(self.fit_rows_commands_for(id, first, last, &ts));
-        }
-        if !commands.is_empty()
-            && let Err(err) = self.document.execute(commands)
-        {
-            log::warn!("fitting rows rejected: {err}");
-        }
-        cx.notify();
+        let spans = self.pressed_lines(Axis::Rows, index);
+        self.fit_lines(Axis::Rows, &spans, window, cx);
     }
 
     /// What `excel_text_width` takes from a format, found once: its glyph widths, Excel's digit, the digit as drawn here, and the italic's extra.
@@ -697,28 +717,13 @@ impl BaseEditor {
         }
     }
 
-    /// Fit the selected columns, or give the selected rows the sheet's default height.
+    /// 列の幅の自動調整 / 行の高さの自動調整 of the lines selected.
     pub(crate) fn fit_selected(&mut self, axis: Axis, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(r) = self.selected_range() else { return };
-        match axis {
-            Axis::Columns => match self.selected_lines(Axis::Columns) {
-                Some((a, _)) => self.fit_columns(a, window, cx),
-                None => {
-                    for c in r.first_column..=r.last_column {
-                        self.fit_columns(c, window, cx);
-                    }
-                }
-            },
-            Axis::Rows => {
-                let ts = window.text_system().clone();
-                let commands = self.fit_rows_commands(r.first_row, r.last_row, &ts);
-                if !commands.is_empty()
-                    && let Err(err) = self.document.execute(commands)
-                {
-                    log::warn!("sizing rejected: {err}");
-                }
-                cx.notify();
-            }
+        if self.protection_refuses(super::protection::size_guard(axis), cx) {
+            return;
+        }
+        if let Some(spans) = self.command_lines(axis, super::line_ranges::LineUse::Joined, cx) {
+            self.fit_lines(axis, &spans, window, cx);
         }
     }
 }

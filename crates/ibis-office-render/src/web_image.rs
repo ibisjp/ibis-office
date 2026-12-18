@@ -223,12 +223,7 @@ pub fn poll_at(url: &str, shown: Option<(u32, u32)>, cx: &gpui_kit::App) -> Poll
                     && let Some(target) = crate::preload::shown_target(format, &bytes, shown)
                     && !BROWSER_FAILED.with(|f| f.borrow().contains(url))
                 {
-                    let mime = match format {
-                        ImageFormat::Jpeg => Some("image/jpeg"),
-                        ImageFormat::Png => Some("image/png"),
-                        ImageFormat::Gif if crate::preload::gif_frame_count(&bytes) == 1 => Some("image/gif"),
-                        _ => None,
-                    };
+                    let mime = crate::preload::encoding_of(format).and_then(|enc| crate::preload::browser_shrink_mime(enc, &bytes));
                     if let Some(mime) = mime {
                         if SHRINKING.with(|r| r.borrow_mut().insert(url.to_string())) {
                             let key = url.to_string();

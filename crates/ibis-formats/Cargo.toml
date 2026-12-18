@@ -13,6 +13,8 @@ ibis-calc.workspace = true
 ibis-doc-model.workspace = true
 j2k-rs.workspace = true
 ibis-ooxml.workspace = true
+ibis-pixels.workspace = true
+ibis-pdf = { path = "../ibis-pdf" }
 # The CommonMark guard (markdown/guard.rs, #286) cuts a Markdown text into its blocks and compares what the reader writes back (MIT).
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 # Hangul import (hangul_structure.rs): decodes the pictures it shears (MIT OR Apache-2.0)
@@ -34,6 +36,17 @@ sha2 = "0.10"
 serde-saphyr = "2.2"
 # Ogg Vorbis decoder (MIT OR Apache-2.0, pure Rust) for the transition sounds the apps ship (transition_sounds.rs).
 lewton = "0.10"
+# MathType OLE equation MTEF <-> OMML conversion (#403, d-403-mathtype A; MIT OR Apache-2.0, pure Rust, #![forbid(unsafe_code)]).
+# mt-render is NOT used (bundles GUST/LPPL / EULA fonts); edited equation previews are rasterized with ttf-parser + tiny-skia (already in Cargo.lock).
+mt-core = { version = "1.4", optional = true }
+mt-mtef = { version = "1.4", optional = true }
+mt-omml = { version = "1.4", optional = true }
+tiny-skia = { version = "0.11", default-features = false, features = ["std"], optional = true }
+ttf-parser = { version = "0.25", optional = true }
+
+[features]
+default = ["mathtype"]
+mathtype = ["dep:mt-core", "dep:mt-mtef", "dep:mt-omml", "dep:tiny-skia", "dep:ttf-parser"]
 
 [dev-dependencies]
 # Tests of ibis-formats that read an OpenDocument file or convert to .odt (ibis-odf sits above this crate).

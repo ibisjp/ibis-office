@@ -32,7 +32,7 @@ fn steps(depth: usize) -> (f64, f64, f64) {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(format!("nested-{depth}.docx"));
-    std::fs::write(&path, nested_docx(depth)).unwrap();
+    crate::shell::scenario::write_input(&path, nested_docx(depth)).unwrap();
     let relative = format!("target/scenario-input/nested-{depth}.docx");
     let t0 = std::time::Instant::now();
     let mut s = Scenario::open(&relative);

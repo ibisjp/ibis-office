@@ -1,0 +1,116 @@
+# Generic CBOM migration plan ledger profile (ibis.cbom.ledger.v1)
+# Replace deadlines, headings, and classification rules with your own policy as needed.
+schema: ibis.cbom.ledger.v1
+locale: en
+sheet_name_en: Migration Plan
+sheet_name_ja: 移行計画
+system_name: example-system
+
+columns:
+  - id: bom_ref
+    header_en: BOM reference
+    header_ja: BOM参照
+    source: bom_ref
+  - id: name
+    header_en: Asset name
+    header_ja: 暗号資産名
+    source: name
+  - id: asset_type
+    header_en: Asset type
+    header_ja: 資産種別
+    source: asset_type
+  - id: primitive
+    header_en: Primitive
+    header_ja: プリミティブ
+    source: primitive
+  - id: parameter_set
+    header_en: Parameter set
+    header_ja: パラメーター
+    source: parameter_set
+  - id: curve
+    header_en: Curve
+    header_ja: 曲線
+    source: curve
+  - id: quantum_status
+    header_en: Quantum status
+    header_ja: 量子耐性分類
+    source: quantum_status
+  - id: hndl_risk
+    header_en: HNDL risk
+    header_ja: HNDLリスク
+    source: hndl_risk
+  - id: recommended_pqc
+    header_en: Recommended PQC
+    header_ja: 推奨PQC移行先
+    source: recommended_pqc
+  - id: target_date
+    header_en: Target date
+    header_ja: 目標期限
+    source: target_date
+  - id: priority
+    header_en: Priority
+    header_ja: 優先度
+    source: priority
+  - id: owner
+    header_en: Owner
+    header_ja: 担当者
+    source: manual
+    carryover: true
+    default: ""
+  - id: status
+    header_en: Status
+    header_ja: ステータス
+    source: manual
+    carryover: true
+    default: Open
+  - id: exception_reason
+    header_en: Exception rationale
+    header_ja: 例外理由
+    source: manual
+    carryover: true
+    default: ""
+
+algorithms:
+  - match_name: RSA
+    quantum_status: quantum-vulnerable
+    hndl_risk: High
+    recommended_pqc: ML-KEM-768 / ML-DSA-65
+    category: asymmetric-classical
+  - match_name: ECDSA
+    quantum_status: quantum-vulnerable
+    hndl_risk: Medium
+    recommended_pqc: ML-DSA-65
+    category: signature-classical
+  - match_name: X25519MLKEM768
+    quantum_status: hybrid-pqc
+    hndl_risk: Low
+    recommended_pqc: Keep hybrid PQC
+    category: hybrid-kem
+  - match_name: ML-KEM
+    quantum_status: quantum-safe
+    hndl_risk: Low
+    recommended_pqc: Already PQC
+    category: pqc-kem
+  - match_name: ML-DSA
+    quantum_status: quantum-safe
+    hndl_risk: Low
+    recommended_pqc: Already PQC
+    category: pqc-signature
+
+deadline_rules:
+  - when:
+      quantum_status: deprecated
+    target_date: "2027-12-31"
+    priority: P0
+    action: Immediate replacement
+  - when:
+      quantum_status: quantum-vulnerable
+      hndl_risk: High
+    target_date: "2030-12-31"
+    priority: P1
+    action: Prioritize hybrid/PQC migration
+  - when:
+      quantum_status: quantum-vulnerable
+    target_date: "2035-12-31"
+    priority: P2
+    action: Plan PQC transition

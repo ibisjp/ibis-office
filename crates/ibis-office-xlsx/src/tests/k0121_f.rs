@@ -44,7 +44,7 @@ pub(super) fn csv_round_trip() {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     let lines: Vec<String> = SAMPLES.iter().map(|t| format!("{t},x")).collect();
-    std::fs::write(dir.join("k0121-clusters.csv"), format!("\u{feff}{}\r\n", lines.join("\r\n"))).unwrap();
+    crate::shell::scenario::write_input(dir.join("k0121-clusters.csv"), format!("\u{feff}{}\r\n", lines.join("\r\n"))).unwrap();
     let mut s = Scenario::open("target/scenario-input/k0121-clusters.csv");
     for (i, sample) in SAMPLES.iter().enumerate() {
         assert_eq!(s.shown(&format!("A{}", i + 1)), *sample, "cell A{} as read", i + 1);

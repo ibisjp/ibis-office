@@ -22,7 +22,7 @@ fn measure(rows: usize, cell: &str, text: &str) -> (Vec<f64>, Vec<(u64, u64)>) {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
     let name = format!("typing{rows}.csv");
-    std::fs::write(dir.join(&name), csv_of(rows)).unwrap();
+    crate::shell::scenario::write_input(dir.join(&name), csv_of(rows)).unwrap();
     let mut s = Scenario::open(&format!("target/scenario-input/{name}"));
     s.size(1200., 720.);
     s.click_cell(cell);
@@ -64,7 +64,7 @@ pub(crate) fn typing_cost() {
 pub(crate) fn typing_commits_and_undoes() {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("typing10000.csv"), csv_of(10_000)).unwrap();
+    crate::shell::scenario::write_input(dir.join("typing10000.csv"), csv_of(10_000)).unwrap();
     let mut s = Scenario::open("target/scenario-input/typing10000.csv");
     s.size(1200., 720.);
     for cell in ["K2", "B2"] {

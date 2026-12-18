@@ -256,6 +256,10 @@ docx.section	セクション
 docx.print-layout	印刷レイアウト
 docx.view.read-mode	閲覧モード
 docx.view.web-layout	Web レイアウト
+docx.view.web-layout-width	Web レイアウトの幅
+docx.view.web-layout-width-standard	標準（A4 相当）
+docx.view.web-layout-width-wide	広い
+docx.view.web-layout-width-window	ウィンドウ幅
 docx.view.outline	アウトライン
 docx.view.draft	下書き
 docx.view.focus	フォーカス
@@ -962,6 +966,13 @@ docx.toolbar.gray-50-percent	灰色 50%
 docx.toolbar.quote	引用文
 docx.toolbar.intense-quote	引用文 2
 docx.toolbar.list-paragraph	リスト段落
+docx.toolbar.style-strong	強調太字
+docx.toolbar.style-emphasis	強調斜体
+docx.toolbar.style-subtle-emphasis	斜体
+docx.toolbar.style-intense-emphasis	強調斜体 2
+docx.toolbar.style-subtle-reference	参照
+docx.toolbar.style-intense-reference	参照 2
+docx.toolbar.style-book-title	書名
 docx.help-panels.caption	図表番号
 docx.toolbar.no-spacing	行間詰め
 docx.toolbar.toc-heading	目次の見出し
@@ -2396,8 +2407,8 @@ docx.style-panel.theme-body-east-asian	+本文の日本語のフォント
 docx.style-panel.theme-heading-east-asian	+見出しの日本語のフォント
 docx.odt-unkept.shapes	図形・テキスト ボックス
 docx.odt-unkept.row-lines	表の行の中に引いた線（一太郎の文書から）
-docx.odt-unkept.format-changes	段落・表・ページ設定の書式の変更履歴
 docx.print.comment-balloon	コメントの追加 [{mark}]:
+docx.print.format-balloon	書式設定:
 docx.show-borders-and-shading	線種と網かけ…
 docx.borders-shading.title	線種と網かけ
 docx.borders-shading.setting	種類

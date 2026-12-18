@@ -4,7 +4,7 @@
 //! For each chart with a manual plot layout, print the space the layout
 //! leaves beside the plot and the value-axis labels there (debugging aid).
 
-use ibis_doc_model::{AxisKind, ShapeKind, Side, format_number};
+use ibis_doc_model::{AxisKind, LayoutMode, ShapeKind, Side, format_number};
 
 fn main() {
     let path = std::env::args().nth(1).expect("pptx");
@@ -13,10 +13,13 @@ fn main() {
     for (n, slide) in p.slides.iter().enumerate() {
         for shape in &slide.shapes {
             let ShapeKind::Chart(chart) = &shape.kind else { continue };
-            let Some(plot) = chart.plot_area else { continue };
+            // (A plot moved from where Office puts it, `xMode` factor, has no left edge in the file.)
+            let Some(plot) = chart.plot_area.filter(|p| p.x_mode == LayoutMode::Edge) else { continue };
+            let (Some(x), Some(across)) = (plot.x, plot.w) else { continue };
+            let end = if plot.w_mode == LayoutMode::Edge { across } else { x + across };
             let w = shape.frame.width as f64 * px;
-            let left = plot.x as f64 / 100_000.0 * w;
-            let right = (1.0 - (plot.x + plot.width) as f64 / 100_000.0) * w;
+            let left = x as f64 / 100_000.0 * w;
+            let right = (1.0 - end as f64 / 100_000.0) * w;
             let mut out = Vec::new();
             for a in chart.axes.iter().filter(|a| a.kind == AxisKind::Value && !a.deleted) {
                 let high = a.max.map(|m| m.0).unwrap_or(0.0);

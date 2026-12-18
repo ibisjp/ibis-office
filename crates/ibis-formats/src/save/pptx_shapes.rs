@@ -198,6 +198,28 @@ pub(crate) fn write_slide(
             chart_rels.insert(shape.id, rel);
             continue;
         }
+        if let Some(original) = entry.copy_of {
+            // A copy of a chart of this presentation (K0252): copy its chart part (and owned workbook/style/colors parts).
+            let source = map.shapes.get(&original).ok_or_else(|| unsupported("グラフの複製・貼り付け"))?;
+            let src_part = chart_part_at(package, &source.part, &source.path).map_err(|_| unsupported("グラフの複製・貼り付け"))?;
+            let kind = package
+                .relationships(&source.part)?
+                .into_iter()
+                .find(|r| !r.external && r.target_part(&source.part).as_deref() == Some(src_part.as_str()))
+                .map(|r| r.kind)
+                .unwrap_or_else(|| super::pptx_new_chart::REL_CHART.to_string());
+            let part = super::pptx::copy_owned_part(package, &src_part)?;
+            if let Some(before) = target.old.iter().find_map(|o| match &o.kind {
+                ShapeKind::Chart(c) if o.id == original => Some(c.as_ref()),
+                _ => None,
+            }) && before != after.as_ref()
+            {
+                write_chart_changes(package, &part, before, after, None)?;
+            }
+            let rel = package.add_relationship(&target.part, &kind, &super::pptx::relative(&target.part, &part), false)?;
+            chart_rels.insert(shape.id, rel);
+            continue;
+        }
         let (rel, part) = super::pptx_new_chart::add_chart_part(package, &target.part, entry.kind)?;
         if let Some(template) = &entry.template {
             write_chart_changes(package, &part, template, after, super::pptx_chart_data::matching(chart_data, shape.id, after))?;

@@ -1,38 +1,37 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-//! アクセシビリティ チェック (Check Accessibility: PPTX-ACCESS-001):
-//! プレゼンテーション全体のアクセシビリティ問題（代替テキストの不足、
-//! スライドタイトルの欠落、表の見出し行の未設定等）をスキャン・検出し、
+//! アクセシビリティ チェック (Check Accessibility: PPTX-ACCESS-001, #417):
+//! 共通規則エンジン (`ibis_formats::accessibility`) でプレゼンテーション全体を検査し、
 //! 該当オブジェクトへのフォーカスや修正を支援する。
 
 use gpui_kit::component::{ActiveTheme as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use ibis_doc_model::{ShapeId, ShapeKind, SlideId};
+use ibis_doc_model::{Command, Fill, Rgb, ShapeId, ShapeKind, SlideId};
+pub(crate) use ibis_formats::accessibility::{
+    AccessibilityRuleId, AccessibilitySeverity as IssueSeverity, IssueLocation,
+    REQUIRED_NON_TEXT_CONTRAST, contrast_ratio as shared_contrast_ratio, fix_contrast_rgb,
+    fix_contrast_theme_ref, required_text_contrast,
+};
+#[cfg(feature = "scenarios")]
+pub(crate) use ibis_formats::accessibility::{contrast_ratio, relative_luminance};
 
 use crate::shell::chrome::SidebarPanel;
 use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
-/// アクセシビリティの問題の種類
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[allow(dead_code)]
-pub(crate) enum IssueSeverity {
-    Error,
-    Warning,
-    Tip,
-}
-
 /// 検出されたアクセシビリティの問題
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct AccessibilityIssue {
+    pub(crate) rule: AccessibilityRuleId,
     pub(crate) severity: IssueSeverity,
     pub(crate) slide_id: SlideId,
     pub(crate) slide_index: usize,
     pub(crate) shape_id: Option<ShapeId>,
     pub(crate) title: String,
+    pub(crate) target_name: String,
     pub(crate) description: String,
     pub(crate) fix_type: IssueFixType,
 }
@@ -50,6 +49,25 @@ pub(crate) enum IssueFixType {
     CheckReadingOrder,
     FixContrast,
     AddMediaCaptions,
+    General,
+}
+
+fn fix_type_for_rule(rule: AccessibilityRuleId) -> IssueFixType {
+    match rule {
+        AccessibilityRuleId::MissingAltText | AccessibilityRuleId::PlaceholderAltText => IssueFixType::AddAltText,
+        AccessibilityRuleId::MissingSlideTitle => IssueFixType::AddSlideTitle,
+        AccessibilityRuleId::DuplicateSlideTitle => IssueFixType::MakeTitleUnique,
+        AccessibilityRuleId::MissingTableHeader => IssueFixType::EnableTableHeader,
+        AccessibilityRuleId::AmbiguousLinkText
+        | AccessibilityRuleId::RawUrlLink
+        | AccessibilityRuleId::ColorOnlyLink => IssueFixType::UseMeaningfulLinkText,
+        AccessibilityRuleId::CheckReadingOrder => IssueFixType::CheckReadingOrder,
+        AccessibilityRuleId::InsufficientContrast | AccessibilityRuleId::InsufficientNonTextContrast => {
+            IssueFixType::FixContrast
+        }
+        AccessibilityRuleId::MissingMediaCaptions => IssueFixType::AddMediaCaptions,
+        _ => IssueFixType::General,
+    }
 }
 
 /// プレゼンテーションのアクセシビリティ検査結果
@@ -58,6 +76,7 @@ pub(crate) struct AccessibilityReport {
     pub(crate) errors: Vec<AccessibilityIssue>,
     pub(crate) warnings: Vec<AccessibilityIssue>,
     pub(crate) tips: Vec<AccessibilityIssue>,
+    pub(crate) truncated: bool,
 }
 
 impl AccessibilityReport {
@@ -71,374 +90,42 @@ impl AccessibilityReport {
     }
 }
 
-/// スライドのタイトル文字列を取得する
-pub(crate) fn slide_title(slide: &ibis_doc_model::Slide) -> Option<String> {
-    slide
-        .shapes
-        .iter()
-        .find_map(|s| {
-            let is_title_ph = slide.placeholders.get(&s.id).is_some_and(|ph| ph.placeholder.normalized() == "title");
-            if is_title_ph {
-                s.text_body().and_then(|tb| {
-                    let t = tb.text().trim().to_string();
-                    if !t.is_empty() { Some(t) } else { None }
-                })
-            } else {
-                None
-            }
-        })
-        .or_else(|| {
-            slide.name.as_ref().and_then(|n| {
-                let t = n.trim().to_string();
-                if !t.is_empty() { Some(t) } else { None }
-            })
-        })
-}
-
-/// リンクの表示テキストが説明的（意味のあるテキスト）かどうかを判定する (PPTX-ACCESS-008):
-/// URLそのものや、「ここをクリック」「詳細」などの曖昧・非説明的な文言はスクリーンリーダー
-/// 利用者にとって目的が判別できないため、false を返す。
-pub(crate) fn is_meaningful_link_text(text: &str) -> bool {
-    let trimmed = text.trim();
-    if trimmed.is_empty() {
-        return false;
-    }
-
-    let lower = trimmed.to_lowercase();
-
-    // 1. URLそのものが表示テキストになっている場合 (Raw URL)
-    if lower.starts_with("http://")
-        || lower.starts_with("https://")
-        || lower.starts_with("ftp://")
-        || lower.starts_with("www.")
-    {
-        return false;
-    }
-
-    // 2. 曖昧・非説明的な語句 (Vague / Non-descriptive phrases)
-    const VAGUE_PHRASES: &[&str] = &[
-        "ここをクリック", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "ここをクリックしてください", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "こちらをクリック", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "こちら", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "ここ", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "詳細", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "詳細はこちら", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "リンク", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "ハイパーリンク", // i18n-ok（検査に使う語句：文書のリンク文字列と比べる）
-        "ウェブサイト", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "サイト", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "ホームページ", // i18n-ok（曖昧なリンク文言の照合語（判定に使う）。VAGUE_PHRASES。ソースはその）
-        "click here",
-        "click",
-        "here",
-        "link",
-        "hyperlink",
-        "more",
-        "more info",
-        "details",
-        "website",
-        "read more",
-        "learn more",
-        "page",
-    ];
-
-    if VAGUE_PHRASES.iter().any(|v| lower == *v) {
-        return false;
-    }
-
-    true
-}
-
-/// sRGB のコンポーネント (0..=255) を線形輝度に変換
-fn linear_srgb_component(c: u8) -> f64 {
-    let s = c as f64 / 255.0;
-    if s <= 0.04045 {
-        s / 12.92
-    } else {
-        ((s + 0.055) / 1.055).powf(2.4)
-    }
-}
-
-/// 相対輝度（Relative Luminance: W3C WCAG 2.1 基準）
-pub(crate) fn relative_luminance(rgb: ibis_doc_model::Rgb) -> f64 {
-    0.2126 * linear_srgb_component(rgb.r()) + 0.7152 * linear_srgb_component(rgb.g()) + 0.0722 * linear_srgb_component(rgb.b())
-}
-
-/// 2色のコントラスト比（Contrast Ratio: 1.0..=21.0）
-pub(crate) fn contrast_ratio(c1: ibis_doc_model::Rgb, c2: ibis_doc_model::Rgb) -> f64 {
-    let l1 = relative_luminance(c1);
-    let l2 = relative_luminance(c2);
-    let (lighter, darker) = if l1 >= l2 { (l1, l2) } else { (l2, l1) };
-    (lighter + 0.05) / (darker + 0.05)
-}
-
-/// プレゼンテーション全体をスキャンしてアクセシビリティ問題を検査する
+/// プレゼンテーション全体を共通エンジン (`ibis_formats::accessibility`) でスキャンする (#417 L4)。
 pub(crate) fn check_accessibility(p: &ibis_doc_model::Presentation) -> AccessibilityReport {
+    let shared = ibis_formats::accessibility::check_pptx_accessibility(p);
+    let fallback_slide = p.slides.first().map(|s| s.id).unwrap_or(SlideId(0));
     let mut errors = Vec::new();
     let mut warnings = Vec::new();
     let mut tips = Vec::new();
 
-    // スライド タイトルの収集（一意性・重複検査用: PPTX-ACCESS-002）
-    let mut title_occurrences: std::collections::HashMap<String, Vec<usize>> = std::collections::HashMap::new();
-
-    for (idx, slide) in p.slides.iter().enumerate() {
-        let slide_num = idx + 1;
-
-        // 1. スライド タイトルの欠落チェック
-        if let Some(t) = slide_title(slide) {
-            title_occurrences.entry(t).or_default().push(idx);
-        } else {
-            errors.push(AccessibilityIssue {
-                severity: IssueSeverity::Error,
-                slide_id: slide.id,
-                slide_index: idx,
-                shape_id: None,
-                title: crate::shell::i18n::format("_pptx.slide-slide-num-missing-slide-title", &[("slide_num", &slide_num)]),
-                description: crate::shell::i18n::text("_pptx.give-each-slide-a-title-so-screen-reader-users-c").into(),
-                fix_type: IssueFixType::AddSlideTitle,
-            });
-        }
-
-        // 2. 図形・画像・表のチェック
-        for shape in &slide.shapes {
-            let shape_name = slide.shape_names.get(&shape.id).cloned().unwrap_or_else(|| crate::shell::i18n::text("insert.shape").into());
-
-            match &shape.kind {
-                ShapeKind::Picture(pic) => {
-                    // 装飾用としてマークされているか確認
-                    let is_decorative = slide.decorative_shapes.contains(&shape.id);
-                    let has_alt = slide.shape_alt_texts.get(&shape.id).is_some_and(|a| !a.description.trim().is_empty() || !a.title.trim().is_empty());
-
-                    if !is_decorative && !has_alt {
-                        errors.push(AccessibilityIssue {
-                            severity: IssueSeverity::Error,
-                            slide_id: slide.id,
-                            slide_index: idx,
-                            shape_id: Some(shape.id),
-                            title: crate::shell::i18n::format("_pptx.slide-slide-num-missing-alternative-text-shape-n", &[("slide_num", &slide_num), ("shape_name", &shape_name)]),
-                            description: crate::shell::i18n::text("_pptx.add-alternative-text-so-people-with-low-vision-c").into(),
-                            fix_type: IssueFixType::AddAltText,
-                        });
-                    }
-
-                    // メディアクリップ（動画・音声）の字幕チェック (PPTX-ACCESS-010)
-                    if let Some(clip) = &pic.clip {
-                        if !clip.options.has_captions() && !is_decorative {
-                            warnings.push(AccessibilityIssue {
-                                severity: IssueSeverity::Warning,
-                                slide_id: slide.id,
-                                slide_index: idx,
-                                shape_id: Some(shape.id),
-                                title: crate::shell::i18n::format("_pptx.slide-slide-num-media-is-missing-captions-shape", &[("slide_num", &slide_num), ("shape_name", &shape_name)]),
-                                description: crate::shell::i18n::text("_pptx.add-closed-captions-webvtt-so-people-who-are-dea").into(),
-                                fix_type: IssueFixType::AddMediaCaptions,
-                            });
-                        }
-                    }
-                }
-                ShapeKind::Chart(_) => {
-                    let is_decorative = slide.decorative_shapes.contains(&shape.id);
-                    let has_alt = slide.shape_alt_texts.get(&shape.id).is_some_and(|a| !a.description.trim().is_empty() || !a.title.trim().is_empty());
-
-                    if !is_decorative && !has_alt {
-                        errors.push(AccessibilityIssue {
-                            severity: IssueSeverity::Error,
-                            slide_id: slide.id,
-                            slide_index: idx,
-                            shape_id: Some(shape.id),
-                            title: crate::shell::i18n::format("_pptx.slide-slide-num-missing-alternative-text-shape-n", &[("slide_num", &slide_num), ("shape_name", &shape_name)]),
-                            description: crate::shell::i18n::text("_pptx.add-alternative-text-so-people-with-low-vision-c").into(),
-                            fix_type: IssueFixType::AddAltText,
-                        });
-                    }
-                }
-                ShapeKind::Auto(auto) => {
-                    // テキストを持たない意味のある図形で、代替テキストがない場合
-                    let has_text = auto.text.as_ref().is_some_and(|tb| !tb.text().trim().is_empty());
-                    let is_decorative = slide.decorative_shapes.contains(&shape.id);
-                    let has_alt = slide.shape_alt_texts.get(&shape.id).is_some_and(|a| !a.description.trim().is_empty() || !a.title.trim().is_empty());
-
-                    if !has_text && !is_decorative && !has_alt {
-                        errors.push(AccessibilityIssue {
-                            severity: IssueSeverity::Error,
-                            slide_id: slide.id,
-                            slide_index: idx,
-                            shape_id: Some(shape.id),
-                            title: crate::shell::i18n::format("_pptx.slide-slide-num-missing-alternative-text-shape-n", &[("slide_num", &slide_num), ("shape_name", &shape_name)]),
-                            description: crate::shell::i18n::text("_pptx.add-alternative-text-to-the-shape-or-mark-it-as").into(),
-                            fix_type: IssueFixType::AddAltText,
-                        });
-                    }
-                }
-                ShapeKind::Table(table) => {
-                    // 表の見出し行チェック
-                    if !table.style_options.first_row {
-                        warnings.push(AccessibilityIssue {
-                            severity: IssueSeverity::Warning,
-                            slide_id: slide.id,
-                            slide_index: idx,
-                            shape_id: Some(shape.id),
-                            title: crate::shell::i18n::format("_pptx.slide-slide-num-table-header-row-is-not-set", &[("slide_num", &slide_num)]),
-                            description: crate::shell::i18n::text("_pptx.turn-on-the-header-row-option-so-screen-readers").into(),
-                            fix_type: IssueFixType::EnableTableHeader,
-                        });
-                    }
-                }
-                _ => {}
-            }
-
-            // 2-d. ハイパーリンク テキストの意味・わかりやすさの検査 (PPTX-ACCESS-008)
-            // (1) テキスト内のリンク
-            if let Some(tb) = shape.text_body() {
-                for p in &tb.paragraphs {
-                    for run in &p.runs {
-                        if run.style.link.is_some() && !is_meaningful_link_text(&run.text) {
-                            let raw_text = run.text.trim();
-                            let display_label = if raw_text.chars().count() > 25 {
-                                format!("{}...", raw_text.chars().take(22).collect::<String>())
-                            } else {
-                                raw_text.to_string()
-                            };
-                            warnings.push(AccessibilityIssue {
-                                severity: IssueSeverity::Warning,
-                                slide_id: slide.id,
-                                slide_index: idx,
-                                shape_id: Some(shape.id),
-                                title: crate::shell::i18n::format("_pptx.slide-slide-num-use-descriptive-link-text-displa", &[("slide_num", &slide_num), ("display_label", &display_label)]),
-                                description: crate::shell::i18n::text("_pptx.instead-of-showing-a-url-or-using-general-phrase").into(),
-                                fix_type: IssueFixType::UseMeaningfulLinkText,
-                            });
-                        }
-                    }
-                }
-            }
-
-            // (2) 図形自体のリンク
-            if slide.shape_links.contains_key(&shape.id) {
-                let text = shape.text_body().map(|tb| tb.text()).unwrap_or_default();
-                if !is_meaningful_link_text(&text) {
-                    let display_label = if text.trim().is_empty() {
-                        shape_name.clone()
-                    } else if text.trim().chars().count() > 25 {
-                        format!("{}...", text.trim().chars().take(22).collect::<String>())
-                    } else {
-                        text.trim().to_string()
-                    };
-                    warnings.push(AccessibilityIssue {
-                        severity: IssueSeverity::Warning,
-                        slide_id: slide.id,
-                        slide_index: idx,
-                        shape_id: Some(shape.id),
-                        title: crate::shell::i18n::format("_pptx.slide-slide-num-use-descriptive-link-text-displa", &[("slide_num", &slide_num), ("display_label", &display_label)]),
-                        description: crate::shell::i18n::text("_pptx.instead-of-showing-a-url-or-using-general-phrase").into(),
-                        fix_type: IssueFixType::UseMeaningfulLinkText,
-                    });
-                }
-            }
-
-            // 2-c. テキストのコントラスト比検査 (Check Text Contrast: PPTX-ACCESS-011)
-            if let Some(tb) = shape.text_body() {
-                let shape_fill_rgb = match &shape.kind {
-                    ShapeKind::Auto(auto) => match &auto.fill {
-                        ibis_doc_model::Fill::Solid(c) => Some(c.rgb),
-                        _ => None,
-                    },
-                    _ => None,
-                };
-                let bg_rgb = shape_fill_rgb.unwrap_or_else(|| {
-                    match &slide.background {
-                        ibis_doc_model::Fill::Solid(c) => c.rgb,
-                        _ => ibis_doc_model::Rgb::WHITE,
-                    }
-                });
-
-                let mut min_contrast: Option<(f64, f64, ibis_doc_model::Rgb, ibis_doc_model::Rgb)> = None;
-
-                for p in &tb.paragraphs {
-                    for run in &p.runs {
-                        let text = run.text.trim();
-                        if text.is_empty() {
-                            continue;
-                        }
-                        let look = tb.style.with_run(&run.style);
-                        let text_rgb = look.color;
-                        let is_large = look.font_size >= 1800 || (look.bold && look.font_size >= 1400);
-                        let required_ratio = if is_large { 3.0 } else { 4.5 };
-                        let ratio = contrast_ratio(text_rgb, bg_rgb);
-
-                        if ratio < required_ratio {
-                            let is_worse = match min_contrast {
-                                Some((min_r, _, _, _)) => ratio < min_r,
-                                None => true,
-                            };
-                            if is_worse {
-                                min_contrast = Some((ratio, required_ratio, text_rgb, bg_rgb));
-                            }
-                        }
-                    }
-                }
-
-                if let Some((ratio, req, text_rgb, bg_rgb)) = min_contrast {
-                    warnings.push(AccessibilityIssue {
-                        severity: IssueSeverity::Warning,
-                        slide_id: slide.id,
-                        slide_index: idx,
-                        shape_id: Some(shape.id),
-                        title: crate::shell::i18n::format("_pptx.slide-slide-num-text-contrast-is-insufficient-sh", &[("slide_num", &slide_num), ("shape_name", &shape_name)]),
-                        description: crate::shell::i18n::format(
-                            "_pptx.the-contrast-between-the-text-color-text-and-the",
-                            &[
-                                ("text", &format!("{:06X}", text_rgb.0)),
-                                ("background", &format!("{:06X}", bg_rgb.0)),
-                                ("ratio", &format!("{:.1}", ratio)),
-                                ("recommended", &format!("{:.1}", req)),
-                            ],
-                        ),
-                        fix_type: IssueFixType::FixContrast,
-                    });
-                }
-            }
-        }
-
-        // 2-e. 読み上げ順序の確認推奨（Check Reading Order: PPTX-ACCESS-004）
-        let content_count = slide.shapes.iter().filter(|s| !slide.decorative_shapes.contains(&s.id)).count();
-        if content_count >= 2 {
-            tips.push(AccessibilityIssue {
-                severity: IssueSeverity::Tip,
-                slide_id: slide.id,
-                slide_index: idx,
-                shape_id: None,
-                title: crate::shell::i18n::format("_pptx.slide-slide-num-check-the-reading-order", &[("slide_num", &slide_num)]),
-                description: crate::shell::i18n::text("pptx.accessibility-panel.check-reading-order-pane-ensure").to_string(),
-                fix_type: IssueFixType::CheckReadingOrder,
-            });
+    for item in shared.issues {
+        let (slide_id, slide_index, shape_id) = match item.location {
+            IssueLocation::Pptx { slide_id, slide_index, shape_id } => (slide_id, slide_index, shape_id),
+            _ => (fallback_slide, 0, None),
+        };
+        let title = text(item.rule.title_key()).to_string();
+        let target_name = crate::shell::i18n::localize_accessibility_target(&item.target_name);
+        let issue = AccessibilityIssue {
+            rule: item.rule,
+            severity: item.severity,
+            slide_id,
+            slide_index,
+            shape_id,
+            title,
+            target_name,
+            description: text(item.rule.desc_key()).to_string(),
+            fix_type: fix_type_for_rule(item.rule),
+        };
+        match item.severity {
+            IssueSeverity::Error => errors.push(issue),
+            IssueSeverity::Warning => warnings.push(issue),
+            IssueSeverity::Notice => tips.push(issue),
         }
     }
 
-    // 3. スライドの一意なタイトル（重複チェック: PPTX-ACCESS-002）
-    for (title, indices) in title_occurrences {
-        if indices.len() > 1 {
-            for idx in indices {
-                let slide = &p.slides[idx];
-                let slide_num = idx + 1;
-                warnings.push(AccessibilityIssue {
-                    severity: IssueSeverity::Warning,
-                    slide_id: slide.id,
-                    slide_index: idx,
-                    shape_id: None,
-                    title: crate::shell::i18n::format("_pptx.slide-slide-num-duplicate-slide-title-title", &[("slide_num", &slide_num), ("title", &title)]),
-                    description: crate::shell::i18n::text("_pptx.give-each-slide-a-unique-title-such-as-a-number").into(),
-                    fix_type: IssueFixType::MakeTitleUnique,
-                });
-            }
-        }
-    }
-
-    // スライド順にソートして一貫性のある一覧にする
     warnings.sort_by_key(|w| (w.slide_index, w.shape_id.map(|s| s.0)));
 
-    AccessibilityReport { errors, warnings, tips }
+    AccessibilityReport { errors, warnings, tips, truncated: shared.truncated }
 }
 
 /// サイドバーに表示するアクセシビリティ チェック パネル
@@ -466,15 +153,47 @@ impl BaseEditor {
             self.shape_edit.alt_text_panel = None;
         }
         self.sidebar_open = true;
+        self.promote_right_pane("pptx_accessibility_panel");
         cx.notify();
     }
 
-    /// アクセシビリティ チェック パネルを閉じる
+    pub fn is_pptx_accessibility_panel_open(&self) -> bool {
+        self.pptx().and_then(|s| s.accessibility_panel.as_ref()).is_some()
+    }
+
+    pub fn pptx_accessibility_issue_count(&self) -> usize {
+        self.pptx()
+            .and_then(|s| s.accessibility_panel.as_ref())
+            .map_or(0, |p| p.report.total_issues())
+    }
+
+    pub fn pptx_accessibility_selected(&self) -> Option<usize> {
+        self.pptx()
+            .and_then(|s| s.accessibility_panel.as_ref())
+            .and_then(|p| p.selected_issue)
+    }
+
+    pub fn find_pptx_accessibility_issue(
+        &self,
+        slide_id: SlideId,
+        shape_id: Option<ShapeId>,
+        rule: AccessibilityRuleId,
+    ) -> Option<usize> {
+        let p = self.pptx()?.accessibility_panel.as_ref()?;
+        p.report
+            .errors
+            .iter()
+            .chain(p.report.warnings.iter())
+            .chain(p.report.tips.iter())
+            .position(|i| i.slide_id == slide_id && i.shape_id == shape_id && i.rule == rule)
+    }
+
+    /// アクセシビリティ チェック パネルの状態をクリア（シナリオ試験用；実画面では右上の × で閉じる：K0229）
+    #[cfg(feature = "scenarios")]
     pub(crate) fn close_pptx_accessibility_panel(&mut self, cx: &mut Context<Self>) {
         if let Some(s) = self.pptx_mut() {
             s.accessibility_panel = None;
         }
-        self.sidebar_open = false;
         cx.notify();
     }
 
@@ -490,7 +209,7 @@ impl BaseEditor {
     }
 
     /// 問題のあるスライドおよび図形にジャンプ（フォーカス）
-    pub(crate) fn jump_to_pptx_accessibility_issue(&mut self, issue_idx: usize, cx: &mut Context<Self>) {
+    pub fn jump_to_pptx_accessibility_issue(&mut self, issue_idx: usize, cx: &mut Context<Self>) {
         let issue = {
             let Some(p) = self.pptx().and_then(|s| s.accessibility_panel.as_ref()) else { return };
             let all: Vec<_> = p.report.errors.iter().chain(p.report.warnings.iter()).chain(p.report.tips.iter()).cloned().collect();
@@ -532,12 +251,159 @@ impl BaseEditor {
     }
 
     /// 特定のアクセシビリティ問題の表に対してタイトル行（見出し行）を有効化し、再検査する
-    pub(crate) fn enable_accessibility_issue_table_header(&mut self, issue_idx: usize, cx: &mut Context<Self>) {
+    pub fn enable_accessibility_issue_table_header(&mut self, issue_idx: usize, cx: &mut Context<Self>) {
         self.jump_to_pptx_accessibility_issue(issue_idx, cx);
         if !self.table_option_checked(crate::editing::TableOption::FirstRow) {
             self.toggle_table_option(crate::editing::TableOption::FirstRow, cx);
         }
         self.recheck_pptx_accessibility(cx);
+    }
+
+    /// コントラスト不足（図形テキスト・線・表セル文字/罫線）を WCAG 2.1 AA 基準へ 1 手で修正（Undo/Redo・テーマ色維持対応; #417 D8 / T39）
+    pub fn fix_pptx_accessibility_contrast(&mut self, issue_idx: usize, cx: &mut Context<Self>) -> bool {
+        let issue = {
+            let Some(p) = self.pptx().and_then(|s| s.accessibility_panel.as_ref()) else { return false };
+            let all: Vec<_> = p.report.errors.iter().chain(p.report.warnings.iter()).chain(p.report.tips.iter()).cloned().collect();
+            let Some(item) = all.get(issue_idx).cloned() else { return false };
+            item
+        };
+        if issue.fix_type != IssueFixType::FixContrast {
+            return false;
+        }
+        self.jump_to_pptx_accessibility_issue(issue_idx, cx);
+
+        let Some(shape_id) = issue.shape_id else { return false };
+        let theme_colors = self.presentation().theme_colors.clone();
+        let Some(slide) = self.presentation().slides.iter().find(|s| s.id == issue.slide_id) else {
+            return false;
+        };
+        let slide_bg = match &slide.background {
+            Fill::Solid(c) => c.rgb,
+            _ => Rgb::WHITE,
+        };
+        let Some(shape) = slide.shapes.iter().find(|s| s.id == shape_id) else {
+            return false;
+        };
+
+        let fix_text_body = |tb: &ibis_doc_model::TextBody, bg: Rgb| -> Option<ibis_doc_model::TextBody> {
+            let mut new_tb = tb.clone();
+            let mut changed = false;
+            for p in &mut new_tb.paragraphs {
+                for r in &mut p.runs {
+                    if r.text.trim().is_empty() {
+                        continue;
+                    }
+                    let look = new_tb.style.with_run(&r.style);
+                    let req = required_text_contrast(look.font_size, look.bold);
+                    if shared_contrast_ratio(look.color, bg) < req {
+                        if let Some(tr) = r.style.color_theme.or(new_tb.style.color_theme)
+                            && let Some((rgb, fixed_tr)) =
+                                fix_contrast_theme_ref(tr, bg, req, &theme_colors)
+                        {
+                            r.style.color = Some(rgb);
+                            r.style.color_theme = Some(fixed_tr);
+                        } else {
+                            r.style.color = Some(fix_contrast_rgb(look.color, bg, req));
+                            r.style.color_theme = None;
+                        }
+                        changed = true;
+                    }
+                }
+            }
+            changed.then_some(new_tb)
+        };
+
+        let fix_stroke = |stroke: &ibis_doc_model::Stroke, bg: Rgb| -> Option<ibis_doc_model::Stroke> {
+            if shared_contrast_ratio(stroke.color.rgb, bg) >= REQUIRED_NON_TEXT_CONTRAST {
+                return None;
+            }
+            let mut fixed = stroke.clone();
+            if let Some(tr) = fixed.color.theme
+                && let Some((rgb, fixed_tr)) =
+                    fix_contrast_theme_ref(tr, bg, REQUIRED_NON_TEXT_CONTRAST, &theme_colors)
+            {
+                fixed.color.rgb = rgb;
+                fixed.color.theme = Some(fixed_tr);
+            } else {
+                fixed.color.rgb = fix_contrast_rgb(fixed.color.rgb, bg, REQUIRED_NON_TEXT_CONTRAST);
+                fixed.color.theme = None;
+            }
+            Some(fixed)
+        };
+
+        let cmd: Option<Command> = match &shape.kind {
+            ShapeKind::Table(tbl) => {
+                let mut new_tbl = (**tbl).clone();
+                let mut changed = false;
+                for row in &mut new_tbl.rows {
+                    for cell in &mut row.cells {
+                        if cell.merged {
+                            continue;
+                        }
+                        let cell_bg = cell.fill.backdrop_rgb().unwrap_or(slide_bg);
+                        if issue.rule == AccessibilityRuleId::InsufficientContrast
+                            && let Some(fixed_tb) = fix_text_body(&cell.text, cell_bg)
+                        {
+                            cell.text = fixed_tb;
+                            changed = true;
+                        }
+                        if issue.rule == AccessibilityRuleId::InsufficientNonTextContrast {
+                            for slot in [
+                                &mut cell.borders.top,
+                                &mut cell.borders.bottom,
+                                &mut cell.borders.left,
+                                &mut cell.borders.right,
+                            ] {
+                                if let Some(b) = slot.as_ref()
+                                    && let Some(fixed_b) = fix_stroke(b, cell_bg)
+                                {
+                                    *slot = Some(fixed_b);
+                                    changed = true;
+                                }
+                            }
+                        }
+                    }
+                }
+                changed.then(|| Command::SetShapeKind {
+                    slide: issue.slide_id,
+                    shape: shape_id,
+                    kind: Box::new(ShapeKind::Table(Box::new(new_tbl))),
+                })
+            }
+            _ => match issue.rule {
+                AccessibilityRuleId::InsufficientContrast => {
+                    let bg = shape.backdrop_rgb().unwrap_or(slide_bg);
+                    shape.text_body().and_then(|tb| fix_text_body(tb, bg)).map(|body| {
+                        Command::SetTextBody {
+                            slide: issue.slide_id,
+                            shape: shape_id,
+                            body,
+                        }
+                    })
+                }
+                AccessibilityRuleId::InsufficientNonTextContrast => {
+                    let existing = match &shape.kind {
+                        ShapeKind::Auto(a) => a.stroke.as_ref(),
+                        ShapeKind::Picture(p) => p.stroke.as_ref(),
+                        ShapeKind::Line(s) => Some(s),
+                        _ => None,
+                    };
+                    existing.and_then(|s| fix_stroke(s, slide_bg)).map(|stroke| {
+                        Command::SetStroke {
+                            slide: issue.slide_id,
+                            shape: shape_id,
+                            stroke: Some(stroke),
+                        }
+                    })
+                }
+                _ => None,
+            },
+        };
+
+        let Some(cmd) = cmd else { return false };
+        crate::document_values::FIX_CONTRAST.run(self, cmd, cx);
+        self.recheck_pptx_accessibility(cx);
+        true
     }
 
     /// アクセシビリティ チェック項目カードの右クリック コンテキストメニュー項目 (PPTX-ACCESS-001..011, PPTX-AUDIT-003)
@@ -620,14 +486,27 @@ impl BaseEditor {
                                 if e.pptx().is_some() {
                                     e.set_selection(vec![sid]);
                                 }
-                                e.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), "ja-JP", &crate::shell::i18n::text("_pptx.caption-template"), cx);
+                                e.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), crate::shell::i18n::language().tag(), &crate::shell::i18n::text("_pptx.caption-template"), cx);
                             }
                             e.recheck_pptx_accessibility(cx);
                         })
                         .into(),
                 );
             }
-            IssueFixType::MakeTitleUnique | IssueFixType::UseMeaningfulLinkText | IssueFixType::FixContrast => {}
+            IssueFixType::FixContrast => {
+                entries.push(MenuEntry::Separator);
+                entries.push(
+                    MenuItem::tr("a11y.fix.contrast")
+                        .icon("contrast")
+                        .on(move |e, _, cx| {
+                            e.fix_pptx_accessibility_contrast(issue_idx, cx);
+                        })
+                        .into(),
+                );
+            }
+            IssueFixType::MakeTitleUnique
+            | IssueFixType::UseMeaningfulLinkText
+            | IssueFixType::General => {}
         }
 
         entries.extend([
@@ -635,10 +514,6 @@ impl BaseEditor {
             MenuItem::tr("pptx.inspect-panel.reinspect")
                 .icon("refresh")
                 .on(|e, _, cx| e.recheck_pptx_accessibility(cx))
-                .into(),
-            MenuItem::tr("_shell.close")
-                .icon("close")
-                .on(|e, _, cx| e.close_pptx_accessibility_panel(cx))
                 .into(),
         ]);
         entries
@@ -670,7 +545,11 @@ impl BaseEditor {
         let is_clean = report.is_clean();
 
         let clean_box = is_clean.then(|| {
+            let passed_label = text("pptx.accessibility-panel.no-accessibility-issues-found");
             v_flex()
+                .id("pptx-accessibility-passed")
+                .role(gpui_kit::Role::Status)
+                .aria_label(passed_label.clone())
                 .p_3()
                 .gap_1()
                 .rounded_md()
@@ -682,7 +561,7 @@ impl BaseEditor {
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_sm()
                         .text_color(cx.theme().primary)
-                        .child(text("pptx.accessibility-panel.no-accessibility-issues-found").to_string()),
+                        .child(passed_label.to_string()),
                 )
                 .child(
                     div()
@@ -692,14 +571,22 @@ impl BaseEditor {
                 )
         });
 
-        let mut issues_list = v_flex().gap_2();
+        let mut issues_list = v_flex()
+            .id("pptx-accessibility-items")
+            .role(gpui_kit::Role::List)
+            .aria_label(text("pptx.accessibility-panel.check-presentation-accessibility"))
+            .accessibility_id("pptx-accessibility-items")
+            .gap_2();
 
         let all_issues: Vec<_> = report.errors.iter().chain(report.warnings.iter()).chain(report.tips.iter()).cloned().collect();
+        let total_issues = all_issues.len();
+        let truncated = report.truncated || total_issues > 200;
 
-        for (ix, issue) in all_issues.iter().enumerate() {
+        for (ix, issue) in all_issues.iter().take(200).enumerate() {
             let is_selected = selected_idx == Some(ix);
             let is_error = issue.severity == IssueSeverity::Error;
             let title = issue.title.clone();
+            let target_name = issue.target_name.clone();
             let desc = issue.description.clone();
 
             let border_color = if is_selected {
@@ -718,8 +605,24 @@ impl BaseEditor {
                 cx.theme().background
             };
 
+            let sev_label = text(issue.severity.i18n_key());
+            let card_aria_label = if target_name.is_empty() {
+                format!("{sev_label}: {title}")
+            } else {
+                format!("{sev_label}: {title} — {target_name}")
+            };
+            let card_aria_desc = desc.clone();
+            let has_target = !target_name.is_empty();
+
             let item = v_flex()
+                .w_full()
+                .min_w_0()
+                .overflow_hidden()
                 .id(("access-issue-card", ix))
+                .role(gpui_kit::Role::ListItem)
+                .aria_label(card_aria_label)
+                .aria_description(card_aria_desc)
+                .accessibility_id(format!("pptx-acc-issue-{ix}"))
                 .p_2()
                 .gap_1()
                 .rounded_md()
@@ -738,99 +641,122 @@ impl BaseEditor {
                     }),
                 )
                 .child(
-                    h_flex()
-                        .justify_between()
-                        .items_center()
-                        .child(
-                            div()
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_sm()
-                                .text_color(if is_error { cx.theme().danger } else { cx.theme().foreground })
-                                .child(title),
-                        )
-                        .child(
-                            h_flex()
-                                .gap_1()
-                                .items_center()
-                                .when(matches!(issue.fix_type, IssueFixType::AddAltText | IssueFixType::MarkDecorative), |el| {
-                                    el.child(
-                                        crate::shell::chrome::action_button(("mark-decorative", ix))
-                                            .label(text("pptx.alt-text.decorative"))
-                                            .small()
-                                            .on_click(cx.listener(move |this, _, _window, cx| {
-                                                this.mark_accessibility_issue_decorative(ix, cx);
-                                            })),
-                                    )
-                                })
-                                .when(matches!(issue.fix_type, IssueFixType::AddSlideTitle | IssueFixType::AddHiddenTitle), |el| {
-                                    let s_id = issue.slide_id;
-                                    el.child(
-                                        crate::shell::chrome::action_button(("add-hidden-title", ix))
-                                            .label(text("pptx.accessibility-panel.add-hidden-title"))
-                                            .small()
-                                            .on_click(cx.listener(move |this, _, _window, cx| {
-                                                this.add_hidden_slide_title(s_id, None, cx);
-                                                this.recheck_pptx_accessibility(cx);
-                                            })),
-                                    )
-                                })
-                                .when(issue.fix_type == IssueFixType::EnableTableHeader, |el| {
-                                    el.child(
-                                        crate::shell::chrome::action_button(("enable-table-header", ix))
-                                            .label(text("table.header-row"))
-                                            .small()
-                                            .on_click(cx.listener(move |this, _, _window, cx| {
-                                                this.enable_accessibility_issue_table_header(ix, cx);
-                                            })),
-                                    )
-                                })
-                                .when(issue.fix_type == IssueFixType::CheckReadingOrder, |el| {
-                                    let s_id = issue.slide_id;
-                                    el.child(
-                                        crate::shell::chrome::action_button(("check-reading-order", ix))
-                                            .label(text("pptx.accessibility-panel.check-reading-order"))
-                                            .small()
-                                            .on_click(cx.listener(move |this, _, _window, cx| {
-                                                this.current_slide = s_id;
-                                                this.open_reading_order_pane(cx);
-                                            })),
-                                    )
-                                })
-                                .when(issue.fix_type == IssueFixType::AddMediaCaptions, |el| {
-                                    let s_id = issue.slide_id;
-                                    let sh_id = issue.shape_id;
-                                    el.child(
-                                        crate::shell::chrome::action_button(("add-media-captions", ix))
-                                            .label(text("_pptx.add-captions"))
-                                            .small()
-                                            .on_click(cx.listener(move |this, _, _window, cx| {
-                                                this.current_slide = s_id;
-                                                if let Some(sid) = sh_id {
-                                                    this.selection = Some(sid);
-                                                    if this.pptx().is_some() {
-                                                        this.set_selection(vec![sid]);
-                                                    }
-                                                    this.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), "ja-JP", &crate::shell::i18n::text("_pptx.caption-template"), cx);
-                                                }
-                                                this.recheck_pptx_accessibility(cx);
-                                            })),
-                                    )
-                                })
-                                .child(
-                                    crate::shell::chrome::action_button(("jump-issue", ix))
-                                        .label(text("_shell.view"))
-                                        .small()
-                                        .on_click(cx.listener(move |this, _, _window, cx| {
-                                            this.jump_to_pptx_accessibility_issue(ix, cx);
-                                        })),
-                                ),
-                        ),
+                    div()
+                        .w_full()
+                        .min_w_0()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_sm()
+                        .text_color(if is_error { cx.theme().danger } else { cx.theme().foreground })
+                        .child(title),
                 )
+                .when(has_target, |el| {
+                    el.child(
+                        div()
+                            .w_full()
+                            .min_w_0()
+                            .text_xs()
+                            .text_color(cx.theme().muted_foreground)
+                            .child(target_name),
+                    )
+                })
                 .child(
                     div()
+                        .w_full()
+                        .min_w_0()
                         .text_sm()
                         .text_color(cx.theme().muted_foreground)
                         .child(desc),
+                )
+                .child(
+                    h_flex()
+                        .w_full()
+                        .flex_wrap()
+                        .gap_1()
+                        .items_center()
+                        .pt(px(2.))
+                        .when(matches!(issue.fix_type, IssueFixType::AddAltText | IssueFixType::MarkDecorative), |el| {
+                            el.child(
+                                crate::shell::chrome::action_button(("mark-decorative", ix))
+                                    .label(text("pptx.alt-text.decorative"))
+                                    .small()
+                                    .on_click(cx.listener(move |this, _, _window, cx| {
+                                        this.mark_accessibility_issue_decorative(ix, cx);
+                                    })),
+                            )
+                        })
+                        .when(matches!(issue.fix_type, IssueFixType::AddSlideTitle | IssueFixType::AddHiddenTitle), |el| {
+                            let s_id = issue.slide_id;
+                            el.child(
+                                crate::shell::chrome::action_button(("add-hidden-title", ix))
+                                    .label(text("pptx.accessibility-panel.add-hidden-title"))
+                                    .small()
+                                    .on_click(cx.listener(move |this, _, _window, cx| {
+                                        this.add_hidden_slide_title(s_id, None, cx);
+                                        this.recheck_pptx_accessibility(cx);
+                                    })),
+                            )
+                        })
+                        .when(issue.fix_type == IssueFixType::EnableTableHeader, |el| {
+                            el.child(
+                                crate::shell::chrome::action_button(("enable-table-header", ix))
+                                    .label(text("table.header-row"))
+                                    .small()
+                                    .on_click(cx.listener(move |this, _, _window, cx| {
+                                        this.enable_accessibility_issue_table_header(ix, cx);
+                                    })),
+                            )
+                        })
+                        .when(issue.fix_type == IssueFixType::CheckReadingOrder, |el| {
+                            let s_id = issue.slide_id;
+                            el.child(
+                                crate::shell::chrome::action_button(("check-reading-order", ix))
+                                    .label(text("pptx.accessibility-panel.check-reading-order"))
+                                    .small()
+                                    .on_click(cx.listener(move |this, _, _window, cx| {
+                                        this.current_slide = s_id;
+                                        this.open_reading_order_pane(cx);
+                                    })),
+                            )
+                        })
+                        .when(issue.fix_type == IssueFixType::AddMediaCaptions, |el| {
+                            let s_id = issue.slide_id;
+                            let sh_id = issue.shape_id;
+                            el.child(
+                                crate::shell::chrome::action_button(("add-media-captions", ix))
+                                    .label(text("_pptx.add-captions"))
+                                    .small()
+                                    .on_click(cx.listener(move |this, _, _window, cx| {
+                                        this.current_slide = s_id;
+                                        if let Some(sid) = sh_id {
+                                            this.selection = Some(sid);
+                                            if this.pptx().is_some() {
+                                                this.set_selection(vec![sid]);
+                                            }
+                                            this.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), crate::shell::i18n::language().tag(), &crate::shell::i18n::text("_pptx.caption-template"), cx);
+                                        }
+                                        this.recheck_pptx_accessibility(cx);
+                                    })),
+                            )
+                        })
+                        .when(issue.fix_type == IssueFixType::FixContrast, |el| {
+                            el.child(
+                                crate::shell::chrome::action_button(("pptx-acc-fix-contrast", ix))
+                                    .label(text("a11y.fix.contrast"))
+                                    .small()
+                                    .on_click(cx.listener(move |this, _, _window, cx| {
+                                        cx.stop_propagation();
+                                        this.fix_pptx_accessibility_contrast(ix, cx);
+                                    })),
+                            )
+                        })
+                        .child(
+                            crate::shell::chrome::action_button(("jump-issue", ix))
+                                .label(text("_shell.view"))
+                                .small()
+                                .on_click(cx.listener(move |this, _, _window, cx| {
+                                    this.jump_to_pptx_accessibility_issue(ix, cx);
+                                })),
+                        ),
                 );
 
             issues_list = issues_list.child(item);
@@ -853,10 +779,30 @@ impl BaseEditor {
                     .on_click(cx.listener(|this, _, _, cx| this.recheck_pptx_accessibility(cx))),
             );
 
-        let content = v_flex()
-            .p_4()
-            .gap_3()
-            .p_0().child(header)
+        let content = crate::shell::chrome::navigable_panel_list(
+            v_flex()
+                .id("pptx-accessibility-list")
+                .p_4()
+                .gap_3()
+                .p_0(),
+            cx,
+            total_issues,
+            |this, delta, count| {
+                if let Some(p) = this.pptx_mut().and_then(|s| s.accessibility_panel.as_mut()) {
+                    p.selected_issue = crate::shell::chrome::step_list_index(p.selected_issue, delta, count);
+                }
+            },
+            move |this, cx| {
+                let idx = this
+                    .pptx()
+                    .and_then(|s| s.accessibility_panel.as_ref())
+                    .and_then(|p| p.selected_issue)
+                    .unwrap_or(0)
+                    .min(total_issues - 1);
+                this.jump_to_pptx_accessibility_issue(idx, cx);
+            },
+        )
+            .child(header)
             .when(!msg.is_empty(), |el| {
                 el.child(
                     div()
@@ -868,10 +814,17 @@ impl BaseEditor {
                         .child(msg),
                 )
             })
+            .when(truncated, |el| {
+                el.child(
+                    div()
+                        .text_sm()
+                        .text_color(cx.theme().muted_foreground)
+                        .child(text("a11y.truncated").to_string()),
+                )
+            })
             .children(clean_box)
             .child(issues_list)
-            .child(div().h_2())
-            ;
+            .child(div().h_2());
 
         let panel_terminal_actions = bottom_actions;
         Some(SidebarPanel::with_footer(text("pptx.accessibility-panel.accessibility"), content.into_any_element(), panel_terminal_actions))

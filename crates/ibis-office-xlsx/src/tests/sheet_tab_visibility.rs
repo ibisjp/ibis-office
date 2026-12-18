@@ -30,9 +30,15 @@ pub(super) fn selected_tab_reveals_neighbour() {
         let ids: Vec<_> = e.presentation().slides.iter().map(|s| s.id).collect();
         let commands = ids.iter().enumerate().map(|(i, id)| Command::Sheet(SheetCommand::RenameSheet { sheet: *id, name: format!("Sheet_{i:02}_data") })).collect();
         e.run_sheet(commands, cx);
-        e.wb().tab_scroll.set_offset(point(px(0.), px(0.)));
         ids
     });
+    // The new last sheet is the current one, and its tab is brought into view (#440); then the strip goes back to its beginning.
+    s.settle();
+    s.update(|e, _, cx| {
+        e.wb().tab_scroll.set_offset(point(px(0.), px(0.)));
+        cx.notify();
+    });
+    s.settle();
     let index = s.with(|e, _| {
         let scroll = &e.wb().tab_scroll;
         (0..ids.len()).find(|&i| {

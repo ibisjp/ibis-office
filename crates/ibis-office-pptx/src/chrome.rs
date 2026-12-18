@@ -515,7 +515,7 @@ pub(crate) fn clip_playback_items(editor: &BaseEditor) -> Vec<MenuEntry> {
                 items.push(MenuEntry::Separator);
                 for (i, bmk) in opt.bookmarks.iter().enumerate() {
                     let secs = bmk.time_ms as f32 / 1000.0;
-                    let label = format!("{} ({:.1}s)", bmk.name, secs);
+                    let label = format!("{} ({}s)", bmk.name, crate::shell::chrome::number_text(format!("{secs:.1}")));
                     items.push(
                         MenuItem::new("pptx.clip.bookmark-jump", label)
                             .icon("bookmark")
@@ -933,9 +933,9 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("pptx.thumbnails-pane", |this, _, cx| this.toggle_slide_list(cx));
     menus.connect("pptx.notes", |this, window, cx| this.toggle_notes(window, cx));
     // メディアの字幕・キャプション (PPTX-ACCESS-010)
-    menus.connect("pptx.clip.caption.add", |this, _, cx| this.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), "ja-JP", &crate::shell::i18n::text("_pptx.caption-template"), cx));
+    menus.connect("pptx.clip.caption.add", |this, _, cx| this.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), crate::shell::i18n::language().tag(), &crate::shell::i18n::text("_pptx.caption-template"), cx));
     menus.connect("pptx.clip.caption.clear", |this, _, cx| this.clear_selected_clip_captions(cx));
-    menus.connect("pptx.clip.insert-caption", |this, _, cx| this.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), "ja-JP", &crate::shell::i18n::text("_pptx.caption-template"), cx));
+    menus.connect("pptx.clip.insert-caption", |this, _, cx| this.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), crate::shell::i18n::language().tag(), &crate::shell::i18n::text("_pptx.caption-template"), cx));
     menus.connect("pptx.clip.clear-captions", |this, _, cx| this.clear_selected_clip_captions(cx));
     // 画像の背景削除・透明色指定 (PPTX-IMAGE-008)
     menus.connect("pptx.picture.remove-background", |this, _, cx| this.set_selected_pictures_clear(Some(ibis_doc_model::Rgb(0xffffff)), cx));
@@ -1007,7 +1007,7 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.audio-link").icon("music_note").on(|e, w, cx| e.pick_clip_link(true, w, cx)).into());
     menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.audio-record").icon("mic").on(|e, w, cx| e.open_audio_record_panel(w, cx)).into());
     let has_clip = editor.selected_clip_options().is_some();
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.clip.caption.add").icon("closed_caption").disabled(!has_clip).on(|e, _, cx| e.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), "ja-JP", &crate::shell::i18n::text("_pptx.caption-template"), cx)).into());
+    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.clip.caption.add").icon("closed_caption").disabled(!has_clip).on(|e, _, cx| e.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), crate::shell::i18n::language().tag(), &crate::shell::i18n::text("_pptx.caption-template"), cx)).into());
     menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.clip.caption.clear").icon("delete").disabled(!has_clip).on(|e, _, cx| e.clear_selected_clip_captions(cx)).into());
     let has_sections = !editor.presentation().sections.is_empty();
     let zoom_shape = editor.selected_shapes().first().map(|s| s.id).filter(|id| {
@@ -1267,11 +1267,11 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chrome.begin-arrow", "line_start", line_end_menu(editor, true)).into());
         menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chrome.end-arrow", "line_end_arrow_notch", line_end_menu(editor, false)).into());
     }
+    let can_edit_chart_data = selected_single_chart(editor).is_some_and(|(sl, sh, c)| editor.can_open_chart_data(sl, sh, c));
     let no_chart = !editor.selected_shapes().first().is_some_and(|s| matches!(s.kind, ShapeKind::Chart(_)));
     // A chart of a new kind (chartEx): only its data (in its workbook) is edited yet.
     let chart_ex = editor.selected_shapes().first().is_some_and(|s| matches!(&s.kind, ShapeKind::Chart(c) if c.ex.is_some()));
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.chart.data").disabled(no_chart).on(|e, w, cx| e.open_chart_data(w, cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.chart.data-quick").disabled(no_chart || chart_ex).on(|e, w, cx| e.open_chart_panel(w, cx)).into());
+    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.chart.data").disabled(!can_edit_chart_data).on(|e, w, cx| e.open_chart_data(w, cx)).into());
     if !no_chart && !chart_ex {
         let chart_group = editor.selected_shapes().first().and_then(|s| match &s.kind {
             ShapeKind::Chart(c) => c.groups.first().map(|g| g.kind),
@@ -1308,7 +1308,7 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     }
     menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.default-shape").disabled(!matches!(editor.selected_shapes().as_slice(), [s] if matches!(s.kind, ShapeKind::Auto(_) | ShapeKind::Line(_) | ShapeKind::TextBox(_)))).on(|e, _, cx| e.set_object_default(cx)).into());
     // 図形の書式設定… (the right-click's first item: the pane that follows the selection) in the menus too, so the command search finds it (GitHub issue #365 T8).
-    menus.items_mut(MenuId::Format).push(MenuItem::tr(crate::shell::shape_format_pane::SHAPE_FORMAT_ITEM).icon("format_shapes").disabled(editor.selected_shapes().is_empty()).on(|e, _, cx| { e.sidebar_open = true; cx.notify(); }).into());
+    menus.items_mut(MenuId::Format).push(MenuItem::tr(crate::shell::shape_format_pane::SHAPE_FORMAT_ITEM).icon("format_shapes").disabled(editor.selected_shapes().is_empty()).on(|e, _, cx| { if let Some(s) = e.pptx_mut() { s.format_pane_open = true; } e.promote_right_pane("pptx_format_panel"); cx.notify(); }).into());
     menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.frame.settings").disabled(editor.selected_shapes().is_empty()).on(|e, w, cx| e.open_frame_panel(w, cx)).into());
     menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.alt-text").disabled(editor.selected_shapes().is_empty()).on(|e, w, cx| e.open_alt_text_panel(w, cx)).into());
     menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.math.copy-selection-latex").icon("functions").disabled(editor.selected_math().is_none()).on(|e, _, cx| e.copy_selected_math_as_latex(cx)).into());
@@ -1326,9 +1326,9 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     if editor.shape_edit.paragraph_panel.is_some() {
         use super::paragraph_panel::Mode;
         menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.paragraph-actions", "format_line_spacing", vec![
-            MenuItem::tr("pptx.paragraph.default").on(|e, _, cx| e.set_paragraph_panel_mode(Mode::Default, cx)).into(),
-            MenuItem::tr("pptx.paragraph.multiple").on(|e, _, cx| e.set_paragraph_panel_mode(Mode::Multiple, cx)).into(),
-            MenuItem::tr("pptx.paragraph.points").on(|e, _, cx| e.set_paragraph_panel_mode(Mode::Points, cx)).into(),
+            MenuItem::tr("pptx.paragraph.default").on(|e, w, cx| e.set_paragraph_panel_mode(Mode::Default, w, cx)).into(),
+            MenuItem::tr("pptx.paragraph.multiple").on(|e, w, cx| e.set_paragraph_panel_mode(Mode::Multiple, w, cx)).into(),
+            MenuItem::tr("pptx.paragraph.points").on(|e, w, cx| e.set_paragraph_panel_mode(Mode::Points, w, cx)).into(),
             Submenu::tr("pptx.paragraph.font-align", "format_align_left", [
                 ("pptx.paragraph.font-auto", ibis_doc_model::FontAlign::Auto),
                 ("pptx.paragraph.font-top", ibis_doc_model::FontAlign::Top),
@@ -1351,8 +1351,11 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     ]).into());
     menus.connect("edit.select-all", |this, window, cx| this.select_all_shapes(window, cx));
     if has {
-        if editor.selected_shapes().iter().all(|shape| ibis_formats::save::check_shape_insertion(shape).is_ok()) {
+        let selected = editor.selected_shapes();
+        if selected.iter().all(|shape| ibis_formats::save::check_shape_insertion(shape).is_ok()) {
             menus.connect("edit.duplicate", |this, _, cx| this.duplicate_selected(cx));
+        }
+        if crate::editing::can_copy_or_cut_shapes(&selected) {
             menus.connect("edit.copy", |this, _, cx| {
                 this.copy_selected();
                 this.write_shapes_to_system_clipboard(cx);
@@ -1747,7 +1750,10 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     }
     menus.connect("file.page-setup", |this, window, cx| this.open_slide_size_panel(window, cx));
     menus.connect("format.options", |this, _, cx| {
-        this.sidebar_open = true;
+        if let Some(s) = this.pptx_mut() {
+            s.format_pane_open = true;
+        }
+        this.promote_right_pane("pptx_format_panel");
         cx.notify();
     });
     menus.connect("insert.video", |this, window, cx| this.pick_clip(false, window, cx));
@@ -1799,6 +1805,16 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         }
     }
     menus.connect("pptx.export-html", |this, window, cx| this.export_html(window, cx));
+
+    // ファイル > 書き出し > 配布資料（.docx）（GitHub #404 stage 2-D）
+    let mut handout_entry: MenuEntry = MenuItem::tr("pptx.export-handout-docx").icon("description").on(|this, window, cx| this.export_handout_docx(window, cx)).into();
+    for (_, entries) in menus.menus.iter_mut() {
+        match insert_after(entries, "pptx.export-html", handout_entry) {
+            Ok(()) => break,
+            Err(back) => handout_entry = back,
+        }
+    }
+    menus.connect("pptx.export-handout-docx", |this, window, cx| this.export_handout_docx(window, cx));
 
     // ファイル > 書き出し > PowerPoint スライドショー（.ppsx）
     let mut ppsx_entry: MenuEntry = MenuItem::tr("pptx.export-ppsx").icon("slideshow").on(|this, window, cx| this.export_ppsx(window, cx)).into();
@@ -1962,6 +1978,7 @@ fn fill_presets(background: bool) -> Vec<MenuEntry> {
 }
 
 pub(crate) fn shape_fill_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
+    crate::shell::frame_stats::count("pptx_heavy_toolbar_menu");
     let mut fill_items = color_menu(editor, "pptx.fill", Some(crate::shell::i18n::text("_shell.no-fill")), |this, rgb, _, cx| {
         let fill = match rgb {
             Some(rgb) => Fill::Solid(this.picked_color(rgb)),
@@ -2225,7 +2242,7 @@ pub(crate) fn transition_name(t: Option<&ibis_doc_model::Transition>) -> String 
                     }
                 }
             }
-            crate::shell::i18n::format("pptx.chrome.name-sec-s", &[("name", &display), ("sec", &format!("{:.1}", t.duration as f32 / 1000.0))])
+            crate::shell::i18n::format("pptx.chrome.name-sec-s", &[("name", &display), ("sec", &crate::shell::chrome::number_text(format!("{:.1}", t.duration as f32 / 1000.0)))])
         }
     }
 }
@@ -2401,7 +2418,7 @@ pub(crate) fn shape_stroke_width_items(editor: &BaseEditor) -> Vec<MenuEntry> {
         .iter()
         .map(|&pt| {
             let emu = (pt * 12_700.0).round() as i64;
-            MenuItem::new(width_id(pt), format!("{pt} pt"))
+            MenuItem::new(width_id(pt), crate::shell::chrome::number_text(format!("{pt} pt")))
                 .checked(stroke.as_ref().is_some_and(|s| s.width == emu))
                 .on(move |this, _, cx| this.stroke_selected(move |s| Some(Stroke { width: emu, ..base(s) }), cx))
                 .into()
@@ -2488,10 +2505,20 @@ fn outline_buttons(editor: &BaseEditor, line: bool) -> Vec<ToolItem> {
     let (color_label, width_label, style_label) = if line { (crate::shell::i18n::text("pptx.chrome.border-color"), crate::shell::i18n::text("pptx.chrome.line-weight"), crate::shell::i18n::text("pptx.chrome.border-style-2")) } else { (crate::shell::i18n::text("_shell.border-color"), crate::shell::i18n::text("pptx.chrome.border-weight"), crate::shell::i18n::text("pptx.chrome.border-style")) };
     vec![
         ToolButton::new("border-color", "border_color", color_label)
-            .palette(editor, "border-color", 0x4472c4, shape_stroke_color_items(editor, line))
+            .palette_lazy(
+                editor,
+                "border-color",
+                0x4472c4,
+                |this, rgb, _, cx| {
+                    let base = |s: Option<Stroke>| s.unwrap_or_else(|| Stroke::solid(Color::BLACK, Stroke::DEFAULT_WIDTH));
+                    let color = rgb.map(|rgb| this.picked_color(rgb));
+                    this.stroke_selected(move |s| color.map(|color| Stroke { color, ..base(s) }), cx)
+                },
+                move |e| shape_stroke_color_items(e, line),
+            )
             .into(),
-        ToolButton::new("line-weight", "line_weight", width_label).menu(shape_stroke_width_items(editor)).into(),
-        ToolButton::new("line-style", "line_style", style_label).menu(shape_stroke_style_items(editor)).into(),
+        ToolButton::new("line-weight", "line_weight", width_label).lazy_menu(shape_stroke_width_items).into(),
+        ToolButton::new("line-style", "line_style", style_label).lazy_menu(shape_stroke_style_items).into(),
     ]
 }
 
@@ -2612,8 +2639,8 @@ fn text_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
             .into()
     };
     let font_size_value: Option<SharedString> = match mixed_min_size {
-        Some(min_sz) => Some(format!("{}+", min_sz as f32 / 100.0).into()),
-        None => style.as_ref().map(|s| format!("{}", s.font_size_pt()).into()),
+        Some(min_sz) => Some(crate::shell::chrome::number_text(format!("{}+", min_sz as f32 / 100.0)).into()),
+        None => style.as_ref().map(|s| crate::shell::chrome::number_text(format!("{}", s.font_size_pt())).into()),
     };
     let align = style.as_ref().map(|s| s.align);
     let align_item = |id: &'static str, icon: &'static str, a: TextAlign| -> MenuEntry {
@@ -2626,18 +2653,21 @@ fn text_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
     let list = editor.selected_list();
     let _text_color = style.as_ref().map_or(rgb(0x000000).into(), |s| crate::render::shape_view::hsla(Color::opaque(s.color)));
     let current_font: Option<String> = (!mixed_fonts).then(|| fonts_shown.first().cloned().flatten().or_else(|| style.as_ref().and_then(|s| s.font.clone()))).flatten();
-    let leading = vec![
-        MenuItem::tr("pptx.replace-fonts").on(|this, window, cx| this.open_replace_fonts_panel(window, cx)).into(),
-    ];
-    let font_menu = crate::shell::font_list::build_font_menu_entries(
-        "pptx.font",
-        leading,
-        current_font.as_deref(),
-        |f, this, window, cx| {
-            let east_asian = this.resources.is_east_asian_code_page_typeface(f);
-            this.format_characters(window, cx, ibis_doc_model::CharacterFormat::picked_typeface(f, east_asian));
-        },
-    );
+    let font_menu_lazy: std::rc::Rc<dyn Fn(&BaseEditor) -> Vec<MenuEntry>> = std::rc::Rc::new(move |_| {
+        crate::shell::frame_stats::count("pptx_heavy_toolbar_menu");
+        let leading = vec![
+            MenuItem::tr("pptx.replace-fonts").on(|this, window, cx| this.open_replace_fonts_panel(window, cx)).into(),
+        ];
+        crate::shell::font_list::build_font_menu_entries(
+            "pptx.font",
+            leading,
+            current_font.as_deref(),
+            |f, this, window, cx| {
+                let east_asian = this.resources.is_east_asian_code_page_typeface(f);
+                this.format_characters(window, cx, ibis_doc_model::CharacterFormat::picked_typeface(f, east_asian));
+            },
+        )
+    });
     // Bullets and numbering are split buttons as PowerPoint's: the left half toggles the list in the bullet (the numbering)
     // last chosen, the ▼ has the choices. `bullet-types` and `number-types` are the same menus for the Format menu (not drawn).
     let (bullet_on, number_on) = (matches!(list, Some(ListKind::Bullet | ListKind::Symbol(_))), matches!(list, Some(ListKind::Numbered | ListKind::Scheme(_))));
@@ -2744,7 +2774,7 @@ fn text_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
     );
     vec![
         sep(),
-        ToolItem::Select { id: "font", value: font, width: 128.0, tooltip: crate::shell::i18n::text("_shell.font"), menu: font_menu, disabled: !on },
+        ToolItem::LazySelect { id: "font", value: font, width: 128.0, tooltip: crate::shell::i18n::text("_shell.font"), menu: font_menu_lazy, disabled: !on },
         sep(),
         ToolItem::FontSize {
             value: font_size_value,
@@ -2778,18 +2808,41 @@ fn text_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
         ToolButton::new("text-color", "format_color_text", crate::shell::i18n::text("_shell.font-color"))
             .disabled(!on)
             // The colour at first: red, as Office's (the colours of the buttons at first are our own picks).
-            .palette(editor, "text-color", 0xff0000, color_menu(editor, "pptx.text-color", None, |this, rgb, window, cx| {
-                if let Some(rgb) = rgb {
-                    let color_theme = this.picked_theme(rgb);
-                    this.format_characters(window, cx, CharacterFormat { color: Some(rgb), color_theme, ..Default::default() });
-                }
-            }))
+            .palette_lazy(
+                editor,
+                "text-color",
+                0xff0000,
+                |this, rgb, window, cx| {
+                    if let Some(rgb) = rgb {
+                        let color_theme = this.picked_theme(rgb);
+                        this.format_characters(window, cx, CharacterFormat { color: Some(rgb), color_theme, ..Default::default() });
+                    }
+                },
+                |e| {
+                    color_menu(e, "pptx.text-color", None, |this, rgb, window, cx| {
+                        if let Some(rgb) = rgb {
+                            let color_theme = this.picked_theme(rgb);
+                            this.format_characters(window, cx, CharacterFormat { color: Some(rgb), color_theme, ..Default::default() });
+                        }
+                    })
+                },
+            )
             .into(),
         ToolButton::new("highlight", "ink_highlighter", crate::shell::i18n::text("pptx.chrome.highlight-color"))
             .disabled(!on)
-            .palette(editor, "highlight", 0xffff00, color_menu(editor, "pptx.highlight", Some(crate::shell::i18n::text("pptx.chrome.no-color")), |this, rgb, window, cx| {
-                this.format_characters(window, cx, ibis_doc_model::CharacterFormat { highlight: Some(rgb), ..Default::default() })
-            }))
+            .palette_lazy(
+                editor,
+                "highlight",
+                0xffff00,
+                |this, rgb, window, cx| {
+                    this.format_characters(window, cx, ibis_doc_model::CharacterFormat { highlight: Some(rgb), ..Default::default() })
+                },
+                |e| {
+                    color_menu(e, "pptx.highlight", Some(crate::shell::i18n::text("pptx.chrome.no-color")), |this, rgb, window, cx| {
+                        this.format_characters(window, cx, ibis_doc_model::CharacterFormat { highlight: Some(rgb), ..Default::default() })
+                    })
+                },
+            )
             .into(),
         // 文字の間隔・大文字と小文字・構成言語・書式のコピー/貼り付け・文字の変形 are left to the menus (the user, K0018).
         sep(),
@@ -2805,7 +2858,7 @@ fn text_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
                 [("spacing.1", "1.0", 100_000), ("spacing.1.15", "1.15", 115_000), ("spacing.1.5", "1.5", 150_000), ("spacing.2", "2.0", 200_000)]
                     .into_iter()
                     .map(|(id, label, v)| -> MenuEntry {
-                        MenuItem::new(id, label).on(move |this, window, cx| this.format_paragraphs(window, cx, ParagraphFormat { line_spacing: Some(Some(LineSpacing::Percent(v))), ..Default::default() })).into()
+                        MenuItem::new(id, crate::shell::chrome::number_text(label)).on(move |this, window, cx| this.format_paragraphs(window, cx, ParagraphFormat { line_spacing: Some(Some(LineSpacing::Percent(v))), ..Default::default() })).into()
                     })
                     .chain(std::iter::once(MenuItem::tr("pptx.paragraph.settings").on(|e, w, cx| e.open_paragraph_panel(w, cx)).into()))
                     .collect(),
@@ -2877,7 +2930,7 @@ fn arrange_buttons(editor: &BaseEditor) -> Vec<ToolItem> {
                 MenuItem::tr("pptx.reading-order").icon("format_list_numbered").checked(editor.pptx().is_some_and(|s| s.reading_order_pane.is_some())).on(|e, _, cx| e.toggle_reading_order_pane(cx)).into(),
             ])
             .into(),
-        ToolButton::new("arrange", "align_horizontal_left", crate::shell::i18n::text("_shell.arrange"))
+        ToolButton::new("arrange", "align_horizontal_left", crate::shell::i18n::text("_shell.alignment"))
             .menu(vec![
                 align("arrange.left", "align_horizontal_left", Align::Left),
                 align("arrange.center", "align_horizontal_center", Align::Center),
@@ -2935,44 +2988,66 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     let mut items: Vec<ToolItem> = vec![
         ToolButton::new("tool-select", "arrow_selector_tool", crate::shell::i18n::text("_shell.select-esc")).on(tool == Tool::Select).click(|this, window, cx| this.set_pptx_tool(Tool::Select, window, cx)).into(),
         ToolButton::new("tool-text", "text_fields", crate::shell::i18n::text("_shell.text-box")).on(tool == Tool::TextBox).click(|this, window, cx| this.set_pptx_tool(Tool::TextBox, window, cx)).into(),
-        ToolButton::new("insert-image", "image", crate::shell::i18n::text("_shell.insert-picture")).menu(image_items()).into(),
-        ToolButton::new("insert-shape", "shapes", crate::shell::i18n::text("_shell.shape")).on(matches!(tool, Tool::Shape(_))).menu(shape_items()).into(),
-        ToolButton::new("insert-line", "horizontal_rule", crate::shell::i18n::text("_shell.line-2")).on(matches!(tool, Tool::Line { .. })).menu(line_items()).into(),
+        ToolButton::new("insert-image", "image", crate::shell::i18n::text("_shell.insert-picture")).lazy_menu(|_| image_items()).remember_choice().into(),
+        ToolButton::new("insert-shape", "shapes", crate::shell::i18n::text("_shell.shape")).on(matches!(tool, Tool::Shape(_))).lazy_menu(|_| shape_items()).remember_choice().into(),
+        ToolButton::new("insert-line", "horizontal_rule", crate::shell::i18n::text("_shell.line-2")).on(matches!(tool, Tool::Line { .. })).lazy_menu(|_| line_items()).remember_choice().into(),
     ];
-    let _fill_color = editor.selected_shapes().into_iter().find_map(|s| match &s.kind {
-        ShapeKind::Auto(a) => match &a.fill {
-            Fill::Solid(c) => Some(crate::render::shape_view::hsla(*c)),
-            _ => None,
-        },
-        _ => None,
-    });
-    let fill = ToolButton::new("fill", "format_color_fill", crate::shell::i18n::text("pptx.common.fill")).palette(editor, "fill", 0xffc000, shape_fill_menu_items(editor));
-    let options = ToolButton::text("format-options", crate::shell::i18n::text("_shell.format-options"), crate::shell::i18n::text("pptx.chrome.format-options-sidebar")).click(|this, _, cx| {
-        this.sidebar_open = true;
-        cx.notify();
-    });
-    let motion = ToolButton::text("motion", crate::shell::i18n::text("pptx.chrome.animations"), crate::shell::i18n::text("pptx.chrome.animations-motion")).menu(super::animation_ui::animation_items(editor));
-    let has_anim_options = super::animation_ui::has_animation_options(editor);
-    let anim_options = ToolButton::text("anim-options", crate::shell::i18n::text("pptx.animation.options"), crate::shell::i18n::text("pptx.animation.options.tooltip"))
-        .disabled(!has_anim_options)
-        .menu(super::animation_ui::animation_option_items(editor));
-    let can_paint = editor.can_copy_animations() || editor.can_paste_animations();
-    let has_copied_anim = editor.pptx().is_some_and(|s| s.animation_copy.is_some());
-    let anim_painter = ToolButton::text("anim-painter", crate::shell::i18n::text("pptx.animation.painter"), crate::shell::i18n::text("pptx.animation.painter.tooltip"))
-        .disabled(!can_paint)
-        .on(has_copied_anim)
-        .click(|this, _, cx| this.toggle_animation_painter(cx));
+    let make_fill = || {
+        ToolButton::new("fill", "format_color_fill", crate::shell::i18n::text("pptx.common.fill")).palette_lazy(
+            editor,
+            "fill",
+            0xffc000,
+            |this, rgb, _, cx| {
+                let fill = match rgb {
+                    Some(rgb) => Fill::Solid(this.picked_color(rgb)),
+                    None => Fill::None,
+                };
+                this.fill_selected(fill, cx)
+            },
+            shape_fill_menu_items,
+        )
+    };
+    let make_options = || {
+        ToolButton::text("format-options", crate::shell::i18n::text("_shell.format-options"), crate::shell::i18n::text("pptx.chrome.format-options-sidebar")).click(|this, _, cx| {
+            this.sidebar_open = true;
+            cx.notify();
+        })
+    };
+    let make_motion = || {
+        ToolButton::text("motion", crate::shell::i18n::text("pptx.chrome.animations"), crate::shell::i18n::text("pptx.chrome.animations-motion"))
+            .lazy_menu(super::animation_ui::animation_items)
+    };
+    let make_anim_options = || {
+        let has_anim_options = super::animation_ui::has_animation_options(editor);
+        ToolButton::text("anim-options", crate::shell::i18n::text("pptx.animation.options"), crate::shell::i18n::text("pptx.animation.options.tooltip"))
+            .disabled(!has_anim_options)
+            .lazy_menu(super::animation_ui::animation_option_items)
+    };
+    let make_anim_painter = || {
+        let can_paint = editor.can_copy_animations() || editor.can_paste_animations();
+        let has_copied_anim = editor.pptx().is_some_and(|s| s.animation_copy.is_some());
+        ToolButton::text("anim-painter", crate::shell::i18n::text("pptx.animation.painter"), crate::shell::i18n::text("pptx.animation.painter.tooltip"))
+            .disabled(!can_paint)
+            .on(has_copied_anim)
+            .click(|this, _, cx| this.toggle_animation_painter(cx))
+    };
     match editor.selection_kind() {
         SelectionKind::Shape => {
             items.push(sep());
             // 図形の変更 (auto shapes only).
             if editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_))) {
-                let change = SHAPES
-                    .iter()
-                    .zip(CHANGE_SHAPE_IDS)
-                    .map(|(&(preset, icon, label), id)| MenuItem::new(id, crate::shell::i18n::text(label)).icon(icon).on(move |e, _, cx| e.change_selected_shapes(preset, cx)).into())
-                    .collect();
-                items.push(ToolButton::new("change-shape", "shapes", crate::shell::i18n::text("pptx.chrome.change-shape")).menu(change).hidden().into());
+                items.push(
+                    ToolButton::new("change-shape", "shapes", crate::shell::i18n::text("pptx.chrome.change-shape"))
+                        .lazy_menu(|_| {
+                            SHAPES
+                                .iter()
+                                .zip(CHANGE_SHAPE_IDS)
+                                .map(|(&(preset, icon, label), id)| MenuItem::new(id, crate::shell::i18n::text(label)).icon(icon).on(move |e, _, cx| e.change_selected_shapes(preset, cx)).into())
+                                .collect()
+                        })
+                        .hidden()
+                        .into(),
+                );
             }
             if editor.selected_shapes().iter().any(|s| crate::shell::ink::stroke_points(s).is_some()) {
                 let ink_menu = vec![
@@ -2983,10 +3058,10 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
                 ];
                 items.push(ToolButton::new("ink-convert-menu", "draw", crate::shell::i18n::text("pptx.ink.to-shape")).menu(ink_menu).into());
             }
-            items.push(fill.into());
+            items.push(make_fill().into());
             items.extend(outline_buttons(editor, false));
             items.extend(text_buttons(editor));
-            items.extend([sep(), options.into(), motion.into(), anim_options.into(), anim_painter.into()]);
+            items.extend([sep(), make_options().into(), make_motion().into(), make_anim_options().into(), make_anim_painter().into()]);
             items.extend(arrange_buttons(editor));
         }
         SelectionKind::Picture => {
@@ -3046,7 +3121,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
                             bmk_items.push(MenuEntry::Separator);
                             for (i, bmk) in opt.bookmarks.iter().enumerate() {
                                 let secs = bmk.time_ms as f32 / 1000.0;
-                                let label = format!("{} ({:.1}s)", bmk.name, secs);
+                                let label = format!("{} ({}s)", bmk.name, crate::shell::chrome::number_text(format!("{secs:.1}")));
                                 bmk_items.push(
                                     MenuItem::new("pptx.clip.bookmark-jump", label)
                                         .icon("bookmark")
@@ -3059,7 +3134,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
                     }).into(),
                     ToolButton::new("clip-captions", "subtitles", crate::shell::i18n::text("pptx.clip.captions")).menu({
                         let mut cap_items = vec![
-                            MenuItem::tr("pptx.clip.caption.add").icon("add").on(|e, _, cx| e.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), "ja-JP", &crate::shell::i18n::text("_pptx.caption-template"), cx)).into(),
+                            MenuItem::tr("pptx.clip.caption.add").icon("add").on(|e, _, cx| e.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), crate::shell::i18n::language().tag(), &crate::shell::i18n::text("_pptx.caption-template"), cx)).into(),
                             MenuItem::tr("pptx.clip.caption.clear").icon("delete").disabled(opt.captions.is_empty()).on(|e, _, cx| e.clear_selected_clip_captions(cx)).into(),
                         ];
                         if !opt.captions.is_empty() {
@@ -3099,30 +3174,30 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
             }
             items.push(sep());
             items.extend(outline_buttons(editor, false));
-            items.extend([sep(), options.into(), motion.into(), anim_options.into(), anim_painter.into()]);
+            items.extend([sep(), make_options().into(), make_motion().into(), make_anim_options().into(), make_anim_painter().into()]);
             items.extend(arrange_buttons(editor));
         }
         SelectionKind::Line => {
             items.push(sep());
             items.extend(outline_buttons(editor, true));
-            items.push(ToolButton::new("line-start", "line_start", crate::shell::i18n::text("pptx.chrome.begin-arrow")).menu(line_end_menu(editor, true)).into());
-            items.push(ToolButton::new("line-end", "line_end_arrow_notch", crate::shell::i18n::text("pptx.chrome.end-arrow")).menu(line_end_menu(editor, false)).into());
-            items.extend([sep(), options.into(), motion.into(), anim_options.into(), anim_painter.into()]);
+            items.push(ToolButton::new("line-start", "line_start", crate::shell::i18n::text("pptx.chrome.begin-arrow")).lazy_menu(|e| line_end_menu(e, true)).into());
+            items.push(ToolButton::new("line-end", "line_end_arrow_notch", crate::shell::i18n::text("pptx.chrome.end-arrow")).lazy_menu(|e| line_end_menu(e, false)).into());
+            items.extend([sep(), make_options().into(), make_motion().into(), make_anim_options().into(), make_anim_painter().into()]);
             items.extend(arrange_buttons(editor));
         }
         // A table cell being edited: its text's formats.
         SelectionKind::Table if editor.text_editing().is_some_and(|e| e.cell.is_some()) => {
             items.push(sep());
             items.extend(text_buttons(editor));
-            items.extend([sep(), fill.clone().into()]);
+            items.extend([sep(), make_fill().into()]);
             items.extend(outline_buttons(editor, false));
-            items.extend([table_border_button(editor), table_button(editor), table_style_button(editor), table_style_options_button(editor), options.into()]);
+            items.extend([table_border_button(editor), table_button(editor), table_style_button(editor), table_style_options_button(editor), make_options().into()]);
             items.extend(arrange_buttons(editor));
         }
         SelectionKind::Table => {
-            items.extend([sep(), fill.clone().into()]);
+            items.extend([sep(), make_fill().into()]);
             items.extend(outline_buttons(editor, false));
-            items.extend([table_border_button(editor), table_button(editor), table_style_button(editor), table_style_options_button(editor), options.into()]);
+            items.extend([table_border_button(editor), table_button(editor), table_style_button(editor), table_style_options_button(editor), make_options().into()]);
             items.extend(arrange_buttons(editor));
         }
         SelectionKind::Chart if editor.selected_shapes().first().is_some_and(|s| matches!(&s.kind, ShapeKind::Chart(c) if c.ex.is_some())) => {
@@ -3146,7 +3221,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
                     items.push(ToolButton::text("chart-fill", crate::shell::i18n::text("pptx.chart.series.fill"), crate::shell::i18n::text("pptx.chart.series.fill")).menu(chart_ex_fill_items(editor)).into());
                 }
             }
-            items.extend([options.into(), motion.into(), anim_options.into(), anim_painter.into()]);
+            items.extend([make_options().into(), make_motion().into(), make_anim_options().into(), make_anim_painter().into()]);
             items.extend(arrange_buttons(editor));
         }
         SelectionKind::Chart => {
@@ -3224,10 +3299,10 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
                 ToolButton::text("chart-palette", crate::shell::i18n::text("pptx.chrome.change-colors"), crate::shell::i18n::text("pptx.chrome.change-chart-colors"))
                     .menu(chart_palette_items(editor))
                     .into(),
-                options.into(),
-                motion.into(),
-                anim_options.into(),
-                anim_painter.into(),
+                make_options().into(),
+                make_motion().into(),
+                make_anim_options().into(),
+                make_anim_painter().into(),
             ]);
             items.extend(arrange_buttons(editor));
         }
@@ -3236,25 +3311,25 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
                 items.extend(text_buttons(editor));
             }
             items.push(sep());
-            items.push(fill.into());
+            items.push(make_fill().into());
             items.extend(outline_buttons(editor, false));
-            items.extend([sep(), options.into(), motion.into(), anim_options.into(), anim_painter.into()]);
+            items.extend([sep(), make_options().into(), make_motion().into(), make_anim_options().into(), make_anim_painter().into()]);
             items.extend(arrange_buttons(editor));
         }
         SelectionKind::None => {
             let transition_dirs = editor.slide().transition.as_ref().map_or(false, |t| !transition_directions(&t.effect).is_empty());
             items.extend([
                 sep(),
-                ToolButton::text("background", crate::shell::i18n::text("_shell.background"), crate::shell::i18n::text("_shell.background")).menu(background_menu(editor)).into(),
-                ToolButton::text("layout", crate::shell::i18n::text("_shell.layout"), crate::shell::i18n::text("_shell.layout")).menu(apply_layout_items(editor)).into(),
-                ToolButton::text("theme", crate::shell::i18n::text("_shell.theme"), crate::shell::i18n::text("_shell.theme")).menu(theme_menu(editor)).into(),
-                ToolButton::text("transition", crate::shell::i18n::text("_shell.transitions"), crate::shell::i18n::text("_shell.transitions")).menu(transition_menu(editor)).into(),
+                ToolButton::text("background", crate::shell::i18n::text("_shell.background"), crate::shell::i18n::text("_shell.background")).lazy_menu(background_menu).into(),
+                ToolButton::text("layout", crate::shell::i18n::text("_shell.layout"), crate::shell::i18n::text("_shell.layout")).lazy_menu(apply_layout_items).into(),
+                ToolButton::text("theme", crate::shell::i18n::text("_shell.theme"), crate::shell::i18n::text("_shell.theme")).lazy_menu(theme_menu).into(),
+                ToolButton::text("transition", crate::shell::i18n::text("_shell.transitions"), crate::shell::i18n::text("_shell.transitions")).lazy_menu(transition_menu).into(),
                 ToolButton::text("transition-options", crate::shell::i18n::text("pptx.chrome.effect-options"), crate::shell::i18n::text("pptx.chrome.transition-effect-options"))
                     .disabled(!transition_dirs)
-                    .menu(transition_direction_items(editor))
+                    .lazy_menu(transition_direction_items)
                     .into(),
                 ToolButton::text("transition-sound", crate::shell::i18n::text("pptx.editing.sound"), crate::shell::i18n::text("pptx.chrome.transition-sound"))
-                    .menu(transition_sound_items(editor))
+                    .lazy_menu(transition_sound_items)
                     .into(),
             ]);
         }
@@ -3495,6 +3570,7 @@ fn selected_chart_ex(editor: &BaseEditor) -> Option<(ExKind, ibis_doc_model::ExF
                 ibis_doc_model::ChartEx::Box { .. } => ExKind::Box,
                 ibis_doc_model::ChartEx::Treemap { .. } | ibis_doc_model::ChartEx::Sunburst(_) => ExKind::Tree,
                 ibis_doc_model::ChartEx::Synthesized { .. } => ExKind::Columns { waterfall: format.fills.len() == 3, axis: c.axes.iter().any(|a| a.kind == ibis_doc_model::AxisKind::Value && !a.deleted) },
+                ibis_doc_model::ChartEx::RegionMap(_) => return None,
             };
             Some((kind, format))
         }
@@ -3905,13 +3981,30 @@ fn chart_palette_items(_editor: &BaseEditor) -> Vec<MenuEntry> {
     }).collect()
 }
 
+/// Single selected chart on the current slide (None for non-charts or multi-selection, K0235).
+fn selected_single_chart(editor: &BaseEditor) -> Option<(ibis_doc_model::SlideId, ibis_doc_model::ShapeId, &ibis_doc_model::Chart)> {
+    match editor.selected_shapes().as_slice() {
+        [s] => match &s.kind {
+            ShapeKind::Chart(c) => Some((editor.current_slide, s.id, c.as_ref())),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
 /// グラフ選択時の右クリックコンテキストメニュー項目一式
 pub fn chart_context_menu_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     let chart_ex = editor.selected_shapes().first().is_some_and(|s| matches!(&s.kind, ShapeKind::Chart(c) if c.ex.is_some()));
-    let mut entries: Vec<MenuEntry> = vec![
-        MenuItem::tr("pptx.chart.data").icon("edit_note").on(|e, w, cx| e.open_chart_data(w, cx)).into(),
-        MenuItem::tr("pptx.chart.data-quick").icon("tune").disabled(chart_ex).on(|e, w, cx| e.open_chart_panel(w, cx)).into(),
-    ];
+    let mut entries: Vec<MenuEntry> = Vec::new();
+    if let Some((sl, sh, c)) = selected_single_chart(editor) {
+        entries.push(
+            MenuItem::tr("pptx.chart.data")
+                .icon("edit_note")
+                .disabled(!editor.can_open_chart_data(sl, sh, c))
+                .on(|e, w, cx| e.open_chart_data(w, cx))
+                .into(),
+        );
+    }
     if chart_ex {
         entries.push(Submenu::tr("pptx.chart.title-menu", "title", chart_title_items(editor)).into());
         entries.push(Submenu::tr("pptx.chart.legend-menu", "legend_toggle", legend_items(editor)).into());

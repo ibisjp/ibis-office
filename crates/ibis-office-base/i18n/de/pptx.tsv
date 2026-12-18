@@ -446,7 +446,6 @@ pptx.chart-actions	Eingabe der Diagrammdaten
 pptx.chart.apply	Anwenden
 pptx.chart.cancel	Abbrechen
 pptx.chart.data	Daten bearbeiten…
-pptx.chart.data-quick	Daten bearbeiten (schnell)…
 pptx.insert-chart.column	Gruppierte Säulen
 pptx.insert-chart.stacked-column	Gestapelte Säulen
 pptx.insert-chart.percent-stacked-column	100 % gestapelte Säulen
@@ -1608,17 +1607,6 @@ pptx.notes-header-footer	Kopf- und Fußzeile der Notizen…
 pptx.notes-marks-panel.notes-header-footer	Kopf- und Fußzeile der Notizen
 pptx.edit-points	Punkte bearbeiten
 pptx.picture.compress	Bilder komprimieren…
-pptx.compress.compression-options	Komprimierungsoptionen
-pptx.compress.delete-cropped-areas-pictures	Zugeschnittene Bereiche von Bildern löschen
-pptx.compress.apply-only-selected-pictures	Nur auf ausgewählte Bilder anwenden
-pptx.compress.resolution	Auflösung
-pptx.compress.print-220-ppi	Druck (220 ppi)
-pptx.compress.web-150-ppi	Web (150 ppi)
-pptx.compress.e-mail-96-ppi	E-Mail (96 ppi)
-pptx.compress.compress-pictures	Bilder komprimieren
-pptx.compress.no-pictures-can-made-smaller	Keine Bilder können verkleinert werden
-pptx.compress.compressed-n-picture-s-before#one	{n} Bild komprimiert ({before} KB auf {after} KB)
-pptx.compress.compressed-n-picture-s-before#other	{n} Bilder komprimiert ({before} KB auf {after} KB)
 transition.morph	Morphing
 transition.dir.by-object	Objekte
 transition.dir.by-word	Wörter
@@ -2705,6 +2693,7 @@ pptx.sidebar.text-fill	Textfüllung
 shape.effects.panel-title	Form formatieren
 shape.effects.text	Text
 pptx.export-html	Webseite (.html)
+pptx.export-handout-docx	Handzettel (.docx)
 pptx.html-label-chart	Diagramm
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Bild
@@ -2727,3 +2716,5 @@ pptx.marp-theme	Marp-Design…
 pptx.marp-theme.title	Marp-Design
 pptx.marp-theme.theme	Design
 pptx.marp-theme.custom	(Eigene Farben)
+pptx.odp-unkept.transitions	einige Folienübergänge
+pptx.odp-unkept.comments	Kommentare

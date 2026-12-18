@@ -1,0 +1,4 @@
+host,system_name,owner,group
+api.example.test,Core API,platform-team,engineering
+legacy.example.test,Legacy Portal,web-team,operations
+pqc.example.test,Edge Gateway,security-team,infrastructure

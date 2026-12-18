@@ -21,7 +21,7 @@ use gpui_kit::base::ElementExt as _;
 use gpui_kit::*;
 use crate::palette::rgb;
 
-use crate::chrome::{APP_BG, MenuEntry, MenuId, Submenu, fill_menu_entries, menu_width_for_entries};
+use crate::chrome::{APP_BG, MenuEntry, MenuId, Submenu, fill_menu_entries, menu_width_for_entries_in};
 use crate::editor::BaseEditor;
 use crate::icons::Material;
 use crate::menu_context::{context_tone, ContextMenu};
@@ -711,8 +711,9 @@ impl BaseEditor {
     /// Open menu `ix` of the bar (the static menus, then the context menus), closing the one that is open. `OVERFLOW_IX` is
     /// the ▾, whose menu lists the menus that do not fit as submenus.
     pub fn open_menu_at(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
-        // K0140: the focus goes to the menu; what is being composed goes in first (a command of the menu then acts on it).
+        // K0140 / K0168: the focus goes to the menu; complete any active IME composition first (a command of the menu then acts on it).
         self.commit_composition(window, cx);
+        crate::text_field_registry::commit_focused_composition(window, cx);
         let items = self.bar_items();
         let (menu, entries) = if ix == DRAW_IX {
             (None, self.title_menu_entries(TitleMenu::Draw))
@@ -734,9 +735,12 @@ impl BaseEditor {
             (Some(menu), entries)
         };
         // The lines' access keys (Windows and Linux): the menu's own level, which `fill_menu` is not asked to make.
-        let mut entries = entries;
+        let mut entries = crate::menu_tiles::group_tiles(entries);
+        let max_popup_width = fitted_menu_width(crate::chrome::MENU_ITEM_MAX_WIDTH, f32::from(window.viewport_size().width));
+        crate::menu_tiles::layout_tile_rows(&mut entries, Some(window), max_popup_width);
         crate::chrome::assign_access_keys(&mut entries);
-        let width = fitted_menu_width(menu_width_for_entries(&entries).max(MENU_WIDTH), f32::from(window.viewport_size().width));
+        self.sync_shortcut_display_context(window);
+        let width = fitted_menu_width(menu_width_for_entries_in(window, &entries).max(MENU_WIDTH), f32::from(window.viewport_size().width));
         // A menu of the bar hangs from the left of its name; the Draw button's follows the one rule of the drop-down buttons.
         let anchor = if ix == DRAW_IX {
             self.draw_button_bounds.get().map_or(Anchor::TopRight, |b| crate::chrome::dropdown_list::below_button(b, px(width), window.viewport_size()).1)
@@ -891,17 +895,20 @@ impl BaseEditor {
             let button = menu_bar_button_unobserved(SharedString::from(format!("menu-button-{id_key}")));
             let display = menu.display();
             let focused = self.bar_keys.focus == Some(ix);
-            let shown_keys = display.key.is_some() && (self.bar_keys.alt_held || self.bar_keys.focus.is_some());
+            let shown_keys = display.key.is_some() && ((self.bar_keys.alt_held && !self.bar_keys.alt_with_ctrl) || self.bar_keys.focus.is_some());
+            let menu_label = menu.label();
             let button = match tone {
                 None if display.key.is_some() => {
                     // The key's letter is underlined only while Alt is held or the bar has the focus (F10).
                     let resolved = if shown_keys { display.clone() } else { crate::access_key::Resolved { underline: None, ..display.clone() } };
                     button.child(div().text_size(px(14.)).child(crate::access_key::label_element(&resolved)))
                 }
-                None => button.label(menu.label()).text_size(px(14.)),
-                Some(tone) => button.child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(crate::palette::doc(tone.fg)).child(menu.label())),
+                None => button.label(menu_label.clone()).text_size(px(14.)),
+                Some(tone) => button.child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).text_color(crate::palette::doc(tone.fg)).child(menu_label.clone())),
             };
             let button = button
+                .accessibility_label(menu_label)
+                .accessibility_id(SharedString::from(format!("menu-button-{id_key}")))
                 .selected(selected || focused)
                 .on_mouse_down(
                     MouseButton::Left,
@@ -999,6 +1006,7 @@ impl BaseEditor {
                         menu_bar_button("menu-button-overflow".into())
                             .w(px(MORE_WIDTH))
                             .px(px(0.))
+                            // iconbtn-ok: menu bar overflow trigger using menu_bar_button
                             .child(crate::chrome::icon("arrow_drop_down", 16.0, rgb(crate::chrome::TEXT).into()))
                             .tooltip(crate::i18n::text("menu.overflow"))
                             .selected(overflow_open)
@@ -1069,8 +1077,12 @@ impl BaseEditor {
         let ink_open = crate::format::with_format!(self, ink_panel_open(self));
         let bounds = self.draw_button_bounds.clone();
         let anchor = self.open_menu.as_ref().map_or(Anchor::TopRight, |o| o.anchor);
+        let draw_tip = crate::i18n::text(if ink_open { "_shell.hide-ink-panel" } else { "_shell.show-ink-panel" });
         let button = div()
             .id("title-draw")
+            .role(gpui_kit::Role::Button)
+            .aria_label(draw_tip.clone())
+            .accessibility_id("title-draw")
             .relative()
             .size(px(crate::chrome::title_button_width()))
             .flex()
@@ -1082,6 +1094,7 @@ impl BaseEditor {
             .hover(|s| s.bg(crate::palette::shade(0.27, 0.08)))
             .when(open, |d| d.bg(crate::palette::shade(0.27, 0.08)))
             // Filled while the Ink panel is open (as the comments button is while its panel is).
+            // iconbtn-ok: titlebar ink toggle switches filled/outlined icon and opens dropdown on mouse_down
             .child(if ink_open { Icon::new(Material::fill("draw")).size(px(20.)).text_color(rgb(crate::chrome::ICON)).into_any_element() } else { crate::chrome::icon("draw", 20.0, rgb(crate::chrome::ICON).into()).into_any_element() })
             .child(crate::editor::bounds_observer(move |b, _, _| bounds.set(Some(b))))
             .on_mouse_down(

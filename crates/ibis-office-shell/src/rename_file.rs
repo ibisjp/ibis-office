@@ -17,16 +17,14 @@ use std::path::PathBuf;
 use std::path::Path;
 
 use gpui_kit::component::input::InputState;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
-use gpui_kit::component::menu::DropdownMenu as _;
-use gpui_kit::component::{Disableable as _, Icon, Sizable as _};
+use gpui_kit::component::ActiveTheme as _;
+use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use crate::chrome::{ActionButtonKind, ActionDefinition, MenuEntry, MenuItem, SidebarPanel};
 use crate::editor::BaseEditor;
 use crate::palette::rgb;
 use crate::i18n::{format, text};
-use crate::icons::Material;
 
 /// A file name's longest length in bytes (what the common file systems allow).
 const NAME_MAX_BYTES: usize = 255;
@@ -178,120 +176,241 @@ fn host_menu() -> bool {
     crate::host::is_connected() && (caps.rename_file || caps.get_file_location)
 }
 
+/// Target tab metadata for the single shared file-name menu (`K0267`).
+/// Resolved from either the active document (mobile title tap) or any tab by immutable `document_id`
+/// (desktop tab right-click), so inactive tabs and externally closed tabs are handled safely.
+pub(crate) struct FileNameMenuTarget {
+    pub(crate) document_id: u64,
+    pub(crate) has_path: bool,
+    pub(crate) host_bound: bool,
+    pub(crate) read_only: bool,
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) has_law_source: bool,
+    /// Omit inner separators between copy/rename/law items when embedded as the upper section of the tab context menu (`K0267` R2).
+    pub(crate) compact_separators: bool,
+}
+
+/// Build the single shared file-name menu entries (`copy-name`, `copy-path`/`get-path`, `rename`, optional `compare.law-command`).
+/// Shared between desktop tab right-click (`chrome/tab_bar.rs`) and mobile title name tap (`file_name_menu_button`, `K0088`).
+pub(crate) fn file_name_menu_entries(target: FileNameMenuTarget) -> Vec<MenuEntry> {
+    let on_host = host_menu();
+    let caps = crate::host::capabilities();
+    let doc_id = target.document_id;
+    let items: Vec<MenuEntry> = if on_host && (target.host_bound || !target.has_path) {
+        let mut v = vec![
+            MenuItem::tr("shell.file-name-menu.copy-name")
+                .icon("content_copy")
+                .on(move |e, _, cx| e.copy_file_name_for_tab(doc_id, cx))
+                .into(),
+            MenuItem::tr("shell.file-name-menu.get-path")
+                .icon("link")
+                .disabled(!(caps.get_file_location && target.host_bound))
+                .on(move |e, _, cx| e.host_get_file_location_for_tab(doc_id, cx))
+                .into(),
+        ];
+        if !target.compact_separators {
+            v.push(MenuEntry::Separator);
+        }
+        v.push(
+            MenuItem::tr("shell.file-name-menu.rename")
+                .icon("edit")
+                .disabled(!(caps.rename_file && target.host_bound) || target.read_only)
+                .on(move |e, window, cx| e.open_rename_file_dialog_for_tab(doc_id, window, cx))
+                .into(),
+        );
+        v
+    } else {
+        let mut v = vec![
+            MenuItem::tr("shell.file-name-menu.copy-name")
+                .icon("content_copy")
+                .on(move |e, _, cx| e.copy_file_name_for_tab(doc_id, cx))
+                .into(),
+            MenuItem::tr("shell.file-name-menu.copy-path")
+                .icon("link")
+                .disabled(!target.has_path)
+                .on(move |e, _, cx| e.copy_file_path_for_tab(doc_id, cx))
+                .into(),
+        ];
+        if !target.compact_separators {
+            v.push(MenuEntry::Separator);
+        }
+        v.push(
+            MenuItem::tr("shell.file-name-menu.rename")
+                .icon("edit")
+                .disabled(!target.has_path || target.read_only)
+                .on(move |e, window, cx| e.open_rename_file_dialog_for_tab(doc_id, window, cx))
+                .into(),
+        );
+        v
+    };
+    #[cfg(not(target_family = "wasm"))]
+    let items = if !on_host && target.has_law_source {
+        let mut items = items;
+        if !target.compact_separators {
+            items.push(MenuEntry::Separator);
+        }
+        items.push(
+            MenuItem::tr("compare.law-command")
+                .icon("compare")
+                .on(move |e, window, cx| e.compare_documents_for_tab(doc_id, window, cx))
+                .into(),
+        );
+        items
+    } else {
+        items
+    };
+    items
+}
+
 impl BaseEditor {
-    /// The ▾ right of the file name in the title row, with its menu; `None` for a document that has no file yet (nothing to copy or
-    /// rename). With a host the same menu works through the host's functions: an item the host cannot do (it gave no function, or the
-    /// document is not its own) is there, disabled, as the menus' rule is. `disabled` while a modal dialog is open.
-    ///
-    /// `as_name`: on a mobile OS (K0088) there is no ▾; the file name itself is the button (`title-file-name`) that opens the same menu. It is given the
-    /// name to show.
-    pub(crate) fn file_name_menu_button(&self, editor: &WeakEntity<BaseEditor>, as_name: Option<SharedString>, name_room: Option<f32>) -> Option<AnyElement> {
-        let on_host = host_menu();
+    /// Snapshot the active tab's file-name menu target metadata.
+    fn file_name_menu_target_active(&self, compact_separators: bool) -> FileNameMenuTarget {
         #[cfg(not(target_family = "wasm"))]
         let has_path = self.path.is_some();
         #[cfg(target_family = "wasm")]
         let has_path = false;
-        if !has_path && !on_host {
-            return None;
+        FileNameMenuTarget {
+            document_id: self.active_document_id(),
+            has_path,
+            host_bound: self.is_host_bound(),
+            read_only: self.is_read_only(),
+            #[cfg(not(target_family = "wasm"))]
+            has_law_source: self.has_law_source(),
+            compact_separators,
         }
-        let caps = crate::host::capabilities();
-        let bound = self.is_host_bound();
-        let items: Vec<MenuEntry> = if on_host && (bound || !has_path) {
-            vec![
-                MenuItem::tr("shell.file-name-menu.copy-name").icon("content_copy").on(|e, _, cx| e.copy_file_name(cx)).into(),
-                MenuItem::tr("shell.file-name-menu.get-path").icon("link").disabled(!(caps.get_file_location && bound)).on(|e, _, cx| e.host_get_file_location(cx)).into(),
-                MenuEntry::Separator,
-                MenuItem::tr("shell.file-name-menu.rename").icon("edit").disabled(!(caps.rename_file && bound) || self.is_read_only()).on(|e, window, cx| e.open_rename_file_dialog(window, cx)).into(),
-            ]
-        } else {
-            vec![
-                MenuItem::tr("shell.file-name-menu.copy-name").icon("content_copy").on(|e, _, cx| e.copy_file_name(cx)).into(),
-                MenuItem::tr("shell.file-name-menu.copy-path").icon("link").on(|e, _, cx| e.copy_file_path(cx)).into(),
-                MenuEntry::Separator,
-                MenuItem::tr("shell.file-name-menu.rename").icon("edit").on(|e, window, cx| e.open_rename_file_dialog(window, cx)).into(),
-            ]
-        };
-        #[cfg(not(target_family = "wasm"))]
-        let items = if !on_host && self.has_law_source() {
-            let mut items = items;
-            items.push(MenuEntry::Separator);
-            items.push(MenuItem::tr("compare.law-command").icon("compare")
-                .on(|e, window, cx| e.compare_documents(window, cx)).into());
-            items
-        } else {
-            items
-        };
-        let editor = editor.clone();
-        #[cfg_attr(not(feature = "scenarios"), allow(unused_variables))] // `id` names the button for the scenarios' probe only.
-        let (id, button) = match as_name {
-            // The name is the button: its words, 28 points high, as wide as its words (the row truncates it).
-            Some(name) => {
-                let button = Button::new("title-file-name").ghost().h(px(28.)).px(px(6.)).rounded(px(4.)).text_size(px(15.)).min_w_0().overflow_hidden();
-                let button = match name_room {
-                    Some(room) => button.max_w(px(room)),
-                    None => button,
-                };
-                ("title-file-name", button.label(name).disabled(self.dialog_is_modal()))
-            }
-            None => ("title-file-menu", Button::new("title-file-menu")
-                .ghost()
-                .xsmall()
-                .h(px(24.))
-                .w(px(22.))
-                .rounded(px(4.))
-                .icon(Icon::new(Material("arrow_drop_down")))
-                .tooltip(text("shell.file-name-menu.tooltip"))
-                .disabled(self.dialog_is_modal())),
-        };
-        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
-        let button = crate::scenario::button_probe::observe(button, id.into());
-        Some(
-            button
-                .dropdown_menu(move |menu, window, cx| crate::chrome::fill_menu(menu.min_w(px(200.)), &items, &editor, window, cx))
-                .into_any_element(),
-        )
     }
 
-    /// ファイル名をコピー: the name with its extension.
-    pub(crate) fn copy_file_name(&mut self, cx: &mut Context<Self>) {
+    /// Build the shared file-name menu entries for the tab identified by immutable `document_id` (`K0267`).
+    /// Works for both active and inactive tabs without changing the active tab.
+    pub(crate) fn file_name_menu_entries_for_tab(&mut self, document_id: u64, compact_separators: bool) -> Option<Vec<MenuEntry>> {
+        self.with_tab_active(document_id, |this| this.file_name_menu_target_active(compact_separators))
+            .map(file_name_menu_entries)
+    }
+
+    /// Narrow (`< 720px`) title-row file-name button (`K0269` D1/D2/D6 / `K0088`):
+    /// always rendered for saved and unsaved documents alike; tapping/clicking opens the shared `PopupMenu`
+    /// (`chrome::tab_bar::open_narrow_title_tab_menu`) anchored directly below the button.
+    pub(crate) fn narrow_title_file_name_button(&self, editor: &WeakEntity<BaseEditor>, name: SharedString, name_room: Option<f32>, cx: &App) -> AnyElement {
+        let editor = editor.clone();
+        let bounds_slot = self.title_file_name_bounds.clone();
+        let bounds_for_click = bounds_slot.clone();
+        let disabled = self.dialog_is_modal();
+        let pressed = cx.theme().tokens.button_active;
+        // The name is the button: its words, 28 points high, as wide as its words (the row truncates it).
+        // Uses `div().id("title-file-name")` with explicit `on_mouse_down` stop-propagation + `on_click`
+        // (matching `TitleButton` and `doc-tab-new-menu`) so both mouse clicks and raw `TouchEvent` taps
+        // reliably trigger while drags/long-presses/modal overlays remain blocked (`K0088` FN5/FN6).
+        let button = div()
+            .id("title-file-name")
+            .relative()
+            .h(px(ibis_office_base::touch_mode::control_height(28.)))
+            .px(px(6.))
+            .rounded(px(4.))
+            .flex()
+            .items_center()
+            .min_w_0()
+            .overflow_hidden()
+            .text_size(px(15.))
+            .text_color(rgb(crate::chrome::TEXT))
+            .when_some(name_room, |d, room| d.max_w(px(room)))
+            .child(div().min_w_0().whitespace_nowrap().truncate().child(name))
+            .child(
+                canvas(
+                    |_, _, _| (),
+                    move |bounds, _, _, _| {
+                        bounds_slot.set(Some(bounds));
+                    },
+                )
+                .absolute()
+                .inset_0(),
+            )
+            .when(!disabled, |d| {
+                d.cursor_pointer()
+                    .hover(|s| s.bg(crate::palette::shade(0.27, 0.08)))
+                    .active(move |s| s.bg(pressed))
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .on_click(move |event, window, cx| {
+                        let anchor = match bounds_for_click.get() {
+                            Some(b) if f32::from(b.size.width) > 0.0 => point(b.left(), b.bottom() + px(4.)),
+                            _ => point(event.position().x, px(crate::chrome::title_row_height() + 4.)),
+                        };
+                        let _ = editor.update(cx, |this, cx| {
+                            crate::chrome::tab_bar::open_narrow_title_tab_menu(this, anchor, window, cx);
+                        });
+                        cx.stop_propagation();
+                    })
+            });
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let button = crate::scenario::button_probe::observe_control(button, "title-file-name".into());
+        button.into_any_element()
+    }
+
+    /// Resolve the displayable file name (with extension, or tab display label for unsaved tabs) of the currently active tab.
+    fn resolve_copy_file_name_active(&self) -> String {
         #[cfg(not(target_family = "wasm"))]
         let from_path = self.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned());
         #[cfg(target_family = "wasm")]
         let from_path: Option<String> = None;
-        let Some(name) = from_path.or_else(|| self.file_name.as_ref().map(|n| n.to_string())) else { return };
-        cx.write_to_clipboard(ClipboardItem::new_string(name));
-        self.set_status(text("shell.file-name-menu.name-copied").to_string(), cx);
+        from_path
+            .or_else(|| self.file_name.as_ref().map(|n| n.to_string()))
+            .unwrap_or_else(|| self.display_title_formatted())
     }
 
-    /// ファイルパスをコピー: the full path (the desktop; the host's is 「パスの取得」, `host_get_file_location`).
-    pub(crate) fn copy_file_path(&mut self, cx: &mut Context<Self>) {
+    /// ファイル名をコピー: the name with its extension (for the tab with `document_id`, without switching active tab).
+    pub(crate) fn copy_file_name_for_tab(&mut self, document_id: u64, cx: &mut Context<Self>) {
+        let Some(name) = self.with_tab_active(document_id, |this| this.resolve_copy_file_name_active()) else {
+            return;
+        };
+        if name.is_empty() {
+            return;
+        }
+        cx.write_to_clipboard(ClipboardItem::new_string(name));
+        self.show_toast(text("shell.toast.copied"), cx);
+    }
+
+    /// ファイルパスをコピー: the full path of the tab with `document_id`, without switching active tab.
+    pub(crate) fn copy_file_path_for_tab(&mut self, document_id: u64, cx: &mut Context<Self>) {
         #[cfg(not(target_family = "wasm"))]
         {
-            let Some(path) = self.path.as_ref().map(|p| crate::plain_path::plain(p).to_string_lossy().into_owned()) else { return };
+            let Some(Some(path)) = self.with_tab_active(document_id, |this| {
+                this.path.as_ref().map(|p| crate::plain_path::plain(p).to_string_lossy().into_owned())
+            }) else {
+                return;
+            };
             cx.write_to_clipboard(ClipboardItem::new_string(path));
-            self.set_status(text("shell.file-name-menu.path-copied").to_string(), cx);
+            self.show_toast(text("shell.toast.copied"), cx);
         }
         #[cfg(target_family = "wasm")]
-        let _ = cx;
+        let _ = (document_id, cx);
     }
 
-    /// パスの取得: the host's `getFileLocation` (the place it decided: a URL, ...) goes to the clipboard.
-    pub fn host_get_file_location(&mut self, cx: &mut Context<Self>) {
+    /// パスの取得: the host's `getFileLocation` for the tab with `document_id` (without switching active tab).
+    pub(crate) fn host_get_file_location_for_tab(&mut self, document_id: u64, cx: &mut Context<Self>) {
         let Some(bridge) = crate::host::bridge_with(|c| c.get_file_location) else { return };
+        let Some(file_id) = self.with_tab_active(document_id, |this| this.host.binding.as_ref().and_then(|b| b.file_id.clone())) else {
+            return;
+        };
         cx.spawn(async move |this, cx| {
-            let result = bridge.get_file_location().await;
+            let result = bridge.get_file_location(file_id).await;
             this.update(cx, |this, cx| match result {
                 Ok(url) => {
                     // The browser can refuse the clipboard (no permission): that is told in the status bar, not left as an unhandled rejection.
                     #[cfg(not(target_family = "wasm"))]
                     {
                         cx.write_to_clipboard(ClipboardItem::new_string(url));
-                        this.set_status(text("shell.file-name-menu.path-copied").to_string(), cx);
+                        this.show_toast(text("shell.toast.copied"), cx);
                     }
                     #[cfg(target_family = "wasm")]
                     cx.spawn(async move |this, cx| {
                         let copied = crate::web::copy_text(&url).await;
-                        this.update(cx, |this, cx| this.set_status(text(if copied { "shell.file-name-menu.path-copied" } else { "shell.file-name-menu.path-copy-failed" }).to_string(), cx)).ok();
+                        this.update(cx, |this, cx| {
+                            if copied {
+                                this.show_toast(text("shell.toast.copied"), cx);
+                            } else {
+                                this.set_status(text("shell.file-name-menu.path-copy-failed").to_string(), cx);
+                            }
+                        })
+                        .ok();
                     })
                     .detach();
                 }
@@ -303,6 +422,34 @@ impl BaseEditor {
             .ok();
         })
         .detach();
+    }
+
+    /// パスの取得 (active tab).
+    pub fn host_get_file_location(&mut self, cx: &mut Context<Self>) {
+        self.host_get_file_location_for_tab(self.active_document_id(), cx);
+    }
+
+    /// ファイル名を変更… for the tab with `document_id` (switches to that tab first if inactive; no-op if closed).
+    pub(crate) fn open_rename_file_dialog_for_tab(&mut self, document_id: u64, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(idx) = self.tab_index_by_document_id(document_id) else {
+            return;
+        };
+        if idx != self.active_tab {
+            self.select_tab(idx, window, cx);
+        }
+        self.open_rename_file_dialog(window, cx);
+    }
+
+    /// 法令比較 for the tab with `document_id` (switches to that tab first if inactive; no-op if closed).
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn compare_documents_for_tab(&mut self, document_id: u64, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(idx) = self.tab_index_by_document_id(document_id) else {
+            return;
+        };
+        if idx != self.active_tab {
+            self.select_tab(idx, window, cx);
+        }
+        self.compare_documents(window, cx);
     }
 
     /// ファイル名を変更…: the dialog with the name (without its extension) to edit.
@@ -365,18 +512,25 @@ impl BaseEditor {
             return self.close_dialog(window, cx);
         }
         let Some(bridge) = crate::host::bridge_with(|c| c.rename_file) else { return };
-        let Some(version) = self.host.binding.as_ref().map(|b| b.version.clone()) else { return };
+        let Some((file_id, version)) = self.host.binding.as_ref().map(|b| (b.file_id.clone(), b.version.clone())) else { return };
+        let doc_id = self.active_document_id();
         cx.spawn_in(window, async move |this, cx| {
-            let result = bridge.rename_file(name, version).await;
+            let result = bridge.rename_file(file_id, name, version).await;
             this.update_in(cx, |this, window, cx| match result {
                 Ok(renamed) => {
-                    if let Some(binding) = &mut this.host.binding {
-                        binding.version = renamed.version;
+                    let still_active = this.active_document_id() == doc_id;
+                    this.with_tab_active(doc_id, |this| {
+                        if let Some(binding) = &mut this.host.binding {
+                            binding.version = renamed.version.clone();
+                        }
+                        this.file_name = Some(renamed.name.clone().into());
+                    });
+                    if still_active {
+                        window.set_window_title(&format!("{} - ibisOffice", renamed.name));
+                        this.close_dialog(window, cx);
+                        this.set_status(text("shell.file-name-menu.renamed").to_string(), cx);
                     }
-                    this.file_name = Some(renamed.name.clone().into());
-                    window.set_window_title(&format!("{} - ibisOffice", renamed.name));
-                    this.close_dialog(window, cx);
-                    this.set_status(text("shell.file-name-menu.renamed").to_string(), cx);
+                    this.sync_open_documents_now(window, cx);
                 }
                 Err(failure) => {
                     let message = failure.message.clone().filter(|m| !m.is_empty()).unwrap_or_else(|| text("shell.host-file.error-rename").to_string());

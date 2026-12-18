@@ -1715,6 +1715,7 @@ xlsx.solver.goal-value	Gelijk aan
 xlsx.solver.variables	Door variabele cellen te wijzigen
 xlsx.solver.constraints	Onder voorwaarde van de beperkingen
 xlsx.solver.cell-reference	Celverwijzing
+xlsx.solver.relation	Relatie
 xlsx.solver.constraint-value	Beperking (getal of cel)
 xlsx.solver.add	Toevoegen
 xlsx.solver.change	Wijzigen
@@ -2466,6 +2467,7 @@ _xlsx.col-headers-enabled	Kolomkoppen ingeschakeld
 _xlsx.col-headers-disabled	Kolomkoppen uitgeschakeld
 _xlsx.pivot-style-applied	Draaitabelstijl "{style}" toegepast
 _xlsx.cannot-use-on-multiple-selections	Deze opdracht kan niet bij meerdere selecties worden gebruikt
+xlsx.selection.overlapping	Deze opdracht kan niet bij overlappende selecties worden gebruikt
 xlsx.match-entire-cell	Volledige celinhoud vergelijken
 xlsx.find-all	Alles zoeken
 _xlsx.find-matches-count#one	{n} cel gevonden
@@ -3232,11 +3234,11 @@ xlsx.verifiable-credential.import-unverified	Ook niet-geverifieerd importeren
 xlsx.verifiable-credential.imported	In het blad geïmporteerd.
 xlsx.verifiable-credential.failure.no-issuer-key	Er is geen openbare sleutel van de uitgever, dus de handtekening is niet gecontroleerd.
 xlsx.verifiable-credential.failure.issuer-signature	De handtekening van de uitgever klopt niet.
-xlsx.verifiable-credential.failure.hash-algorithm	Het hash-algoritme (_sd_alg) wordt niet ondersteund.
+xlsx.verifiable-credential.failure.hash-algorithm	Het hash-algoritme wordt niet ondersteund.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	Een vrijgave wordt niet genoemd in de ondertekende inhoud.
 xlsx.verifiable-credential.failure.repeated-disclosure	Een vrijgave komt twee keer voor.
-xlsx.verifiable-credential.failure.expired	Verlopen (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Nog niet geldig (nbf).
+xlsx.verifiable-credential.failure.expired	Verlopen.
+xlsx.verifiable-credential.failure.not-yet-valid	Nog niet geldig.
 xlsx.verifiable-credential.failure.key-binding-missing	De handtekening van de houder (Key Binding JWT) ontbreekt.
 xlsx.verifiable-credential.failure.key-binding-form	De handtekening van de houder (Key Binding JWT) is onjuist gevormd.
 xlsx.verifiable-credential.failure.key-binding-signature	De handtekening van de houder (Key Binding JWT) past niet bij de sleutel in cnf.
@@ -3244,6 +3246,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	De handtekening van de houde
 xlsx.verifiable-credential.failure.audience	De ontvanger (aud) wijkt af.
 xlsx.verifiable-credential.failure.nonce	De nonce wijkt af.
 xlsx.verifiable-credential.failure.digests	De hashes van de mdoc-elementen kloppen niet.
+xlsx.verifiable-credential.failure.validity-form	De geldigheidsperiode kan niet worden gelezen.
+xlsx.verifiable-credential.failure.document-type	Het documenttype (docType) is niet het ondertekende type.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Claim (PID)
 xlsx.verifiable-credential.template.header-element	Element (ISO 18013-5)
@@ -3276,3 +3280,10 @@ xlsx.verifiable-credential.template.sample-authority	Commissie voor openbare vei
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Voer voor de marges een getal van 0 of meer in.
 xlsx.cell.calculating	Berekenen…
+xlsx.verifiable-credential.delete-key-confirm	Deze sleutel verwijderen? Dit kan niet ongedaan worden gemaakt.
+xlsx.verifiable-credential.claims-truncated	{shown} van {total} claims getoond (rest via blad of verzoek).
+xlsx.ods-unkept.sparklines	minigrafieken
+xlsx.ods-unkept.pivot-tables	draaitabellen
+xlsx.xls-unkept.cells-out-of-range	cellen voorbij 65.536 rijen of 256 kolommen
+xlsx.xls-unkept.sparklines	minigrafieken
+xlsx.xls-unkept.tables	tabellen

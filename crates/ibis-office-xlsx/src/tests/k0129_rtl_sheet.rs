@@ -82,7 +82,7 @@ pub(crate) fn the_row_headers_are_at_the_right() {
     // A press on a row number selects that row.
     let row = rows.iter().find(|r| r.0 == 3).copied().expect("row 4's header");
     s.click(((numbers.0 + numbers.1) / 2.0, (row.1 + row.2) / 2.0));
-    assert_eq!(s.with(|e, _| e.selected_lines(ibis_doc_model::sheet_command::Axis::Rows)), Some((3, 3)));
+    assert_eq!(s.with(|e, _| e.whole_lines(ibis_doc_model::sheet_command::Axis::Rows)), [(3, 3)]);
 }
 
 /// T54: the line a column is sized by is its left edge; dragging it left widens the column.

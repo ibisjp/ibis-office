@@ -8,12 +8,15 @@
 //! starts a slide at each heading of that level or higher. An HTML comment of directives (`key: value` lines of known keys) sets them; any
 //! other comment is the slide's presenter note.
 
+use ibis_doc_model::marp::MarpHandoutBlock;
 use std::ops::Range;
 
 /// The front matter of a Markdown file: its `key: value` lines and where it is.
 #[derive(Clone, Debug, Default)]
 pub struct FrontMatter {
     pub entries: Vec<(String, String)>,
+    /// Nested `brand:` entries inside the front matter (e.g. `primary`, `heading_font`, `logo`).
+    pub brand_entries: Vec<(String, String)>,
     /// The front matter with its two `---` lines and the line end after the second.
     pub range: Option<Range<usize>>,
 }
@@ -74,15 +77,95 @@ pub fn front_matter(text: &str) -> FrontMatter {
         return FrontMatter::default();
     }
     let mut entries = Vec::new();
+    let mut brand_entries = Vec::new();
+    let mut in_brand = false;
     for (range, line) in &all[1..] {
         if matches!(line.trim_end(), "---" | "...") {
-            return FrontMatter { entries, range: Some(first.start..range.end) };
+            return FrontMatter { entries, brand_entries, range: Some(first.start..range.end) };
         }
-        if let Some((k, v)) = key_value(line).filter(|_| !line.starts_with([' ', '\t'])) {
-            entries.push((k.to_string(), v.to_string()));
+        let indented = line.starts_with([' ', '\t']);
+        if !indented {
+            in_brand = false;
+            if let Some((k, v)) = key_value(line) {
+                if k == "brand" && v.is_empty() {
+                    in_brand = true;
+                }
+                entries.push((k.to_string(), v.to_string()));
+            }
+        } else if in_brand {
+            if let Some((k, v)) = key_value(line.trim_start()) {
+                brand_entries.push((k.to_string(), scalar(v)));
+            }
         }
     }
     FrontMatter::default()
+}
+
+/// Parse a standalone brand YAML file (`key: value` lines at the top level or under a `brand:` mapping).
+pub fn parse_brand_yaml(text: &str) -> Vec<(String, String)> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let mut out = Vec::new();
+    let mut in_brand = false;
+    for raw in text.lines() {
+        let trimmed = raw.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') || matches!(trimmed, "---" | "...") {
+            continue;
+        }
+        let indented = raw.starts_with([' ', '\t']);
+        if !indented {
+            in_brand = false;
+            if let Some((k, v)) = key_value(raw) {
+                if k == "brand" && v.is_empty() {
+                    in_brand = true;
+                } else {
+                    out.push((k.to_string(), scalar(v)));
+                }
+            }
+        } else if in_brand {
+            if let Some((k, v)) = key_value(trimmed) {
+                out.push((k.to_string(), scalar(v)));
+            }
+        }
+    }
+    out
+}
+
+/// Maximum size of an external brand YAML file (256 KiB).
+#[cfg(not(target_family = "wasm"))]
+const MAX_BRAND_YAML_BYTES: u64 = 256 * 1024;
+
+/// Load a relative `.yaml`/`.yml` brand file confined within `base_dir` (rejects absolute paths, `..` traversal, symlinks outside `base_dir`, and oversized files).
+#[cfg(not(target_family = "wasm"))]
+pub fn load_brand_file(path: &str, base_dir: Option<&std::path::Path>) -> Option<Vec<(String, String)>> {
+    let base_dir = base_dir?;
+    let clean = path.trim();
+    if clean.is_empty() || clean.starts_with("http://") || clean.starts_with("https://") || clean.starts_with("file:") {
+        return None;
+    }
+    let rel = std::path::Path::new(clean);
+    if rel.is_absolute() || rel.has_root() {
+        return None;
+    }
+    let ext = rel.extension().and_then(|e| e.to_str()).map(|s| s.to_ascii_lowercase());
+    if !matches!(ext.as_deref(), Some("yaml" | "yml")) {
+        return None;
+    }
+    let canon_base = std::fs::canonicalize(base_dir).ok()?;
+    let canon_file = std::fs::canonicalize(base_dir.join(rel)).ok()?;
+    if !canon_file.starts_with(&canon_base) {
+        return None;
+    }
+    let meta = std::fs::metadata(&canon_file).ok()?;
+    if !meta.is_file() || meta.len() > MAX_BRAND_YAML_BYTES {
+        return None;
+    }
+    let text = std::fs::read_to_string(&canon_file).ok()?;
+    Some(parse_brand_yaml(&text))
+}
+
+#[cfg(target_family = "wasm")]
+pub fn load_brand_file(_path: &str, _base_dir: Option<&std::path::Path>) -> Option<Vec<(String, String)>> {
+    None
 }
 
 /// The keys Marpit, Marp Core and the deck's own layout read as directives (a comment of other keys is a note). `_` before a local one sets it for its slide only.
@@ -91,8 +174,8 @@ pub const DIRECTIVES: &[&str] = &[
     "theme", "style", "headingDivider", "size", "math", "title", "description", "author", "image", "keywords", "url", "marp", "lang",
     // Local.
     "paginate", "header", "footer", "class", "backgroundColor", "backgroundImage", "backgroundPosition", "backgroundRepeat", "backgroundSize", "color",
-    // ibisOffice's (#404): the slide's layout.
-    "layout",
+    // ibisOffice's (#404): the slide's layout and brand configuration.
+    "layout", "brand",
 ];
 
 /// The directives a comment's text sets, when every line of it is one (`None`: the comment is a note).
@@ -149,6 +232,41 @@ pub(crate) fn fence_open(line: &str) -> Option<(char, usize)> {
     (n >= 3 && !(c == '`' && rest[n..].contains('`'))).then_some((c, n))
 }
 
+/// Whether `line` closes a code fence opened with `(c, n)`.
+pub(crate) fn fence_close(line: &str, c: char, n: usize) -> bool {
+    let indent = line.len() - line.trim_start_matches(' ').len();
+    if indent > 3 {
+        return false;
+    }
+    let rest = line.trim_start();
+    rest.chars().take_while(|&x| x == c).count() >= n && rest.trim_start_matches(c).trim().is_empty()
+}
+
+/// Opening fence of a `:::handout` container (`:::` or more colons followed by `handout`), returning the colon count.
+pub(crate) fn handout_fence_open(line: &str) -> Option<usize> {
+    let indent = line.len() - line.trim_start_matches(' ').len();
+    if indent > 3 {
+        return None;
+    }
+    let rest = line.trim_start();
+    let n = rest.chars().take_while(|&c| c == ':').count();
+    if n < 3 {
+        return None;
+    }
+    rest[n..].trim().eq_ignore_ascii_case("handout").then_some(n)
+}
+
+/// Closing fence of a `:::handout` container opened with `open_colons` colons (`>= open_colons` colons and optional trailing spaces).
+pub(crate) fn handout_fence_close(line: &str, open_colons: usize) -> bool {
+    let indent = line.len() - line.trim_start_matches(' ').len();
+    if indent > 3 {
+        return false;
+    }
+    let rest = line.trim_start();
+    let n = rest.chars().take_while(|&c| c == ':').count();
+    n >= open_colons && rest[n..].trim().is_empty()
+}
+
 /// Whether `line` starts a list item (`-`, `*`, `+`, `1.`, `1)`).
 pub(crate) fn is_list_marker(line: &str) -> bool {
     let rest = line.trim_start();
@@ -187,14 +305,28 @@ pub fn split_slides(text: &str, front: Option<&Range<usize>>, heading_divider: u
     let mut has_content = false;
     let mut open = Open::None;
     let mut fence: Option<(char, usize)> = None;
+    // Active `:::handout` block: `(colon_count, optional_inner_code_fence)`.
+    // Lines inside `:::handout` never split slides on `---`, `***`, `___`, or `headingDivider`.
+    let mut handout: Option<(usize, Option<(char, usize)>)> = None;
     let mut in_comment = false;
     let mut in_list = false;
     let mut after_blank = true;
     for (range, line) in &all {
         let line = *line;
+        if let Some((open_colons, inner_fence)) = &mut handout {
+            if let Some((c, n)) = *inner_fence {
+                if fence_close(line, c, n) {
+                    *inner_fence = None;
+                }
+            } else if let Some(f) = fence_open(line) {
+                *inner_fence = Some(f);
+            } else if handout_fence_close(line, *open_colons) {
+                handout = None;
+            }
+            continue;
+        }
         if let Some((c, n)) = fence {
-            let rest = line.trim_start();
-            if rest.chars().take_while(|&x| x == c).count() >= n && rest.trim_start_matches(c).trim().is_empty() {
+            if fence_close(line, c, n) {
                 fence = None;
             }
             continue;
@@ -215,6 +347,14 @@ pub fn split_slides(text: &str, front: Option<&Range<usize>>, heading_divider: u
         if line.trim_start().starts_with("<!--") {
             in_comment = !line.contains("-->");
             open = Open::None;
+            after_blank = false;
+            continue;
+        }
+        if let Some(open_colons) = handout_fence_open(line) {
+            handout = Some((open_colons, None));
+            open = Open::None;
+            has_content = true;
+            in_list = false;
             after_blank = false;
             continue;
         }
@@ -318,13 +458,16 @@ pub enum Block {
     Table { align: Vec<Option<char>>, rows: Vec<Vec<Vec<Inline>>> },
     Quote(Vec<Vec<Inline>>),
     Images(Vec<Image>),
+    /// Explicit column/card break (`<!-- split -->` or `<!-- column -->`) for multi-column/comparison layouts (#404 stage 2).
+    ColumnBreak,
 }
 
-/// A slide read: its directives (in order), notes and blocks.
+/// A slide read: its directives (in order), notes, handout blocks, and slide blocks.
 #[derive(Clone, Debug, Default)]
 pub struct SlideContent {
     pub directives: Vec<(String, String)>,
     pub notes: Vec<String>,
+    pub handouts: Vec<MarpHandoutBlock>,
     pub blocks: Vec<Block>,
 }
 
@@ -369,6 +512,10 @@ pub fn read_slide(text: &str) -> SlideContent {
                 rest = all[i].to_string();
             }
             i += 1;
+            if matches!(body.trim().to_ascii_lowercase().as_str(), "split" | "column") {
+                content.blocks.push(Block::ColumnBreak);
+                continue;
+            }
             match directive_comment(&body) {
                 Some(directives) => content.directives.extend(directives),
                 None => {
@@ -380,14 +527,55 @@ pub fn read_slide(text: &str) -> SlideContent {
             }
             continue;
         }
+        if let Some(open_colons) = handout_fence_open(line) {
+            flush(&mut paragraph, &mut content.blocks);
+            let mut raw_lines = vec![line.to_string()];
+            let mut body_lines: Vec<&str> = Vec::new();
+            let mut inner_fence: Option<(char, usize)> = None;
+            let mut closed = false;
+            i += 1;
+            while i < all.len() {
+                let l = all[i];
+                if let Some((c, n)) = inner_fence {
+                    if fence_close(l, c, n) {
+                        inner_fence = None;
+                    }
+                    raw_lines.push(l.to_string());
+                    body_lines.push(l);
+                    i += 1;
+                    continue;
+                }
+                if let Some(f) = fence_open(l) {
+                    inner_fence = Some(f);
+                    raw_lines.push(l.to_string());
+                    body_lines.push(l);
+                    i += 1;
+                    continue;
+                }
+                if handout_fence_close(l, open_colons) {
+                    raw_lines.push(l.to_string());
+                    closed = true;
+                    i += 1;
+                    break;
+                }
+                raw_lines.push(l.to_string());
+                body_lines.push(l);
+                i += 1;
+            }
+            if !closed {
+                raw_lines.push(":".repeat(open_colons));
+            }
+            let body = body_lines.join("\n").trim().to_string();
+            content.handouts.push(MarpHandoutBlock { raw: raw_lines.join("\n"), body });
+            continue;
+        }
         if let Some((c, n)) = fence_open(line) {
             flush(&mut paragraph, &mut content.blocks);
             let language = line.trim_start()[n..].trim().split_whitespace().next().unwrap_or("").to_string();
             let mut code = Vec::new();
             i += 1;
             while i < all.len() {
-                let rest = all[i].trim_start();
-                if rest.chars().take_while(|&x| x == c).count() >= n && rest.trim_start_matches(c).trim().is_empty() {
+                if fence_close(all[i], c, n) {
                     break;
                 }
                 code.push(all[i]);

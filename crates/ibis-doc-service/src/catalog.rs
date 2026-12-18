@@ -65,6 +65,9 @@ pub fn catalog() -> &'static [Tool] {
     ALL.get_or_init(|| {
         let mut all = Vec::new();
         all.extend(tools_app::tools());
+        all.extend(crate::tools_accessibility::tools());
+        all.extend(crate::tools_cbom::tools());
+        all.extend(crate::tools_pdf_redaction::tools());
         all.extend(crate::categories::tools());
         all.extend(tools_docx::tools());
         all.extend(tools_docx::edit_tools());
@@ -89,7 +92,7 @@ pub fn catalog() -> &'static [Tool] {
         all.extend(crate::tools_transparency::tools());
         // Design 159, 3.3: every tool that changes an open document or a file (but not an export, which writes a copy) takes `expected_revision`.
         for tool in &mut all {
-            if !matches!(tool.access, Access::Read | Access::Create) && tool.name != "app_export_document" {
+            if !matches!(tool.access, Access::Read | Access::Create) && !tool.name.starts_with("app_export_") {
                 let inner = tool.schema;
                 let note = if tool.name == "app_save_document" {
                     "The file_sha256 of the file you read: the save is refused (revision_mismatch) when the file on disk is not that."

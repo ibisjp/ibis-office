@@ -43,9 +43,16 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::k0211_t41_t43_t49_the_bar_under_a_long_preview", preview_bar),
         ("docx::k0211_t44_t45_t46_t48_t50_a_pair_chosen_is_scrolled_into_view", reveal_pair),
         ("docx::k0211_t96_t97_t98_t103_t112_the_caret_between_the_characters_of_a_base", caret_between_bases),
+        ("docx::k0211_t98_up_and_down_stop_between_the_characters_of_a_base", caret_up_down_in_base),
+        ("docx::k0211_t99_ctrl_arrows_step_over_each_ruby_pair_as_a_word", word_step_over_rubies),
         ("docx::k0211_t100_t101_a_click_and_a_drag_in_a_base", click_in_a_base),
+        ("docx::k0211_t100_d25_click_on_the_ruby_text_places_the_caret_in_its_base", click_on_ruby_above_base),
+        ("docx::k0211_t102_touch_tap_and_selection_handles_move_a_character_at_a_time", touch_tap_and_handles_in_base),
         ("docx::k0211_t103_t108_t111_a_part_of_a_pair_copied_deleted_typed_into_and_bold", parts_of_a_pair),
+        ("docx::k0211_t109_ime_composing_in_a_base_underlines_commits_and_cancels", ime_inside_a_base),
         ("docx::k0211_t113_a_bookmark_after_a_ruby_stays", bookmark_after_a_ruby),
+        ("docx::k0211_t113_t65_comments_and_tracked_changes_around_rubies_stay", comments_and_revisions_around_rubies),
+        ("docx::k0211_t114_t115_t116_preview_selects_one_character_at_a_time", preview_char_selection_join_and_split),
     ]
 }
 
@@ -492,7 +499,7 @@ fn file_offset_every_kind() {
                 // The application's new document: its blank file (`ibis_formats::blank_file`, which a new document is saved from), typed into.
                 let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
                 std::fs::create_dir_all(&dir).unwrap();
-                std::fs::write(dir.join("k0211-new.docx"), ibis_formats::blank_file(ibis_formats::Kind::Document).unwrap()).unwrap();
+                crate::shell::scenario::write_input(dir.join("k0211-new.docx"), ibis_formats::blank_file(ibis_formats::Kind::Document).unwrap()).unwrap();
                 let mut s = Scenario::open("target/scenario-input/k0211-new.docx");
                 select(&mut s, 0, 0, 0);
                 s.type_text("徳川家康");
@@ -635,14 +642,16 @@ fn dialog_copy() {
     s.key("cmd-c");
     assert_eq!(clipboard_text(&mut s), "いえやす", "T24");
     let h = hits(&mut s);
-    s.drag(center(h[0].base), center(h[1].base));
-    assert_eq!(state(&mut s, |r, _| r.chosen), Some((0, 1)));
+    let base_y = center(h[0].base).1;
+    s.drag((f32::from(h[0].edges[0]) + 1.0, base_y), (f32::from(*h[1].edges.last().unwrap()) - 1.0, base_y));
+    assert_eq!(state(&mut s, |r, _| r.chosen_pairs()), Some((0, 1)));
+    assert_eq!(state(&mut s, |r, _| r.base_selected.clone()), Some(0..5));
     let sel = s.with(|e, cx| e.ruby_selection_chars(cx));
     assert_eq!(sel.start, sel.end, "T26: the ruby's selection went");
     s.key("cmd-c");
     assert_eq!(clipboard_text(&mut s), "徳川家康と", "T25");
     s.drag((f32::from(h[0].ruby_edges[0]) + 1.0, y), (f32::from(h[0].ruby_edges[2]) + 1.0, y));
-    assert_eq!(state(&mut s, |r, _| r.chosen), None, "T26: the bases chosen went");
+    assert_eq!(state(&mut s, |r, _| r.base_selected.clone()), None, "T26: the bases chosen went");
     s.key("cmd-c");
     assert_eq!(clipboard_text(&mut s), "とく", "T26");
     s.update(|e, w, cx| e.select_in_ruby(0, 3, 3, w, cx));
@@ -1092,4 +1101,397 @@ fn bookmark_after_a_ruby() {
     let again = body(saved.flow.as_deref().expect("a document"))[0].clone();
     assert_eq!(again.bookmark_at, vec![4], "T113: saved and read again");
     assert_eq!(bases(&again), "徳川家康と豊臣秀吉");
+}
+
+/// T98 (remaining): ↑ / ↓ and Shift+↑ / Shift+↓ in a 2-line paragraph with rubies on the upper line stop between characters of a base at the nearest x.
+fn caret_up_down_in_base() {
+    let p = format!(
+        "<w:p>{}{}{}{}<w:r><w:br/></w:r>{}</w:p>",
+        ruby_xml("徳川家康", "とくがわいえやす", "distributeSpace", 10, 20, 21),
+        run("と"),
+        ruby_xml("豊臣秀吉", "とよとみひでよし", "center", 12, 24, 21),
+        run("は戦った。"),
+        run("あいうえおかきくけこ"),
+    );
+    let mut s = open("k0211-updown", &p, "");
+    let para = body(&s.document())[0].clone();
+    let id = para.id;
+    // Line 1 has 14 chars (0..=14), LineBreak at 14 (len 1), line 2 starts at 15 ("あ" at 15, "い" at 16, "う" at 17...).
+    let line2_at = 17; // 2 characters into line 2, aligned with 川|家 (offset 2) on line 1.
+    select(&mut s, 0, line2_at, line2_at);
+    let x_target = x_at(&mut s, 0, line2_at);
+    s.key("up");
+    let up_pos = doc_caret(&mut s).0;
+    assert_eq!(up_pos.para, id, "T98: stayed in same 2-line paragraph");
+    assert!(up_pos.offset > 0 && up_pos.offset < 4, "T98: ↑ stops inside 徳川家康 base, got offset {}", up_pos.offset);
+    assert!((x_at(&mut s, 0, up_pos.offset) - x_target).abs() < 6.0, "T98: ↑ stops at nearest x");
+    s.key("down");
+    let down_pos = doc_caret(&mut s).0;
+    assert_eq!(down_pos.offset, line2_at, "T98: ↓ returns to line 2");
+    s.key("shift-up");
+    let (caret, anchor) = doc_caret(&mut s);
+    assert_eq!(anchor, Some(FlowPos::new(id, line2_at)), "T98: Shift+↑ keeps anchor on line 2");
+    assert_eq!(caret, up_pos, "T98: Shift+↑ extends selection into ruby base");
+    s.key("shift-down");
+    let (caret, _) = doc_caret(&mut s);
+    assert_eq!(caret.offset, line2_at, "T98: Shift+↓ returns to anchor");
+}
+
+/// T99: Ctrl+→ / Ctrl+← step over each ruby pair as a single word (matching Word T104), including mixed kanji+kana bases and adjacent plain kanji.
+fn word_step_over_rubies() {
+    let p = format!(
+        "<w:p>{}{}{}{}{}{}</w:p>",
+        run("将軍"),
+        ruby_xml("徳川家康", "とくがわいえやす", "distributeSpace", 10, 20, 21),
+        run("と"),
+        ruby_xml("豊臣秀吉", "とよとみひでよし", "center", 12, 24, 21),
+        run("は"),
+        ruby_xml("戦った", "たたかった", "distributeSpace", 10, 20, 21),
+    );
+    let mut s = open("k0211-word-step", &p, "");
+    // Offsets: 将軍(0..2), 徳川家康(2..6), と(6..7), 豊臣秀吉(7..11), は(11..12), 戦った(12..15).
+    let expected = [2usize, 6, 7, 11, 12, 15];
+    select(&mut s, 0, 0, 0);
+    let mut forward_stops = Vec::new();
+    for _ in 0..expected.len() {
+        s.key("ctrl-right");
+        forward_stops.push(doc_caret(&mut s).0.offset);
+    }
+    assert_eq!(forward_stops, expected, "T99: Ctrl+→ stops at each ruby boundary and steps over mixed-script base 「戦った」 as one word");
+    let mut back_stops = Vec::new();
+    for _ in 0..expected.len() {
+        s.key("ctrl-left");
+        back_stops.push(doc_caret(&mut s).0.offset);
+    }
+    assert_eq!(back_stops, [12, 11, 7, 6, 2, 0], "T99: Ctrl+← reverses the same boundaries");
+    // Starting inside a ruby base (川|家 = offset 4): Ctrl+→ goes to the pair's end (6), Ctrl+← to its start (2).
+    select(&mut s, 0, 4, 4);
+    s.key("ctrl-right");
+    assert_eq!(doc_caret(&mut s).0.offset, 6, "T99: Ctrl+→ from inside a ruby goes to pair end");
+    select(&mut s, 0, 4, 4);
+    s.key("ctrl-left");
+    assert_eq!(doc_caret(&mut s).0.offset, 2, "T99: Ctrl+← from inside a ruby goes to pair start");
+}
+
+/// T100 (D25 A): clicking on the small ruby text above a base places the caret at the nearest gap in its base,
+/// and on a second line under a preceding line it is not pulled onto the upper line.
+fn click_on_ruby_above_base() {
+    let p1 = format!("<w:p>{}</w:p>", run("あいうえおかきくけこさしすせそ"));
+    let p2 = format!(
+        "<w:p>{}{}{}{}</w:p>",
+        ruby_xml("徳川家康", "とくがわいえやす", "distributeSpace", 10, 20, 21),
+        run("と"),
+        ruby_xml("豊臣秀吉", "とよとみひでよし", "center", 12, 24, 21),
+        run("は戦った。"),
+    );
+    let mut s = open("k0211-d25-click", &format!("{p1}{p2}"), "");
+    let id2 = body(&s.document())[1].id;
+    let ruby_click_pt = |s: &mut Scenario, offset: usize, dx: f32| -> (f32, f32) {
+        s.with(|e, _| {
+            let (page, x, y, _h) = e.caret_box(&e.flow_lines(), FlowPos::new(id2, offset)).expect("laid out");
+            let (origin, k) = e.page_origin(page).expect("page placed");
+            // Near the top of line 2's height where the small ruby text sits (above the base characters, below line 1).
+            (f32::from(origin.x) + (x + dx) * k, f32::from(origin.y) + (y + 2.0) * k)
+        })
+    };
+    let w = x_at(&mut s, 1, 2) - x_at(&mut s, 1, 1);
+    let at = ruby_click_pt(&mut s, 2, -w * 0.25);
+    s.click(at);
+    assert_eq!(doc_caret(&mut s), (FlowPos::new(id2, 2), None), "T100 D25 A: click on ruby above 川 places caret at 川|家 on line 2 (not line 1)");
+    let w = x_at(&mut s, 1, 6) - x_at(&mut s, 1, 5);
+    let at = ruby_click_pt(&mut s, 5, w * 0.25);
+    s.click(at);
+    assert_eq!(doc_caret(&mut s), (FlowPos::new(id2, 5), None), "T100 D25 A: click on ruby above left half of 豊 places caret at と|豊 on line 2");
+}
+
+/// T102: touch tap places the caret at 川|家, and dragging the document's touch selection handles extends/shrinks one character at a time.
+fn touch_tap_and_handles_in_base() {
+    let mut s = sentence_doc("touch");
+    s.use_test_clock();
+    s.update(|e, _, cx| {
+        e.set_touch_seen(true);
+        cx.notify();
+    });
+    let id = body(&s.document())[0].id;
+    let w = x_at(&mut s, 0, 2) - x_at(&mut s, 0, 1);
+    let tap_at = point_at(&mut s, 0, 2, -w * 0.25);
+    s.finger_tap(tap_at);
+    assert_eq!(doc_caret(&mut s).0, FlowPos::new(id, 2), "T102: finger_tap puts caret at 川|家");
+    // Select 「川家」 (1..3) and drag the end handle 1 character right to 4 (「川家康」), then start handle 1 character right to 2 (「家康」).
+    select(&mut s, 0, 1, 3);
+    s.settle();
+    let handles = s.with(|e, _| e.touch_selection_handles());
+    assert_eq!(handles.len(), 2, "T102: touch selection has start and end handles");
+    let end_knob = handles.iter().find(|h| !h.is_start).expect("end handle").knob;
+    let dx_end = s.with(|e, _| {
+        let lines = e.flow_lines();
+        let (page, x3, _, _) = e.caret_box(&lines, FlowPos::new(id, 3)).unwrap();
+        let (_, x4, _, _) = e.caret_box(&lines, FlowPos::new(id, 4)).unwrap();
+        let (_, k) = e.page_origin(page).unwrap();
+        (x4 - x3) * k
+    });
+    s.finger_drag_at(end_knob, dx_end, 0.0, 160);
+    assert_eq!(s.with(|e, _| e.selected_text()), "川家康", "T102: end handle drag extends by one base character");
+    let handles = s.with(|e, _| e.touch_selection_handles());
+    let start_knob = handles.iter().find(|h| h.is_start).expect("start handle").knob;
+    let dx_start = s.with(|e, _| {
+        let lines = e.flow_lines();
+        let (page, x1, _, _) = e.caret_box(&lines, FlowPos::new(id, 1)).unwrap();
+        let (_, x2, _, _) = e.caret_box(&lines, FlowPos::new(id, 2)).unwrap();
+        let (_, k) = e.page_origin(page).unwrap();
+        (x2 - x1) * k
+    });
+    s.finger_drag_at(start_knob, dx_start, 0.0, 160);
+    assert_eq!(s.with(|e, _| e.selected_text()), "家康", "T102: start handle drag shrinks by one base character");
+}
+
+/// T109 (R54): IME composition at 川|家 draws composing text starting at 川's right edge with clause underlines only under the composing characters,
+/// reports candidate bounds near 川, commits into the base keeping the ruby (R53 e), and restores cleanly on Backspace / Esc.
+fn ime_inside_a_base() {
+    use gpui_kit::{ImeClause, ImeLine};
+    let mut s = sentence_doc("ime-base");
+    let before = s.document();
+    let id = body(&before)[0].id;
+    select(&mut s, 0, 2, 2);
+    let x_kawa_right = x_at(&mut s, 0, 2);
+    // (1) Compose 「あい」 at 川|家 with two clauses.
+    s.update(|e, w, cx| {
+        e.doc_replace_and_mark_text_in_range(None, "あい", None, w, cx);
+        e.doc_set_ime_clauses(
+            vec![
+                ImeClause { range: 0..1, thick: true, line: ImeLine::Solid },
+                ImeClause { range: 1..2, thick: false, line: ImeLine::Dotted },
+            ],
+            w,
+            cx,
+        );
+    });
+    s.settle();
+    let x_comp_start = x_at(&mut s, 0, 2);
+    let x_comp_end = x_at(&mut s, 0, 4);
+    assert!((x_comp_start - x_kawa_right).abs() < 1.0, "T109: composing text starts at 川's right edge ({x_comp_start} vs {x_kawa_right})");
+    assert!(x_comp_end > x_comp_start + 10.0, "T109: composing text advances across 2 characters ({x_comp_start}..{x_comp_end})");
+    // Candidate window bounds near 川's right edge.
+    let cand_x = s.update(|e, w, cx| {
+        let b = e.doc_bounds_for_range(2..4, gpui_kit::Bounds::default(), w, cx).expect("candidate bounds");
+        let (origin, k) = e.page_origin(0).expect("page 0");
+        (f32::from(b.origin.x - origin.x)) / k
+    });
+    assert!((cand_x - x_comp_start).abs() < 2.0, "T109: IME candidate bounds x at 川's right edge ({cand_x} vs {x_comp_start})");
+    // Underlines drawn only under 「あい」 (x_comp_start..x_comp_end), not over the whole ruby base.
+    let underline_xs: Vec<(f32, f32)> = s.with(|e, _| {
+        let pagination = crate::flow_layout::pages(e.flow().expect("a document"), &e.resources);
+        let mut xs = Vec::new();
+        for item in &pagination.pages[0].items {
+            if let crate::flow_layout::Item::Rect { x, w, h, .. } = item
+                && *h > 0.1
+                && *h < 3.0
+                && *w > 1.0
+            {
+                xs.push((*x, *x + *w));
+            }
+        }
+        xs
+    });
+    assert!(!underline_xs.is_empty(), "T109: IME clause underlines must be drawn under composing text inside a ruby base");
+    let min_u = underline_xs.iter().map(|a| a.0).fold(f32::MAX, f32::min);
+    let max_u = underline_xs.iter().map(|a| a.1).fold(f32::MIN, f32::max);
+    assert!((min_u - x_comp_start).abs() < 2.0 && (max_u - x_comp_end).abs() < 2.0, "T109: underline covers only 「あい」 ({min_u}..{max_u} vs {x_comp_start}..{x_comp_end})");
+    // (3) Backspace during composition shrinks marked text, then Esc cancels composition without modifying the document.
+    s.update(|e, w, cx| e.doc_replace_and_mark_text_in_range(None, "あ", None, w, cx));
+    assert_eq!(s.with(|e, _| e.doc_state().unwrap().marked.clone()), Some("あ".to_string()), "T109: Backspace shrinks composing text");
+    s.update(|e, w, cx| e.doc_unmark_text(w, cx));
+    assert_eq!(s.with(|e, _| e.doc_state().unwrap().marked.clone()), None, "T109: Esc unmarks composing text");
+    assert_eq!(s.document(), before, "T109: cancelled composition leaves document untouched");
+    // (2) Compose again and commit 「あい」 -> inserted into base keeping ruby (R53 e), undo restores caret to 川|家.
+    s.update(|e, w, cx| e.doc_replace_and_mark_text_in_range(None, "あい", None, w, cx));
+    s.update(|e, w, cx| e.doc_replace_text_in_range(None, "あい", w, cx));
+    assert_eq!(first_ruby(&mut s, 0), ("徳川あい家康".to_string(), "とくがわいえやす".to_string()), "T109: committed text enters ruby base keeping ruby");
+    assert_eq!(doc_caret(&mut s).0, FlowPos::new(id, 4), "T109: caret after committed text");
+    s.key("cmd-z");
+    assert_eq!(s.document(), before, "T109/T111: undo restores original document");
+    s.key("cmd-shift-z");
+    assert_eq!(first_ruby(&mut s, 0), ("徳川あい家康".to_string(), "とくがわいえやす".to_string()), "T109/T111: redo restores committed text in ruby base");
+}
+
+/// Build a minimal docx with body XML and a `word/comments.xml` part for T113.
+fn make_with_comments(name: &str, body_xml: &str, comments_xml: &str) -> String {
+    use ibis_formats::ibis_ooxml::zip::{EntryMeta, Writer};
+    let ct = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/comments.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/></Types>"#;
+    let rels = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>"#;
+    let doc_rels = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rC1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="comments.xml"/></Relationships>"#;
+    let ns = r#"xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships""#;
+    let document = format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document {ns}><w:body>{body_xml}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1985" w:right="1701" w:bottom="1701" w:left="1701" w:header="851" w:footer="992" w:gutter="0"/></w:sectPr></w:body></w:document>"#
+    );
+    let comments = format!(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:comments {ns}>{comments_xml}</w:comments>"#);
+    let mut w = Writer::new();
+    for (p, data) in [
+        ("[Content_Types].xml", ct.as_bytes()),
+        ("_rels/.rels", rels.as_bytes()),
+        ("word/_rels/document.xml.rels", doc_rels.as_bytes()),
+        ("word/document.xml", document.as_bytes()),
+        ("word/comments.xml", comments.as_bytes()),
+    ] {
+        w.add(p, EntryMeta::new(), data).expect("zip");
+    }
+    let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../target/scenario-input");
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join(format!("{name}.docx"));
+    crate::shell::scenario::write_input(&path, w.finish().expect("zip")).expect("write");
+    path.to_string_lossy().into_owned()
+}
+
+/// T113 (comments and tracked changes around rubies survive save/reopen) and T65 (pasting rubies with track changes on marks insertions, accept keeps rubies, reject removes them).
+fn comments_and_revisions_around_rubies() {
+    use ibis_doc_model::{FlowRunKind, RevisionKind};
+    let p = format!(
+        r#"<w:p>{}<w:commentRangeStart w:id="1"/>{}{}<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r><w:ins w:id="2" w:author="Tester" w:date="2026-12-13T00:00:00Z">{}</w:ins><w:del w:id="3" w:author="Tester" w:date="2026-12-13T00:00:00Z">{}</w:del></w:p>"#,
+        ruby_xml("徳川家康", "とくがわいえやす", "distributeSpace", 10, 20, 21),
+        run("と"),
+        ruby_xml("豊臣秀吉", "とよとみひでよし", "center", 12, 24, 21),
+        ruby_xml("戦", "たたか", "right", 10, 18, 21),
+        ruby_xml("織田", "おだ", "center", 10, 20, 21),
+    );
+    let c = r#"<w:comment w:id="1" w:author="Tester" w:date="2026-12-13T00:00:00Z"><w:p><w:r><w:t>note</w:t></w:r></w:p></w:comment>"#;
+    let path = make_with_comments("k0211-t113-comments-revs", &p, c);
+    let mut s = Scenario::open(&path);
+    let check_para = |para: &ibis_doc_model::FlowParagraph, tag: &str| {
+        let mut at = 0;
+        let (mut cs, mut ce) = (None, None);
+        let mut commented = String::new();
+        let mut in_comment = false;
+        let mut ins_ruby = false;
+        let mut del_ruby = false;
+        for r in &para.runs {
+            match &r.kind {
+                FlowRunKind::CommentStart(1) => {
+                    cs = Some(at);
+                    in_comment = true;
+                }
+                FlowRunKind::CommentEnd(1) => {
+                    ce = Some(at);
+                    in_comment = false;
+                }
+                FlowRunKind::Text(t) if in_comment => commented.push_str(t),
+                FlowRunKind::Ruby { base, text, .. } => {
+                    if in_comment {
+                        commented.push_str(base);
+                    }
+                    if base == "戦" && text == "たたか" && r.revision.as_ref().is_some_and(|rev| rev.kind == RevisionKind::Insert) {
+                        ins_ruby = true;
+                    }
+                    if base == "織田" && text == "おだ" && r.revision.as_ref().is_some_and(|rev| rev.kind == RevisionKind::Delete) {
+                        del_ruby = true;
+                    }
+                }
+                _ => {}
+            }
+            at += r.len();
+        }
+        assert_eq!(cs, Some(4), "T113 ({tag}): commentStart after 4-char ruby 徳川家康");
+        assert_eq!(commented, "と豊臣秀吉", "T113 ({tag}): comment spans と豊臣秀吉");
+        assert!(ce.is_some_and(|e| e > 4), "T113 ({tag}): commentEnd after 豊臣秀吉");
+        assert!(ins_ruby, "T113 ({tag}): inserted ruby preserved");
+        assert!(del_ruby, "T113 ({tag}): deleted ruby preserved");
+    };
+    check_para(&body(&s.document())[0], "read");
+    s.save_as("k0211-t113-comments-revs-saved.docx");
+    let reopened = s.reopen();
+    let again = body(reopened.flow.as_deref().expect("a document"))[0].clone();
+    check_para(&again, "saved-reopened");
+    drop(s);
+    // T65: pasting rubies with track changes ON marks pasted runs as insertions; accept keeps rubies, reject removes them.
+    let mut s = sentence_doc("t65-track");
+    let source = body(&s.document())[0].clone();
+    let want = rubies(&source);
+    select(&mut s, 0, 0, source.len());
+    s.key("cmd-c");
+    s.update(|e, _, cx| e.toggle_track_changes(cx));
+    let end = body(&s.document())[1].len();
+    select(&mut s, 1, end, end);
+    s.key("cmd-v");
+    let pasted = body(&s.document())[1].clone();
+    assert_eq!(rubies(&pasted), want, "T65: pasted rubies preserved under track changes");
+    let pasted_rubies_inserted = pasted
+        .runs
+        .iter()
+        .filter(|r| matches!(r.kind, FlowRunKind::Ruby { .. }))
+        .all(|r| r.revision.as_ref().is_some_and(|rev| rev.kind == RevisionKind::Insert));
+    assert!(pasted_rubies_inserted, "T65: pasted ruby runs marked as tracked insertions");
+    let with_tracked = s.document();
+    s.update(|e, _, cx| e.resolve_revisions(true, true, cx));
+    let accepted = body(&s.document())[1].clone();
+    assert_eq!(rubies(&accepted), want, "T65: accept all keeps rubies");
+    assert!(accepted.runs.iter().all(|r| r.revision.is_none()), "T65: accept all clears revisions");
+    s.key("cmd-z");
+    assert_eq!(s.document(), with_tracked, "T65: undo accept restores tracked paste");
+    s.update(|e, _, cx| e.resolve_revisions(true, false, cx));
+    let rejected = body(&s.document())[1].clone();
+    assert_eq!((bases(&rejected), rubies(&rejected).len()), ("あいう".to_string(), 0), "T65: reject all removes pasted rubies");
+}
+
+/// T114 (character-level base drag draws highlight only on selected chars and Ctrl+C copies them),
+/// T115 (join merges every pair touched by selection; selection strictly inside 1 pair disables join),
+/// T116 (split uses right-click gap even when a character-level selection is active), and D27 (mutually exclusive with ruby selection).
+fn preview_char_selection_join_and_split() {
+    let mut s = sentence_dialog("char-sel");
+    let h = hits(&mut s);
+    let y = center(h[0].base).1;
+    // T114: drag from 「川」 (pair 0 edge 1) to after 「豊」 (pair 2 edge 1) -> selects 「川家康と豊」 (1..6).
+    let from = (f32::from(h[0].edges[1]) + 1.0, y);
+    let to = (f32::from(h[2].edges[1]) - 1.0, y);
+    s.drag(from, to);
+    assert_eq!(state(&mut s, |r, _| r.base_selected.clone()), Some(1..6), "T114: selected 「川家康と豊」");
+    assert_eq!(state(&mut s, |r, _| r.chosen_pairs()), Some((0, 2)), "T114/T115: spans pairs 0..=2");
+    s.draw_once();
+    let drawn = state(&mut s, |r, _| r.base_sel_drawn.borrow().clone());
+    assert_eq!(drawn.len(), 3, "T114: highlight drawn across 3 touched pairs");
+    assert!((f32::from(drawn[0].origin.x) - f32::from(h[0].edges[1])).abs() < 1.0, "T114: pair 0 highlight starts at 川, not 徳");
+    assert!((f32::from(drawn[2].origin.x + drawn[2].size.width) - f32::from(h[2].edges[1])).abs() < 1.0, "T114: pair 2 highlight ends after 豊, not the whole pair");
+    s.key("cmd-c");
+    assert_eq!(clipboard_text(&mut s), "川家康と豊", "T114: Ctrl+C copies exact selected base characters");
+    // T115 (1): join is enabled and merges pairs 0..=2 (徳川家康・と・豊臣秀吉) into one pair.
+    let menu = s.update(|e, _, cx| e.ruby_base_menu(0, 2, cx));
+    assert!(lines(&menu).contains(&("ruby-preview-join".to_string(), false)), "T115: join enabled when selection touches multiple pairs");
+    run_line(&mut s, menu, "ruby-preview-join");
+    let joined = state(&mut s, |r, _| r.pairs[0].clone());
+    assert_eq!((joined.base.as_str(), joined.ruby.as_str()), ("徳川家康と豊臣秀吉", "とくがわいえやすとよとみひでよし"), "T115: touched pairs joined into one");
+    drop(s);
+    // T115 (2): selection strictly inside 1 pair (「川家」 = 1..3) disables join, enables copy.
+    let mut s = sentence_dialog("char-sel-one");
+    let h = hits(&mut s);
+    let y = center(h[0].base).1;
+    s.drag((f32::from(h[0].edges[1]) + 1.0, y), (f32::from(h[0].edges[3]) - 1.0, y));
+    assert_eq!(state(&mut s, |r, _| r.base_selected.clone()), Some(1..3), "T115: selected 「川家」 inside pair 0");
+    assert_eq!(state(&mut s, |r, _| r.chosen_pairs()), Some((0, 0)), "T115: touches only pair 0");
+    let menu = s.update(|e, _, cx| e.ruby_base_menu(0, 3, cx));
+    assert!(lines(&menu).contains(&("ruby-preview-join".to_string(), true)), "T115: join disabled within a single pair");
+    assert!(lines(&menu).contains(&("edit.copy".to_string(), false)), "T115: copy enabled within a single pair");
+    s.key("cmd-c");
+    assert_eq!(clipboard_text(&mut s), "川家", "T115: Ctrl+C copies 「川家」");
+    // T116: with 1..3 selected, right-click at gap 3 (家|康) splits at gap 3 (not at selection edge 1).
+    let h = hits(&mut s);
+    s.right_click((f32::from(h[0].edges[3]) + 1.0, y));
+    assert_eq!(state(&mut s, |r, _| r.split_mark), Some((0, 3)), "T116: split mark at right-click gap 3");
+    s.update(|e, w, cx| e.split_ruby_at_base(0, 3, w, cx));
+    let bases_after: Vec<String> = state(&mut s, |r, _| r.pairs.iter().take(2).map(|p| p.base.clone()).collect());
+    assert_eq!(bases_after, vec!["徳川家".to_string(), "康".to_string()], "T116: split at right-click gap, not selection edge");
+    s.update(|e, _, cx| {
+        e.link_popup = None;
+        cx.notify();
+    });
+    // D27: selecting ruby clears base selection and vice versa.
+    let h = hits(&mut s);
+    s.drag((f32::from(h[0].edges[0]) + 1.0, center(h[0].base).1), (f32::from(h[0].edges[2]) - 1.0, center(h[0].base).1));
+    assert_eq!(state(&mut s, |r, _| r.base_selected.clone()), Some(0..2), "D27: base selected");
+    s.update(|e, w, cx| e.select_in_ruby(0, 0, 2, w, cx));
+    assert_eq!(state(&mut s, |r, _| r.base_selected.clone()), None, "D27: ruby selection clears base selection");
+    assert_eq!(s.with(|e, cx| e.ruby_selection_chars(cx)), 0..2, "D27: ruby selected");
+    s.update(|e, _, cx| e.select_in_bases(0, 2, cx));
+    assert_eq!(state(&mut s, |r, _| r.base_selected.clone()), Some(0..2), "D27: base selected again");
+    assert!(s.with(|e, cx| e.ruby_selection_chars(cx)).is_empty(), "D27: base selection clears ruby selection");
 }

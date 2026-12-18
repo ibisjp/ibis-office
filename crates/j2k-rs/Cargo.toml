@@ -7,4 +7,4 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-hayro-jpeg2000 = { version = "0.3", default-features = false, features = ["std"] }
+hayro-jpeg2000 = { version = "0.6", default-features = false, features = ["std"] }

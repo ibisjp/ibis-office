@@ -366,7 +366,7 @@ _shell.view	देखें
 _shell.insert	सम्मिलित करें
 _shell.format	फ़ॉर्मैट
 _shell.slide	स्लाइड
-_shell.arrange	व्यवस्थित करें
+_shell.alignment	संरेखण
 _shell.tools	उपकरण
 _shell.help	सहायता
 _shell.no-borders	कोई बॉर्डर नहीं
@@ -689,6 +689,7 @@ file.opening	{name} खोला जा रहा है…
 file.saving-progress	{name} सहेजा जा रहा है…
 file.exporting-progress	{name} निर्यात किया जा रहा है…
 file.open-failed	{name} खोला नहीं जा सका: {error}
+file.unsupported-format	यह फ़ाइल फ़ॉर्मैट समर्थित नहीं है। कृपया Word, Excel, PowerPoint, OpenDocument, PDF, Markdown या CSV जैसा समर्थित फ़ॉर्मैट चुनें।
 file.read-crashed	इस फ़ाइल की सामग्री नहीं पढ़ी जा सकी (आंतरिक त्रुटि)
 align.left	बाएँ संरेखित करें
 align.center	केंद्र में संरेखित करें
@@ -1233,6 +1234,7 @@ shell.font-setup.progress	{name} डाउनलोड हो रहा है (
 shell.font-setup.failed	{name} इंस्टॉल नहीं हो सका ({count} विफल)। {error}
 shell.font-setup.cancelled	रद्द किया गया।
 shell.font-setup.done	इंस्टॉल हो गया। फ़ॉन्ट अब फ़ॉन्ट सूचियों में हैं।
+shell.font-setup.done-dictionary	इंस्टॉल हो गया। IBIS.FIELDMATCH अगली गणना (F9) से वैरिएंट शब्दकोश का उपयोग करता है।
 shell.panel-message.title	संदेश
 shell.host.saving	सहेजा जा रहा है…
 shell.host.text-save-values-only	सहेजा गया। CSV या TSV फ़ाइल में केवल दिखाई गई शीट के मान होते हैं (अन्य शीट और फ़ॉर्मैटिंग नहीं सहेजी जातीं)।
@@ -1846,6 +1848,7 @@ shell.ai.web-search.label	AI को वेब खोज इस्तेमाल
 shell.ai.web-search.note	वेब खोज पर AI सेवा की ओर से शुल्क लग सकता है।
 shell.ai.send-limit.label	एक बार में भेजे जाने वाले अधिकतम अक्षर
 shell.ai.send-limit.host-note	यह सीमा होस्ट सेवा तय करती है।
+shell.ai.tool-limit.label	एक टर्न में टूल दौर की अधिकतम सीमा
 shell.ai.panel.shortened	भेजना बहुत लंबा था, इसलिए पुरानी बातचीत छोटी करके भेजी गई।
 shell.ai.panel.attach	संलग्न करें
 shell.ai.panel.new-session	नया सत्र
@@ -1902,6 +1905,22 @@ file.save-extension-not-written	.{ext} के रूप में सहेज�
 shell.save-loss.title	सहेजने की पुष्टि
 shell.save-loss.message	.{ext} फ़ाइल में ये नहीं रहते: {list}। फिर भी .{ext} के रूप में सहेजें?
 shell.save-loss.continue	जारी रखें
+shell.marp-loss.title	संपादन जिन्हें Markdown नहीं रख सकता
+shell.marp-loss.message	ये संपादन Marp Markdown (.md) में नहीं लिखे जा सकते और .md के रूप में सहेजने पर खो जाएँगे:
+shell.marp-loss.hint	इन्हें रखने के लिए .pptx के रूप में सहेजें।
+shell.marp-loss.line	स्लाइड {slide}: {what}
+shell.marp-loss.more#one	और {count} अन्य स्लाइड
+shell.marp-loss.more#other	और {count} अन्य स्लाइड
+shell.marp-loss.save-pptx	.pptx के रूप में सहेजें
+shell.marp-loss.save-markdown	.md के रूप में सहेजें और इन्हें खोएँ
+shell.marp-loss.shapes	जोड़ी या हटाई गई आकृतियाँ
+shell.marp-loss.position	स्थिति या आकार
+shell.marp-loss.text-format	पाठ प्रारूप (संरेखण, आकार, रंग)
+shell.marp-loss.shape-format	आकृति प्रारूप (भराव, रेखा)
+shell.marp-loss.slide-settings	स्लाइड सेटिंग्स (पृष्ठभूमि, संक्रमण, एनिमेशन)
+shell.marp-loss.slides	स्लाइड क्रम
+shell.infobar.marp-held.title	स्वतः सहेजना रोका गया
+shell.infobar.marp-held.message	ये संपादन Markdown (.md) में खो जाते, इसलिए इन्हें स्वतः नहीं सहेजा गया। इन्हें रखने के लिए .pptx के रूप में सहेजें।
 pdf.copy-not-allowed	यह PDF कॉपी करने की अनुमति नहीं देता (कॉपी करने के लिए इसे स्वामी पासवर्ड से खोलें)।
 pdf.print-not-allowed	यह PDF प्रिंट करने की अनुमति नहीं देता (प्रिंट करने के लिए इसे स्वामी पासवर्ड से खोलें)।
 _shell.odf-protected-unsupported	पासवर्ड से सुरक्षित OpenDocument फ़ाइलें समर्थित नहीं हैं।
@@ -2051,3 +2070,166 @@ count.copies#other	{n} प्रतियाँ
 dedupe.unique-left#one	{n} अनोखा मान बचा है।
 dedupe.unique-left#other	{n} अनोखे मान बचे हैं।
 _shell.live-update	लाइव अपडेट
+file.save-as-new-format.title	अन्य प्रारूप में सहेजें
+file.save-as-new-format.message	{name} को {from} के रूप में सहेजा नहीं जा सकता। इसे {ext} के रूप में सहेजा जाएगा।
+file.open-filter.all-supported	सभी समर्थित फ़ाइलें
+file.open-filter.all-files	सभी फ़ाइलें
+file.open-filter.document	दस्तावेज़ (Word, OpenDocument)
+file.open-filter.spreadsheet	स्प्रेडशीट (Excel, OpenDocument)
+file.open-filter.csv	CSV / TSV पाठ तालिका
+file.open-filter.presentation	प्रस्तुति (PowerPoint, OpenDocument)
+file.open-filter.markdown	Markdown दस्तावेज़
+file.open-filter.hangul	हंगुल दस्तावेज़
+file.open-filter.epub	EPUB पुस्तक
+file.open-filter.ichitaro	Ichitaro दस्तावेज़
+file.open-filter.oasys	OASYS दस्तावेज़
+file.open-filter.pdf	PDF दस्तावेज़
+file.open-filter.ofd	OFD दस्तावेज़
+file.open-filter.xps	XPS दस्तावेज़
+file.open-filter.xdw	DocuWorks दस्तावेज़
+file.open-filter.xbd	DocuWorks बाइंडर
+file.open-filter.vsdx	Visio आरेखण
+file.open-filter.subset.mail-merge	मेल मर्ज डेटा
+file.open-filter.subset.external-links	Excel कार्यपुस्तिका
+file.open-filter.subset.delimited-text	सीमांकित पाठ
+file.open-filter.subset.ooxml-documents	Word दस्तावेज़
+file.open-filter.subset.ooxml-workbooks	Excel कार्यपुस्तिका
+file.open-filter.subset.document-templates	दस्तावेज़ टेम्पलेट
+file.open-filter.subset.presentation-compare	PowerPoint प्रस्तुति
+file.open-filter.subset.compare-text	पाठ दस्तावेज़
+file.open-filter.subset.sql-data	डेटा स्रोत फ़ाइलें
+file.open-filter.subset.icc	ICC रंग प्रोफ़ाइल
+file.open-filter.subset.json	JSON फ़ाइल
+file.open-filter.subset.parquet	Parquet फ़ाइल
+file.open-filter.subset.sqlite	SQLite डेटाबेस
+file.open-filter.subset.jsonl	JSON Lines फ़ाइल
+file.open-filter.subset.arrow	Apache Arrow फ़ाइल
+file.open-filter.subset.avro	Apache Avro फ़ाइल
+file.open-filter.subset.application	एप्लिकेशन
+file.open-filter.subset.3d-model	3D मॉडल
+vsdx.picture.file	फ़ाइल से…
+vsdx.picture.converted-to-png	छवि को PNG में बदलकर सम्मिलित किया गया।
+vsdx.picture.insert-failed	छवि सम्मिलित नहीं की जा सकी।
+vsdx.picture.limit-exceeded	छवि आरेखण के आकार की सीमा से अधिक है।
+settings.multiple-files	एकाधिक फ़ाइलें
+settings.multiple-files.tab	टैब
+settings.multiple-files.window	अलग विंडो
+settings.multiple-files.note	चुनें कि एकाधिक फ़ाइलें एक ही विंडो में टैब के रूप में खुलें या अलग-अलग विंडो में। परिवर्तन आगे खुलने वाली फ़ाइलों पर लागू होंगे।
+tab.new	नया टैब
+tab.new-menu	प्रकार के अनुसार नया टैब
+tab.close	टैब बंद करें
+tab.move-left	बाएँ ले जाएँ
+tab.move-right	दाएँ ले जाएँ
+tab.close-others	अन्य टैब बंद करें
+tab.unsaved-proposal-note	इस टैब में लंबित AI परिवर्तन प्रस्ताव हैं।
+window.merge-all-windows	सभी विंडो को टैब में मर्ज करें
+window.move-tab-to-new-window	टैब को नई विंडो में ले जाएँ
+tab.move-to-window	"{name}" विंडो में ले जाएँ
+tab.drag-new-window	नई विंडो में खोलें
+tab.drag-move-window	विंडो स्थानांतरित करें
+tab.transfer-proposal-confirm.title	लंबित AI परिवर्तन प्रस्ताव
+tab.transfer-proposal-confirm.message	इस विंडो में अभी तक लागू न किए गए AI परिवर्तन प्रस्ताव हैं। इस टैब को ले जाने से यह विंडो बंद हो जाएगी और लंबित प्रस्ताव रद्द हो जाएँगे। क्या जारी रखें?
+tab.transfer-proposal-confirm.move	ले जाएँ और बंद करें
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	WordPerfect दस्तावेज़
+_shell.wpd-encrypted	एन्क्रिप्ट किए गए WordPerfect दस्तावेज़ नहीं खोले जा सकते।
+_shell.wpd-unsupported-version	यह WordPerfect संस्करण समर्थित नहीं है (WordPerfect 6.x या नया आवश्यक है)।
+_shell.import-notice-unmapped-chars	{count} असमर्थित अक्षर बदले गए
+_shell.import-notice-skipped-images	{count} एम्बेड की गई छवियां आयात नहीं की जा सकीं
+_shell.import-notice-skipped-features	छोड़े गए असमर्थित तत्व: {items}
+tools.redact-pdf	काला करें (संशोधित)…
+pdf.redact.title	PDF काला करना (संशोधन)
+pdf.redact.presets	पहचान प्रीसेट
+pdf.redact.preset.my-number	व्यक्तिगत संख्या (My Number)
+pdf.redact.preset.corporate-number	कॉर्पोरेट संख्या
+pdf.redact.preset.phone	फ़ोन नंबर
+pdf.redact.preset.email	ईमेल पता
+pdf.redact.preset.postal-code	पिन कोड
+pdf.redact.preset.bank-account	बैंक खाता
+pdf.redact.preset.name-address	नाम / पता
+pdf.redact.add-phrase	वाक्यांश जोड़ें
+pdf.redact.phrase-placeholder	काला करने के लिए वाक्यांश दर्ज करें
+pdf.redact.add	जोड़ें
+pdf.redact.candidates	संशोधन उम्मीदवार
+pdf.redact.candidates-empty	कोई उम्मीदवार नहीं मिला। वाक्यांश जोड़ें या पृष्ठ पर बॉक्स खींचें।
+pdf.redact.reason	गोपनीयता कारण
+pdf.redact.reason-placeholder	उदा. व्यक्तिगत जानकारी
+pdf.redact.apply-reason	कारण अपडेट करें
+pdf.redact.drag-rect	पृष्ठ पर बॉक्स खींचें
+pdf.redact.drag-rect-active	बॉक्स खींचना समाप्त करें
+pdf.redact.drag-hint	काला करने का बॉक्स जोड़ने के लिए PDF पृष्ठ पर खींचें।
+pdf.redact.write-audit	ऑडिट प्रमाणपत्र (*.audit.json) भी सहेजें
+pdf.redact.saved	संशोधित PDF प्रति सहेजी गई
+pdf.redact.no-selection	कोई संशोधन उम्मीदवार चयनित नहीं है।
+pdf.redact.keep-original	मूल PDF को ओवरराइट नहीं किया जा सकता। कोई अन्य फ़ाइल नाम चुनें।
+pdf.redact.extension	फ़ाइल नाम .pdf से समाप्त होना चाहिए।
+pdf.redact.manual-box	मैनुअल बॉक्स (पृ.{page})
+shell.ai.note.unused-file-kept	खाली फ़ाइल "{name}" फ़ोल्डर में शेष है।
+file.open-filter.eml	ईमेल संदेश
+settings.assoc.eml	ईमेल संदेश (.eml)
+shell.infobar.external-resources.title	बाहरी संसाधन
+shell.infobar.external-resources.message	आपकी सुरक्षा के लिए बाहरी छवियां और संसाधन अवरुद्ध हैं।
+shell.infobar.external-resources.load	संसाधन लोड करें
+shell.infobar.external-resources.loaded	बाहरी संसाधन लोड किए गए
+shell.infobar.external-resources.partial-failed	कुछ बाहरी संसाधन लोड नहीं किए जा सके
+shell.infobar.external-resources.failed	बाहरी संसाधन लोड नहीं किए जा सके
+shell.toast.copied	कॉपी किया गया।
+a11y.severity.error	त्रुटि
+a11y.severity.warning	चेतावनी
+a11y.severity.notice	सुझाव
+a11y.truncated	दस्तावेज़ बड़ा होने के कारण पहले कुछ मुद्दे दिखाए जा रहे हैं।
+a11y.fix.contrast	कंट्रास्ट ठीक करें
+a11y.rule.missing-alt-text.title	वैकल्पिक पाठ अनुपस्थित है
+a11y.rule.missing-alt-text.desc	वैकल्पिक पाठ जोड़ें या इस ऑब्जेक्ट को सजावटी के रूप में चिह्नित करें।
+a11y.rule.placeholder-alt-text.title	वैकल्पिक पाठ केवल फ़ाइल नाम या संख्या है
+a11y.rule.placeholder-alt-text.desc	फ़ाइल नाम या सामान्य लेबल के स्थान पर सार्थक वैकल्पिक पाठ लिखें।
+a11y.rule.missing-h1.title	दस्तावेज़ शीर्षक 1 के बिना शुरू होता है
+a11y.rule.missing-h1.desc	दस्तावेज़ की संरचना स्पष्ट रखने के लिए शीर्षक 1 से शुरुआत करें।
+a11y.rule.skipped-heading-level.title	शीर्षक स्तर छोड़ा गया है
+a11y.rule.skipped-heading-level.desc	बिना स्तर छोड़े क्रमिक शीर्षक स्तरों का उपयोग करें।
+a11y.rule.missing-slide-title.title	स्लाइड शीर्षक अनुपस्थित है
+a11y.rule.missing-slide-title.desc	प्रत्येक स्लाइड को एक शीर्षक दें ताकि स्क्रीन रीडर उपयोगकर्ता नेविगेट कर सकें।
+a11y.rule.duplicate-slide-title.title	डुप्लिकेट स्लाइड शीर्षक
+a11y.rule.duplicate-slide-title.desc	प्रत्येक स्लाइड को अलग पहचानने के लिए अद्वितीय शीर्षक दें।
+a11y.rule.default-sheet-name.title	डिफ़ॉल्ट शीट नाम
+a11y.rule.default-sheet-name.desc	वर्कशीट का नाम बदलकर उसकी सामग्री बताने वाला नाम रखें।
+a11y.rule.ambiguous-link-text.title	अस्पष्ट लिंक पाठ
+a11y.rule.ambiguous-link-text.desc	सामान्य शब्दों के बजाय गंतव्य को समझाने वाला लिंक पाठ उपयोग करें।
+a11y.rule.raw-url-link.title	लिंक पाठ के रूप में कच्चा URL
+a11y.rule.raw-url-link.desc	कच्चे URL के स्थान पर लिंक गंतव्य का स्पष्ट विवरण लिखें।
+a11y.rule.color-only-link.title	केवल रंग पर निर्भर लिंक
+a11y.rule.color-only-link.desc	लिंक को स्पष्ट करने के लिए रेखांकन या रंग के अलावा दृश्य संकेत जोड़ें (WCAG 1.4.1)।
+a11y.rule.missing-table-header.title	तालिका में शीर्षक पंक्ति नहीं है
+a11y.rule.missing-table-header.desc	पहली पंक्ति को शीर्षक पंक्ति के रूप में चिह्नित करें ताकि स्क्रीन रीडर स्तंभ शीर्षक पढ़ सकें।
+a11y.rule.complex-table.title	जटिल तालिका संरचना
+a11y.rule.complex-table.desc	मर्ज किए गए सेल या नेस्टेड तालिकाओं से बचें ताकि पढ़ने का क्रम स्पष्ट रहे।
+a11y.rule.insufficient-contrast.title	अपर्याप्त पाठ कंट्रास्ट
+a11y.rule.insufficient-contrast.desc	पाठ और पृष्ठभूमि के बीच कंट्रास्ट बढ़ाएँ (सामान्य के लिए 4.5:1, बड़े पाठ के लिए 3.0:1; WCAG 1.4.3)।
+a11y.rule.insufficient-non-text-contrast.title	ग्राफ़िक या बॉर्डर का कंट्रास्ट अपर्याप्त है
+a11y.rule.insufficient-non-text-contrast.desc	आकृतियों या बॉर्डर और पृष्ठभूमि का कंट्रास्ट कम से कम 3.0:1 करें (WCAG 1.4.11)।
+a11y.rule.consecutive-empty-paragraphs.title	लगातार खाली अनुच्छेद
+a11y.rule.consecutive-empty-paragraphs.desc	अंतर देने के लिए खाली अनुच्छेदों के बजाय अनुच्छेद रिक्ति का उपयोग करें।
+a11y.rule.missing-document-title.title	दस्तावेज़ शीर्षक अनुपस्थित है
+a11y.rule.missing-document-title.desc	दस्तावेज़ गुणों में दस्तावेज़ का शीर्षक सेट करें (WCAG 2.4.2)।
+a11y.rule.missing-document-language.title	दस्तावेज़ की भाषा अनुपस्थित है
+a11y.rule.missing-document-language.desc	सही उच्चारण के लिए दस्तावेज़ की मुख्य भाषा निर्दिष्ट करें (WCAG 3.1.1)।
+a11y.rule.missing-media-captions.title	मीडिया में कैप्शन नहीं हैं
+a11y.rule.missing-media-captions.desc	श्रवण बाधित उपयोगकर्ताओं के लिए कैप्शन जोड़ें (WCAG 1.2.2)।
+a11y.rule.check-reading-order.title	पढ़ने का क्रम जाँचें
+a11y.rule.check-reading-order.desc	सुनिश्चित करें कि ऑब्जेक्ट का पढ़ने का क्रम तार्किक प्रवाह से मेल खाता है (WCAG 1.3.2)।
+settings.save.pdf-standard	PDF निर्यात मानक
+settings.save.pdf-standard-note	PDF निर्यात के लिए मानक चुनें। PDF/UA-1 और PDF/A-2a टैग किए गए सुलभ PDF लिखते हैं और शीर्षक, भाषा या वैकल्पिक पाठ न होने पर विफल होते हैं।
+settings.save.pdf-standard.pdf	सामान्य PDF
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (सुलभ टैग किया गया PDF)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (अभिलेखीय और सुलभ)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (दीर्घकालिक अभिलेखन)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (स्रोत फ़ाइल सहित अभिलेखन)
+a11y.target.document-properties	दस्तावेज़ गुण
+a11y.target.empty-paragraphs#one	{n} खाली अनुच्छेद
+a11y.target.empty-paragraphs#other	{n} खाली अनुच्छेद
+a11y.target.table-size	तालिका ({rows}×{cols})
+a11y.target.slide	स्लाइड {n}
+a11y.target.picture	चित्र
+a11y.target.shape	आकृति
+a11y.target.chart	चार्ट
+quicklook.table-preview-limit	पूर्वावलोकन अधिकतम 1000 पंक्तियाँ दिखाता है।

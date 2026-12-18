@@ -46,9 +46,9 @@ fn nothing_ends_a_macs_app_with_its_last_window() {
     let mut listed: Vec<String> = QUITS.iter().map(|(f, _)| f.to_string()).collect();
     listed.sort();
     assert_eq!(found, listed, "a place that ends the app is listed with its reason (K0150)");
-    let app = std::fs::read_to_string(crates.join("ibis-office-shell/src/app.rs")).unwrap();
-    let at = app.find("pub fn quit_if_last_window_closed").expect("quit_if_last_window_closed");
-    let body = &app[at..at + 400.min(app.len() - at)];
+    let app = std::fs::read_to_string(crates.join("ibis-office-shell/src/app.rs")).unwrap().replace("\r\n", "\n");
+    let after = app.split("pub fn quit_if_last_window_closed").nth(1).expect("quit_if_last_window_closed");
+    let body = after.split("\n}\n").next().unwrap_or(after);
     assert!(body.contains("last_window_closed_ends_the_app()"), "the last window closing ends the app only where `last_window_closed_ends_the_app()` says so");
     assert!(app.contains("!cfg!(target_os = \"macos\")"), "and it is false on a Mac");
 }

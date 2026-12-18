@@ -257,7 +257,7 @@ impl BaseEditor {
             ignore: Self::doc_spelling_ignore,
             learn: Self::doc_spelling_learn,
             step: Self::doc_spelling_step,
-            close: Self::close_doc_spelling,
+            close: None,
         };
         Some(crate::shell::spell_panel::sidebar(view, actions, cx))
     }

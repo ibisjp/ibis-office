@@ -50,9 +50,9 @@ pub fn current_platform() -> Platform {
     }
 }
 
-/// Whether the page is offered on `platform`: Windows (K0106), Mac and Android (K0111).
+/// Whether the page is offered on `platform`: Windows (K0106), Mac, Android (K0111), and Linux (K0114, K0238 RN11).
 pub fn available_on(platform: Platform) -> bool {
-    matches!(platform, Platform::Windows | Platform::Mac | Platform::Android)
+    matches!(platform, Platform::Windows | Platform::Mac | Platform::Android | Platform::Linux)
 }
 
 thread_local! {
@@ -478,6 +478,26 @@ mod mac_real {
 }
 
 #[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// K0238 T14 (RN11): Linux offers 設定 > 拡張子の関連付け alongside Windows, Mac, and Android; iOS and Web stay hidden.
+    #[test]
+    fn k0238_t14_linux_is_available() {
+        for (platform, expected) in [
+            (Platform::Windows, true),
+            (Platform::Mac, true),
+            (Platform::Android, true),
+            (Platform::Linux, true),
+            (Platform::Ios, false),
+            (Platform::Web, false),
+        ] {
+            assert_eq!(available_on(platform), expected, "{platform:?}");
+        }
+    }
+}
+
+#[cfg(test)]
 mod quick_look_settings_tests {
     use super::*;
 
@@ -519,5 +539,31 @@ mod quick_look_settings_tests {
         let start = text.rfind("fn ").map(|_| text[..at].rfind("    fn ").unwrap()).unwrap();
         assert!(text[start..at].starts_with("    fn mac_associations"), "the button is inside mac_associations");
         assert!(source("default_app.rs").contains("#[cfg(target_os = \"macos\")]\npub fn open_url_with_system"));
+    }
+
+    /// K0185 T4 (R5): `default_app::mac_formats()` covers every openable extension without empty rows or duplicate types.
+    #[test]
+    fn mac_formats_cover_openable_extensions() {
+        let rows = mac_formats();
+        assert!(!rows.is_empty());
+        let mut all_types: Vec<&str> = Vec::new();
+        for (key, id, types) in rows {
+            assert!(!key.is_empty() && !id.is_empty());
+            assert!(!types.is_empty(), "K0185 T4: {key} has empty type slice");
+            let mut seen = std::collections::HashSet::new();
+            for &t in *types {
+                assert!(seen.insert(t), "K0185 T4: duplicate type {t} in {key}");
+                all_types.push(t);
+            }
+        }
+        for ext in ibis_formats::Kind::OPENABLE_EXTENSIONS {
+            let group = ibis_formats::document_types::group_of(ext).unwrap_or_else(|| panic!("group_of({ext})"));
+            let entry = group.entries.iter().find(|e| e.extension == *ext).unwrap();
+            let want = entry.uti.unwrap_or(entry.extension);
+            assert!(
+                all_types.contains(&want),
+                "K0185 T4: openable extension `.{ext}` (type `{want}`) missing from default_app::mac_formats()"
+            );
+        }
     }
 }

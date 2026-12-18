@@ -23,18 +23,23 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     ]
 }
 
-/// The settings and the embed options put back when the test ends (a failed assertion too).
-struct Restore;
+/// The settings, UI language and the embed options put back when the test ends (a failed assertion too).
+struct Restore {
+    language: crate::shell::i18n::Language,
+}
 impl Restore {
     fn new() -> Self {
+        let language = crate::shell::i18n::language();
+        crate::shell::i18n::show(crate::shell::i18n::Language::Japanese);
         set_all(None);
         crate::shell::embed::set_embed_options(false, false, false, true, true);
-        Self
+        Self { language }
     }
 }
 impl Drop for Restore {
     fn drop(&mut self) {
         set_all(None);
+        crate::shell::i18n::show(self.language);
         crate::shell::embed::set_embed_options(false, false, false, true, true);
         crate::shell::host::uninstall();
     }

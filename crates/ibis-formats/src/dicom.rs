@@ -535,19 +535,63 @@ fn apply_roi_masks_row(row: &mut [u8], y: u32, width: u32, masks: &[RedactionRec
     }
 }
 
-fn apply_roi_masks(rgba: &mut [u8], width: u32, height: u32, masks: &[RedactionRect]) {
-    for mask in masks {
-        let x0 = mask.x.min(width);
-        let y0 = mask.y.min(height);
-        let x1 = mask.x.saturating_add(mask.width).min(width);
-        let y1 = mask.y.saturating_add(mask.height).min(height);
-        for y in y0..y1 {
-            for x in x0..x1 {
-                let off = ((y as usize * width as usize) + x as usize) * 4;
-                if off + 4 <= rgba.len() {
-                    rgba[off..off + 4].copy_from_slice(&[0, 0, 0, 255]);
-                }
+/// Maximum preview side for compressed DICOM syntaxes (JPEG 2000 / JPEG-LS / JPEG XL, #369):
+/// standard clinical slices (`<= 2048`, e.g. 512x512 CT/MRI) stay at native resolution, while huge
+/// scans (e.g. 8000x8000 / 16000x16000) decode downscaled so peak memory stays bounded even on wasm32 (4 GiB).
+const DICOM_COMPRESSED_PREVIEW_MAX_SIDE: u32 = 2048;
+
+/// Memory cap passed to `jxl-oxide`'s `AllocTracker` while rendering horizontal bands (512 MiB, #369).
+const JXL_ALLOC_LIMIT: usize = 512 << 20;
+
+/// Horizontal band height (rows) for `jxl-oxide` cropped band rendering (#369).
+const JXL_BAND_HEIGHT: u32 = 256;
+
+fn compressed_preview_target(w: u32, h: u32) -> (u32, u32) {
+    if w <= DICOM_COMPRESSED_PREVIEW_MAX_SIDE && h <= DICOM_COMPRESSED_PREVIEW_MAX_SIDE {
+        return (w, h);
+    }
+    let long = f64::from(w.max(h));
+    let scale = f64::from(DICOM_COMPRESSED_PREVIEW_MAX_SIDE) / long;
+    (((f64::from(w) * scale).round() as u32).max(1), ((f64::from(h) * scale).round() as u32).max(1))
+}
+
+/// Scale redaction rectangles from `(from_w, from_h)` to `(to_w, to_h)`, rounding outward so redacted PII is never uncovered.
+fn scale_roi_masks(masks: &[RedactionRect], from: (u32, u32), to: (u32, u32)) -> Vec<RedactionRect> {
+    if from == to || masks.is_empty() || from.0 == 0 || from.1 == 0 {
+        return masks.to_vec();
+    }
+    masks
+        .iter()
+        .map(|m| {
+            let x0 = ((u64::from(m.x) * u64::from(to.0)) / u64::from(from.0)) as u32;
+            let x1 = ((u64::from(m.x.saturating_add(m.width)) * u64::from(to.0)).div_ceil(u64::from(from.0))) as u32;
+            let y0 = ((u64::from(m.y) * u64::from(to.1)) / u64::from(from.1)) as u32;
+            let y1 = ((u64::from(m.y.saturating_add(m.height)) * u64::from(to.1)).div_ceil(u64::from(from.1))) as u32;
+            RedactionRect {
+                x: x0.min(to.0),
+                y: y0.min(to.1),
+                width: x1.min(to.0).saturating_sub(x0.min(to.0)),
+                height: y1.min(to.1).saturating_sub(y0.min(to.1)),
             }
+        })
+        .collect()
+}
+
+fn fill_j2k_rgba_row(data: &[u8], channels: usize, y: usize, width: usize, out: &mut Vec<u8>) {
+    let base = y * width * channels;
+    match channels {
+        1 => {
+            for &g in &data[base..base + width] {
+                out.extend_from_slice(&[g, g, g, 255]);
+            }
+        }
+        3 => {
+            for chunk in data[base..base + width * 3].chunks_exact(3) {
+                out.extend_from_slice(&[chunk[0], chunk[1], chunk[2], 255]);
+            }
+        }
+        _ => {
+            out.extend_from_slice(&data[base..base + width * 4]);
         }
     }
 }
@@ -570,40 +614,54 @@ fn extract_jpeg2000_png(
     if !pixels_within(w, h, warnings) {
         return None;
     }
-    let decoded = match j2k_rs::decode(&j2k_bytes) {
+    // Hint `hayro-jpeg2000` to skip high-frequency DWT levels before IDWT when larger than `DICOM_COMPRESSED_PREVIEW_MAX_SIDE` (#369).
+    let dwt_hint = (w > DICOM_COMPRESSED_PREVIEW_MAX_SIDE || h > DICOM_COMPRESSED_PREVIEW_MAX_SIDE)
+        .then_some((DICOM_COMPRESSED_PREVIEW_MAX_SIDE / 2 + 1, DICOM_COMPRESSED_PREVIEW_MAX_SIDE / 2 + 1));
+    let decoded = match j2k_rs::decode_to_fit(&j2k_bytes, dwt_hint) {
         Ok(d) => d,
         Err(e) => {
             warnings.push(crate::words::format("medical.dicom.warning.j2k-decode", &[("error", &e)]));
             return None;
         }
     };
+    if !matches!(decoded.channels, 1 | 3 | 4) {
+        warnings.push(crate::words::plural("medical.dicom.warning.j2k-channels", decoded.channels as u64, &[("count", &decoded.channels)]));
+        return None;
+    }
+    let ch = usize::from(decoded.channels);
     let px_count = (decoded.width as usize).checked_mul(decoded.height as usize)?;
-    let rgba = match decoded.channels {
-        1 => {
-            // limit-ok: no more than the pixels `pixels_within` (image_limit::within) let through before the decoding
-            let mut out = Vec::with_capacity(px_count * 4);
-            for &g in decoded.data.iter().take(px_count) {
-                out.extend_from_slice(&[g, g, g, 255]);
-            }
-            out
+    let needed = px_count.checked_mul(ch)?;
+    if decoded.data.len() < needed {
+        warnings.push(crate::words::text("medical.dicom.warning.pixels-short"));
+        return None;
+    }
+    let dec_w = decoded.width;
+    let dec_h = decoded.height;
+    let (out_w, out_h) = compressed_preview_target(dec_w, dec_h);
+    let masks = scale_roi_masks(roi_masks, (w, h), (out_w, out_h));
+    if out_w < dec_w || out_h < dec_h {
+        // Fallback shrink when the codestream had 0 DWT decomposition levels and could not skip levels.
+        let mut shrinker = ibis_pixels::Shrinker::new(dec_w as usize, dec_h as usize, out_w as usize, out_h as usize);
+        // limit-ok: one scanline of width passed `pixels_within` (image_limit::within) above
+        let mut row = Vec::with_capacity(dec_w as usize * 4);
+        for y in 0..dec_h as usize {
+            row.clear();
+            fill_j2k_rgba_row(&decoded.data, ch, y, dec_w as usize, &mut row);
+            shrinker.push_row(&row);
         }
-        3 => {
-            // limit-ok: no more than the pixels `pixels_within` (image_limit::within) let through before the decoding
-            let mut out = Vec::with_capacity(px_count * 4);
-            for chunk in decoded.data.chunks_exact(3).take(px_count) {
-                out.extend_from_slice(&[chunk[0], chunk[1], chunk[2], 255]);
-            }
-            out
-        }
-        4 => decoded.data,
-        ch => {
-            warnings.push(crate::words::plural("medical.dicom.warning.j2k-channels", ch as u64, &[("count", &ch)]));
-            return None;
-        }
-    };
-    let mut rgba = rgba;
-    apply_roi_masks(&mut rgba, decoded.width, decoded.height, roi_masks);
-    encode_rgba_png(decoded.width, decoded.height, &rgba, warnings)
+        let shrunk = shrinker.finish();
+        let stride = out_w as usize * 4;
+        let raw = shrunk.as_raw();
+        return Some(encode_png_rows(out_w, out_h, |y, line| {
+            line.extend_from_slice(&raw[y * stride..(y + 1) * stride]);
+            apply_roi_masks_row(&mut line[1..], y as u32, out_w, &masks);
+        }));
+    }
+    // Stream directly from decoded samples into PNG rows without allocating a second full-image RGBA buffer.
+    Some(encode_png_rows(dec_w, dec_h, |y, line| {
+        fill_j2k_rgba_row(&decoded.data, ch, y, dec_w as usize, line);
+        apply_roi_masks_row(&mut line[1..], y as u32, dec_w, &masks);
+    }))
 }
 
 fn read_encapsulated_or_raw_pixel_bytes(obj: &dicom_object::DefaultDicomObject) -> Option<Vec<u8>> {
@@ -631,52 +689,70 @@ fn extract_jpegls_png(
         return None;
     };
     // The size the code stream declares (its SOF55), checked before anything is decoded.
-    let Some((w, h)) = jls_declared_size(&jls_bytes) else {
+    let Some((orig_w, orig_h)) = jls_declared_size(&jls_bytes) else {
         warnings.push(crate::words::text("medical.dicom.warning.jls-unreadable"));
         return None;
     };
-    if !pixels_within(w, h, warnings) {
+    if !pixels_within(orig_w, orig_h, warnings) {
         return None;
     }
-    let decoded = match jpegls::decode_image(&jls_bytes) {
-        Ok(d) => d,
-        Err(e) => {
-            warnings.push(crate::words::format("medical.dicom.warning.jls-decode", &[("error", &e)]));
-            return None;
+    let (out_w, out_h) = compressed_preview_target(orig_w, orig_h);
+    let masks = scale_roi_masks(roi_masks, (orig_w, orig_h), (out_w, out_h));
+    let shrink = out_w < orig_w || out_h < orig_h;
+    let mut shrinker = shrink.then(|| ibis_pixels::Shrinker::new(orig_w as usize, orig_h as usize, out_w as usize, out_h as usize));
+    let mut png_writer = (!shrink).then(|| PngRowWriter::new(orig_w, orig_h));
+    // limit-ok: one filtered PNG scanline of width passed `pixels_within` (image_limit::within) above
+    let mut filtered_row = (!shrink).then(|| Vec::with_capacity(orig_w as usize * 4 + 1));
+
+    // Stream 2-row JPEG-LS scanlines straight into `Shrinker` (or `PngRowWriter` when <= 2048) without full-image sample/RGBA allocation (#369 Stage 2).
+    if let Err(e) = crate::jpegls_stream::decode_jpegls_rows(&jls_bytes, |_hdr, y, rgba_row| {
+        if let Some(sh) = shrinker.as_mut() {
+            sh.push_row(rgba_row);
+        } else if let (Some(writer), Some(buf)) = (png_writer.as_mut(), filtered_row.as_mut()) {
+            buf.clear();
+            buf.push(0);
+            buf.extend_from_slice(rgba_row);
+            apply_roi_masks_row(&mut buf[1..], y, orig_w, &masks);
+            writer.push_filtered_row(buf);
         }
-    };
-    let px_count = (decoded.width as usize).checked_mul(decoded.height as usize)?;
-    let shift = decoded.bits_per_sample.saturating_sub(8);
-    let to_u8 = |s: u16| -> u8 { (s >> shift).min(255) as u8 };
-    let rgba = match decoded.components {
+    }) {
+        warnings.push(crate::words::format("medical.dicom.warning.jls-decode", &[("error", &e)]));
+        return None;
+    }
+
+    if let Some(sh) = shrinker {
+        let shrunk = sh.finish();
+        let stride = out_w as usize * 4;
+        let raw = shrunk.as_raw();
+        return Some(encode_png_rows(out_w, out_h, |y, line| {
+            line.extend_from_slice(&raw[y * stride..(y + 1) * stride]);
+            apply_roi_masks_row(&mut line[1..], y as u32, out_w, &masks);
+        }));
+    }
+    Some(png_writer.expect("native JPEG-LS writer").finish())
+}
+
+fn fill_jxl_rgba_row(buf: &[f32], ch: usize, y: usize, width: usize, out: &mut Vec<u8>) {
+    let to_u8 = |v: f32| -> u8 { (v.clamp(0.0, 1.0) * 255.0).round() as u8 };
+    let base = y * width * ch;
+    match ch {
         1 => {
-            // limit-ok: no more than the pixels `pixels_within` (image_limit::within) let through before the decoding
-            let mut out = Vec::with_capacity(px_count * 4);
-            for &s in decoded.samples.iter().take(px_count) {
-                let g = to_u8(s);
+            for &v in &buf[base..base + width] {
+                let g = to_u8(v);
                 out.extend_from_slice(&[g, g, g, 255]);
             }
-            out
         }
-        3 if decoded.samples.len() >= px_count * 3 => {
-            // limit-ok: no more than the pixels `pixels_within` (image_limit::within) let through before the decoding
-            let mut out = Vec::with_capacity(px_count * 4);
-            let r = &decoded.samples[..px_count];
-            let g = &decoded.samples[px_count..px_count * 2];
-            let b = &decoded.samples[px_count * 2..px_count * 3];
-            for i in 0..px_count {
-                out.extend_from_slice(&[to_u8(r[i]), to_u8(g[i]), to_u8(b[i]), 255]);
+        3 => {
+            for px in buf[base..base + width * 3].chunks_exact(3) {
+                out.extend_from_slice(&[to_u8(px[0]), to_u8(px[1]), to_u8(px[2]), 255]);
             }
-            out
         }
-        ch => {
-            warnings.push(crate::words::plural("medical.dicom.warning.jls-channels", ch as u64, &[("count", &ch)]));
-            return None;
+        _ => {
+            for px in buf[base..base + width * 4].chunks_exact(4) {
+                out.extend_from_slice(&[to_u8(px[0]), to_u8(px[1]), to_u8(px[2]), to_u8(px[3])]);
+            }
         }
-    };
-    let mut rgba = rgba;
-    apply_roi_masks(&mut rgba, decoded.width, decoded.height, roi_masks);
-    encode_rgba_png(decoded.width, decoded.height, &rgba, warnings)
+    }
 }
 
 fn extract_jxl_png(
@@ -688,58 +764,78 @@ fn extract_jxl_png(
         warnings.push(crate::words::text("medical.dicom.warning.jxl-unreadable"));
         return None;
     };
-    let image = match jxl_oxide::JxlImage::builder().read(Cursor::new(&jxl_bytes)) {
+    let tracker = jxl_oxide::AllocTracker::with_limit(JXL_ALLOC_LIMIT);
+    let mut image = match jxl_oxide::JxlImage::builder().alloc_tracker(tracker).read(Cursor::new(&jxl_bytes)) {
         Ok(img) => img,
         Err(e) => {
             warnings.push(crate::words::format("medical.dicom.warning.jxl-header", &[("error", &e)]));
             return None;
         }
     };
+    let (orig_w, orig_h) = (image.width(), image.height());
     // The size the header declares, checked before a frame is rendered.
-    if !pixels_within(image.width(), image.height(), warnings) {
+    if !pixels_within(orig_w, orig_h, warnings) {
         return None;
     }
-    let render = match image.render_frame(0) {
-        Ok(r) => r,
-        Err(e) => {
-            warnings.push(crate::words::format("medical.dicom.warning.jxl-frame", &[("error", &e)]));
-            return None;
-        }
-    };
-    let fb = render.image_all_channels();
-    let w = fb.width() as u32;
-    let h = fb.height() as u32;
-    let ch = fb.channels();
-    let buf = fb.buf();
-    let px_count = (w as usize).checked_mul(h as usize)?;
-    let to_u8 = |v: f32| -> u8 { (v.clamp(0.0, 1.0) * 255.0).round() as u8 };
+    let (out_w, out_h) = compressed_preview_target(orig_w, orig_h);
+    let masks = scale_roi_masks(roi_masks, (orig_w, orig_h), (out_w, out_h));
+    let shrink = out_w < orig_w || out_h < orig_h;
+    let mut shrinker = shrink.then(|| ibis_pixels::Shrinker::new(orig_w as usize, orig_h as usize, out_w as usize, out_h as usize));
+    let mut png_writer = (!shrink).then(|| PngRowWriter::new(orig_w, orig_h));
+    // limit-ok: one scanline of width passed `pixels_within` (image_limit::within) above
+    let mut row = Vec::with_capacity(orig_w as usize * 4 + 1);
 
-    // limit-ok: no more than the pixels `pixels_within` (image_limit::within) let through before the decoding
-    let mut rgba = Vec::with_capacity(px_count * 4);
-    match ch {
-        1 => {
-            for &v in buf.iter().take(px_count) {
-                let g = to_u8(v);
-                rgba.extend_from_slice(&[g, g, g, 255]);
+    // Render in horizontal bands via `CropInfo` so we never hold a full-frame `f32` or RGBA buffer (#369).
+    let mut y0 = 0u32;
+    while y0 < orig_h {
+        let band_h = JXL_BAND_HEIGHT.min(orig_h - y0);
+        image.set_image_region(jxl_oxide::CropInfo { left: 0, top: y0, width: orig_w, height: band_h });
+        let render = match image.render_frame_cropped(0) {
+            Ok(r) => r,
+            Err(e) => {
+                warnings.push(crate::words::format("medical.dicom.warning.jxl-frame", &[("error", &e)]));
+                return None;
             }
-        }
-        3 => {
-            for px in buf.chunks_exact(3).take(px_count) {
-                rgba.extend_from_slice(&[to_u8(px[0]), to_u8(px[1]), to_u8(px[2]), 255]);
-            }
-        }
-        4 => {
-            for px in buf.chunks_exact(4).take(px_count) {
-                rgba.extend_from_slice(&[to_u8(px[0]), to_u8(px[1]), to_u8(px[2]), to_u8(px[3])]);
-            }
-        }
-        other => {
-            warnings.push(crate::words::plural("medical.dicom.warning.jxl-channels", other as u64, &[("count", &other)]));
+        };
+        let fb = render.image_all_channels();
+        let ch = fb.channels();
+        if !matches!(ch, 1 | 3 | 4) {
+            warnings.push(crate::words::plural("medical.dicom.warning.jxl-channels", ch as u64, &[("count", &ch)]));
             return None;
         }
+        let bw = fb.width();
+        let bh = fb.height();
+        let buf = fb.buf();
+        if bw != orig_w as usize || bh != band_h as usize || buf.len() < bw * bh * ch {
+            warnings.push(crate::words::text("medical.dicom.warning.pixels-short"));
+            return None;
+        }
+        for ly in 0..band_h as usize {
+            if let Some(sh) = shrinker.as_mut() {
+                row.clear();
+                fill_jxl_rgba_row(buf, ch, ly, bw, &mut row);
+                sh.push_row(&row);
+            } else if let Some(writer) = png_writer.as_mut() {
+                row.clear();
+                row.push(0);
+                fill_jxl_rgba_row(buf, ch, ly, bw, &mut row);
+                apply_roi_masks_row(&mut row[1..], y0 + ly as u32, orig_w, &masks);
+                writer.push_filtered_row(&row);
+            }
+        }
+        y0 += band_h;
     }
-    apply_roi_masks(&mut rgba, w, h, roi_masks);
-    encode_rgba_png(w, h, &rgba, warnings)
+
+    if let Some(sh) = shrinker {
+        let shrunk = sh.finish();
+        let stride = out_w as usize * 4;
+        let raw = shrunk.as_raw();
+        return Some(encode_png_rows(out_w, out_h, |y, line| {
+            line.extend_from_slice(&raw[y * stride..(y + 1) * stride]);
+            apply_roi_masks_row(&mut line[1..], y as u32, out_w, &masks);
+        }));
+    }
+    Some(png_writer.expect("native JXL writer").finish())
 }
 
 /// Anonymize a DICOM file in memory and embed its PNG preview directly onto a
@@ -835,8 +931,7 @@ pub(crate) fn jls_declared_size(bytes: &[u8]) -> Option<(u32, u32)> {
     Some((be16(7)?, be16(5)?))
 }
 
-/// Minimal pure-Rust RGBA PNG encoder using `miniz_oxide` (no extra crate deps). Pixels short of `width` x `height` (a decoder that gave fewer than it declared) give no PNG, with a
-/// reason in `warnings`; more than that are not used.
+#[cfg(test)]
 fn encode_rgba_png(width: u32, height: u32, rgba: &[u8], warnings: &mut Vec<String>) -> Option<Vec<u8>> {
     let needed = (width as usize).checked_mul(height as usize).and_then(|n| n.checked_mul(4));
     if !needed.is_some_and(|n| rgba.len() >= n) {
@@ -846,56 +941,90 @@ fn encode_rgba_png(width: u32, height: u32, rgba: &[u8], warnings: &mut Vec<Stri
     Some(encode_rgba_png_whole(width, height, rgba))
 }
 
+#[cfg(test)]
 fn encode_rgba_png_whole(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
     let stride = width as usize * 4;
     encode_png_rows(width, height, |y, line| line.extend_from_slice(&rgba[y * stride..(y + 1) * stride]))
 }
 
-/// An RGBA PNG written a row at a time: `row(y, line)` appends the RGBA of row `y` (`width` x 4 bytes) to `line`, which starts with the filter byte (0, none). The rows are compressed as they
-/// come (miniz's streaming compressor) and written in IDAT chunks of 64 KiB, so what is held is the row, the compressor and the PNG itself, never the picture's raw scanlines.
-fn encode_png_rows(width: u32, height: u32, mut row: impl FnMut(usize, &mut Vec<u8>)) -> Vec<u8> {
-    use miniz_oxide::deflate::core::{CompressorOxide, TDEFLFlush, TDEFLStatus, compress, create_comp_flags_from_zip_params};
+/// Streaming RGBA PNG writer: compresses scanlines on the fly in 64 KiB IDAT chunks without holding raw scanlines.
+struct PngRowWriter {
+    png: Vec<u8>,
+    compressor: miniz_oxide::deflate::core::CompressorOxide,
+    out: Vec<u8>,
+    pending: Vec<u8>,
+}
+
+impl PngRowWriter {
     const CHUNK: usize = 64 * 1024;
-    let mut png = Vec::new();
-    png.extend_from_slice(b"\x89PNG\r\n\x1a\n");
-    let mut ihdr = [0u8; 13];
-    ihdr[0..4].copy_from_slice(&width.to_be_bytes());
-    ihdr[4..8].copy_from_slice(&height.to_be_bytes());
-    ihdr[8] = 8; // bit depth
-    ihdr[9] = 6; // color type RGBA
-    write_png_chunk(&mut png, b"IHDR", &ihdr);
-    let mut compressor = CompressorOxide::new(create_comp_flags_from_zip_params(6, 15, 0));
-    let mut out = vec![0u8; CHUNK];
-    let mut pending: Vec<u8> = Vec::new();
-    let mut line = Vec::with_capacity(width as usize * 4 + 1);
-    let mut feed = |compressor: &mut CompressorOxide, input: &[u8], flush: TDEFLFlush, png: &mut Vec<u8>, pending: &mut Vec<u8>| {
+
+    fn new(width: u32, height: u32) -> Self {
+        use miniz_oxide::deflate::core::{CompressorOxide, create_comp_flags_from_zip_params};
+        let mut png = Vec::new();
+        png.extend_from_slice(b"\x89PNG\r\n\x1a\n");
+        let mut ihdr = [0u8; 13];
+        ihdr[0..4].copy_from_slice(&width.to_be_bytes());
+        ihdr[4..8].copy_from_slice(&height.to_be_bytes());
+        ihdr[8] = 8; // bit depth
+        ihdr[9] = 6; // color type RGBA
+        write_png_chunk(&mut png, b"IHDR", &ihdr);
+        Self {
+            png,
+            compressor: CompressorOxide::new(create_comp_flags_from_zip_params(6, 15, 0)),
+            out: vec![0u8; Self::CHUNK],
+            pending: Vec::new(),
+        }
+    }
+
+    fn feed(&mut self, input: &[u8], flush: miniz_oxide::deflate::core::TDEFLFlush) {
+        use miniz_oxide::deflate::core::{TDEFLFlush, TDEFLStatus, compress};
         let mut at = 0;
         loop {
-            let (status, used, made) = compress(compressor, &input[at..], &mut out, flush);
+            let (status, used, made) = compress(&mut self.compressor, &input[at..], &mut self.out, flush);
             at += used;
-            pending.extend_from_slice(&out[..made]);
-            if pending.len() >= CHUNK {
-                write_png_chunk(png, b"IDAT", pending);
-                pending.clear();
+            self.pending.extend_from_slice(&self.out[..made]);
+            if self.pending.len() >= Self::CHUNK {
+                write_png_chunk(&mut self.png, b"IDAT", &self.pending);
+                self.pending.clear();
             }
-            let done = if flush == TDEFLFlush::Finish { status == TDEFLStatus::Done } else { at >= input.len() && made < out.len() };
+            let done = if flush == TDEFLFlush::Finish {
+                status == TDEFLStatus::Done
+            } else {
+                at >= input.len() && made < self.out.len()
+            };
             if done || matches!(status, TDEFLStatus::BadParam | TDEFLStatus::PutBufFailed) {
                 break;
             }
         }
-    };
+    }
+
+    fn push_filtered_row(&mut self, filtered_row: &[u8]) {
+        self.feed(filtered_row, miniz_oxide::deflate::core::TDEFLFlush::None);
+    }
+
+    fn finish(mut self) -> Vec<u8> {
+        self.feed(&[], miniz_oxide::deflate::core::TDEFLFlush::Finish);
+        if !self.pending.is_empty() {
+            write_png_chunk(&mut self.png, b"IDAT", &self.pending);
+        }
+        write_png_chunk(&mut self.png, b"IEND", &[]);
+        self.png
+    }
+}
+
+/// An RGBA PNG written a row at a time: `row(y, line)` appends the RGBA of row `y` (`width` x 4 bytes) to `line`, which starts with the filter byte (0, none). The rows are compressed as they
+/// come (miniz's streaming compressor) and written in IDAT chunks of 64 KiB, so what is held is the row, the compressor and the PNG itself, never the picture's raw scanlines.
+fn encode_png_rows(width: u32, height: u32, mut row: impl FnMut(usize, &mut Vec<u8>)) -> Vec<u8> {
+    let mut writer = PngRowWriter::new(width, height);
+    // limit-ok: one scanline of width passed `pixels_within` (image_limit::within) above
+    let mut line = Vec::with_capacity(width as usize * 4 + 1);
     for y in 0..height as usize {
         line.clear();
         line.push(0); // filter type 0 (None)
         row(y, &mut line);
-        feed(&mut compressor, &line, TDEFLFlush::None, &mut png, &mut pending);
+        writer.push_filtered_row(&line);
     }
-    feed(&mut compressor, &[], TDEFLFlush::Finish, &mut png, &mut pending);
-    if !pending.is_empty() {
-        write_png_chunk(&mut png, b"IDAT", &pending);
-    }
-    write_png_chunk(&mut png, b"IEND", &[]);
-    png
+    writer.finish()
 }
 
 fn write_png_chunk(out: &mut Vec<u8>, tag: &[u8; 4], data: &[u8]) {

@@ -420,6 +420,9 @@ pub fn apply_structure(presentation: &mut Presentation, edit: &StructureEdit) ->
         match ws.slide {
             Some(id) => {
                 let Some(slide) = presentation.slide_mut(id) else { continue };
+                if index == target {
+                    slide.ensure_sheet_anchors();
+                }
                 let (old_cell_images, old_xs, old_ys) = if index == target {
                     if let Some(sh) = slide.shapes.iter().find(|s| matches!(s.kind, ShapeKind::Sheet(_))) {
                         if let ShapeKind::Sheet(sheet) = &sh.kind {
@@ -502,6 +505,19 @@ pub fn apply_structure(presentation: &mut Presentation, edit: &StructureEdit) ->
                     if !shapes_to_remove.is_empty() {
                         slide.shapes.retain(|s| !shapes_to_remove.contains(&s.id));
                     }
+                }
+                if index == target && !slide.shape_anchors.is_empty() {
+                    let placements: Vec<(ShapeId, crate::model::ObjectPlacement)> = slide
+                        .shapes
+                        .iter()
+                        .map(|s| (s.id, crate::sheet_anchor::effective_placement(slide, s)))
+                        .collect();
+                    for (sid, placement) in placements {
+                        if let Some(anchor) = slide.shape_anchors.get_mut(&sid) {
+                            *anchor = crate::sheet_anchor::shift_anchor(*anchor, placement, axis, at, count);
+                        }
+                    }
+                    slide.sync_anchored_shapes();
                 }
             }
             None => {

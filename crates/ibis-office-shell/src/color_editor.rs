@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Shared staged RGB editor: palette, hue ring, SV diamond, HSB/RGB sliders and numeric fields.
+use crate::chrome::TypedNumber as _;
 use super::{
     chrome::{self, SpinnerSpec},
     editor::BaseEditor,
@@ -76,7 +77,7 @@ pub fn hsv_to_rgb([h, s, v]: [f32; 3]) -> Rgb {
 }
 fn numeric(value: f32) -> String {
     let s = format!("{value:.1}");
-    s.trim_end_matches('0').trim_end_matches('.').to_string()
+    crate::chrome::number_text(s.trim_end_matches('0').trim_end_matches('.'))
 }
 impl ColorEditorState {
     pub fn values(&self) -> [f32; 6] {
@@ -167,8 +168,7 @@ impl ColorEditorState {
         self.numbers[i]
             .read(cx)
             .value()
-            .trim()
-            .parse::<f32>()
+            .parse_typed::<f32>()
             .ok()
             .filter(|v| v.is_finite() && (0.0..=channel_max(i)).contains(v))
     }

@@ -30,6 +30,9 @@ pub static REPLACE_SLIDE: DocumentAction<Slide> = DocumentAction::new(|editor, s
 /// Shapes taken out of a slide with what is attached to them (the 互換性 pane's mending by removing the shape).
 pub static DELETE_SHAPES: DocumentAction<(SlideId, Vec<ShapeId>)> = DocumentAction::new(|editor, (slide, shapes), cx| editor.run(vec![Command::DeleteShape { slide, shapes, with_attached: true }], cx));
 
+/// The colours of a shape's text, cells or line made strong enough against what is behind them (the アクセシビリティ チェック pane's mending of the contrast, #417): the command the pane worked out, one step.
+pub static FIX_CONTRAST: DocumentAction<Command> = DocumentAction::new(|editor, command, cx| editor.execute(vec![command], cx));
+
 /// Shapes of a slide put in a new order at once (the 読み上げ順序 pane's 自動整列): the shapes and the place each goes to, in one step.
 pub static REORDER_SHAPES: DocumentAction<(SlideId, Vec<(ShapeId, usize)>)> =
     DocumentAction::new(|editor, (slide, moves), cx| editor.run(moves.into_iter().map(|(shape, index)| Command::MoveShape { slide, shape, index }).collect(), cx));

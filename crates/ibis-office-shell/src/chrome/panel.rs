@@ -50,6 +50,7 @@ pub(crate) fn panel_contents(
     editor: WeakEntity<BaseEditor>,
     fill: bool,
 ) -> Div {
+    let footer = footer.and_then(crate::chrome::ActionBar::without_panel_cancels);
     if fill {
         return fill_contents(body, footer);
     }
@@ -176,24 +177,41 @@ impl PanelPlace {
     }
 }
 
+#[derive(IntoElement)]
+struct PanelCloseButton {
+    editor: WeakEntity<BaseEditor>,
+    place: PanelPlace,
+    close: Option<Handler>,
+}
+
+impl RenderOnce for PanelCloseButton {
+    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let enabled = self.close.is_some();
+        let pressed = cx.theme().tokens.button_active;
+        let button = div()
+            .id(ElementId::NamedChild(std::sync::Arc::new(PANEL_CLOSE_ID.into()), self.place.probe_id().into()))
+            .role(gpui_kit::Role::Button)
+            .aria_label(crate::i18n::text("_shell.close"))
+            .accessibility_id(self.place.probe_id())
+            .size(px(super::title_button_width()))
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .rounded_full()
+            .when(enabled, |d| d.cursor_pointer().hover(|s| s.bg(crate::palette::shade(0.27, 0.08))).active(move |s| s.bg(pressed)))
+            .child(icon("close", 20.0, if enabled { rgb(ICON).into() } else { disabled_color() }))
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .when_some(self.close, |d, h| d.on_click(listener(&self.editor, &h)))
+            .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::text("_shell.close")).build(window, cx));
+        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+        let button = crate::scenario::button_probe::observe_control(button, self.place.probe_id().into());
+        button
+    }
+}
+
 /// The × at the top right of a panel: the ONE close button of every panel (2026-12-10: a panel without × is not made). There is no way to leave it out;
 /// `close` is what it does (a dialog's cancel; a pane's hide). `None` (a dialog behind another one, out of reach) draws it greyed and does nothing.
 pub fn panel_close_button(editor: &WeakEntity<BaseEditor>, place: PanelPlace, close: Option<Handler>) -> AnyElement {
-    let enabled = close.is_some();
-    let button = div()
-        .id(ElementId::NamedChild(std::sync::Arc::new(PANEL_CLOSE_ID.into()), place.probe_id().into()))
-        .size(px(super::title_button_width()))
-        .flex()
-        .flex_none()
-        .items_center()
-        .justify_center()
-        .rounded_full()
-        .when(enabled, |d| d.cursor_pointer().hover(|s| s.bg(crate::palette::shade(0.27, 0.08))).active(|s| s.bg(crate::palette::pressed())))
-        .child(icon("close", 20.0, if enabled { rgb(ICON).into() } else { disabled_color() }))
-        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-        .when_some(close, |d, h| d.on_click(listener(editor, &h)))
-        .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::text("_shell.close")).build(window, cx));
-    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
-    let button = crate::scenario::button_probe::observe_control(button, place.probe_id().into());
-    button.into_any_element()
+    PanelCloseButton { editor: editor.clone(), place, close }.into_any_element()
 }

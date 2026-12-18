@@ -4,6 +4,7 @@
 //! データ > グループ化… (ピボットテーブルの日付・数値フィールドのグループ化)
 //! Panel to configure date and numeric grouping on a pivot table field.
 
+use crate::shell::chrome::TypedNumber as _;
 use crate::shell::chrome::checkbox_button;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{h_flex, v_flex};
@@ -279,8 +280,8 @@ impl BaseEditor {
             let e_val = p.date_end.read(cx).value().to_string();
             let s_text = s_val.trim();
             let e_text = e_val.trim();
-            let start = ibis_calc::eval::convert::parse_date_time(s_text, date1904).or_else(|| s_text.parse::<f64>().ok());
-            let end = ibis_calc::eval::convert::parse_date_time(e_text, date1904).or_else(|| e_text.parse::<f64>().ok());
+            let start = ibis_calc::eval::convert::parse_date_time(s_text, date1904).or_else(|| s_text.parse_typed::<f64>().ok());
+            let end = ibis_calc::eval::convert::parse_date_time(e_text, date1904).or_else(|| e_text.parse_typed::<f64>().ok());
             PivotFieldGrouping::Date {
                 by: p.date_by,
                 start,
@@ -295,9 +296,9 @@ impl BaseEditor {
             let s_text = s_val.trim();
             let e_text = e_val.trim();
             let i_text = i_val.trim();
-            let start = s_text.parse::<f64>().unwrap_or(0.0);
-            let end = e_text.parse::<f64>().unwrap_or(100.0);
-            let mut interval = i_text.parse::<f64>().unwrap_or(10.0);
+            let start = s_text.parse_typed::<f64>().unwrap_or(0.0);
+            let end = e_text.parse_typed::<f64>().unwrap_or(100.0);
+            let mut interval = i_text.parse_typed::<f64>().unwrap_or(10.0);
             if interval <= 0.0 {
                 interval = 1.0;
             }

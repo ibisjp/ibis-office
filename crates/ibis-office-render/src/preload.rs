@@ -104,6 +104,8 @@ struct State {
     /// The browser's own resizing (`browser_shrink`) could not make these: they are decoded here, as before.
     #[cfg(target_family = "wasm")]
     shrink_failed: std::collections::HashSet<MediaId>,
+    /// `gpui_kit::svg_fonts_generation()` at the time cached SVG rasters in `done` were created.
+    svg_font_generation: u64,
     /// What counts as the pixels held when a picture is decoded ahead (tests: the pictures of this preload only, `held_pixels`).
     #[cfg(test)]
     meter: Option<fn(&State) -> usize>,
@@ -128,19 +130,31 @@ pub(crate) struct Shared {
     max_workers: usize,
 }
 
-/// Readiness of all pictures referenced by a slide (K0217: whole-slide switch and 200 ms progressive steps).
+/// Readiness of all pictures (raster media and SVG/EMF/processed rasters) referenced by a slide (K0217 / K0254).
 #[derive(Clone, Debug, Default)]
 pub struct SlidePictures {
     /// Media ids on the slide that are ready to draw right now (decoded in cache, or not managed by `Preload`).
     pub ready: std::collections::HashSet<MediaId>,
-    /// Count of media ids on the slide that are still queued, decoding, deferred, or evicted and need reload.
+    /// SVG raster keys (`svg_key`) on the slide that are ready to draw right now.
+    pub ready_svgs: std::collections::HashSet<u64>,
+    /// Count of media ids and SVG rasters on the slide that are still queued, decoding, rasterizing, deferred, or reloading.
     pub pending: usize,
 }
 
 impl SlidePictures {
-    /// True when every picture of the slide is ready to draw without waiting.
+    /// True when every raster and SVG/processed picture of the slide is ready to draw without waiting.
     pub fn all_ready(&self) -> bool {
         self.pending == 0
+    }
+
+    /// Total number of ready pictures (raster + SVG/processed) on the slide.
+    pub fn ready_count(&self) -> usize {
+        self.ready.len() + self.ready_svgs.len()
+    }
+
+    /// True when at least one picture (raster or SVG/processed) is ready to draw.
+    pub fn any_ready(&self) -> bool {
+        !self.ready.is_empty() || !self.ready_svgs.is_empty()
     }
 }
 
@@ -403,7 +417,7 @@ impl Preload {
     /// decoding, `Err(())` when it is left to GPUI (not decoded here).
     pub fn decoded(&self, media: MediaId) -> Result<Option<Arc<RenderImage>>, ()> {
         if !self.threaded {
-            return if self.cache_in_browser { self.decoded_here(media) } else { Err(()) };
+            return if self.cache_in_browser || self.is_cmyk(media) { self.decoded_here(media) } else { Err(()) };
         }
         let mut state = self.lock();
         let State { pictures, done, queue, reloading, demanded, .. } = &mut *state;
@@ -452,6 +466,21 @@ impl Preload {
     fn decoded_here(&self, media: MediaId) -> Result<Option<Arc<RenderImage>>, ()> {
         {
             let mut state = self.lock();
+            // When newly registered fonts arrive (e.g. wasm32 boot/subset fonts), purge cached SVG rasters
+            // so `<text>` inside SVGs is re-rasterized with the new font set without touching raster pictures.
+            let svg_gen = gpui_kit::svg_fonts_generation();
+            if state.svg_font_generation != svg_gen {
+                state.svg_font_generation = svg_gen;
+                let svg_ids: Vec<MediaId> = state
+                    .prepared
+                    .iter()
+                    .filter_map(|(&id, (_, source))| matches!(source, Some((Encoding::Svg, _))).then_some(id))
+                    .collect();
+                for id in svg_ids {
+                    state.done.remove(&id);
+                    state.pictures.remove(&id);
+                }
+            }
             if matches!(state.pictures.get(&media), Some(Picture::Failed)) {
                 return Err(());
             }
@@ -469,7 +498,8 @@ impl Preload {
                 // What the frame before held and this one does not ask for goes (`trim_stale`).
                 state.done.trim_stale();
             }
-            if crate::picture_cache::total_bytes() > crate::picture_cache::limit() {
+            let cmyk = matches!(state.prepared.get(&media), Some((image, _)) if crate::cmyk_jpeg::is_cmyk(&image.bytes));
+            if !cmyk && crate::picture_cache::total_bytes() > crate::picture_cache::limit() {
                 // Still over the limit: what is held is this frame's (a sheet builds all of its pictures at once, in view or not: the elements are built once and only painted as it scrolls,
                 // so what is in view is not known here). This one is not decoded and not kept; it is left to GPUI (`Err`), which decodes it when it is painted, as the browser did
                 // before, so that the cache holds at most its limit and one picture. (A picture that waits as a grey box until room is made would stay grey: nothing builds the
@@ -629,14 +659,7 @@ impl Preload {
         let (Some(target), Some((encoding, bytes))) = (target, source) else {
             return false;
         };
-        let mime = match encoding {
-            Encoding::Jpeg => Some("image/jpeg"),
-            Encoding::Png => Some("image/png"),
-            // A GIF of one frame is one picture for the browser; a GIF that plays is shrunk frame by frame (`decode_at`).
-            Encoding::Gif if gif_frame_count(bytes) == 1 => Some("image/gif"),
-            _ => None,
-        };
-        let Some(mime) = mime else {
+        let Some(mime) = browser_shrink_mime(*encoding, bytes) else {
             return false;
         };
         {
@@ -742,6 +765,7 @@ impl Preload {
         let mut asked = false;
         {
             let mut state = self.lock();
+            state.note_slide(slide);
             for m in media {
                 if matches!(state.pictures.get(&m), Some(Picture::Deferred)) {
                     state.pictures.insert(m, Picture::Queued);
@@ -798,6 +822,7 @@ impl Preload {
             return;
         }
         let mut state = self.lock();
+        state.note_slide(slide);
         let mut queued = 0usize;
         for m in media.into_iter().rev() {
             match state.pictures.get(&m) {
@@ -896,6 +921,36 @@ impl Preload {
         drop(state);
         self.shared.changed.notify_all();
         self.spawn_worker();
+    }
+
+    /// Whether `media` is a JPEG of four components: GPUI's own loading is not for it (it makes plain colours of the inks, #450).
+    fn is_cmyk(&self, media: MediaId) -> bool {
+        self.prepared_one(media).is_some_and(|(image, _)| crate::cmyk_jpeg::is_cmyk(&image.bytes))
+    }
+
+    /// A picture put in the document after it was opened (#450), decoded as those of the file are: on a worker, at the size it is shown at, when a draw asks for
+    /// it (the draws say the size first, `note_shown`). Until then a grey box is drawn. `media` may be one that is known, with other bytes.
+    pub(crate) fn add_inserted(&self, media: Media) {
+        let Some(prepared) = prepare(&media) else { return };
+        let id = media.id;
+        let mut state = self.lock();
+        match state.media.iter_mut().find(|m| m.id == id) {
+            Some(known) => *known = media,
+            None => state.media.push(media),
+        }
+        if state.prepared.insert(id, prepared).is_none() && !matches!(state.pictures.get(&id), Some(Picture::Failed)) {
+            state.prepared_count += 1;
+        }
+        state.done.remove(&id);
+        state.natural.remove(&id);
+        if self.threaded {
+            state.pictures.insert(id, Picture::Deferred);
+            state.reloading.insert(id);
+        } else {
+            state.pictures.remove(&id);
+        }
+        drop(state);
+        self.shared.bump();
     }
 
     /// One more worker for the pictures put in the queue again: the workers of the first pass are gone when the queue was empty.
@@ -1125,6 +1180,18 @@ fn work(shared: &Shared) {
 }
 
 impl State {
+    /// What asks for the pictures of `slide` before any draw of them (a thumbnail, the slide gone to) says how big they are shown, for those no one told of: a picture put in after the
+    /// document was opened has no hint, and was decoded at its own size (8000 x 5000: 160 MB) when a thumbnail asked before the slide was drawn (#450).
+    fn note_slide(&mut self, slide: &Slide) {
+        let mut hints = Vec::new();
+        slide_hints(slide, ibis_office_base::picture_cache::display_scale(), &mut hints);
+        let told: std::collections::HashSet<MediaId> = hints.iter().map(|(id, _)| *id).filter(|id| self.shown.contains_key(id)).collect();
+        for (id, hint) in hints.into_iter().filter(|(id, _)| !told.contains(id)) {
+            let entry = self.shown.entry(id).or_insert((0, 0));
+            *entry = (entry.0.max(hint.0), entry.1.max(hint.1));
+        }
+    }
+
     /// The size `id` is stored at, from its header (JPEG, PNG, GIF, bitmap and TIFF).
     fn natural_size(&mut self, id: MediaId) -> Option<(u32, u32)> {
         if let Some(known) = self.natural.get(&id) {
@@ -1152,12 +1219,13 @@ impl State {
 
 }
 
-/// The format of a picture of IMAGE (`web_image`) as the preload knows it; `None` for the formats that are decoded as they are (BMP, TIFF, ICO, WEBP).
-fn encoding_of(format: gpui_kit::ImageFormat) -> Option<Encoding> {
+/// The format of a picture of IMAGE (`web_image`) as the preload knows it; `None` for the formats that are decoded via `bitmap_kind` or as they are (BMP, TIFF, ICO).
+pub(crate) fn encoding_of(format: gpui_kit::ImageFormat) -> Option<Encoding> {
     match format {
         gpui_kit::ImageFormat::Png => Some(Encoding::Png),
         gpui_kit::ImageFormat::Jpeg => Some(Encoding::Jpeg),
         gpui_kit::ImageFormat::Gif => Some(Encoding::Gif),
+        gpui_kit::ImageFormat::Webp => Some(Encoding::Webp),
         _ => None,
     }
 }
@@ -1207,12 +1275,13 @@ pub(crate) fn decode_shown(format: gpui_kit::ImageFormat, bytes: &[u8], shown: O
     decode_at(&image, source, target, shown, renderer).ok()
 }
 
-/// The size of a JPEG or a PNG from its header.
+/// The size of a JPEG, PNG, GIF or WebP from its header.
 fn header_size(encoding: Encoding, bytes: &[u8]) -> Option<(u32, u32)> {
     let format = match encoding {
         Encoding::Jpeg => image::ImageFormat::Jpeg,
         Encoding::Png => image::ImageFormat::Png,
         Encoding::Gif => image::ImageFormat::Gif,
+        Encoding::Webp => image::ImageFormat::WebP,
         _ => return None,
     };
     image::ImageReader::with_format(std::io::Cursor::new(bytes), format).into_dimensions().ok().filter(|&(w, h)| w > 0 && h > 0)
@@ -1225,12 +1294,13 @@ fn cover_target(natural: (u32, u32), shown: (u32, u32)) -> Option<(u32, u32)> {
 
 /// The key of the picture made of the SVG `id` for the size `shown` (the same SVG at another size is another picture; `None` is the SVG at its own size).
 pub(crate) fn svg_key(id: u64, shown: Option<(u32, u32)>) -> u64 {
-    match shown {
-        None => id,
-        Some((w, h)) => {
+    let font_gen = gpui_kit::svg_fonts_generation();
+    match (shown, font_gen) {
+        (None, 0) => id,
+        _ => {
             use std::hash::{Hash, Hasher};
             let mut hasher = std::collections::hash_map::DefaultHasher::new();
-            (id, w, h).hash(&mut hasher);
+            (id, shown, font_gen).hash(&mut hasher);
             hasher.finish()
         }
     }
@@ -1245,6 +1315,9 @@ pub(crate) fn rasterize_svg_now(image: &Arc<Image>, shown: Option<(u32, u32)>) -
 /// An SVG rasterized: at the size it is shown at (`shown`, device pixels) in its own shape when that is known (its size is the SVG's own, `ParsedSvg::size`), else as GPUI does (at its own
 /// size, twice). The raster is a picture of the body made here, in the one place that makes them.
 fn rasterize_svg(image: &Arc<Image>, shown: Option<(u32, u32)>, renderer: gpui_kit::SvgRenderer) -> Result<Arc<RenderImage>, String> {
+    if !ibis_formats::image_limit::bytes_within(&image.bytes) {
+        return Err("the picture is larger than 16384 pixels on a side".to_string());
+    }
     if let Some((shown_w, shown_h)) = shown
         && let Ok(svg) = renderer.parse_svg(&image.bytes)
     {
@@ -1272,13 +1345,23 @@ fn decode_at(image: &Arc<Image>, source: Option<(Encoding, Arc<[u8]>)>, target: 
     if matches!(source, Some((Encoding::Svg, _))) && shown.is_some() && crate::picture_cache::downscale() == crate::picture_cache::Downscale::Cpu && crate::picture_cache::shown_size_decode() {
         return rasterize_svg(image, shown, renderer);
     }
-    // (In the browser's build the browser shrinks a JPEG or a PNG, `decoded_here`: only a GIF is shrunk here.)
+    // Four-component CMYK/YCCK JPEG: decode directly via `cmyk_jpeg` (DCT-scaled when `target` is given, preserving ICC/user CMYK converter without an intermediate full-size PNG, #369).
+    if matches!(image.format, ImageFormat::Jpeg) && crate::cmyk_jpeg::is_cmyk(&image.bytes) {
+        let bytes: Arc<[u8]> = Arc::from(&image.bytes[..]);
+        if let Some(frames) = cmyk_jpeg_frames(&bytes, target) {
+            let reload: Arc<dyn Fn() -> Option<smallvec::SmallVec<[image::Frame; 1]>> + Send + Sync> = Arc::new(move || cmyk_jpeg_frames(&bytes, target));
+            return Ok(Arc::new(RenderImage::new_releasable(frames, reload)));
+        }
+    }
+    // (In the browser's build the browser shrinks JPEG, PNG, WebP and single-frame GIF via `browser_shrink`: only animated GIF is shrunk here.)
     if let (Some(target), Some((encoding, bytes))) = (target, source) {
         let kind = match encoding {
             #[cfg(not(target_family = "wasm"))]
             Encoding::Jpeg => Some(crate::shrink_decode::Kind::Jpeg),
             #[cfg(not(target_family = "wasm"))]
             Encoding::Png => Some(crate::shrink_decode::Kind::Png),
+            #[cfg(not(target_family = "wasm"))]
+            Encoding::Webp => Some(crate::shrink_decode::Kind::Webp),
             Encoding::Gif => Some(crate::shrink_decode::Kind::Gif),
             _ => None,
         };
@@ -1306,6 +1389,21 @@ fn decode_at(image: &Arc<Image>, source: Option<(Encoding, Arc<[u8]>)>, target: 
     }
     let _ = target;
     image.to_releasable_image_data(renderer).map_err(|e| e.to_string())
+}
+
+/// MIME type for the browser's `createImageBitmap` shrink path (`preload` and `web_image` share this one table, #369).
+#[cfg(any(target_family = "wasm", test))]
+pub(crate) fn browser_shrink_mime(encoding: Encoding, bytes: &[u8]) -> Option<&'static str> {
+    match encoding {
+        // (The browser makes plain colours of the inks: a four-component JPEG is decoded here, #450.)
+        Encoding::Jpeg if crate::cmyk_jpeg::is_cmyk(bytes) => None,
+        Encoding::Jpeg => Some("image/jpeg"),
+        Encoding::Png => Some("image/png"),
+        Encoding::Webp => Some("image/webp"),
+        // A GIF of one frame is one picture for the browser; a GIF that plays is shrunk frame by frame (`decode_at`).
+        Encoding::Gif if gif_frame_count(bytes) == 1 => Some("image/gif"),
+        _ => None,
+    }
 }
 
 /// How many pictures a GIF holds (its image blocks, counted without decoding any); 0 when it is not a GIF that can be walked.
@@ -1512,9 +1610,31 @@ pub fn set_pixel_budget(bytes: usize) {
     PIXEL_BUDGET.store(bytes, Ordering::Relaxed);
 }
 
+/// Decode a four-component CMYK/YCCK JPEG into a BGRA GPUI frame (DCT-scaled when `target` is `Some`, #369).
+fn cmyk_jpeg_frames(bytes: &[u8], target: Option<(u32, u32)>) -> Option<smallvec::SmallVec<[image::Frame; 1]>> {
+    let converter = ibis_office_base::cmyk::converter();
+    let mut rgba = match target {
+        Some(t) => crate::cmyk_jpeg::decode_shrunk(bytes, &*converter, t).or_else(|| crate::cmyk_jpeg::decode(bytes, &*converter))?,
+        None => crate::cmyk_jpeg::decode(bytes, &*converter)?,
+    };
+    for pixel in rgba.pixels_mut() {
+        pixel.0.swap(0, 2);
+    }
+    Some(smallvec::smallvec![image::Frame::new(rgba)])
+}
+
 /// The picture GPUI draws for `media`, if it can draw one.
 fn prepare(media: &Media) -> Option<Prepared> {
-    let (format, bytes) = decode(media)?;
+    // Keep four-component CMYK JPEGs as raw JPEG here so `decode_at` can DCT-downscale them at `target` size (#369);
+    // SVG-wrapped callers convert on demand via `ensure_svg_compatible_source`.
+    let (format, bytes) = if media.format == MediaFormat::Jpeg {
+        (ImageFormat::Jpeg, media.data.clone())
+    } else {
+        decode(media)?
+    };
+    if !ibis_formats::image_limit::bytes_within(&bytes) {
+        return None;
+    }
     let encoding = match format {
         ImageFormat::Png => Some(Encoding::Png),
         ImageFormat::Jpeg => Some(Encoding::Jpeg),
@@ -1527,6 +1647,16 @@ fn prepare(media: &Media) -> Option<Prepared> {
     let source = encoding.map(|encoding| (encoding, bytes.clone()));
     // picture-source-ok: the compressed bytes shared with the model (Media.data); the decoded picture is a releasable one made from them.
     Some((Arc::new(Image::from_shared(format, bytes)), source))
+}
+
+/// Convert a four-component CMYK/YCCK JPEG source into an RGB PNG for SVG embedding (when wrapped in `<svg><image ...>`).
+pub(crate) fn ensure_svg_compatible_source(source: (Encoding, Arc<[u8]>)) -> (Encoding, Arc<[u8]>) {
+    if source.0 == Encoding::Jpeg {
+        if let Some(png) = crate::cmyk_jpeg::as_png(&source.1) {
+            return (Encoding::Png, Arc::from(png));
+        }
+    }
+    source
 }
 
 /// What GPUI draws of a metafile put in after the file was opened (pasted, inserted): the SVG it draws, or the bitmap it holds.
@@ -1551,54 +1681,12 @@ fn decode(media: &Media) -> Option<(ImageFormat, Arc<[u8]>)> {
         MediaFormat::Wmf => ibis_emf::wmf_to_svg(&media.data).map(|svg| (ImageFormat::Svg, Arc::from(svg.into_bytes()))),
         // A CMYK (or YCCK) JPEG is turned into RGB here: wrapped as SVG (for a transparent colour, a
         // rotation, a duotone) it would be decoded as three components a pixel.
-        MediaFormat::Jpeg if jpeg_components(&media.data) == Some(4) => match cmyk_jpeg_as_png(&media.data) {
+        MediaFormat::Jpeg => match crate::cmyk_jpeg::as_png(&media.data) {
             Some(png) => Some((ImageFormat::Png, Arc::from(png))),
             None => Some((ImageFormat::Jpeg, media.data.clone())),
         },
         _ => Some((image_format(media.format)?, media.data.clone())),
     }
-}
-
-/// How many colour components a JPEG has (from its frame header), if it has one.
-fn jpeg_components(data: &[u8]) -> Option<u8> {
-    let mut i = 2;
-    while i + 4 <= data.len() {
-        if data[i] != 0xff {
-            i += 1;
-            continue;
-        }
-        let marker = data[i + 1];
-        match marker {
-            0xff => i += 1,
-            0xd8 | 0x01 | 0xd0..=0xd7 => i += 2,
-            // A frame header (not DHT, JPG, DAC): precision, height, width, components.
-            0xc0..=0xcf if !matches!(marker, 0xc4 | 0xc8 | 0xcc) => return data.get(i + 9).copied(),
-            0xda | 0xd9 => return None,
-            _ => i += 2 + u16::from_be_bytes([data[i + 2], data[i + 3]]) as usize,
-        }
-    }
-    None
-}
-
-/// A CMYK or YCCK JPEG as an RGB PNG.
-#[cfg(all(feature = "export", not(target_family = "wasm")))]
-fn cmyk_jpeg_as_png(data: &[u8]) -> Option<Vec<u8>> {
-    use image::ImageEncoder as _;
-    if !ibis_formats::image_limit::bytes_within(data) {
-        return None;
-    }
-    // The four planes are read as they are; the profile inside the picture (whatever its connection space), else the CMYK converter in use (the chosen
-    // ICC profile, or the open model), makes the colours (`render/cmyk_jpeg.rs`).
-    let rgba = crate::cmyk_jpeg::decode(data, &*ibis_office_base::cmyk::converter())
-        .or_else(|| image::load_from_memory_with_format(data, image::ImageFormat::Jpeg).ok().map(|img| img.to_rgba8()))?;
-    let mut png = Vec::new();
-    image::codecs::png::PngEncoder::new(&mut png).write_image(rgba.as_raw(), rgba.width(), rgba.height(), image::ExtendedColorType::Rgba8).ok()?;
-    Some(png)
-}
-
-#[cfg(any(not(feature = "export"), target_family = "wasm"))]
-fn cmyk_jpeg_as_png(_: &[u8]) -> Option<Vec<u8>> {
-    None
 }
 
 fn metafile_image_format(format: ibis_emf::ImageFormat) -> ImageFormat {
@@ -1647,6 +1735,8 @@ fn decode_font(data: &[u8]) -> DecodedFont {
 pub struct DecodeRecord {
     pub natural: Option<(u32, u32)>,
     pub target: Option<(u32, u32)>,
+    /// The thread that decoded it (not the window's, but in the browser).
+    pub thread: std::thread::ThreadId,
 }
 
 static DECODE_LOG: Mutex<Vec<DecodeRecord>> = Mutex::new(Vec::new());
@@ -1654,7 +1744,7 @@ static DECODE_LOG: Mutex<Vec<DecodeRecord>> = Mutex::new(Vec::new());
 fn record_decode(natural: Option<(u32, u32)>, target: Option<(u32, u32)>) {
     let mut log = DECODE_LOG.lock().unwrap_or_else(|e| e.into_inner());
     if log.len() < 100_000 {
-        log.push(DecodeRecord { natural, target });
+        log.push(DecodeRecord { natural, target, thread: std::thread::current().id() });
     }
 }
 
@@ -1678,25 +1768,8 @@ pub(crate) fn shown_hints(presentation: &Presentation) -> Vec<(MediaId, (u32, u3
 /// `shown_hints` for a window of scale `scale`.
 pub(crate) fn shown_hints_at(presentation: &Presentation, scale: f32) -> Vec<(MediaId, (u32, u32))> {
     use ibis_doc_model::flow::{Block, FlowRunKind};
-    thread_local! {
-        static SCALE: std::cell::Cell<f32> = const { std::cell::Cell::new(2.0) };
-    }
-    SCALE.with(|s| s.set(scale));
-    fn device(emu: i64, visible: f64) -> u32 {
-        ((emu.max(0) as f64 / 9525.0 * f64::from(SCALE.with(std::cell::Cell::get)) / visible).ceil().min(65535.0) as u32).max(1)
-    }
-    fn picture(out: &mut Vec<(MediaId, (u32, u32))>, picture: &ibis_doc_model::Picture, width: i64, height: i64) {
-        let visible = |a: i32, b: i32| (1.0 - (a as f64 + b as f64) / 100_000.0).max(0.01);
-        let (vw, vh) = (visible(picture.crop.left, picture.crop.right), visible(picture.crop.top, picture.crop.bottom));
-        out.push((picture.media, (device(width, vw), device(height, vh))));
-    }
-    fn shape(out: &mut Vec<(MediaId, (u32, u32))>, shape: &Shape) {
-        if let ShapeKind::Picture(p) = &shape.kind {
-            picture(out, p, shape.frame.width, shape.frame.height);
-        }
-    }
     // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
-    fn blocks(out: &mut Vec<(MediaId, (u32, u32))>, list: &[Block]) {
+    fn blocks(out: &mut Vec<(MediaId, (u32, u32))>, list: &[Block], scale: f32) {
         for block in list {
             match block {
                 Block::Paragraph(paragraph) => {
@@ -1705,16 +1778,16 @@ pub(crate) fn shown_hints_at(presentation: &Presentation, scale: f32) -> Vec<(Me
                             FlowRunKind::Picture { media, size, look } => {
                                 let mut p = ibis_doc_model::Picture::new(*media);
                                 p.crop = look.crop;
-                                picture(out, &p, size.width, size.height);
+                                picture_hint(out, &p, size.width, size.height, scale);
                             }
-                            FlowRunKind::Shape(s) => shape(out, s),
+                            FlowRunKind::Shape(s) => shape_hint(out, s, scale),
                             _ => {}
                         }
                     }
                 }
                 Block::Table(table) => {
                     for cell in table.rows.iter().flat_map(|row| &row.cells) {
-                        blocks(out, &cell.blocks);
+                        blocks(out, &cell.blocks, scale);
                     }
                 }
             }
@@ -1722,19 +1795,37 @@ pub(crate) fn shown_hints_at(presentation: &Presentation, scale: f32) -> Vec<(Me
     }
     let mut out = Vec::new();
     for slide in &presentation.slides {
-        for s in slide.backdrop.iter().chain(&slide.shapes) {
-            shape(&mut out, s);
-        }
+        slide_hints(slide, scale, &mut out);
     }
     if let Some(flow) = &presentation.flow {
         for list in [&flow.body, &flow.header, &flow.footer, &flow.header_first, &flow.footer_first, &flow.header_even, &flow.footer_even] {
-            blocks(&mut out, list);
+            blocks(&mut out, list, scale);
         }
         for note in flow.footnotes.iter().chain(&flow.endnotes) {
-            blocks(&mut out, &note.blocks);
+            blocks(&mut out, &note.blocks, scale);
         }
     }
     out
+}
+
+fn picture_hint(out: &mut Vec<(MediaId, (u32, u32))>, picture: &ibis_doc_model::Picture, width: i64, height: i64, scale: f32) {
+    let device = |emu: i64, visible: f64| ((emu.max(0) as f64 / 9525.0 * f64::from(scale) / visible).ceil().min(65535.0) as u32).max(1);
+    let visible = |a: i32, b: i32| (1.0 - (a as f64 + b as f64) / 100_000.0).max(0.01);
+    let (vw, vh) = (visible(picture.crop.left, picture.crop.right), visible(picture.crop.top, picture.crop.bottom));
+    out.push((picture.media, (device(width, vw), device(height, vh))));
+}
+
+fn shape_hint(out: &mut Vec<(MediaId, (u32, u32))>, shape: &Shape, scale: f32) {
+    if let ShapeKind::Picture(p) = &shape.kind {
+        picture_hint(out, p, shape.frame.width, shape.frame.height, scale);
+    }
+}
+
+/// How big each picture of `slide` is drawn at 100 % zoom, in device pixels.
+fn slide_hints(slide: &Slide, scale: f32, out: &mut Vec<(MediaId, (u32, u32))>) {
+    for shape in slide.backdrop.iter().chain(&slide.shapes) {
+        shape_hint(out, shape, scale);
+    }
 }
 
 pub fn slide_media(slide: &Slide, out: &mut Vec<MediaId>) {
@@ -1742,6 +1833,13 @@ pub fn slide_media(slide: &Slide, out: &mut Vec<MediaId>) {
     for shape in slide.backdrop.iter().chain(&slide.shapes).chain(&slide.notes_shapes) {
         shape_media(shape, out);
     }
+}
+
+/// Fast check for whether `slide` references any media at all (avoids probing text/solid-shape slides; K0254).
+pub(crate) fn slide_has_media(slide: &Slide) -> bool {
+    let mut media = Vec::new();
+    slide_media(slide, &mut media);
+    !media.is_empty()
 }
 
 fn shape_media(shape: &Shape, out: &mut Vec<MediaId>) {
@@ -2410,6 +2508,77 @@ mod browser_picture_tests {
         assert!(preload.decoded(junk).is_err(), "and stays so");
         assert!(matches!(preload.decoded(ok), Ok(Some(_))), "the good picture is decoded");
     }
+
+    /// #369 T218: a WebP is first decoded at the size it is shown at via `ibis-pixels` streaming shrink (`header_size` + `decode_at`),
+    /// and `stored_size` / `shown_target` / `decode_shown` (`encoding_of`) also cover WebP.
+    #[test]
+    fn issue369_webp_is_first_decoded_at_the_size_shown() {
+        let _turn = crate::preload::TEST_TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let big = {
+            use image::ImageEncoder as _;
+            let raw: Vec<u8> = (0..2000 * 1500).flat_map(|_| [40u8, 120, 220, 255]).collect();
+            let mut webp = Vec::new();
+            image::codecs::webp::WebPEncoder::new_lossless(&mut webp).write_image(&raw, 2000, 1500, image::ExtendedColorType::Rgba8).unwrap();
+            webp
+        };
+        // `encoding_of` + `header_size` -> `stored_size` / `shown_target` / `decode_shown`.
+        assert_eq!(encoding_of(gpui_kit::ImageFormat::Webp), Some(Encoding::Webp));
+        assert_eq!(header_size(Encoding::Webp, &big), Some((2000, 1500)));
+        assert_eq!(stored_size(gpui_kit::ImageFormat::Webp, &big), Some((2000, 1500)));
+        assert_eq!(shown_target(gpui_kit::ImageFormat::Webp, &big, Some((200, 150))), Some((200, 150)));
+        let shown = decode_shown(gpui_kit::ImageFormat::Webp, &big, Some((200, 150)), gpui_kit::SvgRenderer::new(Arc::new(()))).expect("decode_shown webp");
+        assert_eq!((shown.size(0).width.0, shown.size(0).height.0), (200, 150), "decode_shown shrinks WebP to target");
+
+        // Embedded presentation/document media preload path.
+        let mut presentation = Presentation::new();
+        let media = presentation.add_media(MediaFormat::Webp, big);
+        let mut slide = ibis_doc_model::Slide::new(ibis_doc_model::SlideId(1));
+        slide.shapes.push(ibis_doc_model::Shape::new(ibis_doc_model::ShapeId(1), ibis_doc_model::EmuRect::new(0, 0, 9525 * 100, 9525 * 75), ibis_doc_model::ShapeKind::Picture(ibis_doc_model::Picture::new(media))));
+        presentation.slides.push(slide);
+        let prev_scale = crate::picture_cache::display_scale();
+        crate::picture_cache::set_display_scale(2.0);
+        clear_decode_log();
+        let preload = Preload::start_with(&presentation, false);
+        let image = preload.decoded(media).expect("decodable").expect("decoded at once");
+        crate::picture_cache::set_display_scale(prev_scale);
+        assert_eq!((image.size(0).width.0, image.size(0).height.0), (200, 150), "WebP is decoded at the size shown (200x150), not at its own 2000x1500");
+        assert_eq!(decode_log().last().map(|d| (d.natural, d.target)), Some((Some((2000, 1500)), Some((200, 150)))));
+    }
+
+    /// #369 T218: Web `browser_shrink` MIME mapping includes WebP alongside JPEG, PNG, and single-frame GIF (and refuses SVG).
+    #[test]
+    fn issue369_webp_uses_browser_shrink_mime_on_web() {
+        assert_eq!(browser_shrink_mime(Encoding::Webp, b"RIFF\x00\x00\x00\x00WEBPVP8L"), Some("image/webp"));
+        assert_eq!(browser_shrink_mime(Encoding::Jpeg, &[]), Some("image/jpeg"));
+        assert_eq!(browser_shrink_mime(Encoding::Png, &[]), Some("image/png"));
+        assert_eq!(browser_shrink_mime(Encoding::Svg, b"<svg/>"), None);
+    }
+
+    /// #369 T218: a WebP declaring > 16384 on a side is refused by `decode_at` before decoding.
+    #[test]
+    fn issue369_webp_over_limit_is_refused_before_decoding() {
+        use image::ImageEncoder as _;
+        // Valid 1x1 VP8L chunk wrapped after a VP8X header declaring 16385 x 16385 (width-1 = height-1 = 16384 = 0x004000).
+        let mut tiny = Vec::new();
+        image::codecs::webp::WebPEncoder::new_lossless(&mut tiny).write_image(&[1u8, 2, 3, 255], 1, 1, image::ExtendedColorType::Rgba8).unwrap();
+        let vp8l_chunk = &tiny[12..]; // "VP8L" + size + payload (+ optional pad)
+        let mut body = Vec::new();
+        body.extend_from_slice(b"WEBP");
+        body.extend_from_slice(b"VP8X");
+        body.extend_from_slice(&10u32.to_le_bytes());
+        body.extend_from_slice(&[0, 0, 0, 0]);
+        body.extend_from_slice(&[0x00, 0x40, 0x00]); // width - 1 = 16384 -> 16385
+        body.extend_from_slice(&[0x00, 0x40, 0x00]); // height - 1 = 16384 -> 16385
+        body.extend_from_slice(vp8l_chunk);
+        let mut hdr = Vec::new();
+        hdr.extend_from_slice(b"RIFF");
+        hdr.extend_from_slice(&(body.len() as u32).to_le_bytes());
+        hdr.extend_from_slice(&body);
+        assert_eq!(header_size(Encoding::Webp, &hdr), Some((16385, 16385)));
+        let image = Arc::new(Image::from_bytes(ImageFormat::Webp, hdr.clone()));
+        let err = decode_at(&image, Some((Encoding::Webp, Arc::from(hdr))), Some((200, 200)), Some((200, 200)), gpui_kit::SvgRenderer::new(Arc::new(()))).unwrap_err();
+        assert!(err.contains("16384"), "expected 16384 limit error, got: {err}");
+    }
 }
 
 /// #323 T60: the size a picture is first decoded at follows the window's scale, not a fixed 2.
@@ -2433,6 +2602,23 @@ mod display_scale_tests {
             let hints = shown_hints_at(&presentation, scale);
             assert_eq!(hints, vec![(MediaId(7), ((100.0 * scale).ceil() as u32, (50.0 * scale).ceil() as u32))], "scale {scale}");
         }
+    }
+
+    #[cfg(headless_export)]
+    #[test]
+    fn issue450_a_picture_put_in_later_is_decoded_at_the_size_shown_when_a_thumbnail_asks_first() {
+        let _lock = crate::preload::TEST_TURN.lock().unwrap_or_else(|e| e.into_inner());
+        let mut presentation = with_one_picture();
+        let preload = Preload::for_presentation(&Presentation::default());
+        let mut png = std::io::Cursor::new(Vec::new());
+        image::RgbImage::new(2000, 1000).write_to(&mut png, image::ImageFormat::Png).expect("a png");
+        let media = ibis_doc_model::Media { id: MediaId(7), format: MediaFormat::Png, data: png.into_inner().into() };
+        presentation.media.push(media.clone());
+        preload.add_inserted(media);
+        assert!(!preload.slide_ready_asking(presentation.slides.last().expect("its slide")));
+        preload.wait_all();
+        let held = preload.decoded(MediaId(7)).expect("decoded here").expect("ready").size(0);
+        assert!(held.width.0 >= 100 && held.width.0 < 2000, "{held:?}");
     }
 
     #[test]

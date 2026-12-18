@@ -1141,7 +1141,18 @@ fn write_slide_list<'a>(
     // The slide list, in the current order.
     let doc = package.xml_mut(&main)?;
     let root = doc.root_element().ok_or_else(|| Error::new(format!("{main} が空です")))?;
-    let list = doc.child(root, "sldIdLst").ok_or_else(|| Error::new(format!("{main} にスライドの一覧がありません")))?;
+    let list = match doc.child(root, "sldIdLst") {
+        Some(list) => list,
+        None => {
+            // A 0-slide deck may omit `p:sldIdLst` (K0160 R13/R15): insert it right after master lists per ECMA-376 CT_Presentation.
+            let x = Prefixes::at(doc, root);
+            let pos = doc
+                .elements(root)
+                .take_while(|&n| matches!(doc.local_name(n), "sldMasterIdLst" | "notesMasterIdLst" | "handoutMasterIdLst"))
+                .count();
+            doc.insert_element(root, pos, &format!("{}sldIdLst", x.p))
+        }
+    };
     let entries: Vec<NodeId> = doc.children_named(list, "sldId").collect();
     let mut by_rel: HashMap<String, NodeId> = HashMap::new();
     let mut numbers: HashMap<NodeId, u32> = HashMap::new();

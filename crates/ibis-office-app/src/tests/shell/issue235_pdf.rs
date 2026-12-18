@@ -105,8 +105,9 @@ fn menus() {
         let buttons: Vec<(&'static str, bool)> = e.toolbar_items().iter().filter_map(|t| if let ToolItem::Button(b) = t { Some((b.id, b.disabled || b.handler.is_none())) } else { None }).collect();
         (ids, on, all, buttons, open_in_office_present)
     });
-    // The document screen's menus, whole.
-    assert_eq!(ids.len(), 11, "{ids:?}");
+    // The document screen's 11 menus plus the PDF-only Tools menu (`ツール > 墨塗り…`, #405 D1 Option B).
+    assert_eq!(ids.len(), 12, "{ids:?}");
+    assert!(ids.contains(&MenuId::Tools), "PDF screen has Tools menu for redaction (#405 D1 Option B)");
     for menu in [MenuId::Insert, MenuId::Layout, MenuId::Review] {
         assert!(ids.contains(&menu), "{menu:?} stays, grey");
     }

@@ -59,6 +59,12 @@ impl AreaRef {
     pub fn is_cell(&self) -> bool {
         self.start.row == self.end.row && self.start.column == self.end.column && !self.whole_columns && !self.whole_rows
     }
+
+    /// The sheets of a 3-D reference as they are written, `First:Last`. (The same text is one sheet's name when an OpenDocument sheet has a `:` in it: whoever knows the sheets tells them apart.)
+    pub(super) fn sheet_range(&self) -> Option<String> {
+        let sheet = self.sheet.as_ref()?;
+        Some(format!("{}:{}", sheet.first, sheet.last.as_ref()?))
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -220,7 +226,7 @@ pub(super) enum Want {
 pub(super) struct AtMark {
     pub start: usize,
     pub want: Want,
-    /// The defined name it is (it is a range only when the name stands for one).
+    /// The defined name it is, or the sheets of one cell on a range of sheets (`First:Last`): more than one cell only when `multi_name` says so.
     pub name: Option<String>,
     /// How many functions' arguments it is in.
     depth: usize,
@@ -277,8 +283,8 @@ impl Parser {
     /// A range or array operand begins at `start`: remember it when it is more than one cell.
     fn mark(&mut self, start: usize, e: &Expr) {
         let multi = match e {
-            // A 3-D reference (`Sheet1:Sheet2!A1`) is more than one cell even when it is one cell on each sheet.
-            Expr::Ref(r) => !r.is_cell() || r.sheet.as_ref().is_some_and(|s| s.last.is_some()),
+            // A 3-D reference (`Sheet1:Sheet2!A1`) is more than one cell even when it is one cell on each sheet, unless the two names are one sheet's (`sheets` below).
+            Expr::Ref(r) => !r.is_cell() || r.sheet_range().is_some(),
             Expr::Spill(_) | Expr::Range(..) => true,
             Expr::Array(rows) => rows.len() > 1 || rows.first().is_some_and(|r| r.len() > 1),
             Expr::Structured { spec, .. } => !spec.contains('@') && !spec.to_lowercase().contains("#this row"),
@@ -286,7 +292,11 @@ impl Parser {
             _ => false,
         };
         if multi {
-            let name = if let Expr::Name { name, .. } = e { Some(name.clone()) } else { None };
+            let name = match e {
+                Expr::Name { name, .. } => Some(name.clone()),
+                Expr::Ref(r) if r.is_cell() => r.sheet_range(),
+                _ => None,
+            };
             // The column of a table where one value is wanted is its cell in the formula's row: Excel writes `Tbl[@Qty]`, with the `@` inside the bracket.
             let start = match e {
                 Expr::Structured { table, spec } if spec.strip_prefix('[').and_then(|s| s.strip_suffix(']')).is_some_and(|inner| !inner.is_empty() && !inner.contains(['[', ']', '#', ':', ',', '@'])) => start + table.len() + 1,

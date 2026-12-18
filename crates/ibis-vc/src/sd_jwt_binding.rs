@@ -95,7 +95,7 @@ impl ClaimValue {
         }
     }
 
-    /// Parses an RFC 8259 JSON document into a `ClaimValue`.
+    /// Parses an RFC 8259 JSON document into a `ClaimValue`. Refused: text after it, and an object that has a name twice.
     pub fn parse_json(input: &str) -> Result<Self, String> {
         let mut parser = JsonParser {
             bytes: input.as_bytes(),
@@ -433,6 +433,10 @@ impl<'a> JsonParser<'a> {
                 return Err("expected ':' after object key".to_string());
             }
             let val = self.parse_value(depth)?;
+            // A name that is there twice has no one meaning, and another reader takes the other value (#444; RFC 8259 section 4, RFC 9901 section 7.1).
+            if map.contains_key(&key) {
+                return Err(format!("the name `{key}` is twice in a JSON object"));
+            }
             map.insert(key, val);
             self.skip_ws();
             match self.next_byte()? {

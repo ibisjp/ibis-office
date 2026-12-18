@@ -366,7 +366,7 @@ _shell.view	Xem
 _shell.insert	Chèn
 _shell.format	Định dạng
 _shell.slide	Trang chiếu
-_shell.arrange	Sắp xếp
+_shell.alignment	Căn chỉnh
 _shell.tools	Công cụ
 _shell.help	Trợ giúp
 _shell.no-borders	Không có đường viền
@@ -689,6 +689,7 @@ file.opening	Đang mở {name}…
 file.saving-progress	Đang lưu {name}…
 file.exporting-progress	Đang xuất {name}…
 file.open-failed	Không thể mở {name}: {error}
+file.unsupported-format	Định dạng tệp này không được hỗ trợ. Vui lòng chọn định dạng được hỗ trợ như Word, Excel, PowerPoint, OpenDocument, PDF, Markdown hoặc CSV.
 file.read-crashed	Không thể đọc nội dung tệp này (lỗi nội bộ)
 align.left	Căn trái
 align.center	Căn giữa
@@ -1231,6 +1232,7 @@ shell.font-setup.progress	Đang tải {name} ({index}/{count}, {received} / {tot
 shell.font-setup.failed	Không thể cài đặt {name} ({count} lỗi). {error}
 shell.font-setup.cancelled	Đã hủy.
 shell.font-setup.done	Đã cài đặt. Phông chữ đã có trong danh sách phông.
+shell.font-setup.done-dictionary	Đã cài đặt. IBIS.FIELDMATCH dùng từ điển dị thể từ lần tính tiếp theo (F9).
 shell.panel-message.title	Thông báo
 shell.host.saving	Đang lưu…
 shell.host.text-save-values-only	Đã lưu. Tệp CSV hoặc TSV chỉ chứa giá trị của trang tính đang hiển thị (không lưu các trang tính khác và định dạng).
@@ -1834,6 +1836,7 @@ shell.ai.web-search.label	Cho phép AI dùng tìm kiếm web
 shell.ai.web-search.note	Dịch vụ AI có thể tính phí cho tìm kiếm web.
 shell.ai.send-limit.label	Số ký tự tối đa mỗi lần gửi
 shell.ai.send-limit.host-note	Giới hạn này do dịch vụ chủ quyết định.
+shell.ai.tool-limit.label	Giới hạn số vòng công cụ mỗi lượt
 shell.ai.panel.shortened	Nội dung gửi quá dài nên các lượt trao đổi cũ được gửi ở dạng rút gọn.
 shell.ai.panel.attach	Đính kèm
 shell.ai.panel.new-session	Phiên mới
@@ -1890,6 +1893,21 @@ file.save-extension-not-written	Không hỗ trợ lưu dưới dạng .{ext}. H�
 shell.save-loss.title	Xác nhận lưu
 shell.save-loss.message	Tệp .{ext} không giữ lại: {list}. Vẫn lưu dưới dạng .{ext}?
 shell.save-loss.continue	Tiếp tục
+shell.marp-loss.title	Chỉnh sửa mà Markdown không giữ được
+shell.marp-loss.message	Các chỉnh sửa này không thể ghi bằng Marp Markdown (.md) và sẽ mất nếu bạn lưu thành .md:
+shell.marp-loss.hint	Hãy lưu thành .pptx để giữ chúng.
+shell.marp-loss.line	Trang chiếu {slide}: {what}
+shell.marp-loss.more#other	và {count} trang chiếu khác
+shell.marp-loss.save-pptx	Lưu thành .pptx
+shell.marp-loss.save-markdown	Lưu thành .md và chấp nhận mất
+shell.marp-loss.shapes	hình được thêm hoặc xóa
+shell.marp-loss.position	vị trí hoặc kích thước
+shell.marp-loss.text-format	định dạng văn bản (căn lề, cỡ, màu)
+shell.marp-loss.shape-format	định dạng hình (tô, đường)
+shell.marp-loss.slide-settings	thiết đặt trang chiếu (nền, chuyển tiếp, hoạt hình)
+shell.marp-loss.slides	thứ tự trang chiếu
+shell.infobar.marp-held.title	Đã tạm dừng tự động lưu
+shell.infobar.marp-held.message	Các chỉnh sửa này sẽ mất trong Markdown (.md) nên chưa được tự động lưu. Hãy lưu thành .pptx để giữ chúng.
 pdf.copy-not-allowed	PDF này không cho phép sao chép (hãy mở bằng mật khẩu chủ sở hữu để sao chép).
 pdf.print-not-allowed	PDF này không cho phép in (hãy mở bằng mật khẩu chủ sở hữu để in).
 _shell.odf-protected-unsupported	Không hỗ trợ tệp OpenDocument được bảo vệ bằng mật khẩu.
@@ -2025,3 +2043,165 @@ count.comments#other	{n} nhận xét
 count.copies#other	{n} bản sao
 dedupe.unique-left#other	còn lại {n} giá trị duy nhất.
 _shell.live-update	Cập nhật Trực tiếp
+file.save-as-new-format.title	Lưu ở định dạng khác
+file.save-as-new-format.message	Không thể lưu {name} dưới dạng {from}. Tệp sẽ được lưu dưới dạng {ext}.
+file.open-filter.all-supported	Tất cả tệp được hỗ trợ
+file.open-filter.all-files	Tất cả tệp
+file.open-filter.document	Tài liệu (Word, OpenDocument)
+file.open-filter.spreadsheet	Bảng tính (Excel, OpenDocument)
+file.open-filter.csv	Bảng văn bản CSV / TSV
+file.open-filter.presentation	Bản trình bày (PowerPoint, OpenDocument)
+file.open-filter.markdown	Tài liệu Markdown
+file.open-filter.hangul	Tài liệu Hangul
+file.open-filter.epub	Sách EPUB
+file.open-filter.ichitaro	Tài liệu Ichitaro
+file.open-filter.oasys	Tài liệu OASYS
+file.open-filter.pdf	Tài liệu PDF
+file.open-filter.ofd	Tài liệu OFD
+file.open-filter.xps	Tài liệu XPS
+file.open-filter.xdw	Tài liệu DocuWorks
+file.open-filter.xbd	Tập hồ sơ DocuWorks
+file.open-filter.vsdx	Bản vẽ Visio
+file.open-filter.subset.mail-merge	Dữ liệu trộn thư
+file.open-filter.subset.external-links	Sổ làm việc Excel
+file.open-filter.subset.delimited-text	Văn bản phân tách
+file.open-filter.subset.ooxml-documents	Tài liệu Word
+file.open-filter.subset.ooxml-workbooks	Sổ làm việc Excel
+file.open-filter.subset.document-templates	Mẫu tài liệu
+file.open-filter.subset.presentation-compare	Bản trình bày PowerPoint
+file.open-filter.subset.compare-text	Tài liệu văn bản
+file.open-filter.subset.sql-data	Tệp nguồn dữ liệu
+file.open-filter.subset.icc	Hồ sơ màu ICC
+file.open-filter.subset.json	Tệp JSON
+file.open-filter.subset.parquet	Tệp Parquet
+file.open-filter.subset.sqlite	Cơ sở dữ liệu SQLite
+file.open-filter.subset.jsonl	Tệp JSON Lines
+file.open-filter.subset.arrow	Tệp Apache Arrow
+file.open-filter.subset.avro	Tệp Apache Avro
+file.open-filter.subset.application	Ứng dụng
+file.open-filter.subset.3d-model	Mô hình 3D
+vsdx.picture.file	Từ tệp…
+vsdx.picture.converted-to-png	Đã chuyển đổi hình ảnh sang PNG và chèn vào.
+vsdx.picture.insert-failed	Không thể chèn hình ảnh.
+vsdx.picture.limit-exceeded	Hình ảnh vượt quá giới hạn kích thước bản vẽ.
+settings.multiple-files	Nhiều tệp
+settings.multiple-files.tab	Thẻ
+settings.multiple-files.window	Cửa sổ riêng
+settings.multiple-files.note	Chọn mở nhiều tệp dưới dạng thẻ trong cùng cửa sổ hay trong các cửa sổ riêng. Thay đổi áp dụng cho các tệp mở tiếp theo.
+tab.new	Thẻ mới
+tab.new-menu	Thẻ mới theo loại
+tab.close	Đóng thẻ
+tab.move-left	Chuyển sang trái
+tab.move-right	Chuyển sang phải
+tab.close-others	Đóng các thẻ khác
+tab.unsaved-proposal-note	Thẻ này có đề xuất thay đổi của AI đang chờ.
+window.merge-all-windows	Gộp tất cả cửa sổ thành thẻ
+window.move-tab-to-new-window	Chuyển thẻ sang cửa sổ mới
+tab.move-to-window	Chuyển sang cửa sổ "{name}"
+tab.drag-new-window	Mở trong cửa sổ mới
+tab.drag-move-window	Di chuyển cửa sổ
+tab.transfer-proposal-confirm.title	Đề xuất thay đổi AI đang chờ xử lý
+tab.transfer-proposal-confirm.message	Cửa sổ này có các đề xuất thay đổi AI chưa được áp dụng. Chuyển thẻ này sẽ đóng cửa sổ và hủy các đề xuất đang chờ. Tiếp tục?
+tab.transfer-proposal-confirm.move	Chuyển và đóng
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	Tài liệu WordPerfect
+_shell.wpd-encrypted	Không thể mở tài liệu WordPerfect đã mã hóa.
+_shell.wpd-unsupported-version	Phiên bản WordPerfect này không được hỗ trợ (cần WordPerfect 6.x trở lên).
+_shell.import-notice-unmapped-chars	Đã thay thế {count} ký tự không có ánh xạ
+_shell.import-notice-skipped-images	Không thể nhập {count} hình ảnh nhúng
+_shell.import-notice-skipped-features	Đã bỏ qua các thành phần không hỗ trợ: {items}
+tools.redact-pdf	Che thông tin…
+pdf.redact.title	Che thông tin PDF
+pdf.redact.presets	Mẫu phát hiện sẵn
+pdf.redact.preset.my-number	Mã số cá nhân (My Number)
+pdf.redact.preset.corporate-number	Mã số doanh nghiệp
+pdf.redact.preset.phone	Số điện thoại
+pdf.redact.preset.email	Địa chỉ email
+pdf.redact.preset.postal-code	Mã bưu chính
+pdf.redact.preset.bank-account	Tài khoản ngân hàng
+pdf.redact.preset.name-address	Tên / Địa chỉ
+pdf.redact.add-phrase	Thêm cụm từ
+pdf.redact.phrase-placeholder	Nhập cụm từ cần che
+pdf.redact.add	Thêm
+pdf.redact.candidates	Mục đề xuất che
+pdf.redact.candidates-empty	Không tìm thấy mục nào. Hãy thêm cụm từ hoặc vẽ khung trên trang.
+pdf.redact.reason	Lý do miễn công bố
+pdf.redact.reason-placeholder	vd. Thông tin cá nhân
+pdf.redact.apply-reason	Cập nhật lý do
+pdf.redact.drag-rect	Vẽ khung trên trang
+pdf.redact.drag-rect-active	Hoàn tất vẽ khung
+pdf.redact.drag-hint	Kéo trên trang PDF để thêm vùng che thông tin.
+pdf.redact.write-audit	Lưu kèm chứng chỉ kiểm toán (*.audit.json)
+pdf.redact.saved	Đã lưu bản sao PDF đã che thông tin
+pdf.redact.no-selection	Chưa chọn mục nào để che.
+pdf.redact.keep-original	Không thể ghi đè tệp PDF gốc. Hãy chọn tên tệp khác.
+pdf.redact.extension	Tên tệp phải kết thúc bằng .pdf.
+pdf.redact.manual-box	Khung thủ công (tr.{page})
+shell.ai.note.unused-file-kept	Tệp trống "{name}" vẫn còn trong thư mục.
+file.open-filter.eml	Thư điện tử
+settings.assoc.eml	Thư điện tử (.eml)
+shell.infobar.external-resources.title	Tài nguyên bên ngoài
+shell.infobar.external-resources.message	Hình ảnh và tài nguyên bên ngoài đã bị chặn để bảo mật.
+shell.infobar.external-resources.load	Tải tài nguyên
+shell.infobar.external-resources.loaded	Đã tải tài nguyên bên ngoài
+shell.infobar.external-resources.partial-failed	Không thể tải một số tài nguyên bên ngoài
+shell.infobar.external-resources.failed	Không thể tải tài nguyên bên ngoài
+shell.toast.copied	Đã sao chép.
+a11y.severity.error	Lỗi
+a11y.severity.warning	Cảnh báo
+a11y.severity.notice	Gợi ý
+a11y.truncated	Hiển thị các vấn đề đầu tiên vì tài liệu lớn.
+a11y.fix.contrast	Sửa độ tương phản
+a11y.rule.missing-alt-text.title	Thiếu văn bản thay thế
+a11y.rule.missing-alt-text.desc	Hãy thêm văn bản thay thế hoặc đánh dấu đối tượng là trang trí.
+a11y.rule.placeholder-alt-text.title	Văn bản thay thế chỉ là tên tệp hoặc số
+a11y.rule.placeholder-alt-text.desc	Hãy thay tên tệp hoặc nhãn số chung chung bằng văn bản thay thế có ý nghĩa.
+a11y.rule.missing-h1.title	Tài liệu bắt đầu mà không có Tiêu đề 1
+a11y.rule.missing-h1.desc	Hãy bắt đầu phân cấp tiêu đề bằng Tiêu đề 1.
+a11y.rule.skipped-heading-level.title	Bỏ qua cấp tiêu đề
+a11y.rule.skipped-heading-level.desc	Hãy sử dụng các cấp tiêu đề liên tiếp, không bỏ qua cấp.
+a11y.rule.missing-slide-title.title	Thiếu tiêu đề trang chiếu
+a11y.rule.missing-slide-title.desc	Hãy đặt tiêu đề cho mỗi trang chiếu để dễ điều hướng.
+a11y.rule.duplicate-slide-title.title	Tiêu đề trang chiếu bị trùng lặp
+a11y.rule.duplicate-slide-title.desc	Hãy đặt tiêu đề duy nhất cho từng trang chiếu.
+a11y.rule.default-sheet-name.title	Tên trang tính mặc định
+a11y.rule.default-sheet-name.desc	Hãy đổi tên trang tính thành tên mô tả rõ nội dung.
+a11y.rule.ambiguous-link-text.title	Văn bản liên kết mơ hồ
+a11y.rule.ambiguous-link-text.desc	Hãy dùng văn bản liên kết mô tả rõ đích đến thay vì cụm từ chung chung.
+a11y.rule.raw-url-link.title	Dùng URL thô làm văn bản liên kết
+a11y.rule.raw-url-link.desc	Hãy thay URL thô bằng mô tả rõ ràng về đích liên kết.
+a11y.rule.color-only-link.title	Liên kết chỉ phân biệt bằng màu sắc
+a11y.rule.color-only-link.desc	Hãy thêm gạch chân hoặc dấu hiệu trực quan khác ngoài màu sắc (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	Bảng không có hàng tiêu đề
+a11y.rule.missing-table-header.desc	Hãy đặt hàng đầu tiên làm hàng tiêu đề để trình đọc màn hình đọc tiêu đề cột.
+a11y.rule.complex-table.title	Cấu trúc bảng phức tạp
+a11y.rule.complex-table.desc	Tránh gộp ô hoặc lồng bảng để trình đọc màn hình đọc đúng thứ tự.
+a11y.rule.insufficient-contrast.title	Độ tương phản văn bản không đủ
+a11y.rule.insufficient-contrast.desc	Hãy tăng độ tương phản chữ và nền (tối thiểu 4.5:1 hoặc 3.0:1; WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	Độ tương phản đồ họa hoặc đường viền không đủ
+a11y.rule.insufficient-non-text-contrast.desc	Hãy tăng độ tương phản đường viền và nét vẽ lên tối thiểu 3.0:1 (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	Nhiều đoạn trống liên tiếp
+a11y.rule.consecutive-empty-paragraphs.desc	Hãy dùng khoảng cách đoạn thay vì nhiều đoạn trống liên tiếp.
+a11y.rule.missing-document-title.title	Thiếu tiêu đề tài liệu
+a11y.rule.missing-document-title.desc	Hãy đặt tiêu đề trong thuộc tính tài liệu (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	Thiếu ngôn ngữ tài liệu
+a11y.rule.missing-document-language.desc	Hãy chỉ định ngôn ngữ chính của tài liệu (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	Phương tiện thiếu phụ đề
+a11y.rule.missing-media-captions.desc	Hãy thêm phụ đề để người khiếm thính có thể tiếp cận nội dung (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	Kiểm tra thứ tự đọc
+a11y.rule.check-reading-order.desc	Hãy kiểm tra thứ tự đọc các đối tượng theo đúng mạch logic (WCAG 1.3.2).
+settings.save.pdf-standard	Tiêu chuẩn xuất PDF
+settings.save.pdf-standard-note	Chọn tiêu chuẩn dùng khi xuất PDF. PDF/UA-1 và PDF/A-2a tạo PDF có thẻ hỗ trợ trợ năng và sẽ báo lỗi nếu thiếu tiêu đề, ngôn ngữ hoặc văn bản thay thế.
+settings.save.pdf-standard.pdf	PDF tiêu chuẩn
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (PDF có thẻ trợ năng)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (Lưu trữ và trợ năng)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (Lưu trữ lâu dài)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (Lưu trữ kèm tệp nguồn)
+a11y.target.document-properties	Thuộc tính tài liệu
+a11y.target.empty-paragraphs#other	{n} đoạn trống
+a11y.target.table-size	Bảng ({rows}×{cols})
+a11y.target.slide	Trang chiếu {n}
+a11y.target.picture	Hình ảnh
+a11y.target.shape	Hình dạng
+a11y.target.chart	Biểu đồ
+quicklook.table-preview-limit	Bản xem trước hiển thị tối đa 1000 hàng.

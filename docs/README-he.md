@@ -1,4 +1,4 @@
-<p align="center"><a href="README-id.md">Indonesia</a> | <a href="README-de.md">Deutsch</a> | <a href="../README.md">English</a> | <a href="README-es.md">Español</a> | <a href="README-fr.md">Français</a> | <a href="README-it.md">Italiano</a> | <a href="README-nl.md">Nederlands</a> | <a href="README-pt.md">Português</a> | <a href="README-ru.md">Pусский</a> | <a href="README-vi.md">Tiếng Việt</a> | <a href="README-tr.md">Türkçe</a> | <b>עברית</b> | <a href="README-ar.md">العربية</a> | <a href="README-hi.md">हिन्दी</a> | <a href="README-th.md">ภาษาไทย</a> | <a href="README-ja.md">日本語</a> | <a href="README-zh-CN.md">简体中文</a> | <a href="README-zh-Hant.md">繁體中文</a> | <a href="README-ko.md">한국어</a></p>
+<p align="center"><a href="README-id.md">Indonesia</a> | <a href="README-de.md">Deutsch</a> | <a href="../README.md">English</a> | <a href="README-es.md">Español</a> | <a href="README-fr.md">Français</a> | <a href="README-it.md">Italiano</a> | <a href="README-nl.md">Nederlands</a> | <a href="README-pl.md">Polski</a> | <a href="README-pt.md">Português</a> | <a href="README-ru.md">Pусский</a> | <a href="README-vi.md">Tiếng Việt</a> | <a href="README-tr.md">Türkçe</a> | <b>עברית</b> | <a href="README-ar.md">العربية</a> | <a href="README-hi.md">हिन्दी</a> | <a href="README-th.md">ภาษาไทย</a> | <a href="README-ja.md">日本語</a> | <a href="README-zh-CN.md">简体中文</a> | <a href="README-zh-Hant.md">繁體中文</a> | <a href="README-ko.md">한국어</a></p>
 
 <div dir="rtl">
 
@@ -30,33 +30,33 @@ ibisOffice היא חבילת משרד לצפייה, עריכה ושמירה של
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
         <img src="../asset/download-windows.svg" alt="הורדה ל-Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Windows.zip"><code>ibisOffice-0.8.12-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64 סיביות)</small><br>
       <small>ARM64: ראו את הקישור למטה</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
         <img src="../asset/download-mac.svg" alt="הורדה ל-Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-macOS.zip"><code>ibisOffice-0.8.12-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
       <small>macOS 11 ומעלה (שבבי Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="הורדה ל-Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Linux.AppImage"><code>ibisOffice-0.8.12-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: הורידו ופתחו את `ibisOffice-0.8.12-Windows.zip`, ואז הריצו את `ibisOffice.exe` שבתיקייה `ibisOffice`. במחשב Windows על ARM (Snapdragon ואחרים), השתמשו באותה דרך עם [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
-- **macOS**: הורידו ופתחו את `ibisOffice-0.8.12-macOS.zip`, ואז העבירו את `ibisOffice.app` לתיקיית היישומים (Applications).
-- **Linux**: הורידו את `ibisOffice-0.8.12-Linux.AppImage`, אפשרו לו לרוץ כתוכנית (`chmod +x`), ולחצו עליו פעמיים. פועל בהפצות Linux מרכזיות לשולחן העבודה (glibc 2.31 ומעלה: Ubuntu, Debian, Fedora, Arch Linux ועוד). אין צורך בהתקנה או ב-FUSE.
+- **Windows**: הורידו ופתחו את `ibisOffice-0.8.13-Windows.zip`, ואז הריצו את `ibisOffice.exe` שבתיקייה `ibisOffice`. במחשב Windows על ARM (Snapdragon ואחרים), השתמשו באותה דרך עם [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
+- **macOS**: הורידו ופתחו את `ibisOffice-0.8.13-macOS.zip`, ואז העבירו את `ibisOffice.app` לתיקיית היישומים (Applications).
+- **Linux**: הורידו את `ibisOffice-0.8.13-Linux.AppImage`, אפשרו לו לרוץ כתוכנית (`chmod +x`), ולחצו עליו פעמיים. פועל בהפצות Linux מרכזיות לשולחן העבודה (glibc 2.31 ומעלה: Ubuntu, Debian, Fedora, Arch Linux ועוד). אין צורך בהתקנה או ב-FUSE.
   ב-NixOS, ראו [ibisOffice על NixOS](nixos.md) (באנגלית בלבד).
 - **נסו את הגרסה לדפדפן**: פתחו את [המגרש לניסוי](https://ibisjp.github.io/ibis-office/) בדפדפן שלכם — ללא התקנה (נדרש דפדפן עם WebGPU). פתחו את מסמכי הדוגמה של Word, Excel ו-PowerPoint ונסו מיד.
 - **יומן השינויים**: הערות השחרור והעדכונים האחרונים נמצאים ב-[CHANGELOG.md](../CHANGELOG.md).
@@ -193,7 +193,7 @@ npm install @ibisjp/ibis-office
 
 החבילה [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) כוללת את העורך ואת הטוען שהדף שלכם מייבא. ‏`npx ibis-office-copy public/ibisoffice` מעתיק את העורך לתיקייה שהשרת שלכם מגיש, ו-`npm update` מביא את הגרסה הבאה. בלי npm, השתמשו בארכיון שלמטה.
 
-הגרסה לדפדפן היא קבוצת קבצים סטטיים. הורידו את [`ibisOffice-0.8.12-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip) (הגרסה לדפדפן של [v0.8.12](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.12)), בדקו אותו עם [ה-SHA-256 שלו](https://github.com/ibisjp/ibis-office/releases/download/v0.8.12/ibisOffice-0.8.12-Web.zip.sha256), והציבו אותו בשרת האינטרנט שלכם. הדף שלכם טוען אותו ב-`iframe` ומעניק ל-ibisOffice כמה פונקציות (רשימת קבצים, פתיחה ושמירה); המערכת שלכם שומרת על הקבצים, על ההתחברות ועל ההרשאות, והעורך פועל בדפדפן של המבקר.
+הגרסה לדפדפן היא קבוצת קבצים סטטיים. הורידו את [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) (הגרסה לדפדפן של [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13)), בדקו אותו עם [ה-SHA-256 שלו](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256), והציבו אותו בשרת האינטרנט שלכם. הדף שלכם טוען אותו ב-`iframe` ומעניק ל-ibisOffice כמה פונקציות (רשימת קבצים, פתיחה ושמירה); המערכת שלכם שומרת על הקבצים, על ההתחברות ועל ההרשאות, והעורך פועל בדפדפן של המבקר.
 
 [הטמעת הגרסה לדפדפן](web-embedding.md) כוללת את ההורדה והבדיקה, ההגדרה המינימלית (איפה למקם את הקבצים, הגדרות השרת, הדף הקטן ביותר שפותח מסמך) וכל האפשרויות, הפונקציות והאירועים (באנגלית בלבד).
 

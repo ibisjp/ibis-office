@@ -71,9 +71,29 @@ fn level(n: u32, size: u32, margin: i64, indent: i64, bullet: bool, major: bool)
     )
 }
 
-fn master(right_to_left: bool) -> String {
-    let title = placeholder(2, "タイトル プレースホルダー 1", Some("title"), None, Some((838_200, 365_125, 10_515_600, 1_325_563)), r#"<a:bodyPr vert="horz" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="ctr"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>マスター タイトルの書式設定</a:t></a:r><a:endParaRPr kumimoji="1" lang="ja-JP" altLang="en-US"/></a:p>"#);
-    let body = placeholder(3, "テキスト プレースホルダー 2", Some("body"), Some(1), Some((838_200, 1_825_625, 10_515_600, 4_351_338)), r#"<a:bodyPr vert="horz" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr lvl="0"/><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>マスター テキストの書式設定</a:t></a:r></a:p><a:p><a:pPr lvl="1"/><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>第 2 レベル</a:t></a:r></a:p><a:p><a:pPr lvl="2"/><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>第 3 レベル</a:t></a:r></a:p><a:p><a:pPr lvl="3"/><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>第 4 レベル</a:t></a:r></a:p><a:p><a:pPr lvl="4"/><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>第 5 レベル</a:t></a:r><a:endParaRPr kumimoji="1" lang="ja-JP" altLang="en-US"/></a:p>"#);
+fn master_for(d: &crate::LocaleDefaults) -> String {
+    let lang = d.pptx_lang;
+    let alt = d.pptx_alt_lang;
+    let title = placeholder(
+        2,
+        "タイトル プレースホルダー 1",
+        Some("title"),
+        None,
+        Some((838_200, 365_125, 10_515_600, 1_325_563)),
+        &format!(
+            r#"<a:bodyPr vert="horz" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="ctr"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr kumimoji="1" lang="{lang}" altLang="{alt}"/><a:t>マスター タイトルの書式設定</a:t></a:r><a:endParaRPr kumimoji="1" lang="{lang}" altLang="{alt}"/></a:p>"#
+        ),
+    );
+    let body = placeholder(
+        3,
+        "テキスト プレースホルダー 2",
+        Some("body"),
+        Some(1),
+        Some((838_200, 1_825_625, 10_515_600, 4_351_338)),
+        &format!(
+            r#"<a:bodyPr vert="horz" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr lvl="0"/><a:r><a:rPr kumimoji="1" lang="{lang}" altLang="{alt}"/><a:t>マスター テキストの書式設定</a:t></a:r></a:p><a:p><a:pPr lvl="1"/><a:r><a:rPr kumimoji="1" lang="{lang}" altLang="{alt}"/><a:t>第 2 レベル</a:t></a:r></a:p><a:p><a:pPr lvl="2"/><a:r><a:rPr kumimoji="1" lang="{lang}" altLang="{alt}"/><a:t>第 3 レベル</a:t></a:r></a:p><a:p><a:pPr lvl="3"/><a:r><a:rPr kumimoji="1" lang="{lang}" altLang="{alt}"/><a:t>第 4 レベル</a:t></a:r></a:p><a:p><a:pPr lvl="4"/><a:r><a:rPr kumimoji="1" lang="{lang}" altLang="{alt}"/><a:t>第 5 レベル</a:t></a:r><a:endParaRPr kumimoji="1" lang="{lang}" altLang="{alt}"/></a:p>"#
+        ),
+    );
     let title_style = format!(
         r#"<p:titleStyle><a:lvl1pPr algn="l" defTabSz="914400" rtl="0" eaLnBrk="1" latinLnBrk="0" hangingPunct="1"><a:lnSpc><a:spcPct val="90000"/></a:lnSpc><a:spcBef><a:spcPct val="0"/></a:spcBef><a:buNone/><a:defRPr kumimoji="1" sz="4400" kern="1200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="+mj-lt"/><a:ea typeface="+mj-ea"/><a:cs typeface="+mj-cs"/></a:defRPr></a:lvl1pPr></p:titleStyle>"#
     );
@@ -84,14 +104,14 @@ fn master(right_to_left: bool) -> String {
         .collect();
     let other_style: String = (0..9).map(|i| level(i + 1, 1800, 457_200 * i as i64, 0, false, false)).collect();
     // A right-to-left deck (K0129 Q2: a new one of a Hebrew or Arabic UI): its text styles run right to left and start at the right, as PowerPoint writes a deck whose paragraphs are right to left.
-    let (title_style, body_style, other_style) = if right_to_left {
+    let (title_style, body_style, other_style) = if d.right_to_left {
         let turn = |text: String| text.replace("algn=\"l\"", "algn=\"r\"").replace("rtl=\"0\"", "rtl=\"1\"");
         (turn(title_style), turn(body_style), turn(other_style))
     } else {
         (title_style, body_style, other_style)
     };
     format!(
-        r#"{HEAD}<p:sldMaster xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}">{}<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/><p:sldLayoutId id="2147483650" r:id="rId2"/><p:sldLayoutId id="2147483651" r:id="rId3"/></p:sldLayoutIdLst><p:txStyles>{title_style}<p:bodyStyle>{body_style}</p:bodyStyle><p:otherStyle><a:defPPr><a:defRPr lang="ja-JP"/></a:defPPr>{other_style}</p:otherStyle></p:txStyles></p:sldMaster>"#,
+        r#"{HEAD}<p:sldMaster xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}">{}<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/><p:sldLayoutId id="2147483650" r:id="rId2"/><p:sldLayoutId id="2147483651" r:id="rId3"/></p:sldLayoutIdLst><p:txStyles>{title_style}<p:bodyStyle>{body_style}</p:bodyStyle><p:otherStyle><a:defPPr><a:defRPr lang="{lang}"/></a:defPPr>{other_style}</p:otherStyle></p:txStyles></p:sldMaster>"#,
         tree(&format!("{title}{body}")).replacen("<p:cSld>", r#"<p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>"#, 1)
     )
 }
@@ -120,6 +140,29 @@ const THEME_365_COLOURS: [(&str, &str); 10] = [
 pub fn theme_365() -> String {
     let fonts = |latin: &str, ea: &str| format!(r#"<a:latin typeface="{latin}" panose="020B0004020202020204"/><a:ea typeface=""/><a:cs typeface=""/><a:font script="Jpan" typeface="{ea}"/>"#);
     theme_of("Office Theme", &THEME_365_COLOURS, &fonts("Aptos Display", "游ゴシック Light"), &fonts("Aptos", "游ゴシック"))
+}
+
+/// The theme of a new file tailored to `d` (#434): Japanese preserves [`theme_365`] verbatim;
+/// non-Japanese locales keep the Microsoft 365 colour scheme with `Calibri Light` / `Calibri`
+/// Latin typefaces and the locale's East Asian script typeface (`DengXian`, `Microsoft JhengHei`,
+/// `Malgun Gothic`, or Japanese fallback).
+pub fn theme_365_for_locale(d: &crate::LocaleDefaults) -> String {
+    if d.is_japanese {
+        return theme_365();
+    }
+    let fonts = |latin: &str, ea: &str| {
+        let ea_attr = if d.is_cjk { ea } else { "" };
+        format!(
+            r#"<a:latin typeface="{latin}" panose="020F0302020204030204"/><a:ea typeface="{ea_attr}"/><a:cs typeface=""/><a:font script="{}" typeface="{ea}"/>"#,
+            d.pptx_ea_script
+        )
+    };
+    theme_of(
+        "Office Theme",
+        &THEME_365_COLOURS,
+        &fonts(d.pptx_major_latin, d.pptx_major_ea),
+        &fonts(d.pptx_minor_latin, d.pptx_minor_ea),
+    )
 }
 
 /// The ten colours of Microsoft 365's "Office" theme in the order of the colour pickers' columns (lt1, dk1, lt2, dk2, accent 1 to 6).
@@ -166,32 +209,58 @@ fn theme_of(name: &str, scheme: &[(&str, &str)], major: &str, minor: &str) -> St
     )
 }
 
-/// The bytes of a new, empty presentation.
+/// The bytes of a new, empty presentation (Japanese defaults).
 pub fn new_presentation() -> Result<Vec<u8>, Error> {
-    new_presentation_for(false)
+    new_presentation_for_locale("ja")
 }
 
 /// As `new_presentation`; with `right_to_left` its text styles run right to left.
 pub fn new_presentation_for(right_to_left: bool) -> Result<Vec<u8>, Error> {
-    let empty_title = r#"<a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr kumimoji="1" lang="ja-JP" altLang="en-US"/></a:p>"#;
+    new_presentation_for_locale(if right_to_left { "ar" } else { "ja" })
+}
+
+/// The bytes of a new, empty presentation tailored to UI `locale` (19 languages + future `pl` +
+/// non-CJK fallback; #434).
+pub fn new_presentation_for_locale(locale: &str) -> Result<Vec<u8>, Error> {
+    let d = crate::LocaleDefaults::for_locale(locale);
+    let lang = d.pptx_lang;
+    let alt = d.pptx_alt_lang;
+    let empty_title = format!(r#"<a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr kumimoji="1" lang="{lang}" altLang="{alt}"/></a:p>"#);
     let title_slide = layout(
         "タイトル スライド",
         "title",
-        &(placeholder(2, "タイトル 1", Some("ctrTitle"), None, Some((1_524_000, 1_122_363, 9_144_000, 2_387_600)), r#"<a:bodyPr anchor="b"/><a:lstStyle><a:lvl1pPr algn="ctr"><a:defRPr sz="6000"/></a:lvl1pPr></a:lstStyle><a:p><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>マスター タイトルの書式設定</a:t></a:r><a:endParaRPr kumimoji="1" lang="ja-JP" altLang="en-US"/></a:p>"#)
-            + &placeholder(3, "サブタイトル 2", Some("subTitle"), Some(1), Some((1_524_000, 3_602_038, 9_144_000, 1_655_762)), r#"<a:bodyPr/><a:lstStyle><a:lvl1pPr marL="0" indent="0" algn="ctr"><a:buNone/><a:defRPr sz="2400"/></a:lvl1pPr></a:lstStyle><a:p><a:r><a:rPr kumimoji="1" lang="ja-JP" altLang="en-US"/><a:t>マスター サブタイトルの書式設定</a:t></a:r><a:endParaRPr kumimoji="1" lang="ja-JP" altLang="en-US"/></a:p>"#)),
+        &(placeholder(
+            2,
+            "タイトル 1",
+            Some("ctrTitle"),
+            None,
+            Some((1_524_000, 1_122_363, 9_144_000, 2_387_600)),
+            &format!(
+                r#"<a:bodyPr anchor="b"/><a:lstStyle><a:lvl1pPr algn="ctr"><a:defRPr sz="6000"/></a:lvl1pPr></a:lstStyle><a:p><a:r><a:rPr kumimoji="1" lang="{lang}" altLang="{alt}"/><a:t>マスター タイトルの書式設定</a:t></a:r><a:endParaRPr kumimoji="1" lang="{lang}" altLang="{alt}"/></a:p>"#
+            ),
+        ) + &placeholder(
+            3,
+            "サブタイトル 2",
+            Some("subTitle"),
+            Some(1),
+            Some((1_524_000, 3_602_038, 9_144_000, 1_655_762)),
+            &format!(
+                r#"<a:bodyPr/><a:lstStyle><a:lvl1pPr marL="0" indent="0" algn="ctr"><a:buNone/><a:defRPr sz="2400"/></a:lvl1pPr></a:lstStyle><a:p><a:r><a:rPr kumimoji="1" lang="{lang}" altLang="{alt}"/><a:t>マスター サブタイトルの書式設定</a:t></a:r><a:endParaRPr kumimoji="1" lang="{lang}" altLang="{alt}"/></a:p>"#
+            ),
+        )),
     );
     let content = layout(
         "タイトルとコンテンツ",
         "obj",
-        &(placeholder(2, "タイトル 1", Some("title"), None, None, empty_title) + &placeholder(3, "コンテンツ プレースホルダー 2", None, Some(1), None, empty_title)),
+        &(placeholder(2, "タイトル 1", Some("title"), None, None, &empty_title) + &placeholder(3, "コンテンツ プレースホルダー 2", None, Some(1), None, &empty_title)),
     );
     let blank = layout("白紙", "blank", "");
     let slide = format!(
         r#"{HEAD}<p:sld xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}">{}<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>"#,
-        tree(&(placeholder(2, "タイトル 1", Some("ctrTitle"), None, None, empty_title) + &placeholder(3, "サブタイトル 2", Some("subTitle"), Some(1), None, empty_title)))
+        tree(&(placeholder(2, "タイトル 1", Some("ctrTitle"), None, None, &empty_title) + &placeholder(3, "サブタイトル 2", Some("subTitle"), Some(1), None, &empty_title)))
     );
     let presentation = format!(
-        r#"{HEAD}<p:presentation xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}" saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst><p:sldSz cx="{WIDTH}" cy="{HEIGHT}"/><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle><a:defPPr><a:defRPr lang="ja-JP"/></a:defPPr></p:defaultTextStyle></p:presentation>"#
+        r#"{HEAD}<p:presentation xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}" saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst><p:sldId id="256" r:id="rId2"/></p:sldIdLst><p:sldSz cx="{WIDTH}" cy="{HEIGHT}"/><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle><a:defPPr><a:defRPr lang="{lang}"/></a:defPPr></p:defaultTextStyle></p:presentation>"#
     );
     let ct = |part: &str, kind: &str| format!(r#"<Override PartName="/{part}" ContentType="application/vnd.openxmlformats-officedocument.{kind}+xml"/>"#);
     let content_types = format!(
@@ -220,7 +289,7 @@ pub fn new_presentation_for(right_to_left: bool) -> Result<Vec<u8>, Error> {
                 ("rId5", "theme", "theme/theme1.xml"),
             ]),
         ),
-        ("ppt/slideMasters/slideMaster1.xml", master(right_to_left)),
+        ("ppt/slideMasters/slideMaster1.xml", master_for(&d)),
         (
             "ppt/slideMasters/_rels/slideMaster1.xml.rels",
             rels(&[
@@ -238,7 +307,7 @@ pub fn new_presentation_for(right_to_left: bool) -> Result<Vec<u8>, Error> {
         ("ppt/slideLayouts/_rels/slideLayout3.xml.rels", rels(&[("rId1", "slideMaster", "../slideMasters/slideMaster1.xml")])),
         ("ppt/slides/slide1.xml", slide),
         ("ppt/slides/_rels/slide1.xml.rels", rels(&[("rId1", "slideLayout", "../slideLayouts/slideLayout1.xml")])),
-        ("ppt/theme/theme1.xml", theme_365()),
+        ("ppt/theme/theme1.xml", theme_365_for_locale(&d)),
         ("ppt/presProps.xml", format!(r#"{HEAD}<p:presentationPr xmlns:a="{A}" xmlns:r="{R}" xmlns:p="{P}"/>"#)),
         (
             "ppt/viewProps.xml",

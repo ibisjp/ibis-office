@@ -34,7 +34,22 @@ const SVG: &str = "urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0";
 const DC: &str = "http://purl.org/dc/elements/1.1/";
 const XLINK: &str = "http://www.w3.org/1999/xlink";
 const CALCEXT: &str = "urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0";
+const CONFIG: &str = "urn:oasis:names:tc:opendocument:xmlns:config:1.0";
 const MIMETYPE: &str = "application/vnd.oasis.opendocument.spreadsheet";
+
+/// Excel/OOXML worksheet grid bounds (ECMA-376 §18.2): 16,384 columns (`A`..`XFD`) and 1,048,576 rows (`1`..`1048576`).
+const MAX_SHEET_COLS: u32 = 16_384;
+const MAX_SHEET_ROWS: u32 = 1_048_576;
+
+/// Parse a non-negative integer span attribute (`number-matrix-*-spanned`, `number-*-spanned`) clamped to `1..=max` without overflowing on huge digits (e.g. `u32::MAX` / `usize::MAX`).
+fn parse_span(v: &str, max: u32) -> Option<u32> {
+    let s = v.trim();
+    if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let n = s.parse::<u32>().unwrap_or(max);
+    Some(n.clamp(1, max))
+}
 
 fn bad(message: &str) -> Error {
     Error::new(format!("OpenDocument スプレッドシート：{message}"))
@@ -138,6 +153,37 @@ fn cell_pictures(cell: Node, row: u32, col: u32, styles: &shapes::Styles) -> Vec
     out
 }
 
+/// A column and a row with no width or height of their own.
+const DEFAULT_COLUMN_POINTS: f64 = 48.0;
+const DEFAULT_ROW_POINTS: f64 = 15.0;
+
+fn emu_of_points(points: f64) -> i64 {
+    (points * 12_700.0).round() as i64
+}
+
+/// The column (or row) that the point `offset` EMU after the start of column `index` is in, and how far into it. `sizes` are the sizes in order, each with how many have it; `default` is the size after
+/// them. An offset within its own column (up to its far edge) stays as it is, as does one no column is left for.
+fn past_cell(sizes: &[(u32, i64)], default: i64, limit: u32, index: u32, offset: i64) -> (u32, i64) {
+    let (mut at, mut left) = (index, offset);
+    let mut start = 0u32;
+    for &(count, size) in sizes.iter().chain(std::iter::once(&(limit, default))) {
+        let end = start.saturating_add(count).min(limit);
+        if at >= start && at < end {
+            if at == index && left <= size {
+                return (index, offset);
+            }
+            let steps = if size > 0 { (left.max(0) / size).min((end - at) as i64) as u32 } else { end - at };
+            if size > 0 && steps < end - at {
+                return (at + steps, left - steps as i64 * size);
+            }
+            at = end;
+            left -= steps as i64 * size;
+        }
+        start = end;
+    }
+    (index, offset)
+}
+
 // ------------------------------------------------------------------- styles
 
 /// What a cell style says (a property left `None` is not said).
@@ -160,6 +206,8 @@ struct Format {
     rotation: Option<i32>,
     indent: Option<f64>,
     shrink: Option<bool>,
+    /// `style:writing-mode` of the cell: `readingOrder`'s number.
+    reading_order: Option<u8>,
     data_style: Option<String>,
     parent: Option<String>,
 }
@@ -264,6 +312,13 @@ fn read_format(style: Node) -> Format {
         if let Some(v) = attr(p, STYLE, "shrink-to-fit") {
             f.shrink = Some(v == "true");
         }
+        if let Some(v) = attr(p, STYLE, "writing-mode") {
+            f.reading_order = Some(match v {
+                "lr-tb" | "lr" => 1,
+                "rl-tb" | "rl" => 2,
+                _ => 0,
+            });
+        }
     }
     for p in children(style, STYLE, "paragraph-properties") {
         if let Some(v) = attr(p, FO, "text-align") {
@@ -276,13 +331,47 @@ fn read_format(style: Node) -> Format {
     f
 }
 
+/// The merged ranges that reach below the row they began in, by the columns they are in: the last one begun in a column is the one a covered cell is of. (Looked up
+/// by column: a sheet can have tens of thousands of merges, and each of their covered cells asks, #249.)
+#[derive(Default)]
+struct Covers {
+    /// By first column: the last column, the last row, the cell format of the first cell where it draws something (a fill, a border). No two share a column.
+    spans: std::collections::BTreeMap<u32, (u32, u32, Option<usize>)>,
+}
+
+impl Covers {
+    fn insert(&mut self, (first, last): (u32, u32), last_row: u32, xf: Option<usize>) {
+        // What others have of these columns goes; the columns beside keep them.
+        let begun_before = self.spans.range(..first).next_back().map(|(&at, &span)| (at, span)).filter(|(_, (end, ..))| *end >= first);
+        let inside: Vec<u32> = self.spans.range(first..=last).map(|(&at, _)| at).collect();
+        let mut beyond = None;
+        if let Some((at, (end, row, format))) = begun_before {
+            self.spans.insert(at, (first - 1, row, format));
+            beyond = (end > last).then_some((end, row, format));
+        }
+        for at in inside {
+            let span = self.spans.remove(&at);
+            beyond = span.filter(|(end, ..)| *end > last).or(beyond);
+        }
+        if let Some(span) = beyond {
+            self.spans.insert(last + 1, span);
+        }
+        self.spans.insert(first, (last, last_row, xf));
+    }
+
+    fn at(&self, row: u32, column: u32) -> Option<usize> {
+        let (_, &(last, last_row, xf)) = self.spans.range(..=column).next_back()?;
+        if column <= last && row <= last_row { xf } else { None }
+    }
+}
+
 /// `base` with what `over` says on top.
 fn merged(base: &Format, over: &Format) -> Format {
     let mut out = base.clone();
     macro_rules! take {
         ($($field:ident),*) => { $(if over.$field.is_some() { out.$field = over.$field.clone(); })* };
     }
-    take!(bold, italic, underline, strike, color, size, font, fill, halign, valign, wrap, rotation, indent, shrink, data_style);
+    take!(bold, italic, underline, strike, color, size, font, fill, halign, valign, wrap, rotation, indent, shrink, reading_order, data_style);
     if over.underline.is_some() {
         out.double_underline = over.double_underline;
     }
@@ -452,9 +541,13 @@ pub(crate) fn number_code(style: Node, all: &HashMap<String, String>) -> Option<
     if kind == "percentage-style" && !code.contains('%') {
         code.push('%');
     }
-    // A time past 24 hours (`number:truncate-on-overflow="false"`): hours in brackets.
-    if kind == "time-style" && attr(style, NUMBER, "truncate-on-overflow") == Some("false") {
-        code = code.replacen("hh", "[hh]", 1).replacen('h', "[h]", 1).replace("[[hh]]", "[hh]").replace("[[h]]", "[h]");
+    // A time past 24 hours (`number:truncate-on-overflow="false"`): hours in brackets (ODF-S1: avoid turning `hh` into `[[h]h]`).
+    if kind == "time-style" && attr(style, NUMBER, "truncate-on-overflow") == Some("false") && !code.contains("[h") {
+        if code.contains("hh") {
+            code = code.replacen("hh", "[hh]", 1);
+        } else if code.contains('h') {
+            code = code.replacen('h', "[h]", 1);
+        }
     }
     // The section's text colour (`style:text-properties fo:color`) is Excel's colour in brackets in front of the section (the toxlsx of 010: a red
     // `(#,##0)` is `[Red](#,##0)`); only the eight colours Excel names.
@@ -491,20 +584,23 @@ pub(crate) fn number_code(style: Node, all: &HashMap<String, String>) -> Option<
     if code.is_empty() {
         return None;
     }
-    // The negative section: `style:map` on value()<0 names another style.
-    for map in children(style, STYLE, "map") {
-        let cond = attr(map, STYLE, "condition").unwrap_or("");
-        if cond.replace(' ', "") == "value()<0"
-            && let Some(other) = attr(map, STYLE, "apply-style-name").and_then(|n| all.get(n))
-        {
-            code = format!("{code};{other}");
+    // Positive, negative and zero sections via `style:map` (ODF-S1: handle `value()=0` alongside main-positive or main-negative styles).
+    let neg_map = target("value()<0");
+    let pos_ge_map = target("value()>=0");
+    let zero_map = target("value()=0");
+    if let Some(pos) = pos_ge_map {
+        // Main style is negative; value()>=0 names positive section.
+        if let Some(zero) = zero_map {
+            code = format!("{pos};{code};{zero}");
+        } else {
+            code = format!("{pos};{code}");
         }
-        // Excel writes the negative format as the style itself (the minus sign as `number:text`) and the
-        // positive one as the mapped style of value()>=0: positive;negative, the negative section shows the absolute value.
-        if cond.replace(' ', "") == "value()>=0"
-            && let Some(other) = attr(map, STYLE, "apply-style-name").and_then(|n| all.get(n))
-        {
-            code = format!("{other};{code}");
+    } else if neg_map.is_some() || zero_map.is_some() {
+        let neg = neg_map.map(String::as_str).unwrap_or(&code);
+        if let Some(zero) = zero_map {
+            code = format!("{code};{neg};{zero}");
+        } else {
+            code = format!("{code};{neg}");
         }
     }
     Some(code)
@@ -550,6 +646,39 @@ fn split_reference(part: &str) -> (Option<String>, String) {
     (sheet_text, cell)
 }
 
+/// Split an ODF range expression (`$Sheet1.A1:$Sheet3.A1`, `$'Q1:Q2'.A1`) at the first `:` outside single quotes
+/// (treating `''` inside quotes as an escaped single quote; ODF-S3).
+pub(super) fn split_range_colon(s: &str) -> (&str, Option<&str>) {
+    let bytes = s.as_bytes();
+    let mut i = 0;
+    let mut in_quote = false;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'\'' => {
+                if in_quote && bytes.get(i + 1) == Some(&b'\'') {
+                    i += 2;
+                    continue;
+                }
+                in_quote = !in_quote;
+            }
+            b':' if !in_quote => return (&s[..i], Some(&s[i + 1..])),
+            _ => {}
+        }
+        i += 1;
+    }
+    (s, None)
+}
+
+/// Format an Excel 3D sheet range prefix (`Sheet1:Sheet3!` or `'Sheet 1:Sheet 3'!`).
+fn sheet_range_prefix(a: &str, b: &str) -> String {
+    let plain = |name: &str| !name.is_empty() && name.chars().all(|c| c.is_alphanumeric() || c == '_') && !name.chars().next().is_some_and(|c| c.is_ascii_digit());
+    if plain(a) && plain(b) {
+        format!("{a}:{b}!")
+    } else {
+        format!("'{}:{}'!", a.replace('\'', "''"), b.replace('\'', "''"))
+    }
+}
+
 /// A formula of the document (`of:=SUM([.A1:.A3];2)`) as an Excel formula without the `=`.
 fn formula_to_excel(text: &str) -> String {
     let t = text.trim();
@@ -591,18 +720,30 @@ fn formula_to_excel(text: &str) -> String {
                     j += 1;
                 }
                 let inner: String = chars[i + 1..j.min(chars.len())].iter().collect();
-                let (a, b) = match inner.split_once(':') {
-                    Some((a, b)) if !inner.starts_with('\'') || inner.matches('\'').count() % 2 == 0 => (a.to_string(), Some(b.to_string())),
-                    _ => (inner.clone(), None),
-                };
-                let (sheet_a, cell_a) = split_reference(&a);
-                let prefix = sheet_a.as_deref().map(|s| format!("{}!", sheet_ref(s))).unwrap_or_default();
-                out.push_str(&prefix);
-                out.push_str(&cell_a);
+                let (a, b) = split_range_colon(&inner);
+                let (sheet_a, cell_a) = split_reference(a);
                 if let Some(b) = b {
-                    let (_, cell_b) = split_reference(&b);
-                    out.push(':');
-                    out.push_str(&cell_b);
+                    let (sheet_b, cell_b) = split_reference(b);
+                    if let (Some(sa), Some(sb)) = (sheet_a.as_deref(), sheet_b.as_deref())
+                        && sa != sb
+                    {
+                        out.push_str(&sheet_range_prefix(sa, sb));
+                        out.push_str(&cell_a);
+                        if cell_b != cell_a {
+                            out.push(':');
+                            out.push_str(&cell_b);
+                        }
+                    } else {
+                        let prefix = sheet_a.as_deref().map(|s| format!("{}!", sheet_ref(s))).unwrap_or_default();
+                        out.push_str(&prefix);
+                        out.push_str(&cell_a);
+                        out.push(':');
+                        out.push_str(&cell_b);
+                    }
+                } else {
+                    let prefix = sheet_a.as_deref().map(|s| format!("{}!", sheet_ref(s))).unwrap_or_default();
+                    out.push_str(&prefix);
+                    out.push_str(&cell_a);
                 }
                 i = j + 1;
             }
@@ -921,6 +1062,9 @@ impl Styles {
         if f.shrink == Some(true) {
             alignment.push_str(" shrinkToFit=\"1\"");
         }
+        if let Some(order @ (1 | 2)) = f.reading_order {
+            alignment.push_str(&format!(" readingOrder=\"{order}\""));
+        }
         if let Some(r) = f.rotation.filter(|r| *r != 0) {
             let r = if r == 255 { 255 } else { r.rem_euclid(360) };
             alignment.push_str(&format!(" textRotation=\"{}\"", if r == 255 { 255 } else if r <= 90 { r } else if r >= 270 { 90 + (360 - r) } else { 0 }));
@@ -996,6 +1140,61 @@ fn column_letters(mut n: u32) -> String {
     out
 }
 
+/// Parse frozen pane positions (`(frozen_cols, frozen_rows)`) per sheet name from ODF `settings.xml`
+/// (`ooo:view-settings` -> `Views` -> `Tables` -> sheet entry; ODF-S5).
+fn parse_frozen_panes(xml: &str) -> HashMap<String, (u32, u32)> {
+    let mut out = HashMap::new();
+    let Some(doc) = crate::parse_lenient(xml, true) else { return out };
+    let root = doc.root_element();
+    for settings in children(root, OFFICE, "settings") {
+        for set in children(settings, CONFIG, "config-item-set") {
+            if attr(set, CONFIG, "name") != Some("ooo:view-settings") {
+                continue;
+            }
+            for views in children(set, CONFIG, "config-item-map-indexed") {
+                if attr(views, CONFIG, "name") != Some("Views") {
+                    continue;
+                }
+                for view in children(views, CONFIG, "config-item-map-entry") {
+                    for tables in children(view, CONFIG, "config-item-map-named") {
+                        if attr(tables, CONFIG, "name") != Some("Tables") {
+                            continue;
+                        }
+                        for entry in children(tables, CONFIG, "config-item-map-entry") {
+                            let Some(sheet_name) = attr(entry, CONFIG, "name") else { continue };
+                            let mut h_mode = 0i32;
+                            let mut v_mode = 0i32;
+                            let mut h_pos: Option<u32> = None;
+                            let mut v_pos: Option<u32> = None;
+                            let mut pos_right: Option<u32> = None;
+                            let mut pos_bottom: Option<u32> = None;
+                            for item in children(entry, CONFIG, "config-item") {
+                                let Some(k) = attr(item, CONFIG, "name") else { continue };
+                                let val = item.text().unwrap_or("").trim();
+                                match k {
+                                    "HorizontalSplitMode" => h_mode = val.parse().unwrap_or(0),
+                                    "VerticalSplitMode" => v_mode = val.parse().unwrap_or(0),
+                                    "HorizontalSplitPosition" => h_pos = val.parse().ok(),
+                                    "VerticalSplitPosition" => v_pos = val.parse().ok(),
+                                    "PositionRight" => pos_right = val.parse().ok(),
+                                    "PositionBottom" => pos_bottom = val.parse().ok(),
+                                    _ => {}
+                                }
+                            }
+                            let cols = if h_mode == 2 { h_pos.or(pos_right).unwrap_or(0) } else { 0 };
+                            let rows = if v_mode == 2 { v_pos.or(pos_bottom).unwrap_or(0) } else { 0 };
+                            if cols > 0 || rows > 0 {
+                                out.insert(sheet_name.to_string(), (cols, rows));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 /// A spreadsheet document as the bytes of an `.xlsx` made from it.
 pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
     let archive = ibis_formats::zip::Archive::new(data)?;
@@ -1005,6 +1204,8 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
     let doc = Document::parse_with_options(&content, roxmltree::ParsingOptions { allow_dtd: true, ..Default::default() }).map_err(|e| bad(&format!("content.xml を読めません：{e}")))?;
     let styles_doc_text = archive.read("styles.xml")?.and_then(|b| String::from_utf8(b).ok());
     let styles_doc = styles_doc_text.as_deref().and_then(|t| crate::parse_lenient(t, true));
+    let settings_text = archive.read("settings.xml")?.and_then(|b| String::from_utf8(b).ok());
+    let frozen_panes = settings_text.as_deref().map(parse_frozen_panes).unwrap_or_default();
     let root = doc.root_element();
     let body = children(root, OFFICE, "body").next().ok_or_else(|| bad("本文がありません"))?;
     let spreadsheet = children(body, OFFICE, "spreadsheet").next().ok_or_else(|| bad("スプレッドシートではありません"))?;
@@ -1015,6 +1216,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
     let mut cell_maps: HashMap<String, Vec<(String, String)>> = HashMap::new();
     let mut column_break_styles: std::collections::HashSet<String> = std::collections::HashSet::new();
     let mut row_heights: HashMap<String, f64> = HashMap::new();
+    let mut row_optimal: std::collections::HashSet<String> = std::collections::HashSet::new();
     // The master page of a table style (its page setup).
     let mut table_masters: HashMap<String, String> = HashMap::new();
     // The table styles that hide their sheet (`table:display="false"` of the style's table properties, where Excel writes it).
@@ -1078,8 +1280,13 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                                     }
                                 }
                                 Some("table-row") => {
-                                    if let Some(h) = children(st, STYLE, "table-row-properties").next().and_then(|p| attr(p, STYLE, "row-height")).and_then(points) {
-                                        row_heights.insert(name.to_string(), h);
+                                    if let Some(p) = children(st, STYLE, "table-row-properties").next() {
+                                        if let Some(h) = attr(p, STYLE, "row-height").and_then(points) {
+                                            row_heights.insert(name.to_string(), h);
+                                        }
+                                        if attr(p, STYLE, "use-optimal-row-height") == Some("true") {
+                                            row_optimal.insert(name.to_string());
+                                        }
                                     }
                                 }
                                 _ => {}
@@ -1160,6 +1367,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
     let mut chart_parts: Vec<(String, String)> = Vec::new();
     // The rows in use of each sheet (for a print area that runs to the last row of the grid).
     let mut used_rows: Vec<u32> = Vec::new();
+    let mut has_matrix_formulas = false;
     let chart_tables: Vec<(String, Node)> = children(spreadsheet, TABLE, "table").map(|t| (attr(t, TABLE, "name").unwrap_or("Sheet").to_string(), t)).collect();
     for table in children(spreadsheet, TABLE, "table") {
         let name = attr(table, TABLE, "name").unwrap_or("Sheet").to_string();
@@ -1171,14 +1379,17 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
         let mut cols = String::new();
         let mut col = 0u32;
         let mut col_default_style: Vec<(u32, u32, String)> = Vec::new();
+        // The widths of the columns and the heights of the rows in order, each with how many have it (EMU; 0 for hidden ones), for what is anchored past its own cell (`past_cell`).
+        let (mut widths, mut heights): (Vec<(u32, i64)>, Vec<(u32, i64)>) = (Vec::new(), Vec::new());
         // The last column of the sheet whose style has fo:break-before="page" (see where it is written).
         let mut last_column_break: Option<u32> = None;
         {
             // The columns through nested groups and header columns, in order.
             for c in crate::odf::table_columns(table) {
-                let repeat = attr(c, TABLE, "number-columns-repeated").and_then(|v| v.parse::<u32>().ok()).unwrap_or(1).min(16384);
+                let repeat = attr(c, TABLE, "number-columns-repeated").and_then(|v| v.parse::<u32>().ok()).unwrap_or(1).min(MAX_SHEET_COLS);
                 let width = attr(c, TABLE, "style-name").and_then(|s| column_widths.get(s)).copied();
                 let hidden = crate::odf::column_hidden(c);
+                widths.push((repeat, if hidden { 0 } else { emu_of_points(width.unwrap_or(DEFAULT_COLUMN_POINTS)) }));
                 if col > 0 && attr(c, TABLE, "style-name").is_some_and(|s| column_break_styles.contains(s)) {
                     last_column_break = Some(col + repeat - 1);
                 }
@@ -1188,7 +1399,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                 if width.is_some() || hidden {
                     // The width in characters of the digit width the reader uses.
                     let digit = ibis_formats::EXCEL_METRICS.digit_pt(Some(default_font.0.as_str()), default_font.1);
-                    let chars = width.map_or(48.0, |w| w) / digit;
+                    let chars = width.unwrap_or(DEFAULT_COLUMN_POINTS) / digit;
                     // The columns' default cell style (`table:default-cell-style-name`) is the column's `style` where it shows something (a border or a fill): Excel draws it in the
                     // empty cells of the column (the ones the text of a cell reaches in print), and in xlsx `<col style>` means the same.
                     let style_attr = attr(c, TABLE, "default-cell-style-name")
@@ -1203,8 +1414,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
         }
         let mut rows_xml = String::new();
         let mut merges: Vec<String> = Vec::new();
-        // The merged ranges as (first column, last column, first row, last row, cell format of the first cell).
-        let mut covers: Vec<(u32, u32, u32, u32, usize)> = Vec::new();
+        let mut covers = Covers::default();
         let mut links: Vec<(String, String)> = Vec::new();
         let mut pictures: Vec<Picture> = Vec::new();
         let mut drawn: Vec<shapes::Shape> = Vec::new();
@@ -1225,8 +1435,11 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
         let default_row_height = row_nodes.last().and_then(|r| attr(*r, TABLE, "style-name")).and_then(|s| row_heights.get(s)).copied().filter(|h| *h > 0.0);
         for r in row_nodes {
             let row_repeat = attr(r, TABLE, "number-rows-repeated").and_then(|v| v.parse::<u32>().ok()).unwrap_or(1);
-            let height = attr(r, TABLE, "style-name").and_then(|s| row_heights.get(s)).copied();
+            let row_style = attr(r, TABLE, "style-name");
+            let height = row_style.and_then(|s| row_heights.get(s)).copied();
+            let optimal_height = row_style.is_some_and(|s| row_optimal.contains(s));
             let row_hidden = crate::odf::row_hidden(r);
+            heights.push((row_repeat, if row_hidden { 0 } else { emu_of_points(height.or(default_row_height).unwrap_or(DEFAULT_ROW_POINTS)) }));
             // The cells of the row: (column, xml) once, for each repeat of the row.
             let mut cells: Vec<(u32, String)> = Vec::new();
             let mut c = 0u32;
@@ -1245,7 +1458,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                     // on all of them: `-SaveAs toxlsx`), so the borders on the far edges of the merge are kept.
                     for k in 0..repeat.min(1024) {
                         let col = c + k;
-                        if let Some(&(.., xf)) = covers.iter().rev().find(|(c0, c1, r0, r1, _)| (*c0..=*c1).contains(&col) && (*r0..=*r1).contains(&row)) {
+                        if let Some(xf) = covers.at(row, col) {
                             cells.push((col, format!("<c r=\"{}{}\" s=\"{xf}\"/>", column_letters(col), row + 1)));
                         }
                     }
@@ -1334,11 +1547,14 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                 }
                 let xf = styles.xf(&format, code.as_deref(), &default_font);
                 let rich = if formula.is_none() && value_type == Some("string") { cell_runs(cell, &text_styles, &format, &default_font) } else { None };
-                let span_cols = attr(cell, TABLE, "number-columns-spanned").and_then(|v| v.parse::<u32>().ok()).unwrap_or(1);
-                let span_rows = attr(cell, TABLE, "number-rows-spanned").and_then(|v| v.parse::<u32>().ok()).unwrap_or(1);
+                let span_cols = attr(cell, TABLE, "number-columns-spanned").and_then(|v| parse_span(v, MAX_SHEET_COLS)).unwrap_or(1);
+                let span_rows = attr(cell, TABLE, "number-rows-spanned").and_then(|v| parse_span(v, MAX_SHEET_ROWS)).unwrap_or(1);
+                let matrix_cols = attr(cell, TABLE, "number-matrix-columns-spanned").and_then(|v| parse_span(v, MAX_SHEET_COLS));
+                let matrix_rows = attr(cell, TABLE, "number-matrix-rows-spanned").and_then(|v| parse_span(v, MAX_SHEET_ROWS));
                 for k in 0..repeat.min(if has_content { 1024 } else { 64 }) {
-                    let col_index = c + k;
-                    let reference = format!("{}{}", column_letters(col_index), row + 1);
+                    let col_index = c.saturating_add(k);
+                    let start_row = row.saturating_add(1);
+                    let reference = format!("{}{}", column_letters(col_index), start_row);
                     let mut x = format!("<c r=\"{reference}\" s=\"{xf}\"");
                     match (formula, &v, t) {
                         (Some(f), v, t) => {
@@ -1349,7 +1565,21 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                                 _ => "",
                             };
                             x.push_str(kind);
-                            x.push_str(&format!("><f>{}</f>", esc(&formula_to_excel(f))));
+                            if k == 0 && (matrix_cols.is_some() || matrix_rows.is_some()) {
+                                has_matrix_formulas = true;
+                                let mc = matrix_cols.unwrap_or(1).clamp(1, MAX_SHEET_COLS);
+                                let mr = matrix_rows.unwrap_or(1).clamp(1, MAX_SHEET_ROWS);
+                                let end_col = col_index.saturating_add(mc - 1).min(MAX_SHEET_COLS - 1);
+                                let end_row = row.saturating_add(mr).min(MAX_SHEET_ROWS);
+                                let aref = if (end_col <= col_index && end_row <= start_row) || end_col < col_index || end_row < start_row {
+                                    reference.clone()
+                                } else {
+                                    format!("{reference}:{}{}", column_letters(end_col), end_row)
+                                };
+                                x.push_str(&format!(" cm=\"1\"><f t=\"array\" ref=\"{aref}\">{}</f>", esc(&formula_to_excel(f))));
+                            } else {
+                                x.push_str(&format!("><f>{}</f>", esc(&formula_to_excel(f))));
+                            }
                             if let Some(v) = v {
                                 x.push_str(&format!("<v>{}</v>", esc(v)));
                             }
@@ -1365,8 +1595,14 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                     }
                     cells.push((col_index, x));
                     if k == 0 && (span_cols > 1 || span_rows > 1) {
-                        covers.push((col_index, col_index + span_cols - 1, row, row + span_rows - 1, xf));
-                        merges.push(format!("{reference}:{}{}", column_letters(col_index + span_cols - 1), row + span_rows));
+                        let end_col = col_index.saturating_add(span_cols - 1).min(MAX_SHEET_COLS - 1);
+                        let end_row0 = row.saturating_add(span_rows - 1).min(MAX_SHEET_ROWS - 1);
+                        if end_col >= col_index && end_row0 >= row && (end_col > col_index || end_row0 > row) {
+                            // (A cell with nothing in it whose format draws nothing is not kept, as above; merged rows of the whole width would be more cells than a sheet may have.)
+                            let draws = format.fill.is_some() || format.borders.iter().any(Option::is_some);
+                            covers.insert((col_index, end_col), end_row0, draws.then_some(xf));
+                            merges.push(format!("{reference}:{}{}", column_letters(end_col), end_row0 + 1));
+                        }
                     }
                     if k == 0
                         && let Some(link) = &link
@@ -1378,13 +1614,15 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                 c += repeat;
             }
             let has_cells = !cells.is_empty();
-            let styled = height.is_some() || row_hidden;
+            let styled = (height.is_some() && !optimal_height) || row_hidden;
             if has_cells || styled {
                 for k in 0..row_repeat.min(if has_cells { 2048 } else { 64 }) {
                     let index = row + k;
                     // A row of other rows' repeats has its cells moved down.
                     let mut x = format!("<row r=\"{}\"", index + 1);
-                    if let Some(h) = height {
+                    // ODF-S2: `style:use-optimal-row-height="true"` omits `ht`/`customHeight="1"` so wrapped and
+                    // vertically stacked cells expand automatically instead of clipping to the cached 1-line height.
+                    if let Some(h) = height.filter(|_| !optimal_height) {
                         x.push_str(&format!(" ht=\"{}\" customHeight=\"1\"", ibis_calc::number_to_xml(h)));
                     }
                     if row_hidden {
@@ -1413,13 +1651,36 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
             }
             row += row_repeat;
         }
+        // OpenDocument counts the place of a frame from the cell it is in, however far it is (`svg:y="7cm"` in a row of 5 mm); the sheet's anchor is the cell the corner is in (GitHub issue #249).
+        for p in &mut pictures {
+            (p.col, p.x) = past_cell(&widths, emu_of_points(DEFAULT_COLUMN_POINTS), MAX_SHEET_COLS, p.col, p.x);
+            (p.row, p.y) = past_cell(&heights, emu_of_points(default_row_height.unwrap_or(DEFAULT_ROW_POINTS)), MAX_SHEET_ROWS, p.row, p.y);
+        }
+        for s in &mut drawn {
+            (s.col, s.x) = past_cell(&widths, emu_of_points(DEFAULT_COLUMN_POINTS), MAX_SHEET_COLS, s.col, s.x);
+            (s.row, s.y) = past_cell(&heights, emu_of_points(default_row_height.unwrap_or(DEFAULT_ROW_POINTS)), MAX_SHEET_ROWS, s.row, s.y);
+        }
         let mut xml = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">");
         let layout = attr(table, TABLE, "style-name").and_then(|s| table_masters.get(s)).and_then(|m| pages.of_master(m));
         let (sheet_pr, page_xml) = page::xml(layout.as_ref());
         xml.push_str(&sheet_pr);
         used_rows.push(max_row.max(1));
         xml.push_str(&format!("<dimension ref=\"A1:{}{}\"/>", column_letters(max_col.max(1) - 1), max_row.max(1)));
-        xml.push_str(&format!("<sheetViews><sheetView workbookViewId=\"0\"/></sheetViews><sheetFormatPr defaultRowHeight=\"{}\" ibisEmptyRowsAsSaved=\"1\"/>", ibis_calc::number_to_xml(default_row_height.unwrap_or(15.0))));
+        let pane_xml = match frozen_panes.get(&name).copied() {
+            Some((cols, rows)) if cols > 0 || rows > 0 => {
+                let mut p = String::from("<pane");
+                if cols > 0 {
+                    p.push_str(&format!(" xSplit=\"{cols}\""));
+                }
+                if rows > 0 {
+                    p.push_str(&format!(" ySplit=\"{rows}\""));
+                }
+                p.push_str(&format!(" topLeftCell=\"{}{}\" state=\"frozen\"/>", column_letters(cols), rows + 1));
+                p
+            }
+            _ => String::new(),
+        };
+        xml.push_str(&format!("<sheetViews><sheetView workbookViewId=\"0\">{pane_xml}</sheetView></sheetViews><sheetFormatPr defaultRowHeight=\"{}\" ibisEmptyRowsAsSaved=\"1\"/>", ibis_calc::number_to_xml(default_row_height.unwrap_or(DEFAULT_ROW_POINTS))));
         if !cols.is_empty() {
             xml.push_str(&format!("<cols>{cols}</cols>"));
         }
@@ -1431,10 +1692,23 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
             }
             xml.push_str("</mergeCells>");
         }
-        xml.push_str(&features::conditional_xml(table, &|n| cell_styles.get(n).cloned(), &mut styles));
-        // LibreOffice writes the style:map conditions of the cell styles and the calcext:conditional-formats both: the latter then.
-        if children(table, CALCEXT, "conditional-formats").next().is_none() {
-            xml.push_str(&features::style_map_xml(&map_cells, &cell_maps, &|n| cell_styles.get(n).cloned(), &mut styles, 1000));
+        let (cond_xml, covered_cond_cells) = features::conditional_xml(table, &|n| cell_styles.get(n).cloned(), &mut styles);
+        xml.push_str(&cond_xml);
+        // ODF-S4: evaluate `style:map` on cells not already covered by `calcext:conditional-formats` so both coexist
+        // on the same sheet without duplicating overlapping LibreOffice/ibis rules.
+        let filtered_map_cells: std::collections::BTreeMap<String, std::collections::BTreeSet<(u32, u32)>> = if covered_cond_cells.is_empty() {
+            map_cells
+        } else {
+            map_cells
+                .into_iter()
+                .filter_map(|(k, set)| {
+                    let rem: std::collections::BTreeSet<(u32, u32)> = set.into_iter().filter(|pos| !covered_cond_cells.contains(pos)).collect();
+                    (!rem.is_empty()).then_some((k, rem))
+                })
+                .collect()
+        };
+        if !filtered_map_cells.is_empty() {
+            xml.push_str(&features::style_map_xml(&filtered_map_cells, &cell_maps, &|n| cell_styles.get(n).cloned(), &mut styles, 1000));
         }
         xml.push_str(&features::validations_xml(&validation_defs, &validation_cells));
         let mut rels = String::new();
@@ -1529,34 +1803,48 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
     if sheet_xml.is_empty() {
         return Err(bad("シートがありません"));
     }
-    // Named ranges (`table:named-range`).
+    // Named ranges (`table:named-range`) and workbook-level named expressions (`table:named-expression`, ODF-S3).
     for expressions in children(spreadsheet, TABLE, "named-expressions") {
         for n in children(expressions, TABLE, "named-range") {
             let (Some(name), Some(range)) = (attr(n, TABLE, "name"), attr(n, TABLE, "cell-range-address")) else { continue };
-            let reference = range.split(':').map(|p| {
-                let (sheet, cell) = split_reference(p);
-                (sheet, cell)
-            }).collect::<Vec<_>>();
-            let text = match reference.as_slice() {
-                [(Some(s), a), (_, b)] => format!("{}!{a}:{b}", sheet_ref(s)),
-                [(Some(s), a)] => format!("{}!{a}", sheet_ref(s)),
+            let (a_str, b_opt) = split_range_colon(range);
+            let (sheet_a, cell_a) = split_reference(a_str);
+            let text = match (sheet_a, b_opt) {
+                (Some(s), Some(b_str)) => {
+                    let (sheet_b, cell_b) = split_reference(b_str);
+                    if let Some(sb) = sheet_b.filter(|sb| sb != &s) {
+                        if cell_a == cell_b { format!("{}{cell_a}", sheet_range_prefix(&s, &sb)) } else { format!("{}{cell_a}:{cell_b}", sheet_range_prefix(&s, &sb)) }
+                    } else {
+                        format!("{}!{cell_a}:{cell_b}", sheet_ref(&s))
+                    }
+                }
+                (Some(s), None) => format!("{}!{cell_a}", sheet_ref(&s)),
                 _ => continue,
             };
             names_xml.push_str(&format!("<definedName name=\"{}\">{}</definedName>", esc(name), esc(&text)));
+        }
+        for n in children(expressions, TABLE, "named-expression") {
+            let (Some(name), Some(expression)) = (attr(n, TABLE, "name"), attr(n, TABLE, "expression")) else { continue };
+            let expr = formula_to_excel(expression);
+            if !expr.is_empty() {
+                names_xml.push_str(&format!("<definedName name=\"{}\">{}</definedName>", esc(name), esc(&expr)));
+            }
         }
     }
     // The names of one sheet (`table:named-expressions` in the table, scope the sheet) and its print ranges (`table:print-ranges`,
     // ODF 1.3 19.680): Excel writes the print area as a sheet's named range "Print_Area".
     let range_text = |range: &str, used: u32| -> Option<String> {
-        let parts = range.split(':').map(split_reference).collect::<Vec<_>>();
-        match parts.as_slice() {
+        let (a_str, b_opt) = split_range_colon(range);
+        let (sheet_a, cell_a) = split_reference(a_str);
+        match (sheet_a, b_opt) {
             // A range to the last row of the grid (1048576) is as long as the sheet's rows in use, as Excel prints it.
-            [(Some(s), a), (_, b)] => {
+            (Some(s), Some(b_str)) => {
+                let (_, b) = split_reference(b_str);
                 let digits = b.trim_start_matches('$').trim_start_matches(|c: char| c.is_ascii_alphabetic()).trim_start_matches('$');
-                let b = if digits == "1048576" { format!("{}{used}", b.trim_end_matches(|c: char| c.is_ascii_digit())) } else { b.clone() };
-                Some(format!("{}!{a}:{b}", sheet_ref(s)))
+                let b = if digits == "1048576" { format!("{}{used}", b.trim_end_matches(|c: char| c.is_ascii_digit())) } else { b };
+                Some(format!("{}!{cell_a}:{b}", sheet_ref(&s)))
             }
-            [(Some(s), a)] => Some(format!("{}!{a}", sheet_ref(s))),
+            (Some(s), None) => Some(format!("{}!{cell_a}", sheet_ref(&s))),
             _ => None,
         }
     };
@@ -1569,7 +1857,14 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
             // Excel writes the title columns and rows together as a named expression (`of:=['S'.$A:.$A]~['S'.$2:.$4]`: the
             // parts joined by `~`), and keeps them as `_xlnm.Print_Titles` (`'S'!$A:$A,'S'!$2:$4`; `-SaveAs toxlsx`).
             for n in children(expressions, TABLE, "named-expression") {
-                if attr(n, TABLE, "name") != Some("Print_Titles") {
+                let Some(name) = attr(n, TABLE, "name") else { continue };
+                if name != "Print_Titles" {
+                    if let Some(expression) = attr(n, TABLE, "expression") {
+                        let expr = formula_to_excel(expression);
+                        if !expr.is_empty() {
+                            names_xml.push_str(&format!("<definedName name=\"{}\" localSheetId=\"{i}\">{}</definedName>", esc(name), esc(&expr)));
+                        }
+                    }
                     continue;
                 }
                 let Some(expression) = attr(n, TABLE, "expression").and_then(|e| e.strip_prefix("of:=")) else { continue };
@@ -1577,9 +1872,14 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                     .split('~')
                     .map(|part| {
                         let part = part.strip_prefix('[')?.strip_suffix(']')?;
-                        let dot = if let Some(rest) = part.strip_prefix('\'') { rest.find('\'')? + 2 } else { part.find('.')? };
-                        let (sheet, rest) = part.split_at(dot);
-                        Some(format!("{sheet}!{}", rest.strip_prefix('.')?.replace(":.", ":")))
+                        let (a_str, b_opt) = split_range_colon(part);
+                        let (sheet, cell_a) = split_reference(a_str);
+                        let sheet = sheet?;
+                        let range = match b_opt {
+                            Some(b_str) => format!("{cell_a}:{}", split_reference(b_str).1),
+                            None => cell_a,
+                        };
+                        Some(format!("{}!{range}", sheet_ref(&sheet)))
                     })
                     .collect();
                 if let Some(parts) = parts {
@@ -1594,19 +1894,23 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
                 } else if name == "Print_Titles" {
                     // Excel writes the title rows as `$A$r1:$XFD$r2` and the title columns as `$A$1:$C$1048576` (whole-sheet
                     // extent on the other axis); the workbook name is `_xlnm.Print_Titles` with `$r1:$r2` / `$A:$C`.
-                    let parts = range.split(':').map(split_reference).collect::<Vec<_>>();
-                    if let [(Some(s), a), (_, b)] = parts.as_slice() {
+                    let (a_str, b_opt) = split_range_colon(range);
+                    if let (Some(s), a, Some(b_str)) = {
+                        let (s, a) = split_reference(a_str);
+                        (s, a, b_opt)
+                    } {
+                        let (_, b) = split_reference(b_str);
                         let split = |c: &str| {
                             let c = c.trim_start_matches('$');
                             let col: String = c.chars().take_while(|x| x.is_ascii_alphabetic()).collect();
                             let row: String = c[col.len()..].trim_start_matches('$').to_string();
                             (col, row)
                         };
-                        let ((ac, ar), (bc, br)) = (split(a), split(b));
+                        let ((ac, ar), (bc, br)) = (split(&a), split(&b));
                         let titles = if bc.eq_ignore_ascii_case("XFD") && ac.eq_ignore_ascii_case("A") {
-                            Some(format!("{}!${ar}:${br}", sheet_ref(s)))
+                            Some(format!("{}!${ar}:${br}", sheet_ref(&s)))
                         } else if br == "1048576" && ar == "1" {
-                            Some(format!("{}!${ac}:${bc}", sheet_ref(s)))
+                            Some(format!("{}!${ac}:${bc}", sheet_ref(&s)))
                         } else {
                             None
                         };
@@ -1645,7 +1949,13 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
         workbook_rels.push_str(&format!("<Relationship Id=\"rId{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{}.xml\"/>", i + 1, i + 1));
         sheets.push_str(&format!("<sheet name=\"{}\" sheetId=\"{}\"{} r:id=\"rId{}\"/>", esc(name), i + 1, if hidden_sheets[i] { " state=\"hidden\"" } else { "" }, i + 1));
     }
-    workbook_rels.push_str(&format!("<Relationship Id=\"rId{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>", sheet_xml.len() + 1));
+    let styles_rid = sheet_xml.len() + 1;
+    workbook_rels.push_str(&format!("<Relationship Id=\"rId{styles_rid}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/>"));
+    if has_matrix_formulas {
+        types.push_str("<Override PartName=\"/xl/metadata.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheetMetadata+xml\"/>");
+        workbook_rels.push_str(&format!("<Relationship Id=\"rId{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/sheetMetadata\" Target=\"metadata.xml\"/>", styles_rid + 1));
+    }
+    workbook_rels.push_str("</Relationships>");
     for (n, ..) in &drawings {
         types.push_str(&format!("<Override PartName=\"/xl/drawings/drawing{n}.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.drawing+xml\"/>"));
     }
@@ -1662,6 +1972,13 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
     put(&mut zip, "xl/workbook.xml", &format!("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><bookViews><workbookView/></bookViews><sheets>{sheets}</sheets>{defined}<calcPr calcId=\"191029\"/></workbook>"))?;
     put(&mut zip, "xl/_rels/workbook.xml.rels", &workbook_rels)?;
     put(&mut zip, "xl/styles.xml", &styles.xml(&default_font))?;
+    if has_matrix_formulas {
+        put(
+            &mut zip,
+            "xl/metadata.xml",
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<metadata xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:xda=\"http://schemas.microsoft.com/office/spreadsheetml/2017/dynamicarray\"><metadataTypes count=\"1\"><metadataType name=\"XLDAPR\" minSupportedVersion=\"120000\" copy=\"1\" pasteAll=\"1\" pasteValues=\"1\" merge=\"1\" splitFirst=\"1\" rowColShift=\"1\" clearFormats=\"1\" clearComments=\"1\" assign=\"1\" coerce=\"1\" cellMeta=\"1\"/></metadataTypes><futureMetadata name=\"XLDAPR\" count=\"1\"><bk><extLst><ext uri=\"{bdbb8cdc-fa1e-496e-a857-3c3f30c029c3}\"><xda:dynamicArrayProperties fDynamic=\"1\" fCollapsed=\"0\"/></ext></extLst></bk></futureMetadata><cellMetadata count=\"1\"><bk><rc t=\"1\" v=\"0\"/></bk></cellMetadata></metadata>",
+        )?;
+    }
     for (i, (_, xml)) in sheet_xml.iter().enumerate() {
         put(&mut zip, &format!("xl/worksheets/sheet{}.xml", i + 1), xml)?;
         if !sheet_rels[i].is_empty() {

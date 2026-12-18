@@ -22,10 +22,39 @@ use crate::i18n::{format, text};
 /// The host's file the document is tied to.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HostBinding {
+    /// Host file id for secondary documents placed via `saveFileAs({ kind: 'new' })` (K0213); `None` for the primary `load()` document.
+    pub file_id: Option<String>,
     /// The folder of the file, when the host says (`HostDocument.folderId`): the file window starts there.
     pub folder_id: Option<String>,
     /// The version of the contents the host gave or last accepted (opaque; handed back with the next save).
     pub version: String,
+    /// Initial version returned by `lockFile` after `saveFileAs({ kind: 'new' })` (K0213 D21):
+    /// while `version == initial_version`, the file was never saved and may be safely deleted on close.
+    pub initial_version: Option<String>,
+}
+
+impl HostBinding {
+    /// Binding for the primary document opened through `IbisOfficeHandle.load()` (or rebound by `saveAs`).
+    pub fn primary(folder_id: Option<String>, version: String) -> Self {
+        Self { file_id: None, folder_id, version, initial_version: None }
+    }
+
+    /// Binding for a secondary document created via `saveFileAs({ kind: 'new' })` + `lockFile` (K0213 D17/D18/D21).
+    pub fn secondary(file_id: String, folder_id: Option<String>, initial_version: String) -> Self {
+        Self {
+            file_id: Some(file_id),
+            folder_id,
+            version: initial_version.clone(),
+            initial_version: Some(initial_version),
+        }
+    }
+
+    /// Whether this binding belongs to an AI-placed `kind: 'new'` file that has never been saved (D21).
+    pub fn is_never_saved_new_file(&self) -> Option<(&str, &str)> {
+        let file_id = self.file_id.as_deref()?;
+        let initial = self.initial_version.as_deref()?;
+        (self.version == initial).then_some((file_id, initial))
+    }
 }
 
 /// What goes on after the question about unsaved changes is answered (保存 or 保存しない; キャンセル drops it).
@@ -75,6 +104,10 @@ pub struct EditorHost {
     pub notices: Vec<HostNotice>,
     /// The file window (`host_file_dialog.rs`), while it is open.
     pub dialog: Option<crate::host_file_dialog::HostFileDialogState>,
+    /// Whether the host auto-save timer loop has already been started for this window.
+    pub auto_save_timer_started: bool,
+    /// Timestamp (ms) of the last host load or host save, used to measure `HostOptions::auto_save_seconds`.
+    pub last_auto_save_ms: u64,
 }
 
 /// The editor of the (one) window, if there is one: what the browser's exports act on.
@@ -111,18 +144,15 @@ impl BaseEditor {
             opened.presentation.opened_from_legacy = is_legacy_binary;
             self.apply_opened(name.clone().into(), opened, None, window, cx);
         }
-        self.host.binding = bound.then_some(HostBinding { folder_id, version });
+        self.host.binding = bound.then_some(HostBinding::primary(folder_id, version));
         self.host.read_only = read_only.then_some(message);
         self.host.last_dirty = false;
         self.host.saving = false;
         self.host.after_confirm = None;
-        let kind = match ibis_formats::Kind::of(self.presentation()) {
-            ibis_formats::Kind::Document => "docx",
-            ibis_formats::Kind::Workbook => "xlsx",
-            ibis_formats::Kind::Presentation => "pptx",
-            ibis_formats::Kind::Pdf => "pdf",
-            ibis_formats::Kind::Diagram => "vsdx",
-        };
+        self.host.last_auto_save_ms = crate::clock::unix_millis();
+        self.primary_host_document_id = Some(self.active_document_id());
+        self.start_host_auto_save_timer(window, cx);
+        let kind = ibis_formats::Kind::of(self.presentation()).own_extension();
         host::emit(HostEvent::Loaded { name, kind });
         self.host_remember_recent(cx);
         self.host_refresh_ai(cx);
@@ -138,10 +168,11 @@ impl BaseEditor {
             return;
         }
         let Some(name) = self.file_name.as_ref().map(|n| n.to_string()) else { return };
+        let file_id = self.host.binding.as_ref().and_then(|b| b.file_id.clone());
         cx.spawn(async move |this, cx| {
             if caps.add_recent_file
                 && let (Some(locate), Some(add)) = (host::bridge_with(|c| c.get_file_location), host::bridge_with(|c| c.add_recent_file))
-                && let Ok(url) = locate.get_file_location().await
+                && let Ok(url) = locate.get_file_location(file_id).await
             {
                 let _ = add.add_recent_file(host::RecentFile { name, url }).await;
             }
@@ -175,8 +206,36 @@ impl BaseEditor {
             // What is being typed is entered first, then the editing stops.
             self.commit_pending_edit(window, cx);
         }
-        self.host.read_only = read_only.then_some(message);
+        self.host.read_only = read_only.then_some(message.clone());
+        if let Some(primary_id) = self.primary_host_document_id
+            && primary_id != self.active_document_id()
+            && let Some(tab) = self.tab_by_document_id_mut(primary_id)
+        {
+            tab.host.read_only = read_only.then_some(message);
+        }
         cx.notify();
+    }
+
+    /// K0213 D10: `handle.snapshot()` returns the primary `load()` document even when a secondary AI tab is active.
+    pub fn host_primary_bytes(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Result<Vec<u8>, String> {
+        if let Some(primary_id) = self.primary_host_document_id
+            && self.tab_index_by_document_id(primary_id).is_some()
+        {
+            return self
+                .with_tab_active(primary_id, |this| this.host_bytes(window, cx))
+                .unwrap_or_else(|| self.host_bytes(window, cx));
+        }
+        self.host_bytes(window, cx)
+    }
+
+    /// K0213 D10: file name corresponding to `host_primary_bytes()`.
+    pub fn host_primary_name(&self) -> String {
+        if let Some(primary_id) = self.primary_host_document_id
+            && let Some(tab) = self.tab_by_document_id(primary_id)
+        {
+            return tab.file_name.as_ref().map(|n| n.to_string()).unwrap_or_default();
+        }
+        self.file_name.as_ref().map(|n| n.to_string()).unwrap_or_default()
     }
 
     /// The host's notice in the information bar (`None`: clear them). A notice of a level replaces the one before of that level.
@@ -247,10 +306,10 @@ impl BaseEditor {
             return None;
         }
         let extension = name?.rsplit_once('.')?.1;
-        if extension.eq_ignore_ascii_case("csv") {
-            Some("csv")
-        } else if extension.eq_ignore_ascii_case("tsv") || extension.eq_ignore_ascii_case("tab") {
-            Some("tsv")
+        if ibis_formats::document_types::is_csv(extension) {
+            Some(ibis_formats::document_types::EXT_CSV)
+        } else if ibis_formats::document_types::is_tab_delimited(extension) {
+            Some(ibis_formats::document_types::EXT_TSV)
         } else {
             None
         }
@@ -295,95 +354,262 @@ impl BaseEditor {
         }
     }
 
-    /// Tell the host when the unsaved-changes mark changed (called each time the window is drawn).
-    pub(crate) fn host_sync_dirty(&mut self) {
-        if !host::is_connected() || !self.has_document {
+    /// Start the periodic host auto-save timer when `HostOptions::auto_save_seconds` is enabled (idempotent per window).
+    pub(crate) fn start_host_auto_save_timer(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(secs) = host::options().auto_save_seconds.filter(|&s| s > 0) else { return };
+        if !host::is_connected() || self.window_host_auto_save_timer_started {
             return;
         }
-        let dirty = self.is_dirty();
-        if dirty != self.host.last_dirty {
-            self.host.last_dirty = dirty;
-            host::emit(HostEvent::Dirty(dirty));
+        self.window_host_auto_save_timer_started = true;
+        let tick_ms = (secs * 1000).min(1_000);
+        cx.spawn_in(window, async move |this, cx| {
+            loop {
+                cx.background_executor().timer(std::time::Duration::from_millis(tick_ms)).await;
+                let keep_going = this.update_in(cx, |this, window, cx| {
+                    this.host_auto_save_tick(crate::clock::unix_millis(), window, cx);
+                    host::is_connected() && host::options().auto_save_seconds.is_some()
+                });
+                if !matches!(keep_going, Ok(true)) {
+                    let _ = this.update(cx, |this, _| {
+                        this.window_host_auto_save_timer_started = false;
+                    });
+                    break;
+                }
+            }
+        })
+        .detach();
+    }
+
+    /// Whether the currently active host-bound document can be overwritten in place via `saveFile` (K0173 single `open_policy`).
+    pub(crate) fn can_host_overwrite(&self) -> bool {
+        let can_overwrite_format = self.file_name.as_deref().is_none_or(|n| ibis_formats::save_format::can_overwrite_name(self.save_facts(), n));
+        self.host.binding.is_some() && self.host.read_only.is_none() && !self.read_only && can_overwrite_format
+    }
+
+    /// Evaluate one host auto-save tick at `now_ms` across ALL open tabs (K0213 R09 / K-U23);
+    /// triggers `host_save_file_for_document(doc_id, SaveTrigger::Auto)` for every dirty, writable tab whose interval elapsed.
+    pub fn host_auto_save_tick(&mut self, now_ms: u64, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(secs) = host::options().auto_save_seconds.filter(|&s| s > 0) else { return false };
+        if !host::is_connected() || !host::capabilities().save_file {
+            return false;
+        }
+        let interval_ms = secs.saturating_mul(1_000);
+        let doc_ids: Vec<u64> = self.tabs.iter().map(|t| t.document_id).collect();
+        let mut triggered = false;
+        for doc_id in doc_ids {
+            let should_save = self
+                .with_tab_active(doc_id, |this| {
+                    if !this.has_document
+                        || !this.is_dirty()
+                        || this.host.saving
+                        || !this.can_host_overwrite()
+                        || now_ms.saturating_sub(this.host.last_auto_save_ms) < interval_ms
+                    {
+                        return false;
+                    }
+                    this.host.last_auto_save_ms = now_ms;
+                    // A Marp deck whose Markdown would lose edits is not written by itself (K0284, the user's Q2): the information bar says so.
+                    let name = this.file_name.as_ref().map(|n| n.to_string()).unwrap_or_default();
+                    if !this.marp_losses(&name).is_empty() {
+                        if !this.marp_auto_save_held {
+                            this.marp_auto_save_held = true;
+                            cx.notify();
+                        }
+                        return false;
+                    }
+                    true
+                })
+                .unwrap_or(false);
+            if should_save {
+                self.host_save_file_for_document(doc_id, SaveTrigger::Auto, window, cx, None);
+                triggered = true;
+            }
+        }
+        triggered
+    }
+
+    /// Tell the host when any tab's unsaved-changes mark changed (called each time the window is drawn; K0213 D10).
+    pub(crate) fn host_sync_dirty(&mut self) {
+        if !host::is_connected() {
+            return;
+        }
+        let doc_ids: Vec<u64> = self.tabs.iter().map(|t| t.document_id).collect();
+        for doc_id in doc_ids {
+            self.with_tab_active(doc_id, |this| {
+                if !this.has_document {
+                    return;
+                }
+                let dirty = this.is_dirty();
+                if dirty != this.host.last_dirty {
+                    this.host.last_dirty = dirty;
+                    let file_id = this.host.binding.as_ref().and_then(|b| b.file_id.clone());
+                    host::emit(HostEvent::dirty_for(file_id, dirty));
+                }
+            });
         }
     }
 
     /// ⌘S with a host: `saveFile` for a document the host gave (and may be written), else 名前を付けて保存 (the file window). `false`
     /// when there is no host to ask (the editor's own way goes on). `then` runs once the host accepted the save.
-    pub(crate) fn host_save(&mut self, trigger: SaveTrigger, window: &mut Window, cx: &mut Context<Self>, then: &mut Option<Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>>) -> bool {
+    pub fn host_save(&mut self, trigger: SaveTrigger, window: &mut Window, cx: &mut Context<Self>, then: &mut Option<Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>>) -> bool {
         if !host::is_connected() {
             return false;
         }
         let caps = host::capabilities();
-        // A document read from an old binary format is not written back as the new format over the old name: 名前を付けて保存 asks for the new name.
-        let writable = self.host.binding.is_some() && self.host.read_only.is_none() && !self.read_only && !self.opened_from_legacy;
+        let writable = self.can_host_overwrite();
         if writable && caps.save_file {
-            self.host_save_file(trigger, window, cx, then.take());
+            let doc_id = self.active_document_id();
+            // A Marp deck kept as its Markdown: what the Markdown would lose of the edits is asked about first (K0284).
+            let name = self.file_name.as_ref().map(|n| n.to_string()).unwrap_or_default();
+            let losses = if trigger == SaveTrigger::Auto { Vec::new() } else { self.marp_losses(&name) };
+            if !losses.is_empty() {
+                let cell: crate::save::ThenCell = std::rc::Rc::new(std::cell::RefCell::new(then.take()));
+                let after = cell.clone();
+                self.ask_marp_loss(losses, window, cx, Box::new(move |this, window, cx| this.host_save_file_for_document(doc_id, trigger, window, cx, cell.borrow_mut().take())), Some(after));
+                return true;
+            }
+            self.host_save_file_for_document(doc_id, trigger, window, cx, then.take());
             return true;
         }
         if caps.list_folder && caps.save_file_as {
-            self.open_host_file_dialog(crate::host_file_dialog::Mode::SaveAs, then.take(), window, cx);
+            if trigger == SaveTrigger::Auto {
+                return true;
+            }
+            let then_cell = std::rc::Rc::new(std::cell::RefCell::new(then.take()));
+            let then_later = then_cell.clone();
+            if !self.ask_save_as_new_format_if_needed(
+                window,
+                cx,
+                Box::new(move |this, window, cx| {
+                    let then = then_later.borrow_mut().take();
+                    this.open_host_file_dialog(crate::host_file_dialog::Mode::SaveAs, then, window, cx);
+                }),
+            ) {
+                let then = then_cell.borrow_mut().take();
+                self.open_host_file_dialog(crate::host_file_dialog::Mode::SaveAs, then, window, cx);
+            }
             return true;
         }
         false
     }
 
-    fn host_save_file(&mut self, trigger: SaveTrigger, window: &mut Window, cx: &mut Context<Self>, then: Option<Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>>) {
-        if self.host.saving {
-            return;
-        }
-        let Some(bridge) = host::bridge_with(|c| c.save_file) else { return };
-        let Some(version) = self.host.binding.as_ref().map(|b| b.version.clone()) else { return };
-        // The box of the opening with this window's progress (K0200 R16, D9): the file made is the first half; the host is not asked how much it has received, so the
-        // second half goes from 1/2 to the end when it answers.
-        // The host's own autosave shows no box (as the autosave's copy, D4).
-        let name = self.file_name.as_ref().map(|n| n.to_string()).unwrap_or_default();
-        let shown = trigger != SaveTrigger::Auto;
-        if shown {
-            self.begin_busy(crate::i18n::format("file.saving-progress", &[("name", &name)]).into(), window, cx);
-        }
-        let progress = self.progress.clone();
-        let bytes = match progress.run(|| self.host_bytes(window, cx)) {
-            Ok(bytes) => bytes,
-            Err(error) => {
-                if shown {
-                    self.end_busy(cx);
-                }
-                self.tell_save_failure(&error, cx);
-                return;
+    /// Shared post-`saveFile` success state transition for both UI/auto-save (`host_save_file_for_document`)
+    /// and AI `app_save_document` (`ai::host_document`), scoped strictly to `doc_id` (K0213 R09 / 01-一元化).
+    pub(crate) fn apply_host_save_ok(
+        &mut self,
+        doc_id: u64,
+        file_id: Option<String>,
+        new_version: String,
+        trigger: SaveTrigger,
+        name_saved: Option<&str>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let still_active = self.active_document_id() == doc_id;
+        let updated = self.with_tab_active(doc_id, |this| {
+            this.host.saving = false;
+            if let Some(binding) = &mut this.host.binding {
+                binding.version = new_version;
             }
-        };
-        progress.made();
-        let size = bytes.len() as u64;
-        self.host.saving = true;
-        self.set_status(text("shell.host.saving").to_string(), cx);
-        let name_saved = self.file_name.as_ref().map(|n| n.to_string());
-        cx.spawn_in(window, async move |this, cx| {
-            let result = bridge.save_file(bytes, version, trigger).await;
-            this.update_in(cx, |this, window, cx| {
-                this.host.saving = false;
-                if shown {
-                    if result.is_ok() {
-                        this.progress.bytes_begin(size);
-                        this.progress.bytes_written(size);
+            this.document.mark_clean();
+            this.marp_auto_save_held = false;
+            this.host.last_auto_save_ms = crate::clock::unix_millis();
+            this.cleanup_active_autorecover_file();
+            if still_active {
+                this.set_status(text("_shell.saved").to_string(), cx);
+                this.host_text_save_note(name_saved, cx);
+            }
+            host::emit(HostEvent::saved_for(file_id.clone(), trigger));
+            if this.host.last_dirty {
+                this.host.last_dirty = false;
+                host::emit(HostEvent::dirty_for(file_id, false));
+            }
+        });
+        if updated.is_some() {
+            self.sync_open_documents_now(window, cx);
+            cx.notify();
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Save the host-bound document `doc_id` asynchronously via `saveFile`, applying completion strictly to `doc_id`
+    /// even if the user switched to another tab while the save was in flight (K0213 R09 / K-B31 / K-U23).
+    pub(crate) fn host_save_file_for_document(
+        &mut self,
+        doc_id: u64,
+        trigger: SaveTrigger,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        then: Option<Box<dyn FnOnce(&mut Self, &mut Window, &mut Context<Self>)>>,
+    ) {
+        let Some(bridge) = host::bridge_with(|c| c.save_file) else { return };
+        let is_active = self.active_document_id() == doc_id;
+        let shown = trigger != SaveTrigger::Auto && is_active;
+        let prepared = self.with_tab_active(doc_id, |this| {
+            if this.host.saving {
+                return None;
+            }
+            let binding = this.host.binding.as_ref()?;
+            let file_id = binding.file_id.clone();
+            let version = binding.version.clone();
+            let name = this.file_name.as_ref().map(|n| n.to_string()).unwrap_or_default();
+            if shown {
+                this.begin_busy(crate::i18n::format("file.saving-progress", &[("name", &name)]).into(), window, cx);
+            }
+            let progress = this.progress.clone();
+            let bytes = match progress.run(|| this.host_bytes(window, cx)) {
+                Ok(bytes) => bytes,
+                Err(error) => {
+                    if shown {
+                        this.end_busy(cx);
                     }
-                    this.end_busy(cx);
+                    this.tell_save_failure(&error, cx);
+                    return None;
+                }
+            };
+            progress.made();
+            if this.is_dirty() && !this.host.last_dirty {
+                this.host.last_dirty = true;
+                host::emit(HostEvent::dirty_for(file_id.clone(), true));
+            }
+            this.host.saving = true;
+            if is_active {
+                this.set_status(text("shell.host.saving").to_string(), cx);
+            }
+            Some((file_id, version, name, bytes))
+        });
+        let Some(Some((file_id, version, name_saved, bytes))) = prepared else { return };
+        let size = bytes.len() as u64;
+        cx.spawn_in(window, async move |this, cx| {
+            let result = bridge.save_file(file_id.clone(), bytes, version, trigger).await;
+            this.update_in(cx, |this, window, cx| {
+                if shown {
+                    let _ = this.with_tab_active(doc_id, |this| {
+                        if result.is_ok() {
+                            this.progress.bytes_begin(size);
+                            this.progress.bytes_written(size);
+                        }
+                        this.end_busy(cx);
+                    });
                 }
                 match result {
-                    Ok(version) => {
-                        if let Some(binding) = &mut this.host.binding {
-                            binding.version = version;
-                        }
-                        this.document.mark_clean();
-                        this.cleanup_active_autorecover_file();
-                        this.set_status(text("_shell.saved").to_string(), cx);
-                        this.host_text_save_note(name_saved.as_deref(), cx);
-                        host::emit(HostEvent::Saved(trigger));
-                        this.host_sync_dirty();
-                        if let Some(then) = then {
+                    Ok(new_version) => {
+                        if this.apply_host_save_ok(doc_id, file_id, new_version, trigger, Some(name_saved.as_str()), window, cx)
+                            && let Some(then) = then
+                        {
                             then(this, window, cx);
                         }
                     }
-                    Err(failure) => this.host_failed(failure, window, cx),
+                    Err(failure) => {
+                        let existed = this.with_tab_active(doc_id, |this| {
+                            this.host.saving = false;
+                        });
+                        if existed.is_some() {
+                            this.host_failed(failure, window, cx);
+                        }
+                    }
                 }
             })
             .ok();
@@ -436,7 +662,14 @@ impl BaseEditor {
                 if let Ok(saved) = &result {
                     match kind {
                         SaveKind::SaveAs => {
-                            this.host.binding = Some(HostBinding { folder_id: Some(folder_hint), version: saved.version.clone() });
+                            let existing_file_id = this.host.binding.as_ref().and_then(|b| b.file_id.clone());
+                            let new_file_id = existing_file_id.map(|_| saved.file_id.clone());
+                            this.host.binding = Some(HostBinding {
+                                file_id: new_file_id.clone(),
+                                folder_id: Some(folder_hint),
+                                version: saved.version.clone(),
+                                initial_version: None,
+                            });
                             // The document is the new file now (and writable: the host gave the lock with the file).
                             this.host.read_only = None;
                             this.file_name = Some(saved.file_name.clone().into());
@@ -446,12 +679,13 @@ impl BaseEditor {
                             this.opened_from_legacy = false;
                             this.set_status(text("_shell.saved").to_string(), cx);
                             this.host_text_save_note(Some(&saved.file_name), cx);
-                            host::emit(HostEvent::Saved(SaveTrigger::User));
+                            host::emit(HostEvent::saved_for(new_file_id, SaveTrigger::User));
                             this.host_sync_dirty();
                             this.host_remember_recent(cx);
                         }
                         SaveKind::Export => this.set_status(text("shell.host.exported").to_string(), cx),
                         SaveKind::Copy => this.set_status(text("_shell.copy-saved").to_string(), cx),
+                        SaveKind::New => {}
                     }
                 }
                 done(this, result, window, cx);
@@ -490,6 +724,40 @@ impl BaseEditor {
         self.host.last_dirty = false;
         self.host.saving = false;
         host::emit(HostEvent::DocumentChanged(source));
+    }
+
+    /// K0213 D10/D18/D21: when a secondary host-bound tab closes (after any unsaved confirmation),
+    /// emit `documentClosed`, release only that tab's lock (`releaseFile`), and delete the file via
+    /// `deleteFile({ fileId, ifVersion })` ONLY if it was created via `kind: 'new'` and never saved.
+    pub(crate) fn host_on_tab_closed(&mut self, tab: &crate::tab_document::TabDocument, cx: &mut Context<Self>) {
+        if !host::is_connected() {
+            return;
+        }
+        let Some(binding) = tab.host.binding.as_ref() else { return };
+        let Some(file_id) = binding.file_id.clone() else { return };
+        host::emit(HostEvent::DocumentClosed { file_id: file_id.clone() });
+        let never_saved = binding.is_never_saved_new_file().map(|(_, v)| v.to_string());
+        let closed_name = tab.file_name.as_ref().map(|n| n.to_string()).unwrap_or_default();
+        let release_bridge = host::bridge_with(|c| c.release_file);
+        let delete_bridge = host::bridge_with(|c| c.delete_file);
+        cx.spawn(async move |this, cx| {
+            if let Some(bridge) = release_bridge {
+                let _ = bridge.release_file(file_id.clone()).await;
+            }
+            if let Some(if_version) = never_saved {
+                if let Some(bridge) = delete_bridge {
+                    let _ = bridge.delete_file(file_id, if_version).await;
+                } else {
+                    // K0213 D21 / K-B21a(c): host does not implement deleteFile -> inform the user in a single line.
+                    let note = format("shell.ai.note.unused-file-kept", &[("name", &closed_name)]);
+                    let _ = this.update(cx, |this, cx| {
+                        this.ai_chat.host_notice = Some(note.clone());
+                        this.set_status(note, cx);
+                    });
+                }
+            }
+        })
+        .detach();
     }
 }
 

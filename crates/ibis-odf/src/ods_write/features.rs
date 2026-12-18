@@ -72,49 +72,130 @@ fn entry(tag: &str, v: &CfValue, color: Option<ibis_doc_model::Rgb>) -> String {
     format!("<calcext:{tag} calcext:value=\"{}\" calcext:type=\"{}\"{color}/>", esc(&value), entry_type(&v.kind))
 }
 
-/// `calcext:conditional-formats` of the sheet named `name`, and the named styles the rules use (appended to `styles`,
-/// numbered from `next_style`).
-pub(super) fn conditional(sheet: &Sheet, name: &str, next_style: &mut u32, styles: &mut String) -> String {
+/// Recognise canonical Excel text/error CF formulas (`NOT(ISERROR(SEARCH("t",A1)))`, `ISERROR(SEARCH("t",A1))`,
+/// `LEFT(A1,LEN("t"))="t"`, `RIGHT(A1,LEN("t"))="t"`, `ISERROR(A1)`, `NOT(ISERROR(A1))`) and return the native
+/// `calcext:condition` value string so `ods/features.rs` and LibreOffice Calc round-trip them symmetrically (ODF-S4).
+fn calcext_text_or_error_condition(formula: &str, base_cell: &str) -> Option<String> {
+    let f = formula.trim();
+    let cell_eq = |s: &str| s.trim().replace('$', "").eq_ignore_ascii_case(base_cell);
+    let parse_quoted = |s: &str| -> Option<String> {
+        let s = s.trim();
+        let inner = s.strip_prefix('"')?.strip_suffix('"')?;
+        Some(inner.replace("\"\"", "\""))
+    };
+    let quote_calcext = |t: &str| format!("\"{}\"", t.replace('"', "\"\""));
+
+    if let Some(inner) = f.strip_prefix("ISERROR(").and_then(|s| s.strip_suffix(')')) {
+        if cell_eq(inner) {
+            return Some("is-error".to_string());
+        }
+        if let Some(args) = inner.strip_prefix("SEARCH(").and_then(|s| s.strip_suffix(')'))
+            && let Some((needle, target)) = args.rsplit_once(',')
+            && cell_eq(target)
+            && let Some(t) = parse_quoted(needle)
+        {
+            return Some(format!("not-contains-text({})", quote_calcext(&t)));
+        }
+    }
+    if let Some(inner) = f.strip_prefix("NOT(ISERROR(").and_then(|s| s.strip_suffix("))")) {
+        if cell_eq(inner) {
+            return Some("is-no-error".to_string());
+        }
+        if let Some(args) = inner.strip_prefix("SEARCH(").and_then(|s| s.strip_suffix(')'))
+            && let Some((needle, target)) = args.rsplit_once(',')
+            && cell_eq(target)
+            && let Some(t) = parse_quoted(needle)
+        {
+            return Some(format!("contains-text({})", quote_calcext(&t)));
+        }
+    }
+    for (func, verb) in [("LEFT(", "begins-with"), ("RIGHT(", "ends-with")] {
+        if let Some(rest) = f.strip_prefix(func)
+            && let Some((lhs, rhs)) = rest.rsplit_once(")=")
+            && let Some(t) = parse_quoted(rhs)
+            && let Some((target, len_part)) = lhs.split_once(',')
+            && cell_eq(target)
+        {
+            let lp = len_part.trim();
+            let len_ok = lp.strip_prefix("LEN(").and_then(|s| s.strip_suffix(')')).and_then(parse_quoted).as_deref() == Some(t.as_str())
+                || lp.parse::<usize>().ok() == Some(t.chars().count());
+            if len_ok {
+                return Some(format!("{verb}({})", quote_calcext(&t)));
+            }
+        }
+    }
+    None
+}
+
+/// `calcext:conditional-formats` of the sheet named `name`, the named styles the rules use (appended to `styles`,
+/// numbered from `next_style`), and per-cell ODF 1.3 `<style:map>` entries (`style_maps`) so Excel 365 also renders
+/// value-comparison and formula conditional formats (ODF-S4).
+pub(super) fn conditional(
+    sheet: &Sheet,
+    name: &str,
+    next_style: &mut u32,
+    styles: &mut String,
+    style_maps: &mut std::collections::HashMap<(u32, u32), Vec<(String, String, String)>>,
+) -> String {
     let mut out = String::new();
     for format in &sheet.conditional {
         let Some(first) = format.ranges.first() else { continue };
         let target: Vec<String> = format.ranges.iter().map(|r| format!("{}:{}", address(name, r.first_row, r.first_column), address(name, r.last_row, r.last_column))).collect();
         let base = address(name, first.first_row, first.first_column);
+        let base_cell = format!("{}{}", super::column_letters(first.first_column), first.first_row + 1);
         let mut rules = String::new();
         let mut rules_in_order: Vec<_> = format.rules.iter().collect();
         rules_in_order.sort_by_key(|r| r.priority);
         for rule in rules_in_order {
-            let condition = |value: String, rules: &mut String, styles: &mut String, next: &mut u32| {
-                let style = rule.style.as_ref().map(|s| {
+            let emit_condition = |value: String, map_cond: Option<String>, rules: &mut String, styles: &mut String, next: &mut u32, style_maps: &mut std::collections::HashMap<(u32, u32), Vec<(String, String, String)>>| {
+                let style_name = rule.style.as_ref().map(|s| {
                     *next += 1;
                     let n = format!("ConditionalStyle_{}", *next);
                     styles.push_str(&style_xml(&n, s));
-                    format!(" calcext:apply-style-name=\"{n}\"")
+                    n
                 });
-                rules.push_str(&format!("<calcext:condition{} calcext:value=\"{}\" calcext:base-cell-address=\"{base}\"/>", style.unwrap_or_default(), esc(&value)));
+                let style_attr = style_name.as_deref().map(|n| format!(" calcext:apply-style-name=\"{n}\"")).unwrap_or_default();
+                rules.push_str(&format!("<calcext:condition{style_attr} calcext:value=\"{}\" calcext:base-cell-address=\"{base}\"/>", esc(&value)));
+                if let (Some(mc), Some(sn)) = (map_cond, style_name) {
+                    // Attach `<style:map>` directly to populated cells inside the CF ranges so whole-column/sheet
+                    // ranges neither allocate empty cells nor miss populated cells past row 2048.
+                    for cell in &sheet.cells {
+                        if format.ranges.iter().any(|r| r.first_row <= cell.row && cell.row <= r.last_row && r.first_column <= cell.column && cell.column <= r.last_column) {
+                            style_maps.entry((cell.row, cell.column)).or_default().push((mc.clone(), sn.clone(), base.clone()));
+                        }
+                    }
+                }
             };
             match &rule.kind {
                 CfKind::CellIs { operator, formulas } => {
                     let a = formulas.first().map(|f| odf(f)).unwrap_or_default();
                     let b = formulas.get(1).map(|f| odf(f)).unwrap_or_default();
-                    let value = match operator.as_str() {
-                        "greaterThan" => format!(">{a}"),
-                        "lessThan" => format!("<{a}"),
-                        "greaterThanOrEqual" => format!(">={a}"),
-                        "lessThanOrEqual" => format!("<={a}"),
-                        "equal" => format!("={a}"),
-                        "notEqual" => format!("!={a}"),
-                        "between" => format!("between({a},{b})"),
-                        "notBetween" => format!("not-between({a},{b})"),
+                    let (value, map_cond) = match operator.as_str() {
+                        "greaterThan" => (format!(">{a}"), format!("cell-content()>{a}")),
+                        "lessThan" => (format!("<{a}"), format!("cell-content()<{a}")),
+                        "greaterThanOrEqual" => (format!(">={a}"), format!("cell-content()>={a}")),
+                        "lessThanOrEqual" => (format!("<={a}"), format!("cell-content()<={a}")),
+                        "equal" => (format!("={a}"), format!("cell-content()={a}")),
+                        "notEqual" => (format!("!={a}"), format!("cell-content()!={a}")),
+                        "between" => (format!("between({a},{b})"), format!("cell-content-is-between({a},{b})")),
+                        "notBetween" => (format!("not-between({a},{b})"), format!("cell-content-is-not-between({a},{b})")),
                         _ => continue,
                     };
-                    condition(value, &mut rules, styles, next_style);
+                    emit_condition(value, Some(map_cond), &mut rules, styles, next_style, style_maps);
                 }
-                CfKind::Expression(f) => condition(format!("formula-is({})", odf(f)), &mut rules, styles, next_style),
-                CfKind::Top10 { rank, percent, bottom } => condition(format!("{}-{}({rank})", if *bottom { "bottom" } else { "top" }, if *percent { "percent" } else { "elements" }), &mut rules, styles, next_style),
-                CfKind::AboveAverage { above, equal, std_dev: 0 } => condition(format!("{}-{}average", if *above { "above" } else { "below" }, if *equal { "equal-" } else { "" }), &mut rules, styles, next_style),
-                CfKind::Unique => condition("unique".into(), &mut rules, styles, next_style),
-                CfKind::Duplicate => condition("duplicate".into(), &mut rules, styles, next_style),
+                CfKind::Expression(f) => {
+                    let calcext_val = calcext_text_or_error_condition(f, &base_cell).unwrap_or_else(|| format!("formula-is({})", odf(f)));
+                    let map_cond = format!("is-true-formula({})", odf(f));
+                    emit_condition(calcext_val, Some(map_cond), &mut rules, styles, next_style, style_maps);
+                }
+                CfKind::TimePeriod { formula, .. } if !formula.is_empty() => {
+                    let of = odf(formula);
+                    emit_condition(format!("formula-is({of})"), Some(format!("is-true-formula({of})")), &mut rules, styles, next_style, style_maps);
+                }
+                CfKind::Top10 { rank, percent, bottom } => emit_condition(format!("{}-{}({rank})", if *bottom { "bottom" } else { "top" }, if *percent { "percent" } else { "elements" }), None, &mut rules, styles, next_style, style_maps),
+                CfKind::AboveAverage { above, equal, std_dev: 0 } => emit_condition(format!("{}-{}average", if *above { "above" } else { "below" }, if *equal { "equal-" } else { "" }), None, &mut rules, styles, next_style, style_maps),
+                CfKind::Unique => emit_condition("unique".into(), None, &mut rules, styles, next_style, style_maps),
+                CfKind::Duplicate => emit_condition("duplicate".into(), None, &mut rules, styles, next_style, style_maps),
                 CfKind::ColorScale(points) if points.len() >= 2 => {
                     rules.push_str("<calcext:color-scale>");
                     for (v, c) in points {

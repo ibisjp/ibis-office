@@ -256,6 +256,10 @@ docx.section	अनुभाग
 docx.print-layout	प्रिंट लेआउट
 docx.view.read-mode	पठन मोड
 docx.view.web-layout	वेब लेआउट
+docx.view.web-layout-width	वेब लेआउट चौड़ाई
+docx.view.web-layout-width-standard	मानक (A4)
+docx.view.web-layout-width-wide	चौड़ा
+docx.view.web-layout-width-window	विंडो चौड़ाई
 docx.view.outline	रूपरेखा
 docx.view.draft	ड्राफ़्ट
 docx.view.focus	फ़ोकस
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	ग्रे 50%
 docx.toolbar.quote	उद्धरण
 docx.toolbar.intense-quote	गाढ़ा उद्धरण
 docx.toolbar.list-paragraph	सूची अनुच्छेद
+docx.toolbar.style-strong	सशक्त
+docx.toolbar.style-emphasis	ज़ोर
+docx.toolbar.style-subtle-emphasis	सूक्ष्म ज़ोर
+docx.toolbar.style-intense-emphasis	गहन ज़ोर
+docx.toolbar.style-subtle-reference	सूक्ष्म संदर्भ
+docx.toolbar.style-intense-reference	गहन संदर्भ
+docx.toolbar.style-book-title	पुस्तक शीर्षक
 docx.help-panels.caption	कैप्शन
 docx.toolbar.no-spacing	कोई अंतराल नहीं
 docx.toolbar.toc-heading	विषय-सूची शीर्षक
@@ -2428,8 +2439,8 @@ docx.style-panel.theme-body-east-asian	+मुख्य टेक्स्ट (�
 docx.style-panel.theme-heading-east-asian	+शीर्षक (एशियाई)
 docx.odt-unkept.shapes	आकृतियाँ और टेक्स्ट बॉक्स
 docx.odt-unkept.row-lines	तालिका की पंक्तियों के भीतर खींची गई रेखाएँ (Ichitaro दस्तावेज़ों से)
-docx.odt-unkept.format-changes	अनुच्छेद, तालिका और पृष्ठ स्वरूपण के ट्रैक किए गए परिवर्तन
 docx.print.comment-balloon	टिप्पणी की गई [{mark}]:
+docx.print.format-balloon	स्वरूपित:
 docx.show-borders-and-shading	बॉर्डर और छायांकन…
 docx.borders-shading.title	बॉर्डर और छायांकन
 docx.borders-shading.setting	सेटिंग

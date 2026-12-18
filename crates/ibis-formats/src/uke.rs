@@ -17,10 +17,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use ibis_doc_model::{
-    CellKind, CellStyle, CellValue, EmuRect, Shape, ShapeKind, Sheet, SheetCell, SheetState, Slide,
-    WorkbookSheet,
-};
+use ibis_doc_model::{CellKind, CellStyle, CellValue, ShapeKind, Sheet, SheetCell, Slide};
 
 use crate::{Error, Opened};
 
@@ -277,27 +274,25 @@ pub fn open_uke_with_master(
 ) -> Result<Opened, Error> {
     let doc = parse_uke(data)?;
     let blank = crate::blank::blank_file(crate::Kind::Workbook)?;
-    let mut opened = crate::save::open(blank)?;
+    let mut opened = crate::save::open_blank_for_import(blank)?;
 
     let detail_cells = build_detail_cells(&doc, master);
     let summary_cells = build_summary_cells(&doc);
 
+    let detail_name = crate::words::text("medical.uke.sheet-detail");
+    let summary_name = crate::words::text("medical.uke.sheet-summary");
+
     // Populate first sheet: レセプト明細
-    if let Some(wb_arc) = opened.presentation.workbook.as_mut()
-        && let Some(first_meta) = Arc::make_mut(wb_arc).sheets.first_mut()
-    {
-        first_meta.name = crate::words::text("medical.uke.sheet-detail");
-    }
-    // The sheet tab shows the slide's name, so set it as well (the blank workbook names it "Sheet1").
-    if let Some(slide) = opened.presentation.slides.first_mut() {
-        slide.name = Some(crate::words::text("medical.uke.sheet-detail"));
-    }
     if let Some(slide) = opened.presentation.slides.first_mut() {
         attach_cells_to_slide(slide, detail_cells);
     }
+    let rename = ibis_doc_model::sheet_ops::StructureEdit::RenameSheet { sheet: 0, name: detail_name };
+    ibis_doc_model::sheet_ops::apply_structure(&mut opened.presentation, &rename);
+    if let Some(wb_arc) = opened.presentation.workbook.as_mut() {
+        Arc::make_mut(wb_arc).structure.push(rename);
+    }
 
     // Add second sheet: レセプトサマリー
-    let summary_slide_id = opened.presentation.new_slide_id();
     let template_sheet = opened
         .presentation
         .slides
@@ -317,29 +312,16 @@ pub fn open_uke_with_master(
     };
     ensure_bold_style(&mut summary_sheet);
 
-    let mut summary_slide = Slide::new(summary_slide_id);
-    summary_slide.name = Some(crate::words::text("medical.uke.sheet-summary"));
-    let template_frame = opened
-        .presentation
-        .slides
-        .first()
-        .and_then(|s| s.shapes.first())
-        .map(|sh| sh.frame)
-        .unwrap_or_else(|| EmuRect::new(0, 0, 0, 0));
-    summary_slide.shapes.push(Shape::new(
-        opened.presentation.new_shape_id(),
-        template_frame,
-        ShapeKind::Sheet(Arc::new(summary_sheet)),
-    ));
-    opened.presentation.slides.push(summary_slide);
+    let add = ibis_doc_model::sheet_ops::StructureEdit::AddSheet {
+        sheet: 1,
+        name: summary_name,
+        slide: opened.presentation.new_slide_id(),
+        shape: opened.presentation.new_shape_id(),
+        content: Arc::new(summary_sheet),
+    };
+    ibis_doc_model::sheet_ops::apply_structure(&mut opened.presentation, &add);
     if let Some(wb_arc) = opened.presentation.workbook.as_mut() {
-        Arc::make_mut(wb_arc).sheets.push(WorkbookSheet {
-            name: crate::words::text("medical.uke.sheet-summary"),
-            state: SheetState::Visible,
-            slide: Some(summary_slide_id),
-            hidden: None,
-            other: false,
-        });
+        Arc::make_mut(wb_arc).structure.push(add);
     }
 
     Ok(opened)

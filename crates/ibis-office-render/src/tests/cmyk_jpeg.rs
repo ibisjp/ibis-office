@@ -4,7 +4,7 @@
 //! `test/editing/cmyk-inks.jpg` (Pillow, Adobe `APP14`, inverted inks): quadrants of pure C, M, Y and K at the top, a cyan ramp
 //! under them. The picture is read as the inks it holds and the converter in use makes the colours.
 
-use super::{adobe_transform, decode};
+use super::{as_png, decode, is_cmyk, jpeg_pixels};
 use ibis_doc_model::{Cmyk, CmykConverter, OpenCmykConverter};
 
 fn file() -> Vec<u8> {
@@ -15,9 +15,44 @@ fn near(a: image::Rgba<u8>, b: ibis_doc_model::Rgb, tolerance: i32) -> bool {
     (a[0] as i32 - b.r() as i32).abs() <= tolerance && (a[1] as i32 - b.g() as i32).abs() <= tolerance && (a[2] as i32 - b.b() as i32).abs() <= tolerance
 }
 
+fn named(name: &str) -> Vec<u8> {
+    std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing").join(name)).expect("the test picture")
+}
+
 #[test]
-fn the_picture_is_adobe_cmyk() {
-    assert_eq!(adobe_transform(&file()), Some(0));
+fn a_four_component_jpeg_is_known_by_its_frame() {
+    assert!(is_cmyk(&file()));
+    assert!(!is_cmyk(&[]) && !is_cmyk(&[0xff, 0xd8]) && !is_cmyk(b"GIF89a"));
+}
+
+/// #450 (T2, D5): the three ways the inks are stored (Adobe CMYK, Adobe YCCK, no marker) give the same colours, whole and shrunk: the inks are inverted in all of them, as Word reads them.
+#[test]
+fn issue450_the_three_ways_of_storing_the_inks_give_the_same_colours() {
+    let converter = OpenCmykConverter;
+    for name in ["cmyk-450-adobe.jpg", "cmyk-450-ycck.jpg", "cmyk-450-plain.jpg"] {
+        let data = named(name);
+        let whole = decode(&data, &converter).expect("decoded");
+        let shrunk = super::decode_shrunk(&data, &converter, (200, 150)).expect("shrunk");
+        let by_rows = super::decode_with(&data, &converter, Some((200, 150))).expect("shrunk row by row (the browser's way)");
+        for image in [whole, shrunk, by_rows] {
+            let (w, h) = image.dimensions();
+            for ((x, y), ink) in [((w / 4, h / 4), Cmyk::new(100, 0, 0, 0)), ((3 * w / 4, h / 4), Cmyk::new(0, 100, 0, 0)), ((w / 4, 3 * h / 4), Cmyk::new(0, 0, 100, 0)), ((3 * w / 4, 3 * h / 4), Cmyk::new(0, 0, 0, 100))] {
+                assert!(near(*image.get_pixel(x, y), converter.to_rgb(ink), 8), "{name} at {w}x{h}: {ink:?} is {:?}", image.get_pixel(x, y));
+            }
+        }
+    }
+}
+
+/// #450 T12: a file cut short is refused or decoded, never a panic.
+#[test]
+fn issue450_a_cut_file_does_not_panic() {
+    for name in ["cmyk-450-adobe.jpg", "cmyk-450-ycck.jpg", "cmyk-450-plain.jpg"] {
+        let data = named(name);
+        for n in 0..10 {
+            let cut = &data[..data.len() * n / 10];
+            let _ = (is_cmyk(cut), decode(cut, &OpenCmykConverter), super::decode_shrunk(cut, &OpenCmykConverter, (100, 75)), super::decode_with(cut, &OpenCmykConverter, Some((100, 75))), jpeg_pixels(cut), as_png(cut));
+        }
+    }
 }
 
 #[test]
@@ -62,6 +97,18 @@ fn another_converter_makes_other_colours() {
 }
 
 #[test]
+fn issue369_decode_shrunk_matches_converter_colours() {
+    let converter = OpenCmykConverter;
+    let img = super::decode_shrunk(&file(), &converter, (16, 16)).expect("shrunk four-component JPEG");
+    assert_eq!(img.dimensions(), (16, 16));
+    for ((x, y), ink) in [((2, 2), Cmyk::new(100, 0, 0, 0)), ((14, 2), Cmyk::new(0, 100, 0, 0)), ((2, 6), Cmyk::new(0, 0, 100, 0)), ((14, 6), Cmyk::new(0, 0, 0, 100))] {
+        let want = converter.to_rgb(ink);
+        let got = *img.get_pixel(x, y);
+        assert!(near(got, want, 8), "shrunk {ink:?} at ({x},{y}): {got:?}, want {want:?}");
+    }
+}
+
+#[test]
 fn a_three_component_jpeg_is_not_taken() {
     let mut rgb = Vec::new();
     let img = image::RgbImage::new(8, 8);
@@ -81,6 +128,7 @@ fn a_picture_of_a_file_is_drawn_as_rgb() {
 }
 
 /// `file()` with `profile` put in as `APP2` `ICC_PROFILE` segments of `piece` bytes (written in reverse order: the sequence numbers decide).
+#[cfg(feature = "export")]
 fn with_profile(profile: &[u8], piece: usize) -> Vec<u8> {
     let jpeg = file();
     let chunks: Vec<&[u8]> = profile.chunks(piece).collect();
@@ -97,9 +145,15 @@ fn with_profile(profile: &[u8], piece: usize) -> Vec<u8> {
 }
 
 /// The profile inside the picture makes the colours, not the converter in use (PowerPoint's way); the pieces of a profile are joined by their numbers.
+#[cfg(feature = "export")]
 #[test]
 fn the_profile_inside_the_picture_makes_the_colours() {
-    let Ok(profile) = std::fs::read("/System/Library/ColorSync/Profiles/Generic CMYK Profile.icc") else { return };
+    // (A CMYK profile each system has; none is in the repository. Linux has none.)
+    let known = ["/System/Library/ColorSync/Profiles/Generic CMYK Profile.icc", "C:\\Windows\\System32\\spool\\drivers\\color\\RSWOP.icm"];
+    let Some(profile) = known.iter().find_map(|p| std::fs::read(p).ok()) else {
+        assert!(!cfg!(any(windows, target_os = "macos")), "the system's CMYK profile is not where it was");
+        return;
+    };
     assert_eq!(super::embedded_profile(&with_profile(&profile, 20_000)).as_deref(), Some(&profile[..]));
     let own = super::EmbeddedProfile::new(&profile).expect("a CMYK profile");
     for piece in [20_000, 60_000] {
@@ -116,6 +170,7 @@ fn the_profile_inside_the_picture_makes_the_colours() {
 /// Measured on PowerPoint for Windows: a Lab-based CMYK JPEG (Adobe `APP14` transform 0, a 557 KB profile) of the `.ppt` corpus 017 against the picture PowerPoint wrote to its
 /// PDF. The files are private (`target/cm/`, made by `scripts/` of the corpus; skipped when absent): the mean absolute error per channel must stay below 6, 6.5 and 9.5
 /// (5.2, 5.9, 9.1 when measured; the old table path gave 12.4, 15.3, 18.7).
+#[cfg(feature = "export")]
 #[test]
 fn a_lab_based_profile_in_the_picture_gives_what_powerpoint_wrote() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/cm");

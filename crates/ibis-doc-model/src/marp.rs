@@ -22,6 +22,15 @@ pub struct MarpOrigin {
     pub fitted: bool,
 }
 
+/// A `:::handout ... :::` block preserved for handout DOCX export (#404 stage 2-D).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MarpHandoutBlock {
+    /// Original fenced block text (including opening/closing `:::...` lines) for lossless `.md` round-trip.
+    pub raw: String,
+    /// Inner Markdown body (without the opening/closing fence lines) for handout DOCX export.
+    pub body: String,
+}
+
 /// One slide of a Marp deck.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MarpSlideOrigin {
@@ -35,6 +44,10 @@ pub struct MarpSlideOrigin {
     pub built: Slide,
     /// What each shape made for the slide is (a shape added later has none: it is written as body text).
     pub roles: Vec<(ShapeId, MarpRole)>,
+    /// `:::handout` blocks belonging to this slide (excluded from slide shapes and presenter notes).
+    pub handouts: Vec<MarpHandoutBlock>,
+    /// Original fenced code blocks (`(shape_id, language, source)`) rendered as technical diagrams or native charts (#404 stage 3a).
+    pub diagrams: Vec<(ShapeId, String, String)>,
 }
 
 /// What a shape made from a Marp slide stands for.
@@ -58,4 +71,10 @@ pub enum MarpRole {
     Table,
     /// The box shown for a picture that could not be read.
     Missing,
+    /// A brand logo placed in the corner margin (brand YAML).
+    Logo,
+    /// A decorative card frame, accent bar, or timeline connector added by a structured layout (`_layout`).
+    Decoration,
+    /// A technical diagram (`arch`, `dot`/`graphviz`, `d2`, `mermaid`, `plantuml`) or native `bench` chart (#404 stage 3a).
+    Diagram,
 }

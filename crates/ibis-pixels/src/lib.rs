@@ -17,6 +17,9 @@
 //! A picture whose own size says a side over [`MAX_SIDE`] is refused (`TooLarge`) before anything is made of it (a false size in a header does not allocate), and a
 //! broken picture is an error (`Broken`), never a panic; what was read of it is not given back.
 
+#[cfg(not(target_family = "wasm"))]
+mod webp;
+
 use image::RgbaImage;
 use std::io::Cursor;
 
@@ -33,10 +36,13 @@ pub enum Kind {
     Png,
     /// A GIF of one frame (a GIF that plays keeps its frames: `Unsupported`).
     Gif,
-    /// A Windows bitmap of 24 bits, or of 8 bits with a palette, uncompressed (the rows are read from the file one at a time; any other kind: `Unsupported`).
+    /// A Windows bitmap (1/4/8/16/24/32-bit uncompressed, 16/32-bit `BI_BITFIELDS`/`BI_ALPHABITFIELDS`, RLE4/RLE8; read row-by-row or streamed without a full-image buffer).
     Bmp,
-    /// A TIFF of 8-bit grey (black is zero) or RGB in strips (the strips are decoded one at a time; tiles, planar, 16 bits, CMYK, palette: `Unsupported`).
+    /// A TIFF (8/16-bit Gray/GrayA/RGB/RGBA/CMYK/CMYKA/Palette, WhiteIsZero/BlackIsZero, chunky or planar, strips or tiles; decoded one chunk at a time).
     Tiff,
+    /// A WebP (VP8 lossy 2-MB-row streaming, VP8L lossless row streaming, VP8X + ALPH, ANIM first frame; desktop only, Web keeps `browser_shrink`).
+    #[cfg(not(target_family = "wasm"))]
+    Webp,
 }
 
 /// Why a picture was not shrunk while it was decoded.
@@ -148,9 +154,8 @@ impl Shrinker {
     }
 }
 
-/// The area average of pixels given in any order (the passes of an interlaced PNG): each source pixel adds its colour, weighted by the part of it that lies in each target pixel, to the sums
+/// The area average of pixels given in any order (the passes of an interlaced PNG, TIFF tiles, or RLE BMPs): each source pixel adds its colour, weighted by the part of it that lies in each target pixel, to the sums
 /// of those target pixels (at most 2 across and 2 down); when all pixels have come it is the same average as `Shrinker`'s. Only the target's sums are held (4 floats a target pixel).
-#[cfg(not(target_family = "wasm"))]
 struct Scatter {
     src_w: usize,
     src_h: usize,
@@ -161,7 +166,6 @@ struct Scatter {
     sums: Vec<f32>,
 }
 
-#[cfg(not(target_family = "wasm"))]
 impl Scatter {
     // limit-ok: w and h are at most the target size, and the source passed `check` (image_limit::within, 16384 per side) before this is made
     fn new(src_w: usize, src_h: usize, w: usize, h: usize) -> Self {
@@ -229,6 +233,8 @@ pub fn decode_shrunk(data: &[u8], kind: Kind, target: (u32, u32)) -> Result<Rgba
         Kind::Gif => gif(data, target),
         Kind::Bmp => bmp(data, target),
         Kind::Tiff => tiff(data, target),
+        #[cfg(not(target_family = "wasm"))]
+        Kind::Webp => webp::decode_webp_shrunk(data, target),
     }
 }
 
@@ -414,6 +420,8 @@ pub fn kind_of(bytes: &[u8]) -> Option<Kind> {
         [b'G', b'I', b'F', b'8', ..] => Some(Kind::Gif),
         [b'B', b'M', ..] => Some(Kind::Bmp),
         [b'I', b'I', 0x2A, 0x00, ..] | [b'M', b'M', 0x00, 0x2A, ..] => Some(Kind::Tiff),
+        #[cfg(not(target_family = "wasm"))]
+        [b'R', b'I', b'F', b'F', _, _, _, _, b'W', b'E', b'B', b'P', ..] => Some(Kind::Webp),
         _ => None,
     }
 }
@@ -579,6 +587,39 @@ fn gif(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
     Ok(shrinker.finish())
 }
 
+/// Standard subtractive CMYK ink `(c, m, y, k)` in `0..=255` (`0` = no ink, `255` = full ink) to sRGB.
+fn cmyk_ink_to_rgb(c: u8, m: u8, y: u8, k: u8) -> [u8; 3] {
+    let k_inv = 255 - u32::from(k);
+    [
+        (((255 - u32::from(c)) * k_inv + 127) / 255) as u8,
+        (((255 - u32::from(m)) * k_inv + 127) / 255) as u8,
+        (((255 - u32::from(y)) * k_inv + 127) / 255) as u8,
+    ]
+}
+
+/// Decode a four-component CMYK/YCCK JPEG using `jpeg-decoder`'s DCT scaling (`1/2`, `1/4`, `1/8`) to cover `target`,
+/// returning `(scaled_width, scaled_height, canonical_cmyk_inks)` where each pixel is 4 bytes `[C, M, Y, K]` (`0` = no ink, `255` = full ink).
+/// Used by `ibis-office-render::cmyk_jpeg` so ICC profiles and user CMYK converters run on DCT-downscaled pixels (#369).
+#[cfg(not(target_family = "wasm"))]
+// limit-ok: the frame passed `check` (image_limit::within) before decoding
+pub fn decode_cmyk_jpeg_scaled(data: &[u8], target: (u32, u32)) -> Result<(u32, u32, Vec<u8>), Error> {
+    let mut decoder = jpeg_decoder::Decoder::new(Cursor::new(data));
+    decoder.read_info().map_err(|e| Error::Broken(e.to_string()))?;
+    let info = decoder.info().ok_or_else(|| Error::Broken("no frame".into()))?;
+    check(info.width as u64, info.height as u64, target)?;
+    if info.pixel_format != jpeg_decoder::PixelFormat::CMYK32 {
+        return Err(Error::Unsupported);
+    }
+    let (scaled_w, scaled_h) = decoder.scale(target.0.min(u16::MAX as u32) as u16, target.1.min(u16::MAX as u32) as u16).map_err(|e| Error::Broken(e.to_string()))?;
+    let pixels = decoder.decode().map_err(|e| Error::Broken(e.to_string()))?;
+    let expected = (scaled_w as usize) * (scaled_h as usize) * 4;
+    if pixels.len() != expected {
+        return Err(Error::Broken("the pixels are not the size the frame says".into()));
+    }
+    // `jpeg-decoder` gives the inks themselves: it takes the stored samples as inverted (255 is no ink), with an Adobe marker and without one, as Word does (#450).
+    Ok((u32::from(scaled_w), u32::from(scaled_h), pixels))
+}
+
 #[cfg(not(target_family = "wasm"))]
 // limit-ok: the frame passed `check` (image_limit::within) above, and the pixels are as long as the frame says
 fn jpeg(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
@@ -592,6 +633,7 @@ fn jpeg(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
     let channels = match info.pixel_format {
         jpeg_decoder::PixelFormat::L8 => 1,
         jpeg_decoder::PixelFormat::RGB24 => 3,
+        jpeg_decoder::PixelFormat::CMYK32 => 4,
         _ => return Err(Error::Unsupported),
     };
     let (src_w, src_h) = (scaled_w as usize, scaled_h as usize);
@@ -603,7 +645,14 @@ fn jpeg(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
     let mut row = vec![0u8; src_w * 4];
     for source in pixels.chunks_exact(src_w * channels) {
         for (x, p) in source.chunks_exact(channels).enumerate() {
-            let rgba = if channels == 1 { [p[0], p[0], p[0], 255] } else { [p[0], p[1], p[2], 255] };
+            let rgba = match channels {
+                1 => [p[0], p[0], p[0], 255],
+                3 => [p[0], p[1], p[2], 255],
+                _ => {
+                    let [r, g, b] = cmyk_ink_to_rgb(p[0], p[1], p[2], p[3]);
+                    [r, g, b, 255]
+                }
+            };
             row[x * 4..x * 4 + 4].copy_from_slice(&rgba);
         }
         shrinker.push_row(&row);
@@ -611,8 +660,20 @@ fn jpeg(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
     Ok(shrinker.finish())
 }
 
-/// A Windows bitmap read one row at a time from the file's own bytes: 24 bits (BGR) or 8 bits with a palette, no compression, `BITMAPINFOHEADER` or a later header; the rows are
-/// as the file stores them (bottom-up unless the height is negative), padded to 4 bytes. Anything else is `Unsupported` (the caller decodes it as always).
+fn extract_bitfield(px: u32, mask: u32) -> u8 {
+    if mask == 0 {
+        return 0;
+    }
+    let shift = mask.trailing_zeros();
+    let bits = mask.count_ones();
+    let max = (1u64 << bits) - 1;
+    let val = u64::from((px & mask) >> shift);
+    ((val * 255 + max / 2) / max).min(255) as u8
+}
+
+/// A Windows bitmap read one row (or RLE run) at a time from the file's own bytes (#369):
+/// supports 1/4/8/16/24/32-bit uncompressed (`BI_RGB`), 16/32-bit `BI_BITFIELDS`/`BI_ALPHABITFIELDS`,
+/// and `RLE4`/`RLE8` compression (`BITMAPINFOHEADER` or later). Anything else is `Unsupported`.
 // limit-ok: the frame passed `check` (image_limit::within, 16384 per side) before any row is read, and the buffers are a row or the target
 fn bmp(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
     let le16 = |at: usize| data.get(at..at + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));
@@ -628,81 +689,483 @@ fn bmp(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
     }
     let width = le32(18).ok_or_else(broken)? as i32;
     let height = le32(22).ok_or_else(broken)? as i32;
+    let planes = le16(26).ok_or_else(broken)?;
     let (bits, compression, colours) = (le16(28).ok_or_else(broken)?, le32(30).ok_or_else(broken)?, le32(46).ok_or_else(broken)? as usize);
-    let (width, top_down, height) = (width.unsigned_abs(), height < 0, height.unsigned_abs());
-    check(u64::from(width), u64::from(height), target)?;
-    if width == 0 || compression != 0 || !matches!(bits, 8 | 24) {
+    if width <= 0 || height == 0 || planes != 1 {
         return Err(Error::Unsupported);
     }
+    let (width, top_down, height) = (width.unsigned_abs(), height < 0, height.unsigned_abs());
+    check(u64::from(width), u64::from(height), target)?;
     let (src_w, src_h) = (width as usize, height as usize);
-    let palette: Vec<[u8; 3]> = if bits == 8 {
-        let n = if colours == 0 { 256 } else { colours.min(256) };
-        let at = 14 + header;
-        (0..n).map(|i| data.get(at + i * 4..at + i * 4 + 3).map(|b| [b[2], b[1], b[0]])).collect::<Option<Vec<_>>>().ok_or_else(broken)?
-    } else {
-        Vec::new()
-    };
-    let stride = (src_w * usize::from(bits)).div_ceil(32) * 4;
     let (w, h) = ((target.0 as usize).min(src_w).max(1), (target.1 as usize).min(src_h).max(1));
-    let mut shrinker = Shrinker::new(src_w, src_h, w, h);
-    let mut row = vec![0u8; src_w * 4];
-    for y in 0..src_h {
-        let stored = if top_down { y } else { src_h - 1 - y };
-        let at = offset + stored * stride;
-        let source = data.get(at..at + src_w * usize::from(bits) / 8).ok_or_else(broken)?;
-        for (x, px) in row.chunks_exact_mut(4).enumerate() {
-            let rgb = if bits == 24 { [source[x * 3 + 2], source[x * 3 + 1], source[x * 3]] } else { *palette.get(usize::from(source[x])).unwrap_or(&[0, 0, 0]) };
-            px.copy_from_slice(&[rgb[0], rgb[1], rgb[2], 255]);
+
+    // Read palette for indexed formats (1/4/8-bit BI_RGB or RLE4/RLE8).
+    let read_palette = |max_entries: usize| -> Result<Vec<[u8; 3]>, Error> {
+        let n = if colours == 0 { max_entries } else { colours.min(max_entries) };
+        let at = 14 + header;
+        (0..n).map(|i| data.get(at + i * 4..at + i * 4 + 3).map(|b| [b[2], b[1], b[0]])).collect::<Option<Vec<_>>>().ok_or_else(broken)
+    };
+
+    match (compression, bits) {
+        // RLE8 (compression 1) and RLE4 (compression 2) — always bottom-up, streamed into `Scatter`.
+        (1, 8) | (2, 4) if !top_down => {
+            let palette = read_palette(1usize << bits)?;
+            let mut scatter = Scatter::new(src_w, src_h, w, h);
+            let mut pos = offset;
+            let mut x = 0usize;
+            let mut y = src_h - 1;
+            let put_idx = |scatter: &mut Scatter, px: usize, py: usize, idx: u8| {
+                if px < src_w && py < src_h {
+                    let [r, g, b] = *palette.get(usize::from(idx)).unwrap_or(&[0, 0, 0]);
+                    scatter.put(px, py, [r, g, b, 255]);
+                }
+            };
+            while pos + 1 < data.len() {
+                let first = data[pos];
+                let second = data[pos + 1];
+                pos += 2;
+                if first == 0 {
+                    match second {
+                        0 => {
+                            // End of line.
+                            x = 0;
+                            if let Some(ny) = y.checked_sub(1) {
+                                y = ny;
+                            } else {
+                                break;
+                            }
+                        }
+                        1 => break, // End of bitmap.
+                        2 => {
+                            let dx = *data.get(pos).ok_or_else(broken)? as usize;
+                            let dy = *data.get(pos + 1).ok_or_else(broken)? as usize;
+                            pos += 2;
+                            x = x.saturating_add(dx);
+                            if dy > y {
+                                break;
+                            }
+                            y -= dy;
+                        }
+                        count => {
+                            let n = usize::from(count);
+                            if compression == 1 {
+                                let slice = data.get(pos..pos + n).ok_or_else(broken)?;
+                                for &idx in slice {
+                                    put_idx(&mut scatter, x, y, idx);
+                                    x += 1;
+                                }
+                                pos += n + (n & 1);
+                            } else {
+                                let bytes_needed = n.div_ceil(2);
+                                let slice = data.get(pos..pos + bytes_needed).ok_or_else(broken)?;
+                                for i in 0..n {
+                                    let byte = slice[i / 2];
+                                    let idx = if i % 2 == 0 { byte >> 4 } else { byte & 0x0f };
+                                    put_idx(&mut scatter, x, y, idx);
+                                    x += 1;
+                                }
+                                pos += bytes_needed + (bytes_needed & 1);
+                            }
+                        }
+                    }
+                } else {
+                    let n = usize::from(first);
+                    if compression == 1 {
+                        for _ in 0..n {
+                            put_idx(&mut scatter, x, y, second);
+                            x += 1;
+                        }
+                    } else {
+                        let hi = second >> 4;
+                        let lo = second & 0x0f;
+                        for i in 0..n {
+                            put_idx(&mut scatter, x, y, if i % 2 == 0 { hi } else { lo });
+                            x += 1;
+                        }
+                    }
+                }
+            }
+            Ok(scatter.finish())
         }
-        shrinker.push_row(&row);
+        // Uncompressed (`BI_RGB`) 1/4/8/16/24/32-bit, or bitfields (`BI_BITFIELDS` 3 / `BI_ALPHABITFIELDS` 6) 16/32-bit.
+        (0, 1 | 4 | 8 | 16 | 24 | 32) | (3 | 6, 16 | 32) => {
+            let palette = if bits <= 8 { read_palette(1usize << bits)? } else { Vec::new() };
+            let masks = if compression == 3 || compression == 6 {
+                let r_mask = le32(54).ok_or_else(broken)?;
+                let g_mask = le32(58).ok_or_else(broken)?;
+                let b_mask = le32(62).ok_or_else(broken)?;
+                let a_mask = if header >= 56 || compression == 6 { le32(66).ok_or_else(broken)? } else { 0 };
+                Some((r_mask, g_mask, b_mask, a_mask))
+            } else {
+                None
+            };
+            let stride = (src_w * usize::from(bits)).div_ceil(32) * 4;
+            let row_bytes = (src_w * usize::from(bits)).div_ceil(8);
+            let mut shrinker = Shrinker::new(src_w, src_h, w, h);
+            let mut row = vec![0u8; src_w * 4];
+            for y in 0..src_h {
+                let stored = if top_down { y } else { src_h - 1 - y };
+                let at = offset.checked_add(stored.checked_mul(stride).ok_or_else(broken)?).ok_or_else(broken)?;
+                let source = data.get(at..at + row_bytes).ok_or_else(broken)?;
+                match bits {
+                    1 => {
+                        for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                            let idx = usize::from((source[x / 8] >> (7 - (x % 8))) & 1);
+                            let [r, g, b] = *palette.get(idx).unwrap_or(&[0, 0, 0]);
+                            px.copy_from_slice(&[r, g, b, 255]);
+                        }
+                    }
+                    4 => {
+                        for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                            let byte = source[x / 2];
+                            let idx = usize::from(if x % 2 == 0 { byte >> 4 } else { byte & 0x0f });
+                            let [r, g, b] = *palette.get(idx).unwrap_or(&[0, 0, 0]);
+                            px.copy_from_slice(&[r, g, b, 255]);
+                        }
+                    }
+                    8 => {
+                        for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                            let [r, g, b] = *palette.get(usize::from(source[x])).unwrap_or(&[0, 0, 0]);
+                            px.copy_from_slice(&[r, g, b, 255]);
+                        }
+                    }
+                    16 => {
+                        let (rm, gm, bm, am) = masks.unwrap_or((0x7c00, 0x03e0, 0x001f, 0));
+                        for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                            let v = u32::from(u16::from_le_bytes([source[x * 2], source[x * 2 + 1]]));
+                            let a = if am == 0 { 255 } else { extract_bitfield(v, am) };
+                            px.copy_from_slice(&[extract_bitfield(v, rm), extract_bitfield(v, gm), extract_bitfield(v, bm), a]);
+                        }
+                    }
+                    24 => {
+                        for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                            px.copy_from_slice(&[source[x * 3 + 2], source[x * 3 + 1], source[x * 3], 255]);
+                        }
+                    }
+                    32 => {
+                        if let Some((rm, gm, bm, am)) = masks {
+                            for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                                let v = u32::from_le_bytes([source[x * 4], source[x * 4 + 1], source[x * 4 + 2], source[x * 4 + 3]]);
+                                let a = if am == 0 { 255 } else { extract_bitfield(v, am) };
+                                px.copy_from_slice(&[extract_bitfield(v, rm), extract_bitfield(v, gm), extract_bitfield(v, bm), a]);
+                            }
+                        } else {
+                            // Standard BI_RGB 32-bit BMP (matching `image::codecs::bmp::BmpDecoder` RGB32: 4th byte is reserved/opaque).
+                            for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                                px.copy_from_slice(&[source[x * 4 + 2], source[x * 4 + 1], source[x * 4], 255]);
+                            }
+                        }
+                    }
+                    _ => unreachable!(),
+                }
+                shrinker.push_row(&row);
+            }
+            Ok(shrinker.finish())
+        }
+        _ => Err(Error::Unsupported),
     }
-    Ok(shrinker.finish())
 }
 
-/// A TIFF read one strip at a time: 8-bit grey (black is zero) or RGB, in strips as wide as the picture; the strips are decoded by the `tiff` crate and their rows go through the area average.
-// limit-ok: the frame passed `check` (image_limit::within, 16384 per side) before any strip is read, and the buffers are a strip or the target
+enum TiffSamples<'a> {
+    U8(&'a [u8]),
+    U16(&'a [u16]),
+}
+
+impl<'a> TiffSamples<'a> {
+    fn from_result(res: &'a tiff::decoder::DecodingResult) -> Result<Self, Error> {
+        match res {
+            tiff::decoder::DecodingResult::U8(v) => Ok(Self::U8(v)),
+            tiff::decoder::DecodingResult::U16(v) => Ok(Self::U16(v)),
+            _ => Err(Error::Unsupported),
+        }
+    }
+    fn len(&self) -> usize {
+        match self {
+            Self::U8(v) => v.len(),
+            Self::U16(v) => v.len(),
+        }
+    }
+    fn as_u8(&self, idx: usize) -> u8 {
+        match self {
+            Self::U8(v) => v[idx],
+            Self::U16(v) => (v[idx] >> 8) as u8,
+        }
+    }
+    fn as_usize(&self, idx: usize) -> usize {
+        match self {
+            Self::U8(v) => usize::from(v[idx]),
+            Self::U16(v) => usize::from(v[idx]),
+        }
+    }
+}
+
+fn unpremultiply(r: u8, g: u8, b: u8, a: u8) -> [u8; 4] {
+    if a == 0 {
+        [0, 0, 0, 0]
+    } else if a == 255 {
+        [r, g, b, 255]
+    } else {
+        let a32 = u32::from(a);
+        [
+            ((u32::from(r) * 255 + a32 / 2) / a32).min(255) as u8,
+            ((u32::from(g) * 255 + a32 / 2) / a32).min(255) as u8,
+            ((u32::from(b) * 255 + a32 / 2) / a32).min(255) as u8,
+            a,
+        ]
+    }
+}
+
+/// A TIFF read one strip or tile at a time (#369): supports 8/16-bit Gray, GrayA, RGB, RGBA, CMYK, CMYKA, and Palette,
+/// WhiteIsZero and BlackIsZero, chunky (`planar == 1`) and separate (`planar == 2`), strips (`Shrinker`) and tiles (`Scatter`).
+// limit-ok: the frame passed `check` (image_limit::within, 16384 per side) before any chunk is read, and the buffers are one chunk or the target
 fn tiff(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
-    use tiff::decoder::{Decoder, DecodingResult};
+    use tiff::decoder::Decoder;
     use tiff::tags::Tag;
-    let broken = |e: tiff::TiffError| Error::Broken(e.to_string());
+    let broken = |e: tiff::TiffError| match e {
+        tiff::TiffError::UnsupportedError(_) => Error::Unsupported,
+        other => Error::Broken(other.to_string()),
+    };
     let mut decoder = Decoder::new(Cursor::new(data)).map_err(broken)?;
     let (width, height) = decoder.dimensions().map_err(broken)?;
     check(u64::from(width), u64::from(height), target)?;
-    let channels = match decoder.colortype().map_err(broken)? {
-        tiff::ColorType::Gray(8) => 1,
-        tiff::ColorType::RGB(8) => 3,
+
+    #[derive(Clone, Copy)]
+    enum PixelKind {
+        Gray,
+        GrayA { premul: bool },
+        Rgb,
+        Rgba { premul: bool },
+        Cmyk,
+        Cmyka { premul: bool },
+        Palette,
+    }
+
+    let photometric = decoder.get_tag_u32(Tag::PhotometricInterpretation).ok();
+    let premul = decoder.get_tag_u32_vec(Tag::ExtraSamples).ok().and_then(|v| v.first().copied()) == Some(1);
+    let color_type = decoder.colortype().map_err(broken)?;
+    let (kind, samples) = match color_type {
+        // Note: `tiff` 0.11 already inverts `WhiteIsZero` (photometric = 0) inside `read_chunk`.
+        tiff::ColorType::Gray(8 | 16) => {
+            let p = photometric.unwrap_or(1);
+            if p != 0 && p != 1 {
+                return Err(Error::Unsupported);
+            }
+            (PixelKind::Gray, 1usize)
+        }
+        tiff::ColorType::GrayA(8 | 16)
+        | tiff::ColorType::Multiband { bit_depth: 8 | 16, num_samples: 2 }
+            if matches!(photometric.unwrap_or(1), 0 | 1) =>
+        {
+            (PixelKind::GrayA { premul }, 2)
+        }
+        tiff::ColorType::RGB(8 | 16) => {
+            if photometric.unwrap_or(2) != 2 {
+                return Err(Error::Unsupported);
+            }
+            (PixelKind::Rgb, 3)
+        }
+        tiff::ColorType::RGBA(8 | 16) => {
+            if photometric.unwrap_or(2) != 2 {
+                return Err(Error::Unsupported);
+            }
+            (PixelKind::Rgba { premul }, 4)
+        }
+        tiff::ColorType::CMYK(8 | 16) => {
+            if photometric.unwrap_or(5) != 5 {
+                return Err(Error::Unsupported);
+            }
+            (PixelKind::Cmyk, 4)
+        }
+        tiff::ColorType::CMYKA(8 | 16) => {
+            if photometric.unwrap_or(5) != 5 {
+                return Err(Error::Unsupported);
+            }
+            (PixelKind::Cmyka { premul }, 5)
+        }
+        tiff::ColorType::Palette(8 | 16) => (PixelKind::Palette, 1),
         _ => return Err(Error::Unsupported),
     };
-    let photometric = decoder.get_tag_u32(Tag::PhotometricInterpretation).unwrap_or(if channels == 1 { 1 } else { 2 });
+
+    let palette: Vec<[u8; 3]> = if matches!(kind, PixelKind::Palette) {
+        let map = decoder.get_tag_u32_vec(Tag::ColorMap).map_err(|_| Error::Unsupported)?;
+        if map.is_empty() || map.len() % 3 != 0 {
+            return Err(Error::Broken("invalid TIFF ColorMap".into()));
+        }
+        let n = map.len() / 3;
+        (0..n).map(|i| [(map[i] >> 8) as u8, (map[n + i] >> 8) as u8, (map[2 * n + i] >> 8) as u8]).collect()
+    } else {
+        Vec::new()
+    };
+
     let planar = decoder.get_tag_u32(Tag::PlanarConfiguration).unwrap_or(1);
-    let (chunk_w, chunk_h) = decoder.chunk_dimensions();
-    if (channels == 1 && photometric != 1) || (channels == 3 && photometric != 2) || planar != 1 || chunk_w != width || chunk_h == 0 {
+    if planar != 1 && planar != 2 {
         return Err(Error::Unsupported);
     }
+    let (chunk_w, chunk_h) = decoder.chunk_dimensions();
+    if chunk_w == 0 || chunk_h == 0 {
+        return Err(Error::Unsupported);
+    }
+
+    let to_rgba = |s: &[u8; 5], raw_idx: usize| -> [u8; 4] {
+        match kind {
+            PixelKind::Gray => [s[0], s[0], s[0], 255],
+            PixelKind::GrayA { premul } => if premul { unpremultiply(s[0], s[0], s[0], s[1]) } else { [s[0], s[0], s[0], s[1]] },
+            PixelKind::Rgb => [s[0], s[1], s[2], 255],
+            PixelKind::Rgba { premul } => if premul { unpremultiply(s[0], s[1], s[2], s[3]) } else { [s[0], s[1], s[2], s[3]] },
+            PixelKind::Cmyk => {
+                let [r, g, b] = cmyk_ink_to_rgb(s[0], s[1], s[2], s[3]);
+                [r, g, b, 255]
+            }
+            PixelKind::Cmyka { premul } => {
+                let [r, g, b] = cmyk_ink_to_rgb(s[0], s[1], s[2], s[3]);
+                if premul { unpremultiply(r, g, b, s[4]) } else { [r, g, b, s[4]] }
+            }
+            PixelKind::Palette => {
+                let [r, g, b] = *palette.get(raw_idx).unwrap_or(&[0, 0, 0]);
+                [r, g, b, 255]
+            }
+        }
+    };
+
     let (src_w, src_h) = (width as usize, height as usize);
     let (w, h) = ((target.0 as usize).min(src_w).max(1), (target.1 as usize).min(src_h).max(1));
-    let mut shrinker = Shrinker::new(src_w, src_h, w, h);
-    let mut row = vec![0u8; src_w * 4];
-    let mut done = 0usize;
-    let mut chunk = 0u32;
-    while done < src_h {
-        let DecodingResult::U8(strip) = decoder.read_chunk(chunk).map_err(broken)? else {
-            return Err(Error::Unsupported);
-        };
-        chunk += 1;
-        for source in strip.chunks_exact(src_w * channels) {
+    let chunks_x = width.div_ceil(chunk_w);
+    let chunks_y = height.div_ceil(chunk_h);
+    let chunks_per_plane = chunks_x.checked_mul(chunks_y).ok_or_else(|| Error::Broken("chunk count overflow".into()))?;
+    let is_strips = chunk_w >= width;
+
+    if is_strips {
+        let mut shrinker = Shrinker::new(src_w, src_h, w, h);
+        let mut row = vec![0u8; src_w * 4];
+        let mut done = 0usize;
+        for strip_idx in 0..chunks_y {
             if done >= src_h {
                 break;
             }
-            for (x, px) in row.chunks_exact_mut(4).enumerate() {
-                let p = &source[x * channels..x * channels + channels];
-                px.copy_from_slice(&if channels == 1 { [p[0], p[0], p[0], 255] } else { [p[0], p[1], p[2], 255] });
+            let (data_w, data_h) = decoder.chunk_data_dimensions(strip_idx);
+            let (dw, dh) = (data_w as usize, data_h as usize);
+            if dw < src_w {
+                return Err(Error::Broken("short TIFF strip".into()));
             }
-            shrinker.push_row(&row);
-            done += 1;
+            if planar == 1 {
+                let raw = decoder.read_chunk(strip_idx).map_err(broken)?;
+                let buf = TiffSamples::from_result(&raw)?;
+                if buf.len() < dw * dh * samples {
+                    return Err(Error::Broken("short TIFF strip data".into()));
+                }
+                for ly in 0..dh {
+                    if done >= src_h {
+                        break;
+                    }
+                    let base = ly * dw * samples;
+                    for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                        let off = base + x * samples;
+                        let mut s = [0u8; 5];
+                        for (k, slot) in s.iter_mut().take(samples).enumerate() {
+                            *slot = buf.as_u8(off + k);
+                        }
+                        px.copy_from_slice(&to_rgba(&s, buf.as_usize(off)));
+                    }
+                    shrinker.push_row(&row);
+                    done += 1;
+                }
+            } else {
+                // Separate planes: read only the `samples` planes of this single strip.
+                let mut planes = Vec::with_capacity(samples);
+                for p in 0..samples {
+                    let idx = (p as u32) * chunks_per_plane + strip_idx;
+                    planes.push(decoder.read_chunk(idx).map_err(broken)?);
+                }
+                let views: Vec<TiffSamples<'_>> = planes.iter().map(TiffSamples::from_result).collect::<Result<_, _>>()?;
+                if views.iter().any(|v| v.len() < dw * dh) {
+                    return Err(Error::Broken("short TIFF planar strip".into()));
+                }
+                for ly in 0..dh {
+                    if done >= src_h {
+                        break;
+                    }
+                    let base = ly * dw;
+                    for (x, px) in row.chunks_exact_mut(4).enumerate() {
+                        let off = base + x;
+                        let mut s = [0u8; 5];
+                        for (k, slot) in s.iter_mut().take(samples).enumerate() {
+                            *slot = views[k].as_u8(off);
+                        }
+                        px.copy_from_slice(&to_rgba(&s, views[0].as_usize(off)));
+                    }
+                    shrinker.push_row(&row);
+                    done += 1;
+                }
+            }
         }
+        Ok(shrinker.finish())
+    } else {
+        // Tiled TIFF: stream one tile at a time directly into `Scatter`.
+        let mut scatter = Scatter::new(src_w, src_h, w, h);
+        for ty in 0..chunks_y {
+            for tx in 0..chunks_x {
+                let tile_idx = ty * chunks_x + tx;
+                let (data_w, data_h) = decoder.chunk_data_dimensions(tile_idx);
+                let (dw, dh) = (data_w as usize, data_h as usize);
+                let ox0 = (tx * chunk_w) as usize;
+                let oy0 = (ty * chunk_h) as usize;
+                if planar == 1 {
+                    let raw = decoder.read_chunk(tile_idx).map_err(broken)?;
+                    let buf = TiffSamples::from_result(&raw)?;
+                    if buf.len() < dw * dh * samples {
+                        return Err(Error::Broken("short TIFF tile".into()));
+                    }
+                    for ly in 0..dh {
+                        let py = oy0 + ly;
+                        if py >= src_h {
+                            break;
+                        }
+                        for lx in 0..dw {
+                            let px = ox0 + lx;
+                            if px >= src_w {
+                                break;
+                            }
+                            let off = (ly * dw + lx) * samples;
+                            let mut s = [0u8; 5];
+                            for (k, slot) in s.iter_mut().take(samples).enumerate() {
+                                *slot = buf.as_u8(off + k);
+                            }
+                            scatter.put(px, py, to_rgba(&s, buf.as_usize(off)));
+                        }
+                    }
+                } else {
+                    let mut planes = Vec::with_capacity(samples);
+                    for p in 0..samples {
+                        let idx = (p as u32) * chunks_per_plane + tile_idx;
+                        planes.push(decoder.read_chunk(idx).map_err(broken)?);
+                    }
+                    let views: Vec<TiffSamples<'_>> = planes.iter().map(TiffSamples::from_result).collect::<Result<_, _>>()?;
+                    if views.iter().any(|v| v.len() < dw * dh) {
+                        return Err(Error::Broken("short TIFF planar tile".into()));
+                    }
+                    for ly in 0..dh {
+                        let py = oy0 + ly;
+                        if py >= src_h {
+                            break;
+                        }
+                        for lx in 0..dw {
+                            let px = ox0 + lx;
+                            if px >= src_w {
+                                break;
+                            }
+                            let off = ly * dw + lx;
+                            let mut s = [0u8; 5];
+                            for (k, slot) in s.iter_mut().take(samples).enumerate() {
+                                *slot = views[k].as_u8(off);
+                            }
+                            scatter.put(px, py, to_rgba(&s, views[0].as_usize(off)));
+                        }
+                    }
+                }
+            }
+        }
+        Ok(scatter.finish())
     }
-    Ok(shrinker.finish())
 }
 
 #[cfg(not(target_family = "wasm"))]
@@ -1085,7 +1548,12 @@ mod tests {
         assert!(decode_shrunk(&grey_tiff.into_inner(), Kind::Tiff, (20, 15)).is_ok());
         let mut rgba_bmp = Vec::new();
         image::codecs::bmp::BmpEncoder::new(&mut rgba_bmp).encode(&[0u8; 4 * 40 * 30], 40, 30, image::ExtendedColorType::Rgba8).unwrap();
-        assert_eq!(decode_shrunk(&rgba_bmp, Kind::Bmp, (20, 15)), Err(Error::Unsupported));
+        let shrunk_rgba = decode_shrunk(&rgba_bmp, Kind::Bmp, (20, 15)).expect("32-bit RGBA bitmap is shrunk (#369)");
+        assert_eq!(shrunk_rgba.dimensions(), (20, 15));
+        // An unsupported BMP compression (`BI_JPEG = 4`) still returns `Unsupported`.
+        let mut unsupported_bmp = rgba_bmp.clone();
+        unsupported_bmp[30..34].copy_from_slice(&4u32.to_le_bytes());
+        assert_eq!(decode_shrunk(&unsupported_bmp, Kind::Bmp, (20, 15)), Err(Error::Unsupported));
     }
 
     /// image-limit K0181: `read_at` shrinks what can be shrunk, decodes whole what cannot or need not, refuses a side over the limit, and `cover_target` is smaller only when it is.
@@ -1174,6 +1642,302 @@ mod tests {
         assert_eq!(check(1, 16385, (1, 10)), Err(Error::TooLarge));
         assert_eq!(check(16384, 16384, (800, 800)), Ok(()));
         assert_eq!(check(u64::from(u32::MAX) + 1, 1, (1, 1)), Err(Error::TooLarge));
+    }
+
+    /// #369: CMYK JPEG (`test/editing/cmyk-inks.jpg`, Adobe APP14) decodes through DCT scaling without falling back to `Unsupported`.
+    #[test]
+    fn issue369_cmyk_jpeg_shrinks_via_dct_and_preserves_quadrant_colours() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/cmyk-inks.jpg");
+        let bytes = std::fs::read(&path).expect("test/editing/cmyk-inks.jpg");
+        let shrunk = decode_shrunk(&bytes, Kind::Jpeg, (16, 16)).expect("CMYK JPEG shrunk");
+        assert_eq!(shrunk.dimensions(), (16, 16));
+        // Quadrants of `cmyk-inks.jpg`: top-left Cyan (low R, high G/B), top-right Magenta (high R/B, low G),
+        // mid-left Yellow (high R/G, low B), mid-right Black (all low).
+        let cyan = shrunk.get_pixel(2, 2).0;
+        let magenta = shrunk.get_pixel(14, 2).0;
+        let yellow = shrunk.get_pixel(2, 6).0;
+        let black = shrunk.get_pixel(14, 6).0;
+        assert!(cyan[0] < 30 && cyan[1] > 220 && cyan[2] > 220, "cyan={cyan:?}");
+        assert!(magenta[0] > 220 && magenta[1] < 30 && magenta[2] > 220, "magenta={magenta:?}");
+        assert!(yellow[0] > 220 && yellow[1] > 220 && yellow[2] < 30, "yellow={yellow:?}");
+        assert!(black[0] < 30 && black[1] < 30 && black[2] < 30, "black={black:?}");
+    }
+
+    /// Helper: build a minimal TIFF (little-endian) with explicit photometric, planar config, strips or tiles, 8/16-bit, palette, CMYK, or RGBA.
+    // limit-ok: test-only helper building tiny synthetic 32x32 fixtures
+    fn make_raw_tiff(
+        width: u32,
+        height: u32,
+        samples_per_pixel: u16,
+        bits_per_sample: u16,
+        photometric: u16,
+        planar: u16,
+        tile: Option<(u32, u32)>,
+        colormap: Option<&[u16]>,
+        extra_samples: Option<u16>,
+        chunks: &[Vec<u8>],
+    ) -> Vec<u8> {
+        let mut out = Vec::new();
+        out.extend_from_slice(b"II");
+        out.extend_from_slice(&42u16.to_le_bytes());
+        out.extend_from_slice(&8u32.to_le_bytes()); // IFD at offset 8
+
+        let mut tags: Vec<(u16, u16, u32, Vec<u8>)> = Vec::new();
+        let u32_b = |v: u32| v.to_le_bytes().to_vec();
+        let u16_b = |v: u16| v.to_le_bytes().to_vec();
+        tags.push((256, 4, 1, u32_b(width)));
+        tags.push((257, 4, 1, u32_b(height)));
+        let bps: Vec<u8> = (0..samples_per_pixel).flat_map(|_| bits_per_sample.to_le_bytes()).collect();
+        tags.push((258, 3, u32::from(samples_per_pixel), bps));
+        tags.push((259, 3, 1, u16_b(1))); // No compression
+        tags.push((262, 3, 1, u16_b(photometric)));
+        tags.push((277, 3, 1, u16_b(samples_per_pixel)));
+        tags.push((284, 3, 1, u16_b(planar)));
+        if let Some((tw, th)) = tile {
+            tags.push((322, 4, 1, u32_b(tw)));
+            tags.push((323, 4, 1, u32_b(th)));
+        } else {
+            let strips_per_plane = if planar == 2 { chunks.len() / usize::from(samples_per_pixel) } else { chunks.len() };
+            let rps = height.div_ceil(strips_per_plane.max(1) as u32);
+            tags.push((278, 4, 1, u32_b(rps)));
+        }
+        if let Some(cm) = colormap {
+            let bytes: Vec<u8> = cm.iter().flat_map(|v| v.to_le_bytes()).collect();
+            tags.push((320, 3, cm.len() as u32, bytes));
+        }
+        if let Some(es) = extra_samples {
+            tags.push((338, 3, 1, u16_b(es)));
+        }
+        // Placeholders for chunk offsets & byte counts (filled after computing layout).
+        let (off_tag, cnt_tag) = if tile.is_some() { (324u16, 325u16) } else { (273u16, 279u16) };
+        let cnt_bytes: Vec<u8> = chunks.iter().flat_map(|c| (c.len() as u32).to_le_bytes()).collect();
+        tags.push((off_tag, 4, chunks.len() as u32, vec![0u8; chunks.len() * 4]));
+        tags.push((cnt_tag, 4, chunks.len() as u32, cnt_bytes));
+        tags.sort_by_key(|t| t.0);
+
+        let ifd_size = 2 + tags.len() * 12 + 4;
+        let mut extra_data = Vec::new();
+        let extra_base = 8 + ifd_size;
+        // Reserve space for extra tag data first, then append chunk payloads.
+        let mut value_offsets = Vec::with_capacity(tags.len());
+        let mut off_tag_pos = None;
+        for (idx, (tag, _ty, _cnt, val)) in tags.iter().enumerate() {
+            if val.len() <= 4 {
+                value_offsets.push(None);
+            } else {
+                let at = extra_base + extra_data.len();
+                if *tag == off_tag {
+                    off_tag_pos = Some((idx, at));
+                }
+                value_offsets.push(Some(at as u32));
+                extra_data.extend_from_slice(val);
+            }
+        }
+        let chunks_base = extra_base + extra_data.len();
+        let mut chunk_offsets = Vec::with_capacity(chunks.len());
+        let mut cur = chunks_base;
+        for c in chunks {
+            chunk_offsets.push(cur as u32);
+            cur += c.len();
+        }
+        if let Some((_idx, at)) = off_tag_pos {
+            let rel = at - extra_base;
+            for (i, o) in chunk_offsets.iter().enumerate() {
+                extra_data[rel + i * 4..rel + i * 4 + 4].copy_from_slice(&o.to_le_bytes());
+            }
+        }
+
+        out.extend_from_slice(&(tags.len() as u16).to_le_bytes());
+        for (idx, (tag, ty, cnt, val)) in tags.iter().enumerate() {
+            out.extend_from_slice(&tag.to_le_bytes());
+            out.extend_from_slice(&ty.to_le_bytes());
+            out.extend_from_slice(&cnt.to_le_bytes());
+            if let Some(pos) = value_offsets[idx] {
+                out.extend_from_slice(&pos.to_le_bytes());
+            } else if *tag == off_tag {
+                out.extend_from_slice(&chunk_offsets[0].to_le_bytes());
+            } else {
+                let mut padded = [0u8; 4];
+                padded[..val.len()].copy_from_slice(val);
+                out.extend_from_slice(&padded);
+            }
+        }
+        out.extend_from_slice(&0u32.to_le_bytes()); // next IFD = 0
+        out.extend_from_slice(&extra_data);
+        for c in chunks {
+            out.extend_from_slice(c);
+        }
+        out
+    }
+
+    /// #369: TIFF shrinking covers RGBA8, 16-bit, WhiteIsZero, CMYK, Palette, Planar (`planar == 2`), and Tiled TIFFs.
+    #[test]
+    fn issue369_tiff_extended_formats_shrink_accurately() {
+        // 1. RGBA8 strip (with unassociated alpha)
+        let mut rgba = Vec::new();
+        for _ in 0..32 * 32 {
+            rgba.extend_from_slice(&[200, 100, 50, 180]);
+        }
+        let tif = make_raw_tiff(32, 32, 4, 8, 2, 1, None, None, Some(2), &[rgba]);
+        let shrunk = decode_shrunk(&tif, Kind::Tiff, (8, 8)).expect("TIFF RGBA8");
+        assert_eq!(shrunk.get_pixel(4, 4).0, [200, 100, 50, 180]);
+
+        // 2. 16-bit RGB strip
+        let mut rgb16 = Vec::new();
+        for _ in 0..32 * 32 {
+            for v in [0x8000u16, 0x4000u16, 0xC000u16] {
+                rgb16.extend_from_slice(&v.to_le_bytes());
+            }
+        }
+        let tif = make_raw_tiff(32, 32, 3, 16, 2, 1, None, None, None, &[rgb16]);
+        let shrunk = decode_shrunk(&tif, Kind::Tiff, (8, 8)).expect("TIFF RGB16");
+        assert_eq!(shrunk.get_pixel(4, 4).0, [0x80, 0x40, 0xC0, 255]);
+
+        // 3. WhiteIsZero (photometric = 0) 8-bit gray: stored 255 -> black 0
+        let tif = make_raw_tiff(32, 32, 1, 8, 0, 1, None, None, None, &[vec![255u8; 32 * 32]]);
+        let shrunk = decode_shrunk(&tif, Kind::Tiff, (8, 8)).expect("TIFF WhiteIsZero");
+        assert_eq!(shrunk.get_pixel(4, 4).0, [0, 0, 0, 255]);
+
+        // 4. CMYK8 strip (pure Cyan: C=255, M=0, Y=0, K=0 -> R=0, G=255, B=255)
+        let cmyk: Vec<u8> = (0..32 * 32).flat_map(|_| [255u8, 0, 0, 0]).collect();
+        let tif = make_raw_tiff(32, 32, 4, 8, 5, 1, None, None, None, &[cmyk]);
+        let shrunk = decode_shrunk(&tif, Kind::Tiff, (8, 8)).expect("TIFF CMYK8");
+        assert_eq!(shrunk.get_pixel(4, 4).0, [0, 255, 255, 255]);
+
+        // 5. GrayA8 strip (with associated/premultiplied alpha -> unpremultiplied straight RGBA)
+        let gray_a: Vec<u8> = (0..32 * 32).flat_map(|_| [64u8, 128]).collect();
+        let tif = make_raw_tiff(32, 32, 2, 8, 1, 1, None, None, Some(1), &[gray_a]);
+        let shrunk = decode_shrunk(&tif, Kind::Tiff, (8, 8)).expect("TIFF GrayA8 premul");
+        let p = shrunk.get_pixel(4, 4).0;
+        assert!((p[0] as i32 - 128).abs() <= 2 && p[3] == 128, "GrayA8 premul={p:?}");
+
+        // 5b. RGBPalette returns `Unsupported` cleanly (`tiff` 0.11 does not support RGBPalette decoding).
+        let mut cm = vec![0u16; 256 * 3];
+        cm[7] = 0xAA00;
+        let tif = make_raw_tiff(32, 32, 1, 8, 3, 1, None, Some(&cm), None, &[vec![7u8; 32 * 32]]);
+        assert_eq!(decode_shrunk(&tif, Kind::Tiff, (8, 8)), Err(Error::Unsupported));
+
+        // 6. Planar RGB8 (`planar == 2`)
+        let tif = make_raw_tiff(32, 32, 3, 8, 2, 2, None, None, None, &[vec![10u8; 32 * 32], vec![20u8; 32 * 32], vec![30u8; 32 * 32]]);
+        let shrunk = decode_shrunk(&tif, Kind::Tiff, (8, 8)).expect("TIFF Planar RGB8");
+        assert_eq!(shrunk.get_pixel(4, 4).0, [10, 20, 30, 255]);
+
+        // 7. Tiled RGBA8 (32x32 image in 4 tiles of 16x16, distinct tile colours)
+        let tile_of = |c: [u8; 4]| -> Vec<u8> { (0..16 * 16).flat_map(|_| c).collect() };
+        let tif = make_raw_tiff(
+            32,
+            32,
+            4,
+            8,
+            2,
+            1,
+            Some((16, 16)),
+            None,
+            Some(2),
+            &[tile_of([255, 0, 0, 255]), tile_of([0, 255, 0, 255]), tile_of([0, 0, 255, 255]), tile_of([255, 255, 0, 255])],
+        );
+        let shrunk = decode_shrunk(&tif, Kind::Tiff, (8, 8)).expect("TIFF Tiled RGBA8");
+        assert_eq!(shrunk.get_pixel(1, 1).0, [255, 0, 0, 255]);
+        assert_eq!(shrunk.get_pixel(6, 1).0, [0, 255, 0, 255]);
+        assert_eq!(shrunk.get_pixel(1, 6).0, [0, 0, 255, 255]);
+        assert_eq!(shrunk.get_pixel(6, 6).0, [255, 255, 0, 255]);
+    }
+
+    // limit-ok: test-only helper building tiny synthetic 16x16 fixtures
+    fn make_bmp(w: u32, h: i32, bits: u16, comp: u32, header_size: u32, extra_header: &[u8], palette: &[[u8; 4]], pixels: &[u8]) -> Vec<u8> {
+        let offset = 14 + header_size as usize + palette.len() * 4;
+        let file_size = offset + pixels.len();
+        let mut out = Vec::with_capacity(file_size);
+        out.extend_from_slice(b"BM");
+        out.extend_from_slice(&(file_size as u32).to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&(offset as u32).to_le_bytes());
+        out.extend_from_slice(&header_size.to_le_bytes());
+        out.extend_from_slice(&(w as i32).to_le_bytes());
+        out.extend_from_slice(&h.to_le_bytes());
+        out.extend_from_slice(&1u16.to_le_bytes());
+        out.extend_from_slice(&bits.to_le_bytes());
+        out.extend_from_slice(&comp.to_le_bytes());
+        out.extend_from_slice(&(pixels.len() as u32).to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&(palette.len() as u32).to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(extra_header);
+        while out.len() < 14 + header_size as usize {
+            out.push(0);
+        }
+        for p in palette {
+            out.extend_from_slice(p);
+        }
+        out.extend_from_slice(pixels);
+        out
+    }
+
+    /// #369: BMP shrinking covers 1/4/16/32-bit BI_RGB, 16/32-bit BI_BITFIELDS (with alpha), RLE8, and RLE4.
+    #[test]
+    fn issue369_bmp_extended_formats_shrink_accurately() {
+        // 1. 32-bit BI_RGB (BGRX -> opaque)
+        let px32: Vec<u8> = (0..16 * 16).flat_map(|_| [30u8, 120, 210, 0]).collect();
+        let bmp32 = make_bmp(16, 16, 32, 0, 40, &[], &[], &px32);
+        let s = decode_shrunk(&bmp32, Kind::Bmp, (4, 4)).expect("BMP 32-bit BI_RGB");
+        assert_eq!(s.get_pixel(2, 2).0, [210, 120, 30, 255]);
+
+        // 2. 32-bit BI_BITFIELDS (BITMAPV4HEADER with alpha mask)
+        let mut masks = Vec::new();
+        for m in [0x00FF_0000u32, 0x0000_FF00, 0x0000_00FF, 0xFF00_0000] {
+            masks.extend_from_slice(&m.to_le_bytes());
+        }
+        let px32a: Vec<u8> = (0..16 * 16).flat_map(|_| [10u8, 40, 200, 128]).collect();
+        let bmp32bf = make_bmp(16, -16, 32, 3, 108, &masks, &[], &px32a);
+        let s = decode_shrunk(&bmp32bf, Kind::Bmp, (4, 4)).expect("BMP 32-bit BI_BITFIELDS");
+        assert_eq!(s.get_pixel(2, 2).0, [200, 40, 10, 128]);
+
+        // 3. 16-bit BI_BITFIELDS (RGB565: pure red = 0xF800)
+        let mut m565 = Vec::new();
+        for m in [0x0000_F800u32, 0x0000_07E0, 0x0000_001F] {
+            m565.extend_from_slice(&m.to_le_bytes());
+        }
+        let px16: Vec<u8> = (0..16 * 16).flat_map(|_| 0xF800u16.to_le_bytes()).collect();
+        let bmp16 = make_bmp(16, 16, 16, 3, 52, &m565, &[], &px16);
+        let s = decode_shrunk(&bmp16, Kind::Bmp, (4, 4)).expect("BMP 16-bit RGB565");
+        assert_eq!(s.get_pixel(2, 2).0, [255, 0, 0, 255]);
+
+        // 4. 1-bit BI_RGB (all 1 -> palette[1] = green)
+        let pal1 = [[0, 0, 0, 0], [0, 200, 0, 0]];
+        let px1: Vec<u8> = (0..16).flat_map(|_| [0xFFu8, 0xFF, 0, 0]).collect(); // 4-byte padded stride
+        let bmp1 = make_bmp(16, 16, 1, 0, 40, &[], &pal1, &px1);
+        let s = decode_shrunk(&bmp1, Kind::Bmp, (4, 4)).expect("BMP 1-bit");
+        assert_eq!(s.get_pixel(2, 2).0, [0, 200, 0, 255]);
+
+        // 5. 4-bit BI_RGB (index 2 -> blue)
+        let pal4 = [[0, 0, 0, 0], [0, 0, 0, 0], [220, 40, 10, 0]];
+        let px4 = vec![0x22u8; 8 * 16];
+        let bmp4 = make_bmp(16, 16, 4, 0, 40, &[], &pal4, &px4);
+        let s = decode_shrunk(&bmp4, Kind::Bmp, (4, 4)).expect("BMP 4-bit");
+        assert_eq!(s.get_pixel(2, 2).0, [10, 40, 220, 255]);
+
+        // 6. RLE8 (16x16 solid index 1 -> orange)
+        let pal8 = [[0, 0, 0, 0], [10, 140, 250, 0]];
+        let mut rle8 = Vec::new();
+        for _ in 0..16 {
+            rle8.extend_from_slice(&[16, 1, 0, 0]);
+        }
+        rle8.extend_from_slice(&[0, 1]);
+        let bmp_rle8 = make_bmp(16, 16, 8, 1, 40, &[], &pal8, &rle8);
+        let s = decode_shrunk(&bmp_rle8, Kind::Bmp, (4, 4)).expect("BMP RLE8");
+        assert_eq!(s.get_pixel(2, 2).0, [250, 140, 10, 255]);
+
+        // 7. RLE4 (16x16 solid index 2 -> purple)
+        let pal_rle4 = [[0, 0, 0, 0], [0, 0, 0, 0], [200, 20, 180, 0]];
+        let mut rle4 = Vec::new();
+        for _ in 0..16 {
+            rle4.extend_from_slice(&[16, 0x22, 0, 0]);
+        }
+        rle4.extend_from_slice(&[0, 1]);
+        let bmp_rle4 = make_bmp(16, 16, 4, 2, 40, &[], &pal_rle4, &rle4);
+        let s = decode_shrunk(&bmp_rle4, Kind::Bmp, (4, 4)).expect("BMP RLE4");
+        assert_eq!(s.get_pixel(2, 2).0, [180, 20, 200, 255]);
     }
 }
 

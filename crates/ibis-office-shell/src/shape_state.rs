@@ -111,6 +111,8 @@ pub struct ShapeEditState {
     /// The field being typed in (its key: the field, the slide and the selection) and the undo length before its first change and after its last: the
     /// next key typed in it is merged into that step (`BaseEditor::typed_step`; GitHub issue #365 T12).
     pub typed: Option<(String, usize, usize)>,
+    /// The typing that was ended last (its first and last undo step): Enter and the blur end it before the field says whether its text is a number (`take_back_typed`).
+    pub typed_ended: Option<(usize, usize)>,
     pub selection: Vec<ShapeId>,
     pub drag: Option<Drag>,
     /// Shift is held (during a drag).

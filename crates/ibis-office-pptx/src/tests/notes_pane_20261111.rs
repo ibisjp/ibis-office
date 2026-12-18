@@ -29,7 +29,7 @@ fn open_with(name: &str, normal: &str) -> Scenario {
     package.set_bytes("ppt/viewProps.xml", format!("{}{}{}", &xml[..start], normal, &xml[end..]).into_bytes());
     let path = repo_root().join("target/scenario-input").join(name);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(&path, package.save(Default::default()).unwrap()).unwrap();
+    crate::shell::scenario::write_input(&path, package.save(Default::default()).unwrap()).unwrap();
     let mut s = Scenario::start_view();
     s.update(|e, w, cx| e.open_path(path.clone(), None, w, cx));
     for _ in 0..200 {

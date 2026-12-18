@@ -5,7 +5,7 @@
 use gpui_kit::{Bounds, Pixels};
 use ibis_doc_model::{Block, FlowPos};
 use crate::docx::scenarios::DocSteps;
-use crate::shell::{dialog::DialogMode, scenario::Scenario};
+use crate::shell::{dialog::DialogMode, scenario::{Scenario, button_probe as buttons}};
 use crate::docx::ext::*;
 use crate::xlsx::ext::*;
 
@@ -37,6 +37,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::dialog_xlsx_command_and_cleanup", xlsx_command_and_cleanup),
         ("shell::dialog_pptx_command_and_cleanup", pptx_command_and_cleanup),
         ("shell::dialog_docx_compress_cleanup", docx_compress_cleanup),
+        ("shell::k0161_t3_reopen_last_page_across_document_windows", k0161_t3_reopen_last_page_across_document_windows),
     ]
 }
 
@@ -243,6 +244,7 @@ fn find_pane() {
 }
 
 fn font_and_color_staging() {
+    let _probe = buttons::Probe::new();
     let mut s = Scenario::open("test/editing/docx-report.docx");
     let para = first_paragraph(&mut s);
     s.click_text(FlowPos::new(para, 1));
@@ -258,8 +260,8 @@ fn font_and_color_staging() {
     s.type_text(font_name);
     s.key("enter");
     assert!(s.document() == original, "choosing a font stages it until Apply");
-    let bounds = dialog_bounds(&mut s);
-    s.click((f32::from(bounds.center().x)-48., f32::from(bounds.bottom())-24.));
+    // 適用 applies and the dialog stays (OK closes it: K0221).
+    buttons::click(&mut s, "docx-font-apply-keep");
     assert!(s.document() != original, "Apply applies the selected font to the frozen selection");
     assert!(s.with(|e, _| e.dialog_is_modal()));
     close_via_cross(&mut s);
@@ -281,7 +283,7 @@ fn font_and_color_staging() {
     assert!(s.document() == original, "RGB input is staged until Apply or Cmd+Enter");
     s.key("cmd-enter");
     assert!(s.document() != original, "the expected document edit is applied");
-    close_via_cross(&mut s);
+    assert!(!s.with(|e, _| e.dialog.active), "Cmd+Enter is OK: the dialog closes (K0221)");
     s.key("cmd-z");
     assert!(s.document() == original, "the document remains unchanged");
 }
@@ -600,6 +602,7 @@ fn content_sizing() {
 }
 
 fn color_editor_interaction() {
+    let _probe = buttons::Probe::new();
     use crate::shell::color_editor::ColorAction;
     let mut s=Scenario::open("test/editing/docx-report.docx");
     let para=first_paragraph(&mut s);s.click_text(FlowPos::new(para,1));s.key("shift-right");
@@ -621,9 +624,14 @@ fn color_editor_interaction() {
     s.update(|e,w,cx|e.edit_color_picker(ColorAction::Channel(5,86.),w,cx));
     assert_eq!(s.with(|e,cx|e.doc_state().unwrap().color_edit.as_ref().unwrap().field.read(cx).value().to_string()),"123456");
     s.screenshot("color-editor-rgb");
-    s.update(|e,w,cx|e.apply_color_edit(w,cx));
-    assert!(s.document()!=original);
-    close_via_cross(&mut s);s.key("cmd-z");assert!(s.document()==original);
+    // 適用 applies and the dialog stays; OK, with nothing more to apply, only closes it (K0221).
+    buttons::click(&mut s,"docx-color-apply-keep");
+    let applied=s.document();
+    assert!(applied!=original&&s.with(|e,_|e.dialog_is_modal()));
+    buttons::click(&mut s,"docx-color-apply");
+    assert!(!s.with(|e,_|e.dialog.active),"OK closes the dialog");
+    assert!(s.document()==applied,"and applies nothing twice");
+    s.key("cmd-z");assert!(s.document()==original);
 }
 
 fn spinner_standard_width() {
@@ -767,4 +775,39 @@ fn field_list_scroll() {
     assert!(s.with(|e,_|e.doc_state().unwrap().helper.field.as_ref().unwrap().list_scroll.offset().y)<gpui_kit::px(0.),"the list itself scrolls");
     assert_eq!(s.with(|e,_|e.dialog.scroll.offset().y),gpui_kit::px(0.),"the dialog body has no scroll offset");
     s.screenshot("field-list-only-scroll");
+}
+
+/// K0161 T3 (R1): choosing CMYK in a document window is remembered across spreadsheet, presentation, and start windows.
+fn k0161_t3_reopen_last_page_across_document_windows() {
+    use crate::shell::settings_dialog as sd;
+    use ibis_formats::Kind;
+
+    sd::reset_last_category_for_test();
+    let key = format!("{}-,", crate::shell::app::secondary_modifier());
+
+    {
+        let mut s = Scenario::new_document(Kind::Document);
+        s.size(1200., 800.);
+        s.menu("tools.settings");
+        s.settle();
+        s.update(|e, _, cx| e.settings_choose_category(sd::CATEGORY_CMYK, cx));
+        s.settle();
+        assert_eq!(s.with(|e, _| e.settings_category()), Some(sd::CATEGORY_CMYK));
+        s.key("escape");
+        s.settle();
+    }
+
+    for label in ["spreadsheet", "presentation", "start"] {
+        let mut s = match label {
+            "spreadsheet" => Scenario::new_document(Kind::Workbook),
+            "presentation" => Scenario::new_document(Kind::Presentation),
+            _ => Scenario::start_view(),
+        };
+        s.size(1200., 800.);
+        s.key(&key);
+        s.settle();
+        assert_eq!(s.with(|e, _| e.settings_category()), Some(sd::CATEGORY_CMYK), "T3: {label} window reopens Settings at CMYK via {key}");
+        s.key("escape");
+        s.settle();
+    }
 }

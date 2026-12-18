@@ -69,37 +69,147 @@ fn to_char(offsets: &[usize], utf16: usize) -> usize {
 }
 
 static CARET_BLINK_VISIBLE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
-static CARET_BLINK_GEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-static CARET_BLINK_SHAPE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Per-window caret blink state for shape text editing (PPTX / DOCX text box / VSDX / XLSX shape, #392 H1).
+/// Keeps each window isolated and stops the 530 ms blink timer whenever the window is inactive or focus leaves the editor.
+pub(crate) struct CaretBlinkState {
+    pub(crate) visible: std::cell::Cell<bool>,
+    pub(crate) generation: std::cell::Cell<u64>,
+    pub(crate) running_shape: std::cell::Cell<Option<u64>>,
+    pub(crate) watching_focus: std::cell::Cell<bool>,
+    pub(crate) window_ever_active: std::cell::Cell<bool>,
+}
+
+impl Default for CaretBlinkState {
+    fn default() -> Self {
+        Self {
+            visible: std::cell::Cell::new(true),
+            generation: std::cell::Cell::new(0),
+            running_shape: std::cell::Cell::new(None),
+            watching_focus: std::cell::Cell::new(false),
+            window_ever_active: std::cell::Cell::new(false),
+        }
+    }
+}
 
 pub fn caret_blink_visible() -> bool {
     CARET_BLINK_VISIBLE.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 impl BaseEditor {
-    pub fn restart_caret_blink(&self, cx: &mut Context<Self>) {
+    /// Whether this editor window is active and owns keyboard focus for shape-text caret blinking (#392 H1).
+    pub fn is_caret_blink_focused(&self, window: &Window) -> bool {
+        let window_active = if window.is_window_active() {
+            self.caret_blink.window_ever_active.set(true);
+            true
+        } else {
+            // Headless Scenario's `TestWindow::is_active()` starts `false` until `simulate_window_active`
+            // is called; on real OS builds (and once activated in a scenario), `!is_window_active()` stops blinking.
+            cfg!(feature = "scenarios") && !self.caret_blink.window_ever_active.get()
+        };
+        window_active && self.focus_handle.is_focused(window)
+    }
+
+    /// Whether the shape-text caret should currently be painted in `window` (#392 H1).
+    pub fn is_caret_blink_visible(&self, window: &Window) -> bool {
+        self.is_caret_blink_focused(window) && self.caret_blink.visible.get()
+    }
+
+    /// Stop this window's shape-text caret blink timer without scheduling a redraw.
+    pub fn stop_caret_blink(&self) {
+        self.caret_blink.running_shape.set(None);
+        self.caret_blink.generation.set(self.caret_blink.generation.get().wrapping_add(1));
+        self.caret_blink.visible.set(true);
+    }
+
+    /// Reset the caret to solid-visible on a keystroke, click, or edit start.
+    /// The next `sync_caret_blink(window, cx)` starts the 530 ms timer if the window is active and focused.
+    pub fn restart_caret_blink(&self, _cx: &mut Context<Self>) {
         use std::sync::atomic::Ordering::Relaxed;
+        self.caret_blink.visible.set(true);
         CARET_BLINK_VISIBLE.store(true, Relaxed);
-        let shape = self.text_editing().map_or(0, |e| e.shape.0);
-        CARET_BLINK_SHAPE.store(shape, Relaxed);
-        let generation = CARET_BLINK_GEN.fetch_add(1, Relaxed) + 1;
-        if shape == 0 {
+        self.caret_blink.running_shape.set(None);
+        self.caret_blink.generation.set(self.caret_blink.generation.get().wrapping_add(1));
+    }
+
+    /// Synchronize the per-window 530 ms caret blink timer with focus, window activation, and `text_editing()` (#392 H1).
+    pub fn sync_caret_blink(&self, window: &mut Window, cx: &mut Context<Self>) {
+        use std::sync::atomic::Ordering::Relaxed;
+        if !self.caret_blink.watching_focus.replace(true) {
+            let focus = self.focus_handle.clone();
+            cx.observe_window_activation(window, |this, window, cx| {
+                if window.is_window_active() {
+                    this.caret_blink.window_ever_active.set(true);
+                    if this.text_editing().is_some() && this.focus_handle.is_focused(window) {
+                        this.restart_caret_blink(cx);
+                        this.sync_caret_blink(window, cx);
+                        cx.notify();
+                    }
+                } else {
+                    let was_running = this.caret_blink.running_shape.get().is_some();
+                    this.stop_caret_blink();
+                    if was_running && this.text_editing().is_some() {
+                        cx.notify();
+                    }
+                }
+            })
+            .detach();
+            cx.on_focus(&focus, window, |this, window, cx| {
+                if this.text_editing().is_some() && this.is_caret_blink_focused(window) {
+                    this.restart_caret_blink(cx);
+                    this.sync_caret_blink(window, cx);
+                    cx.notify();
+                }
+            })
+            .detach();
+            cx.on_blur(&focus, window, |this, _window, cx| {
+                let was_running = this.caret_blink.running_shape.get().is_some();
+                this.stop_caret_blink();
+                if was_running && this.text_editing().is_some() {
+                    cx.notify();
+                }
+            })
+            .detach();
+        }
+
+        let active_shape = if self.is_caret_blink_focused(window) {
+            self.text_editing().map(|e| e.shape.0)
+        } else {
+            None
+        };
+        let Some(active_shape) = active_shape else {
+            if self.caret_blink.running_shape.get().is_some() {
+                self.stop_caret_blink();
+            }
+            return;
+        };
+        if self.caret_blink.running_shape.get() == Some(active_shape) {
             return;
         }
-        cx.spawn(async move |this, cx| {
+        self.caret_blink.visible.set(true);
+        CARET_BLINK_VISIBLE.store(true, Relaxed);
+        self.caret_blink.running_shape.set(Some(active_shape));
+        let generation = self.caret_blink.generation.get().wrapping_add(1);
+        self.caret_blink.generation.set(generation);
+        cx.spawn_in(window, async move |this, cx| {
             loop {
                 cx.background_executor().timer(std::time::Duration::from_millis(530)).await;
-                if CARET_BLINK_GEN.load(Relaxed) != generation {
-                    break;
-                }
                 let ok = this
-                    .update(cx, |this, cx| {
-                        if this.text_editing().is_none() || CARET_BLINK_GEN.load(Relaxed) != generation {
-                            CARET_BLINK_VISIBLE.store(true, Relaxed);
+                    .update_in(cx, |this, window, cx| {
+                        if this.caret_blink.generation.get() != generation
+                            || this.text_editing().is_none()
+                            || !this.is_caret_blink_focused(window)
+                        {
+                            if this.caret_blink.generation.get() == generation {
+                                this.caret_blink.running_shape.set(None);
+                                this.caret_blink.visible.set(true);
+                            }
                             return false;
                         }
-                        let v = !CARET_BLINK_VISIBLE.load(Relaxed);
+                        let v = !this.caret_blink.visible.get();
+                        this.caret_blink.visible.set(v);
                         CARET_BLINK_VISIBLE.store(v, Relaxed);
+                        crate::frame_stats::count("blink_notify");
                         cx.notify();
                         true
                     })
@@ -110,19 +220,6 @@ impl BaseEditor {
             }
         })
         .detach();
-    }
-
-    pub fn ensure_caret_blink(&self, cx: &mut Context<Self>) {
-        use std::sync::atomic::Ordering::Relaxed;
-        if let Some(edit) = self.text_editing() {
-            if CARET_BLINK_SHAPE.load(Relaxed) != edit.shape.0 {
-                self.restart_caret_blink(cx);
-            }
-        } else if CARET_BLINK_SHAPE.load(Relaxed) != 0 {
-            CARET_BLINK_SHAPE.store(0, Relaxed);
-            CARET_BLINK_VISIBLE.store(true, Relaxed);
-            CARET_BLINK_GEN.fetch_add(1, Relaxed);
-        }
     }
     pub fn text_editing(&self) -> Option<&TextEditing> {
         self.shape_edit.edit.as_ref()
@@ -518,6 +615,7 @@ impl BaseEditor {
         }
         let whole = if self.chain_select_all_active() { self.chain_selected_text() } else { None };
         let Some(text) = whole.or_else(|| self.edited_text().map(|t| t.chars().skip(range.start).take(range.len()).collect::<String>())) else { return true };
+        crate::native_shape_clipboard::clear_simulated();
         cx.write_to_clipboard(ClipboardItem::new_string(text));
         if cut {
             self.delete_text(false, cx);
@@ -546,39 +644,52 @@ impl BaseEditor {
         true
     }
 
-    /// Picture files dropped on the slide (from the Finder) at `position` (the window's): each put there, the
-    /// middle of the first at the point (a picture that took the place of an empty placeholder stays in it).
-    pub fn drop_picture_files(&mut self, paths: &[std::path::PathBuf], position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(layout) = self.slide_layout() else { return };
+    /// Picture bytes `(name, data)` dropped on the slide at `position` (window pixels):
+    /// each inserted via `insert_picture`, centered at `position` (2nd+ offset by `PASTE_OFFSET`)
+    /// and clamped inside the slide; empty placeholder replacements stay in their placeholder (K0230 R5/R9/T11).
+    pub fn drop_picture_bytes_on_slide(&mut self, items: Vec<(String, Vec<u8>)>, position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.is_read_only() || self.shape_edit.find.is_some() {
+            return false;
+        }
+        // Validate before ending active text edit so corrupt/invalid drops leave edit state untouched (K0230 T8).
+        let valid: Vec<(String, Vec<u8>)> = items
+            .into_iter()
+            .filter(|(name, data)| {
+                let format = ibis_doc_model::MediaFormat::from_path(name);
+                crate::shape_items::validated_picture_size(format, data).is_some()
+            })
+            .collect();
+        if valid.is_empty() {
+            return false;
+        }
+        let Some(layout) = self.slide_layout() else { return false };
         let at = layout.to_emu(position);
         self.end_text_edit(window, cx);
+        let size = self.presentation().size_of(self.slide());
+        let slide_rect = ibis_doc_model::EmuRect::new(0, 0, size.width, size.height);
         let mut inserted = Vec::new();
-        for path in paths {
-            let ok = is_dropped_picture(path);
-            let Ok(data) = std::fs::read(path).map_err(|e| log::warn!("{}: {e}", path.display())) else { continue };
-            if !ok {
-                continue;
+        let mut placed_step = 0usize;
+        for (name, data) in valid {
+            let undo_before = self.document.undo_len();
+            let Some(id) = self.insert_picture(&name, data, cx) else { continue };
+            if !self.slide().placeholders.contains_key(&id)
+                && let Some(frame) = self.slide().shape(id).map(|s| s.frame)
+            {
+                let target = crate::shape_items::place_dropped_floating(frame.width, frame.height, (at.x, at.y), slide_rect, placed_step);
+                if target != frame {
+                    let slide = self.current_slide;
+                    self.run(vec![Command::SetFrame { slide, frames: vec![(id, target)], with_attached: true }], cx);
+                    self.document.merge_undo_since(undo_before);
+                }
+                placed_step += 1;
             }
-            let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-            if let Some(id) = self.insert_picture(&name, data, cx) {
-                inserted.push(id);
-            }
-        }
-        // The first picture's middle at the drop point (the others stay where they were put).
-        if let Some(&first) = inserted.first()
-            && !self.slide().placeholders.contains_key(&first)
-            && let Some(frame) = self.slide().shape(first).map(|s| s.frame)
-        {
-            let size = self.presentation().size_of(self.slide());
-            let x = (at.x - frame.width / 2).clamp(0, (size.width - frame.width).max(0));
-            let y = (at.y - frame.height / 2).clamp(0, (size.height - frame.height).max(0));
-            if (x, y) != (frame.x, frame.y) {
-                let slide = self.current_slide;
-                self.run(vec![Command::SetFrame { slide, frames: vec![(first, ibis_doc_model::EmuRect::new(x, y, frame.width, frame.height))], with_attached: true }], cx);
-            }
+            inserted.push(id);
         }
         if !inserted.is_empty() {
             self.set_selection(inserted);
+            true
+        } else {
+            false
         }
     }
 
@@ -611,23 +722,7 @@ impl BaseEditor {
     fn write_shapes_to_system_clipboard_only(&mut self, cx: &mut Context<Self>) {
         let shapes: Vec<ibis_doc_model::Shape> = self.selected_shapes().into_iter().cloned().collect();
         if self.copy_office_shapes(&shapes,cx){return;}
-        let picture = match shapes.as_slice() {
-            [one] => match &one.kind {
-                ibis_doc_model::ShapeKind::Picture(p) => self.presentation().media(p.media).and_then(|m| {
-                    let format = match m.format {
-                        ibis_doc_model::MediaFormat::Png => ImageFormat::Png,
-                        ibis_doc_model::MediaFormat::Jpeg => ImageFormat::Jpeg,
-                        ibis_doc_model::MediaFormat::Gif => ImageFormat::Gif,
-                        ibis_doc_model::MediaFormat::Bmp => ImageFormat::Bmp,
-                        ibis_doc_model::MediaFormat::Svg => ImageFormat::Svg,
-                        _ => return None,
-                    };
-                    Some(Image::from_bytes(format, m.data.to_vec()))
-                }),
-                _ => None,
-            },
-            _ => None,
-        };
+        let picture = crate::shape_clipboard::single_picture_clipboard_image(self.presentation(), &shapes);
         if let Some(image) = picture {
             return cx.write_to_clipboard(ClipboardItem::new_image(&image));
         }
@@ -665,7 +760,7 @@ impl BaseEditor {
                     ClipboardEntry::Image(_) => {}
                     ClipboardEntry::ExternalPaths(paths) => {
                         for path in paths.paths() {
-                            let ok = path.extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "png" | "jpg" | "jpeg" | "gif" | "bmp" | "svg" | "emf" | "wmf"));
+                            let ok = ibis_formats::document_types::is_picture_path(path);
                             if let (true, Ok(data)) = (ok, std::fs::read(path)) {
                                 let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                                 inserted |= self.insert_picture(&name, data, cx).is_some();
@@ -1078,6 +1173,7 @@ impl BaseEditor {
     /// the body's insets, vertical anchor and each paragraph's alignment.
     /// (Until the drawn text's positions are recorded by the renderer.)
     pub fn caret_geometry(&self, scale: f32) -> Option<CaretGeometry> {
+        crate::frame_stats::count("caret_geometry_fallback");
         let edit = self.text_editing()?;
         let shape = self.slide().shape(edit.shape)?;
         let body = shape.text_body()?;
@@ -1774,7 +1870,7 @@ mod k0121_f05_tests {
     }
 }
 
-/// A file a slide takes as a picture when it is dropped on it (`drop_picture_files`); other files are opened as the window opens them.
+/// Whether `path` is a picture file accepted by drag-and-drop (delegates to the single authoritative list in `document_types`, K0230 T12).
 pub fn is_dropped_picture(path: &std::path::Path) -> bool {
-    path.extension().and_then(|e| e.to_str()).is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "png" | "jpg" | "jpeg" | "gif" | "bmp" | "svg"))
+    ibis_formats::document_types::is_picture_path(path)
 }

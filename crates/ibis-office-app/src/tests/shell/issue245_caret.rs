@@ -128,6 +128,7 @@ fn caret_column(s: &mut Scenario) -> (u8, u8) {
 }
 
 fn docx() {
+    crate::shell::caret::hold(Some(true));
     let mut s = Scenario::start_view();
     s.menu("file.new.document");
     dark(&mut s);

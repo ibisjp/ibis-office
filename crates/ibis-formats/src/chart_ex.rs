@@ -23,6 +23,57 @@ pub(crate) fn is_chart_ex(space: Node) -> bool {
     space.tag_name().namespace() == Some(CX_NS)
 }
 
+/// Remove `<cx:geoCache>...</cx:geoCache>` (or `<geoCache>...</geoCache>`) payloads before XML parsing.
+/// Bing's proprietary binary cache can exceed 9 MB; we never parse or reuse it (K0242 S10), while the
+/// ZIP `Package` retains the untouched original part for lossless roundtrip saving.
+pub(crate) fn strip_geo_cache(xml: &str) -> std::borrow::Cow<'_, str> {
+    if !xml.contains("geoCache") {
+        return std::borrow::Cow::Borrowed(xml);
+    }
+    // limit-ok: pre-allocation capped at 64 KiB; large geoCache payloads are skipped rather than copied.
+    let mut out = String::with_capacity(xml.len().min(64 * 1024));
+    let mut rest = xml;
+    while let Some(pos) = rest.find("geoCache") {
+        let Some(open) = rest[..pos].rfind('<') else {
+            out.push_str(&rest[..pos + 8]);
+            rest = &rest[pos + 8..];
+            continue;
+        };
+        let prefix = &rest[open + 1..pos];
+        let valid_tag = prefix.is_empty()
+            || (prefix.ends_with(':') && prefix[..prefix.len() - 1].chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'));
+        let after = rest[pos + 8..].chars().next();
+        let valid_delim = matches!(after, Some('>' | '/' | ' ' | '\t' | '\r' | '\n'));
+        if !valid_tag || !valid_delim {
+            out.push_str(&rest[..pos + 8]);
+            rest = &rest[pos + 8..];
+            continue;
+        }
+        out.push_str(&rest[..open]);
+        let tag_body = &rest[open..];
+        let Some(gt) = tag_body.find('>') else {
+            // Malformed unclosed tag: keep remainder safely.
+            out.push_str(tag_body);
+            rest = "";
+            break;
+        };
+        if tag_body[..gt].ends_with('/') {
+            rest = &tag_body[gt + 1..];
+            continue;
+        }
+        let close_tag = format!("</{prefix}geoCache>");
+        if let Some(close_pos) = tag_body[gt + 1..].find(&close_tag) {
+            rest = &tag_body[gt + 1 + close_pos + close_tag.len()..];
+        } else {
+            out.push_str(tag_body);
+            rest = "";
+            break;
+        }
+    }
+    out.push_str(rest);
+    std::borrow::Cow::Owned(out)
+}
+
 /// One data dimension (`cx:strDim` / `cx:numDim`): its points in order.
 struct Dim {
     kind: String,
@@ -125,6 +176,11 @@ fn read_ex(space: Node, colors: &Colors, legacy_border: bool) -> Option<Chart> {
             } else {
                 ibis_doc_model::ChartEx::Sunburst(tree)
             });
+            tree_dummy(chart)
+        }
+        "regionMap" => {
+            let map = region_map(series, &dims, colors);
+            ex = Some(ibis_doc_model::ChartEx::RegionMap(Box::new(map)));
             tree_dummy(chart)
         }
         _ => String::new(),
@@ -268,7 +324,10 @@ fn axes_xml(plot: Node, value_format: &str) -> String {
             .unwrap_or_default()
     };
     let tx_pr = |axis: Option<Node>| axis.and_then(|a| child(a, "txPr")).map(|t| format!("<c:txPr>{}</c:txPr>", inner(t))).unwrap_or_default();
-    let labels = |axis: Option<Node>| if axis.is_some_and(|a| child(a, "tickLabels").is_some()) { "nextTo" } else { "none" };
+    // The category axis's labels are at the plot's low edge, not by the value axis's zero (Excel for Windows, Microsoft 365, 2026-12-16: box and whisker
+    // charts whose values cross zero and are all below it, a waterfall of only decreases, `tasks/doc/test-design/odp-render-a-b-d-data/x-chartex-make.py`;
+    // the chartex axis has no crossing to state). The value axis's labels stay next to it.
+    let labels = |axis: Option<Node>, place: &'static str| if axis.is_some_and(|a| child(a, "tickLabels").is_some()) { place } else { "none" };
     let mut scaling = String::new();
     let mut major_unit = String::new();
     if let Some(vs) = val.and_then(|a| child(a, "valScaling")) {
@@ -296,11 +355,11 @@ fn axes_xml(plot: Node, value_format: &str) -> String {
         "<c:catAx><c:axId val=\"1\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"{cd}\"/><c:axPos val=\"b\"/>{ct}<c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:majorTickMark val=\"none\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"{cl}\"/>{line}{ctx}<c:crossAx val=\"2\"/><c:crosses val=\"autoZero\"/><c:auto val=\"1\"/><c:lblAlgn val=\"ctr\"/><c:lblOffset val=\"100\"/><c:noMultiLvlLbl val=\"0\"/></c:catAx>\
          <c:valAx><c:axId val=\"2\"/><c:scaling><c:orientation val=\"minMax\"/>{scaling}</c:scaling><c:delete val=\"{vd}\"/><c:axPos val=\"l\"/>{gridlines}{vt}<c:numFmt formatCode=\"{format}\" sourceLinked=\"0\"/><c:majorTickMark val=\"none\"/><c:minorTickMark val=\"none\"/><c:tickLblPos val=\"{vl}\"/>{no_line}{vtx}<c:crossAx val=\"1\"/><c:crosses val=\"autoZero\"/><c:crossBetween val=\"between\"/>{major_unit}</c:valAx>",
         cd = hidden(cat) as u8,
-        cl = labels(cat),
+        cl = labels(cat, "low"),
         ct = title(cat),
         ctx = tx_pr(cat),
         vd = hidden(val) as u8,
-        vl = labels(val),
+        vl = labels(val, "nextTo"),
         vt = title(val),
         vtx = tx_pr(val),
     )
@@ -332,6 +391,9 @@ fn waterfall(space: Node, chart: Node, plot: Node, series: Node, dims: &[Dim]) -
     let cat = dims.iter().find(|d| d.kind == "cat");
     let val = dims.iter().find(|d| d.kind == "val")?;
     let n = val.points.len().max(cat.map_or(0, |c| c.points.len()));
+    if n == 0 {
+        return Some((empty_ex_xml(chart), Vec::new()));
+    }
     let categories: Vec<String> = (0..n).map(|i| cat.and_then(|c| c.points.get(i).cloned().flatten()).unwrap_or_default()).collect();
     let numbers: Vec<Option<f64>> = (0..n).map(|i| val.points.get(i).cloned().flatten().and_then(|v| v.trim().parse().ok())).collect();
     let format = val.format.as_deref().unwrap_or("General");
@@ -526,7 +588,7 @@ fn histogram(chart: Node, plot: Node, series: Node, dims: &[Dim]) -> Option<Stri
     let val = dims.iter().find(|d| d.kind == "val")?;
     let mut values: Vec<f64> = val.points.iter().filter_map(|p| p.as_deref().and_then(|v| v.trim().parse().ok())).collect();
     if values.is_empty() {
-        return None;
+        return Some(empty_ex_xml(chart));
     }
     values.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     let binning = child(series, "layoutPr").and_then(|l| child(l, "binning"));
@@ -621,9 +683,13 @@ fn column_fill(series: Node, gap: i64) -> String {
 /// columns, and the running share of the whole as a line on a second axis
 /// (0 to 100 %).
 fn pareto(chart: Node, plot: Node, series: Node, dims: &[Dim]) -> Option<String> {
-    let cat = dims.iter().find(|d| d.kind == "cat")?;
+    let cat = dims.iter().find(|d| d.kind == "cat");
     let val = dims.iter().find(|d| d.kind == "val");
-    let n = cat.points.len().max(val.map_or(0, |v| v.points.len()));
+    let n = cat.map_or(0, |c| c.points.len()).max(val.map_or(0, |v| v.points.len()));
+    if n == 0 {
+        return Some(empty_ex_xml(chart));
+    }
+    let cat = cat?;
     let mut totals: Vec<(String, f64)> = Vec::new();
     for i in 0..n {
         let name = cat.points.get(i).cloned().flatten().unwrap_or_default();
@@ -668,6 +734,9 @@ fn funnel(chart: Node, plot: Node, series: Node, dims: &[Dim]) -> Option<String>
     let cat = dims.iter().find(|d| d.kind == "cat");
     let val = dims.iter().find(|d| d.kind == "val")?;
     let n = val.points.len().max(cat.map_or(0, |c| c.points.len()));
+    if n == 0 {
+        return Some(empty_ex_xml(chart));
+    }
     let labels: Vec<String> = (0..n).map(|i| cat.and_then(|c| c.points.get(i).cloned().flatten()).unwrap_or_default()).collect();
     let numbers: Vec<Option<f64>> = (0..n).map(|i| val.points.get(i).cloned().flatten().and_then(|v| v.trim().parse().ok())).collect();
     let max = numbers.iter().flatten().cloned().fold(0.0f64, f64::max);
@@ -730,13 +799,13 @@ fn box_whisker(chart: Node, plot: Node, series: Node, dims: &[Dim]) -> Option<(S
             None => groups.push((name, vec![v])),
         }
     }
-    if groups.is_empty() {
-        return None;
-    }
     let layout = child(series, "layoutPr");
     let exclusive = layout.and_then(|l| child(l, "statistics")).and_then(|s| attr(s, "quartileMethod")) != Some("inclusive");
     let flag = |name: &str, default: bool| layout.and_then(|l| child(l, "visibility")).and_then(|v| attr(v, name)).map_or(default, |v| v == "1" || v == "true");
     let (mean_marker, mean_line, outliers) = (flag("meanMarker", true), flag("meanLine", false), flag("outliers", true));
+    if groups.is_empty() {
+        return Some((empty_ex_xml(chart), Vec::new(), (mean_marker, mean_line, outliers)));
+    }
     let mut boxes = Vec::new();
     for (name, mut list) in groups {
         list.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
@@ -818,13 +887,267 @@ fn tree_nodes(dims: &[Dim], colors: &Colors, flat: bool) -> Vec<ibis_doc_model::
     roots
 }
 
-/// A chart of one invisible column and nothing else: the title and legend of
-/// a treemap or sunburst are read from it (its groups and axes are not drawn).
+/// A blank chart with zero series and hidden axes: holds title and legend for an empty chartEx or hierarchy chart (K0236).
+fn empty_ex_xml(chart: Node) -> String {
+    let body = "<c:barChart><c:barDir val=\"col\"/><c:grouping val=\"clustered\"/><c:varyColors val=\"0\"/><c:gapWidth val=\"0\"/><c:axId val=\"1\"/><c:axId val=\"2\"/></c:barChart><c:catAx><c:axId val=\"1\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"1\"/><c:axPos val=\"b\"/><c:crossAx val=\"2\"/></c:catAx><c:valAx><c:axId val=\"2\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"1\"/><c:axPos val=\"l\"/><c:crossAx val=\"1\"/></c:valAx>";
+    space_xml(&title_xml(chart), body, &legend_xml(chart, &[]))
+}
+
+/// A chart of zero series: the title and legend of a treemap or sunburst are read from it (its groups and axes are not drawn).
 fn tree_dummy(chart: Node) -> String {
-    let none = "<a:noFill/>";
-    let ser = ser_xml(0, "", none, &[Some(1.0)], "General", &[String::new()], "");
-    let body = format!("<c:barChart><c:barDir val=\"col\"/><c:grouping val=\"clustered\"/><c:varyColors val=\"0\"/>{ser}<c:gapWidth val=\"0\"/><c:axId val=\"1\"/><c:axId val=\"2\"/></c:barChart><c:catAx><c:axId val=\"1\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"1\"/><c:axPos val=\"b\"/><c:crossAx val=\"2\"/></c:catAx><c:valAx><c:axId val=\"2\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"1\"/><c:axPos val=\"l\"/><c:crossAx val=\"1\"/></c:valAx>");
-    space_xml(&title_xml(chart), &body, &legend_xml(chart, &[]))
+    empty_ex_xml(chart)
+}
+
+fn lighten_color(c: ibis_doc_model::Color, t: f32) -> ibis_doc_model::Color {
+    let mix = |v: u32| (v as f32 + (255.0 - v as f32) * t).round().clamp(0.0, 255.0) as u32;
+    let rgb = c.rgb.0;
+    ibis_doc_model::Color {
+        rgb: ibis_doc_model::Rgb((mix((rgb >> 16) & 0xff) << 16) | (mix((rgb >> 8) & 0xff) << 8) | mix(rgb & 0xff)),
+        ..c
+    }
+}
+
+fn parse_color_stop(node: Option<Node>, default: ibis_doc_model::MapColorStopKind) -> ibis_doc_model::MapColorStopKind {
+    use ibis_doc_model::{MapColorStopKind, Number};
+    let Some(node) = node else { return default };
+    if child(node, "extremeValue").is_some() {
+        return MapColorStopKind::ExtremeValue;
+    }
+    if let Some(v) = child(node, "number").and_then(|n| attr(n, "val")).and_then(|v| v.trim().parse::<f64>().ok()).filter(|v| v.is_finite()) {
+        return MapColorStopKind::Number(Number(v));
+    }
+    if let Some(v) = child(node, "percent").and_then(|n| attr(n, "val")).and_then(|v| v.trim().parse::<f64>().ok()).filter(|v| v.is_finite()) {
+        return MapColorStopKind::Percent(Number(v));
+    }
+    default
+}
+
+/// Build the unified `RegionMapChart` model from a `cx:series layoutId="regionMap"` node (K0242).
+fn region_map(series: Node, dims: &[Dim], colors: &Colors) -> ibis_doc_model::RegionMapChart {
+    use ibis_doc_model::geo::{GeoDataset, GeoScope};
+    use ibis_doc_model::{
+        Color, MapColorScale, MapColorStopKind, MapLabelLayout, MapProjection, MapViewedRegion, Number, RegionMapChart, RegionMapEntry, Rgb,
+    };
+
+    let layout_pr = child(series, "layoutPr");
+    let geo = layout_pr.and_then(|l| child(l, "geography"));
+    let projection = match geo.and_then(|g| attr(g, "projectionType")) {
+        Some("mercator") => MapProjection::Mercator,
+        Some("miller") => MapProjection::Miller,
+        Some("albers") => MapProjection::Albers,
+        Some("robinson") => MapProjection::Robinson,
+        _ => MapProjection::Automatic,
+    };
+    let viewed_region = match geo.and_then(|g| attr(g, "viewedRegionType")) {
+        Some("dataOnly") => MapViewedRegion::DataOnly,
+        Some("countryRegion") => MapViewedRegion::CountryRegion,
+        Some("world") => MapViewedRegion::World,
+        _ => MapViewedRegion::Automatic,
+    };
+    let label_layout = match layout_pr.and_then(|l| child(l, "regionLabelLayout")).and_then(|r| attr(r, "val")) {
+        Some("bestFitOnly") => MapLabelLayout::BestFitOnly,
+        Some("showAll") => MapLabelLayout::ShowAll,
+        _ => MapLabelLayout::None,
+    };
+    let labels = child(series, "dataLabels");
+    let shows = |what: &str, default: bool| {
+        labels.and_then(|l| child(l, "visibility")).and_then(|v| attr(v, what)).map_or(default, |v| v == "1" || v == "true")
+    };
+    let show_category_label = shows("categoryName", true);
+    let show_value_label = shows("value", false);
+
+    let series_name = child(series, "tx")
+        .and_then(|tx| child(tx, "txData").and_then(|d| child(d, "v")).and_then(|v| v.text()))
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .unwrap_or_default();
+
+    let (_, stroke) = crate::chart::shape_props(child(series, "spPr"), colors);
+    let (border_color, border_width_emu) = match stroke.flatten() {
+        Some(s) => (Some(s.color), s.width.max(3_175)),
+        None => (Some(Color::opaque(Rgb(0xFFFFFF))), 6_350),
+    };
+    let no_data_color = Color::opaque(Rgb(0xD9D9D9));
+
+    let cat_dim = dims.iter().find(|d| d.kind == "cat");
+    let val_dim = dims.iter().find(|d| d.kind == "colorVal").or_else(|| dims.iter().find(|d| d.kind == "val"));
+    let str_dim = dims.iter().find(|d| d.kind == "colorStr");
+
+    let cat_points: &[Option<String>] = cat_dim.map_or(&[], |d| d.points.as_slice());
+    let val_points: &[Option<String>] = val_dim.map_or(&[], |d| d.points.as_slice());
+    let str_points: &[Option<String>] = str_dim.map_or(&[], |d| d.points.as_slice());
+    let raw_point_count = cat_points.iter().filter(|p| p.as_deref().is_some_and(|s| !s.trim().is_empty())).count();
+
+    let names: Vec<&str> = cat_points.iter().map(|p| p.as_deref().unwrap_or("")).collect();
+    let prefer_scope = match viewed_region {
+        MapViewedRegion::World => Some(GeoScope::World),
+        _ => None,
+    };
+    let (scope, resolved) = GeoDataset::bundled()
+        .map(|ds| ds.resolve_batch(&names, prefer_scope))
+        // limit-ok: names.len() is bounded by crate::chart::MAX_CACHE_POINTS.
+        .unwrap_or_else(|| (GeoScope::World, vec![None; names.len()]));
+
+    let parsed_vals: Vec<Option<f64>> = (0..names.len())
+        .map(|i| {
+            val_points
+                .get(i)
+                .and_then(|v| v.as_deref())
+                .and_then(|s| s.trim().parse::<f64>().ok())
+                .filter(|v| v.is_finite())
+        })
+        .collect();
+    let has_numeric = parsed_vals.iter().any(Option::is_some);
+    let has_categorical = !has_numeric && str_points.iter().any(|s| s.as_deref().is_some_and(|t| !t.trim().is_empty()));
+
+    let mut entries: Vec<RegionMapEntry> = Vec::new();
+    let scale = if has_categorical {
+        let accents: Vec<Color> = (0..6).map(|k| colors.named(&format!("accent{}", k + 1))).collect();
+        let mut categories: Vec<(String, Color)> = Vec::new();
+        for (i, &reg_opt) in resolved.iter().enumerate() {
+            let Some(region_index) = reg_opt else { continue };
+            let Some(cat_label) = str_points.get(i).and_then(|s| s.as_deref()).map(str::trim).filter(|s| !s.is_empty()) else {
+                continue;
+            };
+            let color = match categories.iter().find(|(c, _)| c == cat_label) {
+                Some((_, c)) => *c,
+                None => {
+                    let idx = categories.len();
+                    let base = accents[idx % accents.len()];
+                    let c = if idx < accents.len() { base } else { lighten_color(base, ((idx / accents.len()) as f32 * 0.25).min(0.6)) };
+                    categories.push((cat_label.to_string(), c));
+                    c
+                }
+            };
+            let raw_name = names.get(i).copied().unwrap_or("").trim().to_string();
+            let label_text = if show_category_label && show_value_label {
+                format!("{raw_name}: {cat_label}")
+            } else if show_value_label {
+                cat_label.to_string()
+            } else {
+                raw_name.clone()
+            };
+            entries.push(RegionMapEntry {
+                raw_name,
+                region_index,
+                value: None,
+                category: Some(cat_label.to_string()),
+                color,
+                label_text,
+            });
+        }
+        MapColorScale::Categorical { categories }
+    } else {
+        let vc = child(series, "valueColors");
+        let default_max = colors.named("accent1");
+        let default_min = lighten_color(default_max, 0.72);
+        let min_color = vc.and_then(|v| child(v, "minColor")).and_then(|n| colors.in_parent(n, None)).unwrap_or(default_min);
+        let max_color = vc.and_then(|v| child(v, "maxColor")).and_then(|n| colors.in_parent(n, None)).unwrap_or(default_max);
+        let vcp = child(series, "valueColorPositions");
+        let count_attr = vcp.and_then(|v| attr(v, "count")).and_then(|s| s.parse::<usize>().ok());
+        let mid_color = vc.and_then(|v| child(v, "midColor")).and_then(|n| colors.in_parent(n, None)).or_else(|| {
+            (count_attr == Some(3)).then(|| MapColorScale::lerp_color(min_color, max_color, 0.5))
+        });
+
+        let min_stop = parse_color_stop(vcp.and_then(|v| child(v, "min")), MapColorStopKind::ExtremeValue);
+        let max_stop = parse_color_stop(vcp.and_then(|v| child(v, "max")), MapColorStopKind::ExtremeValue);
+        let mid_stop = mid_color.map(|_| {
+            parse_color_stop(vcp.and_then(|v| child(v, "mid")), MapColorStopKind::Percent(Number(50.0)))
+        });
+
+        let mut data_min = f64::INFINITY;
+        let mut data_max = f64::NEG_INFINITY;
+        for (i, v_opt) in parsed_vals.iter().enumerate() {
+            if resolved.get(i).copied().flatten().is_some()
+                && let Some(v) = v_opt
+            {
+                data_min = data_min.min(*v);
+                data_max = data_max.max(*v);
+            }
+        }
+        if !data_min.is_finite() || !data_max.is_finite() {
+            data_min = 0.0;
+            data_max = 0.0;
+        }
+        let span = data_max - data_min;
+        let resolve_stop = |stop: MapColorStopKind, extreme: f64| -> f64 {
+            match stop {
+                MapColorStopKind::ExtremeValue => extreme,
+                MapColorStopKind::Number(n) => n.0,
+                MapColorStopKind::Percent(p) => data_min + span * (p.0 / 100.0),
+            }
+        };
+        let lo = resolve_stop(min_stop, data_min);
+        let hi = resolve_stop(max_stop, data_max);
+        let mid = mid_stop.map(|ms| resolve_stop(ms, (lo + hi) * 0.5));
+        let format_code = val_dim.and_then(|d| d.format.clone()).unwrap_or_else(|| "General".to_string());
+
+        for (i, &reg_opt) in resolved.iter().enumerate() {
+            let Some(region_index) = reg_opt else { continue };
+            let Some(v) = parsed_vals.get(i).copied().flatten() else { continue };
+            let color = if let (Some(mc), Some(mv)) = (mid_color, mid) {
+                if hi <= lo {
+                    mc
+                } else if v <= mv {
+                    let denom = mv - lo;
+                    let t = if denom > 0.0 { ((v - lo) / denom) as f32 } else { 1.0 };
+                    MapColorScale::lerp_color(min_color, mc, t)
+                } else {
+                    let denom = hi - mv;
+                    let t = if denom > 0.0 { ((v - mv) / denom) as f32 } else { 1.0 };
+                    MapColorScale::lerp_color(mc, max_color, t)
+                }
+            } else if hi <= lo {
+                max_color
+            } else {
+                let t = ((v - lo) / (hi - lo)) as f32;
+                MapColorScale::lerp_color(min_color, max_color, t)
+            };
+            let raw_name = names.get(i).copied().unwrap_or("").trim().to_string();
+            let formatted = ibis_doc_model::format_number(v, &format_code);
+            let label_text = match (show_category_label, show_value_label) {
+                (true, true) => format!("{raw_name}\n{formatted}"),
+                (false, true) => formatted,
+                _ => raw_name.clone(),
+            };
+            entries.push(RegionMapEntry {
+                raw_name,
+                region_index,
+                value: Some(Number(v)),
+                category: None,
+                color,
+                label_text,
+            });
+        }
+        MapColorScale::Continuous {
+            min_color,
+            mid_color,
+            max_color,
+            min_stop,
+            mid_stop,
+            max_stop,
+            min_val: Number(lo),
+            max_val: Number(hi),
+            format_code,
+        }
+    };
+
+    RegionMapChart {
+        scope,
+        series_name,
+        projection,
+        viewed_region,
+        label_layout,
+        show_category_label,
+        show_value_label,
+        border_color,
+        border_width_emu,
+        no_data_color,
+        scale,
+        entries,
+        raw_point_count,
+    }
 }
 
 #[cfg(test)]
@@ -912,13 +1235,21 @@ fn target_of(text: &str, names: &std::collections::HashMap<String, String>) -> O
     Some((sheet, crate::xlsx::parse_range(first)?))
 }
 
-/// `xml` (a `cx:chartSpace`) with the data its dimensions only name filled in from the cells: a `cx:lvl` for each
-/// column of the range (the finest, the rightmost, first), as the file would hold them cached.
-pub(crate) fn fill_refs(xml: &str, names: &std::collections::HashMap<String, String>, cells: &dyn Fn(&str, ibis_doc_model::CellRange) -> Option<CellGrid>) -> String {
-    let Ok(doc) = roxmltree::Document::parse(xml) else { return xml.to_string() };
-    let mut inserts: Vec<(usize, String)> = Vec::new();
+/// `xml` (a `cx:chartSpace`) with the data its dimensions name filled in from the cells: a `cx:lvl` for each
+/// column of the range (the finest, the rightmost, first). When `replace_cached` is true (used by `chart_refresh`
+/// after cell edits, K0242 T08), existing cached `cx:lvl` elements inside a resolved dimension are replaced;
+/// on initial load (`replace_cached = false`), dimensions that already carry cached `cx:lvl` are kept untouched.
+pub(crate) fn fill_refs(
+    xml: &str,
+    names: &std::collections::HashMap<String, String>,
+    cells: &dyn Fn(&str, ibis_doc_model::CellRange) -> Option<CellGrid>,
+    replace_cached: bool,
+) -> String {
+    let stripped = strip_geo_cache(xml);
+    let Ok(doc) = roxmltree::Document::parse(&stripped) else { return stripped.into_owned() };
+    let mut edits: Vec<(usize, usize, String)> = Vec::new();
     for dim in doc.descendants().filter(|n| n.is_element() && n.tag_name().namespace() == Some(CX_NS) && matches!(n.tag_name().name(), "strDim" | "numDim")) {
-        if child(dim, "lvl").is_some() {
+        if !replace_cached && child(dim, "lvl").is_some() {
             continue;
         }
         let Some(f) = child(dim, "f") else { continue };
@@ -943,12 +1274,16 @@ pub(crate) fn fill_refs(xml: &str, names: &std::collections::HashMap<String, Str
             }
             out += &format!("</{tag}lvl>");
         }
-        inserts.push((f.range().end, out));
+        for existing_lvl in children(dim, "lvl") {
+            let r = existing_lvl.range();
+            edits.push((r.start, r.end, String::new()));
+        }
+        edits.push((f.range().end, f.range().end, out));
     }
-    let mut text = xml.to_string();
-    inserts.sort_by_key(|(at, _)| std::cmp::Reverse(*at));
-    for (at, s) in inserts {
-        text.insert_str(at, &s);
+    let mut text = stripped.into_owned();
+    edits.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| b.1.cmp(&a.1)));
+    for (start, end, s) in edits {
+        text.replace_range(start..end, &s);
     }
     text
 }
@@ -963,12 +1298,12 @@ pub(crate) struct ExSourceImpl {
 
 impl ExSourceImpl {
     pub(crate) fn new(raw: String, names: std::sync::Arc<std::collections::HashMap<String, String>>, theme: std::sync::Arc<crate::theme::Theme>) -> Self {
-        Self { raw, names, theme }
+        Self { raw: strip_geo_cache(&raw).into_owned(), names, theme }
     }
 
     /// The chart made from `cells`, as a worksheet's chartEx chart is read.
     pub(crate) fn chart(&self, cells: &dyn Fn(&str, ibis_doc_model::CellRange) -> Option<CellGrid>) -> Option<Chart> {
-        let xml = fill_refs(&self.raw, &self.names, cells);
+        let xml = fill_refs(&self.raw, &self.names, cells, true);
         let doc = roxmltree::Document::parse(&xml).ok()?;
         let colors = Colors::new(&self.theme, None, &[]);
         let mut chart = crate::chart::read(doc.root_element(), &colors)?;

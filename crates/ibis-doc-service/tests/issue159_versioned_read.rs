@@ -391,7 +391,24 @@ fn i159_t5c_omitting_expected_revision_behaves_as_before() {
 fn i159_t5d_every_edit_tool_in_the_catalog_has_expected_revision_in_its_schema() {
     // The catalog is the single place (design 7.7).
     for tool in catalog() {
-        if matches!(tool.access, Access::Read | Access::Create) || matches!(tool.name, "app_open_document" | "app_close_document" | "app_export_document") {
+        if matches!(tool.access, Access::Read | Access::Create)
+            || matches!(
+                tool.name,
+                "app_open_document"
+                    | "app_close_document"
+                    | "app_export_document"
+                    | "app_export_markdown_comparison"
+                    | "app_export_structured_markdown"
+                    | "app_export_tls_cbom"
+                    | "app_export_cbom_plan"
+                    | "app_export_cbom_check"
+                    | "app_export_cbom_rollup"
+                    | "app_export_cbom_dependency_paths"
+                    | "app_export_signed_document_audit"
+                    // (It writes another PDF and refuses the source's path; the document stays as it is.)
+                    | "app_export_redacted_pdf"
+            )
+        {
             continue;
         }
         let schema = (tool.schema)();

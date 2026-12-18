@@ -2,6 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Arbitrary transition duration and automatic advancement in seconds.
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::component::v_flex;
@@ -24,7 +25,7 @@ pub(crate) struct TimingPanel {
 }
 
 fn milliseconds(value: &str,max:u32) -> Option<u32> {
-    let seconds: f64 = value.trim().parse().ok()?;
+    let seconds: f64 = value.parse_typed().ok()?;
     let ms = (seconds * 1000.).round();
     (seconds.is_finite() && seconds >= 0. && ms <= max as f64).then_some(ms as u32)
 }
@@ -36,8 +37,8 @@ impl BaseEditor {
         let snapshot=self.slide().transition.clone();
         let t = snapshot.clone().unwrap_or_else(|| Transition::new(""));
         let slide = self.current_slide;
-        let duration = cx.new(|cx| InputState::new(window, cx).default_value(format!("{:.3}", t.duration as f64 / 1000.)));
-        let after = cx.new(|cx| InputState::new(window, cx).default_value(format!("{:.3}", t.after.unwrap_or(0) as f64 / 1000.)));
+        let duration = cx.new(|cx| InputState::new(window, cx).default_value(crate::shell::chrome::number_text(format!("{:.3}", t.duration as f64 / 1000.))));
+        let after = cx.new(|cx| InputState::new(window, cx).default_value(crate::shell::chrome::number_text(format!("{:.3}", t.after.unwrap_or(0) as f64 / 1000.))));
         self.shape_edit.gradient_panel = None; self.shape_edit.shadow_panel = None; self.shape_edit.glow_panel = None; self.shape_edit.paragraph_panel = None; self.shape_edit.size_panel = None; self.shape_edit.insets_panel = None;
         self.shape_edit.find = None; self.shape_edit.frame_panel = None; self.shape_edit.header_footer = None; self.shape_edit.crop_panel = None;
         self.shape_edit.chart_panel = None;
@@ -85,7 +86,7 @@ impl BaseEditor {
 
     pub(crate) fn set_timing_panel_duration(&mut self, seconds: f64, window: &mut Window, cx: &mut Context<Self>) {
         let Some(dur) = self.pptx().and_then(|s| s.timing_panel.as_ref()).map(|p| p.duration.clone()) else { return };
-        dur.update(cx, |s, cx| s.set_value(format!("{seconds:.3}"), window, cx));
+        dur.update(cx, |s, cx| s.set_value(crate::shell::chrome::number_text(format!("{seconds:.3}")), window, cx));
         cx.notify();
     }
 
@@ -95,7 +96,7 @@ impl BaseEditor {
             p.automatic = seconds.is_some();
         }
         if let Some(sec) = seconds {
-            after.update(cx, |s, cx| s.set_value(format!("{sec:.3}"), window, cx));
+            after.update(cx, |s, cx| s.set_value(crate::shell::chrome::number_text(format!("{sec:.3}")), window, cx));
         }
         cx.notify();
     }
@@ -200,9 +201,12 @@ impl BaseEditor {
             .child(crate::shell::chrome::checkbox_row("", [crate::shell::chrome::checkbox_button("pptx-timing-auto", crate::shell::i18n::text("pptx.timing-panel.after-2"), automatic, false, cx.listener(|e, _, _, cx| e.toggle_timing_panel(true, cx)))]))
             .child(crate::shell::chrome::text_field_row(crate::shell::i18n::text("pptx.timing-panel.advance-after-s"), crate::shell::chrome::text_field(&after).disabled(!automatic).unit(crate::shell::i18n::text("pptx.common.seconds-unit"), px(24.)).spinner("pptx-timing-after", crate::shell::chrome::SpinnerSpec::new(1.0, 6).min(0.0), cx, |_, _, _, _| {})));
         if let Some(error) = error { body = body.child(div().text_sm().text_color(rgb(0xb3261e)).child(error)); }
-        let panel_actions = crate::shell::chrome::action_bar()
-            .action(crate::shell::chrome::ActionDefinition::new("pptx-timing-apply", crate::shell::i18n::text("_shell.apply"), crate::shell::chrome::ActionButtonKind::Primary).on_click(cx.listener(|e, _, w, cx| e.apply_timing_panel(w, cx))))
-            .action(crate::shell::chrome::ActionDefinition::new("pptx-timing-cancel", crate::shell::i18n::text("_shell.cancel"), crate::shell::chrome::ActionButtonKind::Normal).on_click(cx.listener(|e, _, w, cx| e.close_timing_panel(w, cx))));
+        let panel_actions = crate::shell::chrome::ActionBar::ok_cancel(
+            "pptx-timing",
+            cx.listener(|e, _, w, cx| e.apply_timing_panel(w, cx)),
+            cx.listener(|e, _, w, cx| e.close_timing_panel(w, cx)),
+        )
+        .ok_id("pptx-timing-apply");
         Some(SidebarPanel::with_footer(title, body.into_any_element(), panel_actions))
     }
 }

@@ -6,6 +6,7 @@
 //! prefix/suffix, alignment, indents, and suffix spacing, linking styles.xml
 //! (`w:type="numbering"`) and numbering.xml (`w:numStyleLink`).
 
+use crate::shell::chrome::TypedNumber as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
@@ -98,10 +99,10 @@ impl BaseEditor {
 
         let prefix = ls.prefix.read(cx).value();
         let suffix_text = ls.suffix_text.read(cx).value();
-        let start_num = ls.start.read(cx).value().parse::<u32>().unwrap_or(1);
+        let start_num = ls.start.read(cx).value().parse_typed::<u32>().unwrap_or(1);
 
-        let left_pt = ls.indent_left.read(cx).value().parse::<f64>().unwrap_or(24.0);
-        let hanging_pt = ls.indent_hanging.read(cx).value().parse::<f64>().unwrap_or(24.0);
+        let left_pt = ls.indent_left.read(cx).value().parse_typed::<f64>().unwrap_or(24.0);
+        let hanging_pt = ls.indent_hanging.read(cx).value().parse_typed::<f64>().unwrap_or(24.0);
 
         let format = super::list_formats::LIBRARY.get(ls.format_idx).map(|(_, _, f, _)| *f).unwrap_or("decimal");
         let active_level = ls.level;
@@ -127,6 +128,8 @@ impl BaseEditor {
                         run: RunFormat::default(),
                         pic_bullet: None,
                         symbol: None,
+                        lvl_restart: None,
+                        is_lgl: false,
                     }
                 } else {
                     let indent = (l as i64 + 1) * 440 * 635;
@@ -144,6 +147,8 @@ impl BaseEditor {
                         run: RunFormat::default(),
                         pic_bullet: None,
                         symbol: None,
+                        lvl_restart: None,
+                        is_lgl: false,
                     }
                 }
             })

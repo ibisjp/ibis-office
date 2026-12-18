@@ -306,12 +306,12 @@ pub fn converse_pieces(frame: &Frame) -> Vec<super::chat::Piece> {
                 out.push(Piece::Text(text.to_string()));
             }
             if let Some(input) = value.pointer("/delta/toolUse/input").and_then(|t| t.as_str()) {
-                out.push(Piece::Call { index, id: None, name: None, args: input.to_string() });
+                out.push(Piece::Call { index, id: None, name: None, args: input.to_string(), thought_signature: None });
             }
             out
         }
         "contentBlockStart" => match value.pointer("/start/toolUse") {
-            Some(tool) => vec![Piece::Call { index, id: tool.get("toolUseId").and_then(|t| t.as_str()).map(str::to_string), name: tool.get("name").and_then(|t| t.as_str()).map(str::to_string), args: String::new() }],
+            Some(tool) => vec![Piece::Call { index, id: tool.get("toolUseId").and_then(|t| t.as_str()).map(str::to_string), name: tool.get("name").and_then(|t| t.as_str()).map(str::to_string), args: String::new(), thought_signature: None }],
             None => Vec::new(),
         },
         "messageStop" => vec![Piece::Done],

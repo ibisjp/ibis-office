@@ -61,7 +61,8 @@ pub(super) fn visible_text(p: &FlowParagraph) -> String {
         }
         match &run.kind {
             ibis_doc_model::FlowRunKind::Text(t) => out.push_str(t),
-            ibis_doc_model::FlowRunKind::LineBreak => out.push('\n'),
+            ibis_doc_model::FlowRunKind::Field { shown, .. } | ibis_doc_model::FlowRunKind::PageRef { shown, .. } => out.push_str(shown),
+            ibis_doc_model::FlowRunKind::LineBreak | ibis_doc_model::FlowRunKind::ClearBreak(_) => out.push('\n'),
             ibis_doc_model::FlowRunKind::Tab => out.push('\t'),
             _ => {}
         }
@@ -126,12 +127,37 @@ pub(super) fn assign(body: &mut [Block]) {
 
 /// The names the anchor tags (`<a name="x">`, `<a id="x">`, kept as written in hidden runs) of a paragraph give.
 pub(super) fn tag_names(p: &FlowParagraph) -> Vec<String> {
-    p.runs
-        .iter()
-        .filter(|run| run.format.hidden == Some(true))
-        .filter_map(|run| if let ibis_doc_model::FlowRunKind::Text(t) = &run.kind { super::hidden::anchor_tag(t) } else { None })
-        .map(|(_, name)| name)
-        .collect()
+    let mut names = Vec::new();
+    for run in &p.runs {
+        if run.format.hidden != Some(true) {
+            continue;
+        }
+        let ibis_doc_model::FlowRunKind::Text(t) = &run.kind else {
+            continue;
+        };
+        let mut pos = 0usize;
+        while pos < t.len() {
+            let rest = &t[pos..];
+            if rest.starts_with('<') {
+                if let Some((len, name)) = super::hidden::anchor_tag(rest) {
+                    names.push(name);
+                    pos += len;
+                    continue;
+                }
+                if let Some(tag) = super::html::parse_html_tag(rest) {
+                    if !tag.is_closing && tag.name == "a" {
+                        if let Some(name) = tag.attr("name").or_else(|| tag.attr("id")).filter(|s| !s.is_empty()) {
+                            names.push(name.to_string());
+                        }
+                    }
+                    pos += tag.len;
+                    continue;
+                }
+            }
+            pos += rest.chars().next().unwrap().len_utf8();
+        }
+    }
+    names
 }
 
 /// Every paragraph of the blocks, those of the cells of tables too.

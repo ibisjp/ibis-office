@@ -68,7 +68,7 @@ pub(super) fn takes_range_at(name: &str, i: usize) -> bool {
 /// Whether an operand is more than one cell (a range, an array, a spill, a column of a table).
 fn many_cells(e: &Expr, multi_name: &dyn Fn(&str) -> bool) -> bool {
     match e {
-        Expr::Ref(r) => !r.is_cell() || r.sheet.as_ref().is_some_and(|s| s.last.is_some()),
+        Expr::Ref(r) => !r.is_cell() || r.sheet_range().is_some_and(|sheets| multi_name(&sheets)),
         Expr::Spill(_) | Expr::Range(..) => true,
         Expr::Array(rows) => rows.len() > 1 || rows.first().is_some_and(|r| r.len() > 1),
         Expr::Structured { spec, .. } => !spec.contains('@') && !spec.to_lowercase().contains("#this row"),

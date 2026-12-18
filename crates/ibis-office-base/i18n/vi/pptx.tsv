@@ -446,7 +446,6 @@ pptx.chart-actions	Nhập Dữ liệu Biểu đồ
 pptx.chart.apply	Áp dụng
 pptx.chart.cancel	Hủy
 pptx.chart.data	Chỉnh sửa Dữ liệu…
-pptx.chart.data-quick	Chỉnh sửa Dữ liệu (Nhanh)…
 pptx.insert-chart.column	Cột Nhóm
 pptx.insert-chart.stacked-column	Cột Xếp chồng
 pptx.insert-chart.percent-stacked-column	Cột Xếp chồng 100%
@@ -1604,16 +1603,6 @@ pptx.notes-header-footer	Đầu trang & Chân trang Ghi chú…
 pptx.notes-marks-panel.notes-header-footer	Đầu trang & Chân trang Ghi chú
 pptx.edit-points	Chỉnh sửa Điểm
 pptx.picture.compress	Nén Hình ảnh…
-pptx.compress.compression-options	Tùy chọn Nén
-pptx.compress.delete-cropped-areas-pictures	Xóa vùng đã cắt của hình ảnh
-pptx.compress.apply-only-selected-pictures	Chỉ áp dụng cho hình ảnh đã chọn
-pptx.compress.resolution	Độ phân giải
-pptx.compress.print-220-ppi	In (220 ppi)
-pptx.compress.web-150-ppi	Web (150 ppi)
-pptx.compress.e-mail-96-ppi	Email (96 ppi)
-pptx.compress.compress-pictures	Nén Hình ảnh
-pptx.compress.no-pictures-can-made-smaller	Không có hình ảnh nào có thể thu nhỏ thêm
-pptx.compress.compressed-n-picture-s-before#other	Đã nén {n} hình ảnh ({before} KB xuống {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Đối tượng
 transition.dir.by-word	Từ
@@ -2689,6 +2678,7 @@ pptx.sidebar.text-fill	Tô màu văn bản
 shape.effects.panel-title	Định dạng hình
 shape.effects.text	Văn bản
 pptx.export-html	Trang web (.html)
+pptx.export-handout-docx	Tài liệu phát tay (.docx)
 pptx.html-label-chart	Biểu đồ
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Hình ảnh
@@ -2711,3 +2701,5 @@ pptx.marp-theme	Chủ đề Marp…
 pptx.marp-theme.title	Chủ đề Marp
 pptx.marp-theme.theme	Chủ đề
 pptx.marp-theme.custom	(Màu tùy chỉnh)
+pptx.odp-unkept.transitions	một số hiệu ứng chuyển trang chiếu
+pptx.odp-unkept.comments	nhận xét

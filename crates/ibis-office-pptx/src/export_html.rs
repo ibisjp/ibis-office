@@ -84,4 +84,53 @@ impl BaseEditor {
             );
         }
     }
+
+    /// ファイル > 書き出し > 配布資料（.docx）（GitHub #404 stage 2-D）.
+    pub(crate) fn export_handout_docx(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.commit_edit(window, cx);
+        let (stem, _) = self.name_parts();
+        let title = if stem.is_empty() { "Presentation".to_string() } else { stem };
+        let name = format!("{title}.docx");
+        #[cfg(not(target_family = "wasm"))]
+        let base_dir = self.path.as_deref().and_then(|p| p.parent());
+        #[cfg(target_family = "wasm")]
+        let base_dir: Option<&std::path::Path> = None;
+        let generated = ibis_formats::marp::handout::export_handout_docx(
+            self.presentation(),
+            &ibis_formats::marp::handout::HandoutOptions {
+                base_dir,
+                ..Default::default()
+            },
+        );
+        let bytes = match generated {
+            Ok(res) => res.docx_bytes,
+            Err(err) => return self.report_written(Err(err.to_string()), cx),
+        };
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let directory = self
+                .path
+                .as_deref()
+                .and_then(|p| p.parent())
+                .map(std::path::Path::to_path_buf)
+                .or_else(|| std::env::var_os("HOME").map(Into::into))
+                .unwrap_or_else(|| ".".into());
+            let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
+            cx.spawn_in(window, async move |this, cx| {
+                let Ok(Ok(Some(path))) = picked.await else { return };
+                let result = std::fs::write(&path, bytes)
+                    .map(|()| crate::shell::i18n::format("pptx.html-exported", &[("path", &path.display())]).to_string())
+                    .map_err(|e| e.to_string());
+                this.update(cx, |this, cx| this.report_written(result, cx)).ok();
+            })
+            .detach();
+        }
+        #[cfg(target_family = "wasm")]
+        {
+            const DOCX_MIME: &str = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            if !self.browser_export(name.clone(), DOCX_MIME, bytes, window, cx) {
+                self.report(Ok(crate::shell::i18n::format("pptx.html-exported", &[("path", &name)]).to_string()), cx);
+            }
+        }
+    }
 }

@@ -600,7 +600,7 @@ fn shape_docx(name: &str, prst: &str, line: bool, body: &str) -> String {
     z.add("word/document.xml", EntryMeta::new(), document.as_bytes()).unwrap();
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join(format!("k0132-{name}.docx")), z.finish().unwrap()).unwrap();
+    crate::shell::scenario::write_input(dir.join(format!("k0132-{name}.docx")), z.finish().unwrap()).unwrap();
     format!("target/scenario-input/k0132-{name}.docx")
 }
 

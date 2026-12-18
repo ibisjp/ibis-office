@@ -125,11 +125,11 @@ fn font_exists(file: &str) -> bool {
 
 fn encode(enc: &str, text: &str) -> Vec<u8> {
     match enc {
-        "90ms-RKSJ-H" | "90pv-RKSJ-H" => encoding_rs::SHIFT_JIS.encode(text).0.into_owned(),
-        "EUC-H" => encoding_rs::EUC_JP.encode(text).0.into_owned(),
-        "H" => encoding_rs::EUC_JP.encode(text).0.iter().map(|b| b & 0x7f).collect(),
+        "90ms-RKSJ-H" | "90pv-RKSJ-H" | "90ms-RKSJ-V" => encoding_rs::SHIFT_JIS.encode(text).0.into_owned(),
+        "EUC-H" | "EUC-V" => encoding_rs::EUC_JP.encode(text).0.into_owned(),
+        "H" | "V" => encoding_rs::EUC_JP.encode(text).0.iter().map(|b| b & 0x7f).collect(),
         "UniJIS-UCS2-H" | "UniJIS-UCS2-V" | "UniGB-UCS2-H" | "UniCNS-UCS2-H" | "UniKS-UCS2-H" => text.encode_utf16().flat_map(|u| u.to_be_bytes()).collect(),
-        "UniJIS-UTF16-H" | "UniJIS-UTF16-V" | "UniJIS2004-UTF16-H" => text.encode_utf16().flat_map(|u| u.to_be_bytes()).collect(),
+        "UniJIS-UTF16-H" | "UniJIS-UTF16-V" | "UniJIS2004-UTF16-H" | "UniJIS2004-UTF16-V" => text.encode_utf16().flat_map(|u| u.to_be_bytes()).collect(),
         "Identity-H" => [843u16, 845, 847, 849, 851].iter().flat_map(|u| u.to_be_bytes()).collect(),
         _ => panic!("{enc}"),
     }
@@ -305,11 +305,19 @@ startxref
 
 #[test]
 fn t9_ibis_pdf_has_no_file_access_or_font_folders() {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ibis-pdf/src");
-    for e in std::fs::read_dir(dir).unwrap().flatten() {
-        let t = std::fs::read_to_string(e.path()).unwrap();
+    let mut folders = vec![std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ibis-pdf/src")];
+    let mut files = Vec::new();
+    while let Some(dir) = folders.pop() {
+        for e in std::fs::read_dir(dir).unwrap() {
+            let path = e.unwrap().path();
+            if path.is_dir() { folders.push(path) } else { files.push(path) }
+        }
+    }
+    assert!(files.iter().any(|f| f.ends_with("redaction/audit.rs")), "the modules in folders are read too");
+    for path in files {
+        let t = std::fs::read_to_string(&path).unwrap();
         for bad in ["std::fs", "File::open", "\\Fonts", "/System/Library", "/usr/share/fonts", "WINDIR"] {
-            assert!(!t.contains(bad), "{} has {bad}", e.path().display());
+            assert!(!t.contains(bad), "{} has {bad}", path.display());
         }
     }
 }
@@ -526,13 +534,95 @@ fn t20_vertical_uses_the_vertical_glyphs() {
     assert!(h[0].0 > h[0].1 && v[0].1 > v[0].0, "the long vowel mark is not turned: {:?} {:?}", h[0], v[0]);
     assert!(h[1].1 > h[1].0 && v[1].0 > v[1].1, "the bracket is not turned: {:?} {:?}", h[1], v[1]);
     assert!((h[2].0 - v[2].0).abs() < 0.01 && (h[2].1 - v[2].1).abs() < 0.01, "the kanji changed: {:?} {:?}", h[2], v[2]);
-    // The fonts the PDF asks for: -V and Identity-V are vertical, -H is not.
-    for (enc, vertical) in [("UniJIS-UCS2-V", true), ("Identity-V", true), ("UniJIS-UCS2-H", false)] {
+    // The fonts the PDF asks for: V, -V and Identity-V are vertical, -H and H are not.
+    for (enc, vertical) in [("V", true), ("EUC-V", true), ("90ms-RKSJ-V", true), ("UniJIS-UCS2-V", true), ("UniJIS-UTF16-V", true), ("Identity-V", true), ("H", false), ("UniJIS-UCS2-H", false)] {
         let bytes = build_pdf(&[FontSpec { base: "Ryumin-Light-X", encoding: enc, ordering: "Japan1", flags: 6, text: vec![0, 1] }]);
         let c = PdfContainer::from_bytes(bytes).unwrap();
         let queries = ibis_pdf::cjk_font::FontScan::of(&c).queries();
         assert!(queries.iter().any(|q| q.name == "Ryumin-Light-X" && q.vertical == vertical), "{enc}: {queries:?}");
     }
+}
+
+/// #362 vertical brackets and long vowel mark across every predefined vertical Japan1 CMap (including `/V`, ISO 32000-1 Table 118),
+/// mincho and gothic, and a PDF mixing horizontal and vertical fonts named with their CMap suffix (`BaseFont-CMap`).
+#[test]
+fn t20b_vertical_brackets_and_cmaps() {
+    if skip_japan1() { return; }
+    let text = "\u{30fc}\u{ff08}\u{ff09}\u{300c}\u{300d}\u{300e}\u{300f}\u{3010}\u{3011}\u{6c38}"; // ー（）「」『』【】永
+    let chars: Vec<char> = text.chars().collect();
+    for (base, serif, flags) in [("Ryumin-Light", true, 6), ("GothicBBB-Medium", false, 4)] {
+        let q = CjkFontQuery { collection: CjkCollection::Japan1, serif, bold: false, italic: false, name: String::new(), vertical: true };
+        let (vert_data, vert_index) = cjk_fallback::provided(&q).expect("vertical stand-in font");
+        let vface = ttf_parser::Face::parse((*vert_data).as_ref(), vert_index).unwrap();
+        let want_vertical = |ch: char| -> Vec<(f32, f32)> {
+            let gid = vface.glyph_index(ch).expect("glyph in vertical face");
+            let mut ends = Ends(Vec::new(), SIZE / f32::from(vface.units_per_em()), 0);
+            vface.outline_glyph(gid, &mut ends).expect("outline");
+            normalised(ends.0)
+        };
+        let horiz_boxes = glyph_boxes(&scene_of(build_pdf(&[FontSpec { base, encoding: "UniJIS-UTF16-H", ordering: "Japan1", flags, text: encode("UniJIS-UTF16-H", text) }])));
+        assert_eq!(horiz_boxes.len(), chars.len());
+        for enc in ["V", "EUC-V", "90ms-RKSJ-V", "UniJIS-UCS2-V", "UniJIS-UTF16-V", "UniJIS2004-UTF16-V"] {
+            let scene = scene_of(build_pdf(&[FontSpec { base, encoding: enc, ordering: "Japan1", flags, text: encode(enc, text) }]));
+            let drawn_pts: Vec<Vec<(f32, f32)>> = outlines(&scene).iter().map(|(c, _)| points_of_scene(c)).collect();
+            let v_boxes = glyph_boxes(&scene);
+            assert_eq!(drawn_pts.len(), chars.len(), "{base} {enc}: outline count");
+            // Long vowel mark (0) turns tall; round brackets (1, 2) and lenticular brackets (7, 8) turn wide.
+            assert!(horiz_boxes[0].0 > horiz_boxes[0].1 && v_boxes[0].1 > v_boxes[0].0, "{base} {enc}: ー not vertical: {:?} {:?}", horiz_boxes[0], v_boxes[0]);
+            for idx in [1, 2, 7, 8] {
+                assert!(horiz_boxes[idx].1 > horiz_boxes[idx].0 && v_boxes[idx].0 > v_boxes[idx].1, "{base} {enc}: {} not vertical: {:?} {:?}", chars[idx], horiz_boxes[idx], v_boxes[idx]);
+            }
+            for (ch, got) in chars.iter().zip(&drawn_pts) {
+                assert!(same_points(got, &want_vertical(*ch)), "{base} {enc}: {ch} does not match vertical_face glyph");
+            }
+        }
+    }
+    // Mixed horizontal and vertical in the same PDF (ISO 32000-1 9.7.6.1 `BaseFont-CMap` naming): horizontal stays horizontal, vertical turns vertical.
+    let mixed_text = "\u{30fc}\u{ff08}"; // ー（
+    let mixed = scene_of(build_pdf(&[
+        FontSpec { base: "Ryumin-Light-90ms-RKSJ-H", encoding: "90ms-RKSJ-H", ordering: "Japan1", flags: 6, text: encode("90ms-RKSJ-H", mixed_text) },
+        FontSpec { base: "Ryumin-Light-90ms-RKSJ-V", encoding: "90ms-RKSJ-V", ordering: "Japan1", flags: 6, text: encode("90ms-RKSJ-V", mixed_text) },
+    ]));
+    let boxes = glyph_boxes(&mixed);
+    assert_eq!(boxes.len(), 4, "two horizontal + two vertical glyphs: {boxes:?}");
+    assert!(boxes[0].0 > boxes[0].1 && boxes[1].1 > boxes[1].0, "horizontal line stayed horizontal: {:?}", &boxes[..2]);
+    assert!(boxes[2].1 > boxes[2].0 && boxes[3].0 > boxes[3].1, "vertical line turned vertical: {:?}", &boxes[2..]);
+}
+
+/// #362 embedded CMap stream whose `/WMode 1` is declared only inside the stream body (optional in the stream dictionary, ISO 32000-1 Table 120).
+#[test]
+fn t20c_embedded_vertical_cmap_stream_without_dict_wmode() {
+    let cmap = "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo 3 dict dup begin\n/Registry (Adobe) def\n/Ordering (Japan1) def\n/Supplement 2 def\nend def\n/CMapName /CustomVert def\n/CMapType 1 def\n/WMode 1 def\n/UniJIS-UTF16-V usecmap\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n";
+    let content = "BT /F0 24 Tf 100 700 Td <30FCFF08> Tj ET\n";
+    let objs = [
+        "<< /Type /Catalog /Pages 2 0 R >>".to_string(),
+        "<< /Type /Pages /Count 1 /Kids [3 0 R] /MediaBox [0 0 595 842] >>".to_string(),
+        "<< /Type /Page /Parent 2 0 R /Resources << /Font << /F0 5 0 R >> >> /Contents 4 0 R >>".to_string(),
+        format!("<< /Length {} >>\nstream\n{content}\nendstream", content.len()),
+        "<< /Type /Font /Subtype /Type0 /BaseFont /Ryumin-Light-CustomVert /Encoding 8 0 R /DescendantFonts [6 0 R] >>".to_string(),
+        "<< /Type /Font /Subtype /CIDFontType0 /BaseFont /Ryumin-Light /CIDSystemInfo << /Registry (Adobe) /Ordering (Japan1) /Supplement 2 >> /FontDescriptor 7 0 R /DW 1000 >>".to_string(),
+        "<< /Type /FontDescriptor /FontName /Ryumin-Light /Flags 6 /FontBBox [0 -200 1000 900] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>".to_string(),
+        format!("<< /Type /CMap /CMapName /CustomVert /CIDSystemInfo << /Registry (Adobe) /Ordering (Japan1) /Supplement 2 >> /Length {} >>\nstream\n{cmap}\nendstream", cmap.len()),
+    ];
+    let mut out = b"%PDF-1.7\n".to_vec();
+    let mut offs = Vec::new();
+    for (i, body) in objs.iter().enumerate() {
+        offs.push(out.len());
+        out.extend_from_slice(format!("{} 0 obj\n{body}\nendobj\n", i + 1).as_bytes());
+    }
+    let xref = out.len();
+    out.extend_from_slice(format!("xref\n0 {}\n0000000000 65535 f \n", offs.len() + 1).as_bytes());
+    for o in offs {
+        out.extend_from_slice(format!("{o:010} 00000 n \n").as_bytes());
+    }
+    out.extend_from_slice(format!("trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n", objs.len() + 1).as_bytes());
+    let c = PdfContainer::from_bytes(out.clone()).unwrap();
+    let queries = ibis_pdf::cjk_font::FontScan::of(&c).queries();
+    assert!(queries.iter().any(|q| q.name == "Ryumin-Light-CustomVert" && q.vertical), "embedded CMap stream WMode 1: {queries:?}");
+    if skip_japan1() { return; }
+    let boxes = glyph_boxes(&scene_of(out));
+    assert_eq!(boxes.len(), 2, "{boxes:?}");
+    assert!(boxes[0].1 > boxes[0].0 && boxes[1].0 > boxes[1].1, "embedded WMode 1 drew horizontal glyphs: {boxes:?}");
 }
 
 /// `vertical_face`: the font made maps the characters with vertical forms to them and leaves the others (and the font without `vert`: none is made).

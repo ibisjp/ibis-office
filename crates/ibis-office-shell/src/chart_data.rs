@@ -74,6 +74,17 @@ impl BaseEditor {
         }
     }
 
+    /// Whether データの編集… can open chart `shape` on `slide` (K0235): shared check for presentations
+    /// and documents (chartEx, zero series, or a broken embedded workbook disables the item).
+    // limit-ok: not a call of itself: the macro hands the call to the open document's format (a different function of the same name)
+    pub fn can_open_chart_data(&self, slide: SlideId, shape: ShapeId, chart: &ibis_doc_model::Chart) -> bool {
+        if chart.ex.is_some() || !chart.groups.iter().any(|g| !g.series.is_empty()) {
+            return false;
+        }
+        let Some(source) = self.source.as_ref() else { return false };
+        with_format!(self, can_open_chart_data(self, source, slide, shape))
+    }
+
     /// データの編集: the selected chart's pane, with its data in the workbook's grid.
     pub fn open_chart_data(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_chart_panel(window, cx);
@@ -96,7 +107,11 @@ impl BaseEditor {
             }
         };
         let opened = match ibis_formats::open(data.workbook.clone()) {
-            Ok(o) => o,
+            Ok(o) if o.source.is_workbook_file() => o,
+            Ok(_) => {
+                self.set_status(crate::i18n::text("pptx.chart-data.cannot-open-chart-data").to_string(), cx);
+                return None;
+            }
             Err(err) => {
                 self.set_status(format!("{}: {err}", crate::i18n::text("pptx.chart-data.cannot-open-chart-data")), cx);
                 return None;

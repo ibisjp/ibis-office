@@ -23,6 +23,8 @@ pub struct FormItem {
     pub text: String,
     /// How many places of the document the field is in.
     pub places: usize,
+    /// Whether the plain-text content control allows line breaks (`w:text/@w:multiLine="1"` or existing text contains a newline, K0169 D1).
+    pub multi_line: bool,
 }
 
 /// Whether `id` is a field ID `form_template` accepts: ASCII letters, digits, `.`, `_` and `-`.
@@ -52,10 +54,6 @@ fn places(doc: &FlowDocument) -> Vec<(u32, usize, String)> {
 pub fn items(doc: &FlowDocument) -> Vec<FormItem> {
     let mut items: Vec<FormItem> = Vec::new();
     for (para, at, id) in places(doc) {
-        if let Some(item) = items.iter_mut().find(|i| i.id == id) {
-            item.places += 1;
-            continue;
-        }
         let run = flow_command::paragraph(doc, para).and_then(|p| {
             let mut offset = 0;
             p.runs.iter().find(|r| {
@@ -64,14 +62,20 @@ pub fn items(doc: &FlowDocument) -> Vec<FormItem> {
                 here && matches!(r.kind, FlowRunKind::PlainText { .. })
             })
         });
-        let (title, text) = run.map_or_else(Default::default, |r| {
+        let (title, text, multi_line) = run.map_or_else(Default::default, |r| {
             let text = match &r.kind {
                 FlowRunKind::PlainText { text, placeholder: false } => text.clone(),
                 _ => String::new(),
             };
-            (r.control.as_ref().map(|c| c.title.clone()).unwrap_or_default(), text)
+            let multi_line = r.control.as_ref().is_some_and(|c| c.multi_line) || text.contains('\n');
+            (r.control.as_ref().map(|c| c.title.clone()).unwrap_or_default(), text, multi_line)
         });
-        items.push(FormItem { id, title, text, places: 1 });
+        if let Some(item) = items.iter_mut().find(|i| i.id == id) {
+            item.places += 1;
+            item.multi_line |= multi_line;
+            continue;
+        }
+        items.push(FormItem { id, title, text, places: 1, multi_line });
     }
     items
 }

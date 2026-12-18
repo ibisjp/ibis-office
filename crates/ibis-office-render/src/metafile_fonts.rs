@@ -33,25 +33,37 @@ pub fn install(cx: &App) {
     }
 }
 
-/// The file of the installed typeface `name`'s regular face and its index in a collection; `None` where this PC has not the typeface (GitHub issue #364: what GDI files a
-/// face's family by, `font_metrics::face_class`) or the text system is not handed over yet.
-pub fn face_file(name: &str) -> Option<(Arc<Vec<u8>>, u32)> {
+/// The file of the installed typeface `name`, its index in a collection, and its variable-font axis coordinates;
+/// `None` where this PC has not the typeface or the text system is not handed over yet (K0192 R10). Only the typeface itself: a cross-system stand-in of another
+/// design (#446's metric aliases, K0273's rows: `typeface_lookup::resolve_font_for_measures`) would give the stand-in's measures, and every caller measures (GDI's text metrics, hinted advances, the family).
+pub fn face_file_with_variations(name: &str) -> Option<(Arc<Vec<u8>>, u32, Vec<([u8; 4], f32)>)> {
     let source = SOURCE.get()?;
-    let (family, weight, italic) = crate::shape_view::resolve_system_font(name.trim(), &source.installed)?;
+    let installed = crate::shape_view::system_font_names().unwrap_or(&source.installed); // typeface-ok: the list handed to the one lookup, not a name looked for
+    let (family, weight, italic) = crate::typeface_lookup::resolve_font_for_measures(name.trim(), installed, None, true)?;
     let mut font = gpui_kit::font(family);
     font.weight = weight;
     if italic {
         font = font.italic();
     }
-    source.text_system.font_data(source.text_system.resolve_font(&font))
+    let id = source.text_system.resolve_font(&font);
+    let (data, index) = source.text_system.font_data(id)?;
+    let variations = source.text_system.font_variations(id);
+    Some((data, index, variations))
+}
+
+/// The file of the installed typeface `name`'s regular face and its index in a collection; `None` where this PC has not the typeface (GitHub issue #364: what GDI files a
+/// face's family by, `font_metrics::face_class`) or the text system is not handed over yet.
+pub fn face_file(name: &str) -> Option<(Arc<Vec<u8>>, u32)> {
+    let (data, index, _) = face_file_with_variations(name)?;
+    Some((data, index))
 }
 
 /// The ascent and descent as fractions of the em size.
 pub fn metrics(face: &str, bold: bool, italic: bool) -> Option<(f64, f64)> {
     let source = SOURCE.get()?;
-    let found = if let Some((family, mut weight, face_italic)) =
-        crate::shape_view::resolve_system_font(face, &source.installed)
-    {
+    // The typeface itself and the stand-ins 0.8.12 measured by (K0273's metrics): a cross-system stand-in falls to the table of the typefaces Office ships.
+    let installed = crate::shape_view::system_font_names().unwrap_or(&source.installed); // typeface-ok: the list handed to the one lookup, not a name looked for
+    let found = if let Some((family, mut weight, face_italic)) = crate::typeface_lookup::resolve_font_for_measures(face, installed, None, true) {
         let named_weight = crate::shape_view::strip_weight_suffix(face).is_some()
             || weight != FontWeight::NORMAL;
         if bold && (!named_weight || weight < FontWeight::SEMIBOLD) {

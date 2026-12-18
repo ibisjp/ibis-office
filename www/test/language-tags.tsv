@@ -26,6 +26,12 @@ it-IT	it
 nl	nl
 nl-NL	nl
 nl-BE	nl
+pl	pl
+PL	pl
+pl-PL	pl
+pl_PL	pl
+sv-SE,pl-PL	pl
+pl-PL,en-US	pl
 ru	ru
 ru-RU	ru
 tr	tr
@@ -71,5 +77,5 @@ xx	en
 en-US,ja	en
 ja,en-US	ja
 fi-FI,he-IL,en	he
-pl,ar-EG	ar
+cs,ar-EG	ar
 zh-Hant-TW,zh-Hans	zh-Hant

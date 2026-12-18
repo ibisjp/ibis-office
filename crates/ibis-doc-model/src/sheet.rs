@@ -119,6 +119,31 @@ impl CellUnderline {
     }
 }
 
+/// The base direction of a cell's text (`alignment/@readingOrder`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ReadingOrder {
+    /// By the text's first character.
+    #[default]
+    Context,
+    LeftToRight,
+    RightToLeft,
+}
+
+impl ReadingOrder {
+    /// By the number the file formats give it (`ST_ReadingOrder` of xlsx, `iReadOrder` of xls and xlsb).
+    pub fn from_number(number: i64) -> Self {
+        match number {
+            1 => Self::LeftToRight,
+            2 => Self::RightToLeft,
+            _ => Self::Context,
+        }
+    }
+
+    pub fn number(self) -> u8 {
+        self as u8
+    }
+}
+
 /// The format of a cell.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct CellStyle {
@@ -157,6 +182,7 @@ pub struct CellStyle {
     pub indent: u32,
     /// Shrink the text to fit the cell's width.
     pub shrink: bool,
+    pub reading_order: ReadingOrder,
     /// Text rotation: 0–180 degrees, or 255 for vertical text.
     pub rotation: u8,
     /// The number format code (`General`, `#,##0`, `yyyy/m/d`).
@@ -208,6 +234,7 @@ impl Default for CellStyle {
             wrap: false,
             indent: 0,
             shrink: false,
+            reading_order: ReadingOrder::Context,
             rotation: 0,
             number_format: "General".into(),
             xf: None,
@@ -1051,6 +1078,8 @@ pub struct Sheet {
     /// The heights the file declares for its custom-height rows (`row/@ht`), before they are cut to whole screen pixels in `rows`: Excel for Windows prints them as they are declared (GitHub issue #189:
     /// a row of 20 pt prints 18.48 pt where the 19.5 pt of 26 screen pixels would print 17.99), 0 for a row that has none. Not saved.
     pub declared_rows: Unsaved<Vec<Emu>>,
+    /// The declared `defaultRowHeight` before Windows screen-pixel flooring (`CustomHeight` / `AsSaved`), for printing and sheet duplication (`export.rs`, `save/xlsx_structure.rs`, K0231).
+    pub declared_default_row: Unsaved<Emu>,
     /// The sheet is laid out as Excel for Windows prints it (a PDF): its text in the printer's units. Not saved.
     pub printed: Unsaved<bool>,
     /// The width the file gives each column of a `<col width>` of its own, in characters (the `columns` are its pixels on the
@@ -1219,6 +1248,7 @@ impl Default for Sheet {
             rows_as_saved: Unsaved::default(),
             printed_rows: Unsaved::default(),
             declared_rows: Unsaved::default(),
+            declared_default_row: Unsaved::default(),
             printed: Unsaved::default(),
             column_chars: Unsaved::default(),
             printed_text_extra: Unsaved::default(),
@@ -2551,25 +2581,30 @@ impl Sheet {
 
     /// The column and row at a point (EMU from the sheet's top-left).
     pub fn cell_at(&self, x: Emu, y: Emu) -> Option<(u32, u32)> {
+        self.cell_at_zoom(x, y, 1.0)
+    }
+
+    /// The column and row at a point (zoom-normalized EMU from the sheet's top-left) on screen at `zoom`.
+    pub fn cell_at_zoom(&self, x: Emu, y: Emu, zoom: f64) -> Option<(u32, u32)> {
         if x < 0 || y < 0 {
             return None;
         }
-        let col_offsets = self.column_offsets();
+        let col_offsets = self.zoomed_column_offsets(zoom);
         let last_x = *col_offsets.last().unwrap_or(&0);
         let col = if x < last_x {
             col_offsets.partition_point(|o| *o <= x).saturating_sub(1) as u32
         } else {
-            let def = self.default_column.max(1);
+            let def = self.zoomed_default_column(zoom).max(1);
             let extra = (x - last_x) / def;
             ((col_offsets.len().saturating_sub(1)) as u64 + extra as u64).min(16_383) as u32
         };
 
-        let row_offsets = self.row_offsets();
+        let row_offsets = self.zoomed_row_offsets(zoom);
         let last_y = *row_offsets.last().unwrap_or(&0);
         let row = if y < last_y {
             row_offsets.partition_point(|o| *o <= y).saturating_sub(1) as u32
         } else {
-            let def = self.default_row.max(1);
+            let def = self.zoomed_default_row(zoom).max(1);
             let extra = (y - last_y) / def;
             ((row_offsets.len().saturating_sub(1)) as u64 + extra as u64).min(1_048_575) as u32
         };
@@ -2594,6 +2629,81 @@ impl Sheet {
     /// Offsets of the rows' top edges, with the total height at the end.
     pub fn row_offsets(&self) -> std::sync::Arc<[Emu]> {
         offsets_cached(&self.rows)
+    }
+
+    /// Default row height in zoom-normalized EMU at screen `zoom` (`screen_zoomed_step`, K0259).
+    pub fn zoomed_default_row(&self, zoom: f64) -> Emu {
+        screen_zoomed_step(self.default_row, zoom)
+    }
+
+    /// Default column width in zoom-normalized EMU at screen `zoom` (`screen_zoomed_step`, K0259).
+    pub fn zoomed_default_column(&self, zoom: f64) -> Emu {
+        screen_zoomed_step(self.default_column, zoom)
+    }
+
+    /// Offsets of the rows' top edges in zoom-normalized EMU at screen `zoom` (K0259).
+    /// Returns `row_offsets()` with zero allocation when `zoom` is 100%.
+    pub fn zoomed_row_offsets(&self, zoom: f64) -> std::sync::Arc<[Emu]> {
+        zoomed_offsets_cached(&self.rows, zoom)
+    }
+
+    /// Offsets of the columns' left edges in zoom-normalized EMU at screen `zoom` (K0259).
+    /// Returns `column_offsets()` with zero allocation when `zoom` is 100%.
+    pub fn zoomed_column_offsets(&self, zoom: f64) -> std::sync::Arc<[Emu]> {
+        zoomed_offsets_cached(&self.columns, zoom)
+    }
+
+    /// Offset of row `index` (including default rows past `self.rows.len()`) in zoom-normalized EMU at screen `zoom`.
+    pub fn zoomed_row_offset(&self, index: usize, zoom: f64) -> Emu {
+        zoomed_offset_at(&self.rows, self.default_row, index, zoom)
+    }
+
+    /// Offset of column `index` (including default columns past `self.columns.len()`) in zoom-normalized EMU at screen `zoom`.
+    pub fn zoomed_column_offset(&self, index: usize, zoom: f64) -> Emu {
+        zoomed_offset_at(&self.columns, self.default_column, index, zoom)
+    }
+
+    /// Project a shape's 100%-zoom model frame into screen-zoomed EMU at `zoom` (K0259).
+    ///
+    /// - `twoCellAnchor` shapes (regardless of `editAs`, matching Windows Excel 365) map both corners
+    ///   onto the zoomed integer-pixel grid while preserving unscaled in-cell offsets (clamped to cell extent).
+    /// - `oneCellAnchor` shapes map only their top-left corner onto the zoomed grid and keep their fixed `width`/`height`.
+    /// - `absoluteAnchor` (`ObjectPlacement::Free` without `twoCellAnchor`) and the `Sheet` itself stay unchanged.
+    pub fn zoomed_shape_frame(
+        &self,
+        sheet_frame: crate::geometry::EmuRect,
+        slide: &crate::model::Slide,
+        shape: &crate::model::Shape,
+        zoom: f64,
+    ) -> crate::geometry::EmuRect {
+        if !zoom.is_finite() || zoom <= 0.0 || (zoom - 1.0).abs() < 1e-6 {
+            return shape.frame;
+        }
+        if matches!(shape.kind, crate::model::ShapeKind::Sheet(_) | crate::model::ShapeKind::Page { .. }) {
+            return shape.frame;
+        }
+        let two_cell = slide.shape_two_cell.contains(&shape.id);
+        let placement = slide.shape_placements.get(&shape.id).copied().unwrap_or_default();
+        if !two_cell && placement == crate::model::ObjectPlacement::Free {
+            return shape.frame;
+        }
+        let base_xs = self.column_offsets();
+        let base_ys = self.row_offsets();
+        let zoom_xs = self.zoomed_column_offsets(zoom);
+        let zoom_ys = self.zoomed_row_offsets(zoom);
+        let z_def_col = self.zoomed_default_column(zoom);
+        let z_def_row = self.zoomed_default_row(zoom);
+
+        let f = shape.frame;
+        let x0 = remap_axis_to_zoom(f.x, sheet_frame.x, &base_xs, self.default_column, &zoom_xs, z_def_col);
+        let y0 = remap_axis_to_zoom(f.y, sheet_frame.y, &base_ys, self.default_row, &zoom_ys, z_def_row);
+        if two_cell {
+            let x1 = remap_axis_to_zoom(f.right(), sheet_frame.x, &base_xs, self.default_column, &zoom_xs, z_def_col);
+            let y1 = remap_axis_to_zoom(f.bottom(), sheet_frame.y, &base_ys, self.default_row, &zoom_ys, z_def_row);
+            crate::geometry::EmuRect::new(x0, y0, (x1 - x0).max(0), (y1 - y0).max(0))
+        } else {
+            crate::geometry::EmuRect::new(x0, y0, f.width, f.height)
+        }
     }
 
     /// The cell the position (`x`, `y`), in EMU from the top left of the sheet, is in: (column, the offset in it) and (row, the offset in it). Past the sizes the sheet stores (the rows and
@@ -2711,6 +2821,109 @@ fn offsets(sizes: &[Emu]) -> Vec<Emu> {
         out.push(at);
     }
     out
+}
+
+/// Windows Excel 365 screen zoom quantization for one row height or column width (EMU, K0259).
+///
+/// Measured across 26 visible Windows Excel 365 captures (5 row heights: 15.0/19.5/20.0/20.1/20.25 pt
+/// x 6 zooms: 50%/95%/100%/125%/150%/200% at 96 dpi):
+/// - At 100%, Excel lays each row/column out at whole 96 dpi pixels (`px_100 = round(emu / 9525)`).
+/// - At screen `zoom`, Excel scales that integer pixel count and rounds half-up to whole screen pixels:
+///   `px_zoom = floor(px_100 * zoom + 0.5)` (at least 1 px for non-zero sizes; hidden 0 stays 0).
+/// - Returning `round(px_zoom * 9525 / zoom)` expresses the zoomed step in zoom-normalized EMU so the grid
+///   and `twoCellAnchor` shapes share the continuous coordinate space of `oneCellAnchor` pictures.
+pub fn screen_zoomed_step(emu: Emu, zoom: f64) -> Emu {
+    if emu <= 0 || !zoom.is_finite() || zoom <= 0.0 || (zoom - 1.0).abs() < 1e-6 {
+        return emu;
+    }
+    const SCREEN_PIXEL_EMU: f64 = crate::geometry::EMU_PER_INCH as f64 / 96.0;
+    let px_100 = (emu as f64 / SCREEN_PIXEL_EMU).round();
+    if px_100 <= 0.0 {
+        return emu;
+    }
+    // +1e-6 guards exact half-integers (e.g. 26 * 1.25 = 32.5, 27 * 1.50 = 40.5) against f32 zoom noise.
+    let px_zoom = (px_100 * zoom + 0.5 + 1e-6).floor().max(1.0);
+    (px_zoom * SCREEN_PIXEL_EMU / zoom).round() as Emu
+}
+
+fn zoomed_offsets(sizes: &[Emu], zoom: f64) -> Vec<Emu> {
+    // limit-ok: sized by what is already in memory (a sheet's stored rows/columns), not by a file-declared count
+    let mut out = Vec::with_capacity(sizes.len() + 1);
+    let mut at: Emu = 0;
+    out.push(0);
+    for &size in sizes {
+        at = at.saturating_add(screen_zoomed_step(size, zoom));
+        out.push(at);
+    }
+    out
+}
+
+fn zoomed_offsets_cached(sizes: &[Emu], zoom: f64) -> std::sync::Arc<[Emu]> {
+    if !zoom.is_finite() || zoom <= 0.0 || (zoom - 1.0).abs() < 1e-6 {
+        return offsets_cached(sizes);
+    }
+    use std::cell::RefCell;
+    use std::sync::Arc;
+    const KEPT: usize = 8;
+    const MIN_LEN: usize = 64;
+    let zoom_key = (zoom * 10_000.0).round() as u32;
+    thread_local! {
+        static ZOOM_CACHE: RefCell<Vec<(u32, Vec<Emu>, Arc<[Emu]>)>> = const { RefCell::new(Vec::new()) };
+    }
+    if sizes.len() < MIN_LEN {
+        return zoomed_offsets(sizes, zoom).into();
+    }
+    ZOOM_CACHE.with(|cache| {
+        let mut cache = cache.borrow_mut();
+        if let Some(i) = cache.iter().position(|(zk, kept, _)| *zk == zoom_key && kept.as_slice() == sizes) {
+            let hit = cache.remove(i);
+            let offs = hit.2.clone();
+            cache.insert(0, hit);
+            return offs;
+        }
+        let made: Arc<[Emu]> = zoomed_offsets(sizes, zoom).into();
+        cache.insert(0, (zoom_key, sizes.to_vec(), made.clone()));
+        cache.truncate(KEPT);
+        made
+    })
+}
+
+fn zoomed_offset_at(sizes: &[Emu], default: Emu, index: usize, zoom: f64) -> Emu {
+    let listed: Emu = sizes.iter().take(index).fold(0, |at: Emu, &s| at.saturating_add(screen_zoomed_step(s, zoom)));
+    let extra = index.saturating_sub(sizes.len()) as Emu;
+    listed.saturating_add(extra.saturating_mul(screen_zoomed_step(default, zoom)))
+}
+
+/// Map a 100%-zoom EMU coordinate `v` along a sheet's axis to zoom-normalized EMU,
+/// preserving the cell index and unscaled within-cell offset (clamped to the zoomed cell extent).
+pub fn remap_axis_to_zoom(
+    v: Emu,
+    origin: Emu,
+    base_offsets: &[Emu],
+    base_default: Emu,
+    zoomed_offsets: &[Emu],
+    zoomed_default: Emu,
+) -> Emu {
+    let rel = v - origin;
+    if rel <= 0 {
+        return origin + rel;
+    }
+    let last_idx = base_offsets.len().saturating_sub(1);
+    let base_end = base_offsets.get(last_idx).copied().unwrap_or(0);
+    let zoomed_end = zoomed_offsets.get(last_idx).copied().unwrap_or(0);
+    if rel >= base_end {
+        if base_default > 0 {
+            let extra = rel - base_end;
+            let whole = extra / base_default;
+            let rem = (extra % base_default).clamp(0, zoomed_default.max(0));
+            return origin + zoomed_end + whole * zoomed_default + rem;
+        }
+        return origin + zoomed_end + (rel - base_end);
+    }
+    let i = base_offsets.partition_point(|&o| o <= rel).saturating_sub(1).min(last_idx.saturating_sub(1));
+    let cell_off = rel - base_offsets[i];
+    let zoomed_cell_len = (zoomed_offsets[i + 1] - zoomed_offsets[i]).max(0);
+    origin + zoomed_offsets[i] + cell_off.clamp(0, zoomed_cell_len)
 }
 
 /// A gradient fill of a cell (`gradientFill`).

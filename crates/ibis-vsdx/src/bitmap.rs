@@ -12,8 +12,8 @@ use roxmltree::Node;
 
 use super::{MAX_PART, Matrix, rel_id, relationships};
 
-const IMAGE_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image";
-const MAX_PAGE_ENCODED: usize = 16 * 1024 * 1024;
+pub(crate) const IMAGE_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image";
+pub const MAX_PAGE_ENCODED: usize = 16 * 1024 * 1024;
 
 pub(super) struct Bitmaps<'a, 'i> {
     archive: &'a Archive<'i>,

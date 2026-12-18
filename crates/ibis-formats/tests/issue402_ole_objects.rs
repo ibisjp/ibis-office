@@ -179,7 +179,11 @@ fn issue402_mathtype_objects_are_inline_pictures() {
     fn walk(blocks: &[Block], out: &mut Vec<EmuSize>) {
         for b in blocks {
             match b {
-                Block::Paragraph(p) => out.extend(p.runs.iter().filter_map(|r| if let FlowRunKind::Picture { size, .. } = r.kind { Some(size) } else { None })),
+                Block::Paragraph(p) => out.extend(p.runs.iter().filter_map(|r| match &r.kind {
+                FlowRunKind::Picture { size, .. } => Some(*size),
+                FlowRunKind::Math { ole: Some(ole), .. } => ole.preview.map(|(_, size)| size),
+                _ => None,
+            })),
                 Block::Table(t) => t.rows.iter().flat_map(|r| &r.cells).for_each(|c| walk(&c.blocks, out)),
             }
         }
