@@ -256,6 +256,10 @@ docx.section	Раздел
 docx.print-layout	Разметка страницы
 docx.view.read-mode	Режим чтения
 docx.view.web-layout	Веб-документ
+docx.view.web-layout-width	Ширина веб-документа
+docx.view.web-layout-width-standard	Стандартная (A4)
+docx.view.web-layout-width-wide	Широкая
+docx.view.web-layout-width-window	По ширине окна
 docx.view.outline	Структура
 docx.view.draft	Черновик
 docx.view.focus	Фокус
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Серый 50%
 docx.toolbar.quote	Цитата
 docx.toolbar.intense-quote	Выделенная цитата
 docx.toolbar.list-paragraph	Абзац списка
+docx.toolbar.style-strong	Строгий
+docx.toolbar.style-emphasis	Выделение
+docx.toolbar.style-subtle-emphasis	Слабое выделение
+docx.toolbar.style-intense-emphasis	Сильное выделение
+docx.toolbar.style-subtle-reference	Слабая ссылка
+docx.toolbar.style-intense-reference	Сильная ссылка
+docx.toolbar.style-book-title	Название книги
 docx.help-panels.caption	Название
 docx.toolbar.no-spacing	Без интервала
 docx.toolbar.toc-heading	Заголовок оглавления
@@ -2451,8 +2462,8 @@ docx.style-panel.theme-body-east-asian	+Основной текст (азиат�
 docx.style-panel.theme-heading-east-asian	+Заголовки (азиатский)
 docx.odt-unkept.shapes	фигуры и надписи
 docx.odt-unkept.row-lines	линии внутри строк таблиц (из документов Ichitaro)
-docx.odt-unkept.format-changes	записанные изменения форматирования абзацев, таблиц и страниц
 docx.print.comment-balloon	Примечание [{mark}]:
+docx.print.format-balloon	Формат:
 docx.show-borders-and-shading	Границы и заливка…
 docx.borders-shading.title	Границы и заливка
 docx.borders-shading.setting	Тип
@@ -2974,6 +2985,24 @@ fix.update.check-failed	Не удалось проверить обновлен�
 fix.update.check-failed.detail	Проверьте подключение к интернету и повторите попытку.
 
 # Клавиши доступа для строк меню (Windows и Linux): буква, которая используется в клавишах меню без Alt для строки, чей id совпадает с окончанием ключа. Одна латинская буква или цифра ASCII; в английском языке это буква надписи. Для строк без такой буквы выбирается автоматически (shell/access_key.rs).
+access.menu.file	f
+access.menu.edit	e
+access.menu.insert	n
+access.menu.design	g
+access.menu.layout	p
+access.menu.page-layout	p
+access.menu.references	s
+access.menu.mailings	m
+access.menu.formulas	m
+access.menu.data	a
+access.menu.transitions	k
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	r
+access.menu.view	w
+access.menu.window	o
+access.menu.help	h
+access.menu.tools	t
 access.file.new	n
 access.file.open	o
 access.file.recent	r
@@ -3000,7 +3029,7 @@ access.edit.duplicate	i
 access.edit.find-replace	f
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
 access.insert.image	p
 access.insert.shape	s
@@ -3012,7 +3041,7 @@ access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
@@ -3083,7 +3112,7 @@ docx.form-fill.definition-loaded#many	Прочитано описание пол
 docx.form-fill.too-long#one	{chars} символ; предел — {max}.
 docx.form-fill.too-long#few	{chars} символа; предел — {max}.
 docx.form-fill.too-long#many	{chars} символов; предел — {max}.
-docx.form-fill.not-number	Введите число (цифры и десятичная точка, без запятых и единиц).
+docx.form-fill.not-number	Введите число (цифры и десятичный разделитель, без разделителей разрядов и единиц).
 docx.form-fill.export-refused	Не записано: сначала исправьте эти поля: {fields}
 fix.update.log-none	Журнала обновлений пока нет.
 fix.update.log-unreadable	Не удалось прочитать журнал обновлений: {reason}
@@ -3953,7 +3982,6 @@ pptx.chart-actions	Ввод данных диаграммы
 pptx.chart.apply	Применить
 pptx.chart.cancel	Отмена
 pptx.chart.data	Изменить данные…
-pptx.chart.data-quick	Изменить данные (быстро)…
 pptx.insert-chart.column	Гистограмма с группировкой
 pptx.insert-chart.stacked-column	Гистограмма с накоплением
 pptx.insert-chart.percent-stacked-column	Гистограмма с накоплением 100%
@@ -5119,18 +5147,6 @@ pptx.notes-header-footer	Колонтитулы заметок…
 pptx.notes-marks-panel.notes-header-footer	Колонтитулы заметок
 pptx.edit-points	Изменить узлы
 pptx.picture.compress	Сжать рисунки…
-pptx.compress.compression-options	Параметры сжатия
-pptx.compress.delete-cropped-areas-pictures	Удалить обрезанные области рисунков
-pptx.compress.apply-only-selected-pictures	Применить только к выбранным рисункам
-pptx.compress.resolution	Разрешение
-pptx.compress.print-220-ppi	Печать (220 ppi)
-pptx.compress.web-150-ppi	Веб (150 ppi)
-pptx.compress.e-mail-96-ppi	Эл. почта (96 ppi)
-pptx.compress.compress-pictures	Сжатие рисунков
-pptx.compress.no-pictures-can-made-smaller	Рисунки нельзя уменьшить
-pptx.compress.compressed-n-picture-s-before#one	Сжато рисунков: {n} ({before} КБ → {after} КБ)
-pptx.compress.compressed-n-picture-s-before#few	Сжато рисунков: {n} ({before} КБ → {after} КБ)
-pptx.compress.compressed-n-picture-s-before#many	Сжато рисунков: {n} ({before} КБ → {after} КБ)
 transition.morph	Морфинг
 transition.dir.by-object	Объекты
 transition.dir.by-word	Слова
@@ -5300,7 +5316,7 @@ _pptx.checked-again-count-issues#many	Проверено повторно: пр�
 _pptx.slide-slide-num-shape-name	Слайд {slide_num} – {shape_name}
 _pptx.group-n	Группа {n}
 _pptx.name-text	{name}: {text}
-_pptx.caption-track-language	Английский
+_pptx.caption-track-language	Русский
 _pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[Субтитры]
 _pptx.stop	Остановить
 _pptx.timeline	Временная шкала
@@ -6228,6 +6244,7 @@ pptx.sidebar.text-fill	Заливка текста
 shape.effects.panel-title	Формат фигуры
 shape.effects.text	Текст
 pptx.export-html	Веб-страница (.html)
+pptx.export-handout-docx	Раздаточные материалы (.docx)
 pptx.html-label-chart	Диаграмма
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Рисунок
@@ -6250,6 +6267,8 @@ pptx.marp-theme	Тема Marp…
 pptx.marp-theme.title	Тема Marp
 pptx.marp-theme.theme	Тема
 pptx.marp-theme.custom	(Свои цвета)
+pptx.odp-unkept.transitions	некоторые переходы слайдов
+pptx.odp-unkept.comments	примечания
 # ibisOffice UI text (Russian): common (shell). Key<TAB>text (shell/i18n.rs).
 menu.file	Файл
 menu.edit	Правка
@@ -6618,7 +6637,7 @@ _shell.view	Вид
 _shell.insert	Вставка
 _shell.format	Формат
 _shell.slide	Слайд
-_shell.arrange	Упорядочить
+_shell.alignment	Выравнивание
 _shell.tools	Сервис
 _shell.help	Справка
 _shell.no-borders	Без границ
@@ -6941,6 +6960,7 @@ file.opening	Открывается {name}…
 file.saving-progress	Сохранение {name}…
 file.exporting-progress	Экспорт {name}…
 file.open-failed	Не удалось открыть {name}: {error}
+file.unsupported-format	Этот формат файла не поддерживается. Выберите поддерживаемый формат, например Word, Excel, PowerPoint, OpenDocument, PDF, Markdown или CSV.
 file.read-crashed	Не удалось прочитать содержимое этого файла (внутренняя ошибка)
 align.left	По левому краю
 align.center	По центру
@@ -7487,6 +7507,7 @@ shell.font-setup.progress	Загрузка {name} ({index}/{count}, {received} /
 shell.font-setup.failed	Не удалось установить {name} (ошибок: {count}). {error}
 shell.font-setup.cancelled	Отменено.
 shell.font-setup.done	Установлено. Шрифты теперь есть в списках шрифтов.
+shell.font-setup.done-dictionary	Установлено. IBIS.FIELDMATCH использует словарь вариантов со следующего пересчёта (F9).
 shell.panel-message.title	Сообщение
 shell.host.saving	Сохранение…
 shell.host.text-save-values-only	Сохранено. Файл CSV или TSV содержит только значения показанного листа (другие листы и форматирование не сохраняются).
@@ -8110,6 +8131,7 @@ shell.ai.web-search.label	Разрешить ИИ использовать ве�
 shell.ai.web-search.note	За веб-поиск сервис ИИ может взимать плату.
 shell.ai.send-limit.label	Максимум символов в одной отправке
 shell.ai.send-limit.host-note	Этот предел задаёт служба-хозяин.
+shell.ai.tool-limit.label	Максимум циклов инструментов за ход
 shell.ai.panel.shortened	Отправка была слишком длинной, поэтому прежние реплики отправлены сокращёнными.
 shell.ai.panel.attach	Прикрепить
 shell.ai.panel.new-session	Новый сеанс
@@ -8166,6 +8188,23 @@ file.save-extension-not-written	Сохранение в формате .{ext} н
 shell.save-loss.title	Подтверждение сохранения
 shell.save-loss.message	Файл .{ext} не сохраняет: {list}. Всё равно сохранить как .{ext}?
 shell.save-loss.continue	Продолжить
+shell.marp-loss.title	Изменения, которые Markdown не сохранит
+shell.marp-loss.message	Эти изменения нельзя записать в Markdown Marp (.md), и они будут потеряны при сохранении в .md:
+shell.marp-loss.hint	Сохраните как .pptx, чтобы их сохранить.
+shell.marp-loss.line	Слайд {slide}: {what}
+shell.marp-loss.more#one	и ещё {count} слайд
+shell.marp-loss.more#few	и ещё {count} слайда
+shell.marp-loss.more#many	и ещё {count} слайдов
+shell.marp-loss.save-pptx	Сохранить как .pptx
+shell.marp-loss.save-markdown	Сохранить как .md и потерять их
+shell.marp-loss.shapes	добавленные или удалённые фигуры
+shell.marp-loss.position	положение или размер
+shell.marp-loss.text-format	формат текста (выравнивание, размер, цвет)
+shell.marp-loss.shape-format	формат фигуры (заливка, линия)
+shell.marp-loss.slide-settings	параметры слайда (фон, переход, анимация)
+shell.marp-loss.slides	порядок слайдов
+shell.infobar.marp-held.title	Автосохранение приостановлено
+shell.infobar.marp-held.message	Эти изменения были бы потеряны в Markdown (.md), поэтому они не сохранены автоматически. Сохраните как .pptx, чтобы их сохранить.
 pdf.copy-not-allowed	Этот PDF не разрешает копирование (откройте его с паролем владельца, чтобы копировать).
 pdf.print-not-allowed	Этот PDF не разрешает печать (откройте его с паролем владельца, чтобы печатать).
 _shell.odf-protected-unsupported	Файлы OpenDocument, защищённые паролем, не поддерживаются.
@@ -8329,6 +8368,170 @@ dedupe.unique-left#one	осталось уникальных значений: {
 dedupe.unique-left#few	осталось уникальных значений: {n}.
 dedupe.unique-left#many	осталось уникальных значений: {n}.
 _shell.live-update	Обновлять на лету
+file.save-as-new-format.title	Сохранить в другом формате
+file.save-as-new-format.message	Файл {name} нельзя сохранить как {from}. Он будет сохранён как {ext}.
+file.open-filter.all-supported	Все поддерживаемые файлы
+file.open-filter.all-files	Все файлы
+file.open-filter.document	Документ (Word, OpenDocument)
+file.open-filter.spreadsheet	Таблица (Excel, OpenDocument)
+file.open-filter.csv	Текстовая таблица CSV / TSV
+file.open-filter.presentation	Презентация (PowerPoint, OpenDocument)
+file.open-filter.markdown	Документ Markdown
+file.open-filter.hangul	Документ Hangul
+file.open-filter.epub	Книга EPUB
+file.open-filter.ichitaro	Документ Ichitaro
+file.open-filter.oasys	Документ OASYS
+file.open-filter.pdf	Документ PDF
+file.open-filter.ofd	Документ OFD
+file.open-filter.xps	Документ XPS
+file.open-filter.xdw	Документ DocuWorks
+file.open-filter.xbd	Подшивка DocuWorks
+file.open-filter.vsdx	Схема Visio
+file.open-filter.subset.mail-merge	Данные слияния
+file.open-filter.subset.external-links	Книга Excel
+file.open-filter.subset.delimited-text	Текст с разделителями
+file.open-filter.subset.ooxml-documents	Документ Word
+file.open-filter.subset.ooxml-workbooks	Книга Excel
+file.open-filter.subset.document-templates	Шаблон документа
+file.open-filter.subset.presentation-compare	Презентация PowerPoint
+file.open-filter.subset.compare-text	Текстовый документ
+file.open-filter.subset.sql-data	Файлы источников данных
+file.open-filter.subset.icc	Цветовой профиль ICC
+file.open-filter.subset.json	Файл JSON
+file.open-filter.subset.parquet	Файл Parquet
+file.open-filter.subset.sqlite	База данных SQLite
+file.open-filter.subset.jsonl	Файл JSON Lines
+file.open-filter.subset.arrow	Файл Apache Arrow
+file.open-filter.subset.avro	Файл Apache Avro
+file.open-filter.subset.application	Приложение
+file.open-filter.subset.3d-model	3D-модель
+vsdx.picture.file	Из файла…
+vsdx.picture.converted-to-png	Изображение преобразовано в PNG и вставлено.
+vsdx.picture.insert-failed	Не удалось вставить изображение.
+vsdx.picture.limit-exceeded	Изображение превышает ограничение размера схемы.
+settings.multiple-files	Несколько файлов
+settings.multiple-files.tab	Вкладки
+settings.multiple-files.window	Отдельные окна
+settings.multiple-files.note	Выберите, открывать ли несколько файлов во вкладках одного окна или в отдельных окнах. Применяется к файлам, открытым далее.
+tab.new	Новая вкладка
+tab.new-menu	Новая вкладка по типу
+tab.close	Закрыть вкладку
+tab.move-left	Переместить влево
+tab.move-right	Переместить вправо
+tab.close-others	Закрыть остальные вкладки
+tab.unsaved-proposal-note	В этой вкладке есть ожидающие предложения изменений ИИ.
+window.merge-all-windows	Объединить все окна во вкладки
+window.move-tab-to-new-window	Переместить вкладку в новое окно
+tab.move-to-window	Переместить в окно «{name}»
+tab.drag-new-window	Открыть в новом окне
+tab.drag-move-window	Переместить окно
+tab.transfer-proposal-confirm.title	Неприменённые предложения ИИ
+tab.transfer-proposal-confirm.message	В этом окне есть неприменённые предложения ИИ. Перемещение этой вкладки закроет окно и отменит эти предложения. Продолжить?
+tab.transfer-proposal-confirm.move	Переместить и закрыть
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	Документ WordPerfect
+_shell.wpd-encrypted	Зашифрованные документы WordPerfect нельзя открыть.
+_shell.wpd-unsupported-version	Эта версия WordPerfect не поддерживается (требуется WordPerfect 6.x или выше).
+_shell.import-notice-unmapped-chars	Заменено {count} нераспознанных символов
+_shell.import-notice-skipped-images	Не удалось импортировать встроенных изображений: {count}
+_shell.import-notice-skipped-features	Пропущены неподдерживаемые элементы: {items}
+tools.redact-pdf	Скрыть данные…
+pdf.redact.title	Скрытие данных PDF
+pdf.redact.presets	Шаблоны обнаружения
+pdf.redact.preset.my-number	Личный номер (My Number)
+pdf.redact.preset.corporate-number	Корпоративный номер
+pdf.redact.preset.phone	Номер телефона
+pdf.redact.preset.email	Электронная почта
+pdf.redact.preset.postal-code	Почтовый индекс
+pdf.redact.preset.bank-account	Банковский счет
+pdf.redact.preset.name-address	Имя / Адрес
+pdf.redact.add-phrase	Добавить фразу
+pdf.redact.phrase-placeholder	Введите фразу для скрытия
+pdf.redact.add	Добавить
+pdf.redact.candidates	Кандидаты на скрытие
+pdf.redact.candidates-empty	Кандидаты не найдены. Добавьте фразу или выделите область на странице.
+pdf.redact.reason	Причина скрытия
+pdf.redact.reason-placeholder	напр., Персональные данные
+pdf.redact.apply-reason	Обновить причину
+pdf.redact.drag-rect	Выделить область на странице
+pdf.redact.drag-rect-active	Завершить выделение
+pdf.redact.drag-hint	Перетащите на странице PDF, чтобы добавить область скрытия.
+pdf.redact.write-audit	Также сохранить сертификат аудита (*.audit.json)
+pdf.redact.saved	Копия PDF со скрытыми данными сохранена
+pdf.redact.no-selection	Не выбран ни один кандидат на скрытие.
+pdf.redact.keep-original	Нельзя перезаписать исходный PDF. Выберите другое имя файла.
+pdf.redact.extension	Имя файла должно заканчиваться на .pdf.
+pdf.redact.manual-box	Ручная область (стр. {page})
+shell.ai.note.unused-file-kept	Пустой файл «{name}» остаётся в папке.
+file.open-filter.eml	Электронное письмо
+settings.assoc.eml	Электронное письмо (.eml)
+shell.infobar.external-resources.title	Внешние ресурсы
+shell.infobar.external-resources.message	Внешние изображения и ресурсы заблокированы в целях безопасности.
+shell.infobar.external-resources.load	Загрузить ресурсы
+shell.infobar.external-resources.loaded	Внешние ресурсы загружены
+shell.infobar.external-resources.partial-failed	Некоторые внешние ресурсы не удалось загрузить
+shell.infobar.external-resources.failed	Не удалось загрузить внешние ресурсы
+shell.toast.copied	Скопировано.
+a11y.severity.error	Ошибка
+a11y.severity.warning	Предупреждение
+a11y.severity.notice	Совет
+a11y.truncated	Показаны первые проблемы, так как документ большой.
+a11y.fix.contrast	Исправить контраст
+a11y.rule.missing-alt-text.title	Отсутствует замещающий текст
+a11y.rule.missing-alt-text.desc	Добавьте замещающий текст или отметьте объект как декоративный.
+a11y.rule.placeholder-alt-text.title	Формальный замещающий текст
+a11y.rule.placeholder-alt-text.desc	Замените имена файлов или общие номера осмысленным замещающим текстом.
+a11y.rule.missing-h1.title	Документ начинается без заголовка 1
+a11y.rule.missing-h1.desc	Начинайте иерархию заголовков с уровня Заголовок 1.
+a11y.rule.skipped-heading-level.title	Пропущен уровень заголовка
+a11y.rule.skipped-heading-level.desc	Используйте уровни заголовков последовательно без пропусков.
+a11y.rule.missing-slide-title.title	Отсутствует заголовок слайда
+a11y.rule.missing-slide-title.desc	Задайте заголовок для каждого слайда для навигации.
+a11y.rule.duplicate-slide-title.title	Повторяющийся заголовок слайда
+a11y.rule.duplicate-slide-title.desc	Задайте уникальный заголовок для каждого слайда.
+a11y.rule.default-sheet-name.title	Имя листа по умолчанию
+a11y.rule.default-sheet-name.desc	Переименуйте лист, указав понятное название.
+a11y.rule.ambiguous-link-text.title	Неясный текст ссылки
+a11y.rule.ambiguous-link-text.desc	Используйте понятный текст ссылки вместо общих фраз.
+a11y.rule.raw-url-link.title	Исходный URL в тексте ссылки
+a11y.rule.raw-url-link.desc	Замените исходный URL осмысленным описанием цели ссылки.
+a11y.rule.color-only-link.title	Ссылка выделена только цветом
+a11y.rule.color-only-link.desc	Добавьте подчеркивание или иной визуальный признак помимо цвета (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	В таблице нет строки заголовка
+a11y.rule.missing-table-header.desc	Отметьте первую строку как строку заголовка для программ чтения с экрана.
+a11y.rule.complex-table.title	Сложная структура таблицы
+a11y.rule.complex-table.desc	Избегайте объединенных ячеек и вложенных таблиц для понятного порядка чтения.
+a11y.rule.insufficient-contrast.title	Недостаточный контраст текста
+a11y.rule.insufficient-contrast.desc	Увеличьте контраст текста и фона (не менее 4,5:1 или 3,0:1; WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	Недостаточный контраст графики или границ
+a11y.rule.insufficient-non-text-contrast.desc	Увеличьте контраст линий и границ относительно фона минимум до 3,0:1 (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	Несколько пустых абзацев подряд
+a11y.rule.consecutive-empty-paragraphs.desc	Используйте интервалы абзацев вместо нескольких пустых абзацев.
+a11y.rule.missing-document-title.title	Не задан заголовок документа
+a11y.rule.missing-document-title.desc	Задайте заголовок в свойствах документа (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	Не задан язык документа
+a11y.rule.missing-document-language.desc	Укажите основной язык документа для корректного чтения (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	Отсутствуют субтитры для медиа
+a11y.rule.missing-media-captions.desc	Добавьте субтитры для пользователей с нарушениями слуха (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	Проверьте порядок чтения
+a11y.rule.check-reading-order.desc	Убедитесь, что порядок чтения объектов соответствует логике (WCAG 1.3.2).
+settings.save.pdf-standard	Стандарт экспорта PDF
+settings.save.pdf-standard-note	Выберите стандарт для экспорта в PDF. PDF/UA-1 и PDF/A-2a создают тегированные доступные PDF и завершаются ошибкой при отсутствии заголовка, языка или альтернативного текста.
+settings.save.pdf-standard.pdf	Обычный PDF
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (Доступный тегированный PDF)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (Архивный и доступный)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (Долгосрочное архивирование)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (Архивирование с исходным файлом)
+a11y.target.document-properties	Свойства документа
+a11y.target.empty-paragraphs#one	{n} пустой абзац
+a11y.target.empty-paragraphs#few	{n} пустых абзаца
+a11y.target.empty-paragraphs#many	{n} пустых абзацев
+a11y.target.table-size	Таблица ({rows}×{cols})
+a11y.target.slide	Слайд {n}
+a11y.target.picture	Рисунок
+a11y.target.shape	Фигура
+a11y.target.chart	Диаграмма
+quicklook.table-preview-limit	В предварительном просмотре показано не более 1000 строк.
 # ibisOffice UI text (Russian): xlsx. Key<TAB>text (shell/i18n.rs).
 xlsx.sort	Сортировка диапазона
 xlsx.delete-row	Удалить строку
@@ -10053,6 +10256,7 @@ xlsx.solver.goal-value	Значению
 xlsx.solver.variables	Изменяя ячейки переменных
 xlsx.solver.constraints	При соблюдении ограничений
 xlsx.solver.cell-reference	Ссылка на ячейку
+xlsx.solver.relation	Отношение
 xlsx.solver.constraint-value	Ограничение (число или ячейка)
 xlsx.solver.add	Добавить
 xlsx.solver.change	Изменить
@@ -10812,6 +11016,7 @@ _xlsx.col-headers-enabled	Заголовки столбцов включены
 _xlsx.col-headers-disabled	Заголовки столбцов выключены
 _xlsx.pivot-style-applied	Применен стиль сводной таблицы «{style}»
 _xlsx.cannot-use-on-multiple-selections	Эту команду нельзя использовать для нескольких выделений
+xlsx.selection.overlapping	Эту команду нельзя использовать для перекрывающихся выделений
 xlsx.match-entire-cell	Сравнивать все содержимое ячейки
 xlsx.find-all	Найти все
 _xlsx.find-matches-count#one	Найдено ячеек: {n}
@@ -11592,11 +11797,11 @@ xlsx.verifiable-credential.import-unverified	Импортировать даже
 xlsx.verifiable-credential.imported	Импортировано на лист.
 xlsx.verifiable-credential.failure.no-issuer-key	Нет открытого ключа издателя, подпись не проверялась.
 xlsx.verifiable-credential.failure.issuer-signature	Подпись издателя не совпадает.
-xlsx.verifiable-credential.failure.hash-algorithm	Алгоритм хеширования (_sd_alg) не поддерживается.
+xlsx.verifiable-credential.failure.hash-algorithm	Алгоритм хеширования не поддерживается.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	Раскрытие не упоминается в подписанном содержимом.
 xlsx.verifiable-credential.failure.repeated-disclosure	Раскрытие встречается дважды.
-xlsx.verifiable-credential.failure.expired	Срок действия истёк (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Ещё не действует (nbf).
+xlsx.verifiable-credential.failure.expired	Срок действия истёк.
+xlsx.verifiable-credential.failure.not-yet-valid	Ещё не действует.
 xlsx.verifiable-credential.failure.key-binding-missing	Нет подписи владельца (Key Binding JWT).
 xlsx.verifiable-credential.failure.key-binding-form	Подпись владельца (Key Binding JWT) имеет неверный формат.
 xlsx.verifiable-credential.failure.key-binding-signature	Подпись владельца (Key Binding JWT) не совпадает с ключом в cnf.
@@ -11604,6 +11809,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	Подпись владел�
 xlsx.verifiable-credential.failure.audience	Получатель (aud) не совпадает.
 xlsx.verifiable-credential.failure.nonce	Nonce не совпадает.
 xlsx.verifiable-credential.failure.digests	Хеши элементов mdoc не совпадают.
+xlsx.verifiable-credential.failure.validity-form	Не удаётся прочитать срок действия.
+xlsx.verifiable-credential.failure.document-type	Тип документа (docType) не совпадает с подписанным.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Утверждение (PID)
 xlsx.verifiable-credential.template.header-element	Элемент (ISO 18013-5)
@@ -11636,3 +11843,10 @@ xlsx.verifiable-credential.template.sample-authority	Комиссия общес
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Введите для полей число не меньше 0.
 xlsx.cell.calculating	Вычисление…
+xlsx.verifiable-credential.delete-key-confirm	Удалить этот ключ? Это действие нельзя отменить.
+xlsx.verifiable-credential.claims-truncated	Показано {shown} из {total} утверждений (остальные на листе/в запросе).
+xlsx.ods-unkept.sparklines	спарклайны
+xlsx.ods-unkept.pivot-tables	сводные таблицы
+xlsx.xls-unkept.cells-out-of-range	ячейки за пределами 65 536 строк или 256 столбцов
+xlsx.xls-unkept.sparklines	спарклайны
+xlsx.xls-unkept.tables	таблицы

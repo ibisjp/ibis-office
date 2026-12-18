@@ -256,6 +256,10 @@ docx.section	Bölüm
 docx.print-layout	Yazdırma Düzeni
 docx.view.read-mode	Okuma Modu
 docx.view.web-layout	Web Düzeni
+docx.view.web-layout-width	Web Düzeni Genişliği
+docx.view.web-layout-width-standard	Standart (A4)
+docx.view.web-layout-width-wide	Geniş
+docx.view.web-layout-width-window	Pencere Genişliği
 docx.view.outline	Anahat
 docx.view.draft	Taslak
 docx.view.focus	Odak
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Gri %50
 docx.toolbar.quote	Alıntı
 docx.toolbar.intense-quote	Yoğun Alıntı
 docx.toolbar.list-paragraph	Liste Paragrafı
+docx.toolbar.style-strong	Güçlü
+docx.toolbar.style-emphasis	Vurgu
+docx.toolbar.style-subtle-emphasis	Hafif Vurgulama
+docx.toolbar.style-intense-emphasis	Güçlü Vurgu
+docx.toolbar.style-subtle-reference	Hafif Başvuru
+docx.toolbar.style-intense-reference	Güçlü Başvuru
+docx.toolbar.style-book-title	Kitap Başlığı
 docx.help-panels.caption	Resim Yazısı
 docx.toolbar.no-spacing	Aralıksız
 docx.toolbar.toc-heading	İçindekiler Başlığı
@@ -2428,8 +2439,8 @@ docx.style-panel.theme-body-east-asian	+Gövde Asya
 docx.style-panel.theme-heading-east-asian	+Başlıklar Asya
 docx.odt-unkept.shapes	şekiller ve metin kutuları
 docx.odt-unkept.row-lines	tablo satırlarının içine çizilen çizgiler (Ichitaro belgelerinden)
-docx.odt-unkept.format-changes	paragraf, tablo ve sayfa biçimindeki izlenen değişiklikler
 docx.print.comment-balloon	Yorum Yapıldı [{mark}]:
+docx.print.format-balloon	Biçimlendirildi:
 docx.show-borders-and-shading	Kenarlıklar ve Gölgelendirme…
 docx.borders-shading.title	Kenarlıklar ve Gölgelendirme
 docx.borders-shading.setting	Ayar
@@ -2947,64 +2958,82 @@ fix.update.check-failed	Güncellemeler denetlenemedi.
 fix.update.check-failed.detail	İnternet bağlantınızı denetleyip yeniden deneyin.
 
 # Menü satırlarının erişim tuşları (Windows ve Linux): Alt'sız menü tuşlarının kullandığı harf; kimliği tuşun sonuna eşit olan satır için. Tek bir ASCII harfi veya rakam; İngilizcede etiketin bir harfidir. Harfi olmayan satırlar otomatik bir harf alır (shell/access_key.rs).
+access.menu.file	o
+access.menu.edit	z
+access.menu.insert	e
+access.menu.design	t
+access.menu.layout	n
+access.menu.page-layout	s
+access.menu.references	b
+access.menu.mailings	s
+access.menu.formulas	f
+access.menu.data	v
+access.menu.transitions	l
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	i
+access.menu.view	g
+access.menu.window	p
+access.menu.help	y
+access.menu.tools	a
 access.file.new	n
-access.file.open	o
+access.file.open	a
 access.file.recent	r
-access.file.save	s
-access.file.save-as	a
-access.file.copy	y
-access.file.export	e
-access.file.print	p
+access.file.save	e
+access.file.save-as	f
+access.file.copy	o
+access.file.export	d
+access.file.print	z
 access.file.info	i
-access.tools.settings	t
-access.file.close	c
-access.file.page-setup	u
-access.edit.undo	u
-access.edit.redo	r
-access.edit.cut	t
-access.edit.copy	c
+access.tools.settings	y
+access.file.close	k
+access.file.page-setup	s
+access.edit.undo	a
+access.edit.redo	y
+access.edit.cut	k
+access.edit.copy	l
 access.edit.paste	p
-access.docx.paste-special	s
-access.edit.copy-format	o
+access.docx.paste-special	z
+access.edit.copy-format	i
 access.edit.paste-format	m
-access.edit.select-all	a
-access.edit.delete	d
-access.edit.duplicate	i
-access.edit.find-replace	f
+access.edit.select-all	t
+access.edit.delete	s
+access.edit.duplicate	o
+access.edit.find-replace	v
 access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
+access.docx.find.previous	b
+access.edit.go-to	g
 access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
-access.insert.chart	c
+access.insert.image	r
+access.insert.shape	e
+access.insert.chart	g
 access.insert.link	l
 access.insert.comment	m
-access.review.comments	c
-access.insert.text-box	x
-access.insert.equation	q
-access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.review.comments	a
+access.insert.text-box	k
+access.insert.equation	d
+access.insert.symbol	s
+access.docx.bookmark	y
+access.docx.cross-reference	b
+access.docx.header-footer	v
+access.docx.page-break	a
 access.pptx.insert.wordart	w
-access.view.zoom	z
-access.view.fullscreen	f
+access.view.zoom	y
+access.view.fullscreen	t
 access.window.new-window	n
-access.window.arrange-all	a
-access.window.cascade	c
-access.window.tile-side-by-side	s
-access.window.tile-stacked	t
-access.help.help	h
-access.help.search	s
+access.window.arrange-all	t
+access.window.cascade	b
+access.window.tile-side-by-side	y
+access.window.tile-stacked	a
+access.help.help	y
+access.help.search	m
 access.help.shortcuts	k
-access.help.check-update	u
+access.help.check-update	g
 access.help.about	a
-access.tools.spelling	s
-access.tools.word-count	w
-access.tools.dictionary	d
-access.tools.accessibility	a
+access.tools.spelling	y
+access.tools.word-count	z
+access.tools.dictionary	s
+access.tools.accessibility	e
 fix.update.user-files#one	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
 fix.update.user-files#other	Bu klasörde ibisOffice'in parçası olmayan {count} dosya var. Güncelleme bunları silmez. Güvenli olması için başka bir klasöre taşımanızı öneririz.
 fix.update.manual	Yeni bir sürüm {version} mevcut.
@@ -3051,7 +3080,7 @@ docx.form-fill.definition-loaded#one	{count} alanın tanımı okundu (tür, maxC
 docx.form-fill.definition-loaded#other	{count} alanın tanımı okundu (tür, maxChars, format).
 docx.form-fill.too-long#one	{chars} karakter; sınır {max}.
 docx.form-fill.too-long#other	{chars} karakter; sınır {max}.
-docx.form-fill.not-number	Bir sayı girin (rakamlar ve ondalık nokta; virgül veya birim yok).
+docx.form-fill.not-number	Bir sayı girin (rakamlar ve ondalık ayırıcı; binlik ayırıcı veya birim yok).
 docx.form-fill.export-refused	Yazılmadı: önce şu alanları düzeltin: {fields}
 fix.update.log-none	Henüz güncelleme günlüğü yok.
 fix.update.log-unreadable	Güncelleme günlüğü okunamadı: {reason}
@@ -3916,7 +3945,6 @@ pptx.chart-actions	Grafik Veri Girişi
 pptx.chart.apply	Uygula
 pptx.chart.cancel	İptal
 pptx.chart.data	Verileri Düzenle…
-pptx.chart.data-quick	Verileri Düzenle (Hızlı)…
 pptx.insert-chart.column	Kümelenmiş Sütun
 pptx.insert-chart.stacked-column	Yığılmış Sütun
 pptx.insert-chart.percent-stacked-column	%100 Yığılmış Sütun
@@ -5078,17 +5106,6 @@ pptx.notes-header-footer	Notlar Üstbilgisi ve Altbilgisi…
 pptx.notes-marks-panel.notes-header-footer	Notlar Üstbilgisi ve Altbilgisi
 pptx.edit-points	Noktaları Düzenle
 pptx.picture.compress	Resimleri Sıkıştır…
-pptx.compress.compression-options	Sıkıştırma Seçenekleri
-pptx.compress.delete-cropped-areas-pictures	Resimlerin kırpılmış alanlarını sil
-pptx.compress.apply-only-selected-pictures	Yalnızca seçili resimlere uygula
-pptx.compress.resolution	Çözünürlük
-pptx.compress.print-220-ppi	Yazdırma (220 ppi)
-pptx.compress.web-150-ppi	Web (150 ppi)
-pptx.compress.e-mail-96-ppi	E-posta (96 ppi)
-pptx.compress.compress-pictures	Resimleri Sıkıştır
-pptx.compress.no-pictures-can-made-smaller	Hiçbir resim küçültülemez
-pptx.compress.compressed-n-picture-s-before#one	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
-pptx.compress.compressed-n-picture-s-before#other	{n} resim sıkıştırıldı ({before} KB'den {after} KB'ye)
 transition.morph	Morf
 transition.dir.by-object	Nesneler
 transition.dir.by-word	Sözcükler
@@ -5252,7 +5269,7 @@ _pptx.checked-again-count-issues#other	Yeniden denetlendi: {count} sorun
 _pptx.slide-slide-num-shape-name	Slayt {slide_num} - {shape_name}
 _pptx.group-n	Grup {n}
 _pptx.name-text	{name}: {text}
-_pptx.caption-track-language	İngilizce
+_pptx.caption-track-language	Türkçe
 _pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[Altyazı]
 _pptx.stop	Durdur
 _pptx.timeline	Zaman Çizelgesi
@@ -6175,6 +6192,7 @@ pptx.sidebar.text-fill	Metin dolgusu
 shape.effects.panel-title	Şekli biçimlendir
 shape.effects.text	Metin
 pptx.export-html	Web Sayfası (.html)
+pptx.export-handout-docx	Dinleyici Notu (.docx)
 pptx.html-label-chart	Grafik
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Resim
@@ -6197,6 +6215,8 @@ pptx.marp-theme	Marp teması…
 pptx.marp-theme.title	Marp teması
 pptx.marp-theme.theme	Tema
 pptx.marp-theme.custom	(Özel renkler)
+pptx.odp-unkept.transitions	bazı slayt geçişleri
+pptx.odp-unkept.comments	açıklamalar
 # ibisOffice UI text (Turkish): common (shell). Key<TAB>text (shell/i18n.rs).
 menu.file	Dosya
 menu.edit	Düzen
@@ -6565,7 +6585,7 @@ _shell.view	Görünüm
 _shell.insert	Ekle
 _shell.format	Biçim
 _shell.slide	Slayt
-_shell.arrange	Düzenle
+_shell.alignment	Hizalama
 _shell.tools	Araçlar
 _shell.help	Yardım
 _shell.no-borders	Kenarlık Yok
@@ -6888,6 +6908,7 @@ file.opening	{name} açılıyor…
 file.saving-progress	{name} kaydediliyor…
 file.exporting-progress	{name} dışa aktarılıyor…
 file.open-failed	{name} açılamadı: {error}
+file.unsupported-format	Bu dosya biçimi desteklenmiyor. Lütfen Word, Excel, PowerPoint, OpenDocument, PDF, Markdown veya CSV gibi desteklenen bir biçim seçin.
 file.read-crashed	Bu dosyanın içeriği okunamadı (iç hata)
 align.left	Sola Hizala
 align.center	Ortala
@@ -7432,6 +7453,7 @@ shell.font-setup.progress	{name} indiriliyor ({index}/{count}, {received} / {tot
 shell.font-setup.failed	{name} yüklenemedi ({count} başarısız). {error}
 shell.font-setup.cancelled	İptal edildi.
 shell.font-setup.done	Yüklendi. Yazı tipleri artık yazı tipi listelerinde.
+shell.font-setup.done-dictionary	Yüklendi. IBIS.FIELDMATCH, varyant sözlüğünü bir sonraki hesaplamadan (F9) itibaren kullanır.
 shell.panel-message.title	İleti
 shell.host.saving	Kaydediliyor…
 shell.host.text-save-values-only	Kaydedildi. CSV veya TSV dosyası yalnızca gösterilen sayfanın değerlerini tutar (diğer sayfalar ve biçimlendirme kaydedilmez).
@@ -8045,6 +8067,7 @@ shell.ai.web-search.label	Yapay zekâ web aramasını kullansın
 shell.ai.web-search.note	Web araması, yapay zekâ hizmeti tarafında ücretlendirilebilir.
 shell.ai.send-limit.label	Tek gönderimdeki en fazla karakter
 shell.ai.send-limit.host-note	Bu sınırı ev sahibi hizmet belirler.
+shell.ai.tool-limit.label	Tur başına en fazla araç turu
 shell.ai.panel.shortened	Gönderim çok uzundu; eski konuşmalar kısaltılarak gönderildi.
 shell.ai.panel.attach	Ekle
 shell.ai.panel.new-session	Yeni oturum
@@ -8101,6 +8124,22 @@ file.save-extension-not-written	.{ext} olarak kaydetme desteklenmiyor. Başka bi
 shell.save-loss.title	Kaydetmeyi onayla
 shell.save-loss.message	.{ext} dosyası şunları korumaz: {list}. Yine de .{ext} olarak kaydedilsin mi?
 shell.save-loss.continue	Devam
+shell.marp-loss.title	Markdown'ın koruyamadığı düzenlemeler
+shell.marp-loss.message	Bu düzenlemeler Marp Markdown'a (.md) yazılamaz ve .md olarak kaydederseniz kaybolur:
+shell.marp-loss.hint	Korumak için .pptx olarak kaydedin.
+shell.marp-loss.line	Slayt {slide}: {what}
+shell.marp-loss.more#one	ve {count} slayt daha
+shell.marp-loss.more#other	ve {count} slayt daha
+shell.marp-loss.save-pptx	Farklı .pptx olarak kaydet
+shell.marp-loss.save-markdown	.md olarak kaydet ve kaybet
+shell.marp-loss.shapes	eklenen veya kaldırılan şekiller
+shell.marp-loss.position	konum veya boyut
+shell.marp-loss.text-format	metin biçimi (hizalama, boyut, renk)
+shell.marp-loss.shape-format	şekil biçimi (dolgu, çizgi)
+shell.marp-loss.slide-settings	slayt ayarları (arka plan, geçiş, animasyon)
+shell.marp-loss.slides	slayt sırası
+shell.infobar.marp-held.title	Otomatik kaydetme duraklatıldı
+shell.infobar.marp-held.message	Bu düzenlemeler Markdown'da (.md) kaybolacağından otomatik olarak kaydedilmedi. Korumak için .pptx olarak kaydedin.
 pdf.copy-not-allowed	Bu PDF kopyalamaya izin vermiyor (kopyalamak için sahip parolasıyla açın).
 pdf.print-not-allowed	Bu PDF yazdırmaya izin vermiyor (yazdırmak için sahip parolasıyla açın).
 _shell.odf-protected-unsupported	Parolayla korunan OpenDocument dosyaları desteklenmez.
@@ -8250,6 +8289,169 @@ count.copies#other	{n} kopya
 dedupe.unique-left#one	{n} benzersiz değer kaldı.
 dedupe.unique-left#other	{n} benzersiz değer kaldı.
 _shell.live-update	Canlı Güncelleme
+file.save-as-new-format.title	Başka bir biçimde kaydet
+file.save-as-new-format.message	{name}, {from} olarak kaydedilemez. {ext} olarak kaydedilecek.
+file.open-filter.all-supported	Desteklenen tüm dosyalar
+file.open-filter.all-files	Tüm dosyalar
+file.open-filter.document	Belge (Word, OpenDocument)
+file.open-filter.spreadsheet	Elektronik tablo (Excel, OpenDocument)
+file.open-filter.csv	CSV / TSV metin tablosu
+file.open-filter.presentation	Sunum (PowerPoint, OpenDocument)
+file.open-filter.markdown	Markdown belgesi
+file.open-filter.hangul	Hangul belgesi
+file.open-filter.epub	EPUB kitabı
+file.open-filter.ichitaro	Ichitaro belgesi
+file.open-filter.oasys	OASYS belgesi
+file.open-filter.pdf	PDF belgesi
+file.open-filter.ofd	OFD belgesi
+file.open-filter.xps	XPS belgesi
+file.open-filter.xdw	DocuWorks belgesi
+file.open-filter.xbd	DocuWorks klasörü
+file.open-filter.vsdx	Visio çizimi
+file.open-filter.subset.mail-merge	Adres mektup birleştirme verileri
+file.open-filter.subset.external-links	Excel çalışma kitabı
+file.open-filter.subset.delimited-text	Sınırlandırılmış metin
+file.open-filter.subset.ooxml-documents	Word belgesi
+file.open-filter.subset.ooxml-workbooks	Excel çalışma kitabı
+file.open-filter.subset.document-templates	Belge şablonu
+file.open-filter.subset.presentation-compare	PowerPoint sunumu
+file.open-filter.subset.compare-text	Metin belgesi
+file.open-filter.subset.sql-data	Veri kaynağı dosyaları
+file.open-filter.subset.icc	ICC renk profili
+file.open-filter.subset.json	JSON dosyası
+file.open-filter.subset.parquet	Parquet dosyası
+file.open-filter.subset.sqlite	SQLite veritabanı
+file.open-filter.subset.jsonl	JSON Lines dosyası
+file.open-filter.subset.arrow	Apache Arrow dosyası
+file.open-filter.subset.avro	Apache Avro dosyası
+file.open-filter.subset.application	Uygulama
+file.open-filter.subset.3d-model	3B model
+vsdx.picture.file	Dosyadan…
+vsdx.picture.converted-to-png	Görsel PNG biçimine dönüştürülüp eklendi.
+vsdx.picture.insert-failed	Görsel eklenemedi.
+vsdx.picture.limit-exceeded	Görsel çizim boyutu sınırını aşıyor.
+settings.multiple-files	Birden fazla dosya
+settings.multiple-files.tab	Sekmeler
+settings.multiple-files.window	Ayrı pencereler
+settings.multiple-files.note	Birden fazla dosyanın aynı pencerede sekme olarak mı yoksa ayrı pencerelerde mi açılacağını seçin. Değişiklik sonraki açılan dosyalarda geçerlidir.
+tab.new	Yeni Sekme
+tab.new-menu	Türe Göre Yeni Sekme
+tab.close	Sekmeyi Kapat
+tab.move-left	Sola Taşı
+tab.move-right	Sağa Taşı
+tab.close-others	Diğer Sekmeleri Kapat
+tab.unsaved-proposal-note	Bu sekmede bekleyen yapay zekâ değişiklik önerileri var.
+window.merge-all-windows	Tüm Pencereleri Sekmelerde Birleştir
+window.move-tab-to-new-window	Sekmeyi Yeni Pencereye Taşı
+tab.move-to-window	"{name}" penceresine taşı
+tab.drag-new-window	Yeni pencerede aç
+tab.drag-move-window	Pencereyi taşı
+tab.transfer-proposal-confirm.title	Bekleyen Yapay Zeka Değişiklik Önerileri
+tab.transfer-proposal-confirm.message	Bu pencerede henüz uygulanmamış yapay zeka değişiklik önerileri var. Bu sekmeyi taşımak pencereyi kapatır ve bekleyen önerileri siler. Devam edilsin mi?
+tab.transfer-proposal-confirm.move	Taşı ve Kapat
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	WordPerfect belgesi
+_shell.wpd-encrypted	Şifrelenmiş WordPerfect belgeleri açılamaz.
+_shell.wpd-unsupported-version	Bu WordPerfect sürümü desteklenmiyor (WordPerfect 6.x veya üzeri gerekir).
+_shell.import-notice-unmapped-chars	Eşlenmemiş {count} karakter değiştirildi
+_shell.import-notice-skipped-images	{count} gömülü görüntü içe aktarılamadı
+_shell.import-notice-skipped-features	Atlanan desteklenmeyen öğeler: {items}
+tools.redact-pdf	Karart…
+pdf.redact.title	PDF Karartma
+pdf.redact.presets	Algılama Ön Ayarları
+pdf.redact.preset.my-number	Kişisel Numara (My Number)
+pdf.redact.preset.corporate-number	Kurumsal Numara
+pdf.redact.preset.phone	Telefon Numarası
+pdf.redact.preset.email	E-posta Adresi
+pdf.redact.preset.postal-code	Posta Kodu
+pdf.redact.preset.bank-account	Banka Hesabı
+pdf.redact.preset.name-address	Ad / Adres
+pdf.redact.add-phrase	İfade Ekle
+pdf.redact.phrase-placeholder	Karartılacak ifadeyi girin
+pdf.redact.add	Ekle
+pdf.redact.candidates	Karartma Adayları
+pdf.redact.candidates-empty	Aday bulunamadı. Bir ifade ekleyin veya sayfada bir kutu çizin.
+pdf.redact.reason	Muafiyet Nedeni
+pdf.redact.reason-placeholder	örn. Kişisel Bilgi
+pdf.redact.apply-reason	Nedeni Güncelle
+pdf.redact.drag-rect	Sayfada Kutu Çiz
+pdf.redact.drag-rect-active	Çizimi Bitir
+pdf.redact.drag-hint	Karartma kutusu eklemek için PDF sayfasında sürükleyin.
+pdf.redact.write-audit	Denetim sertifikasını da kaydet (*.audit.json)
+pdf.redact.saved	Karartılmış PDF kopyası kaydedildi
+pdf.redact.no-selection	Etkin karartma adayı yok.
+pdf.redact.keep-original	Orijinal PDF üzerine yazılamaz. Farklı bir dosya adı seçin.
+pdf.redact.extension	Dosya adı .pdf ile bitmelidir.
+pdf.redact.manual-box	El ile kutu (s.{page})
+shell.ai.note.unused-file-kept	Boş "{name}" dosyası klasörde kaldı.
+file.open-filter.eml	E-posta iletisi
+settings.assoc.eml	E-posta iletisi (.eml)
+shell.infobar.external-resources.title	Harici Kaynaklar
+shell.infobar.external-resources.message	Güvenliğiniz için harici görüntüler ve kaynaklar engellendi.
+shell.infobar.external-resources.load	Kaynakları Yükle
+shell.infobar.external-resources.loaded	Harici kaynaklar yüklendi
+shell.infobar.external-resources.partial-failed	Bazı harici kaynaklar yüklenemedi
+shell.infobar.external-resources.failed	Harici kaynaklar yüklenemedi
+shell.toast.copied	Kopyalandı.
+a11y.severity.error	Hata
+a11y.severity.warning	Uyarı
+a11y.severity.notice	İpucu
+a11y.truncated	Belge büyük olduğu için ilk sorunlar gösteriliyor.
+a11y.fix.contrast	Kontrastı düzelt
+a11y.rule.missing-alt-text.title	Alternatif metin eksik
+a11y.rule.missing-alt-text.desc	Alternatif metin ekleyin veya bu nesneyi dekoratif olarak işaretleyin.
+a11y.rule.placeholder-alt-text.title	Yer tutucu alternatif metin
+a11y.rule.placeholder-alt-text.desc	Dosya adlarını veya genel numaraları anlamlı alternatif metinle değiştirin.
+a11y.rule.missing-h1.title	Belge Başlık 1 olmadan başlıyor
+a11y.rule.missing-h1.desc	Belge başlık hiyerarşisini Başlık 1 ile başlatın.
+a11y.rule.skipped-heading-level.title	Başlık düzeyi atlandı
+a11y.rule.skipped-heading-level.desc	Başlık düzeylerini atlamadan sırayla kullanın.
+a11y.rule.missing-slide-title.title	Slayt başlığı eksik
+a11y.rule.missing-slide-title.desc	Ekran okuyucu kullanıcılarının gezinebilmesi için her slayta başlık ekleyin.
+a11y.rule.duplicate-slide-title.title	Yinelenen slayt başlığı
+a11y.rule.duplicate-slide-title.desc	Slaytları ayırt edebilmek için her slayta benzersiz bir başlık verin.
+a11y.rule.default-sheet-name.title	Varsayılan sayfa adı
+a11y.rule.default-sheet-name.desc	Çalışma sayfasını içeriğini açıklayan bir adla yeniden adlandırın.
+a11y.rule.ambiguous-link-text.title	Belirsiz bağlantı metni
+a11y.rule.ambiguous-link-text.desc	Genel ifadeler yerine hedefi açıklayan bağlantı metni kullanın.
+a11y.rule.raw-url-link.title	Bağlantı metni olarak ham URL
+a11y.rule.raw-url-link.desc	Ham URL yerine bağlantının hedefini açıklayan anlamlı bir metin yazın.
+a11y.rule.color-only-link.title	Yalnızca renkle ayrılan bağlantı
+a11y.rule.color-only-link.desc	Bağlantıyı ayırmak için alt çizgi veya renk dışı bir görsel ipucu ekleyin (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	Tabloda üst bilgi satırı yok
+a11y.rule.missing-table-header.desc	Ekran okuyucuların sütun başlıklarını okuyabilmesi için ilk satırı üst bilgi yapın.
+a11y.rule.complex-table.title	Karmaşık tablo yapısı
+a11y.rule.complex-table.desc	Birleştirilmiş hücrelerden veya iç içe tablolardan kaçının.
+a11y.rule.insufficient-contrast.title	Yetersiz metin kontrastı
+a11y.rule.insufficient-contrast.desc	Metin ve arka plan kontrastını artırın (en az 4,5:1 veya 3,0:1; WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	Yetersiz grafik veya kenarlık kontrastı
+a11y.rule.insufficient-non-text-contrast.desc	Çizgi ve kenarlık kontrastını arka plana göre en az 3,0:1 yapın (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	Ardışık boş paragraflar
+a11y.rule.consecutive-empty-paragraphs.desc	Boşluk için birden fazla boş paragraf yerine paragraf aralığı kullanın.
+a11y.rule.missing-document-title.title	Belge başlığı eksik
+a11y.rule.missing-document-title.desc	Belge özelliklerinde belge başlığını ayarlayın (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	Belge dili eksik
+a11y.rule.missing-document-language.desc	Ekran okuyucuların doğru telaffuz etmesi için belgenin ana dilini belirtin (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	Medyada altyazı eksik
+a11y.rule.missing-media-captions.desc	İşitme engelli kullanıcıların erişebilmesi için altyazı ekleyin (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	Okuma sırasını kontrol edin
+a11y.rule.check-reading-order.desc	Nesnelerin okuma sırasının mantıksal akışla eşleştiğini doğrulayın (WCAG 1.3.2).
+settings.save.pdf-standard	PDF dışa aktarma standardı
+settings.save.pdf-standard-note	PDF dışa aktarma için standardı seçin. PDF/UA-1 ve PDF/A-2a etiketli erişilebilir PDF oluşturur ve başlık, dil veya alternatif metin eksikse başarısız olur.
+settings.save.pdf-standard.pdf	Standart PDF
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (Erişilebilir etiketli PDF)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (Arşivleme ve erişilebilir)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (Uzun süreli arşivleme)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (Kaynak dosyayla arşivleme)
+a11y.target.document-properties	Belge özellikleri
+a11y.target.empty-paragraphs#one	{n} boş paragraf
+a11y.target.empty-paragraphs#other	{n} boş paragraf
+a11y.target.table-size	Tablo ({rows}×{cols})
+a11y.target.slide	Slayt {n}
+a11y.target.picture	Resim
+a11y.target.shape	Şekil
+a11y.target.chart	Grafik
+quicklook.table-preview-limit	Önizleme en fazla 1000 satır gösterir.
 # ibisOffice UI text (Turkish): xlsx. Key<TAB>text (shell/i18n.rs).
 xlsx.sort	Aralığı Sırala
 xlsx.delete-row	Satırı Sil
@@ -9967,6 +10169,7 @@ xlsx.solver.goal-value	Değeri
 xlsx.solver.variables	Değiştirilecek Değişken Hücreler
 xlsx.solver.constraints	Kısıtlamalara Tabi
 xlsx.solver.cell-reference	Hücre Başvurusu
+xlsx.solver.relation	İlişki
 xlsx.solver.constraint-value	Kısıtlama (sayı veya hücre)
 xlsx.solver.add	Ekle
 xlsx.solver.change	Değiştir
@@ -10718,6 +10921,7 @@ _xlsx.col-headers-enabled	Sütun üstbilgileri etkinleştirildi
 _xlsx.col-headers-disabled	Sütun üstbilgileri devre dışı bırakıldı
 _xlsx.pivot-style-applied	“{style}” PivotTable stili uygulandı
 _xlsx.cannot-use-on-multiple-selections	Bu komut birden çok seçimde kullanılamaz
+xlsx.selection.overlapping	Bu komut çakışan seçimlerde kullanılamaz
 xlsx.match-entire-cell	Tüm hücre içeriğiyle eşleştir
 xlsx.find-all	Tümünü Bul
 _xlsx.find-matches-count#one	{n} hücre bulundu
@@ -11484,11 +11688,11 @@ xlsx.verifiable-credential.import-unverified	Doğrulanmasa da içe aktar
 xlsx.verifiable-credential.imported	Sayfaya içe aktarıldı.
 xlsx.verifiable-credential.failure.no-issuer-key	Düzenleyenin ortak anahtarı yok, bu yüzden imza denetlenmedi.
 xlsx.verifiable-credential.failure.issuer-signature	Düzenleyenin imzası eşleşmiyor.
-xlsx.verifiable-credential.failure.hash-algorithm	Karma algoritması (_sd_alg) desteklenmiyor.
+xlsx.verifiable-credential.failure.hash-algorithm	Karma algoritması desteklenmiyor.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	İmzalı içerikte başvurulmayan bir açıklama var.
 xlsx.verifiable-credential.failure.repeated-disclosure	Bir açıklama iki kez geçiyor.
-xlsx.verifiable-credential.failure.expired	Süresi dolmuş (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Henüz geçerli değil (nbf).
+xlsx.verifiable-credential.failure.expired	Süresi dolmuş.
+xlsx.verifiable-credential.failure.not-yet-valid	Henüz geçerli değil.
 xlsx.verifiable-credential.failure.key-binding-missing	Sahibin imzası (Key Binding JWT) eksik.
 xlsx.verifiable-credential.failure.key-binding-form	Sahibin imzası (Key Binding JWT) hatalı biçimde.
 xlsx.verifiable-credential.failure.key-binding-signature	Sahibin imzası (Key Binding JWT) cnf'deki anahtarla eşleşmiyor.
@@ -11496,6 +11700,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	Sahibin imzası bu kimlik bi
 xlsx.verifiable-credential.failure.audience	Alıcı (aud) farklı.
 xlsx.verifiable-credential.failure.nonce	Nonce farklı.
 xlsx.verifiable-credential.failure.digests	mdoc öğelerinin karmaları eşleşmiyor.
+xlsx.verifiable-credential.failure.validity-form	Geçerlilik süresi okunamıyor.
+xlsx.verifiable-credential.failure.document-type	Belge türü (docType) imzalanan tür değil.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Talep (PID)
 xlsx.verifiable-credential.template.header-element	Öğe (ISO 18013-5)
@@ -11528,3 +11734,10 @@ xlsx.verifiable-credential.template.sample-authority	Tokyo Kamu Güvenliği Komi
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Kenar boşlukları için 0 veya daha büyük bir sayı girin.
 xlsx.cell.calculating	Hesaplanıyor…
+xlsx.verifiable-credential.delete-key-confirm	Bu anahtar silinsin mi? Bu işlem geri alınamaz.
+xlsx.verifiable-credential.claims-truncated	{total} talepten {shown} tanesi gösteriliyor (diğerleri sayfa/istekte).
+xlsx.ods-unkept.sparklines	mini grafikler
+xlsx.ods-unkept.pivot-tables	PivotTable'lar
+xlsx.xls-unkept.cells-out-of-range	65.536 satır veya 256 sütunu aşan hücreler
+xlsx.xls-unkept.sparklines	mini grafikler
+xlsx.xls-unkept.tables	tablolar

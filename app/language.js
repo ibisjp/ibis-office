@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
-// The language of the UI in the browser (K0129): the 19 languages, the one the browser's preferred languages name (the same rule as ibis-office-base's `Language::from_tag`;
+// The language of the UI in the browser (K0129): the 20 languages, the one the browser's preferred languages name (the same rule as ibis-office-base's `Language::from_tag`;
 // www/test/language-tags.tsv is read by the tests of both), and the fetch of a language's table (`i18n/<code>.tsv`, made by scripts/build-web.sh) that the program does not hold.
-/** The 19 languages, in the order of crates/ibis-office-base/i18n/languages.tsv. */
-export const LANGUAGES = ['en', 'ja', 'id', 'de', 'es', 'fr', 'it', 'nl', 'pt', 'ru', 'vi', 'tr', 'he', 'ar', 'hi', 'th', 'zh-Hans', 'zh-Hant', 'ko'];
+/** The 20 languages, in the order of crates/ibis-office-base/i18n/languages.tsv. */
+export const LANGUAGES = ['en', 'ja', 'id', 'de', 'es', 'fr', 'it', 'nl', 'pl', 'pt', 'ru', 'vi', 'tr', 'he', 'ar', 'hi', 'th', 'zh-Hans', 'zh-Hant', 'ko'];
 /** The languages whose tables are in the program itself (the others are fetched). */
 const EMBEDDED = ['en', 'ja'];
 const BY_SUBTAG = {
-    ja: 'ja', en: 'en', id: 'id', in: 'id', de: 'de', es: 'es', fr: 'fr', it: 'it', nl: 'nl', pt: 'pt', ru: 'ru', vi: 'vi', tr: 'tr', he: 'he', iw: 'he', ar: 'ar', hi: 'hi', th: 'th', ko: 'ko',
+    ja: 'ja', en: 'en', id: 'id', in: 'id', de: 'de', es: 'es', fr: 'fr', it: 'it', nl: 'nl', pl: 'pl', pt: 'pt', ru: 'ru', vi: 'vi', tr: 'tr', he: 'he', iw: 'he', ar: 'ar', hi: 'hi', th: 'th', ko: 'ko',
 };
 /** The language a BCP 47 tag names (the language subtag; for Chinese the script Hant or a traditional region TW, HK, MO), or null for a language with no tables. */
 export function languageOfTag(tag) {
@@ -19,7 +19,7 @@ export function languageOfTag(tag) {
     }
     return BY_SUBTAG[language] ?? null;
 }
-/** The first of the preferred languages that is one of the 19, else English. */
+/** The first of the preferred languages that is one of the 20, else English. */
 export function languageCode(tags) {
     for (const tag of tags) {
         const code = languageOfTag(tag);
@@ -29,7 +29,7 @@ export function languageCode(tags) {
     }
     return 'en';
 }
-/** Whether a value is the code of one of the 19 (what a host's `locale` may be besides `auto`). */
+/** Whether a value is the code of one of the 20 (what a host's `locale` may be besides `auto`). */
 export function isLanguageCode(value) {
     return typeof value === 'string' && LANGUAGES.includes(value);
 }

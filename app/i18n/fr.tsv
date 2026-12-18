@@ -256,6 +256,10 @@ docx.section	Section
 docx.print-layout	Mise en page
 docx.view.read-mode	Mode lecture
 docx.view.web-layout	Page Web
+docx.view.web-layout-width	Largeur de page Web
+docx.view.web-layout-width-standard	Largeur standard (A4)
+docx.view.web-layout-width-wide	Large
+docx.view.web-layout-width-window	Largeur de la fenêtre
 docx.view.outline	Plan
 docx.view.draft	Brouillon
 docx.view.focus	Mode Focus
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Gris 50 %
 docx.toolbar.quote	Citation
 docx.toolbar.intense-quote	Citation intense
 docx.toolbar.list-paragraph	Paragraphe de liste
+docx.toolbar.style-strong	Élevé
+docx.toolbar.style-emphasis	Accentuation
+docx.toolbar.style-subtle-emphasis	Emphase pâle
+docx.toolbar.style-intense-emphasis	Emphase intense
+docx.toolbar.style-subtle-reference	Référence pâle
+docx.toolbar.style-intense-reference	Référence intense
+docx.toolbar.style-book-title	Titre du livre
 docx.help-panels.caption	Légende
 docx.toolbar.no-spacing	Pas d'interligne
 docx.toolbar.toc-heading	Titre de table des matières
@@ -2428,8 +2439,8 @@ docx.style-panel.theme-body-east-asian	+Corps asiatique
 docx.style-panel.theme-heading-east-asian	+Titres asiatiques
 docx.odt-unkept.shapes	formes et zones de texte
 docx.odt-unkept.row-lines	traits tracés à l’intérieur des lignes de tableau (documents Ichitaro)
-docx.odt-unkept.format-changes	modifications suivies de la mise en forme des paragraphes, tableaux et pages
 docx.print.comment-balloon	Commenté [{mark}]:
+docx.print.format-balloon	Mis en forme :
 docx.show-borders-and-shading	Bordure et trame…
 docx.borders-shading.title	Bordure et trame
 docx.borders-shading.setting	Paramètre
@@ -2946,63 +2957,81 @@ fix.update.latest.detail	Vous utilisez la version {current}.
 fix.update.check-failed	Impossible de rechercher les mises à jour.
 fix.update.check-failed.detail	Vérifiez votre connexion Internet, puis réessayez.
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	f
+access.menu.edit	i
+access.menu.insert	n
+access.menu.design	c
+access.menu.layout	s
+access.menu.page-layout	m
+access.menu.references	r
+access.menu.mailings	p
+access.menu.formulas	o
+access.menu.data	s
+access.menu.transitions	r
+access.menu.animations	m
+access.menu.slide-show	p
+access.menu.review	v
+access.menu.view	a
+access.menu.window	t
+access.menu.help	e
+access.menu.tools	o
 access.file.new	n
 access.file.open	o
-access.file.recent	r
+access.file.recent	u
 access.file.save	s
-access.file.save-as	a
-access.file.copy	y
+access.file.save-as	g
+access.file.copy	c
 access.file.export	e
 access.file.print	p
 access.file.info	i
-access.tools.settings	t
-access.file.close	c
-access.file.page-setup	u
+access.tools.settings	r
+access.file.close	f
+access.file.page-setup	m
 access.edit.undo	u
 access.edit.redo	r
-access.edit.cut	t
-access.edit.copy	c
-access.edit.paste	p
-access.docx.paste-special	s
-access.edit.copy-format	o
+access.edit.cut	o
+access.edit.copy	p
+access.edit.paste	c
+access.docx.paste-special	l
+access.edit.copy-format	f
 access.edit.paste-format	m
-access.edit.select-all	a
-access.edit.delete	d
+access.edit.select-all	t
+access.edit.delete	s
 access.edit.duplicate	i
-access.edit.find-replace	f
+access.edit.find-replace	e
 access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
+access.docx.find.previous	h
+access.edit.go-to	a
 access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
-access.insert.chart	c
+access.insert.image	i
+access.insert.shape	f
+access.insert.chart	g
 access.insert.link	l
 access.insert.comment	m
 access.review.comments	c
 access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.docx.bookmark	s
+access.docx.cross-reference	r
+access.docx.header-footer	e
+access.docx.page-break	d
 access.pptx.insert.wordart	w
 access.view.zoom	z
-access.view.fullscreen	f
+access.view.fullscreen	p
 access.window.new-window	n
 access.window.arrange-all	a
 access.window.cascade	c
 access.window.tile-side-by-side	s
 access.window.tile-stacked	t
-access.help.help	h
+access.help.help	a
 access.help.search	s
-access.help.shortcuts	k
+access.help.shortcuts	r
 access.help.check-update	u
-access.help.about	a
-access.tools.spelling	s
-access.tools.word-count	w
+access.help.about	p
+access.tools.spelling	o
+access.tools.word-count	n
 access.tools.dictionary	d
 access.tools.accessibility	a
 fix.update.user-files#one	Ce dossier contient {count} fichier qui ne fait pas partie d'ibisOffice. La mise à jour ne le supprimera pas. Par précaution, nous vous recommandons de le déplacer dans un autre dossier.
@@ -3051,7 +3080,7 @@ docx.form-fill.definition-loaded#one	Définition de {count} champ lue (type, max
 docx.form-fill.definition-loaded#other	Définition de {count} champs lue (type, maxChars, format).
 docx.form-fill.too-long#one	{chars} caractère ; la limite est de {max}.
 docx.form-fill.too-long#other	{chars} caractères ; la limite est de {max}.
-docx.form-fill.not-number	Saisissez un nombre (chiffres et point décimal, sans virgules ni unités).
+docx.form-fill.not-number	Saisissez un nombre (chiffres et séparateur décimal, sans séparateurs de milliers ni unités).
 docx.form-fill.export-refused	Non écrit : corrigez d'abord ces champs : {fields}
 fix.update.log-none	Il n'y a pas encore de journal de mise à jour.
 fix.update.log-unreadable	Impossible de lire le journal de mise à jour : {reason}
@@ -3915,7 +3944,6 @@ pptx.chart-actions	Saisie des données du graphique
 pptx.chart.apply	Appliquer
 pptx.chart.cancel	Annuler
 pptx.chart.data	Modifier les données…
-pptx.chart.data-quick	Modifier les données (rapide)…
 pptx.insert-chart.column	Histogramme groupé
 pptx.insert-chart.stacked-column	Histogramme empilé
 pptx.insert-chart.percent-stacked-column	Histogramme empilé à 100 %
@@ -5077,17 +5105,6 @@ pptx.notes-header-footer	En-tête et pied de page des notes…
 pptx.notes-marks-panel.notes-header-footer	En-tête et pied de page des notes
 pptx.edit-points	Modifier les points
 pptx.picture.compress	Compresser les images…
-pptx.compress.compression-options	Options de compression
-pptx.compress.delete-cropped-areas-pictures	Supprimer les zones recadrées des images
-pptx.compress.apply-only-selected-pictures	Appliquer uniquement aux images sélectionnées
-pptx.compress.resolution	Résolution
-pptx.compress.print-220-ppi	Impression (220 ppp)
-pptx.compress.web-150-ppi	Web (150 ppp)
-pptx.compress.e-mail-96-ppi	Courriel (96 ppp)
-pptx.compress.compress-pictures	Compresser les images
-pptx.compress.no-pictures-can-made-smaller	Aucune image ne peut être réduite
-pptx.compress.compressed-n-picture-s-before#one	{n} image compressée ({before} Ko vers {after} Ko)
-pptx.compress.compressed-n-picture-s-before#other	{n} images compressées ({before} Ko vers {after} Ko)
 transition.morph	Morphing
 transition.dir.by-object	Objets
 transition.dir.by-word	Mots
@@ -6174,6 +6191,7 @@ pptx.sidebar.text-fill	Remplissage du texte
 shape.effects.panel-title	Mettre en forme la forme
 shape.effects.text	Texte
 pptx.export-html	Page Web (.html)
+pptx.export-handout-docx	Document de présentation (.docx)
 pptx.html-label-chart	Graphique
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Image
@@ -6196,6 +6214,8 @@ pptx.marp-theme	Thème Marp…
 pptx.marp-theme.title	Thème Marp
 pptx.marp-theme.theme	Thème
 pptx.marp-theme.custom	(Couleurs personnalisées)
+pptx.odp-unkept.transitions	certaines transitions de diapositive
+pptx.odp-unkept.comments	commentaires
 # ibisOffice UI text (French) : commun (shell). clé<TAB>texte (shell/i18n.rs).
 menu.file	Fichier
 menu.edit	Édition
@@ -6564,7 +6584,7 @@ _shell.view	Affichage
 _shell.insert	Insertion
 _shell.format	Format
 _shell.slide	Diapositive
-_shell.arrange	Disposition
+_shell.alignment	Alignement
 _shell.tools	Outils
 _shell.help	Aide
 _shell.no-borders	Aucune bordure
@@ -6887,6 +6907,7 @@ file.opening	Ouverture de {name}…
 file.saving-progress	Enregistrement de {name}…
 file.exporting-progress	Exportation de {name}…
 file.open-failed	Impossible d'ouvrir {name} : {error}
+file.unsupported-format	Ce format de fichier n’est pas pris en charge. Veuillez choisir un format pris en charge tel que Word, Excel, PowerPoint, OpenDocument, PDF, Markdown ou CSV.
 file.read-crashed	Le contenu de ce fichier n'a pas pu être lu (erreur interne)
 align.left	Aligner à gauche
 align.center	Centrer
@@ -7431,6 +7452,7 @@ shell.font-setup.progress	Téléchargement de {name} ({index}/{count}, {received
 shell.font-setup.failed	{name} n'a pas pu être installée ({count} échec(s)). {error}
 shell.font-setup.cancelled	Annulé.
 shell.font-setup.done	Installé. Les polices figurent maintenant dans les listes de polices.
+shell.font-setup.done-dictionary	Installé. IBIS.FIELDMATCH utilise le dictionnaire des variantes dès le prochain calcul (F9).
 shell.panel-message.title	Message
 shell.host.saving	Enregistrement…
 shell.host.text-save-values-only	Enregistré. Un fichier CSV ou TSV ne contient que les valeurs de la feuille affichée (les autres feuilles et la mise en forme ne sont pas enregistrées).
@@ -8044,6 +8066,7 @@ shell.ai.web-search.label	Laisser l'IA utiliser la recherche Web
 shell.ai.web-search.note	La recherche Web peut être facturée par le service d'IA.
 shell.ai.send-limit.label	Nombre maximal de caractères par envoi
 shell.ai.send-limit.host-note	Le service hôte décide de cette limite.
+shell.ai.tool-limit.label	Nombre maximal de tours d'outils par tour
 shell.ai.panel.shortened	L'envoi était trop long ; les anciens échanges ont été raccourcis.
 shell.ai.panel.attach	Joindre
 shell.ai.panel.new-session	Nouvelle session
@@ -8100,6 +8123,22 @@ file.save-extension-not-written	L'enregistrement au format .{ext} n'est pas pris
 shell.save-loss.title	Confirmer l'enregistrement
 shell.save-loss.message	Un fichier .{ext} ne conserve pas : {list}. Enregistrer quand même au format .{ext} ?
 shell.save-loss.continue	Continuer
+shell.marp-loss.title	Modifications que Markdown ne peut pas conserver
+shell.marp-loss.message	Ces modifications ne peuvent pas être écrites en Markdown Marp (.md) et seront perdues si vous enregistrez en .md :
+shell.marp-loss.hint	Enregistrez en .pptx pour les conserver.
+shell.marp-loss.line	Diapositive {slide} : {what}
+shell.marp-loss.more#one	et {count} autre diapositive
+shell.marp-loss.more#other	et {count} autres diapositives
+shell.marp-loss.save-pptx	Enregistrer en .pptx
+shell.marp-loss.save-markdown	Enregistrer en .md et les perdre
+shell.marp-loss.shapes	formes ajoutées ou supprimées
+shell.marp-loss.position	position ou taille
+shell.marp-loss.text-format	format du texte (alignement, taille, couleur)
+shell.marp-loss.shape-format	format de la forme (remplissage, trait)
+shell.marp-loss.slide-settings	paramètres de la diapositive (arrière-plan, transition, animation)
+shell.marp-loss.slides	ordre des diapositives
+shell.infobar.marp-held.title	Enregistrement automatique suspendu
+shell.infobar.marp-held.message	Ces modifications seraient perdues en Markdown (.md) ; elles n'ont donc pas été enregistrées automatiquement. Enregistrez en .pptx pour les conserver.
 pdf.copy-not-allowed	Ce PDF n’autorise pas la copie (ouvrez-le avec le mot de passe du propriétaire pour copier).
 pdf.print-not-allowed	Ce PDF n’autorise pas l’impression (ouvrez-le avec le mot de passe du propriétaire pour imprimer).
 _shell.odf-protected-unsupported	Les fichiers OpenDocument protégés par mot de passe ne sont pas pris en charge.
@@ -8249,6 +8288,169 @@ count.copies#other	{n} copies
 dedupe.unique-left#one	{n} valeur unique restante.
 dedupe.unique-left#other	{n} valeurs uniques restantes.
 _shell.live-update	Mise à jour en direct
+file.save-as-new-format.title	Enregistrer dans un autre format
+file.save-as-new-format.message	{name} ne peut pas être enregistré au format {from}. Il sera enregistré au format {ext}.
+file.open-filter.all-supported	Tous les fichiers pris en charge
+file.open-filter.all-files	Tous les fichiers
+file.open-filter.document	Document texte (Word, OpenDocument)
+file.open-filter.spreadsheet	Feuille de calcul (Excel, OpenDocument)
+file.open-filter.csv	Tableau texte CSV / TSV
+file.open-filter.presentation	Présentation (PowerPoint, OpenDocument)
+file.open-filter.markdown	Document Markdown
+file.open-filter.hangul	Document Hangul
+file.open-filter.epub	Livre EPUB
+file.open-filter.ichitaro	Document Ichitaro
+file.open-filter.oasys	Document OASYS
+file.open-filter.pdf	Document PDF
+file.open-filter.ofd	Document OFD
+file.open-filter.xps	Document XPS
+file.open-filter.xdw	Document DocuWorks
+file.open-filter.xbd	Classeur DocuWorks
+file.open-filter.vsdx	Dessin Visio
+file.open-filter.subset.mail-merge	Données de publipostage
+file.open-filter.subset.external-links	Classeur Excel
+file.open-filter.subset.delimited-text	Texte délimité
+file.open-filter.subset.ooxml-documents	Document Word
+file.open-filter.subset.ooxml-workbooks	Classeur Excel
+file.open-filter.subset.document-templates	Modèle de document
+file.open-filter.subset.presentation-compare	Présentation PowerPoint
+file.open-filter.subset.compare-text	Document texte
+file.open-filter.subset.sql-data	Fichiers de source de données
+file.open-filter.subset.icc	Profil colorimétrique ICC
+file.open-filter.subset.json	Fichier JSON
+file.open-filter.subset.parquet	Fichier Parquet
+file.open-filter.subset.sqlite	Base de données SQLite
+file.open-filter.subset.jsonl	Fichier JSON Lines
+file.open-filter.subset.arrow	Fichier Apache Arrow
+file.open-filter.subset.avro	Fichier Apache Avro
+file.open-filter.subset.application	Logiciel
+file.open-filter.subset.3d-model	Modèle 3D
+vsdx.picture.file	À partir d'un fichier…
+vsdx.picture.converted-to-png	Image convertie en PNG et insérée.
+vsdx.picture.insert-failed	Impossible d’insérer l’image.
+vsdx.picture.limit-exceeded	L’image dépasse la limite de taille du dessin.
+settings.multiple-files	Plusieurs fichiers
+settings.multiple-files.tab	Onglets
+settings.multiple-files.window	Fenêtres séparées
+settings.multiple-files.note	Choisissez d'ouvrir plusieurs fichiers dans des onglets de la même fenêtre ou dans des fenêtres séparées. S'applique aux prochains fichiers ouverts.
+tab.new	Nouvel onglet
+tab.new-menu	Nouvel onglet par type
+tab.close	Fermer l'onglet
+tab.move-left	Déplacer à gauche
+tab.move-right	Déplacer à droite
+tab.close-others	Fermer les autres onglets
+tab.unsaved-proposal-note	Cet onglet contient des propositions de modification IA en attente.
+window.merge-all-windows	Fusionner toutes les fenêtres en onglets
+window.move-tab-to-new-window	Déplacer l'onglet dans une nouvelle fenêtre
+tab.move-to-window	Déplacer vers la fenêtre « {name} »
+tab.drag-new-window	Ouvrir dans une nouvelle fenêtre
+tab.drag-move-window	Déplacer la fenêtre
+tab.transfer-proposal-confirm.title	Propositions de modification IA en attente
+tab.transfer-proposal-confirm.message	Cette fenêtre contient des propositions de modification IA non appliquées. Le déplacement de cet onglet fermera la fenêtre et ignorera ces propositions. Continuer ?
+tab.transfer-proposal-confirm.move	Déplacer et fermer
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	Document WordPerfect
+_shell.wpd-encrypted	Les documents WordPerfect chiffrés ne peuvent pas être ouverts.
+_shell.wpd-unsupported-version	Cette version de WordPerfect n’est pas prise en charge (WordPerfect 6.x ou ultérieur requis).
+_shell.import-notice-unmapped-chars	{count} caractère(s) non mappé(s) remplacé(s)
+_shell.import-notice-skipped-images	{count} image(s) intégrée(s) n’ont pas pu être importées
+_shell.import-notice-skipped-features	Éléments non pris en charge ignorés : {items}
+tools.redact-pdf	Biffer…
+pdf.redact.title	Biffure PDF
+pdf.redact.presets	Préréglages de détection
+pdf.redact.preset.my-number	Numéro individuel (My Number)
+pdf.redact.preset.corporate-number	Numéro d'entreprise
+pdf.redact.preset.phone	Numéro de téléphone
+pdf.redact.preset.email	Adresse e-mail
+pdf.redact.preset.postal-code	Code postal
+pdf.redact.preset.bank-account	Compte bancaire
+pdf.redact.preset.name-address	Nom / Adresse
+pdf.redact.add-phrase	Ajouter une expression
+pdf.redact.phrase-placeholder	Saisir l'expression à biffer
+pdf.redact.add	Ajouter
+pdf.redact.candidates	Candidats à biffer
+pdf.redact.candidates-empty	Aucun candidat trouvé. Ajoutez une expression ou tracez une zone sur la page.
+pdf.redact.reason	Motif d'exception
+pdf.redact.reason-placeholder	ex. Données personnelles
+pdf.redact.apply-reason	Mettre à jour le motif
+pdf.redact.drag-rect	Tracer une zone sur la page
+pdf.redact.drag-rect-active	Terminer la zone
+pdf.redact.drag-hint	Faites glisser sur la page PDF pour ajouter une zone de biffure.
+pdf.redact.write-audit	Enregistrer aussi le certificat d'audit (*.audit.json)
+pdf.redact.saved	Copie PDF biffée enregistrée
+pdf.redact.no-selection	Aucun candidat à biffer n'est sélectionné.
+pdf.redact.keep-original	Impossible d'écraser le PDF d'origine. Choisissez un autre nom de fichier.
+pdf.redact.extension	Le nom du fichier doit se terminer par .pdf.
+pdf.redact.manual-box	Zone manuelle (p.{page})
+shell.ai.note.unused-file-kept	Le fichier vide « {name} » reste dans le dossier.
+file.open-filter.eml	Message électronique
+settings.assoc.eml	Message électronique (.eml)
+shell.infobar.external-resources.title	Ressources externes
+shell.infobar.external-resources.message	Les images et ressources externes sont bloquées par mesure de sécurité.
+shell.infobar.external-resources.load	Charger les ressources
+shell.infobar.external-resources.loaded	Ressources externes chargées
+shell.infobar.external-resources.partial-failed	Certaines ressources externes n'ont pas pu être chargées
+shell.infobar.external-resources.failed	Impossible de charger les ressources externes
+shell.toast.copied	Copié.
+a11y.severity.error	Erreur
+a11y.severity.warning	Avertissement
+a11y.severity.notice	Conseil
+a11y.truncated	Affichage des premiers problèmes car le document est volumineux.
+a11y.fix.contrast	Corriger le contraste
+a11y.rule.missing-alt-text.title	Texte de remplacement manquant
+a11y.rule.missing-alt-text.desc	Ajoutez un texte de remplacement ou marquez cet objet comme décoratif.
+a11y.rule.placeholder-alt-text.title	Texte de remplacement générique
+a11y.rule.placeholder-alt-text.desc	Remplacez les noms de fichiers ou numéros génériques par un texte descriptif.
+a11y.rule.missing-h1.title	Le document commence sans Titre 1
+a11y.rule.missing-h1.desc	Commencez la hiérarchie des titres par Titre 1.
+a11y.rule.skipped-heading-level.title	Niveau de titre sauté
+a11y.rule.skipped-heading-level.desc	Utilisez des niveaux de titre séquentiels sans en sauter.
+a11y.rule.missing-slide-title.title	Titre de diapositive manquant
+a11y.rule.missing-slide-title.desc	Donnez un titre à chaque diapositive pour faciliter la navigation.
+a11y.rule.duplicate-slide-title.title	Titre de diapositive en double
+a11y.rule.duplicate-slide-title.desc	Attribuez un titre unique à chaque diapositive.
+a11y.rule.default-sheet-name.title	Nom de feuille par défaut
+a11y.rule.default-sheet-name.desc	Renommez la feuille avec un nom descriptif.
+a11y.rule.ambiguous-link-text.title	Texte de lien ambigu
+a11y.rule.ambiguous-link-text.desc	Utilisez un texte de lien descriptif plutôt que des expressions génériques.
+a11y.rule.raw-url-link.title	URL brute comme texte de lien
+a11y.rule.raw-url-link.desc	Remplacez l'URL brute par une description claire de la destination.
+a11y.rule.color-only-link.title	Lien signalé uniquement par la couleur
+a11y.rule.color-only-link.desc	Ajoutez un soulignement ou un autre indice visuel indépendant de la couleur (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	Tableau sans ligne d'en-tête
+a11y.rule.missing-table-header.desc	Définissez la première ligne comme ligne d'en-tête pour les lecteurs d'écran.
+a11y.rule.complex-table.title	Structure de tableau complexe
+a11y.rule.complex-table.desc	Évitez les cellules fusionnées ou les tableaux imbriqués.
+a11y.rule.insufficient-contrast.title	Contraste du texte insuffisant
+a11y.rule.insufficient-contrast.desc	Augmentez le contraste entre le texte et l'arrière-plan (au moins 4,5:1 ou 3,0:1 ; WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	Contraste insuffisant des graphiques ou bordures
+a11y.rule.insufficient-non-text-contrast.desc	Augmentez le contraste des contours et bordures à au moins 3,0:1 (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	Paragraphes vides consécutifs
+a11y.rule.consecutive-empty-paragraphs.desc	Utilisez l'espacement de paragraphe plutôt que plusieurs paragraphes vides.
+a11y.rule.missing-document-title.title	Titre du document manquant
+a11y.rule.missing-document-title.desc	Définissez un titre dans les propriétés du document (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	Langue du document manquante
+a11y.rule.missing-document-language.desc	Indiquez la langue principale du document (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	Sous-titres manquants pour le média
+a11y.rule.missing-media-captions.desc	Ajoutez des sous-titres pour les personnes sourdes ou malentendantes (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	Vérifier l'ordre de lecture
+a11y.rule.check-reading-order.desc	Vérifiez que l'ordre de lecture des objets suit le flux logique prévu (WCAG 1.3.2).
+settings.save.pdf-standard	Norme d'export PDF
+settings.save.pdf-standard-note	Choisissez la norme utilisée pour l'export PDF. PDF/UA-1 et PDF/A-2a génèrent des PDF balisés accessibles et échouent si le titre, la langue ou le texte alternatif manque.
+settings.save.pdf-standard.pdf	PDF standard
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (PDF balisé accessible)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (Archivage et accessible)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (Archivage à long terme)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (Archivage avec fichier source)
+a11y.target.document-properties	Propriétés du document
+a11y.target.empty-paragraphs#one	{n} paragraphe vide
+a11y.target.empty-paragraphs#other	{n} paragraphes vides
+a11y.target.table-size	Tableau ({rows}×{cols})
+a11y.target.slide	Diapositive {n}
+a11y.target.picture	Image
+a11y.target.shape	Forme
+a11y.target.chart	Graphique
+quicklook.table-preview-limit	L’aperçu affiche au maximum 1000 lignes.
 # ibisOffice UI text (French) : xlsx. clé<TAB>texte (shell/i18n.rs).
 xlsx.sort	Trier la plage
 xlsx.delete-row	Supprimer la ligne
@@ -9966,6 +10168,7 @@ xlsx.solver.goal-value	Valeur de
 xlsx.solver.variables	En modifiant les cellules variables
 xlsx.solver.constraints	Sous réserve des contraintes
 xlsx.solver.cell-reference	Référence de cellule
+xlsx.solver.relation	Relation
 xlsx.solver.constraint-value	Contrainte (nombre ou cellule)
 xlsx.solver.add	Ajouter
 xlsx.solver.change	Modifier
@@ -10717,6 +10920,7 @@ _xlsx.col-headers-enabled	En-têtes de colonnes activés
 _xlsx.col-headers-disabled	En-têtes de colonnes désactivés
 _xlsx.pivot-style-applied	Style de tableau croisé dynamique « {style} » appliqué
 _xlsx.cannot-use-on-multiple-selections	Cette commande ne peut pas être utilisée sur plusieurs sélections
+xlsx.selection.overlapping	Cette commande ne peut pas être utilisée sur des sélections qui se chevauchent
 xlsx.match-entire-cell	Correspondre au contenu entier de la cellule
 xlsx.find-all	Rechercher tout
 _xlsx.find-matches-count#one	{n} cellule trouvée
@@ -11483,11 +11687,11 @@ xlsx.verifiable-credential.import-unverified	Importer même non vérifié
 xlsx.verifiable-credential.imported	Importé dans la feuille.
 xlsx.verifiable-credential.failure.no-issuer-key	Aucune clé publique d'émetteur : la signature n'a pas été vérifiée.
 xlsx.verifiable-credential.failure.issuer-signature	La signature de l'émetteur ne correspond pas.
-xlsx.verifiable-credential.failure.hash-algorithm	L'algorithme de hachage (_sd_alg) n'est pas pris en charge.
+xlsx.verifiable-credential.failure.hash-algorithm	L'algorithme de hachage n'est pas pris en charge.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	Une divulgation n'est pas référencée par le contenu signé.
 xlsx.verifiable-credential.failure.repeated-disclosure	Une divulgation apparaît deux fois.
-xlsx.verifiable-credential.failure.expired	Expiré (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Pas encore valide (nbf).
+xlsx.verifiable-credential.failure.expired	Expiré.
+xlsx.verifiable-credential.failure.not-yet-valid	Pas encore valide.
 xlsx.verifiable-credential.failure.key-binding-missing	La signature du titulaire (Key Binding JWT) est absente.
 xlsx.verifiable-credential.failure.key-binding-form	La signature du titulaire (Key Binding JWT) est mal formée.
 xlsx.verifiable-credential.failure.key-binding-signature	La signature du titulaire (Key Binding JWT) ne correspond pas à la clé de cnf.
@@ -11495,6 +11699,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	La signature du titulaire ne
 xlsx.verifiable-credential.failure.audience	Le destinataire (aud) diffère.
 xlsx.verifiable-credential.failure.nonce	Le nonce diffère.
 xlsx.verifiable-credential.failure.digests	Les empreintes des éléments du mdoc ne correspondent pas.
+xlsx.verifiable-credential.failure.validity-form	La période de validité est illisible.
+xlsx.verifiable-credential.failure.document-type	Le type de document (docType) n'est pas celui qui a été signé.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Revendication (PID)
 xlsx.verifiable-credential.template.header-element	Élément (ISO 18013-5)
@@ -11527,3 +11733,10 @@ xlsx.verifiable-credential.template.sample-authority	Commission de la sécurité
 xlsx.margin-value	{side} : {length}
 xlsx.page-setup.margin-negative	Saisissez un nombre supérieur ou égal à 0 pour les marges.
 xlsx.cell.calculating	Calcul en cours…
+xlsx.verifiable-credential.delete-key-confirm	Supprimer cette clé ? Cette action est irréversible.
+xlsx.verifiable-credential.claims-truncated	{shown} sur {total} claims affichés (feuille ou requête pour le reste).
+xlsx.ods-unkept.sparklines	graphiques sparkline
+xlsx.ods-unkept.pivot-tables	tableaux croisés dynamiques
+xlsx.xls-unkept.cells-out-of-range	cellules au-delà de 65 536 lignes ou 256 colonnes
+xlsx.xls-unkept.sparklines	graphiques sparkline
+xlsx.xls-unkept.tables	tableaux

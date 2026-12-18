@@ -256,6 +256,10 @@ docx.section	Phân đoạn
 docx.print-layout	Bố cục in
 docx.view.read-mode	Chế độ đọc
 docx.view.web-layout	Bố cục Web
+docx.view.web-layout-width	Độ rộng bố cục Web
+docx.view.web-layout-width-standard	Chuẩn (A4)
+docx.view.web-layout-width-wide	Rộng
+docx.view.web-layout-width-window	Độ rộng cửa sổ
 docx.view.outline	Dàn ý
 docx.view.draft	Bản nháp
 docx.view.focus	Tập trung
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Xám 50%
 docx.toolbar.quote	Trích dẫn
 docx.toolbar.intense-quote	Trích dẫn nổi bật
 docx.toolbar.list-paragraph	Đoạn danh sách
+docx.toolbar.style-strong	Đậm
+docx.toolbar.style-emphasis	Nhấn mạnh
+docx.toolbar.style-subtle-emphasis	Nhấn mạnh Tinh tế
+docx.toolbar.style-intense-emphasis	Nhấn mạnh Mạnh
+docx.toolbar.style-subtle-reference	Tham chiếu Tinh tế
+docx.toolbar.style-intense-reference	Tham chiếu Mạnh
+docx.toolbar.style-book-title	Tên Sách
 docx.help-panels.caption	Chú thích
 docx.toolbar.no-spacing	Không khoảng cách
 docx.toolbar.toc-heading	Tiêu đề mục lục
@@ -2405,8 +2416,8 @@ docx.style-panel.theme-body-east-asian	+Nội dung Châu Á
 docx.style-panel.theme-heading-east-asian	+Đề mục Châu Á
 docx.odt-unkept.shapes	hình và hộp văn bản
 docx.odt-unkept.row-lines	các đường kẻ bên trong hàng của bảng (từ tài liệu Ichitaro)
-docx.odt-unkept.format-changes	các thay đổi được theo dõi về định dạng đoạn văn, bảng và trang
 docx.print.comment-balloon	Đã nhận xét [{mark}]:
+docx.print.format-balloon	Đã định dạng:
 docx.show-borders-and-shading	Viền và Tô bóng…
 docx.borders-shading.title	Viền và Tô bóng
 docx.borders-shading.setting	Thiết đặt
@@ -2920,64 +2931,82 @@ fix.update.check-failed	Không thể kiểm tra cập nhật.
 fix.update.check-failed.detail	Hãy đảm bảo bạn đã kết nối Internet rồi thử lại.
 
 # Phím truy cập của các dòng menu (Windows và Linux): chữ cái mà menu không dùng Alt sẽ dùng, cho dòng có id kết thúc bằng khóa đó. Một chữ cái hoặc chữ số ASCII; trong tiếng Anh là một chữ cái của nhãn. Dòng không có khóa sẽ được gán chữ cái tự động (shell/access_key.rs).
-access.file.new	n
-access.file.open	o
-access.file.recent	r
-access.file.save	s
-access.file.save-as	a
-access.file.copy	y
-access.file.export	e
-access.file.print	p
-access.file.info	i
+access.menu.file	t
+access.menu.edit	c
+access.menu.insert	n
+access.menu.design	k
+access.menu.layout	b
+access.menu.page-layout	b
+access.menu.references	a
+access.menu.mailings	h
+access.menu.formulas	g
+access.menu.data	l
+access.menu.transitions	h
+access.menu.animations	i
+access.menu.slide-show	u
+access.menu.review	e
+access.menu.view	x
+access.menu.window	s
+access.menu.help	r
+access.menu.tools	g
+access.file.new	i
+access.file.open	m
+access.file.recent	y
+access.file.save	l
+access.file.save-as	u
+access.file.copy	b
+access.file.export	x
+access.file.print	n
+access.file.info	h
 access.tools.settings	t
-access.file.close	c
-access.file.page-setup	u
-access.edit.undo	u
-access.edit.redo	r
+access.file.close	g
+access.file.page-setup	p
+access.edit.undo	o
+access.edit.redo	l
 access.edit.cut	t
-access.edit.copy	c
-access.edit.paste	p
-access.docx.paste-special	s
-access.edit.copy-format	o
-access.edit.paste-format	m
-access.edit.select-all	a
-access.edit.delete	d
-access.edit.duplicate	i
-access.edit.find-replace	f
-access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
-access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
-access.insert.chart	c
+access.edit.copy	s
+access.edit.paste	d
+access.docx.paste-special	b
+access.edit.copy-format	a
+access.edit.paste-format	h
+access.edit.select-all	c
+access.edit.delete	x
+access.edit.duplicate	n
+access.edit.find-replace	v
+access.docx.find.next	m
+access.docx.find.previous	r
+access.edit.go-to	i
+access.insert.table	b
+access.insert.image	h
+access.insert.shape	d
+access.insert.chart	i
 access.insert.link	l
-access.insert.comment	m
-access.review.comments	c
-access.insert.text-box	x
-access.insert.equation	q
-access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.insert.comment	n
+access.review.comments	x
+access.insert.text-box	v
+access.insert.equation	c
+access.insert.symbol	k
+access.docx.bookmark	u
+access.docx.cross-reference	a
+access.docx.header-footer	r
+access.docx.page-break	t
 access.pptx.insert.wordart	w
-access.view.zoom	z
-access.view.fullscreen	f
-access.window.new-window	n
-access.window.arrange-all	a
-access.window.cascade	c
-access.window.tile-side-by-side	s
+access.view.zoom	p
+access.view.fullscreen	t
+access.window.new-window	c
+access.window.arrange-all	s
+access.window.cascade	x
+access.window.tile-side-by-side	n
 access.window.tile-stacked	t
-access.help.help	h
-access.help.search	s
-access.help.shortcuts	k
-access.help.check-update	u
-access.help.about	a
-access.tools.spelling	s
-access.tools.word-count	w
-access.tools.dictionary	d
-access.tools.accessibility	a
+access.help.help	t
+access.help.search	m
+access.help.shortcuts	p
+access.help.check-update	k
+access.help.about	g
+access.tools.spelling	c
+access.tools.word-count	t
+access.tools.dictionary	i
+access.tools.accessibility	r
 fix.update.user-files#other	Thư mục này chứa {count} tệp không thuộc ibisOffice. Cập nhật sẽ không xóa chúng. Để an toàn, chúng tôi khuyên bạn chuyển chúng sang thư mục khác.
 fix.update.manual	Đã có phiên bản mới {version}.
 fix.update.flatpak.detail	Từ trang tải xuống, lấy tệp .flatpak phù hợp với hệ thống (x86_64 hoặc aarch64) rồi cài đặt lại bằng lệnh sau: {command}
@@ -3019,7 +3048,7 @@ docx.form-fill.load-definition	Đọc định nghĩa biểu mẫu
 docx.form-fill.make-definition	Tạo định nghĩa biểu mẫu (mọi trường là văn bản)
 docx.form-fill.definition-loaded#other	Đã đọc định nghĩa của {count} trường (kiểu, maxChars, định dạng).
 docx.form-fill.too-long#other	{chars} ký tự; giới hạn là {max}.
-docx.form-fill.not-number	Nhập một số (chữ số và dấu thập phân, không có dấu phẩy hoặc đơn vị).
+docx.form-fill.not-number	Nhập một số (chữ số và dấu phân cách thập phân, không có dấu phân cách hàng nghìn hoặc đơn vị).
 docx.form-fill.export-refused	Chưa ghi: hãy sửa các trường sau trước: {fields}
 fix.update.log-none	Chưa có nhật ký cập nhật.
 fix.update.log-unreadable	Không thể đọc nhật ký cập nhật: {reason}
@@ -3878,7 +3907,6 @@ pptx.chart-actions	Nhập Dữ liệu Biểu đồ
 pptx.chart.apply	Áp dụng
 pptx.chart.cancel	Hủy
 pptx.chart.data	Chỉnh sửa Dữ liệu…
-pptx.chart.data-quick	Chỉnh sửa Dữ liệu (Nhanh)…
 pptx.insert-chart.column	Cột Nhóm
 pptx.insert-chart.stacked-column	Cột Xếp chồng
 pptx.insert-chart.percent-stacked-column	Cột Xếp chồng 100%
@@ -5036,16 +5064,6 @@ pptx.notes-header-footer	Đầu trang & Chân trang Ghi chú…
 pptx.notes-marks-panel.notes-header-footer	Đầu trang & Chân trang Ghi chú
 pptx.edit-points	Chỉnh sửa Điểm
 pptx.picture.compress	Nén Hình ảnh…
-pptx.compress.compression-options	Tùy chọn Nén
-pptx.compress.delete-cropped-areas-pictures	Xóa vùng đã cắt của hình ảnh
-pptx.compress.apply-only-selected-pictures	Chỉ áp dụng cho hình ảnh đã chọn
-pptx.compress.resolution	Độ phân giải
-pptx.compress.print-220-ppi	In (220 ppi)
-pptx.compress.web-150-ppi	Web (150 ppi)
-pptx.compress.e-mail-96-ppi	Email (96 ppi)
-pptx.compress.compress-pictures	Nén Hình ảnh
-pptx.compress.no-pictures-can-made-smaller	Không có hình ảnh nào có thể thu nhỏ thêm
-pptx.compress.compressed-n-picture-s-before#other	Đã nén {n} hình ảnh ({before} KB xuống {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Đối tượng
 transition.dir.by-word	Từ
@@ -6121,6 +6139,7 @@ pptx.sidebar.text-fill	Tô màu văn bản
 shape.effects.panel-title	Định dạng hình
 shape.effects.text	Văn bản
 pptx.export-html	Trang web (.html)
+pptx.export-handout-docx	Tài liệu phát tay (.docx)
 pptx.html-label-chart	Biểu đồ
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Hình ảnh
@@ -6143,6 +6162,8 @@ pptx.marp-theme	Chủ đề Marp…
 pptx.marp-theme.title	Chủ đề Marp
 pptx.marp-theme.theme	Chủ đề
 pptx.marp-theme.custom	(Màu tùy chỉnh)
+pptx.odp-unkept.transitions	một số hiệu ứng chuyển trang chiếu
+pptx.odp-unkept.comments	nhận xét
 # ibisOffice UI text (Vietnamese): dùng chung (shell). Khóa<TAB>văn bản (shell/i18n.rs).
 menu.file	Tệp
 menu.edit	Chỉnh sửa
@@ -6511,7 +6532,7 @@ _shell.view	Xem
 _shell.insert	Chèn
 _shell.format	Định dạng
 _shell.slide	Trang chiếu
-_shell.arrange	Sắp xếp
+_shell.alignment	Căn chỉnh
 _shell.tools	Công cụ
 _shell.help	Trợ giúp
 _shell.no-borders	Không có đường viền
@@ -6834,6 +6855,7 @@ file.opening	Đang mở {name}…
 file.saving-progress	Đang lưu {name}…
 file.exporting-progress	Đang xuất {name}…
 file.open-failed	Không thể mở {name}: {error}
+file.unsupported-format	Định dạng tệp này không được hỗ trợ. Vui lòng chọn định dạng được hỗ trợ như Word, Excel, PowerPoint, OpenDocument, PDF, Markdown hoặc CSV.
 file.read-crashed	Không thể đọc nội dung tệp này (lỗi nội bộ)
 align.left	Căn trái
 align.center	Căn giữa
@@ -7376,6 +7398,7 @@ shell.font-setup.progress	Đang tải {name} ({index}/{count}, {received} / {tot
 shell.font-setup.failed	Không thể cài đặt {name} ({count} lỗi). {error}
 shell.font-setup.cancelled	Đã hủy.
 shell.font-setup.done	Đã cài đặt. Phông chữ đã có trong danh sách phông.
+shell.font-setup.done-dictionary	Đã cài đặt. IBIS.FIELDMATCH dùng từ điển dị thể từ lần tính tiếp theo (F9).
 shell.panel-message.title	Thông báo
 shell.host.saving	Đang lưu…
 shell.host.text-save-values-only	Đã lưu. Tệp CSV hoặc TSV chỉ chứa giá trị của trang tính đang hiển thị (không lưu các trang tính khác và định dạng).
@@ -7979,6 +8002,7 @@ shell.ai.web-search.label	Cho phép AI dùng tìm kiếm web
 shell.ai.web-search.note	Dịch vụ AI có thể tính phí cho tìm kiếm web.
 shell.ai.send-limit.label	Số ký tự tối đa mỗi lần gửi
 shell.ai.send-limit.host-note	Giới hạn này do dịch vụ chủ quyết định.
+shell.ai.tool-limit.label	Giới hạn số vòng công cụ mỗi lượt
 shell.ai.panel.shortened	Nội dung gửi quá dài nên các lượt trao đổi cũ được gửi ở dạng rút gọn.
 shell.ai.panel.attach	Đính kèm
 shell.ai.panel.new-session	Phiên mới
@@ -8035,6 +8059,21 @@ file.save-extension-not-written	Không hỗ trợ lưu dưới dạng .{ext}. H�
 shell.save-loss.title	Xác nhận lưu
 shell.save-loss.message	Tệp .{ext} không giữ lại: {list}. Vẫn lưu dưới dạng .{ext}?
 shell.save-loss.continue	Tiếp tục
+shell.marp-loss.title	Chỉnh sửa mà Markdown không giữ được
+shell.marp-loss.message	Các chỉnh sửa này không thể ghi bằng Marp Markdown (.md) và sẽ mất nếu bạn lưu thành .md:
+shell.marp-loss.hint	Hãy lưu thành .pptx để giữ chúng.
+shell.marp-loss.line	Trang chiếu {slide}: {what}
+shell.marp-loss.more#other	và {count} trang chiếu khác
+shell.marp-loss.save-pptx	Lưu thành .pptx
+shell.marp-loss.save-markdown	Lưu thành .md và chấp nhận mất
+shell.marp-loss.shapes	hình được thêm hoặc xóa
+shell.marp-loss.position	vị trí hoặc kích thước
+shell.marp-loss.text-format	định dạng văn bản (căn lề, cỡ, màu)
+shell.marp-loss.shape-format	định dạng hình (tô, đường)
+shell.marp-loss.slide-settings	thiết đặt trang chiếu (nền, chuyển tiếp, hoạt hình)
+shell.marp-loss.slides	thứ tự trang chiếu
+shell.infobar.marp-held.title	Đã tạm dừng tự động lưu
+shell.infobar.marp-held.message	Các chỉnh sửa này sẽ mất trong Markdown (.md) nên chưa được tự động lưu. Hãy lưu thành .pptx để giữ chúng.
 pdf.copy-not-allowed	PDF này không cho phép sao chép (hãy mở bằng mật khẩu chủ sở hữu để sao chép).
 pdf.print-not-allowed	PDF này không cho phép in (hãy mở bằng mật khẩu chủ sở hữu để in).
 _shell.odf-protected-unsupported	Không hỗ trợ tệp OpenDocument được bảo vệ bằng mật khẩu.
@@ -8170,6 +8209,168 @@ count.comments#other	{n} nhận xét
 count.copies#other	{n} bản sao
 dedupe.unique-left#other	còn lại {n} giá trị duy nhất.
 _shell.live-update	Cập nhật Trực tiếp
+file.save-as-new-format.title	Lưu ở định dạng khác
+file.save-as-new-format.message	Không thể lưu {name} dưới dạng {from}. Tệp sẽ được lưu dưới dạng {ext}.
+file.open-filter.all-supported	Tất cả tệp được hỗ trợ
+file.open-filter.all-files	Tất cả tệp
+file.open-filter.document	Tài liệu (Word, OpenDocument)
+file.open-filter.spreadsheet	Bảng tính (Excel, OpenDocument)
+file.open-filter.csv	Bảng văn bản CSV / TSV
+file.open-filter.presentation	Bản trình bày (PowerPoint, OpenDocument)
+file.open-filter.markdown	Tài liệu Markdown
+file.open-filter.hangul	Tài liệu Hangul
+file.open-filter.epub	Sách EPUB
+file.open-filter.ichitaro	Tài liệu Ichitaro
+file.open-filter.oasys	Tài liệu OASYS
+file.open-filter.pdf	Tài liệu PDF
+file.open-filter.ofd	Tài liệu OFD
+file.open-filter.xps	Tài liệu XPS
+file.open-filter.xdw	Tài liệu DocuWorks
+file.open-filter.xbd	Tập hồ sơ DocuWorks
+file.open-filter.vsdx	Bản vẽ Visio
+file.open-filter.subset.mail-merge	Dữ liệu trộn thư
+file.open-filter.subset.external-links	Sổ làm việc Excel
+file.open-filter.subset.delimited-text	Văn bản phân tách
+file.open-filter.subset.ooxml-documents	Tài liệu Word
+file.open-filter.subset.ooxml-workbooks	Sổ làm việc Excel
+file.open-filter.subset.document-templates	Mẫu tài liệu
+file.open-filter.subset.presentation-compare	Bản trình bày PowerPoint
+file.open-filter.subset.compare-text	Tài liệu văn bản
+file.open-filter.subset.sql-data	Tệp nguồn dữ liệu
+file.open-filter.subset.icc	Hồ sơ màu ICC
+file.open-filter.subset.json	Tệp JSON
+file.open-filter.subset.parquet	Tệp Parquet
+file.open-filter.subset.sqlite	Cơ sở dữ liệu SQLite
+file.open-filter.subset.jsonl	Tệp JSON Lines
+file.open-filter.subset.arrow	Tệp Apache Arrow
+file.open-filter.subset.avro	Tệp Apache Avro
+file.open-filter.subset.application	Ứng dụng
+file.open-filter.subset.3d-model	Mô hình 3D
+vsdx.picture.file	Từ tệp…
+vsdx.picture.converted-to-png	Đã chuyển đổi hình ảnh sang PNG và chèn vào.
+vsdx.picture.insert-failed	Không thể chèn hình ảnh.
+vsdx.picture.limit-exceeded	Hình ảnh vượt quá giới hạn kích thước bản vẽ.
+settings.multiple-files	Nhiều tệp
+settings.multiple-files.tab	Thẻ
+settings.multiple-files.window	Cửa sổ riêng
+settings.multiple-files.note	Chọn mở nhiều tệp dưới dạng thẻ trong cùng cửa sổ hay trong các cửa sổ riêng. Thay đổi áp dụng cho các tệp mở tiếp theo.
+tab.new	Thẻ mới
+tab.new-menu	Thẻ mới theo loại
+tab.close	Đóng thẻ
+tab.move-left	Chuyển sang trái
+tab.move-right	Chuyển sang phải
+tab.close-others	Đóng các thẻ khác
+tab.unsaved-proposal-note	Thẻ này có đề xuất thay đổi của AI đang chờ.
+window.merge-all-windows	Gộp tất cả cửa sổ thành thẻ
+window.move-tab-to-new-window	Chuyển thẻ sang cửa sổ mới
+tab.move-to-window	Chuyển sang cửa sổ "{name}"
+tab.drag-new-window	Mở trong cửa sổ mới
+tab.drag-move-window	Di chuyển cửa sổ
+tab.transfer-proposal-confirm.title	Đề xuất thay đổi AI đang chờ xử lý
+tab.transfer-proposal-confirm.message	Cửa sổ này có các đề xuất thay đổi AI chưa được áp dụng. Chuyển thẻ này sẽ đóng cửa sổ và hủy các đề xuất đang chờ. Tiếp tục?
+tab.transfer-proposal-confirm.move	Chuyển và đóng
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	Tài liệu WordPerfect
+_shell.wpd-encrypted	Không thể mở tài liệu WordPerfect đã mã hóa.
+_shell.wpd-unsupported-version	Phiên bản WordPerfect này không được hỗ trợ (cần WordPerfect 6.x trở lên).
+_shell.import-notice-unmapped-chars	Đã thay thế {count} ký tự không có ánh xạ
+_shell.import-notice-skipped-images	Không thể nhập {count} hình ảnh nhúng
+_shell.import-notice-skipped-features	Đã bỏ qua các thành phần không hỗ trợ: {items}
+tools.redact-pdf	Che thông tin…
+pdf.redact.title	Che thông tin PDF
+pdf.redact.presets	Mẫu phát hiện sẵn
+pdf.redact.preset.my-number	Mã số cá nhân (My Number)
+pdf.redact.preset.corporate-number	Mã số doanh nghiệp
+pdf.redact.preset.phone	Số điện thoại
+pdf.redact.preset.email	Địa chỉ email
+pdf.redact.preset.postal-code	Mã bưu chính
+pdf.redact.preset.bank-account	Tài khoản ngân hàng
+pdf.redact.preset.name-address	Tên / Địa chỉ
+pdf.redact.add-phrase	Thêm cụm từ
+pdf.redact.phrase-placeholder	Nhập cụm từ cần che
+pdf.redact.add	Thêm
+pdf.redact.candidates	Mục đề xuất che
+pdf.redact.candidates-empty	Không tìm thấy mục nào. Hãy thêm cụm từ hoặc vẽ khung trên trang.
+pdf.redact.reason	Lý do miễn công bố
+pdf.redact.reason-placeholder	vd. Thông tin cá nhân
+pdf.redact.apply-reason	Cập nhật lý do
+pdf.redact.drag-rect	Vẽ khung trên trang
+pdf.redact.drag-rect-active	Hoàn tất vẽ khung
+pdf.redact.drag-hint	Kéo trên trang PDF để thêm vùng che thông tin.
+pdf.redact.write-audit	Lưu kèm chứng chỉ kiểm toán (*.audit.json)
+pdf.redact.saved	Đã lưu bản sao PDF đã che thông tin
+pdf.redact.no-selection	Chưa chọn mục nào để che.
+pdf.redact.keep-original	Không thể ghi đè tệp PDF gốc. Hãy chọn tên tệp khác.
+pdf.redact.extension	Tên tệp phải kết thúc bằng .pdf.
+pdf.redact.manual-box	Khung thủ công (tr.{page})
+shell.ai.note.unused-file-kept	Tệp trống "{name}" vẫn còn trong thư mục.
+file.open-filter.eml	Thư điện tử
+settings.assoc.eml	Thư điện tử (.eml)
+shell.infobar.external-resources.title	Tài nguyên bên ngoài
+shell.infobar.external-resources.message	Hình ảnh và tài nguyên bên ngoài đã bị chặn để bảo mật.
+shell.infobar.external-resources.load	Tải tài nguyên
+shell.infobar.external-resources.loaded	Đã tải tài nguyên bên ngoài
+shell.infobar.external-resources.partial-failed	Không thể tải một số tài nguyên bên ngoài
+shell.infobar.external-resources.failed	Không thể tải tài nguyên bên ngoài
+shell.toast.copied	Đã sao chép.
+a11y.severity.error	Lỗi
+a11y.severity.warning	Cảnh báo
+a11y.severity.notice	Gợi ý
+a11y.truncated	Hiển thị các vấn đề đầu tiên vì tài liệu lớn.
+a11y.fix.contrast	Sửa độ tương phản
+a11y.rule.missing-alt-text.title	Thiếu văn bản thay thế
+a11y.rule.missing-alt-text.desc	Hãy thêm văn bản thay thế hoặc đánh dấu đối tượng là trang trí.
+a11y.rule.placeholder-alt-text.title	Văn bản thay thế chỉ là tên tệp hoặc số
+a11y.rule.placeholder-alt-text.desc	Hãy thay tên tệp hoặc nhãn số chung chung bằng văn bản thay thế có ý nghĩa.
+a11y.rule.missing-h1.title	Tài liệu bắt đầu mà không có Tiêu đề 1
+a11y.rule.missing-h1.desc	Hãy bắt đầu phân cấp tiêu đề bằng Tiêu đề 1.
+a11y.rule.skipped-heading-level.title	Bỏ qua cấp tiêu đề
+a11y.rule.skipped-heading-level.desc	Hãy sử dụng các cấp tiêu đề liên tiếp, không bỏ qua cấp.
+a11y.rule.missing-slide-title.title	Thiếu tiêu đề trang chiếu
+a11y.rule.missing-slide-title.desc	Hãy đặt tiêu đề cho mỗi trang chiếu để dễ điều hướng.
+a11y.rule.duplicate-slide-title.title	Tiêu đề trang chiếu bị trùng lặp
+a11y.rule.duplicate-slide-title.desc	Hãy đặt tiêu đề duy nhất cho từng trang chiếu.
+a11y.rule.default-sheet-name.title	Tên trang tính mặc định
+a11y.rule.default-sheet-name.desc	Hãy đổi tên trang tính thành tên mô tả rõ nội dung.
+a11y.rule.ambiguous-link-text.title	Văn bản liên kết mơ hồ
+a11y.rule.ambiguous-link-text.desc	Hãy dùng văn bản liên kết mô tả rõ đích đến thay vì cụm từ chung chung.
+a11y.rule.raw-url-link.title	Dùng URL thô làm văn bản liên kết
+a11y.rule.raw-url-link.desc	Hãy thay URL thô bằng mô tả rõ ràng về đích liên kết.
+a11y.rule.color-only-link.title	Liên kết chỉ phân biệt bằng màu sắc
+a11y.rule.color-only-link.desc	Hãy thêm gạch chân hoặc dấu hiệu trực quan khác ngoài màu sắc (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	Bảng không có hàng tiêu đề
+a11y.rule.missing-table-header.desc	Hãy đặt hàng đầu tiên làm hàng tiêu đề để trình đọc màn hình đọc tiêu đề cột.
+a11y.rule.complex-table.title	Cấu trúc bảng phức tạp
+a11y.rule.complex-table.desc	Tránh gộp ô hoặc lồng bảng để trình đọc màn hình đọc đúng thứ tự.
+a11y.rule.insufficient-contrast.title	Độ tương phản văn bản không đủ
+a11y.rule.insufficient-contrast.desc	Hãy tăng độ tương phản chữ và nền (tối thiểu 4.5:1 hoặc 3.0:1; WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	Độ tương phản đồ họa hoặc đường viền không đủ
+a11y.rule.insufficient-non-text-contrast.desc	Hãy tăng độ tương phản đường viền và nét vẽ lên tối thiểu 3.0:1 (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	Nhiều đoạn trống liên tiếp
+a11y.rule.consecutive-empty-paragraphs.desc	Hãy dùng khoảng cách đoạn thay vì nhiều đoạn trống liên tiếp.
+a11y.rule.missing-document-title.title	Thiếu tiêu đề tài liệu
+a11y.rule.missing-document-title.desc	Hãy đặt tiêu đề trong thuộc tính tài liệu (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	Thiếu ngôn ngữ tài liệu
+a11y.rule.missing-document-language.desc	Hãy chỉ định ngôn ngữ chính của tài liệu (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	Phương tiện thiếu phụ đề
+a11y.rule.missing-media-captions.desc	Hãy thêm phụ đề để người khiếm thính có thể tiếp cận nội dung (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	Kiểm tra thứ tự đọc
+a11y.rule.check-reading-order.desc	Hãy kiểm tra thứ tự đọc các đối tượng theo đúng mạch logic (WCAG 1.3.2).
+settings.save.pdf-standard	Tiêu chuẩn xuất PDF
+settings.save.pdf-standard-note	Chọn tiêu chuẩn dùng khi xuất PDF. PDF/UA-1 và PDF/A-2a tạo PDF có thẻ hỗ trợ trợ năng và sẽ báo lỗi nếu thiếu tiêu đề, ngôn ngữ hoặc văn bản thay thế.
+settings.save.pdf-standard.pdf	PDF tiêu chuẩn
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (PDF có thẻ trợ năng)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (Lưu trữ và trợ năng)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (Lưu trữ lâu dài)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (Lưu trữ kèm tệp nguồn)
+a11y.target.document-properties	Thuộc tính tài liệu
+a11y.target.empty-paragraphs#other	{n} đoạn trống
+a11y.target.table-size	Bảng ({rows}×{cols})
+a11y.target.slide	Trang chiếu {n}
+a11y.target.picture	Hình ảnh
+a11y.target.shape	Hình dạng
+a11y.target.chart	Biểu đồ
+quicklook.table-preview-limit	Bản xem trước hiển thị tối đa 1000 hàng.
 # ibisOffice UI text (Vietnamese): xlsx. Khóa<TAB>văn bản (shell/i18n.rs).
 xlsx.sort	Sắp xếp Vùng
 xlsx.delete-row	Xóa Hàng
@@ -9880,6 +10081,7 @@ xlsx.solver.goal-value	Giá trị Bằng
 xlsx.solver.variables	Bằng cách Thay đổi Ô Biến
 xlsx.solver.constraints	Tuân theo các Ràng buộc
 xlsx.solver.cell-reference	Tham chiếu Ô
+xlsx.solver.relation	Quan hệ
 xlsx.solver.constraint-value	Ràng buộc (số hoặc ô)
 xlsx.solver.add	Thêm
 xlsx.solver.change	Đổi
@@ -10623,6 +10825,7 @@ _xlsx.col-headers-enabled	Đã bật tiêu đề cột
 _xlsx.col-headers-disabled	Đã tắt tiêu đề cột
 _xlsx.pivot-style-applied	Đã áp dụng kiểu PivotTable "{style}"
 _xlsx.cannot-use-on-multiple-selections	Lệnh này không thể dùng trên nhiều vùng chọn
+xlsx.selection.overlapping	Lệnh này không thể dùng trên các vùng chọn chồng lên nhau
 xlsx.match-entire-cell	Khớp toàn bộ nội dung ô
 xlsx.find-all	Tìm Tất cả
 _xlsx.find-matches-count#other	Tìm thấy {n} ô
@@ -11375,11 +11578,11 @@ xlsx.verifiable-credential.import-unverified	Nhập cả khi chưa xác minh
 xlsx.verifiable-credential.imported	Đã nhập vào trang tính.
 xlsx.verifiable-credential.failure.no-issuer-key	Không có khóa công khai của bên phát hành nên chưa kiểm tra chữ ký.
 xlsx.verifiable-credential.failure.issuer-signature	Chữ ký của bên phát hành không khớp.
-xlsx.verifiable-credential.failure.hash-algorithm	Không hỗ trợ thuật toán băm (_sd_alg).
+xlsx.verifiable-credential.failure.hash-algorithm	Không hỗ trợ thuật toán băm.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	Có phần tiết lộ không được tham chiếu trong nội dung đã ký.
 xlsx.verifiable-credential.failure.repeated-disclosure	Một phần tiết lộ xuất hiện hai lần.
-xlsx.verifiable-credential.failure.expired	Đã hết hạn (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Chưa có hiệu lực (nbf).
+xlsx.verifiable-credential.failure.expired	Đã hết hạn.
+xlsx.verifiable-credential.failure.not-yet-valid	Chưa có hiệu lực.
 xlsx.verifiable-credential.failure.key-binding-missing	Thiếu chữ ký của người nắm giữ (Key Binding JWT).
 xlsx.verifiable-credential.failure.key-binding-form	Chữ ký của người nắm giữ (Key Binding JWT) sai định dạng.
 xlsx.verifiable-credential.failure.key-binding-signature	Chữ ký của người nắm giữ (Key Binding JWT) không khớp với khóa trong cnf.
@@ -11387,6 +11590,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	Chữ ký của người n�
 xlsx.verifiable-credential.failure.audience	Đối tượng (aud) không khớp.
 xlsx.verifiable-credential.failure.nonce	Nonce không khớp.
 xlsx.verifiable-credential.failure.digests	Mã băm các mục của mdoc không khớp.
+xlsx.verifiable-credential.failure.validity-form	Không đọc được thời hạn hiệu lực.
+xlsx.verifiable-credential.failure.document-type	Loại tài liệu (docType) không phải là loại đã được ký.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Tuyên bố (PID)
 xlsx.verifiable-credential.template.header-element	Phần tử (ISO 18013-5)
@@ -11419,3 +11624,10 @@ xlsx.verifiable-credential.template.sample-authority	Ủy ban An ninh Công cộ
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Nhập số từ 0 trở lên cho lề.
 xlsx.cell.calculating	Đang tính…
+xlsx.verifiable-credential.delete-key-confirm	Xóa khóa này? Hành động này không thể hoàn tác.
+xlsx.verifiable-credential.claims-truncated	Hiển thị {shown}/{total} tuyên bố (phần còn lại ở trang tính/yêu cầu).
+xlsx.ods-unkept.sparklines	đường xu hướng nhỏ
+xlsx.ods-unkept.pivot-tables	bảng PivotTable
+xlsx.xls-unkept.cells-out-of-range	ô vượt quá 65.536 hàng hoặc 256 cột
+xlsx.xls-unkept.sparklines	đường xu hướng nhỏ
+xlsx.xls-unkept.tables	bảng

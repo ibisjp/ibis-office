@@ -256,6 +256,10 @@ docx.section	Sectie
 docx.print-layout	Afdrukweergave
 docx.view.read-mode	Leesmodus
 docx.view.web-layout	Weblayout
+docx.view.web-layout-width	Breedte weblayout
+docx.view.web-layout-width-standard	Standaard (A4)
+docx.view.web-layout-width-wide	Breed
+docx.view.web-layout-width-window	Vensterbreedte
 docx.view.outline	Overzicht
 docx.view.draft	Concept
 docx.view.focus	Focus
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	Grijs 50%
 docx.toolbar.quote	Citaat
 docx.toolbar.intense-quote	Intens citaat
 docx.toolbar.list-paragraph	Lijstalinea
+docx.toolbar.style-strong	Zwaar
+docx.toolbar.style-emphasis	Nadruk
+docx.toolbar.style-subtle-emphasis	Subtiele nadruk
+docx.toolbar.style-intense-emphasis	Intensieve nadruk
+docx.toolbar.style-subtle-reference	Subtiele verwijzing
+docx.toolbar.style-intense-reference	Intensieve verwijzing
+docx.toolbar.style-book-title	Titel van boek
 docx.help-panels.caption	Bijschrift
 docx.toolbar.no-spacing	Geen afstand
 docx.toolbar.toc-heading	Kop inhoudsopgave
@@ -2428,8 +2439,8 @@ docx.style-panel.theme-body-east-asian	+Hoofdtekst Aziatisch
 docx.style-panel.theme-heading-east-asian	+Koppen Aziatisch
 docx.odt-unkept.shapes	vormen en tekstvakken
 docx.odt-unkept.row-lines	lijnen binnen tabelrijen (uit Ichitaro-documenten)
-docx.odt-unkept.format-changes	bijgehouden wijzigingen in de opmaak van alinea's, tabellen en pagina's
 docx.print.comment-balloon	Opmerking [{mark}]:
+docx.print.format-balloon	Opgemaakt:
 docx.show-borders-and-shading	Randen en arcering…
 docx.borders-shading.title	Randen en arcering
 docx.borders-shading.setting	Instelling
@@ -2947,60 +2958,78 @@ fix.update.check-failed	Controleren op updates is niet gelukt.
 fix.update.check-failed.detail	Controleer of u verbonden bent met internet en probeer het opnieuw.
 
 # Toegangstoetsen van de menuregels (Windows en Linux): één ASCII-letter of cijfer; zonder opgave kiest het programma automatisch een letter (shell/access_key.rs).
+access.menu.file	b
+access.menu.edit	w
+access.menu.insert	i
+access.menu.design	o
+access.menu.layout	n
+access.menu.page-layout	p
+access.menu.references	r
+access.menu.mailings	z
+access.menu.formulas	f
+access.menu.data	g
+access.menu.transitions	r
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	e
+access.menu.view	l
+access.menu.window	v
+access.menu.help	h
+access.menu.tools	x
 access.file.new	n
 access.file.open	o
 access.file.recent	r
 access.file.save	s
 access.file.save-as	a
-access.file.copy	y
+access.file.copy	k
 access.file.export	e
-access.file.print	p
+access.file.print	f
 access.file.info	i
 access.tools.settings	t
-access.file.close	c
-access.file.page-setup	u
-access.edit.undo	u
-access.edit.redo	r
-access.edit.cut	t
-access.edit.copy	c
+access.file.close	l
+access.file.page-setup	p
+access.edit.undo	m
+access.edit.redo	o
+access.edit.cut	k
+access.edit.copy	i
 access.edit.paste	p
-access.docx.paste-special	s
-access.edit.copy-format	o
-access.edit.paste-format	m
-access.edit.select-all	a
+access.docx.paste-special	l
+access.edit.copy-format	r
+access.edit.paste-format	a
+access.edit.select-all	s
 access.edit.delete	d
-access.edit.duplicate	i
-access.edit.find-replace	f
-access.docx.find.next	n
-access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.duplicate	u
+access.edit.find-replace	z
+access.docx.find.next	v
+access.docx.find.previous	g
+access.edit.go-to	n
 access.insert.table	t
-access.insert.image	p
-access.insert.shape	s
-access.insert.chart	c
+access.insert.image	a
+access.insert.shape	v
+access.insert.chart	g
 access.insert.link	l
 access.insert.comment	m
-access.review.comments	c
-access.insert.text-box	x
-access.insert.equation	q
+access.review.comments	o
+access.insert.text-box	e
+access.insert.equation	r
 access.insert.symbol	y
-access.docx.bookmark	k
-access.docx.xref	r
-access.docx.header-footer	h
-access.docx.page-break	b
+access.docx.bookmark	b
+access.docx.cross-reference	u
+access.docx.header-footer	k
+access.docx.page-break	p
 access.pptx.insert.wordart	w
 access.view.zoom	z
-access.view.fullscreen	f
+access.view.fullscreen	v
 access.window.new-window	n
 access.window.arrange-all	a
-access.window.cascade	c
+access.window.cascade	o
 access.window.tile-side-by-side	s
 access.window.tile-stacked	t
 access.help.help	h
-access.help.search	s
-access.help.shortcuts	k
+access.help.search	m
+access.help.shortcuts	s
 access.help.check-update	u
-access.help.about	a
+access.help.about	o
 access.tools.spelling	s
 access.tools.word-count	w
 access.tools.dictionary	d
@@ -3051,7 +3080,7 @@ docx.form-fill.definition-loaded#one	De definitie van {count} veld gelezen (type
 docx.form-fill.definition-loaded#other	De definitie van {count} velden gelezen (type, maxChars, indeling).
 docx.form-fill.too-long#one	{chars} teken; de limiet is {max}.
 docx.form-fill.too-long#other	{chars} tekens; de limiet is {max}.
-docx.form-fill.not-number	Voer een getal in (cijfers en een decimaalpunt, geen komma's of eenheden).
+docx.form-fill.not-number	Voer een getal in (cijfers en een decimaalteken, geen duizendtalscheidingstekens of eenheden).
 docx.form-fill.export-refused	Niet geschreven: corrigeer eerst deze velden: {fields}
 fix.update.log-none	Er is nog geen updatelogboek.
 fix.update.log-unreadable	Het updatelogboek kan niet worden gelezen: {reason}
@@ -3915,7 +3944,6 @@ pptx.chart-actions	Grafiekgegevensinvoer
 pptx.chart.apply	Toepassen
 pptx.chart.cancel	Annuleren
 pptx.chart.data	Gegevens bewerken…
-pptx.chart.data-quick	Gegevens bewerken (snel)…
 pptx.insert-chart.column	Gegroepeerde kolom
 pptx.insert-chart.stacked-column	Gestapelde kolom
 pptx.insert-chart.percent-stacked-column	100% gestapelde kolom
@@ -5077,17 +5105,6 @@ pptx.notes-header-footer	Koptekst en voettekst van notities…
 pptx.notes-marks-panel.notes-header-footer	Koptekst en voettekst van notities
 pptx.edit-points	Punten bewerken
 pptx.picture.compress	Afbeeldingen comprimeren…
-pptx.compress.compression-options	Compressieopties
-pptx.compress.delete-cropped-areas-pictures	Bijgesneden gebieden van afbeeldingen verwijderen
-pptx.compress.apply-only-selected-pictures	Alleen op geselecteerde afbeeldingen toepassen
-pptx.compress.resolution	Resolutie
-pptx.compress.print-220-ppi	Afdrukken (220 ppi)
-pptx.compress.web-150-ppi	Web (150 ppi)
-pptx.compress.e-mail-96-ppi	E-mail (96 ppi)
-pptx.compress.compress-pictures	Afbeeldingen comprimeren
-pptx.compress.no-pictures-can-made-smaller	Geen afbeeldingen kunnen kleiner worden gemaakt
-pptx.compress.compressed-n-picture-s-before#one	{n} afbeelding gecomprimeerd ({before} KB naar {after} KB)
-pptx.compress.compressed-n-picture-s-before#other	{n} afbeeldingen gecomprimeerd ({before} KB naar {after} KB)
 transition.morph	Morph
 transition.dir.by-object	Objecten
 transition.dir.by-word	Woorden
@@ -6174,6 +6191,7 @@ pptx.sidebar.text-fill	Tekstvulling
 shape.effects.panel-title	Vorm opmaken
 shape.effects.text	Tekst
 pptx.export-html	Webpagina (.html)
+pptx.export-handout-docx	Hand-out (.docx)
 pptx.html-label-chart	Grafiek
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	Afbeelding
@@ -6196,6 +6214,8 @@ pptx.marp-theme	Marp-thema…
 pptx.marp-theme.title	Marp-thema
 pptx.marp-theme.theme	Thema
 pptx.marp-theme.custom	(Aangepaste kleuren)
+pptx.odp-unkept.transitions	sommige diaovergangen
+pptx.odp-unkept.comments	opmerkingen
 # ibisOffice UI text (Dutch): gedeeld (shell). key<TAB>text (shell/i18n.rs).
 menu.file	Bestand
 menu.edit	Bewerken
@@ -6564,7 +6584,7 @@ _shell.view	Beeld
 _shell.insert	Invoegen
 _shell.format	Opmaak
 _shell.slide	Dia
-_shell.arrange	Rangschikken
+_shell.alignment	Uitlijning
 _shell.tools	Extra
 _shell.help	Help
 _shell.no-borders	Geen randen
@@ -6887,6 +6907,7 @@ file.opening	{name} wordt geopend…
 file.saving-progress	{name} wordt opgeslagen…
 file.exporting-progress	{name} wordt geëxporteerd…
 file.open-failed	{name} kon niet worden geopend: {error}
+file.unsupported-format	Dit bestandsformaat wordt niet ondersteund. Kies een ondersteund formaat zoals Word, Excel, PowerPoint, OpenDocument, PDF, Markdown of CSV.
 file.read-crashed	De inhoud van dit bestand kon niet worden gelezen (interne fout)
 align.left	Links uitlijnen
 align.center	Centreren
@@ -7431,6 +7452,7 @@ shell.font-setup.progress	{name} wordt gedownload ({index}/{count}, {received} /
 shell.font-setup.failed	{name} kon niet worden geïnstalleerd ({count} mislukt). {error}
 shell.font-setup.cancelled	Afgebroken.
 shell.font-setup.done	Geïnstalleerd. De lettertypen staan nu in de lettertypenlijsten.
+shell.font-setup.done-dictionary	Geïnstalleerd. IBIS.FIELDMATCH gebruikt het variantenwoordenboek vanaf de volgende berekening (F9).
 shell.panel-message.title	Melding
 shell.host.saving	Opslaan…
 shell.host.text-save-values-only	Opgeslagen. Een CSV- of TSV-bestand bevat alleen de waarden van het getoonde blad (andere bladen en de opmaak worden niet opgeslagen).
@@ -8044,6 +8066,7 @@ shell.ai.web-search.label	De AI het zoeken op het web laten gebruiken
 shell.ai.web-search.note	Zoeken op het web kan kosten met zich meebrengen bij de AI-dienst.
 shell.ai.send-limit.label	Maximaal aantal tekens per verzending
 shell.ai.send-limit.host-note	De hostdienst bepaalt deze limiet.
+shell.ai.tool-limit.label	Maximaal aantal gereedschapsrondes per beurt
 shell.ai.panel.shortened	De verzending was te lang; oudere berichten zijn ingekort verzonden.
 shell.ai.panel.attach	Bijvoegen
 shell.ai.panel.new-session	Nieuwe sessie
@@ -8100,6 +8123,22 @@ file.save-extension-not-written	Opslaan als .{ext} wordt niet ondersteund. Sla o
 shell.save-loss.title	Opslaan bevestigen
 shell.save-loss.message	Een .{ext}-bestand bewaart niet: {list}. Toch opslaan als .{ext}?
 shell.save-loss.continue	Doorgaan
+shell.marp-loss.title	Wijzigingen die Markdown niet kan bewaren
+shell.marp-loss.message	Deze wijzigingen kunnen niet in Marp-Markdown (.md) worden geschreven en gaan verloren als u als .md opslaat:
+shell.marp-loss.hint	Sla op als .pptx om ze te bewaren.
+shell.marp-loss.line	Dia {slide}: {what}
+shell.marp-loss.more#one	en nog {count} dia
+shell.marp-loss.more#other	en nog {count} dia's
+shell.marp-loss.save-pptx	Opslaan als .pptx
+shell.marp-loss.save-markdown	Opslaan als .md en ze verliezen
+shell.marp-loss.shapes	vormen toegevoegd of verwijderd
+shell.marp-loss.position	positie of grootte
+shell.marp-loss.text-format	tekstopmaak (uitlijning, grootte, kleur)
+shell.marp-loss.shape-format	vormopmaak (opvulling, lijn)
+shell.marp-loss.slide-settings	dia-instellingen (achtergrond, overgang, animatie)
+shell.marp-loss.slides	volgorde van dia's
+shell.infobar.marp-held.title	Automatisch opslaan gepauzeerd
+shell.infobar.marp-held.message	Deze wijzigingen zouden in Markdown (.md) verloren gaan en zijn daarom niet automatisch opgeslagen. Sla op als .pptx om ze te bewaren.
 pdf.copy-not-allowed	Deze pdf staat kopiëren niet toe (open hem met het eigenaarswachtwoord om te kopiëren).
 pdf.print-not-allowed	Deze pdf staat afdrukken niet toe (open hem met het eigenaarswachtwoord om af te drukken).
 _shell.odf-protected-unsupported	Met een wachtwoord beveiligde OpenDocument-bestanden worden niet ondersteund.
@@ -8249,6 +8288,169 @@ count.copies#other	{n} exemplaren
 dedupe.unique-left#one	{n} unieke waarde blijft over.
 dedupe.unique-left#other	{n} unieke waarden blijven over.
 _shell.live-update	Live bijwerken
+file.save-as-new-format.title	Opslaan in een ander formaat
+file.save-as-new-format.message	{name} kan niet als {from} worden opgeslagen. Het bestand wordt opgeslagen als {ext}.
+file.open-filter.all-supported	Alle ondersteunde bestanden
+file.open-filter.all-files	Alle bestanden
+file.open-filter.document	Tekstdocument (Word, OpenDocument)
+file.open-filter.spreadsheet	Rekenblad (Excel, OpenDocument)
+file.open-filter.csv	CSV-/TSV-teksttabel
+file.open-filter.presentation	Presentatie (PowerPoint, OpenDocument)
+file.open-filter.markdown	Markdown-document
+file.open-filter.hangul	Hangul-document
+file.open-filter.epub	EPUB-boek
+file.open-filter.ichitaro	Ichitaro-document
+file.open-filter.oasys	OASYS-document
+file.open-filter.pdf	PDF-document
+file.open-filter.ofd	OFD-document
+file.open-filter.xps	XPS-document
+file.open-filter.xdw	DocuWorks-document
+file.open-filter.xbd	DocuWorks-map
+file.open-filter.vsdx	Visio-tekening
+file.open-filter.subset.mail-merge	Gegevens voor afdruk samenvoegen
+file.open-filter.subset.external-links	Excel-werkmap
+file.open-filter.subset.delimited-text	Gescheiden tekst
+file.open-filter.subset.ooxml-documents	Word-document
+file.open-filter.subset.ooxml-workbooks	Excel-werkmap
+file.open-filter.subset.document-templates	Documentsjabloon
+file.open-filter.subset.presentation-compare	PowerPoint-presentatie
+file.open-filter.subset.compare-text	Tekstdocument
+file.open-filter.subset.sql-data	Gegevensbronbestanden
+file.open-filter.subset.icc	ICC-kleurprofiel
+file.open-filter.subset.json	JSON-bestand
+file.open-filter.subset.parquet	Parquet-bestand
+file.open-filter.subset.sqlite	SQLite-database
+file.open-filter.subset.jsonl	JSON Lines-bestand
+file.open-filter.subset.arrow	Apache Arrow-bestand
+file.open-filter.subset.avro	Apache Avro-bestand
+file.open-filter.subset.application	Toepassing
+file.open-filter.subset.3d-model	3D-model
+vsdx.picture.file	Uit bestand…
+vsdx.picture.converted-to-png	Afbeelding geconverteerd naar PNG en ingevoegd.
+vsdx.picture.insert-failed	Kan de afbeelding niet invoegen.
+vsdx.picture.limit-exceeded	De afbeelding overschrijdt de groottelimiet van de tekening.
+settings.multiple-files	Meerdere bestanden
+settings.multiple-files.tab	Tabbladen
+settings.multiple-files.window	Aparte vensters
+settings.multiple-files.note	Kies of meerdere bestanden als tabbladen in hetzelfde venster of in aparte vensters worden geopend. Geldt voor bestanden die hierna worden geopend.
+tab.new	Nieuw tabblad
+tab.new-menu	Nieuw tabblad op type
+tab.close	Tabblad sluiten
+tab.move-left	Naar links verplaatsen
+tab.move-right	Naar rechts verplaatsen
+tab.close-others	Overige tabbladen sluiten
+tab.unsaved-proposal-note	Dit tabblad heeft openstaande AI-wijzigingsvoorstellen.
+window.merge-all-windows	Alle vensters samenvoegen tot tabbladen
+window.move-tab-to-new-window	Tabblad naar nieuw venster verplaatsen
+tab.move-to-window	Verplaatsen naar venster '{name}'
+tab.drag-new-window	Openen in nieuw venster
+tab.drag-move-window	Venster verplaatsen
+tab.transfer-proposal-confirm.title	Openstaande AI-wijzigingsvoorstellen
+tab.transfer-proposal-confirm.message	Dit venster bevat niet-toegepaste AI-wijzigingsvoorstellen. Als u dit tabblad verplaatst, wordt het venster gesloten en worden de voorstellen verwijderd. Doorgaan?
+tab.transfer-proposal-confirm.move	Verplaatsen en sluiten
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	WordPerfect-document
+_shell.wpd-encrypted	Versleutelde WordPerfect-documenten kunnen niet worden geopend.
+_shell.wpd-unsupported-version	Deze WordPerfect-versie wordt niet ondersteund (WordPerfect 6.x of nieuwer vereist).
+_shell.import-notice-unmapped-chars	{count} niet-toegewezen teken(s) vervangen
+_shell.import-notice-skipped-images	{count} ingesloten afbeelding(en) konden niet worden geïmporteerd
+_shell.import-notice-skipped-features	Overgeslagen niet-ondersteunde onderdelen: {items}
+tools.redact-pdf	Zwartlakken…
+pdf.redact.title	PDF zwartlakken
+pdf.redact.presets	Detectievoorinstellingen
+pdf.redact.preset.my-number	Persoonsnummer (My Number)
+pdf.redact.preset.corporate-number	Ondernemingsnummer
+pdf.redact.preset.phone	Telefoonnummer
+pdf.redact.preset.email	E-mailadres
+pdf.redact.preset.postal-code	Postcode
+pdf.redact.preset.bank-account	Bankrekening
+pdf.redact.preset.name-address	Naam / Adres
+pdf.redact.add-phrase	Term toevoegen
+pdf.redact.phrase-placeholder	Voer term in om zwart te lakken
+pdf.redact.add	Toevoegen
+pdf.redact.candidates	Kandidaten voor zwartlakken
+pdf.redact.candidates-empty	Geen kandidaten gevonden. Voeg een term toe of teken een vak op de pagina.
+pdf.redact.reason	Uitzonderingsreden
+pdf.redact.reason-placeholder	bijv. Persoonsgegevens
+pdf.redact.apply-reason	Reden bijwerken
+pdf.redact.drag-rect	Vak op pagina tekenen
+pdf.redact.drag-rect-active	Tekenen voltooien
+pdf.redact.drag-hint	Sleep op de PDF-pagina om een zwartlakvak toe te voegen.
+pdf.redact.write-audit	Ook auditcertificaat (*.audit.json) opslaan
+pdf.redact.saved	Zwartgelakte PDF-kopie opgeslagen
+pdf.redact.no-selection	Er zijn geen kandidaten geselecteerd.
+pdf.redact.keep-original	Kan de originele PDF niet overschrijven. Kies een andere bestandsnaam.
+pdf.redact.extension	Bestandsnaam moet eindigen op .pdf.
+pdf.redact.manual-box	Handmatig vak (p.{page})
+shell.ai.note.unused-file-kept	Het lege bestand "{name}" blijft in de map staan.
+file.open-filter.eml	E-mailbericht
+settings.assoc.eml	E-mailbericht (.eml)
+shell.infobar.external-resources.title	Externe bronnen
+shell.infobar.external-resources.message	Externe afbeeldingen en bronnen zijn geblokkeerd voor uw veiligheid.
+shell.infobar.external-resources.load	Bronnen laden
+shell.infobar.external-resources.loaded	Externe bronnen geladen
+shell.infobar.external-resources.partial-failed	Sommige externe bronnen konden niet worden geladen
+shell.infobar.external-resources.failed	Kan externe bronnen niet laden
+shell.toast.copied	Gekopieerd.
+a11y.severity.error	Fout
+a11y.severity.warning	Waarschuwing
+a11y.severity.notice	Suggestie
+a11y.truncated	De eerste problemen worden weergegeven omdat het document groot is.
+a11y.fix.contrast	Contrast herstellen
+a11y.rule.missing-alt-text.title	Ontbrekende alternatieve tekst
+a11y.rule.missing-alt-text.desc	Voeg alternatieve tekst toe of markeer dit object als decoratief.
+a11y.rule.placeholder-alt-text.title	Tijdelijke alternatieve tekst
+a11y.rule.placeholder-alt-text.desc	Vervang bestandsnamen of algemene nummers door beschrijvende alternatieve tekst.
+a11y.rule.missing-h1.title	Document begint zonder Kop 1
+a11y.rule.missing-h1.desc	Begin de koppenstructuur met Kop 1.
+a11y.rule.skipped-heading-level.title	Overgeslagen kopniveau
+a11y.rule.skipped-heading-level.desc	Gebruik opeenvolgende kopniveaus zonder niveaus over te slaan.
+a11y.rule.missing-slide-title.title	Ontbrekende diatitel
+a11y.rule.missing-slide-title.desc	Geef elke dia een titel zodat schermlezers kunnen navigeren.
+a11y.rule.duplicate-slide-title.title	Dubbele diatitel
+a11y.rule.duplicate-slide-title.desc	Geef elke dia een unieke titel.
+a11y.rule.default-sheet-name.title	Standaard bladnaam
+a11y.rule.default-sheet-name.desc	Geef het werkblad een beschrijvende naam.
+a11y.rule.ambiguous-link-text.title	Onduidelijke linktekst
+a11y.rule.ambiguous-link-text.desc	Gebruik beschrijvende linktekst in plaats van algemene termen.
+a11y.rule.raw-url-link.title	Ruwe URL als linktekst
+a11y.rule.raw-url-link.desc	Vervang de ruwe URL door een duidelijke beschrijving van de bestemming.
+a11y.rule.color-only-link.title	Link alleen met kleur aangeduid
+a11y.rule.color-only-link.desc	Voeg onderstreping of een andere niet-kleurgebonden aanwijzing toe (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	Tabel heeft geen koprij
+a11y.rule.missing-table-header.desc	Markeer de eerste rij als koprij voor schermlezers.
+a11y.rule.complex-table.title	Complexe tabelstructuur
+a11y.rule.complex-table.desc	Vermijd samengevoegde cellen of geneste tabellen.
+a11y.rule.insufficient-contrast.title	Onvoldoende tekstcontrast
+a11y.rule.insufficient-contrast.desc	Verhoog het contrast tussen tekst en achtergrond (minimaal 4,5:1 of 3,0:1; WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	Onvoldoende contrast van vormen of randen
+a11y.rule.insufficient-non-text-contrast.desc	Verhoog het contrast van lijnen en randen tot minimaal 3,0:1 (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	Opeenvolgende lege alinea's
+a11y.rule.consecutive-empty-paragraphs.desc	Gebruik alinea-afstand in plaats van meerdere lege alinea's.
+a11y.rule.missing-document-title.title	Ontbrekende documenttitel
+a11y.rule.missing-document-title.desc	Stel een titel in bij de documenteigenschappen (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	Ontbrekende documenttaal
+a11y.rule.missing-document-language.desc	Geef de hoofdtaal van het document op (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	Media mist ondertiteling
+a11y.rule.missing-media-captions.desc	Voeg ondertiteling toe voor doven en slechthorenden (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	Leesvolgorde controleren
+a11y.rule.check-reading-order.desc	Controleer of de leesvolgorde van objecten logisch is (WCAG 1.3.2).
+settings.save.pdf-standard	PDF-exportstandaard
+settings.save.pdf-standard-note	Kies de standaard voor PDF-export. PDF/UA-1 en PDF/A-2a maken getagde toegankelijke PDF's en mislukken als titel, taal of alt-tekst ontbreekt.
+settings.save.pdf-standard.pdf	Standaard-PDF
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (Toegankelijke getagde PDF)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (Archivering en toegankelijk)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (Langdurige archivering)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (Archivering met bronbestand)
+a11y.target.document-properties	Documenteigenschappen
+a11y.target.empty-paragraphs#one	{n} lege alinea
+a11y.target.empty-paragraphs#other	{n} lege alinea's
+a11y.target.table-size	Tabel ({rows}×{cols})
+a11y.target.slide	Dia {n}
+a11y.target.picture	Afbeelding
+a11y.target.shape	Vorm
+a11y.target.chart	Grafiek
+quicklook.table-preview-limit	Het voorbeeld toont maximaal 1000 rijen.
 # ibisOffice UI text (Dutch): xlsx. key<TAB>text (shell/i18n.rs).
 xlsx.sort	Bereik sorteren
 xlsx.delete-row	Rij verwijderen
@@ -9966,6 +10168,7 @@ xlsx.solver.goal-value	Gelijk aan
 xlsx.solver.variables	Door variabele cellen te wijzigen
 xlsx.solver.constraints	Onder voorwaarde van de beperkingen
 xlsx.solver.cell-reference	Celverwijzing
+xlsx.solver.relation	Relatie
 xlsx.solver.constraint-value	Beperking (getal of cel)
 xlsx.solver.add	Toevoegen
 xlsx.solver.change	Wijzigen
@@ -10717,6 +10920,7 @@ _xlsx.col-headers-enabled	Kolomkoppen ingeschakeld
 _xlsx.col-headers-disabled	Kolomkoppen uitgeschakeld
 _xlsx.pivot-style-applied	Draaitabelstijl "{style}" toegepast
 _xlsx.cannot-use-on-multiple-selections	Deze opdracht kan niet bij meerdere selecties worden gebruikt
+xlsx.selection.overlapping	Deze opdracht kan niet bij overlappende selecties worden gebruikt
 xlsx.match-entire-cell	Volledige celinhoud vergelijken
 xlsx.find-all	Alles zoeken
 _xlsx.find-matches-count#one	{n} cel gevonden
@@ -11483,11 +11687,11 @@ xlsx.verifiable-credential.import-unverified	Ook niet-geverifieerd importeren
 xlsx.verifiable-credential.imported	In het blad geïmporteerd.
 xlsx.verifiable-credential.failure.no-issuer-key	Er is geen openbare sleutel van de uitgever, dus de handtekening is niet gecontroleerd.
 xlsx.verifiable-credential.failure.issuer-signature	De handtekening van de uitgever klopt niet.
-xlsx.verifiable-credential.failure.hash-algorithm	Het hash-algoritme (_sd_alg) wordt niet ondersteund.
+xlsx.verifiable-credential.failure.hash-algorithm	Het hash-algoritme wordt niet ondersteund.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	Een vrijgave wordt niet genoemd in de ondertekende inhoud.
 xlsx.verifiable-credential.failure.repeated-disclosure	Een vrijgave komt twee keer voor.
-xlsx.verifiable-credential.failure.expired	Verlopen (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	Nog niet geldig (nbf).
+xlsx.verifiable-credential.failure.expired	Verlopen.
+xlsx.verifiable-credential.failure.not-yet-valid	Nog niet geldig.
 xlsx.verifiable-credential.failure.key-binding-missing	De handtekening van de houder (Key Binding JWT) ontbreekt.
 xlsx.verifiable-credential.failure.key-binding-form	De handtekening van de houder (Key Binding JWT) is onjuist gevormd.
 xlsx.verifiable-credential.failure.key-binding-signature	De handtekening van de houder (Key Binding JWT) past niet bij de sleutel in cnf.
@@ -11495,6 +11699,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	De handtekening van de houde
 xlsx.verifiable-credential.failure.audience	De ontvanger (aud) wijkt af.
 xlsx.verifiable-credential.failure.nonce	De nonce wijkt af.
 xlsx.verifiable-credential.failure.digests	De hashes van de mdoc-elementen kloppen niet.
+xlsx.verifiable-credential.failure.validity-form	De geldigheidsperiode kan niet worden gelezen.
+xlsx.verifiable-credential.failure.document-type	Het documenttype (docType) is niet het ondertekende type.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	Claim (PID)
 xlsx.verifiable-credential.template.header-element	Element (ISO 18013-5)
@@ -11527,3 +11733,10 @@ xlsx.verifiable-credential.template.sample-authority	Commissie voor openbare vei
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	Voer voor de marges een getal van 0 of meer in.
 xlsx.cell.calculating	Berekenen…
+xlsx.verifiable-credential.delete-key-confirm	Deze sleutel verwijderen? Dit kan niet ongedaan worden gemaakt.
+xlsx.verifiable-credential.claims-truncated	{shown} van {total} claims getoond (rest via blad of verzoek).
+xlsx.ods-unkept.sparklines	minigrafieken
+xlsx.ods-unkept.pivot-tables	draaitabellen
+xlsx.xls-unkept.cells-out-of-range	cellen voorbij 65.536 rijen of 256 kolommen
+xlsx.xls-unkept.sparklines	minigrafieken
+xlsx.xls-unkept.tables	tabellen

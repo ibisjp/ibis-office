@@ -256,6 +256,10 @@ docx.section	מקטע
 docx.print-layout	פריסת הדפסה
 docx.view.read-mode	מצב קריאה
 docx.view.web-layout	פריסת אינטרנט
+docx.view.web-layout-width	רוחב פריסת אינטרנט
+docx.view.web-layout-width-standard	רגיל (A4)
+docx.view.web-layout-width-wide	רחב
+docx.view.web-layout-width-window	רוחב חלון
 docx.view.outline	מתאר
 docx.view.draft	טיוטה
 docx.view.focus	מיקוד
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	אפור 50%
 docx.toolbar.quote	ציטוט
 docx.toolbar.intense-quote	ציטוט מודגש
 docx.toolbar.list-paragraph	פסקת רשימה
+docx.toolbar.style-strong	חזק
+docx.toolbar.style-emphasis	הדגשה
+docx.toolbar.style-subtle-emphasis	הדגשה עדינה
+docx.toolbar.style-intense-emphasis	הדגשה חזקה
+docx.toolbar.style-subtle-reference	הפניה עדינה
+docx.toolbar.style-intense-reference	הפניה חזקה
+docx.toolbar.style-book-title	כותרת ספר
 docx.help-panels.caption	כיתוב
 docx.toolbar.no-spacing	ללא מרווח
 docx.toolbar.toc-heading	כותרת תוכן עניינים
@@ -2451,8 +2462,8 @@ docx.style-panel.theme-body-east-asian	+גוף אסייתי
 docx.style-panel.theme-heading-east-asian	+כותרות אסייתי
 docx.odt-unkept.shapes	צורות ותיבות טקסט
 docx.odt-unkept.row-lines	קווים המצוירים בתוך שורות טבלה (ממסמכי Ichitaro)
-docx.odt-unkept.format-changes	שינויים במעקב בעיצוב פסקאות, טבלאות והגדרת עמוד
 docx.print.comment-balloon	הערה [{mark}]:
+docx.print.format-balloon	עוצב:
 docx.show-borders-and-shading	גבולות והצללה…
 docx.borders-shading.title	גבולות והצללה
 docx.borders-shading.setting	הגדרה
@@ -2973,7 +2984,25 @@ fix.update.latest.detail	אצלך גרסה {current}.
 fix.update.check-failed	לא ניתן לבדוק עדכונים.
 fix.update.check-failed.detail	ודא שאתה מחובר לאינטרנט ונסה שוב.
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	f
+access.menu.edit	e
+access.menu.insert	n
+access.menu.design	g
+access.menu.layout	p
+access.menu.page-layout	p
+access.menu.references	s
+access.menu.mailings	m
+access.menu.formulas	m
+access.menu.data	a
+access.menu.transitions	k
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	r
+access.menu.view	w
+access.menu.window	o
+access.menu.help	h
+access.menu.tools	t
 access.file.new	n
 access.file.open	o
 access.file.recent	r
@@ -3000,7 +3029,7 @@ access.edit.duplicate	i
 access.edit.find-replace	f
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
 access.insert.image	p
 access.insert.shape	s
@@ -3012,7 +3041,7 @@ access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
@@ -3083,7 +3112,7 @@ docx.form-fill.definition-loaded#other	נקראה הגדרה של {count} שדו
 docx.form-fill.too-long#one	{chars} תו; המגבלה היא {max}.
 docx.form-fill.too-long#two	{chars} תווים; המגבלה היא {max}.
 docx.form-fill.too-long#other	{chars} תווים; המגבלה היא {max}.
-docx.form-fill.not-number	הזן מספר (ספרות ונקודה עשרונית, בלי פסיקים או יחידות).
+docx.form-fill.not-number	הזן מספר (ספרות ומפריד עשרוני, בלי מפרידי אלפים או יחידות).
 docx.form-fill.export-refused	לא נכתב: תקן תחילה את השדות האלה: {fields}
 fix.update.log-none	עדיין אין יומן עדכון.
 fix.update.log-unreadable	לא ניתן לקרוא את יומן העדכון: {reason}
@@ -3952,7 +3981,6 @@ pptx.chart-actions	קלט נתוני תרשים
 pptx.chart.apply	החל
 pptx.chart.cancel	ביטול
 pptx.chart.data	ערוך נתונים…
-pptx.chart.data-quick	ערוך נתונים (מהיר)…
 pptx.insert-chart.column	עמודות מקובצות
 pptx.insert-chart.stacked-column	עמודות מוערמות
 pptx.insert-chart.percent-stacked-column	עמודות מוערמות 100%
@@ -5118,18 +5146,6 @@ pptx.notes-header-footer	כותרת עליונה ותחתונה להערות…
 pptx.notes-marks-panel.notes-header-footer	כותרת עליונה ותחתונה להערות
 pptx.edit-points	ערוך נקודות
 pptx.picture.compress	דחיסת תמונות…
-pptx.compress.compression-options	אפשרויות דחיסה
-pptx.compress.delete-cropped-areas-pictures	מחק אזורים חתוכים בתמונות
-pptx.compress.apply-only-selected-pictures	החל רק על התמונות שנבחרו
-pptx.compress.resolution	רזולוציה
-pptx.compress.print-220-ppi	הדפסה (220 ppi)
-pptx.compress.web-150-ppi	אינטרנט (150 ppi)
-pptx.compress.e-mail-96-ppi	דואר אלקטרוני (96 ppi)
-pptx.compress.compress-pictures	דחיסת תמונות
-pptx.compress.no-pictures-can-made-smaller	לא ניתן להקטין אף תמונה
-pptx.compress.compressed-n-picture-s-before#one	נדחסה {n} תמונה ({before} KB ל-{after} KB)
-pptx.compress.compressed-n-picture-s-before#two	נדחסו {n} תמונות ({before} KB ל-{after} KB)
-pptx.compress.compressed-n-picture-s-before#other	נדחסו {n} תמונות ({before} KB ל-{after} KB)
 transition.morph	מורף
 transition.dir.by-object	אובייקטים
 transition.dir.by-word	מילים
@@ -6227,6 +6243,7 @@ pptx.sidebar.text-fill	מילוי טקסט
 shape.effects.panel-title	עיצוב צורה
 shape.effects.text	טקסט
 pptx.export-html	דף אינטרנט (.html)
+pptx.export-handout-docx	דפי מידע (.docx)
 pptx.html-label-chart	תרשים
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	תמונה
@@ -6249,6 +6266,8 @@ pptx.marp-theme	ערכת נושא של Marp…
 pptx.marp-theme.title	ערכת נושא של Marp
 pptx.marp-theme.theme	ערכת נושא
 pptx.marp-theme.custom	(צבעים מותאמים אישית)
+pptx.odp-unkept.transitions	חלק ממעברי השקופיות
+pptx.odp-unkept.comments	הערות
 # ibisOffice UI text (Hebrew): shell (common). key<TAB>text (shell/i18n.rs).
 menu.file	קובץ
 menu.edit	עריכה
@@ -6617,7 +6636,7 @@ _shell.view	תצוגה
 _shell.insert	הוספה
 _shell.format	עיצוב
 _shell.slide	שקף
-_shell.arrange	סידור
+_shell.alignment	יישור
 _shell.tools	כלים
 _shell.help	עזרה
 _shell.no-borders	ללא גבולות
@@ -6940,6 +6959,7 @@ file.opening	פותח את {name}…
 file.saving-progress	שומר את {name}…
 file.exporting-progress	מייצא את {name}…
 file.open-failed	לא ניתן לפתוח את {name}: {error}
+file.unsupported-format	פורמט קובץ זה אינו נתמך. יש לבחור פורמט נתמך כגון Word,‏ Excel,‏ PowerPoint,‏ OpenDocument,‏ PDF,‏ Markdown או CSV.
 file.read-crashed	לא ניתן היה לקרוא את תוכן הקובץ (שגיאה פנימית)
 align.left	יישור לשמאל
 align.center	יישור למרכז
@@ -7486,6 +7506,7 @@ shell.font-setup.progress	מוריד את {name} ({index}/{count}, {received} / 
 shell.font-setup.failed	לא ניתן היה להתקין את {name} ({count} נכשלו). {error}
 shell.font-setup.cancelled	בוטל.
 shell.font-setup.done	הותקן. הגופנים נמצאים כעת ברשימות הגופנים.
+shell.font-setup.done-dictionary	הותקן. IBIS.FIELDMATCH משתמש במילון הגרסאות החל מהחישוב הבא (F9).
 shell.panel-message.title	הודעה
 shell.host.saving	שומר…
 shell.host.text-save-values-only	נשמר. קובץ CSV או TSV מכיל רק את הערכים של הגיליון המוצג (גיליונות אחרים והעיצוב אינם נשמרים).
@@ -8109,6 +8130,7 @@ shell.ai.web-search.label	לאפשר ל-AI להשתמש בחיפוש באינט�
 shell.ai.web-search.note	שירות ה-AI עשוי לגבות תשלום על חיפוש באינטרנט.
 shell.ai.send-limit.label	מספר התווים המרבי בשליחה אחת
 shell.ai.send-limit.host-note	השירות המארח קובע את המגבלה הזו.
+shell.ai.tool-limit.label	מספר סבבי הכלים המרבי בתור אחד
 shell.ai.panel.shortened	השליחה הייתה ארוכה מדי, ולכן ההודעות הישנות נשלחו בקיצור.
 shell.ai.panel.attach	צרף
 shell.ai.panel.new-session	הפעלה חדשה
@@ -8165,6 +8187,23 @@ file.save-extension-not-written	שמירה בתבנית .{ext} אינה נתמכ
 shell.save-loss.title	אישור שמירה
 shell.save-loss.message	קובץ .{ext} אינו שומר: {list}. לשמור כ-.{ext} בכל זאת?
 shell.save-loss.continue	המשך
+shell.marp-loss.title	עריכות ש-Markdown אינו יכול לשמור
+shell.marp-loss.message	לא ניתן לכתוב עריכות אלה ב-Marp Markdown (.md), והן יאבדו אם תשמור כ-.md:
+shell.marp-loss.hint	שמור כ-.pptx כדי לשמור אותן.
+shell.marp-loss.line	שקופית {slide}: {what}
+shell.marp-loss.more#one	ועוד שקופית אחת
+shell.marp-loss.more#two	ועוד שתי שקופיות
+shell.marp-loss.more#other	ועוד {count} שקופיות
+shell.marp-loss.save-pptx	שמור כ-.pptx
+shell.marp-loss.save-markdown	שמור כ-.md ואבד אותן
+shell.marp-loss.shapes	צורות שנוספו או הוסרו
+shell.marp-loss.position	מיקום או גודל
+shell.marp-loss.text-format	עיצוב טקסט (יישור, גודל, צבע)
+shell.marp-loss.shape-format	עיצוב צורה (מילוי, קו)
+shell.marp-loss.slide-settings	הגדרות שקופית (רקע, מעבר, הנפשה)
+shell.marp-loss.slides	סדר השקופיות
+shell.infobar.marp-held.title	השמירה האוטומטית הושהתה
+shell.infobar.marp-held.message	עריכות אלה היו אובדות ב-Markdown (.md), ולכן לא נשמרו אוטומטית. שמור כ-.pptx כדי לשמור אותן.
 pdf.copy-not-allowed	קובץ PDF זה אינו מאפשר העתקה (פתחו אותו עם סיסמת הבעלים כדי להעתיק).
 pdf.print-not-allowed	קובץ PDF זה אינו מאפשר הדפסה (פתחו אותו עם סיסמת הבעלים כדי להדפיס).
 _shell.odf-protected-unsupported	קובצי OpenDocument המוגנים בסיסמה אינם נתמכים.
@@ -8328,6 +8367,170 @@ dedupe.unique-left#one	נותר ערך ייחודי אחד.
 dedupe.unique-left#two	נותרו שני ערכים ייחודיים.
 dedupe.unique-left#other	נותרו {n} ערכים ייחודיים.
 _shell.live-update	עדכון חי
+file.save-as-new-format.title	שמירה בפורמט אחר
+file.save-as-new-format.message	לא ניתן לשמור את {name} כ-{from}. הקובץ יישמר כ-{ext}.
+file.open-filter.all-supported	כל הקבצים הנתמכים
+file.open-filter.all-files	כל הקבצים
+file.open-filter.document	מסמך (Word, OpenDocument)
+file.open-filter.spreadsheet	גיליון אלקטרוני (Excel, OpenDocument)
+file.open-filter.csv	טבלת טקסט CSV / TSV
+file.open-filter.presentation	מצגת (PowerPoint, OpenDocument)
+file.open-filter.markdown	מסמך Markdown
+file.open-filter.hangul	מסמך Hangul
+file.open-filter.epub	ספר EPUB
+file.open-filter.ichitaro	מסמך Ichitaro
+file.open-filter.oasys	מסמך OASYS
+file.open-filter.pdf	מסמך PDF
+file.open-filter.ofd	מסמך OFD
+file.open-filter.xps	מסמך XPS
+file.open-filter.xdw	מסמך DocuWorks
+file.open-filter.xbd	קלסר DocuWorks
+file.open-filter.vsdx	שרטוט Visio
+file.open-filter.subset.mail-merge	נתוני מיזוג דואר
+file.open-filter.subset.external-links	חוברת עבודה של Excel
+file.open-filter.subset.delimited-text	טקסט מופרד
+file.open-filter.subset.ooxml-documents	מסמך Word
+file.open-filter.subset.ooxml-workbooks	חוברת עבודה של Excel
+file.open-filter.subset.document-templates	תבנית מסמך
+file.open-filter.subset.presentation-compare	מצגת PowerPoint
+file.open-filter.subset.compare-text	מסמך טקסט
+file.open-filter.subset.sql-data	קובצי מקור נתונים
+file.open-filter.subset.icc	פרופיל צבע ICC
+file.open-filter.subset.json	קובץ JSON
+file.open-filter.subset.parquet	קובץ Parquet
+file.open-filter.subset.sqlite	מסד נתונים SQLite
+file.open-filter.subset.jsonl	קובץ JSON Lines
+file.open-filter.subset.arrow	קובץ Apache Arrow
+file.open-filter.subset.avro	קובץ Apache Avro
+file.open-filter.subset.application	יישום
+file.open-filter.subset.3d-model	מודל תלת-ממדי
+vsdx.picture.file	מקובץ…
+vsdx.picture.converted-to-png	התמונה הומרה ל-PNG והוכנסה.
+vsdx.picture.insert-failed	לא ניתן להכניס את התמונה.
+vsdx.picture.limit-exceeded	התמונה חורגת ממגבלת הגודל של התרשים.
+settings.multiple-files	מספר קבצים
+settings.multiple-files.tab	כרטיסיות
+settings.multiple-files.window	חלונות נפרדים
+settings.multiple-files.note	בחר אם לפתוח מספר קבצים ככרטיסיות באותו חלון או בחלונות נפרדים. השינוי יחול על הקבצים הבאים שייפתחו.
+tab.new	כרטיסייה חדשה
+tab.new-menu	כרטיסייה חדשה לפי סוג
+tab.close	סגור כרטיסייה
+tab.move-left	הזז שמאלה
+tab.move-right	הזז ימינה
+tab.close-others	סגור כרטיסיות אחרות
+tab.unsaved-proposal-note	בכרטיסייה זו יש הצעות שינוי ממתינות של AI.
+window.merge-all-windows	מזג את כל החלונות לכרטיסיות
+window.move-tab-to-new-window	העבר כרטיסייה לחלון חדש
+tab.move-to-window	העבר לחלון "{name}"
+tab.drag-new-window	פתח בחלון חדש
+tab.drag-move-window	הזז חלון
+tab.transfer-proposal-confirm.title	הצעות שינוי של בינה מלאכותית בהמתנה
+tab.transfer-proposal-confirm.message	בחלון זה קיימות הצעות שינוי של בינה מלאכותית שטרם הוחלו. העברת לשונית זו תסגור את החלון ותבטל את ההצעות הממתינות. להמשיך?
+tab.transfer-proposal-confirm.move	העבר וסגור
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	מסמך WordPerfect
+_shell.wpd-encrypted	לא ניתן לפתוח מסמכי WordPerfect מוצפנים.
+_shell.wpd-unsupported-version	גרסת WordPerfect זו אינה נתמכת (נדרשת גרסה 6.x ומעלה).
+_shell.import-notice-unmapped-chars	הוחלפו {count} תווים ללא מיפוי
+_shell.import-notice-skipped-images	לא ניתן לייבא {count} תמונות מוטמעות
+_shell.import-notice-skipped-features	רכיבים שאינם נתמכים דולגו: {items}
+tools.redact-pdf	השחרה…
+pdf.redact.title	השחרת PDF
+pdf.redact.presets	ערכות זיהוי מוגדרות מראש
+pdf.redact.preset.my-number	מספר אישי (My Number)
+pdf.redact.preset.corporate-number	מספר תאגיד
+pdf.redact.preset.phone	מספר טלפון
+pdf.redact.preset.email	כתובת דוא"ל
+pdf.redact.preset.postal-code	מיקוד
+pdf.redact.preset.bank-account	חשבון בנק
+pdf.redact.preset.name-address	שם / כתובת
+pdf.redact.add-phrase	הוסף ביטוי
+pdf.redact.phrase-placeholder	הזן ביטוי להשחרה
+pdf.redact.add	הוסף
+pdf.redact.candidates	מועמדים להשחרה
+pdf.redact.candidates-empty	לא נמצאו מועמדים. הוסף ביטוי או צייר תיבה על הדף.
+pdf.redact.reason	סיבת אי-גילוי
+pdf.redact.reason-placeholder	למשל: מידע אישי
+pdf.redact.apply-reason	עדכן סיבה
+pdf.redact.drag-rect	צייר תיבה על הדף
+pdf.redact.drag-rect-active	סיים ציור תיבה
+pdf.redact.drag-hint	גרור על דף ה-PDF כדי להוסיף תיבת השחרה.
+pdf.redact.write-audit	שמור גם אישור ביקורת (*.audit.json)
+pdf.redact.saved	עותק ה-PDF המושחר נשמר
+pdf.redact.no-selection	לא נבחר אף מועמד להשחרה.
+pdf.redact.keep-original	לא ניתן לדרוס את קובץ ה-PDF המקורי. בחר שם קובץ אחר.
+pdf.redact.extension	שם הקובץ חייב להסתיים ב-.pdf.
+pdf.redact.manual-box	תיבה ידנית (עמ' {page})
+shell.ai.note.unused-file-kept	הקובץ הריק "{name}" נשאר בתיקייה.
+file.open-filter.eml	הודעת דוא"ל
+settings.assoc.eml	הודעת דוא"ל (.eml)
+shell.infobar.external-resources.title	משאבים חיצוניים
+shell.infobar.external-resources.message	תמונות ומשאבים חיצוניים נחסמו למען אבטחתך.
+shell.infobar.external-resources.load	טען משאבים
+shell.infobar.external-resources.loaded	המשאבים החיצוניים נטענו
+shell.infobar.external-resources.partial-failed	לא ניתן היה לטעון חלק מהמשאבים החיצוניים
+shell.infobar.external-resources.failed	לא ניתן היה לטעון משאבים חיצוניים
+shell.toast.copied	הועתק.
+a11y.severity.error	שגיאה
+a11y.severity.warning	אזהרה
+a11y.severity.notice	טיפ
+a11y.truncated	מוצגות הבעיות הראשונות מכיוון שהמסמך גדול.
+a11y.fix.contrast	תקן ניגודיות
+a11y.rule.missing-alt-text.title	חסר טקסט חלופי
+a11y.rule.missing-alt-text.desc	הוסף טקסט חלופי או סמן אובייקט זה כדקורטיבי.
+a11y.rule.placeholder-alt-text.title	טקסט חלופי הוא שם קובץ או מספר בלבד
+a11y.rule.placeholder-alt-text.desc	החלף שמות קבצים או תוויות ממוספרות בטקסט חלופי משמעותי.
+a11y.rule.missing-h1.title	המסמך מתחיל ללא כותרת 1
+a11y.rule.missing-h1.desc	התחל את היררכיית הכותרות עם כותרת 1.
+a11y.rule.skipped-heading-level.title	דילוג על רמת כותרת
+a11y.rule.skipped-heading-level.desc	השתמש ברמות כותרות עוקבות מבלי לדלג על רמות.
+a11y.rule.missing-slide-title.title	חסרה כותרת לשקופית
+a11y.rule.missing-slide-title.desc	תן כותרת לכל שקופית כדי לאפשר ניווט בקורא מסך.
+a11y.rule.duplicate-slide-title.title	כותרת שקופית כפולה
+a11y.rule.duplicate-slide-title.desc	תן לכל שקופית כותרת ייחודית כדי להבחין בין השקופיות.
+a11y.rule.default-sheet-name.title	שם גיליון ברירת מחדל
+a11y.rule.default-sheet-name.desc	שנה את שם הגיליון לשם תיאורי המסביר את תוכנו.
+a11y.rule.ambiguous-link-text.title	טקסט קישור לא ברור
+a11y.rule.ambiguous-link-text.desc	השתמש בטקסט קישור תיאורי במקום ביטויים כלליים.
+a11y.rule.raw-url-link.title	כתובת URL גולמית כטקסט קישור
+a11y.rule.raw-url-link.desc	החלף כתובת URL גולמית בתיאור ברור של יעד הקישור.
+a11y.rule.color-only-link.title	קישור המסתמך על צבע בלבד
+a11y.rule.color-only-link.desc	הוסף קו תחתון או רמז חזותי נוסף מלבד צבע לזיהוי הקישור (WCAG 1.4.1).
+a11y.rule.missing-table-header.title	לטבלה אין שורת כותרת
+a11y.rule.missing-table-header.desc	סמן את השורה הראשונה כשורת כותרת כדי שקוראי מסך יקראו כותרות עמודות.
+a11y.rule.complex-table.title	מבנה טבלה מורכב
+a11y.rule.complex-table.desc	הימנע מתאים ממוזגים או טבלאות מקוננות כדי לשמור על סדר קריאה ברור.
+a11y.rule.insufficient-contrast.title	ניגודיות טקסט לא מספקת
+a11y.rule.insufficient-contrast.desc	הגדל את הניגודיות בין הטקסט לרקע (לפחות 4.5:1 לטקסט רגיל, 3.0:1 לטקסט גדול; WCAG 1.4.3).
+a11y.rule.insufficient-non-text-contrast.title	ניגודיות גרפיקה או גבולות לא מספקת
+a11y.rule.insufficient-non-text-contrast.desc	הגדל את הניגודיות של קווים וגבולות מול הרקע ל-3.0:1 לפחות (WCAG 1.4.11).
+a11y.rule.consecutive-empty-paragraphs.title	פסקאות ריקות עוקבות
+a11y.rule.consecutive-empty-paragraphs.desc	השתמש במרווח פסקה במקום מספר פסקאות ריקות.
+a11y.rule.missing-document-title.title	חסרה כותרת למסמך
+a11y.rule.missing-document-title.desc	הגדר כותרת מסמך במאפייני המסמך (WCAG 2.4.2).
+a11y.rule.missing-document-language.title	חסרה שפת מסמך
+a11y.rule.missing-document-language.desc	ציין את שפת המסמך הראשית כדי שקוראי מסך יקראו במדויק (WCAG 3.1.1).
+a11y.rule.missing-media-captions.title	חסרות כתוביות למדיה
+a11y.rule.missing-media-captions.desc	הוסף כתוביות כדי לאפשר גישה לאנשים חירשים וכבדי שמיעה (WCAG 1.2.2).
+a11y.rule.check-reading-order.title	בדוק את סדר הקריאה
+a11y.rule.check-reading-order.desc	ודא שסדר הקריאה של האובייקטים תואם לזרימה הלוגית המיועדת (WCAG 1.3.2).
+settings.save.pdf-standard	תקן ייצוא PDF
+settings.save.pdf-standard-note	בחר את התקן לייצוא ל-PDF. תקני PDF/UA-1 ו-PDF/A-2a יוצרים קובצי PDF מתויגים ונגישים ונכשלים אם חסרים כותרת, שפה או טקסט חלופי.
+settings.save.pdf-standard.pdf	PDF רגיל
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (PDF מתויג ונגיש)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (ארכיון ונגישות)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (ארכיון לטווח ארוך)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (ארכיון עם קובץ המקור)
+a11y.target.document-properties	מאפייני המסמך
+a11y.target.empty-paragraphs#one	פסקה ריקה {n}
+a11y.target.empty-paragraphs#two	{n} פסקאות ריקות
+a11y.target.empty-paragraphs#other	{n} פסקאות ריקות
+a11y.target.table-size	טבלה ({rows}×{cols})
+a11y.target.slide	שקופית {n}
+a11y.target.picture	תמונה
+a11y.target.shape	צורה
+a11y.target.chart	תרשים
+quicklook.table-preview-limit	התצוגה המקדימה מציגה עד 1000 שורות.
 # ibisOffice UI text (Hebrew): xlsx. key<TAB>text (shell/i18n.rs).
 xlsx.sort	מיון טווח
 xlsx.delete-row	מחק שורה
@@ -10052,6 +10255,7 @@ xlsx.solver.goal-value	ערך של
 xlsx.solver.variables	על ידי שינוי תאי המשתנים
 xlsx.solver.constraints	בכפוף למגבלות
 xlsx.solver.cell-reference	הפניה לתא
+xlsx.solver.relation	יחס
 xlsx.solver.constraint-value	מגבלה (מספר או תא)
 xlsx.solver.add	הוסף
 xlsx.solver.change	שנה
@@ -10811,6 +11015,7 @@ _xlsx.col-headers-enabled	כותרות עמודות הופעלו
 _xlsx.col-headers-disabled	כותרות עמודות בוטלו
 _xlsx.pivot-style-applied	הוחל סגנון טבלת הציר "{style}"
 _xlsx.cannot-use-on-multiple-selections	לא ניתן להשתמש בפקודה זו בבחירות מרובות
+xlsx.selection.overlapping	לא ניתן להשתמש בפקודה זו בבחירות חופפות
 xlsx.match-entire-cell	התאמה לתוכן התא כולו
 xlsx.find-all	מצא הכול
 _xlsx.find-matches-count#one	נמצא {n} תא
@@ -11591,11 +11796,11 @@ xlsx.verifiable-credential.import-unverified	ייבוא גם אם לא אומת
 xlsx.verifiable-credential.imported	יובא לגיליון.
 xlsx.verifiable-credential.failure.no-issuer-key	אין מפתח ציבורי של המנפיק, ולכן החתימה לא נבדקה.
 xlsx.verifiable-credential.failure.issuer-signature	חתימת המנפיק אינה תואמת.
-xlsx.verifiable-credential.failure.hash-algorithm	אלגוריתם הגיבוב (_sd_alg) אינו נתמך.
+xlsx.verifiable-credential.failure.hash-algorithm	אלגוריתם הגיבוב אינו נתמך.
 xlsx.verifiable-credential.failure.unreferenced-disclosure	יש חשיפה שאינה מופיעה בתוכן החתום.
 xlsx.verifiable-credential.failure.repeated-disclosure	חשיפה מופיעה פעמיים.
-xlsx.verifiable-credential.failure.expired	פג תוקף (exp).
-xlsx.verifiable-credential.failure.not-yet-valid	עדיין לא בתוקף (nbf).
+xlsx.verifiable-credential.failure.expired	פג תוקף.
+xlsx.verifiable-credential.failure.not-yet-valid	עדיין לא בתוקף.
 xlsx.verifiable-credential.failure.key-binding-missing	חתימת המחזיק (Key Binding JWT) חסרה.
 xlsx.verifiable-credential.failure.key-binding-form	חתימת המחזיק (Key Binding JWT) פגומה.
 xlsx.verifiable-credential.failure.key-binding-signature	חתימת המחזיק (Key Binding JWT) אינה תואמת את המפתח ב-cnf.
@@ -11603,6 +11808,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	חתימת המחזיק אי
 xlsx.verifiable-credential.failure.audience	הנמען (aud) שונה.
 xlsx.verifiable-credential.failure.nonce	ה-nonce שונה.
 xlsx.verifiable-credential.failure.digests	הגיבובים של פריטי ה-mdoc אינם תואמים.
+xlsx.verifiable-credential.failure.validity-form	לא ניתן לקרוא את תקופת התוקף.
+xlsx.verifiable-credential.failure.document-type	סוג המסמך (docType) אינו הסוג שנחתם.
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	טענה (PID)
 xlsx.verifiable-credential.template.header-element	רכיב (ISO 18013-5)
@@ -11635,3 +11842,10 @@ xlsx.verifiable-credential.template.sample-authority	ועדת הביטחון ה�
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	הזן מספר 0 ומעלה עבור השוליים.
 xlsx.cell.calculating	מחשב…
+xlsx.verifiable-credential.delete-key-confirm	למחוק מפתח זה? לא ניתן לבטל פעולה זו.
+xlsx.verifiable-credential.claims-truncated	מוצגות {shown} מתוך {total} תביעות (השאר בגיליון או בבקשה).
+xlsx.ods-unkept.sparklines	קווים ממוזערים
+xlsx.ods-unkept.pivot-tables	טבלאות ציר
+xlsx.xls-unkept.cells-out-of-range	תאים מעבר ל-65,536 שורות או 256 עמודות
+xlsx.xls-unkept.sparklines	קווים ממוזערים
+xlsx.xls-unkept.tables	טבלאות

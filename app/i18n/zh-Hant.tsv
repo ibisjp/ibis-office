@@ -256,6 +256,10 @@ docx.section	區段
 docx.print-layout	整頁模式
 docx.view.read-mode	閱讀模式
 docx.view.web-layout	Web 版面配置
+docx.view.web-layout-width	Web 版面寬度
+docx.view.web-layout-width-standard	標準（A4 相當）
+docx.view.web-layout-width-wide	寬
+docx.view.web-layout-width-window	視窗寬度
 docx.view.outline	大綱
 docx.view.draft	草稿
 docx.view.focus	專注
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	灰色 50%
 docx.toolbar.quote	引文
 docx.toolbar.intense-quote	鮮明引文
 docx.toolbar.list-paragraph	清單段落
+docx.toolbar.style-strong	強調粗體
+docx.toolbar.style-emphasis	強調斜體
+docx.toolbar.style-subtle-emphasis	細微強調
+docx.toolbar.style-intense-emphasis	鮮明強調
+docx.toolbar.style-subtle-reference	細微參考
+docx.toolbar.style-intense-reference	鮮明參考
+docx.toolbar.style-book-title	書名
 docx.help-panels.caption	標號
 docx.toolbar.no-spacing	無間距
 docx.toolbar.toc-heading	目錄標題
@@ -2405,8 +2416,8 @@ docx.style-panel.theme-body-east-asian	+本文 亞洲文字
 docx.style-panel.theme-heading-east-asian	+標題 亞洲文字
 docx.odt-unkept.shapes	圖案和文字方塊
 docx.odt-unkept.row-lines	表格列內繪製的線條（來自一太郎文件）
-docx.odt-unkept.format-changes	段落、表格與頁面格式的修訂
 docx.print.comment-balloon	註解 [{mark}]:
+docx.print.format-balloon	格式化的:
 docx.show-borders-and-shading	框線及網底…
 docx.borders-shading.title	框線及網底
 docx.borders-shading.setting	設定
@@ -2920,6 +2931,24 @@ fix.update.check-failed	無法檢查更新。
 fix.update.check-failed.detail	請確認已連上網際網路，然後再試一次。
 
 # 功能表各行的存取鍵（Windows 與 Linux）：不使用 Alt 的功能表按鍵所用的字母，對應 id 結尾與該鍵相同的功能表行。為單一 ASCII 字母或數字；英文中是標籤的其中一個字母。沒有指定的行會自動指派字母 (shell/access_key.rs)。
+access.menu.file	f
+access.menu.edit	e
+access.menu.insert	n
+access.menu.design	g
+access.menu.layout	p
+access.menu.page-layout	p
+access.menu.references	s
+access.menu.mailings	m
+access.menu.formulas	m
+access.menu.data	a
+access.menu.transitions	k
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	r
+access.menu.view	w
+access.menu.window	o
+access.menu.help	h
+access.menu.tools	t
 access.file.new	n
 access.file.open	o
 access.file.recent	r
@@ -2946,7 +2975,7 @@ access.edit.duplicate	i
 access.edit.find-replace	f
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
 access.insert.image	p
 access.insert.shape	s
@@ -2958,7 +2987,7 @@ access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
@@ -3019,7 +3048,7 @@ docx.form-fill.load-definition	讀取表單定義
 docx.form-fill.make-definition	建立表單定義（所有欄位皆為文字）
 docx.form-fill.definition-loaded#other	已讀取 {count} 個欄位的定義 (type, maxChars, format)。
 docx.form-fill.too-long#other	{chars} 個字元；上限為 {max}。
-docx.form-fill.not-number	請輸入數字（數字與小數點，不含逗號或單位）。
+docx.form-fill.not-number	請輸入數字（數字與小數點，不含千分位符號或單位）。
 docx.form-fill.export-refused	未寫入：請先修正這些欄位：{fields}
 fix.update.log-none	尚無更新記錄。
 fix.update.log-unreadable	無法讀取更新記錄：{reason}
@@ -3878,7 +3907,6 @@ pptx.chart-actions	圖表資料輸入
 pptx.chart.apply	套用
 pptx.chart.cancel	取消
 pptx.chart.data	編輯資料…
-pptx.chart.data-quick	編輯資料（快速）…
 pptx.insert-chart.column	群組直條圖
 pptx.insert-chart.stacked-column	堆疊直條圖
 pptx.insert-chart.percent-stacked-column	百分比堆疊直條圖
@@ -5036,16 +5064,6 @@ pptx.notes-header-footer	備忘稿頁首及頁尾…
 pptx.notes-marks-panel.notes-header-footer	備忘稿頁首及頁尾
 pptx.edit-points	編輯端點
 pptx.picture.compress	壓縮圖片…
-pptx.compress.compression-options	壓縮選項
-pptx.compress.delete-cropped-areas-pictures	刪除圖片的裁剪區域
-pptx.compress.apply-only-selected-pictures	僅套用至所選圖片
-pptx.compress.resolution	解析度
-pptx.compress.print-220-ppi	列印 (220 ppi)
-pptx.compress.web-150-ppi	網頁 (150 ppi)
-pptx.compress.e-mail-96-ppi	電子郵件 (96 ppi)
-pptx.compress.compress-pictures	壓縮圖片
-pptx.compress.no-pictures-can-made-smaller	沒有可以縮小的圖片
-pptx.compress.compressed-n-picture-s-before#other	已壓縮 {n} 張圖片（{before} KB 至 {after} KB）
 transition.morph	轉變
 transition.dir.by-object	物件
 transition.dir.by-word	字詞
@@ -6121,6 +6139,7 @@ pptx.sidebar.text-fill	文字填滿
 shape.effects.panel-title	設定圖案格式
 shape.effects.text	文字
 pptx.export-html	網頁 (.html)
+pptx.export-handout-docx	講義 (.docx)
 pptx.html-label-chart	圖表
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	圖片
@@ -6143,6 +6162,8 @@ pptx.marp-theme	Marp 佈景主題…
 pptx.marp-theme.title	Marp 佈景主題
 pptx.marp-theme.theme	佈景主題
 pptx.marp-theme.custom	(自訂色彩)
+pptx.odp-unkept.transitions	部分投影片切換效果
+pptx.odp-unkept.comments	註解
 # ibisOffice UI text (Traditional Chinese): 共通（shell）。鍵<TAB>文字（shell/i18n.rs）。
 menu.file	檔案
 menu.edit	編輯
@@ -6511,7 +6532,7 @@ _shell.view	檢視
 _shell.insert	插入
 _shell.format	格式
 _shell.slide	投影片
-_shell.arrange	排列
+_shell.alignment	對齊方式
 _shell.tools	工具
 _shell.help	說明
 _shell.no-borders	無框線
@@ -6834,6 +6855,7 @@ file.opening	正在開啟 {name}…
 file.saving-progress	正在儲存 {name}…
 file.exporting-progress	正在匯出 {name}…
 file.open-failed	無法開啟 {name}：{error}
+file.unsupported-format	無法開啟此檔案格式。請選擇支援的格式，例如 Word、Excel、PowerPoint、OpenDocument、PDF、Markdown 或 CSV。
 file.read-crashed	無法讀取此檔案的內容（內部錯誤）
 align.left	靠左對齊
 align.center	置中對齊
@@ -7376,6 +7398,7 @@ shell.font-setup.progress	正在下載 {name}（{index}/{count}，{received} / {
 shell.font-setup.failed	無法安裝 {name}（{count} 個失敗）。{error}
 shell.font-setup.cancelled	已取消。
 shell.font-setup.done	已安裝。字型已出現在字型清單中。
+shell.font-setup.done-dictionary	已安裝。IBIS.FIELDMATCH 從下一次計算（F9）起使用異體字字典。
 shell.panel-message.title	訊息
 shell.host.saving	正在儲存…
 shell.host.text-save-values-only	已儲存。CSV 或 TSV 檔案只保存所顯示工作表的值（其他工作表和格式不會儲存）。
@@ -7979,6 +8002,7 @@ shell.ai.web-search.label	允許 AI 使用網頁搜尋
 shell.ai.web-search.note	網頁搜尋可能會在 AI 服務端產生費用。
 shell.ai.send-limit.label	單次傳送的最大字元數
 shell.ai.send-limit.host-note	此上限由宿主服務決定。
+shell.ai.tool-limit.label	單一回合呼叫工具的次數上限
 shell.ai.panel.shortened	傳送內容過長，較早的對話已縮短後傳送。
 shell.ai.panel.attach	附加
 shell.ai.panel.new-session	新工作階段
@@ -8035,6 +8059,21 @@ file.save-extension-not-written	不支援儲存為 .{ext}。請儲存為其他�
 shell.save-loss.title	確認儲存
 shell.save-loss.message	.{ext} 檔案不會保留：{list}。仍要儲存為 .{ext} 嗎？
 shell.save-loss.continue	繼續
+shell.marp-loss.title	Markdown 無法保留的編輯
+shell.marp-loss.message	這些編輯無法寫入 Marp Markdown (.md)，儲存為 .md 時將會遺失：
+shell.marp-loss.hint	若要保留，請另存為 .pptx。
+shell.marp-loss.line	投影片 {slide}：{what}
+shell.marp-loss.more#other	以及其他 {count} 張投影片
+shell.marp-loss.save-pptx	另存為 .pptx
+shell.marp-loss.save-markdown	儲存為 .md 並遺失這些編輯
+shell.marp-loss.shapes	新增或刪除的圖案
+shell.marp-loss.position	位置或大小
+shell.marp-loss.text-format	文字格式（對齊、大小、色彩）
+shell.marp-loss.shape-format	圖案格式（填滿、線條）
+shell.marp-loss.slide-settings	投影片設定（背景、轉場、動畫）
+shell.marp-loss.slides	投影片順序
+shell.infobar.marp-held.title	已暫停自動儲存
+shell.infobar.marp-held.message	這些編輯在 Markdown (.md) 中會遺失，因此未自動儲存。另存為 .pptx 即可保留。
 pdf.copy-not-allowed	此 PDF 不允許複製（以擁有者密碼開啟即可複製）。
 pdf.print-not-allowed	此 PDF 不允許列印（以擁有者密碼開啟即可列印）。
 _shell.odf-protected-unsupported	不支援受密碼保護的 OpenDocument 檔案。
@@ -8170,6 +8209,168 @@ count.comments#other	{n} 則註解
 count.copies#other	{n} 份
 dedupe.unique-left#other	保留 {n} 個唯一值。
 _shell.live-update	即時更新
+file.save-as-new-format.title	以其他格式儲存
+file.save-as-new-format.message	{name} 無法儲存為 {from} 格式，將以 {ext} 格式儲存。
+file.open-filter.all-supported	所有支援的檔案
+file.open-filter.all-files	所有檔案
+file.open-filter.document	文件（Word、OpenDocument）
+file.open-filter.spreadsheet	試算表（Excel、OpenDocument）
+file.open-filter.csv	CSV / TSV 文字表格
+file.open-filter.presentation	簡報（PowerPoint、OpenDocument）
+file.open-filter.markdown	Markdown 文件
+file.open-filter.hangul	韓文文件
+file.open-filter.epub	EPUB 電子書
+file.open-filter.ichitaro	一太郎文件
+file.open-filter.oasys	OASYS 文件
+file.open-filter.pdf	PDF 文件
+file.open-filter.ofd	OFD 文件
+file.open-filter.xps	XPS 文件
+file.open-filter.xdw	DocuWorks 文件
+file.open-filter.xbd	DocuWorks 活頁夾
+file.open-filter.vsdx	Visio 繪圖
+file.open-filter.subset.mail-merge	合併列印資料
+file.open-filter.subset.external-links	Excel 活頁簿
+file.open-filter.subset.delimited-text	分隔文字檔案
+file.open-filter.subset.ooxml-documents	Word 文件
+file.open-filter.subset.ooxml-workbooks	Excel 活頁簿
+file.open-filter.subset.document-templates	文件範本
+file.open-filter.subset.presentation-compare	PowerPoint 簡報
+file.open-filter.subset.compare-text	文字文件
+file.open-filter.subset.sql-data	資料來源檔案
+file.open-filter.subset.icc	ICC 色彩設定檔
+file.open-filter.subset.json	JSON 檔案
+file.open-filter.subset.parquet	Parquet 檔案
+file.open-filter.subset.sqlite	SQLite 資料庫
+file.open-filter.subset.jsonl	JSON Lines 檔案
+file.open-filter.subset.arrow	Apache Arrow 檔案
+file.open-filter.subset.avro	Apache Avro 檔案
+file.open-filter.subset.application	應用程式
+file.open-filter.subset.3d-model	3D 模型
+vsdx.picture.file	從檔案…
+vsdx.picture.converted-to-png	已將影像轉換為 PNG 並插入。
+vsdx.picture.insert-failed	無法插入影像。
+vsdx.picture.limit-exceeded	影像超出了繪圖大小限制。
+settings.multiple-files	多個檔案
+settings.multiple-files.tab	分頁
+settings.multiple-files.window	獨立視窗
+settings.multiple-files.note	選擇開啟多個檔案時要在同一個視窗的分頁中開啟，還是在獨立視窗中開啟。變更會套用於下次開啟的檔案。
+tab.new	新增分頁
+tab.new-menu	依類型新增分頁
+tab.close	關閉分頁
+tab.move-left	向左移動
+tab.move-right	向右移動
+tab.close-others	關閉其他分頁
+tab.unsaved-proposal-note	此分頁有待套用的 AI 變更建議。
+window.merge-all-windows	將所有視窗合併為分頁
+window.move-tab-to-new-window	將分頁移至新視窗
+tab.move-to-window	移至「{name}」視窗
+tab.drag-new-window	在新視窗中開啟
+tab.drag-move-window	移動視窗
+tab.transfer-proposal-confirm.title	有待套用的 AI 變更建議
+tab.transfer-proposal-confirm.message	此視窗包含尚未套用的 AI 變更建議。移動此分頁將關閉該視窗並捨棄待處理的建議。是否繼續？
+tab.transfer-proposal-confirm.move	移動並關閉
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	WordPerfect 文件
+_shell.wpd-encrypted	無法開啟已加密的 WordPerfect 文件。
+_shell.wpd-unsupported-version	不支援此版本的 WordPerfect 文件（需要 WordPerfect 6.x 或更新版本）。
+_shell.import-notice-unmapped-chars	已取代 {count} 個無法對應的字元
+_shell.import-notice-skipped-images	有 {count} 張內嵌圖片無法匯入
+_shell.import-notice-skipped-features	已略過不支援的元素：{items}
+tools.redact-pdf	塗黑遮蔽…
+pdf.redact.title	PDF 塗黑遮蔽
+pdf.redact.presets	偵測預設
+pdf.redact.preset.my-number	個人編號 (My Number)
+pdf.redact.preset.corporate-number	法人編號
+pdf.redact.preset.phone	電話號碼
+pdf.redact.preset.email	電子郵件地址
+pdf.redact.preset.postal-code	郵遞區號
+pdf.redact.preset.bank-account	銀行帳號
+pdf.redact.preset.name-address	姓名 / 地址
+pdf.redact.add-phrase	新增詞句
+pdf.redact.phrase-placeholder	輸入要塗黑的詞句
+pdf.redact.add	新增
+pdf.redact.candidates	塗黑候選項目
+pdf.redact.candidates-empty	找不到候選項目。請新增詞句或在頁面上框選範圍。
+pdf.redact.reason	不公開理由
+pdf.redact.reason-placeholder	例如：個人資訊
+pdf.redact.apply-reason	更新理由
+pdf.redact.drag-rect	在頁面上框選範圍
+pdf.redact.drag-rect-active	完成框選
+pdf.redact.drag-hint	在 PDF 頁面上拖曳以新增塗黑區域。
+pdf.redact.write-audit	同時儲存稽核憑證 (*.audit.json)
+pdf.redact.saved	已儲存塗黑後的 PDF 副本
+pdf.redact.no-selection	未啟用任何塗黑候選項目。
+pdf.redact.keep-original	無法覆蓋原始 PDF。請選擇其他檔案名稱。
+pdf.redact.extension	檔案名稱必須以 .pdf 結尾。
+pdf.redact.manual-box	手動區域 (第{page}頁)
+shell.ai.note.unused-file-kept	空檔案「{name}」仍保留在資料夾中。
+file.open-filter.eml	電子郵件
+settings.assoc.eml	電子郵件 (.eml)
+shell.infobar.external-resources.title	外部資源
+shell.infobar.external-resources.message	為保護安全，已封鎖載入外部圖片與資源。
+shell.infobar.external-resources.load	載入資源
+shell.infobar.external-resources.loaded	已載入外部資源
+shell.infobar.external-resources.partial-failed	部分外部資源無法載入
+shell.infobar.external-resources.failed	無法載入外部資源
+shell.toast.copied	已複製。
+a11y.severity.error	錯誤
+a11y.severity.warning	警告
+a11y.severity.notice	提示
+a11y.truncated	由於文件較大，僅顯示前部分問題。
+a11y.fix.contrast	修正對比度
+a11y.rule.missing-alt-text.title	缺少替代文字
+a11y.rule.missing-alt-text.desc	請新增替代文字或將其標記為裝飾性物件，以便螢幕閱讀器傳達內容。
+a11y.rule.placeholder-alt-text.title	替代文字僅為檔案名稱或編號
+a11y.rule.placeholder-alt-text.desc	請將檔案名稱或編號替換為能說明內容的替代文字。
+a11y.rule.missing-h1.title	缺少標題 1 且直接從下層標題開始
+a11y.rule.missing-h1.desc	為明確文件結構，請從標題 1 開始使用標題階層。
+a11y.rule.skipped-heading-level.title	略過了標題層級
+a11y.rule.skipped-heading-level.desc	請依序使用標題層級，不要略過層級。
+a11y.rule.missing-slide-title.title	缺少投影片標題
+a11y.rule.missing-slide-title.desc	請為每張投影片設定標題，方便螢幕閱讀器瀏覽。
+a11y.rule.duplicate-slide-title.title	投影片標題重複
+a11y.rule.duplicate-slide-title.desc	請為每張投影片設定唯一標題以便區分。
+a11y.rule.default-sheet-name.title	使用預設工作表名稱
+a11y.rule.default-sheet-name.desc	請將工作表重新命名為能說明內容的名稱。
+a11y.rule.ambiguous-link-text.title	連結文字不明確
+a11y.rule.ambiguous-link-text.desc	請使用能說明連結目標的描述性文字，而非「點此」等模糊詞語。
+a11y.rule.raw-url-link.title	直接使用原始 URL 作為連結文字
+a11y.rule.raw-url-link.desc	請將原始 URL 替換為能說明連結目標的清楚描述。
+a11y.rule.color-only-link.title	僅靠顏色區分的無底線連結
+a11y.rule.color-only-link.desc	請為連結新增底線或其他非顏色視覺提示，確保易於辨識（WCAG 1.4.1）。
+a11y.rule.missing-table-header.title	表格缺少標題列
+a11y.rule.missing-table-header.desc	請將首列設為標題列，以便螢幕閱讀器朗讀欄標題。
+a11y.rule.complex-table.title	包含合併儲存格或巢狀的複雜表格
+a11y.rule.complex-table.desc	請避免合併儲存格或巢狀表格，以便螢幕閱讀器依列欄順序朗讀。
+a11y.rule.insufficient-contrast.title	文字對比度不足
+a11y.rule.insufficient-contrast.desc	請將文字與背景對比度提高至一般文字至少 4.5:1、大字體至少 3.0:1（WCAG 1.4.3）。
+a11y.rule.insufficient-non-text-contrast.title	圖形或框線對比度不足
+a11y.rule.insufficient-non-text-contrast.desc	請將圖形線條或表格框線與背景的對比度提高至至少 3.0:1（WCAG 1.4.11）。
+a11y.rule.consecutive-empty-paragraphs.title	存在連續的空段落
+a11y.rule.consecutive-empty-paragraphs.desc	請使用段落間距調整留白，不要連續插入多個空段落。
+a11y.rule.missing-document-title.title	未設定文件標題
+a11y.rule.missing-document-title.desc	請在文件內容中設定文件標題（WCAG 2.4.2）。
+a11y.rule.missing-document-language.title	未設定文件語言
+a11y.rule.missing-document-language.desc	請指定文件的主要語言，以便螢幕閱讀器準確朗讀（WCAG 3.1.1）。
+a11y.rule.missing-media-captions.title	媒體缺少字幕
+a11y.rule.missing-media-captions.desc	請為媒體新增字幕，以便聽障人士取得內容（WCAG 1.2.2）。
+a11y.rule.check-reading-order.title	檢查閱讀順序
+a11y.rule.check-reading-order.desc	請確認物件的閱讀順序符合預期的邏輯流程（WCAG 1.3.2）。
+settings.save.pdf-standard	PDF 匯出標準
+settings.save.pdf-standard-note	選擇匯出 PDF 時使用的標準。PDF/UA-1 與 PDF/A-2a 會產生帶標籤的無障礙 PDF，若缺少標題、語言或替代文字將匯出失敗。
+settings.save.pdf-standard.pdf	標準 PDF
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1（無障礙帶標籤 PDF）
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1（長期歸檔與無障礙）
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b（長期歸檔）
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b（附帶來源檔案的長期歸檔）
+a11y.target.document-properties	文件內容
+a11y.target.empty-paragraphs#other	{n} 個空白段落
+a11y.target.table-size	表格 ({rows}×{cols})
+a11y.target.slide	投影片 {n}
+a11y.target.picture	圖片
+a11y.target.shape	圖案
+a11y.target.chart	圖表
+quicklook.table-preview-limit	預覽最多顯示 1000 列。
 # ibisOffice UI text (Traditional Chinese): xlsx 負責人。鍵<TAB>文字（shell/i18n.rs）。
 xlsx.sort	排序範圍
 xlsx.delete-row	刪除列
@@ -9880,6 +10081,7 @@ xlsx.solver.goal-value	值為
 xlsx.solver.variables	藉由變更變數儲存格
 xlsx.solver.constraints	受限於條件限制
 xlsx.solver.cell-reference	儲存格參照
+xlsx.solver.relation	關係
 xlsx.solver.constraint-value	限制式 (數字或儲存格)
 xlsx.solver.add	新增
 xlsx.solver.change	變更
@@ -10623,6 +10825,7 @@ _xlsx.col-headers-enabled	已啟用欄標題
 _xlsx.col-headers-disabled	已停用欄標題
 _xlsx.pivot-style-applied	已套用樞紐分析表樣式「{style}」
 _xlsx.cannot-use-on-multiple-selections	此命令無法用於多重選取範圍
+xlsx.selection.overlapping	此命令無法用於重疊的選取範圍
 xlsx.match-entire-cell	完全符合儲存格內容
 xlsx.find-all	尋找全部
 _xlsx.find-matches-count#other	找到 {n} 個儲存格
@@ -11375,11 +11578,11 @@ xlsx.verifiable-credential.import-unverified	即使未驗證也匯入
 xlsx.verifiable-credential.imported	已匯入到工作表。
 xlsx.verifiable-credential.failure.no-issuer-key	沒有簽發者公開金鑰，因此未檢查簽章。
 xlsx.verifiable-credential.failure.issuer-signature	簽發者簽章不符。
-xlsx.verifiable-credential.failure.hash-algorithm	不支援該雜湊演算法（_sd_alg）。
+xlsx.verifiable-credential.failure.hash-algorithm	不支援該雜湊演算法。
 xlsx.verifiable-credential.failure.unreferenced-disclosure	包含簽署內容中未參照的公開項。
 xlsx.verifiable-credential.failure.repeated-disclosure	同一公開項出現了兩次。
-xlsx.verifiable-credential.failure.expired	已過期（exp）。
-xlsx.verifiable-credential.failure.not-yet-valid	尚未生效（nbf）。
+xlsx.verifiable-credential.failure.expired	已過期。
+xlsx.verifiable-credential.failure.not-yet-valid	尚未生效。
 xlsx.verifiable-credential.failure.key-binding-missing	缺少持有者簽章（Key Binding JWT）。
 xlsx.verifiable-credential.failure.key-binding-form	持有者簽章（Key Binding JWT）格式不正確。
 xlsx.verifiable-credential.failure.key-binding-signature	持有者簽章（Key Binding JWT）與 cnf 中的金鑰不符。
@@ -11387,6 +11590,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	持有者簽章不屬於此�
 xlsx.verifiable-credential.failure.audience	對象（aud）不一致。
 xlsx.verifiable-credential.failure.nonce	nonce 不一致。
 xlsx.verifiable-credential.failure.digests	mdoc 項目的摘要不符。
+xlsx.verifiable-credential.failure.validity-form	無法讀取有效期間。
+xlsx.verifiable-credential.failure.document-type	文件類型 (docType) 與已簽署的類型不一致。
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	屬性 (PID Claim)
 xlsx.verifiable-credential.template.header-element	項目 (ISO 18013-5 Element)
@@ -11419,3 +11624,10 @@ xlsx.verifiable-credential.template.sample-authority	東京都公安委員會
 xlsx.margin-value	{side}：{length}
 xlsx.page-setup.margin-negative	請為邊界輸入 0 或更大的數字。
 xlsx.cell.calculating	正在計算…
+xlsx.verifiable-credential.delete-key-confirm	要刪除此金鑰嗎？此操作無法復原。
+xlsx.verifiable-credential.claims-truncated	已顯示 {total} 項中的前 {shown} 項（其餘請在工作表或要求中切換）。
+xlsx.ods-unkept.sparklines	走勢圖
+xlsx.ods-unkept.pivot-tables	樞紐分析表
+xlsx.xls-unkept.cells-out-of-range	超出 65,536 列或 256 欄的儲存格
+xlsx.xls-unkept.sparklines	走勢圖
+xlsx.xls-unkept.tables	表格

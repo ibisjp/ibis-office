@@ -256,6 +256,10 @@ docx.section	ส่วน
 docx.print-layout	เค้าโครงการพิมพ์
 docx.view.read-mode	โหมดอ่าน
 docx.view.web-layout	เค้าโครงเว็บ
+docx.view.web-layout-width	ความกว้างเค้าโครงเว็บ
+docx.view.web-layout-width-standard	มาตรฐาน (A4)
+docx.view.web-layout-width-wide	กว้าง
+docx.view.web-layout-width-window	ความกว้างหน้าต่าง
 docx.view.outline	โครงร่าง
 docx.view.draft	ฉบับร่าง
 docx.view.focus	โฟกัส
@@ -375,6 +379,13 @@ docx.toolbar.gray-50-percent	เทา 50%
 docx.toolbar.quote	คำพูด
 docx.toolbar.intense-quote	คำพูดเน้น
 docx.toolbar.list-paragraph	ย่อหน้ารายการ
+docx.toolbar.style-strong	ตัวหนา
+docx.toolbar.style-emphasis	การเน้น
+docx.toolbar.style-subtle-emphasis	การเน้นแบบละเอียด
+docx.toolbar.style-intense-emphasis	การเน้นแบบเข้ม
+docx.toolbar.style-subtle-reference	การอ้างอิงแบบละเอียด
+docx.toolbar.style-intense-reference	การอ้างอิงแบบเข้ม
+docx.toolbar.style-book-title	ชื่อหนังสือ
 docx.help-panels.caption	คำบรรยายภาพ
 docx.toolbar.no-spacing	ไม่มีระยะห่าง
 docx.toolbar.toc-heading	หัวเรื่องสารบัญ
@@ -2405,8 +2416,8 @@ docx.style-panel.theme-body-east-asian	+เนื้อหา (เอเชี�
 docx.style-panel.theme-heading-east-asian	+หัวเรื่อง (เอเชีย)
 docx.odt-unkept.shapes	รูปร่างและกล่องข้อความ
 docx.odt-unkept.row-lines	เส้นที่วาดภายในแถวของตาราง (จากเอกสาร Ichitaro)
-docx.odt-unkept.format-changes	การติดตามการเปลี่ยนแปลงรูปแบบของย่อหน้า ตาราง และหน้า
 docx.print.comment-balloon	ข้อคิดเห็น [{mark}]:
+docx.print.format-balloon	จัดรูปแบบแล้ว:
 docx.show-borders-and-shading	เส้นขอบและแรเงา…
 docx.borders-shading.title	เส้นขอบและแรเงา
 docx.borders-shading.setting	การตั้งค่า
@@ -2919,7 +2930,25 @@ fix.update.latest.detail	คุณใช้เวอร์ชัน {current}
 fix.update.check-failed	ตรวจสอบการอัปเดตไม่สำเร็จ
 fix.update.check-failed.detail	โปรดตรวจสอบว่าเชื่อมต่ออินเทอร์เน็ตอยู่ แล้วลองอีกครั้ง
 
-# Access keys of the menu lines (Windows and Linux): the letter Alt-less menu keys use, for the line whose id is the key's tail. A single ASCII letter or digit; in English it is a letter of the label. Lines without one get an automatic letter (shell/access_key.rs).
+# Menu bar (access.menu.<name>) and menu line (access.<id>) access keys (Windows/Linux Alt+letter; #447: Latin-script languages pick a letter of their own label; non-Latin languages keep the classic (X) letter).
+access.menu.file	f
+access.menu.edit	e
+access.menu.insert	n
+access.menu.design	g
+access.menu.layout	p
+access.menu.page-layout	p
+access.menu.references	s
+access.menu.mailings	m
+access.menu.formulas	m
+access.menu.data	a
+access.menu.transitions	k
+access.menu.animations	a
+access.menu.slide-show	s
+access.menu.review	r
+access.menu.view	w
+access.menu.window	o
+access.menu.help	h
+access.menu.tools	t
 access.file.new	n
 access.file.open	o
 access.file.recent	r
@@ -2946,7 +2975,7 @@ access.edit.duplicate	i
 access.edit.find-replace	f
 access.docx.find.next	n
 access.docx.find.previous	v
-access.docx.go-to	g
+access.edit.go-to	g
 access.insert.table	t
 access.insert.image	p
 access.insert.shape	s
@@ -2958,7 +2987,7 @@ access.insert.text-box	x
 access.insert.equation	q
 access.insert.symbol	y
 access.docx.bookmark	k
-access.docx.xref	r
+access.docx.cross-reference	r
 access.docx.header-footer	h
 access.docx.page-break	b
 access.pptx.insert.wordart	w
@@ -3019,7 +3048,7 @@ docx.form-fill.load-definition	อ่านนิยามฟอร์ม
 docx.form-fill.make-definition	สร้างนิยามฟอร์ม (ทุกฟิลด์เป็นข้อความ)
 docx.form-fill.definition-loaded#other	อ่านนิยามของฟิลด์ {count} ฟิลด์ (type, maxChars, format)
 docx.form-fill.too-long#other	{chars} อักขระ ขีดจำกัดคือ {max}
-docx.form-fill.not-number	ป้อนตัวเลข (ตัวเลขและจุดทศนิยม ไม่มีจุลภาคหรือหน่วย)
+docx.form-fill.not-number	ป้อนตัวเลข (ตัวเลขและตัวคั่นทศนิยม ไม่มีตัวคั่นหลักพันหรือหน่วย)
 docx.form-fill.export-refused	ยังไม่ได้เขียน: แก้ไขฟิลด์เหล่านี้ก่อน: {fields}
 fix.update.log-none	ยังไม่มีบันทึกการอัปเดต
 fix.update.log-unreadable	ไม่สามารถอ่านบันทึกการอัปเดตได้: {reason}
@@ -3878,7 +3907,6 @@ pptx.chart-actions	การป้อนข้อมูลแผนภูมิ
 pptx.chart.apply	ใช้
 pptx.chart.cancel	ยกเลิก
 pptx.chart.data	แก้ไขข้อมูล…
-pptx.chart.data-quick	แก้ไขข้อมูล (ด่วน)…
 pptx.insert-chart.column	คอลัมน์จัดกลุ่ม
 pptx.insert-chart.stacked-column	คอลัมน์ซ้อน
 pptx.insert-chart.percent-stacked-column	คอลัมน์ซ้อน 100%
@@ -5036,16 +5064,6 @@ pptx.notes-header-footer	ส่วนหัวและส่วนท้าย�
 pptx.notes-marks-panel.notes-header-footer	ส่วนหัวและส่วนท้ายของบันทึกย่อ
 pptx.edit-points	แก้ไขจุด
 pptx.picture.compress	บีบอัดรูปภาพ…
-pptx.compress.compression-options	ตัวเลือกการบีบอัด
-pptx.compress.delete-cropped-areas-pictures	ลบบริเวณที่ครอบตัดของรูปภาพ
-pptx.compress.apply-only-selected-pictures	ใช้กับรูปภาพที่เลือกเท่านั้น
-pptx.compress.resolution	ความละเอียด
-pptx.compress.print-220-ppi	การพิมพ์ (220 ppi)
-pptx.compress.web-150-ppi	เว็บ (150 ppi)
-pptx.compress.e-mail-96-ppi	อีเมล (96 ppi)
-pptx.compress.compress-pictures	บีบอัดรูปภาพ
-pptx.compress.no-pictures-can-made-smaller	ไม่มีรูปภาพที่ย่อขนาดได้
-pptx.compress.compressed-n-picture-s-before#other	บีบอัดรูปภาพ {n} รูป ({before} KB เป็น {after} KB)
 transition.morph	มอร์ฟ
 transition.dir.by-object	ออบเจ็กต์
 transition.dir.by-word	คำ
@@ -5203,7 +5221,7 @@ _pptx.checked-again-count-issues#other	ตรวจสอบอีกครั�
 _pptx.slide-slide-num-shape-name	สไลด์ {slide_num} - {shape_name}
 _pptx.group-n	กลุ่ม {n}
 _pptx.name-text	{name}: {text}
-_pptx.caption-track-language	อังกฤษ
+_pptx.caption-track-language	ไทย
 _pptx.caption-template	WEBVTT\n\n1\n00:00:00.000 --> 00:00:05.000\n[คำบรรยาย]
 _pptx.stop	หยุด
 _pptx.timeline	ไทม์ไลน์
@@ -6121,6 +6139,7 @@ pptx.sidebar.text-fill	การเติมข้อความ
 shape.effects.panel-title	จัดรูปแบบรูปร่าง
 shape.effects.text	ข้อความ
 pptx.export-html	หน้าเว็บ (.html)
+pptx.export-handout-docx	เอกสารประกอบคำบรรยาย (.docx)
 pptx.html-label-chart	แผนภูมิ
 pptx.html-label-diagram	SmartArt
 pptx.html-label-picture	รูปภาพ
@@ -6143,6 +6162,8 @@ pptx.marp-theme	ธีม Marp…
 pptx.marp-theme.title	ธีม Marp
 pptx.marp-theme.theme	ธีม
 pptx.marp-theme.custom	(สีที่กำหนดเอง)
+pptx.odp-unkept.transitions	การเปลี่ยนสไลด์บางรูปแบบ
+pptx.odp-unkept.comments	ข้อคิดเห็น
 # ibisOffice UI text (Thai): shared (shell). key<TAB>text (shell/i18n.rs).
 menu.file	ไฟล์
 menu.edit	แก้ไข
@@ -6511,7 +6532,7 @@ _shell.view	มุมมอง
 _shell.insert	แทรก
 _shell.format	รูปแบบ
 _shell.slide	สไลด์
-_shell.arrange	จัดเรียง
+_shell.alignment	การจัดแนว
 _shell.tools	เครื่องมือ
 _shell.help	ความช่วยเหลือ
 _shell.no-borders	ไม่มีเส้นขอบ
@@ -6834,6 +6855,7 @@ file.opening	กำลังเปิด {name}…
 file.saving-progress	กำลังบันทึก {name}…
 file.exporting-progress	กำลังส่งออก {name}…
 file.open-failed	เปิด {name} ไม่สำเร็จ: {error}
+file.unsupported-format	ไม่รองรับรูปแบบไฟล์นี้ โปรดเลือกรูปแบบที่รองรับ เช่น Word, Excel, PowerPoint, OpenDocument, PDF, Markdown หรือ CSV
 file.read-crashed	อ่านเนื้อหาของไฟล์นี้ไม่ได้ (ข้อผิดพลาดภายใน)
 align.left	จัดชิดซ้าย
 align.center	จัดกึ่งกลาง
@@ -7376,6 +7398,7 @@ shell.font-setup.progress	กำลังดาวน์โหลด {name} ({in
 shell.font-setup.failed	ติดตั้ง {name} ไม่สำเร็จ (ล้มเหลว {count} รายการ) {error}
 shell.font-setup.cancelled	ยกเลิกแล้ว
 shell.font-setup.done	ติดตั้งแล้ว แบบอักษรอยู่ในรายการแบบอักษรแล้ว
+shell.font-setup.done-dictionary	ติดตั้งแล้ว IBIS.FIELDMATCH จะใช้พจนานุกรมอักขระแปรผันตั้งแต่การคำนวณครั้งถัดไป (F9)
 shell.panel-message.title	ข้อความ
 shell.host.saving	กำลังบันทึก…
 shell.host.text-save-values-only	บันทึกแล้ว ไฟล์ CSV หรือ TSV เก็บเฉพาะค่าของแผ่นงานที่แสดงอยู่ (แผ่นงานอื่นและการจัดรูปแบบจะไม่ถูกบันทึก)
@@ -7979,6 +8002,7 @@ shell.ai.web-search.label	ให้ AI ใช้การค้นหาเว�
 shell.ai.web-search.note	บริการ AI อาจคิดค่าบริการสำหรับการค้นหาเว็บ
 shell.ai.send-limit.label	จำนวนอักขระสูงสุดต่อการส่งหนึ่งครั้ง
 shell.ai.send-limit.host-note	ขีดจำกัดนี้กำหนดโดยบริการที่ฝังแอปนี้
+shell.ai.tool-limit.label	ขีดจำกัดรอบการใช้เครื่องมือต่อหนึ่งเทิร์น
 shell.ai.panel.shortened	การส่งยาวเกินไป จึงส่งบทสนทนาเก่าแบบย่อ
 shell.ai.panel.attach	แนบ
 shell.ai.panel.new-session	เซสชันใหม่
@@ -8035,6 +8059,21 @@ file.save-extension-not-written	ไม่รองรับการบันท
 shell.save-loss.title	ยืนยันการบันทึก
 shell.save-loss.message	ไฟล์ .{ext} ไม่เก็บ: {list} ต้องการบันทึกเป็น .{ext} ต่อไปหรือไม่
 shell.save-loss.continue	ดำเนินการต่อ
+shell.marp-loss.title	การแก้ไขที่ Markdown เก็บไว้ไม่ได้
+shell.marp-loss.message	การแก้ไขเหล่านี้เขียนใน Marp Markdown (.md) ไม่ได้ และจะหายไปหากบันทึกเป็น .md:
+shell.marp-loss.hint	บันทึกเป็น .pptx เพื่อเก็บไว้
+shell.marp-loss.line	สไลด์ {slide}: {what}
+shell.marp-loss.more#other	และอีก {count} สไลด์
+shell.marp-loss.save-pptx	บันทึกเป็น .pptx
+shell.marp-loss.save-markdown	บันทึกเป็น .md และยอมให้หายไป
+shell.marp-loss.shapes	รูปร่างที่เพิ่มหรือลบ
+shell.marp-loss.position	ตำแหน่งหรือขนาด
+shell.marp-loss.text-format	รูปแบบข้อความ (การจัดแนว ขนาด สี)
+shell.marp-loss.shape-format	รูปแบบรูปร่าง (สีเติม เส้น)
+shell.marp-loss.slide-settings	การตั้งค่าสไลด์ (พื้นหลัง การเปลี่ยนภาพ ภาพเคลื่อนไหว)
+shell.marp-loss.slides	ลำดับสไลด์
+shell.infobar.marp-held.title	หยุดการบันทึกอัตโนมัติชั่วคราว
+shell.infobar.marp-held.message	การแก้ไขเหล่านี้จะหายไปใน Markdown (.md) จึงไม่ได้บันทึกอัตโนมัติ บันทึกเป็น .pptx เพื่อเก็บไว้
 pdf.copy-not-allowed	PDF นี้ไม่อนุญาตให้คัดลอก (เปิดด้วยรหัสผ่านของเจ้าของเพื่อคัดลอก)
 pdf.print-not-allowed	PDF นี้ไม่อนุญาตให้พิมพ์ (เปิดด้วยรหัสผ่านของเจ้าของเพื่อพิมพ์)
 _shell.odf-protected-unsupported	ไม่รองรับไฟล์ OpenDocument ที่ป้องกันด้วยรหัสผ่าน
@@ -8170,6 +8209,168 @@ count.comments#other	ความคิดเห็น {n} รายการ
 count.copies#other	{n} สำเนา
 dedupe.unique-left#other	ค่าที่ไม่ซ้ำเหลืออยู่ {n} ค่า
 _shell.live-update	อัปเดตสด
+file.save-as-new-format.title	บันทึกในรูปแบบอื่น
+file.save-as-new-format.message	ไม่สามารถบันทึก {name} เป็น {from} ได้ ระบบจะบันทึกเป็น {ext}
+file.open-filter.all-supported	ไฟล์ที่รองรับทั้งหมด
+file.open-filter.all-files	ไฟล์ทั้งหมด
+file.open-filter.document	เอกสาร (Word, OpenDocument)
+file.open-filter.spreadsheet	สเปรดชีต (Excel, OpenDocument)
+file.open-filter.csv	ตารางข้อความ CSV / TSV
+file.open-filter.presentation	งานนำเสนอ (PowerPoint, OpenDocument)
+file.open-filter.markdown	เอกสาร Markdown
+file.open-filter.hangul	เอกสาร Hangul
+file.open-filter.epub	หนังสือ EPUB
+file.open-filter.ichitaro	เอกสาร Ichitaro
+file.open-filter.oasys	เอกสาร OASYS
+file.open-filter.pdf	เอกสาร PDF
+file.open-filter.ofd	เอกสาร OFD
+file.open-filter.xps	เอกสาร XPS
+file.open-filter.xdw	เอกสาร DocuWorks
+file.open-filter.xbd	แฟ้ม DocuWorks
+file.open-filter.vsdx	แผนภาพ Visio
+file.open-filter.subset.mail-merge	ข้อมูลจดหมายเวียน
+file.open-filter.subset.external-links	สมุดงาน Excel
+file.open-filter.subset.delimited-text	ข้อความคั่นด้วยตัวคั่น
+file.open-filter.subset.ooxml-documents	เอกสาร Word
+file.open-filter.subset.ooxml-workbooks	สมุดงาน Excel
+file.open-filter.subset.document-templates	เทมเพลตเอกสาร
+file.open-filter.subset.presentation-compare	งานนำเสนอ PowerPoint
+file.open-filter.subset.compare-text	เอกสารข้อความ
+file.open-filter.subset.sql-data	ไฟล์แหล่งข้อมูล
+file.open-filter.subset.icc	โปรไฟล์สี ICC
+file.open-filter.subset.json	ไฟล์ JSON
+file.open-filter.subset.parquet	ไฟล์ Parquet
+file.open-filter.subset.sqlite	ฐานข้อมูล SQLite
+file.open-filter.subset.jsonl	ไฟล์ JSON Lines
+file.open-filter.subset.arrow	ไฟล์ Apache Arrow
+file.open-filter.subset.avro	ไฟล์ Apache Avro
+file.open-filter.subset.application	แอปพลิเคชัน
+file.open-filter.subset.3d-model	โมเดล 3 มิติ
+vsdx.picture.file	จากไฟล์…
+vsdx.picture.converted-to-png	แปลงรูปภาพเป็น PNG และแทรกแล้ว
+vsdx.picture.insert-failed	ไม่สามารถแทรกรูปภาพได้
+vsdx.picture.limit-exceeded	รูปภาพเกินขีดจำกัดขนาดของแผนภาพ
+settings.multiple-files	หลายไฟล์
+settings.multiple-files.tab	แท็บ
+settings.multiple-files.window	หน้าต่างแยก
+settings.multiple-files.note	เลือกว่าจะเปิดหลายไฟล์เป็นแท็บในหน้าต่างเดียวกันหรือแยกหน้าต่าง การเปลี่ยนแปลงจะมีผลกับไฟล์ที่เปิดครั้งถัดไป
+tab.new	แท็บใหม่
+tab.new-menu	แท็บใหม่ตามประเภท
+tab.close	ปิดแท็บ
+tab.move-left	ย้ายไปทางซ้าย
+tab.move-right	ย้ายไปทางขวา
+tab.close-others	ปิดแท็บอื่น
+tab.unsaved-proposal-note	แท็บนี้มีข้อเสนอการเปลี่ยนแปลงจาก AI ที่รอดำเนินการ
+window.merge-all-windows	รวมหน้าต่างทั้งหมดเป็นแท็บ
+window.move-tab-to-new-window	ย้ายแท็บไปยังหน้าต่างใหม่
+tab.move-to-window	ย้ายไปยังหน้าต่าง "{name}"
+tab.drag-new-window	เปิดในหน้าต่างใหม่
+tab.drag-move-window	ย้ายหน้าต่าง
+tab.transfer-proposal-confirm.title	มีข้อเสนอการแก้ไขจาก AI ที่รอดำเนินการ
+tab.transfer-proposal-confirm.message	หน้าต่างนี้มีข้อเสนอการแก้ไขจาก AI ที่ยังไม่ได้นำไปใช้ การย้ายแท็บนี้จะปิดหน้าต่างและยกเลิกข้อเสนอที่ค้างอยู่ ต้องการดำเนินการต่อหรือไม่?
+tab.transfer-proposal-confirm.move	ย้ายและปิด
+settings.assoc.wordperfect	WordPerfect (wpd, wp6)
+file.open-filter.wordperfect	เอกสาร WordPerfect
+_shell.wpd-encrypted	ไม่สามารถเปิดเอกสาร WordPerfect ที่เข้ารหัสได้
+_shell.wpd-unsupported-version	ไม่รองรับเอกสาร WordPerfect เวอร์ชันนี้ (ต้องใช้ WordPerfect 6.x ขึ้นไป)
+_shell.import-notice-unmapped-chars	แทนที่อักขระที่ไม่รองรับ {count} รายการ
+_shell.import-notice-skipped-images	ไม่สามารถนำเข้ารูปภาพที่ฝังอยู่ได้ {count} รายการ
+_shell.import-notice-skipped-features	ข้ามองค์ประกอบที่ไม่รองรับ: {items}
+tools.redact-pdf	ปกปิดข้อมูล…
+pdf.redact.title	การปกปิดข้อมูล PDF
+pdf.redact.presets	ค่าตั้งต้นการตรวจจับ
+pdf.redact.preset.my-number	หมายเลขประจำตัว (My Number)
+pdf.redact.preset.corporate-number	หมายเลขนิติบุคคล
+pdf.redact.preset.phone	หมายเลขโทรศัพท์
+pdf.redact.preset.email	ที่อยู่อีเมล
+pdf.redact.preset.postal-code	รหัสไปรษณีย์
+pdf.redact.preset.bank-account	บัญชีธนาคาร
+pdf.redact.preset.name-address	ชื่อ / ที่อยู่
+pdf.redact.add-phrase	เพิ่มข้อความ
+pdf.redact.phrase-placeholder	ป้อนข้อความที่ต้องการปกปิด
+pdf.redact.add	เพิ่ม
+pdf.redact.candidates	รายการที่แนะนำให้ปกปิด
+pdf.redact.candidates-empty	ไม่พบรายการ กรุณาเพิ่มข้อความหรือวาดกรอบบนหน้าเอกสาร
+pdf.redact.reason	เหตุผลที่ไม่เปิดเผย
+pdf.redact.reason-placeholder	เช่น ข้อมูลส่วนบุคคล
+pdf.redact.apply-reason	อัปเดตเหตุผล
+pdf.redact.drag-rect	วาดกรอบบนหน้า
+pdf.redact.drag-rect-active	เสร็จสิ้นการวาดกรอบ
+pdf.redact.drag-hint	ลากบนหน้า PDF เพื่อเพิ่มพื้นที่ปกปิดข้อมูล
+pdf.redact.write-audit	บันทึกใบรับรองการตรวจสอบ (*.audit.json) ด้วย
+pdf.redact.saved	บันทึกสำเนา PDF ที่ปกปิดข้อมูลแล้ว
+pdf.redact.no-selection	ไม่ได้เลือกรายการปกปิดข้อมูลใดๆ
+pdf.redact.keep-original	ไม่สามารถเขียนทับไฟล์ PDF ต้นฉบับได้ กรุณาเลือกชื่อไฟล์อื่น
+pdf.redact.extension	ชื่อไฟล์ต้องลงท้ายด้วย .pdf
+pdf.redact.manual-box	กรอบกำหนดเอง (หน้า {page})
+shell.ai.note.unused-file-kept	ไฟล์ว่าง "{name}" ยังคงอยู่ในโฟลเดอร์
+file.open-filter.eml	ข้อความอีเมล
+settings.assoc.eml	ข้อความอีเมล (.eml)
+shell.infobar.external-resources.title	ทรัพยากรภายนอก
+shell.infobar.external-resources.message	รูปภาพและทรัพยากรภายนอกถูกบล็อกเพื่อความปลอดภัยของคุณ
+shell.infobar.external-resources.load	โหลดทรัพยากร
+shell.infobar.external-resources.loaded	โหลดทรัพยากรภายนอกแล้ว
+shell.infobar.external-resources.partial-failed	ไม่สามารถโหลดทรัพยากรภายนอกบางรายการได้
+shell.infobar.external-resources.failed	ไม่สามารถโหลดทรัพยากรภายนอกได้
+shell.toast.copied	คัดลอกแล้ว
+a11y.severity.error	ข้อผิดพลาด
+a11y.severity.warning	คำเตือน
+a11y.severity.notice	คำแนะนำ
+a11y.truncated	แสดงปัญหาส่วนแรกเนื่องจากเอกสารมีขนาดใหญ่
+a11y.fix.contrast	แก้ไขความต่างสี
+a11y.rule.missing-alt-text.title	ไม่มีข้อความแสดงแทน
+a11y.rule.missing-alt-text.desc	เพิ่มข้อความแสดงแทนหรือทำเครื่องหมายวัตถุนี้ว่าใช้เพื่อตกแต่ง
+a11y.rule.placeholder-alt-text.title	ข้อความแสดงแทนเป็นเพียงชื่อไฟล์หรือหมายเลข
+a11y.rule.placeholder-alt-text.desc	เปลี่ยนชื่อไฟล์หรือป้ายกำกับหมายเลขเป็นข้อความแสดงแทนที่มีความหมาย
+a11y.rule.missing-h1.title	เอกสารเริ่มต้นโดยไม่มีหัวเรื่อง 1
+a11y.rule.missing-h1.desc	เริ่มต้นลำดับชั้นหัวเรื่องด้วยหัวเรื่อง 1 เพื่อโครงสร้างเอกสารที่ชัดเจน
+a11y.rule.skipped-heading-level.title	ข้ามระดับหัวเรื่อง
+a11y.rule.skipped-heading-level.desc	ใช้ระดับหัวเรื่องตามลำดับโดยไม่ข้ามระดับ
+a11y.rule.missing-slide-title.title	ไม่มีชื่อสไลด์
+a11y.rule.missing-slide-title.desc	ตั้งชื่อให้แต่ละสไลด์เพื่อให้ผู้ใช้โปรแกรมอ่านหน้าจอนำทางได้
+a11y.rule.duplicate-slide-title.title	ชื่อสไลด์ซ้ำกัน
+a11y.rule.duplicate-slide-title.desc	ตั้งชื่อที่ไม่ซ้ำกันให้แต่ละสไลด์เพื่อให้แยกแยะได้
+a11y.rule.default-sheet-name.title	ชื่อแผ่นงานเริ่มต้น
+a11y.rule.default-sheet-name.desc	เปลี่ยนชื่อแผ่นงานเป็นชื่อที่อธิบายเนื้อหาได้อย่างชัดเจน
+a11y.rule.ambiguous-link-text.title	ข้อความลิงก์ไม่ชัดเจน
+a11y.rule.ambiguous-link-text.desc	ใช้ข้อความลิงก์ที่อธิบายปลายทางแทนวลีทั่วไป
+a11y.rule.raw-url-link.title	ใช้ URL โดยตรงเป็นข้อความลิงก์
+a11y.rule.raw-url-link.desc	เปลี่ยน URL โดยตรงเป็นคำอธิบายปลายทางที่เข้าใจง่าย
+a11y.rule.color-only-link.title	ลิงก์ไม่มีขีดเส้นใต้และพึ่งพาสีเพียงอย่างเดียว
+a11y.rule.color-only-link.desc	เพิ่มขีดเส้นใต้หรือตัวบ่งชี้ภาพอื่นนอกเหนือจากสี (WCAG 1.4.1)
+a11y.rule.missing-table-header.title	ตารางไม่มีแถวส่วนหัว
+a11y.rule.missing-table-header.desc	กำหนดแถวแรกเป็นแถวส่วนหัวเพื่อให้โปรแกรมอ่านหน้าจออ่านหัวคอลัมน์ได้
+a11y.rule.complex-table.title	โครงสร้างตารางซับซ้อน
+a11y.rule.complex-table.desc	หลีกเลี่ยงการผสานเซลล์หรือตารางซ้อนเพื่อให้ลำดับการอ่านชัดเจน
+a11y.rule.insufficient-contrast.title	ความเปรียบต่างของข้อความไม่เพียงพอ
+a11y.rule.insufficient-contrast.desc	เพิ่มความเปรียบต่างระหว่างข้อความและพื้นหลัง (อย่างน้อย 4.5:1 หรือ 3.0:1; WCAG 1.4.3)
+a11y.rule.insufficient-non-text-contrast.title	ความเปรียบต่างของกราฟิกหรือเส้นขอบไม่เพียงพอ
+a11y.rule.insufficient-non-text-contrast.desc	เพิ่มความเปรียบต่างของเส้นหรือเส้นขอบกับพื้นหลังเป็นอย่างน้อย 3.0:1 (WCAG 1.4.11)
+a11y.rule.consecutive-empty-paragraphs.title	มีย่อหน้าว่างต่อเนื่องกัน
+a11y.rule.consecutive-empty-paragraphs.desc	ใช้ระยะห่างย่อหน้าแทนการแทรกย่อหน้าว่างหลายบรรทัด
+a11y.rule.missing-document-title.title	ไม่ได้ตั้งชื่อเอกสาร
+a11y.rule.missing-document-title.desc	ตั้งชื่อเอกสารในคุณสมบัติเอกสาร (WCAG 2.4.2)
+a11y.rule.missing-document-language.title	ไม่ได้กำหนดภาษาของเอกสาร
+a11y.rule.missing-document-language.desc	ระบุภาษาหลักของเอกสารเพื่อให้โปรแกรมอ่านหน้าจอออกเสียงได้ถูกต้อง (WCAG 3.1.1)
+a11y.rule.missing-media-captions.title	สื่อไม่มีคำบรรยาย
+a11y.rule.missing-media-captions.desc	เพิ่มคำบรรยายเพื่อให้ผู้พิการทางการได้ยินเข้าถึงเนื้อหาได้ (WCAG 1.2.2)
+a11y.rule.check-reading-order.title	ตรวจสอบลำดับการอ่าน
+a11y.rule.check-reading-order.desc	ตรวจสอบให้แน่ใจว่าลำดับการอ่านของวัตถุสอดคล้องกับลำดับตรรกะ (WCAG 1.3.2)
+settings.save.pdf-standard	มาตรฐานการส่งออก PDF
+settings.save.pdf-standard-note	เลือกมาตรฐานสำหรับส่งออกเป็น PDF โดย PDF/UA-1 และ PDF/A-2a จะสร้าง PDF แบบมีแท็กที่เข้าถึงได้ และจะล้มเหลวหากขาดชื่อเรื่อง ภาษา หรือข้อความอธิบายภาพ
+settings.save.pdf-standard.pdf	PDF มาตรฐาน
+settings.save.pdf-standard.pdf-ua-1	PDF/UA-1 (PDF แบบมีแท็กเพื่อการเข้าถึง)
+settings.save.pdf-standard.pdfa-2a	PDF/A-2a + PDF/UA-1 (เก็บถาวรและเข้าถึงได้)
+settings.save.pdf-standard.pdfa-2b	PDF/A-2b (การจัดเก็บระยะยาว)
+settings.save.pdf-standard.pdfa-3b	PDF/A-3b (จัดเก็บพร้อมไฟล์ต้นฉบับ)
+a11y.target.document-properties	คุณสมบัติเอกสาร
+a11y.target.empty-paragraphs#other	ย่อหน้าว่าง {n} ย่อหน้า
+a11y.target.table-size	ตาราง ({rows}×{cols})
+a11y.target.slide	สไลด์ {n}
+a11y.target.picture	รูปภาพ
+a11y.target.shape	รูปร่าง
+a11y.target.chart	แผนภูมิ
+quicklook.table-preview-limit	ตัวอย่างแสดงได้สูงสุด 1000 แถว
 # ibisOffice UI text (Thai): xlsx worker. key<TAB>text (shell/i18n.rs).
 xlsx.sort	เรียงลำดับช่วง
 xlsx.delete-row	ลบแถว
@@ -9880,6 +10081,7 @@ xlsx.solver.goal-value	ค่าเท่ากับ
 xlsx.solver.variables	โดยเปลี่ยนเซลล์ตัวแปร
 xlsx.solver.constraints	ภายใต้เงื่อนไข
 xlsx.solver.cell-reference	การอ้างอิงเซลล์
+xlsx.solver.relation	ความสัมพันธ์
 xlsx.solver.constraint-value	เงื่อนไข (ตัวเลขหรือเซลล์)
 xlsx.solver.add	เพิ่ม
 xlsx.solver.change	เปลี่ยน
@@ -10623,6 +10825,7 @@ _xlsx.col-headers-enabled	เปิดหัวคอลัมน์แล้ว
 _xlsx.col-headers-disabled	ปิดหัวคอลัมน์แล้ว
 _xlsx.pivot-style-applied	ใช้สไตล์ PivotTable "{style}" แล้ว
 _xlsx.cannot-use-on-multiple-selections	ใช้คำสั่งนี้กับการเลือกหลายรายการไม่ได้
+xlsx.selection.overlapping	ใช้คำสั่งนี้กับการเลือกที่ซ้อนทับกันไม่ได้
 xlsx.match-entire-cell	จับคู่เนื้อหาทั้งเซลล์
 xlsx.find-all	ค้นหาทั้งหมด
 _xlsx.find-matches-count#other	พบ {n} เซลล์
@@ -11375,11 +11578,11 @@ xlsx.verifiable-credential.import-unverified	นำเข้าแม้ตร�
 xlsx.verifiable-credential.imported	นำเข้าสู่แผ่นงานแล้ว
 xlsx.verifiable-credential.failure.no-issuer-key	ไม่มีกุญแจสาธารณะของผู้ออก จึงไม่ได้ตรวจลายเซ็น
 xlsx.verifiable-credential.failure.issuer-signature	ลายเซ็นของผู้ออกไม่ตรงกัน
-xlsx.verifiable-credential.failure.hash-algorithm	ไม่รองรับอัลกอริทึมแฮช (_sd_alg)
+xlsx.verifiable-credential.failure.hash-algorithm	ไม่รองรับอัลกอริทึมแฮช
 xlsx.verifiable-credential.failure.unreferenced-disclosure	มีการเปิดเผยที่ไม่ได้อ้างถึงในเนื้อหาที่ลงนาม
 xlsx.verifiable-credential.failure.repeated-disclosure	มีการเปิดเผยซ้ำสองครั้ง
-xlsx.verifiable-credential.failure.expired	หมดอายุแล้ว (exp)
-xlsx.verifiable-credential.failure.not-yet-valid	ยังไม่มีผล (nbf)
+xlsx.verifiable-credential.failure.expired	หมดอายุแล้ว
+xlsx.verifiable-credential.failure.not-yet-valid	ยังไม่มีผล
 xlsx.verifiable-credential.failure.key-binding-missing	ไม่มีลายเซ็นของผู้ถือ (Key Binding JWT)
 xlsx.verifiable-credential.failure.key-binding-form	ลายเซ็นของผู้ถือ (Key Binding JWT) มีรูปแบบไม่ถูกต้อง
 xlsx.verifiable-credential.failure.key-binding-signature	ลายเซ็นของผู้ถือ (Key Binding JWT) ไม่ตรงกับกุญแจใน cnf
@@ -11387,6 +11590,8 @@ xlsx.verifiable-credential.failure.key-binding-hash	ลายเซ็นขอ�
 xlsx.verifiable-credential.failure.audience	ผู้รับ (aud) ไม่ตรงกัน
 xlsx.verifiable-credential.failure.nonce	nonce ไม่ตรงกัน
 xlsx.verifiable-credential.failure.digests	แฮชของรายการ mdoc ไม่ตรงกัน
+xlsx.verifiable-credential.failure.validity-form	อ่านช่วงเวลาที่มีผลไม่ได้
+xlsx.verifiable-credential.failure.document-type	ชนิดเอกสาร (docType) ไม่ตรงกับที่ลงนามไว้
 xlsx.verifiable-credential.template.label	{name} ({path})
 xlsx.verifiable-credential.template.header-claim	การอ้างสิทธิ์ (PID)
 xlsx.verifiable-credential.template.header-element	องค์ประกอบ (ISO 18013-5)
@@ -11419,3 +11624,10 @@ xlsx.verifiable-credential.template.sample-authority	คณะกรรมกา
 xlsx.margin-value	{side}: {length}
 xlsx.page-setup.margin-negative	ป้อนตัวเลขตั้งแต่ 0 ขึ้นไปสำหรับระยะขอบ
 xlsx.cell.calculating	กำลังคำนวณ…
+xlsx.verifiable-credential.delete-key-confirm	ลบคีย์นี้หรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้
+xlsx.verifiable-credential.claims-truncated	แสดง {shown} จาก {total} รายการ (ที่เหลือเปลี่ยนในชีตหรือคำขอ)
+xlsx.ods-unkept.sparklines	เส้นแบบประกายไฟ
+xlsx.ods-unkept.pivot-tables	ตาราง PivotTable
+xlsx.xls-unkept.cells-out-of-range	เซลล์ที่เกิน 65,536 แถวหรือ 256 คอลัมน์
+xlsx.xls-unkept.sparklines	เส้นแบบประกายไฟ
+xlsx.xls-unkept.tables	ตาราง
