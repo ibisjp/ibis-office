@@ -99,7 +99,7 @@ ibisOffice --read-only report.docx
 | `--out-dir` | `<dir>` | 出力先ディレクトリを指定します（デフォルト: カレントディレクトリ `.`）。ディレクトリが存在しない場合は自動作成されます。 |
 | `--out-file` | `<file>` | `pptx`・`docx`・`sbom-review`・`sbom-table`・`row-heights` の出力先。`pptx`: 省略時は `--out-dir` の `<名前>.pptx`。`docx`: 省略時は `--out-dir` の `<名前>.docx`。`sbom-review`: `.xlsx` ならブック、それ以外は Markdown。省略時は標準出力。`sbom-table`: 必須で、`.xlsx` の名前にします。`row-heights`: 省略時は標準出力。`sbom-review` と `sbom-table` は既存のファイルを上書きしません。 |
 | `--old-sbom`、`--new-sbom`、`--old-scan`、`--new-scan` | `<file>` | `--export sbom-review` の 4 つの JSON の入力。 |
-| `--profile` | `<file>` | `--export cbom-plan`（`ibis.cbom.ledger.v1`）または `--export cbom-check`（`ibis.cbom.compliance.v1`）用の外部 YAML プロファイル。サンプルは `publish/docs/templates/cbom/` に同梱。 |
+| `--profile` | `<file>` | `--export cbom-plan`（`ibis.cbom.ledger.v1`）または `--export cbom-check`（`ibis.cbom.compliance.v1`）用の外部 YAML プロファイル。サンプルは [templates/cbom/](templates/cbom/) にある。 |
 | `--hosts` | `<file>` | `--export tls-cbom` で `.xlsx` 集計ブックを出力するときに結合するホスト属性 CSV（`host,system_name,owner,group`、任意）。 |
 | `--previous` | `<file>` | `--export cbom-plan` で人手記入列を `bom-ref` で引き継ぐための前版計画 `.xlsx`（任意）。 |
 | `--width` | `<px>` | `png` と `pdf-image` の画像の横幅ピクセル数を指定します。アスペクト比は自動維持されます。省略時は解像度（`--dpi`）から決まります。 |
