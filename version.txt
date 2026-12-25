@@ -1,4 +1,4 @@
-Windows	0.8.13
-macOS	0.8.13
-wasm	0.8.13
-Linux	0.8.13
+Windows	0.8.14
+macOS	0.8.14
+wasm	0.8.14
+Linux	0.8.14
